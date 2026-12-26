@@ -16,6 +16,7 @@ import { changeMemory, createMemory, deleteMemory, put, shareMemory } from '../.
 import {
   allowChild,
   askParent,
+  askWhoseChild,
   becomeParent,
   keepChildOut,
   keepOutChildren,
@@ -222,6 +223,7 @@ export const CORE_WRITES = {
   inviteAsSomebodys: ({ ravi, circle, childId }) =>
     inviteAs(ravi.call, circle, `Diya-${crypto.randomUUID().slice(0, 8)}`, childs(childId, 'aunt')),
   allowChild: ({ ravi, circle, childId }) => allowChild(ravi.call, childId, circle),
+  askWhoseChild: ({ arjun, ravi, circle, childId }) => askWhoseChild(ravi.call, childId, circle, arjun),
   askParent: ({ ravi, meera, childId }) => askParent(ravi.call, childId, meera),
   createPostForChild: ({ ravi, circle, childId }) =>
     createPost(ravi.call, { text: 'Hello', circleIds: [circle.id], forChildId: childId }),

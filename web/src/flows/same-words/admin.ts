@@ -1,6 +1,11 @@
 import type { AdminCase, AdminClosure, AdminRecord, DecisionReason, SafetyReason } from '@anvaya/shared'
-import type { AdminTrouble, Because, Closable } from '../admin-state'
+import type { AdminTrouble, Because, Closable, WhoseDoubt } from '../admin-state'
 import { byPeople, say } from '../say'
+
+const CHILD = {
+  child_shown: 'Others in that circle can see the child now.',
+  child_hidden: 'Only the parents see the child in that circle now.',
+}
 
 /** What the two admins see. */
 export const admin = byPeople({
@@ -68,6 +73,7 @@ export const admin = byPeople({
     asked_for_good: 'You asked for it to be closed for good.',
     opened_again: 'It is open again.',
     took_order: 'It is closed for everybody now.',
+    ...CHILD,
   },
   reasonOf: {
     title: 'Say why, if you like',
@@ -148,6 +154,27 @@ export const admin = byPeople({
     title: 'Whose is it?',
     text: 'Ask only for one of these reasons. We write down which one.',
     noEmail: 'No account',
+  },
+  /** Somebody was asked whether a child is the child of whoever says so, and didn't say yes. */
+  doubt: {
+    title: 'Is it really their child?',
+    text: {
+      said_no:
+        "Somebody says that a child is theirs. Somebody else in that circle said no, or wasn't sure, about this child or another one of theirs.",
+      nobody_said: 'Somebody says that a child is theirs. For seven days, nobody in that circle has said yes.',
+    },
+    is: CHILD,
+    gone: "The child's page or the circle is gone by now, so there is nothing to show or to hide.",
+    open: 'Let others see the child',
+    closed: 'Show the child only to the parents',
+    later: 'You can change it later.',
+    who: 'Who says what?',
+    as: {
+      says_parent: 'Says that the child is theirs',
+      said_no: "Said no, or wasn't sure",
+    } satisfies Record<WhoseDoubt[number]['as'], string>,
+    never: 'Never tell anybody who said no.',
+    before: 'Decided before',
   },
   because: {
     police_report: 'I report it to the police',

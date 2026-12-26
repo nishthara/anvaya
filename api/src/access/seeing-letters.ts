@@ -1,4 +1,5 @@
 import { isNotShownTo, isUnanswered, wasKeptFrom } from './children-here'
+import type { Named } from './children-here'
 import { isOpenBetween } from './knowing'
 import { isSafeFor, wasOpened } from './safe'
 import { bringsItBack } from './taken-down'
@@ -10,12 +11,12 @@ const hasOpened = (id: string, by: Clock = 'now()') =>
   `exists (select 1 from letter opened where opened.id = ${id} and opened.opens_at <= ${by})`
 
 /** One for a child whom its reader is new to there, or was when it stopped being that, as SQL over a letter under this name. */
-export const isNewIn = (letter: string, reader: string) =>
+const isNewIn = (letter: string, reader: Named) =>
   `(not ${letter}.is_nameless and ${isNotShownTo(`${letter}.child_id`, `${letter}.circle_id`, reader)}
     or ${wasKeptFrom('letter', `${letter}.id`, `${letter}.circle_id`, reader)})`
 
 /** Nor while a parent of the child has yet to answer for that circle, or for this reader. */
-const isUnsaid = (id: string, reader: string) => `exists (
+const isUnsaid = (id: Named, reader: Named) => `exists (
   select 1 from letter unsaid_for where unsaid_for.id = ${id} and (
     ${isUnanswered('unsaid_for.child_id', 'unsaid_for.circle_id')} or ${isNewIn('unsaid_for', reader)}))`
 

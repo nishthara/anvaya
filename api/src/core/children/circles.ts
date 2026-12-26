@@ -3,6 +3,7 @@ import {
   hasParentIn,
   isAllowedIn,
   isAllowedInAll,
+  isKnownIn,
   isHiddenFrom,
   isParentOf,
   isWithoutChildren,
@@ -14,7 +15,23 @@ import type { DatabasePort } from '../../integrations/ports'
 import { named } from '../named'
 import { takeBackYes } from './ending'
 import { changeChild } from './holding'
+import { parentsSay } from './known'
 import { hasSaidYes, showToAll } from './showing'
+import { couldSay } from './whose'
+
+/**
+ * As SQL over `circle`, for the child $1: whether others see them there, and else why not. Nothing says that somebody
+ * said no: it is as if they hadn't answered.
+ */
+const PARENT_IS = `case
+  when not ${isAllowedIn('$1', 'circle.id')} then null
+  when ${isKnownIn('$1', 'circle.id')} then (
+    select case how when 'before' then 'from_before' else 'known' end from child_known
+     where child_known.child_id = $1 and child_known.circle_id = circle.id)
+  when exists (select 1 from whose_child where whose_child.child_id = $1 and whose_child.circle_id = circle.id) then 'asked'
+  when exists (select 1 from circle_member place join person on person.id = place.person_id
+                where place.circle_id = circle.id and person.login_id is not null and ${couldSay('$1')}) then 'to_ask'
+  else 'nobody_to_ask' end`
 
 type NotAllowed = 'not_found' | 'circle_without_children'
 
@@ -32,7 +49,11 @@ export function createChildCircles(db: DatabasePort, now: () => Date) {
                    from guardian join person on person.id = guardian.person_id
                   where guardian.child_id = $1 and guardian.agreed_at is not null and not exists (
                     select 1 from child_circle yes where yes.child_id = $1 and yes.circle_id = circle.id
-                                                     and yes.person_id = guardian.person_id and yes.has_answered)) as "waitsFor"
+                                                     and yes.person_id = guardian.person_id and yes.has_answered)) as "waitsFor",
+                ${PARENT_IS} as "parentIs",
+                (select coalesce(json_agg(${named('person')} order by whose_child.created_at, person.id), '[]')
+                   from whose_child join person on person.id = whose_child.person_id
+                  where whose_child.child_id = $1 and whose_child.circle_id = circle.id) as asked
            from circle where circle.id in (select circle_id from child_circle where child_id = $1) and circle.shut_at is null
           order by circle.created_at, circle.id`,
         [childId, parent],
@@ -75,7 +96,8 @@ export function createChildCircles(db: DatabasePort, now: () => Date) {
           if (!isAgain) await showToAll(tx, { childId, circleId, parent })
           // While the other parent's yes is missing nobody hears of the first.
           const isNew = !wasAllowed && (await isAllowedInAll(tx, childId, [circleId]))
-          if (isNew) await tellNew(tx, await whoKnows(tx, [childId], circleId))
+          const known = await parentsSay(tx, [childId], circleId)
+          if (isNew || known.length > 0) await tellNew(tx, await whoKnows(tx, [childId], circleId))
           return 'allowed'
         },
       ),

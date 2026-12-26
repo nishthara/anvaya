@@ -27,7 +27,7 @@ export type Thing = z.infer<typeof Thing>
 export const Memory = MemoryCard.extend({
   /** Only what the person looking could open by itself, or what the owner put straight into it. */
   things: z.array(Thing),
-  /** The owner can see something here that the person looking can't. Never says what, or how much. */
+  /** The owner can see something here that the person looking can't. Never says what, or how much. Says nothing of what was made for a child. */
   someForOthers: z.boolean(),
   /** What `changeMemory` has to be given back. Null for everyone but its owner. */
   changedAt: Timestamp.nullable(),

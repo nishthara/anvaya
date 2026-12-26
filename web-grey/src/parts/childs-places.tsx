@@ -2,6 +2,7 @@ import type { ChildCirclesPage, ChildPlace, useChildCircles } from '../../../web
 import { useLanguage } from '../copy'
 import type { Said } from '../copy'
 import { Sure } from './sure'
+import { isHiddenThere, WhoseChildHere } from './whose-child'
 
 interface Props {
   page: ChildCirclesPage
@@ -33,7 +34,8 @@ export function ChildsPlaces({ page, flow }: Props) {
 
 const isOpenToMe = ({ is }: ChildPlace) => is === 'out' || is === 'waits_for_me'
 
-function Place({ place, page: { child, other, isWorking }, flow }: Props & { place: ChildPlace }) {
+function Place({ place, page, flow }: Props & { place: ChildPlace }) {
+  const { child, other, isWorking } = page
   const [{ words: copy, langs }] = useLanguage()
   const { circleId, name: circle, is, amIn } = place
   const { sure, notMine, allow, keepOut, takeBackYes } = copy.places
@@ -41,9 +43,10 @@ function Place({ place, page: { child, other, isWorking }, flow }: Props & { pla
     <div className="card" data-step="child.place">
       <b>{circle}</b>
       <p className="small" lang={langs.places.is[is]}>
-        {howItIs(place, { name: child.name, who: other?.name ?? copy.somebody }, copy)}
+        {!isHiddenThere(place) && howItIs(place, { name: child.name, who: other?.name ?? copy.somebody }, copy)}
         {!amIn && ` ${notMine}`}
       </p>
+      <WhoseChildHere page={page} flow={flow} place={place} />
       {isOpenToMe(place) && (
         <button
           className="big quiet"

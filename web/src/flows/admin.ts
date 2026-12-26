@@ -1,6 +1,7 @@
 import type { AdminCase, RequestInput } from '@anvaya/shared'
 import type { Call, Result } from '../api/client'
 import { createActing } from './admin-acting'
+import { createDoubting } from './admin-doubts'
 import { troubleOf } from './admin-state'
 import type { AdminFlow, AdminState, AdminTrouble, Cases, Door, One, Records } from './admin-state'
 import { hold } from './held'
@@ -70,16 +71,17 @@ export function createAdmin(call: Call, passkeys: Passkeys): AdminFlow {
 
   async function load(more: Partial<Pick<Cases, 'did' | 'trouble'>> = {}): Promise<void> {
     const mine = visit
-    const seen = await call('seeCases', {})
+    const all = await together(call('seeCases', {}), call('seeDoubts', {}))
     if (mine !== visit) return
-    if (!seen.ok) {
-      if (seen.error === 'not_found') await toTheDoor()
-      else forget(notNow(seen.error))
+    if (!all.ok) {
+      if (all.error === 'not_found') await toTheDoor()
+      else forget(notNow(all.error))
       return
     }
     begin()
-    ;({ next } = seen.data)
-    const cases = { cases: seen.data.items, hasMore: next !== null }
+    const [seen, { items: doubts }] = all.data
+    ;({ next } = seen)
+    const cases = { cases: seen.items, doubts, hasMore: next !== null }
     state.set({ show: 'cases', ...cases, isWorking: false, did: null, trouble: null, ...more })
   }
 
@@ -153,6 +155,10 @@ export function createAdmin(call: Call, passkeys: Passkeys): AdminFlow {
     else state.set({ ...before, isWorking: false, trouble: troubleOf(older.error) })
   }
 
+  const acting = createActing({ call, state, visit: () => visit, load, show })
+  const doubting = createDoubting({ call, state, visit: () => visit, load })
+  const aboutIt = () => (state.now().show === 'doubt' ? doubting : acting)
+
   return {
     now: state.now,
     watch: state.watch,
@@ -172,7 +178,10 @@ export function createAdmin(call: Call, passkeys: Passkeys): AdminFlow {
     },
     back: () => load(),
     seeRecords,
-    ...createActing({ call, state, visit: () => visit, load, show }),
+    ...acting,
+    chooseDoubt: doubting.chooseDoubt,
+    askWhose: (because) => aboutIt().askWhose(because),
+    decide: (decision, reason) => aboutIt().decide(decision, reason),
     async leave() {
       visit += 1
       isInside = false

@@ -4,6 +4,7 @@ import { useLanguage } from '../copy'
 import type { Said } from '../copy'
 import { MayNowSee, NotShownYet } from './not-shown-yet'
 import { Sure } from './sure'
+import { isHiddenThere, WhoseChildHere } from './whose-child'
 
 interface Props {
   page: ChildCirclesPage
@@ -45,17 +46,20 @@ interface PlaceProps extends Props {
   place: ChildPlace
   children: ReactNode
 }
-function Place({ place, page: { child, other, isWorking }, flow, children }: PlaceProps) {
+function Place({ place, page, flow, children }: PlaceProps) {
+  const { child, other, isWorking } = page
   const [{ words: copy, langs }] = useLanguage()
   const { circleId, name: circle, is, amIn } = place
   const { sure, notMine, allow, keepOut, takeBackYes } = copy.places
+  const says = [
+    isHiddenThere(place) ? '' : howItIs(place, { name: child.name, who: other?.name ?? copy.somebody }, copy),
+    amIn ? '' : notMine,
+  ].filter((one) => one !== '')
   return (
     <div className="item" data-step="child.place">
       <b className="sign">{circle}</b>
-      <p lang={langs.places.is[is]}>
-        {howItIs(place, { name: child.name, who: other?.name ?? copy.somebody }, copy)}
-        {!amIn && ` ${notMine}`}
-      </p>
+      {says.length > 0 && <p lang={langs.places.is[is]}>{says.join(' ')}</p>}
+      <WhoseChildHere page={page} flow={flow} place={place} />
       {children}
       {isOpenToMe(place) && (
         <button

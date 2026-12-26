@@ -43,7 +43,7 @@ it('says the same all along to somebody who was in the second circle before', as
   await looks()
   must(await removeChild(meera.call, child.id))
   await looks()
-  expect(seen).toEqual(seen.map(() => true))
+  expect(seen).toEqual(seen.map(() => false))
 })
 
 it('says the same all along to somebody who comes while the child is there', async () => {
