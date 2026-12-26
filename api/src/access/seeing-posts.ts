@@ -15,10 +15,14 @@ export const isOpenIn = (shared: string, by: Clock = 'now()') => `${shared}.shar
 export type Clock = 'now()' | typeof SOON
 export const SOON = `statement_timestamp() + interval '5 seconds'`
 
-/** The same for a post and one viewer, over a row of `post_circle`. One for a child may be hidden from them. */
-export const isPostOpenIn = (shared: string, viewer: Viewer, by?: Clock) => `(${isOpenIn(shared, by)} and not exists (
+/** Whether a post is hidden from this viewer there as something for a child, or was, over a row of `post_circle`. */
+export const isForAHiddenChildIn = (shared: string, viewer: Viewer) => `(exists (
   select 1 from post made where made.id = ${shared}.post_id and ${isHiddenFrom('made.child_id', `${shared}.circle_id`, viewer)})
-  and not ${wasKeptFrom('post', `${shared}.post_id`, `${shared}.circle_id`, viewer)})`
+  or ${wasKeptFrom('post', `${shared}.post_id`, `${shared}.circle_id`, viewer)})`
+
+/** The same as `isOpenIn` for a post and one viewer, over a row of `post_circle`. One for a child may be hidden from them. */
+export const isPostOpenIn = (shared: string, viewer: Viewer, by?: Clock) =>
+  `(${isOpenIn(shared, by)} and not ${isForAHiddenChildIn(shared, viewer)})`
 
 /**
  * Who may see a post, as SQL over `post`. The one definition: can() and every list use it.

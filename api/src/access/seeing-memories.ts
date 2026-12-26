@@ -2,7 +2,7 @@ import { isHiddenFrom } from './children-here'
 import { isHeldFrom, isSafeFor, wasOpened } from './safe'
 import { isAboutAHiddenChild, isTalking, mayHear } from './hearing'
 import { isNewIn, maySeeLetter, waitsForItsSender } from './seeing-letters'
-import { isOpenIn, isPostOpenIn, maySeePost } from './seeing-posts'
+import { isForAHiddenChildIn, isOpenIn, maySeePost } from './seeing-posts'
 import type { Clock } from './seeing-posts'
 import type { Param, Viewer } from './viewer'
 
@@ -41,7 +41,7 @@ export function maySeeThing(viewer: Viewer, nowParam: Param): string {
 const isForAHiddenChild = (viewer: Param) => `(exists (
     select 1 from post_circle there join circle_member mine on mine.circle_id = there.circle_id
      where there.post_id = memory_thing.post_id and mine.person_id = ${viewer} and mine.removed_at is null
-       and ${isOpenIn('there')} and not ${isPostOpenIn('there', viewer)})
+       and ${isOpenIn('there')} and ${isForAHiddenChildIn('there', viewer)})
   or (memory_thing.turn_id is not null
       and (${isHiddenFrom('turn.child_id', 'thread.circle_id', viewer)} or ${isAboutAHiddenChild(viewer)}))
   or (memory_thing.letter_id is not null and ${isNewIn('letter', viewer)}))`
