@@ -160,6 +160,18 @@ export const Circle = z.object({
 })
 export type Circle = z.infer<typeof Circle>
 
+export const Closure = z.object({
+  /** As far as they know. What only others know of never shows here. */
+  isEmpty: z.boolean(),
+  /** For how many days it could be brought back. Null when it is never deleted by itself. */
+  keptForDays: z.int().min(1).nullable(),
+})
+export type Closure = z.infer<typeof Closure>
+
+/** One that they ran, and can bring back. */
+export const ClosedCircle = z.object({ id: CircleId, name: Name, goneForGoodAt: Timestamp.nullable() })
+export type ClosedCircle = z.infer<typeof ClosedCircle>
+
 /** A page is a photo of something handwritten. A voice sample is recorded only to be copied. */
 export const MediaKind = z.enum(['voice', 'picture', 'video', 'page', 'voice_sample'])
 export type MediaKind = z.infer<typeof MediaKind>

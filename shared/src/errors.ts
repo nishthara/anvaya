@@ -20,6 +20,8 @@ export const ERROR_STATUS = {
   circle_full: 409,
   // They are in as many circles as one person can be. Leaving one makes room.
   too_many_circles: 409,
+  // Something is in it, so closing it needs its exact name and a proof of who they are.
+  circle_not_empty: 409,
   core_full: 409,
   last_core_member: 409,
   must_join_first: 409,
