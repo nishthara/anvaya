@@ -39,13 +39,13 @@ function renderCirclePage(page: Page, { navigate, reload }: NavProps) {
 }
 
 function renderSecondaryPage(page: Page, props: NavProps) {
-  if (page.show === 'answer') return <AnswerScreen token={page.token} />
-  if (page.show === 'thread') return <ListenScreen thread={page.thread} />
+  if (page.show === 'answer') return <AnswerScreen token={page.token} navigate={props.navigate} />
+  if (page.show === 'thread') return <ListenScreen thread={page.thread} navigate={props.navigate} />
   const circlePage = renderCirclePage(page, props)
   if (circlePage !== null) return circlePage
-  if (page.show === 'ask') return <AskScreen />
-  if (page.show === 'timeline') return <TimelineScreen />
-  if (page.show === 'cocoon') return <CocoonScreen />
+  if (page.show === 'ask') return <AskScreen navigate={props.navigate} />
+  if (page.show === 'timeline') return <TimelineScreen navigate={props.navigate} />
+  if (page.show === 'cocoon') return <CocoonScreen navigate={props.navigate} />
   if (page.show === 'show') return <TheatreScreen />
   if (page.show === 'nothing_here') return <NothingHere />
   return <TryAgain onRetry={props.reload} />

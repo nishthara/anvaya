@@ -5,6 +5,7 @@ import { Button } from '../../components/ui/Button'
 import { Field } from '../../components/ui/Field'
 import { call } from '../../api/index'
 import { passkeysSupported, getPasskeyCredential } from '../../auth/passkey'
+import { Logo } from '../../components/ui/Logo'
 import { en } from '../../copy/en'
 
 interface SignInScreenProps {
@@ -63,6 +64,9 @@ export function SignInScreen({ then, navigate }: SignInScreenProps) {
   return (
     <PageFrame picture={<WelcomePicture />}>
       <div className="screen">
+        <div style={{ marginBottom: 16 }}>
+          <Logo size={36} showWordmark />
+        </div>
         <h2 className="screen-heading">{en.auth.signInHeading}</h2>
 
         {error !== null && (

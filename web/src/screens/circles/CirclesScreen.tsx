@@ -6,6 +6,7 @@ import { Button } from '../../components/ui/Button'
 import { Field } from '../../components/ui/Field'
 import { Loading } from '../../components/states/Loading'
 import { TryAgain } from '../../components/states/TryAgain'
+import { EmptyCircles } from '../../components/states/EmptyCircles'
 import { call } from '../../api/index'
 import { en } from '../../copy/en'
 
@@ -223,6 +224,7 @@ export function CirclesScreen({ navigate, reload: _reload }: CirclesScreenProps)
               {en.nav.newCircle}
             </Button>
           )}
+          {circles.length === 0 && !search.trim() && <EmptyCircles />}
           <div className="circles-list">
             {filtered.map((circle) => (
               <CircleRow

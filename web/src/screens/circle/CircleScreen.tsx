@@ -57,6 +57,7 @@ const FACE_LIMIT = 6
 export function CircleScreen({ circleId, navigate, reload: _reload }: CircleScreenProps) {
   const [circle, setCircle] = useState<Circle | null>(null)
   const [myId, setMyId] = useState<string | null>(null)
+  const [myName, setMyName] = useState<string | undefined>(undefined)
   const [error, setError] = useState<string | null>(null)
   const [inviting, setInviting] = useState(false)
   const [showAll, setShowAll] = useState(false)
@@ -77,6 +78,7 @@ export function CircleScreen({ circleId, navigate, reload: _reload }: CircleScre
         return
       }
       setMyId(meRes.data.id)
+      setMyName(meRes.data.name)
       setCircle(circleRes.data)
     })()
   }
@@ -169,7 +171,7 @@ export function CircleScreen({ circleId, navigate, reload: _reload }: CircleScre
           )}
         </div>
       </PageFrame>
-      <BottomBar navigate={navigate} />
+      <BottomBar navigate={navigate} myName={myName} />
     </>
   )
 }
