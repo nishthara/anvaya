@@ -1,4 +1,4 @@
-import { isParent, isUnanswered } from './children-here'
+import { isHiddenFrom, isNotShownTo, isParent, wasKeptFrom } from './children-here'
 import { isOpenBetween } from './knowing'
 import { isFine, isSafeFor } from './safe'
 import type { Clock } from './seeing-posts'
@@ -27,12 +27,12 @@ export const isWaiting = (turn: string, by: Clock = 'now()') =>
 
 /**
  * Whether the question isn't there for whoever was asked, as SQL over `thread`: it still waits, or it was for a child who
- * was kept out since or waits for a parent's yes. A parent of that child may still answer. What they told before stays
+ * was kept out since, or is hidden from them. A parent of that child may still answer. What they told before stays
  * theirs, and they can go on from there.
  */
 export const isKeptFrom = (teller: Viewer, by?: Clock) => `exists (
   select 1 from turn asked where asked.thread_id = thread.id and (${isWaiting('asked', by)}
-    or ((asked.is_kept_back or ${isUnanswered('asked.child_id', 'thread.circle_id')})
+    or ((asked.is_kept_back or ${isHiddenFrom('asked.child_id', 'thread.circle_id', teller)})
       and not ${isParent('asked.child_id', teller)}
       and not exists (select 1 from turn told where told.thread_id = thread.id and told.kind = 'story'))))`
 
@@ -55,6 +55,17 @@ export const hasOpenStory = `exists (
     select thread.id union all select side.id from thread side where side.told_under = thread.id))`
 
 /**
+ * As SQL over `thread`: something there was asked for a child whom this viewer is new to. An answer often says the child's
+ * name, so all of it is hidden from them, also what was told under it, but for what is said between the two talking.
+ */
+export const isAboutAHiddenChild = (viewer: Viewer) => `exists (
+  select 1 from (select near.id from thread near where near.gathering_id = thread.gathering_id
+                 union all select thread.told_under) about
+   where ${wasKeptFrom('thread', 'about.id', 'thread.circle_id', viewer)} or exists (
+     select 1 from turn asked where asked.thread_id = about.id and asked.child_id is not null and not asked.is_kept_back
+        and ${isNotShownTo('asked.child_id', 'thread.circle_id', viewer)}))`
+
+/**
  * Who may hear a turn, as SQL over `turn` and `thread`. The one definition: can() and every list use it.
  * The two people talking hear everything. The rest of the circle hears a story once its speaker is confirmed, unless a
  * core member took it out, and then the question it answers. Nobody hears anything after leaving the circle, or before
@@ -68,11 +79,12 @@ export function mayHear(viewer: Viewer, by?: Clock): string {
     and (
       ${isTheirOwn(viewer)}
       or ${isTalking(viewer)}
-      or (turn.speaker_confirmed_by is not null and not ${isTakenOut('turn')})
-      or (turn.kind = 'question' and ${hasOpenStory})
+      or (((turn.speaker_confirmed_by is not null and not ${isTakenOut('turn')})
+          or (turn.kind = 'question' and ${hasOpenStory}))
+        and not ${isAboutAHiddenChild(viewer)})
     )
     and (${isTheirOwn(viewer)} or not (turn.is_kept_back or ${isWaiting('turn', by)}
-      or ${isUnanswered('turn.child_id', 'thread.circle_id')}))
+      or ${isHiddenFrom('turn.child_id', 'thread.circle_id', viewer)}))
     and (turn.author_id = ${viewer} or not ${isKeptFrom(viewer, by)})
     and ${isSafeFor({ kind: 'turn', id: 'turn.id', author: 'turn.author_id' }, viewer)}
   )`

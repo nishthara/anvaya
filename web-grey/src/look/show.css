@@ -67,3 +67,11 @@ svg.show {
     opacity: 0;
   }
 }
+
+/* A scene that was taken out, while its show is chosen. */
+.faded {
+  opacity: 0.4;
+}
+figure {
+  margin: 0;
+}

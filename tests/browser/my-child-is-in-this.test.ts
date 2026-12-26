@@ -1,19 +1,25 @@
 import { beforeAll, expect, it } from 'vitest'
+import { linkTokenIn } from '../support/browser'
+import { startAlone } from '../support/circles'
+import { accepts } from '../support/invitations'
 import { must } from '../support/people'
 import { allowChild, BUJJI } from '../support/parents'
-import { askForItBack, onlyDown } from '../support/taken-down'
+import { askAdmins, askForItBack, onlyDown } from '../support/taken-down'
 import { writes } from '../support/timelines'
-import { arjunAndPaati, fitsLargeLetters } from './support/family'
+import { arjunAndPaati, fitsLargeLetters, signsInWith } from './support/family'
 import { playsWithTwoPhones } from './support/two-phones'
 
-const played = playsWithTwoPhones('my-child')
+const LAKSHMI = { name: 'Lakshmi', email: 'lakshmi@example.com', password: 'jasmine-1996', language: 'en-IN' } as const
+const played = playsWithTwoPhones('my-child', { admin: LAKSHMI })
 let family: Awaited<ReturnType<typeof arjunAndPaati>>
+let childId = ''
 beforeAll(async () => {
   family = await arjunAndPaati(played())
   const { id: personId } = must(await family.paati('seeProfile', {}))
   must(await family.call('changeMember', { circleId: family.circle.id, personId, role: 'core' }))
   const child = must(await family.paati('createChild', { circleId: family.circle.id, ...BUJJI } as never))
-  must(await allowChild(family.paati, (child as { id: string }).id, family.circle))
+  childId = (child as { id: string }).id
+  must(await allowChild(family.paati, childId, family.circle))
 }, 90_000)
 
 it('Paati takes out what a child is in, Arjun asks, and only a yes lets it back', async () => {
@@ -83,4 +89,76 @@ it('offers nothing on one’s own, and asks an admin only after a yes', async ()
   await expect
     .poll(() => paati.tab.run('document.body.innerText.includes("isn\'t open to you")'), { timeout: 10_000 })
     .toBe(true)
+}, 120_000)
+
+it('with two circles Paati chooses one, and the other keeps it', async () => {
+  const { origin, other: paati, told } = played()
+  const { call, paati: paatis, circle } = family
+  const cousins = must(await startAlone(paatis, 'Cousins'))
+  const who = { kind: 'new', name: 'Arjun', callName: 'Arjun', language: 'en-IN' }
+  const { linkUrl } = must(await paatis('invite', { circleId: cousins.id, who } as never))
+  must(await accepts(call, linkTokenIn(linkUrl ?? '')))
+  must(await allowChild(paatis, childId, cousins))
+  const id = await writes(call, 'She learned to swim', [circle, cousins])
+  await paati.open(`${origin}/me/timeline`)
+  await paati.taps('circle.card')
+  await paati.taps('taking.child')
+  await paati.sees('taking.circle')
+  // Nothing goes before they have said from where.
+  expect(await paati.isThere('taking.yes')).toBe(false)
+  await told('Kamala', 'chooses from which circle')
+  await fitsLargeLetters(paati)
+  await paati.taps('taking.circle')
+  const chosen = await paati.tab.run(
+    `document.querySelector('[data-step="taking.circle"][aria-pressed="true"]').textContent`,
+  )
+  expect(await paati.says('taking.sure')).toContain(`Take it out of ${String(chosen)}?`)
+  await paati.taps('taking.yes')
+  await paati.sees('taking.done')
+  const line = await onlyDown(call, { kind: 'post', id })
+  expect(line.circleId).toBe(chosen === 'Cousins' ? cousins.id : circle.id)
+  must(await paatis('seePost', { postId: id }))
+}, 120_000)
+
+it('whoever’s sign-in ran out finds it there right after they signed in again', async () => {
+  const { origin, arjun } = played()
+  const { paati: paatis, circle } = family
+  const id = await writes(paatis, 'She lost a tooth', [circle])
+  await arjun.open(`${origin}/me`)
+  await arjun.sees('taken.open')
+  await arjun.tab.ask('Network.clearBrowserCookies')
+  // Inside the app, because with the page loaded anew, or with somebody else signing in, everything begins anew anyway.
+  const address = JSON.stringify(`/posts/${id}?in=${circle.id}`)
+  await arjun.tab.run(`history.pushState(null, '', ${address}); dispatchEvent(new PopStateEvent('popstate'))`)
+  await arjun.types('sign-in.email', 'arjun@example.com')
+  await arjun.types('sign-in.password', 'murukku-1996')
+  await arjun.taps('sign-in.go')
+  await arjun.sees('taking.runs')
+}, 120_000)
+
+it('an admin reads what its author asks, without a word of who, and lets it back', async () => {
+  const { origin, other, told } = played()
+  const { call, paati: paatis, circle } = family
+  const id = await writes(call, 'The first day of school', [circle])
+  must(await paatis('takeDown', { circleId: circle.id, what: { kind: 'post', id } } as never))
+  must(await askAdmins(call, (await onlyDown(call, { kind: 'post', id })).id))
+  await other.tab.ask('Network.clearBrowserCookies')
+  await signsInWith(other, origin, LAKSHMI.email, LAKSHMI.password)
+  await other.open(`${origin}/admin`)
+  await other.types('admin.password', LAKSHMI.password)
+  await other.taps('admin.enter')
+  // The last one first.
+  await other.taps('admin.case')
+  await other.sees('admin.look')
+  const said = String(await other.tab.run('document.body.innerText'))
+  expect(said).toContain('whoever shared it asks for it back. Nobody reported it')
+  expect(said).not.toMatch(/first day|Arjun|Paati|What the check said/u)
+  expect(await other.isThere('admin.close-account')).toBe(false)
+  await told('Kamala', 'opens what its author asks about')
+  await fitsLargeLetters(other)
+  await other.taps('admin.look')
+  expect(await other.says('admin.evidence')).toContain('The first day of school')
+  await other.taps('admin.open')
+  await other.sees('admin.done')
+  expect((await onlyDown(call, { kind: 'post', id })).mayReturn).toBe(true)
 }, 120_000)

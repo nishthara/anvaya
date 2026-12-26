@@ -20,10 +20,15 @@ export type ForgottenState =
 export interface ForgottenFlow extends Flow<ForgottenState> {
   open: () => Promise<void>
   ask: (email: string) => Promise<void>
+  /** From `sent` back to the form, for whoever mistyped the email. */
+  again: () => void
 }
 
 export type NewPasswordState =
-  /** Used before, too old, or cut off. A new one can be asked for. */
+  /**
+   * Used before, too old, or cut off. A new one can be asked for. Say too that a password they have just chosen may work
+   * already: the answer to it can get lost.
+   */
   | { show: 'link_unusable' }
   /** Say before: they are signed out on every phone, and passkeys and the recovery code stop working. */
   | Form
@@ -55,8 +60,14 @@ export function createForgotten(call: Call): ForgottenFlow {
       const asked = await call('requestPasswordReset', { email: email.trim() })
       state.set(asked.ok ? { show: 'sent' } : { ...FORM, trouble: entryTrouble(asked.error) })
     },
+    again() {
+      if (state.now().show === 'sent') state.set(FORM)
+    },
   }
 }
+
+/** The password was fine, so only the link can be wrong. `too_many_tries` comes only for one that is no good. */
+const IS_THE_LINK = new Set<string>(['link_unusable', 'invalid_request', 'too_many_tries'])
 
 /** Behind the link from that email. `token` is what follows `#` there. */
 export function createNewPassword(call: Call, token: string | null): NewPasswordFlow {
@@ -72,9 +83,7 @@ export function createNewPassword(call: Call, token: string | null): NewPassword
       if (trouble !== null) return
       const chosen = await call('finishPasswordReset', { token, password })
       if (chosen.ok) state.set({ show: 'chosen' })
-      // The password was fine, so only the link can be wrong.
-      else if (chosen.error === 'link_unusable' || chosen.error === 'invalid_request')
-        state.set({ show: 'link_unusable' })
+      else if (IS_THE_LINK.has(chosen.error)) state.set({ show: 'link_unusable' })
       else state.set({ ...FORM, trouble: entryTrouble(chosen.error) })
     },
   }

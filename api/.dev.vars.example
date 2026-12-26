@@ -90,6 +90,8 @@ KEEP_FAILED_WORK=30
 KEEP_RECORDS=90
 # Circles nobody has opened. This removes a family's own things, so it is off.
 KEEP_QUIET_CIRCLES=never
+# Circles that somebody closed. Until then whoever ran one can bring it back.
+KEEP_CLOSED_CIRCLES=30
 
 # Who does the AI work: rehearsal (made-up answers, free), sarvam or ollama (story only, never for real families).
 # Each of these overrides AI for one job:

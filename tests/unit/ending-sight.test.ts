@@ -10,6 +10,8 @@ const NOT_BY_NAME: Record<string, string> = {
   child: 'Only its guardian ever sees one, and only they can remove it.',
   letter_draft: 'Only whoever writes it ever sees it.',
   media: 'It goes with what holds it, and its links end then. A picture of somebody starts screens anew.',
+  taken_down:
+    'It only notes that something was taken out, for its author and whoever did it. The thing itself is dropped.',
 }
 
 /** Code that writes to what the rules read, though nobody loses sight of anything by it, and why. */

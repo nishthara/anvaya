@@ -7,6 +7,9 @@ type ParentsEndpoint =
   | 'seeChildCircles'
   | 'allowChild'
   | 'keepChildOut'
+  | 'seeNewcomers'
+  | 'letNewcomerSee'
+  | 'keepFromNewcomer'
   | 'seeParents'
   | 'askParent'
   | 'takeBackAsking'
@@ -17,7 +20,7 @@ type TagsEndpoint = 'seeMyTag' | 'setMyTag' | 'removeMyTag' | 'takeOutTag' | 'se
 
 /** Who looks after a child, and where that child may be. And who somebody is in one circle. */
 export function createParentsHandlers(
-  { circles, parents }: Pick<Children, 'circles' | 'parents'>,
+  { circles, newcomers, parents }: Pick<Children, 'circles' | 'newcomers' | 'parents'>,
   tags: Tags,
 ): Pick<Handlers, ParentsEndpoint | TagsEndpoint> {
   return {
@@ -28,6 +31,15 @@ export function createParentsHandlers(
     },
     keepChildOut: async (input, { caller }) => {
       allow(await circles.keepOut(caller.personId, input), 'kept_out')
+      return DONE
+    },
+    seeNewcomers: async (_input, { caller }) => whole(await newcomers.of(caller.personId)),
+    letNewcomerSee: async (input, { caller }) => {
+      allow(await newcomers.letSee(caller.personId, input), 'answered')
+      return DONE
+    },
+    keepFromNewcomer: async (input, { caller }) => {
+      allow(await newcomers.keepFrom(caller.personId, input), 'answered')
       return DONE
     },
     seeCircleChildren: async ({ circleId }, { caller }) => whole(await circles.childrenIn(caller.personId, circleId)),

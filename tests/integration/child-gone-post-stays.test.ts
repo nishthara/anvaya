@@ -4,7 +4,7 @@ import { createChild, letsIn, KAVYA, removeChild, withAChild } from '../support/
 import type { Household } from '../support/children'
 import { leaveCircle, PASSWORD, relativeIn, removeMember, setRole, startAlone } from '../support/circles'
 import type { Someone } from '../support/circles'
-import { closeAccount, closeCircle } from '../support/closing'
+import { closeAccount, closeCircle, goesForGood } from '../support/closing'
 import { everything } from '../support/housekeeping'
 import { seeLetter, sendLetter } from '../support/letters'
 import { wav } from '../support/made/wav'
@@ -49,10 +49,6 @@ it.each<[string, () => Promise<unknown>]>([
   ['leaves the circle', () => leaveCircle(family.meera.call, family.circle)],
   ['is taken out', () => removeMember(family.arjun.call, family.circle, family.meera.id)],
   ['stops being a core member', () => setRole(family.arjun.call, family.circle, family.meera.id, 'member')],
-  [
-    'sees the circle close',
-    () => closeCircle(family.arjun.call, family.circle, family.circle.name, { password: PASSWORD }),
-  ],
 ])('when the adult %s, what they posted stays theirs, and no copy of the nickname is left', async (_how, goes) => {
   expect(await goes()).toMatchObject({ ok: true })
   await world.settle()
@@ -70,6 +66,18 @@ it.each<[string, () => Promise<unknown>]>([
   expect(must(await seePosts(family.meera.call)).items.map(({ id }) => id)).toEqual([postId])
   expect(await childLeft()).toEqual([])
   expect(await seeChildPosts(family.meera.call, family.child.id)).toEqual({ ok: false, error: 'not_found' })
+  expect(world.problems).toEqual([])
+})
+
+it('when the circle closes that the profile was made in, the cousins still see for which child it is', async () => {
+  must(await closeCircle(family.arjun.call, family.circle, family.circle.name, { password: PASSWORD }))
+  const seesTheChild = async () => {
+    for (const seen of [await seePost(kavya.call, postId), await seeLetter(kavya.call, letterId)])
+      expect(must<object>(seen)).toMatchObject({ forChild: { name: KAVYA.name } })
+  }
+  await seesTheChild()
+  await goesForGood(world)
+  await seesTheChild()
   expect(world.problems).toEqual([])
 })
 

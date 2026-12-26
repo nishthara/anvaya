@@ -1,4 +1,5 @@
 import type { CircleId, PersonId } from '@anvaya/shared'
+import { keepFromNobody } from '../../access/children-here'
 import { noteWhenItOpens } from '../../access/opened'
 import { whileWatched } from '../../access/sight'
 import type { DatabasePort } from '../../integrations/ports'
@@ -21,11 +22,17 @@ export const AFTER_THE_WAIT = (minutes: string) => `now() + ${minutes}::int * in
 /** When something opens in a circle. Each circle waits by itself. */
 export function createWaiting({ shareWaitMinutes, now }: Wait) {
   async function shareWith(tx: DatabasePort, { kind, id }: Shared, circleIds: CircleId[], waits: boolean) {
-    await tx.query(
+    const shared = await tx.query<{ id: CircleId }>(
       `insert into ${kind}_circle (${kind}_id, circle_id, shared_at) select $1, unnest($2::uuid[]), ${AFTER_THE_WAIT('$3')}
-       on conflict (${kind}_id, circle_id) do nothing`,
+       on conflict (${kind}_id, circle_id) do nothing returning circle_id as id`,
       [id, circleIds, waits ? shareWaitMinutes : 0],
     )
+    if (kind === 'post')
+      await keepFromNobody(
+        tx,
+        id,
+        shared.map((circle) => circle.id),
+      )
     await noteWhenItOpens(tx, { kind, id })
   }
 

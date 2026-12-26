@@ -20,7 +20,8 @@ export interface Taking {
   what: What
 }
 
-const isOpen = { post: isPostOpenIn, memory: isMemoryOpenIn }
+/** For whoever asks, `$3`. */
+const isOpen = { post: isPostOpenIn('at', '$3'), memory: isMemoryOpenIn('at') }
 const maySee = { post: maySeePost('$3'), memory: maySeeMemory('$3') }
 
 /**
@@ -98,7 +99,7 @@ async function isDownAlready(tx: DatabasePort, { by, circleId, what: { kind, id 
 async function isThere(tx: DatabasePort, { by, circleId, what: { kind, id } }: Taking, held: CheckHeld) {
   const there = await tx.query(
     `select 1 from ${kind}_circle at join safety_check said on said.id = $4
-      where at.${kind}_id = $1 and at.circle_id = $2 and ${isOpen[kind]('at')} and (said.status = 'fine'
+      where at.${kind}_id = $1 and at.circle_id = $2 and ${isOpen[kind]} and (said.status = 'fine'
          or (said.status in ('reported', 'for_admin', 'disputed')
              and exists (select 1 from report where report.check_id = said.id and report.by_id = $3)))`,
     [id, circleId, by, held.id],

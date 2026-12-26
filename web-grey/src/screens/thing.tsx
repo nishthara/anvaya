@@ -11,7 +11,7 @@ import { CheckNote } from '../parts/check-note'
 import { Files } from '../parts/files'
 import type { Sounds } from '../parts/files'
 import { AboutLetter } from '../parts/letter'
-import { MyPost, Trouble } from '../parts/mine'
+import { MyPost, TakeAway, Trouble } from '../parts/mine'
 import { OutOfCircle } from '../parts/out-of-circle'
 import { NotNow, Page } from '../parts/page'
 import { SomethingWrong } from '../parts/something-wrong'
@@ -47,15 +47,26 @@ function Takeable({ what, circleIds }: { what: Exclude<Which, { kind: 'letter' }
     void flow.take(circleId).then(setIsOut)
   }
   const known = state.show === 'ready' ? { page: state.data, take } : null
-  return <OneThing which={what} taking={state.show === 'loading' ? 'loading' : known} />
+  return (
+    <OneThing which={what} taking={state.show === 'loading' ? 'loading' : known} alsoOpen={() => void flow.open()} />
+  )
 }
 
-function OneThing({ which, taking }: { which: Which; taking: Seen['taking'] }) {
+interface OneThingProps extends Pick<Seen, 'taking'> {
+  which: Which
+  /** What was loaded beside it, for whoever had to sign in or had no connection. */
+  alsoOpen?: () => void
+}
+function OneThing({ which, taking, alsoOpen }: OneThingProps) {
   const [state, flow] = useThing(which)
   const sounds = useSounds()
-  if (state.show !== 'ready') return <NotNow show={state.show} again={() => void flow.open()} />
+  const again = () => {
+    alsoOpen?.()
+    void flow.open()
+  }
+  if (state.show !== 'ready') return <NotNow show={state.show} again={again} />
   const { me, members, circles, thing } = state.data
-  const seen = { me, members, circles, sounds, taking, again: () => void flow.open() }
+  const seen = { me, members, circles, sounds, taking, again }
   if (state.data.doing.is === 'taken_away') return <Gone thing={thing} how={state.data.doing.how} />
   switch (thing.kind) {
     case 'post':
@@ -76,6 +87,7 @@ function OneThing({ which, taking }: { which: Which; taking: Seen['taking'] }) {
           {thing.memory.circles && (
             <>
               <WhoSees thing={thing.memory} page={state.data} flow={flow} />
+              <TakeAway how="delete" page={state.data} flow={flow} />
               <Trouble page={state.data} flow={flow} />
             </>
           )}
@@ -86,7 +98,7 @@ function OneThing({ which, taking }: { which: Which; taking: Seen['taking'] }) {
 
 function Gone({ thing, how }: { thing: Thing; how: Stopped }) {
   const copy = useWords()
-  const isForAll = thing.kind === 'post' || (thing.kind === 'letter' && canTakeBack(thing.letter))
+  const isForAll = thing.kind !== 'letter' || canTakeBack(thing.letter)
   return (
     <Page title={copy.mine.gone.title}>
       {how === 'gone' ? (

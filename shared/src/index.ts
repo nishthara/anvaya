@@ -1,6 +1,7 @@
 export * from './changes'
 export * from './live'
 export * from './child'
+export * from './closed-circle'
 export * from './contacts'
 export * from './contract'
 export * from './endpoint'
