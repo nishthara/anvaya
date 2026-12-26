@@ -3,11 +3,11 @@ import type { Circle, Invited } from '@anvaya/shared'
 import { PageFrame } from '../../components/layout/PageFrame'
 import { BottomBar } from '../../components/layout/BottomBar'
 import { Button } from '../../components/ui/Button'
-import { Field } from '../../components/ui/Field'
 import { Loading } from '../../components/states/Loading'
 import { TryAgain } from '../../components/states/TryAgain'
 import { call } from '../../api/index'
 import { InviteForm } from './InviteForm'
+import { RenameCircleForm } from './RenameCircleForm'
 import { en } from '../../copy/en'
 
 interface ManageCircleScreenProps {
@@ -31,53 +31,6 @@ function initials(name: string): string {
 function faceColor(name: string): string {
   const hue = name.split('').reduce((acc, c) => acc + c.charCodeAt(0), 0) % 360
   return `hsl(${String(hue)}, 45%, 60%)`
-}
-
-interface RenameFormProps {
-  circleId: string
-  currentName: string
-  onRenamed: (name: string) => void
-}
-
-function RenameForm({ circleId, currentName, onRenamed }: RenameFormProps) {
-  const [name, setName] = useState(currentName)
-  const [loading, setLoading] = useState(false)
-  const [error, setError] = useState<string | null>(null)
-
-  async function save() {
-    setError(null)
-    setLoading(true)
-    const result = await call('renameCircle', { circleId, name: name.trim() })
-    setLoading(false)
-    if (!result.ok) {
-      setError(errorMessage(result.error))
-      return
-    }
-    onRenamed(name.trim())
-  }
-
-  return (
-    <div style={{ display: 'flex', gap: 8, alignItems: 'flex-end', flexWrap: 'wrap' }}>
-      <div style={{ flex: 1 }}>
-        <Field id="rename" label={en.fields.circleName} value={name} onChange={setName} />
-      </div>
-      {error !== null && (
-        <p className="screen-error" role="alert">
-          {error}
-        </p>
-      )}
-      <Button
-        type="button"
-        loading={loading}
-        disabled={!name.trim() || name.trim() === currentName}
-        onClick={() => {
-          void save()
-        }}
-      >
-        {en.manageCircle.renameSave}
-      </Button>
-    </div>
-  )
 }
 
 interface PendingListProps {
@@ -191,6 +144,8 @@ export function ManageCircleScreen({ circleId, navigate }: ManageCircleScreenPro
   const [invitations, setInvitations] = useState<Invited[] | null>(null)
   const [error, setError] = useState<string | null>(null)
   const [inviting, setInviting] = useState(false)
+  const [leaving, setLeaving] = useState(false)
+  const [leaveError, setLeaveError] = useState<string | null>(null)
 
   function fetchData() {
     void (async () => {
@@ -213,6 +168,18 @@ export function ManageCircleScreen({ circleId, navigate }: ManageCircleScreenPro
       setCircle(circleRes.data)
       setInvitations(invRes.data.items)
     })()
+  }
+
+  async function leave() {
+    setLeaveError(null)
+    setLeaving(true)
+    const result = await call('leaveCircle', { circleId })
+    setLeaving(false)
+    if (!result.ok) {
+      setLeaveError(errorMessage(result.error))
+      return
+    }
+    navigate('/circles')
   }
 
   // navigate/circleId are stable; runs once on mount
@@ -240,7 +207,7 @@ export function ManageCircleScreen({ circleId, navigate }: ManageCircleScreenPro
 
           <h2 className="screen-heading">{en.manageCircle.heading}</h2>
 
-          <RenameForm
+          <RenameCircleForm
             circleId={circleId}
             currentName={circle.name}
             onRenamed={(newName) => {
@@ -277,6 +244,26 @@ export function ManageCircleScreen({ circleId, navigate }: ManageCircleScreenPro
             {en.manageCircle.membersHeading}
           </h3>
           <MembersList circleId={circleId} circle={circle} onChanged={fetchData} />
+
+          <div style={{ marginTop: 32, paddingTop: 16, borderTop: '1px solid var(--line)' }}>
+            {leaveError !== null && (
+              <p className="screen-error" role="alert">
+                {leaveError}
+              </p>
+            )}
+            <span style={{ color: 'var(--clay)' }}>
+              <Button
+                type="button"
+                variant="secondary"
+                loading={leaving}
+                onClick={() => {
+                  void leave()
+                }}
+              >
+                {en.manageCircle.leaveCircle}
+              </Button>
+            </span>
+          </div>
         </div>
       </PageFrame>
       <BottomBar navigate={navigate} />

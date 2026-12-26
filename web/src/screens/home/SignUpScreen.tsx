@@ -7,6 +7,7 @@ import { Field } from '../../components/ui/Field'
 import { Select } from '../../components/ui/Select'
 import { call } from '../../api/index'
 import { passkeysSupported, deviceName, createPasskeyCredential } from '../../auth/passkey'
+import { Logo } from '../../components/ui/Logo'
 import { en } from '../../copy/en'
 
 interface SignUpScreenProps {
@@ -107,6 +108,9 @@ export function SignUpScreen({ navigate }: SignUpScreenProps) {
   return (
     <PageFrame picture={<WelcomePicture />}>
       <div className="screen">
+        <div style={{ marginBottom: 16 }}>
+          <Logo size={36} showWordmark />
+        </div>
         <h2 className="screen-heading">{en.welcome.tagline}</h2>
         <p className="screen-subheading">{en.welcome.detail}</p>
 

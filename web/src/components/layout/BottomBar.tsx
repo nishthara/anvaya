@@ -1,11 +1,26 @@
 import { useState, useEffect, useRef } from 'react'
 import { en } from '../../copy/en'
 
-interface BottomBarProps {
-  navigate: (path: string) => void
+function faceColor(name: string): string {
+  const hue = name.split('').reduce((acc, c) => acc + c.charCodeAt(0), 0) % 360
+  return `hsl(${String(hue)}, 45%, 60%)`
 }
 
-export function BottomBar({ navigate }: BottomBarProps) {
+function initials(name: string): string {
+  return name
+    .split(' ')
+    .slice(0, 2)
+    .map((w) => w[0])
+    .join('')
+    .toUpperCase()
+}
+
+interface BottomBarProps {
+  navigate: (path: string) => void
+  myName?: string
+}
+
+export function BottomBar({ navigate, myName }: BottomBarProps) {
   const [open, setOpen] = useState(false)
   const wrapRef = useRef<HTMLDivElement>(null)
 
@@ -93,8 +108,19 @@ export function BottomBar({ navigate }: BottomBarProps) {
         onClick={() => {
           go('/cocoon')
         }}
+        aria-label={en.nav.justMe}
       >
-        {en.nav.justMe}
+        {myName !== undefined ? (
+          <span
+            className="face face--sm"
+            style={{ background: faceColor(myName), display: 'inline-flex' }}
+            aria-hidden="true"
+          >
+            <span className="face-initials">{initials(myName)}</span>
+          </span>
+        ) : (
+          en.nav.justMe
+        )}
       </button>
     </nav>
   )

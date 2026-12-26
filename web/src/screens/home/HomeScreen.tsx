@@ -8,6 +8,7 @@ import { Field } from '../../components/ui/Field'
 import { call } from '../../api/index'
 import { en } from '../../copy/en'
 import { CircleRing } from './CircleRing'
+import { Logo } from '../../components/ui/Logo'
 
 type HomeScreenProps = Extract<Page, { show: 'home' }> & {
   navigate: (path: string) => void
@@ -82,6 +83,9 @@ export function HomeScreen({ home, navigate, reload }: Omit<HomeScreenProps, 'sh
     <>
       <PageFrame>
         <div className="screen page-with-bar">
+          <div style={{ marginBottom: 12 }}>
+            <Logo size={28} showWordmark />
+          </div>
           {firstNews !== undefined ? (
             <p className="screen-info" style={{ fontWeight: 500, color: 'var(--ink)' }}>
               {newsHeadline(firstNews)}
@@ -100,7 +104,7 @@ export function HomeScreen({ home, navigate, reload }: Omit<HomeScreenProps, 'sh
           )}
         </div>
       </PageFrame>
-      <BottomBar navigate={navigate} />
+      <BottomBar navigate={navigate} myName={home.me.name} />
     </>
   )
 }
