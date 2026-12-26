@@ -15,7 +15,7 @@ export function DeleteCircleScreen({ circleId }: { circleId: CircleId }) {
   const [state, flow] = useDeleteCircle(circleId)
   if (state.show === 'deleted') return <Deleted name={state.name} />
   if (state.show !== 'ask') return <NotNow show={state.show} again={() => void flow.open()} />
-  return <Ask asked={state} flow={flow} back={`/circles/${circleId}`} />
+  return <Ask asked={state} flow={flow} back={`/circles/${circleId}/care`} />
 }
 
 function Ask({ asked, flow, back }: { asked: Asking; flow: Flow; back: string }) {

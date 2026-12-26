@@ -22,6 +22,7 @@ import { must } from '../support/people'
 import { NOT_FOUND } from '../support/safety'
 import { childs, setMyTag, tagSeen } from '../support/tags'
 import { changePost, createPost, seePost, seesIn, writes } from '../support/timelines'
+import { withoutIds } from '../support/without-ids'
 
 vi.setConfig({ testTimeout: 60_000, hookTimeout: 60_000 })
 
@@ -44,7 +45,7 @@ it('30.8 A child is in no circle at first. Where a parent allows it, everybody s
   must(await allowChild(meera.call, child.id, circle))
   const shown = [{ id: child.id, name: 'Bujji', parents: [{ personId: meera.id, name: 'Meera' }] }]
   expect(must(await childrenIn(arjun.call, circle)).items).toEqual(shown)
-  expect(JSON.stringify(shown)).not.toContain(child.ageBand)
+  expect(withoutIds(shown)).not.toContain(child.ageBand)
   expect((await membersOf(arjun.call, circle)).map(({ name }) => name)).not.toContain('Bujji')
   const postId = await writes(meera.call, 'Hers', [circle], { forChildId: child.id })
   await world.settle()

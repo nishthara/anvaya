@@ -28,7 +28,15 @@ export function DeletedCirclesScreen() {
       title={copy.title}
       heading={<span lang={langs.deletedCircles.title}>{copy.title}</span>}
       back="/me"
-      scene={<p lang={langs.deletedCircles.text}>{circles.length === 0 ? copy.none : copy.text}</p>}
+      scene={
+        circles.length === 0 ? (
+          <p lang={langs.deletedCircles.none} data-step="deleted.none">
+            {copy.none}
+          </p>
+        ) : (
+          <p lang={langs.deletedCircles.text}>{copy.text}</p>
+        )
+      }
     >
       <WhatHappened did={state.data.did} />
       <ul className="lines">
@@ -60,7 +68,7 @@ function WhatHappened({ did }: Pick<DeletedCirclesPage, 'did'>) {
           </Link>
         )}
       </p>
-      <p role="alert" lang={why ? langs.deletedCircles.trouble[why] : undefined}>
+      <p role="alert" lang={why ? langs.deletedCircles.trouble[why] : undefined} data-step="deleted.trouble">
         {why && copy.trouble[why]}
       </p>
     </>

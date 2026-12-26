@@ -2,7 +2,7 @@ import type { Result } from '../api/client'
 import { createAfterSharing } from './after-sharing'
 import { createAsChosen } from './as-chosen'
 import { createFilesUp } from './files-up'
-import { childrenFor, sayYesTo, whereNotAllowed } from './for-child'
+import { childrenFor, sayYesTo, whyNotSent } from './for-child'
 import { troubleWith } from './page'
 import { createPlayer } from './player'
 import type { PostingFlow, PostingNeeds } from './posting-flow'
@@ -131,11 +131,12 @@ export function createPosting({ call, put, listen, sound, start = {} }: PostingN
 
   type No = Extract<Result<unknown>, { ok: false }>
   async function stay({ error, people = [] }: No, now: Writing): Promise<void> {
-    const { forChild, chosen, me } = now
+    const { forChild, chosen, me, to, reader } = now
     const isAboutThem = error === 'said_not_them' || error === 'you_blocked_them'
     if (isAboutThem) change(({ circles }) => ({ circles: whom.refused({ ...now, circles }, error) }))
     const isChild = error === 'child_not_allowed_here' && forChild !== null
-    const notAllowed = isChild ? await whereNotAllowed(call, { childId: forChild, me: me.id }, chosen) : []
+    const personId = to === 'one' ? reader?.personId : undefined
+    const notAllowed = isChild ? await whyNotSent(call, { childId: forChild, me: me.id }, chosen, personId) : []
     // A file may have been cleared meanwhile. AI's reading needs the ones it was made from.
     if (error === 'invalid_request' && !reading.draft()) filesUp.forget()
     change(({ circles }) => {
