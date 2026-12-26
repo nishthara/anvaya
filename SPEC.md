@@ -176,11 +176,18 @@ Arjun is a core member of one circle and an ordinary member of another. A core m
 - **11.9** Each member chooses what they call another, and nobody else sees it.
 - **11.10** A core member can correct the name and language of somebody who hasn't joined, and of nobody who has.
 - **11.11** Everyone can see what they said yes to, and when.
-- **11.12** Closing a circle needs its exact name and a fresh proof of who they are.
+- **11.12** Closing a circle needs its exact name and a fresh proof of who they are. When there is nothing in it that they know of, a yes is enough.
 - **11.13** A core member can add somebody without an account to a circle that is there already. They can then be asked by a private link, and join later, exactly like the first.
 - **11.14** Somebody can pin up to 3 of their circles, in an order of their own. It is the same on every phone, and nobody else sees it.
 - **11.15** For each of their circles they are told when something last arrived there, and whether something there is new for them. What they can’t see changes neither, not even the time.
 - **11.16** One person can be in up to 30 circles, which is a setting. After that they can’t start or join another, and are told why. An invitation stays good until they have left one.
+- **11.17** A closed circle is gone for everybody at once. For 30 days, which is a setting, whoever ran it can bring it back, with everybody who was in it then and what they had put there.
+- **11.18** Invitations, private links, letters on their way, lent voices and each yes to a child end when a circle closes. They don’t come back with it, nor does what was shared there for a child. A parent’s new yes is for everybody who is there then.
+- **11.19** Its name is free at once, and it counts among nobody’s circles. After its days it is deleted for good.
+
+Whoever closes a circle is asked for its name as soon as anything is in it that they can see themselves. What only others know of, such as a letter between two of them, never counts there, or the question would tell them that it exists. So the warning is always the same: everything in it goes, also what they can’t see themselves. The days to bring it back are the same too, and then that is there again.
+
+Nobody can close a circle that an admin has closed (22.10), nor bring one back while an admin has closed it as well, and until that has ended it isn’t deleted either. Once the admin opens it, all its days begin again. Whoever closes their account doesn’t come back with a circle. If nobody else with an account ran it, nobody could bring it back, so it is deleted together with the account. While it is closed, whatever somebody shared with it stays as it is: they can take it out of there, and then change it.
 
 What arrived is what the timeline of that circle shows this person, their own things among it. A letter to only some isn’t on it. New is whatever on that timeline is new to them: what somebody else asked, told or replied, until they have heard it (8.9 and 8.10), and what somebody else posted, wrote to everyone or shared as a memory, until they have opened it (8.11 and 8.12). A letter to only some is marked as new on their own timeline.
 
@@ -282,7 +289,7 @@ Arjun picks two of Appa's stories for his daughter, hands her his phone, and get
 - **Posting for a child.** A six-year-old can't use a phone, so their adult posts for them, in any circle the adult can post in and where the child is allowed (30.8). The adult is the author, with the same rights as over any other post. The nickname is shown only on what they shared for the child, as it is now, and on the envelope of a letter. The child's id is told to nobody but the adult, and naming somebody else's child is refused as if there were none.
 - **Asking for a child.** The question is the adult's, with the same rights as over any other, and it waits before anybody else sees it, as in stage 27. The nickname is there only for whoever can see the question, also on a private link, and goes with the profile. The question is checked without it, and a new nickname never closes the question. The voice helper names only the adult. The answer is a story like any other, so it reaches the child's shelf only when the adult looks at it and puts it there.
 - **A child's recording** is a file like any other of the adult's. Turning it into text sends it to Sarvam, as with any draft, and only when the adult asks for it and has allowed AI.
-- **When the only adult goes, closed wins.** If they leave the circle where they made it, are taken out, stop being a core member, or close their account, or if the circle closes, the profile and its shelf are removed at once. If there is another parent, this one steps back, and the profile stays with the other. Nobody else inherits a child. It costs them a nickname and a list of choices, and coming back means making it again.
+- **When the only adult goes, closed wins.** If they leave the circle where they made it, are taken out, stop being a core member, or close their account, the profile and its shelf are removed at once. If the circle is closed, they go when it is deleted for good, unless a parent has said yes to the child in another circle. If there is another parent, this one steps back, and the profile stays with the other. Nobody else inherits a child. It costs them a nickname and a list of choices, and coming back means making it again.
 - **The shelf** holds stories told by voice in that circle, whose speaker was confirmed and which Sarvam Prism judged a gentle `memory` or `tale`, as for a puppet show. Sad, unsure and unjudged ones can't be put there, and the adult is told why. The adult gives each a title, because the question it answered was never judged.
 - **Seeing it first.** The preview is exactly what the child will get: title, teller, sound and scenes. It carries a mark, and only that mark puts the story on the shelf. If anything about it changes later, such as its scenes or its judgement, or if the adult can no longer hear it, the child can't open it until the adult has looked again.
 - **Taking it back.** When whoever told a story deletes it, it is gone from every shelf. The adult can take it off too.
@@ -334,8 +341,8 @@ Anvaya clears up after itself in the database, in file storage and at outside se
 - **19.2** Asking for a clean-up by hand first shows only what would go: how many and how big, never a name or a word. Nothing goes until it is confirmed.
 - **19.3** It works in small batches, can be stopped and run again safely, and never holds up families using the app.
 - **19.4** It finds files that no record points to, and records whose file is missing. The first are removed after a day, but when more than 20, or more than one in ten, look lost, none is, until somebody confirms how many. The second are reported, never guessed at.
-- **19.5** A family's own things are never cleared by age unless that setting has been turned on. It is off by default.
-- **19.6** Closing a circle removes everything in it, everywhere. So does closing an account, apart from what belongs to other people.
+- **19.5** A family's own things are never cleared by age unless that setting has been turned on. It is off by default. Only a circle that somebody closed goes by itself, after its days (11.19).
+- **19.6** Deleting a closed circle removes everything in it, everywhere. So does closing an account, at once, apart from what belongs to other people.
 - **19.7** Everything can be wiped in one go when the hackathon ends. In the live app that needs the app's name typed in, and is never run by a schedule.
 - **19.8** Each run leaves a short record of what kind, how many and when, and nothing else.
 
@@ -350,6 +357,7 @@ A storage and its database both hold the same made-up id. When they don't match,
 | Events and AI jobs that failed                                                   | `KEEP_FAILED_WORK`    | 30 days       |
 | Records of clean-ups, and of what each day cost                                  | `KEEP_RECORDS`        | 90 days       |
 | Circles nobody has opened                                                        | `KEEP_QUIET_CIRCLES`  | `never`       |
+| Circles that somebody closed                                                     | `KEEP_CLOSED_CIRCLES` | 30 days       |
 
 ### 20. Ways in
 
