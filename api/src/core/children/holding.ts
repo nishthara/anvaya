@@ -31,9 +31,10 @@ export async function changeChild<T>(
     return await db.transaction(async (tx) => {
       const circles = [...(await circlesOf(tx, childId)), ...(await more(tx))]
       await tx.query('select 1 from circle where id = any($1::uuid[]) order by id for share', [circles])
-      await mustStillBeHere(tx, person)
-      // So that nobody gets one child too many by two answers at once.
+      // So that nobody gets one child too many by two answers at once. First, or their account that closes would wait
+      // for us, and we for it.
       await tx.query('select 1 from person where id = $1 for no key update', [person])
+      await mustStillBeHere(tx, person)
       await tx.query('select 1 from child where id = $1 for update', [childId])
       const now = await circlesOf(tx, childId)
       if (now.some((id) => !circles.includes(id))) throw new AnotherCircle()
