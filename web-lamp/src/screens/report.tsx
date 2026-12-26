@@ -3,7 +3,7 @@ import { useState } from 'react'
 import { useReport } from '../../../web/src/flows'
 import type { ReportState } from '../../../web/src/flows'
 import { useLanguage } from '../copy'
-import { Help, NeedHelp } from '../parts/help'
+import { Help } from '../parts/help'
 import { NothingHere } from '../parts/nothing-here'
 import { Page } from '../parts/page'
 import { SafetyTroubleNote } from '../parts/safety-trouble'
@@ -86,7 +86,6 @@ function Choosing({ state: { isSending, trouble }, send, what }: ChoosingProps) 
       >
         {isSending ? sending : go}
       </button>
-      <NeedHelp />
     </Page>
   )
 }
@@ -117,7 +116,6 @@ function Reported({ state: { needsAdmin, isWorking, trouble }, takeBack }: Repor
       >
         {copy.report.takeBack}
       </button>
-      <NeedHelp />
       <Link to="/" className="press">
         {copy.sent.done}
       </Link>

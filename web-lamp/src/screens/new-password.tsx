@@ -2,7 +2,6 @@ import { useState } from 'react'
 import { useNewPassword, useSecret } from '../../../web/src/flows'
 import { useLanguage } from '../copy'
 import { Field } from '../parts/fields'
-import { NeedHelp } from '../parts/help'
 import { Page } from '../parts/page'
 import { Link } from '../../../web-grey/src/router'
 
@@ -54,7 +53,6 @@ function Choose({ secret }: { secret: string | null }) {
           {forgotten[choose]}
         </button>
       </form>
-      <NeedHelp />
     </Page>
   )
 }
@@ -69,7 +67,6 @@ function Then({ is, step }: { is: 'chosen' | 'unusable'; step: string }) {
       <Link to="/" className="press" lang={lang.go} data-step={step}>
         {go}
       </Link>
-      <NeedHelp />
     </Page>
   )
 }

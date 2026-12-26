@@ -7,7 +7,6 @@ import { ChildFields, ChildTroubleNote } from '../parts/child-fields'
 import { ForThisChild } from '../parts/child-posts'
 import { ChildsPlaces } from '../parts/childs-places'
 import { GiveThePhone } from '../parts/hand-over'
-import { NeedHelp } from '../parts/help'
 import { OtherParent } from '../parts/other-parent'
 import { NotNow, Page } from '../parts/page'
 import { ShelfOf } from '../parts/shelf'
@@ -51,7 +50,6 @@ export function ChildScreen({ childId }: { childId: ChildId }) {
         )}
         <Profile page={state.data} flow={flow} />
         {!isShared(places) && <Remove page={state.data} flow={flow} />}
-        <NeedHelp />
       </div>
     </Page>
   )
