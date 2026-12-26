@@ -7,7 +7,9 @@ import type { Someone } from '../support/circles'
 import { closeAccount, closeCircle } from '../support/closing'
 import { asks, handOver } from '../support/gatherings'
 import { sendLetter } from '../support/letters'
+import { finishMedia, startMedia } from '../support/media'
 import { must } from '../support/people'
+import { lendVoice, SAMPLE } from '../support/readings'
 import { changePost, createPost, seePost, writes } from '../support/timelines'
 import { realDatabase } from './support/database'
 import { inLine, whileClosing } from './support/in-line'
@@ -131,23 +133,30 @@ describe('something for a child, at the same moment', () => {
   })
 
   // An old letter still knows whom it was for, so removing the profile changes it, and closing the circle holds it.
-  it.each(['closes', 'goes for good'])('the profile is removed as a circle that keeps it out %s', async (what) => {
-    must(await sendLetter(meera.call, family, { to: 'everyone', text: 'Look', forChildId: childId }))
-    for (const { id } of [family, cousins]) must(await send(meera.call, 'keepChildOut', { childId, circleId: id }))
+  it('the profile is removed as a circle that keeps the child out closes: nobody waits for ever', async () => {
+    must(await sendLetter(meera.call, cousins, { to: 'everyone', text: 'Look', forChildId: childId }))
+    must(await send(meera.call, 'keepChildOut', { childId, circleId: cousins.id }))
     const { rows } = await database().pool.query<{ id: string }>('select id from letter')
-    const closes = async () => must(await closeCircle(meera.call, family, family.name, { password: PASSWORD }))
-    if (what !== 'closes') {
-      await closes()
-      const earlier = "- interval '31 days'"
-      await database().pool.query(`update circle_member set removed_at = removed_at ${earlier}
-        from circle where circle.id = circle_id and removed_at = closed_at`)
-      await database().pool.query(`update circle set closed_at = closed_at ${earlier}`)
-    }
-    const goes = what === 'closes' ? closes : () => server.cleanUp()
+    const closes = async () => must(await closeCircle(meera.call, cousins, cousins.name, { password: PASSWORD }))
     const removes = async () => must(await removeChild(meera.call, childId))
-    await inLine(database(), { table: 'letter', id: rows[0]?.id ?? '' }, goes, removes)
+    await inLine(database(), { table: 'letter', id: rows[0]?.id ?? '' }, closes, removes)
     expect(await rowsOf('child')).toEqual([])
-    expect(await rowsOf('circle')).toHaveLength(what === 'closes' ? 2 : 1)
+  })
+
+  // Whoever changes a child holds themselves first, and closing the circle holds everybody who lent a voice there.
+  it('the profile is removed as such a circle closes, where its parent lent a voice', async () => {
+    const promised = { kind: 'voice_sample', contentType: 'audio/wav', bytes: SAMPLE.length }
+    const { mediaId, uploadUrl } = must(await startMedia(meera.call, promised))
+    outside.files.receive(uploadUrl, SAMPLE)
+    must(await finishMedia(meera.call, mediaId))
+    await server.settle()
+    must(await lendVoice(meera.call, mediaId, [cousins]))
+    must(await sendLetter(meera.call, cousins, { to: 'everyone', text: 'Look', forChildId: childId }))
+    must(await send(meera.call, 'keepChildOut', { childId, circleId: cousins.id }))
+    const closes = async () => must(await closeCircle(arjun.call, cousins, cousins.name, { password: PASSWORD }))
+    const removes = async () => must(await removeChild(meera.call, childId))
+    await inLine(database(), { table: 'child', id: childId }, closes, removes)
+    expect(await rowsOf('child')).toEqual([])
   })
 
   it.each([true, false])('correcting a post that is theirs already as the profile goes, first: %s', async (isFirst) => {

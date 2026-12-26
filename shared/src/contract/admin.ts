@@ -101,8 +101,8 @@ export const admin = endpoints({
     }),
   },
   /**
-   * Not by whoever reported it: `not_yours_to_decide`. `look_again` when somebody has added something since the
-   * `version` that they saw. Then nothing is decided. Let through, it can still be closed: see `stillClosed`.
+   * Not by whoever reported it: `not_yours_to_decide`. `look_again` when somebody has added something, or the other admin
+   * has decided, since the `version` that they saw. Then nothing is decided. Let through, it can still be closed: see `stillClosed`.
    */
   decideCase: {
     method: 'PUT',

@@ -70,7 +70,10 @@ export const lookAt = (call: Call, caseId: string) =>
 export async function decide(call: Call, caseId: string, decision: 'open' | 'closed') {
   if (lastSeen.get(call)?.get(caseId) === undefined) await seeCase(call, caseId)
   const version = lastSeen.get(call)?.get(caseId) ?? 1
-  return send<object>(call, 'decideCase', { caseId, decision, version })
+  const answer = await send<object>(call, 'decideCase', { caseId, decision, version })
+  // They know of their own decision.
+  if (answer.ok) lastSeen.get(call)?.set(caseId, version + 1)
+  return answer
 }
 export const shutDown = (call: Call, caseId: string, of: 'account' | 'circle', how: 'now' | 'good') =>
   send<object>(call, 'shutDown', { caseId, of, for: how })

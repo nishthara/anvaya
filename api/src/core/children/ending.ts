@@ -66,27 +66,26 @@ export async function endWithoutParents(tx: DatabasePort, childId: ChildId, now:
 }
 
 /**
- * A circle closes, or is deleted. Whoever changes a child holds the child first and then what was made for it, so nothing
- * of the circle may be held before this. The circle itself is locked already.
+ * Every child that something in this circle names. Whoever changes a child holds the child first and then what was made
+ * for it, so nothing of the circle may be held before this. The circle itself is locked already.
  */
-export async function holdChildrenOf(tx: DatabasePort, circleId: CircleId): Promise<void> {
-  await tx.query(`select 1 from child where circle_id = $1 or ${IS_USED_IN} order by id for update`, [circleId])
+export function holdChildrenOf(tx: DatabasePort, circleId: CircleId): Promise<{ id: ChildId }[]> {
+  return tx.query<{ id: ChildId }>(
+    `select id from child
+      where id in (select child_id from child_circle where circle_id = $1
+                   union select child_id from post join post_circle on post_id = post.id where circle_id = $1
+                   union select child_id from letter where circle_id = $1
+                   union select child_id from turn join thread on thread.id = thread_id where circle_id = $1
+                   union select of_child_id from tag where circle_id = $1
+                   union select tag_of_child_id from invitation where circle_id = $1)
+      order by id for update`,
+    [circleId],
+  )
 }
-
-/** As SQL over `child`: something in circle `$1` names them. */
-const IS_USED_IN = `id in (
-  select child_id from child_circle where circle_id = $1
-   union select child_id from post join post_circle on post_id = post.id where circle_id = $1
-   union select child_id from letter where circle_id = $1
-   union select child_id from turn join thread on thread.id = thread_id where circle_id = $1
-   union select of_child_id from tag where circle_id = $1
-   union select tag_of_child_id from invitation where circle_id = $1)`
 
 /** The circle is one without children from now on. It must be held against any other change. */
 export async function endAllIn(tx: DatabasePort, circleId: CircleId, now: Date): Promise<void> {
-  const here = await tx.query<{ id: ChildId }>(`select id from child where ${IS_USED_IN} order by id for update`, [
-    circleId,
-  ])
+  const here = await holdChildrenOf(tx, circleId)
   if (here.length === 0) return
   await endIn(tx, { childIds: here.map(({ id }) => id), circleId, now, wasHere: true })
   await tx.query('delete from child_circle where circle_id = $1', [circleId])
