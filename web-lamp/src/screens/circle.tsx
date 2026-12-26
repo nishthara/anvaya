@@ -125,6 +125,9 @@ function People({ circle: { id: circleId, members }, me, tagOff, takeOffTag }: P
         <div className="stack tight">
           <b className="sign">{tapped.callName ?? tapped.name}</b>
           <SomebodysTag key={tapped.id} one={tapped} isCore={isCore} tagOff={tagOff} takeOff={takeOffTag} />
+          <Link to={`/post?circle=${circleId}&person=${tapped.id}`} className="word" data-step="post.open-to-one">
+            {copy.toOne.write({ name: tapped.callName ?? tapped.name })}
+          </Link>
           <WrongName kind="person" id={tapped.id} />
         </div>
       )}
