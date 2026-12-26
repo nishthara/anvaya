@@ -4,7 +4,6 @@ import type { ProfileState } from '../../../web/src/flows'
 import { useLanguage } from '../copy'
 import { CheckNote } from '../parts/check-note'
 import { Choice, Field, LanguageChoice } from '../parts/fields'
-import { NeedHelp } from '../parts/help'
 import { MayAi } from '../parts/may-ai'
 import { NotNow, Page } from '../parts/page'
 import { figureOf } from '../puppets/who'
@@ -67,7 +66,6 @@ export function MeScreen() {
       </div>
       <div className="stack roomy aside">
         <Fields state={state} flow={flow} />
-        <NeedHelp />
       </div>
     </Page>
   )
