@@ -19,6 +19,7 @@ export { keepForThePolice } from './child-case'
 export { closeName } from './opening'
 export { createClosedFiles } from './closed-files'
 export { holdCheck } from './held'
+export type { Held as CheckHeld } from './held'
 export { watched } from './watched'
 
 /**

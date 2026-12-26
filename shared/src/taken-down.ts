@@ -1,0 +1,36 @@
+import { z } from 'zod'
+import { CircleId, TakenDownId } from './ids'
+import { Named, Timestamp } from './models'
+
+/** What can be taken down. A story told as an answer is only a voice, and never has a picture. */
+export const CanBeTakenDown = z.object({ kind: z.enum(['post', 'memory']), id: z.uuid() })
+export type CanBeTakenDown = z.infer<typeof CanBeTakenDown>
+
+/** For whoever took something down or out. There is no copy of it, only what it was and whose. */
+export const TakenDown = z.object({
+  id: TakenDownId,
+  kind: CanBeTakenDown.shape.kind,
+  circleId: CircleId,
+  author: Named,
+  takenAt: Timestamp,
+  /** Its author asks whether it may come back. Nobody has to answer. */
+  isAskedFor: z.boolean(),
+  /** An admin has looked at it since, and its author may share it there again. */
+  adminsLetItBack: z.boolean(),
+})
+export type TakenDown = z.infer<typeof TakenDown>
+
+/**
+ * For its author alone: somebody would rather not have it in this circle. It is the same whoever that was, and whatever
+ * their reason. It is no report.
+ */
+export const DownHere = z.object({
+  id: TakenDownId,
+  circleId: CircleId,
+  /** They can share it there again now. */
+  mayReturn: z.boolean(),
+  hasAsked: z.boolean(),
+  /** After `closed` it stays down, unless whoever took it down says yes. */
+  admins: z.enum(['not_asked', 'waiting', 'closed', 'ended']),
+})
+export type DownHere = z.infer<typeof DownHere>

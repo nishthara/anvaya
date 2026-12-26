@@ -3014,6 +3014,9 @@
             "schema": {
               "$ref": "#/components/schemas/NewcomerId"
             }
+          },
+          {
+            "$ref": "#/components/parameters/person"
           }
         ],
         "responses": {
@@ -3088,6 +3091,9 @@
             "schema": {
               "$ref": "#/components/schemas/NewcomerId"
             }
+          },
+          {
+            "$ref": "#/components/parameters/person"
           }
         ],
         "responses": {
@@ -6118,6 +6124,410 @@
                 }
               }
             }
+          },
+          "400": {
+            "$ref": "#/components/responses/BadRequest"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          },
+          "404": {
+            "$ref": "#/components/responses/NotFound"
+          },
+          "405": {
+            "$ref": "#/components/responses/MethodNotAllowed"
+          },
+          "409": {
+            "$ref": "#/components/responses/Conflict"
+          },
+          "410": {
+            "$ref": "#/components/responses/Gone"
+          },
+          "413": {
+            "$ref": "#/components/responses/ContentTooLarge"
+          },
+          "415": {
+            "$ref": "#/components/responses/UnsupportedMediaType"
+          },
+          "429": {
+            "$ref": "#/components/responses/TooManyRequests"
+          },
+          "500": {
+            "$ref": "#/components/responses/InternalServerError"
+          },
+          "501": {
+            "$ref": "#/components/responses/NotImplemented"
+          },
+          "503": {
+            "$ref": "#/components/responses/ServiceUnavailable"
+          }
+        }
+      }
+    },
+    "/v1/circles/{circleId}/removals": {
+      "post": {
+        "operationId": "takeDown",
+        "summary": "Take a post or a memory down in a circle, because your child is in it. Its author keeps it",
+        "tags": [
+          "Children"
+        ],
+        "security": [
+          {
+            "session": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "circleId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "$ref": "#/components/schemas/CircleId"
+            }
+          },
+          {
+            "$ref": "#/components/parameters/person"
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "what": {
+                    "$ref": "#/components/schemas/CanBeTakenDown"
+                  }
+                },
+                "required": [
+                  "what"
+                ]
+              }
+            }
+          }
+        },
+        "responses": {
+          "204": {
+            "description": "Done. There is nothing more to say."
+          },
+          "400": {
+            "$ref": "#/components/responses/BadRequest"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          },
+          "404": {
+            "$ref": "#/components/responses/NotFound"
+          },
+          "405": {
+            "$ref": "#/components/responses/MethodNotAllowed"
+          },
+          "409": {
+            "$ref": "#/components/responses/Conflict"
+          },
+          "410": {
+            "$ref": "#/components/responses/Gone"
+          },
+          "413": {
+            "$ref": "#/components/responses/ContentTooLarge"
+          },
+          "415": {
+            "$ref": "#/components/responses/UnsupportedMediaType"
+          },
+          "429": {
+            "$ref": "#/components/responses/TooManyRequests"
+          },
+          "500": {
+            "$ref": "#/components/responses/InternalServerError"
+          },
+          "501": {
+            "$ref": "#/components/responses/NotImplemented"
+          },
+          "503": {
+            "$ref": "#/components/responses/ServiceUnavailable"
+          }
+        }
+      }
+    },
+    "/v1/me/removals": {
+      "get": {
+        "operationId": "seeTakenDown",
+        "summary": "See what you took down in a circle",
+        "tags": [
+          "Children"
+        ],
+        "security": [
+          {
+            "session": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Here it is.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "items": {
+                      "type": "array",
+                      "items": {
+                        "$ref": "#/components/schemas/TakenDown"
+                      }
+                    },
+                    "next": {
+                      "type": [
+                        "string",
+                        "null"
+                      ]
+                    }
+                  },
+                  "required": [
+                    "items",
+                    "next"
+                  ]
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/BadRequest"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          },
+          "404": {
+            "$ref": "#/components/responses/NotFound"
+          },
+          "405": {
+            "$ref": "#/components/responses/MethodNotAllowed"
+          },
+          "409": {
+            "$ref": "#/components/responses/Conflict"
+          },
+          "410": {
+            "$ref": "#/components/responses/Gone"
+          },
+          "413": {
+            "$ref": "#/components/responses/ContentTooLarge"
+          },
+          "415": {
+            "$ref": "#/components/responses/UnsupportedMediaType"
+          },
+          "429": {
+            "$ref": "#/components/responses/TooManyRequests"
+          },
+          "500": {
+            "$ref": "#/components/responses/InternalServerError"
+          },
+          "501": {
+            "$ref": "#/components/responses/NotImplemented"
+          },
+          "503": {
+            "$ref": "#/components/responses/ServiceUnavailable"
+          }
+        }
+      }
+    },
+    "/v1/me/removals/{takenDownId}": {
+      "delete": {
+        "operationId": "letItBack",
+        "summary": "Say yes to something you took down",
+        "tags": [
+          "Children"
+        ],
+        "security": [
+          {
+            "session": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "takenDownId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "$ref": "#/components/schemas/TakenDownId"
+            }
+          },
+          {
+            "$ref": "#/components/parameters/person"
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "Done. There is nothing more to say."
+          },
+          "400": {
+            "$ref": "#/components/responses/BadRequest"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          },
+          "404": {
+            "$ref": "#/components/responses/NotFound"
+          },
+          "405": {
+            "$ref": "#/components/responses/MethodNotAllowed"
+          },
+          "409": {
+            "$ref": "#/components/responses/Conflict"
+          },
+          "410": {
+            "$ref": "#/components/responses/Gone"
+          },
+          "413": {
+            "$ref": "#/components/responses/ContentTooLarge"
+          },
+          "415": {
+            "$ref": "#/components/responses/UnsupportedMediaType"
+          },
+          "429": {
+            "$ref": "#/components/responses/TooManyRequests"
+          },
+          "500": {
+            "$ref": "#/components/responses/InternalServerError"
+          },
+          "501": {
+            "$ref": "#/components/responses/NotImplemented"
+          },
+          "503": {
+            "$ref": "#/components/responses/ServiceUnavailable"
+          }
+        }
+      }
+    },
+    "/v1/removals/{takenDownId}/question": {
+      "put": {
+        "operationId": "askForItBack",
+        "summary": "Ask whether something of yours may come back",
+        "tags": [
+          "Children"
+        ],
+        "security": [
+          {
+            "session": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "takenDownId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "$ref": "#/components/schemas/TakenDownId"
+            }
+          },
+          {
+            "$ref": "#/components/parameters/person"
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "Done. There is nothing more to say."
+          },
+          "400": {
+            "$ref": "#/components/responses/BadRequest"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          },
+          "404": {
+            "$ref": "#/components/responses/NotFound"
+          },
+          "405": {
+            "$ref": "#/components/responses/MethodNotAllowed"
+          },
+          "409": {
+            "$ref": "#/components/responses/Conflict"
+          },
+          "410": {
+            "$ref": "#/components/responses/Gone"
+          },
+          "413": {
+            "$ref": "#/components/responses/ContentTooLarge"
+          },
+          "415": {
+            "$ref": "#/components/responses/UnsupportedMediaType"
+          },
+          "429": {
+            "$ref": "#/components/responses/TooManyRequests"
+          },
+          "500": {
+            "$ref": "#/components/responses/InternalServerError"
+          },
+          "501": {
+            "$ref": "#/components/responses/NotImplemented"
+          },
+          "503": {
+            "$ref": "#/components/responses/ServiceUnavailable"
+          }
+        }
+      }
+    },
+    "/v1/removals/{takenDownId}/admins": {
+      "put": {
+        "operationId": "askAdminsAboutIt",
+        "summary": "Ask the admins whether something of yours may come back",
+        "tags": [
+          "Children"
+        ],
+        "security": [
+          {
+            "session": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "takenDownId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "$ref": "#/components/schemas/TakenDownId"
+            }
+          },
+          {
+            "$ref": "#/components/parameters/person"
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "letsAnAdminSeeIt": {
+                    "type": "boolean",
+                    "const": true
+                  }
+                },
+                "required": [
+                  "letsAnAdminSeeIt"
+                ]
+              }
+            }
+          }
+        },
+        "responses": {
+          "204": {
+            "description": "Done. There is nothing more to say."
           },
           "400": {
             "$ref": "#/components/responses/BadRequest"
@@ -17140,7 +17550,8 @@
               "disputed",
               "child",
               "reported",
-              "order"
+              "order",
+              "taken_down"
             ]
           },
           "about": {
@@ -17387,6 +17798,27 @@
         "type": "string",
         "format": "uuid",
         "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+      },
+      "CanBeTakenDown": {
+        "type": "object",
+        "properties": {
+          "kind": {
+            "type": "string",
+            "enum": [
+              "post",
+              "memory"
+            ]
+          },
+          "id": {
+            "type": "string",
+            "format": "uuid",
+            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+          }
+        },
+        "required": [
+          "kind",
+          "id"
+        ]
       },
       "Change": {
         "type": "string",
@@ -18002,6 +18434,39 @@
           "status",
           "landsAt",
           "landsOn"
+        ]
+      },
+      "DownHere": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "$ref": "#/components/schemas/TakenDownId"
+          },
+          "circleId": {
+            "$ref": "#/components/schemas/CircleId"
+          },
+          "mayReturn": {
+            "type": "boolean"
+          },
+          "hasAsked": {
+            "type": "boolean"
+          },
+          "admins": {
+            "type": "string",
+            "enum": [
+              "not_asked",
+              "waiting",
+              "closed",
+              "ended"
+            ]
+          }
+        },
+        "required": [
+          "id",
+          "circleId",
+          "mayReturn",
+          "hasAsked",
+          "admins"
         ]
       },
       "Email": {
@@ -18860,6 +19325,12 @@
           },
           "check": {
             "$ref": "#/components/schemas/Check"
+          },
+          "takenDown": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/DownHere"
+            }
           }
         },
         "required": [
@@ -19246,6 +19717,12 @@
               "$ref": "#/components/schemas/Wait"
             }
           },
+          "takenDown": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/DownHere"
+            }
+          },
           "createdAt": {
             "anyOf": [
               {
@@ -19337,6 +19814,12 @@
             "type": "array",
             "items": {
               "$ref": "#/components/schemas/Wait"
+            }
+          },
+          "takenDown": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/DownHere"
             }
           },
           "createdAt": {
@@ -19896,6 +20379,12 @@
             "type": "array",
             "items": {
               "$ref": "#/components/schemas/Wait"
+            }
+          },
+          "takenDown": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/DownHere"
             }
           },
           "createdAt": {
@@ -20510,6 +20999,50 @@
         "maxLength": 80
       },
       "TagId": {
+        "type": "string",
+        "format": "uuid",
+        "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+      },
+      "TakenDown": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "$ref": "#/components/schemas/TakenDownId"
+          },
+          "kind": {
+            "type": "string",
+            "enum": [
+              "post",
+              "memory"
+            ]
+          },
+          "circleId": {
+            "$ref": "#/components/schemas/CircleId"
+          },
+          "author": {
+            "$ref": "#/components/schemas/Named"
+          },
+          "takenAt": {
+            "$ref": "#/components/schemas/Timestamp"
+          },
+          "isAskedFor": {
+            "type": "boolean"
+          },
+          "adminsLetItBack": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "id",
+          "kind",
+          "circleId",
+          "author",
+          "takenAt",
+          "isAskedFor",
+          "adminsLetItBack"
+        ]
+      },
+      "TakenDownId": {
         "type": "string",
         "format": "uuid",
         "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"

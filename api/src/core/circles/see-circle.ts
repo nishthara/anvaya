@@ -36,7 +36,7 @@ function readMembers(
 ): Promise<Member[]> {
   return db.query<Member>(
     `select person.id, ${nameFor('person', '$2')} as name, person.language, person.login_id is not null as joined, ${cityFor('$2')} as city,
-            case when ${maySeePictureOf('person.id', '$2')} then person.picture_id end as "pictureId",
+            case when ${maySeePictureOf('person', '$1', '$2')} then person.picture_id end as "pictureId",
             member.role, (select ${tagFor('$2')} from tag
               where tag.circle_id = $1 and tag.person_id = person.id and not tag.is_suggestion) as tag, called.name as "callName", case when host.id is not null then ${named('host')} end as "invitedBy",
             case when member.was_here_before and person.login_id is not null and person.id <> $2 then

@@ -42,7 +42,7 @@ Every error code is in `shared/src/errors.ts`. Give each one plain words in `web
 
 `web/src/flows/` does everything about opening an account, starting a circle, inviting, joining, asking, answering, listening, a circle's page and sharing except the looks and the words. Any design can stand on it, and [`integrate-it`](#the-steps) can play any design that does.
 
-1. Take a hook from `web/src/flows`: `useSignUp`, `useSignIn`, `useStartCircle`, `useInvite`, `useJoin`, `useHome`, `useCircle`, `useDeleteCircle`, `useDeletedCircles`, `useThing`, `useFile`, `useSounds`, `usePosting`, `useAsk`, `useGathering`, `useSide`, `useTimeline`, `useNewMemory`, `useMyVoice`, `useAloud`, `useProfile`, `useWaysIn`, `useChildren`, `useChild`, `useChildCircles`, `useParentRequests`, `useNewHere`, `useMyTag`, `useSuggestedIn`, `useLettersOut`, `useAnswer`, `useTell`, `useListen`, `useReport`, `useReports`, `useBlocking`, `useDispute` or `useAdmin`. Each gives `[state, flow]`.
+1. Take a hook from `web/src/flows`: `useSignUp`, `useSignIn`, `useStartCircle`, `useInvite`, `useJoin`, `useHome`, `useCircle`, `useDeleteCircle`, `useDeletedCircles`, `useThing`, `useFile`, `useSounds`, `usePosting`, `useAsk`, `useGathering`, `useSide`, `useTimeline`, `useNewMemory`, `useMyVoice`, `useAloud`, `useProfile`, `useWaysIn`, `useChildren`, `useChild`, `useChildCircles`, `useParentRequests`, `useNewHere`, `useSomebodyNew`, `useMyTag`, `useSuggestedIn`, `useLettersOut`, `useAnswer`, `useTell`, `useListen`, `useReport`, `useReports`, `useBlocking`, `useDispute` or `useAdmin`. Each gives `[state, flow]`.
 2. Show what `state.show` says, with a `switch`. TypeScript then tells you which state you forgot, and which facts each one has.
 3. Every other change is a call on `flow`, such as `flow.record()` or `flow.send()`. None of them throws. What went wrong is in `state.trouble`, as a short name. Give each name its words in your copy file.
 4. Call `flow.open()` to try again, and after signing in. Opening and closing with the screen happens by itself.
@@ -91,17 +91,19 @@ For somebody's own timeline:
 
 For a story in somebody's voice:
 
-- `useMyVoice` lends one's own. Show every one of `VOICE_PROMISES` before `agree(true)`, and choose nothing for them, neither the yes nor a circle. It wants a recording made for this, of 3 to 14 seconds. `isReadyToLend(state)` is for the button. Once it is `lent`, other circles need no new recording, but a new yes. Before `takeBack()`, say what it deletes.
+- `useMyVoice` lends one's own. Show every one of `VOICE_PROMISES` before `agree(true)`, and choose nothing for them, neither the yes nor a circle. It wants a recording made for this, of 3 to 14 seconds. `isReadyToLend(state)` is for the button. Once it is `lent`, other circles need no new recording, but a new yes. Before `takeBack()`, say what it deletes. While it `isVoiceBusy(state)`, nothing of it can change, so disable the circles and the yes. At `signed_out`, call `signedIn()` once they are in again: it goes on with what they pressed, lending or taking back, only when nothing was changed since.
 - `useAloud(circleId)` has the `tales` on our shelf, the `voices` lent there, and the `readings`. `ask({ taleId, language, voiceOf })` has one read. With `inStandard`, say that it comes in the standard voice. `play`, `quiet` and `remove` are for each reading, and `remove` only while `mayDelete`.
 - **On each reading, also while it plays, say that AI made it, whose voice it copies, and that it is no recording of them.** It never looks like a story that they told.
-- At `toConfirm`, ask "Is this really Paati?", and give the answer to `isThem`. Only after a yes can her voice be in `voices`. Don't say that she has lent it.
+- At `toConfirm`, which has only those whom this reader invited and who have no card, ask "Is this really Paati?", and give the answer to `isThem`. Only after a yes can her voice be in `voices`. Don't say that she has lent it.
 
 For sharing something, `usePosting({ circleId })`, where a circle is only what they came from:
 
 - One screen can have it all: words, a recording, up to nine pictures or films with `add(files, 'picture')`, and paper with `add(files, 'page')`. They go together. Show what is in it, also what isn't on the part they look at. `FILE_TYPES` is for `accept`.
-- `when` is `now`, a `day`, or `slow_post`. Now makes one post for all `chosen` circles. The other two make a letter for each circle, which its people see as an envelope until it lands. `happened` counts only for a post.
+- `when` is `now`, a `day`, or `slow_post`. Now makes one post for all `chosen` circles. The other two make a letter for each circle, which its people see as an envelope until it lands. `happened` counts only for a post, so ask for it only when `isPost(state)`.
+- `sendTo('one')` and `chooseReader(personId)` send it to one person in one circle, always as a letter, also when it goes now. Coming from somebody, start with `usePosting({ circleId, personId })`. `readers` are all the others there. Those who are `not_joined` stand there too but can't be chosen, and `instead` says what works. The button names `reader`, never the circle, and so does the page afterwards: each thing then has `only`, which says how far it is.
+- When `reader.may` is `ask`, it can go, and it waits. Ask there whether it is them, before and after, and give the answer to `isThem`. At `no` and `blocked` it can't be sent: say why. While `wasNoHere`, offer a small yes, because it may have been a slip.
 - `read('voice')` and `read('page')` have AI write down the recording or type out the paper, only when they ask. At `may_we`, ask for their yes and call `allowAi()`. The words come into `words`: ask them to check, show what is `doubtful`, and keep the paper beside it.
-- `isReadyToPost(state)` is for the button. Every trouble leaves everything as it was. At `check_needed`, say what is checked and call `agree()`. At `city_needed`, name those in `cityNeeded`. Those in `sentTo` have their letter already, and `send()` goes on with the others.
+- `isReadyToPost(state)` is for the button. Every trouble leaves everything as it was. While it is `sending`, nothing that goes can change, so disable what chooses it. What AI writes meanwhile comes into `words` afterwards, and then they press "Send" once more. At `signed_out`, call `signedIn()` once they are in again, never `send()`. At `check_needed`, say what is checked and call `agree()`. At `city_needed`, name those in `cityNeeded`. Those in `sentTo` have their letter already, and `send()` goes on with the others.
 - At `shared`, look at each `check`, first at its `help`. While it is `checking`, `waiting`, `held` or `too_long`, nobody else sees the thing, so don't say that it is shared.
 - What goes to a circle goes through `web/src/flows/sharing.ts` and nowhere else.
 
@@ -308,6 +310,11 @@ Sharing something, at `/post?circle=...`, and what its writer can do with it aft
 | `post.file`                                                           | Each file that was chosen                                                                      |
 | `post.read`, `post.allow-ai`                                          | Having AI write it down or type it out, and saying yes to AI                                   |
 | `post.circle`                                                         | Each circle, when there are several                                                            |
+| `post.open-to-one`                                                    | On the card of a person in a circle: to this page, with that person chosen                     |
+| `post.to-everybody`, `post.to-one`                                    | Whom it is for, once a circle with somebody else in it is chosen                               |
+| `post.reader`, `post.instead`                                         | Each person there. For somebody who hasn't joined, what works instead                          |
+| `post.only`, `post.not-to-them`                                       | That nobody else learns of it (not beside `post.allow-child`), or why it can't go to them      |
+| `post.is-them`, `post.not-them`                                       | Whether it is really them, before it goes and afterwards while it waits                        |
 | `post.when-now`, `post.when-slow`, `post.when-day`, `post.day`        | When, and the field for the day                                                                |
 | `post.happened`, `post.year`                                          | Optional. Opening the date when it happened, and its year                                      |
 | `post.send`, `post.agree`                                             | Sharing it, and agreeing to the check first                                                    |
@@ -359,25 +366,33 @@ Children, at `/children`, and one of them at `/children/:childId`:
 
 Saying that something is wrong, on anything that somebody else shared. What they reported is at `/me/reports`, and whom they blocked at `/me/blocked`:
 
-| Step                                              | On what                                                                              |
-| ------------------------------------------------- | ------------------------------------------------------------------------------------ |
-| `report.open`                                     | "Something is wrong here", or `openQuestion` and `openStory` where both are          |
-| `circle.person`                                   | Somebody else on the page of a circle. A tap shows what can be done about them       |
-| `report.person`, `report.circle`, `report.thread` | "Something is wrong with this name", of somebody, of a circle and of a story's title |
-| `report.kind`                                     | Each kind of harm to choose                                                          |
-| `report.only-an-admin`                            | Seen for `child_sexual` before they send it: only an admin can open it again         |
-| `report.send`, `report.done`                      | Sending it, and seen once it arrived                                                 |
-| `report.take-back`, `report.taken-back`           | Right afterwards or in the list, and seen once it was done                           |
-| `reports.open`, `reports.report`                  | From their own page to the list, and each of them                                    |
-| `blocking.open`                                   | From their own page to whom they blocked                                             |
-| `blocking.who`                                    | Each person who can be blocked                                                       |
-| `blocking.means`, `blocking.yes`, `blocking.keep` | After what it does was said: blocking them, or not                                   |
-| `blocking.blocked`, `blocking.unblock`            | Each person they blocked, and the button in it                                       |
-| `blocking.done`                                   | Seen once either was done                                                            |
-| `dispute.open`                                    | "Ask somebody to look", on what is held                                              |
-| `dispute.yes`, `dispute.no`                       | After what an admin sees was said                                                    |
-| `dispute.waits`, `dispute.answered`               | Seen while they wait, and once an admin looked and it stays closed                   |
-| `dispute.changing`                                | "If you change it, we look again", under whatever is held and can be changed         |
+| Step                                                      | On what                                                                                            |
+| --------------------------------------------------------- | -------------------------------------------------------------------------------------------------- |
+| `report.open`                                             | "Something is wrong here", or `openQuestion` and `openStory` where both are                        |
+| `circle.person`                                           | Somebody else on the page of a circle. A tap shows what can be done about them                     |
+| `report.person`, `report.circle`, `report.thread`         | "Something is wrong with this name", of somebody, of a circle and of a story's title               |
+| `report.kind`                                             | Each kind of harm to choose                                                                        |
+| `report.only-an-admin`                                    | Seen for `child_sexual` before they send it: only an admin can open it again                       |
+| `report.send`, `report.done`                              | Sending it, and seen once it arrived                                                               |
+| `report.take-back`, `report.taken-back`                   | Right afterwards or in the list, and seen once it was done                                         |
+| `reports.open`, `reports.report`                          | From their own page to the list, and each of them                                                  |
+| `taking.child`, `taking.runs`                             | "My child is in this", and "Take it out of this circle", on somebody else's post or memory         |
+| `taking.sure`, `taking.circle`, `taking.yes`, `taking.no` | What it does, each circle to choose when there are several, and the two answers                    |
+| `taking.done`                                             | On from there, once it is out                                                                      |
+| `taken.open`, `taken.thing`, `taken.asked`, `taken.allow` | From their own page to what they took out, each of them, that its author asks, and letting it back |
+| `taken.trouble`                                           | Why letting it back did not work                                                                   |
+| `out.line`, `out.may-return`                              | For its author, one for each circle, and that they can share it there again                        |
+| `out.ask`, `out.asked`                                    | Asking whoever took it out, and seen once they have                                                |
+| `out.ask-admins`, `out.yes-ask-admins`, `out.admins`      | Asking an admin, the yes to them seeing it, and how that stands                                    |
+| `blocking.open`                                           | From their own page to whom they blocked                                                           |
+| `blocking.who`                                            | Each person who can be blocked                                                                     |
+| `blocking.means`, `blocking.yes`, `blocking.keep`         | After what it does was said: blocking them, or not                                                 |
+| `blocking.blocked`, `blocking.unblock`                    | Each person they blocked, and the button in it                                                     |
+| `blocking.done`                                           | Seen once either was done                                                                          |
+| `dispute.open`                                            | "Ask somebody to look", on what is held                                                            |
+| `dispute.yes`, `dispute.no`                               | After what an admin sees was said                                                                  |
+| `dispute.waits`, `dispute.answered`                       | Seen while they wait, and once an admin looked and it stays closed                                 |
+| `dispute.changing`                                        | "If you change it, we look again", under whatever is held and can be changed                       |
 
 The pages of the two admins, at `/admin`. Nothing in the app leads there:
 
@@ -426,6 +441,7 @@ The name of a field may be on the field itself, or on what is around it.
 - **Without a story,** at `no_story_yet`, no `listen.*` step has to be there. They come with `story`.
 - **`ask.who` may be missing** once somebody is chosen, because there is nothing left to tap. The people may stay on the screen, to choose somebody else.
 - **A thing without a name in the tables,** such as "Say it again", "Share" or "Try again", needs none. Don't make one up.
+- **While it is `sending`, nothing that goes can change** in `useAsk`, `useSayTo`, `useSide` and `useTell`, also while it waits for `agree()` or `allowChild()`. So disable what chooses it. At `signed_out`, call `signedIn()` once they are in again, never `send()`: it goes only when nothing was changed since, and otherwise they press "Send" once more.
 - **Where a flow gives a promise,** write `void flow.send()`. These give none, so leave `void` out: `close`, `quiet`, `choose`, `write`, `playBack`, `allowAi`, and `recordAgain` in `useAsk`.
 - **Look at `check.help` before `check.status`.** When it is true, show where to find help, also at `fine`. It is easy to forget, and it matters most. [Where to find help](#where-to-find-help) has the numbers and the words.
 - `shareLink(url, text)` needs both, and says what came of it.
@@ -719,7 +735,7 @@ They have to be in sight before he can record. The question and the big button c
 - A person or a circle may be called "?" until a first name was checked.
 - `report` hides something at once. `seeReports` and `takeBackReport` bring it back, but nothing that anybody reported as `child_sexual`: say before that only an admin can open it again. `too_many_tries` is after 10 in a day.
 - `block` and `unblock`. Say before: "They won't be told. You still share a circle, and won't see their picture or what they share there." Sending to somebody you blocked is `you_blocked_them`.
-- A core member can use `takeOutPost`, `takeOutMemory` and `takeOutStory`. The author keeps it. Sharing it there again is `taken_out`.
+- A core member can use `takeOutPost`, `takeOutMemory` and `takeOutStory`. The author keeps it. Sharing a post or memory there again is `taken_out`, but its author can ask for it back, and whoever took it out, or an admin, can allow that: see `takenDown` in [the part about children](#children).
 
 ### Reporting, blocking, and asking a person
 
@@ -885,10 +901,19 @@ A child has no account. A core member keeps a profile for their own child, choos
   - `useChildCircles(childId)` has `places`, each with what it `is`. `allowed`. `waits_for_me`: "Meera has said yes. The child is there once you say yes too." `waits_for_other`: "It waits for Meera's yes." `out`. `without_children`: nothing to press. When `amIn` is false, only the other parent is in that circle: show its name, never as a link. `allow` and `keepOut` change this parent's own yes.
   - `other` is the second parent, who may not have answered yet: "Meera has been asked." Without one, `mayAsk` has whom to ask, and `askParent` asks. Say before that they decide as much as this one then, that the child goes from every circle they don't say yes to, and that nobody can put them out again.
   - `useParentRequests` is for whoever is asked. `useHome` has the same as `parentRequests`, because they may never have opened `/children`. Begin with every circle off, and say that the child goes from those that stay off. At `look_again` it was taken back or has changed.
-  - `useNewHere()` is for the home, and `useNewHere(childId)` for the child's page. `asks` are the questions to show, one at a time: "Ravi is new in Raman family. Ravi can't see Kuttima here yet.", with `letSee` and `notNow`. Say what a yes means (`means`). `did` says afterwards about whom it was and whose yes is still missing. `useHome` has the same as `newcomers`. `others` belong on the child's page beside the circle: whoever got a "not now", with the yes still to press, whoever waits for the other parent, whoever they have yet to confirm, and, where `person` is null, that somebody new is in a circle they aren't in, where the other parent decides. The words are in `newHere`.
+  - `useSomebodyNew()` is for the home and `useSomebodyNew(circleId)` for the circle's page: one card for each new person, with everything that is asked about them. Show at most three on the home, and the others behind "More people are new". One answer, and nobody asks again. When only half of it arrives, the card stays, and still says what a yes opens. Say that they see the child only when `did.is` is `yes` and `waitsFor` is empty. With `sent` only their answer about the child has surely arrived, so only say thanks. The same goes for `useNewHere`.
+    - `isKept`: they took a kept place. Say `kept`. `children`: those who are hidden from them, all named together. Say `not` and `means`.
+    - `answer(key, what)`. With both: `yes` ("Yes, and Suresh may see Kuttima"), `only_them` ("Yes, but not Kuttima yet"), `not_them`. Only `isKept`: `yes` ("Yes, that's Suresh"), `not_them`. Only `children`: `yes` ("Let Suresh see Kuttima"), `not_now`. Nothing is chosen beforehand. Wait with the page until this is there, so that no card pushes in where another button just was. The flow sends the answer about the child first.
+    - `did` says what to write afterwards: `done` or `waits` after a yes about a child, `closed` after `not_them`, else `thanks`. It is there although the card is gone. `useHome` has the cards as `newPeople`, so that they can stand there from the beginning.
+  - `useNewHere(childId)` is for the child's page, where a parent can choose for each child. The page waits for it too. Each `person` has the name that the parent calls them. `asks` are the questions to show, one at a time: "Ravi is new in Raman family. Ravi can't see Kuttima here yet.", with `letSee` and `notNow`. Say what a yes means (`means`). `did` says afterwards about whom it was and whose yes is still missing. `others` belong on the child's page beside the circle: whoever got a "not now", with the yes still to press, whoever waits for the other parent, whoever they have yet to confirm, and, where `person` is null, that somebody new is in a circle they aren't in, where the other parent decides. The words are in `newHere`.
   - `usePosting` and `useAsk` say `child_not_allowed`, with `notAllowed`: for each circle whether `needsMyYes`, and who else it `waitsFor`. `allowChild()` is their yes, and then it goes. When whoever is asked came after the yes, `isNew` is them: then say "Suresh can't see Kuttima here yet.", and `allowChild()` lets this one person see the child. Without `needsMyYes` there is nothing to press, but they can choose another circle, or nobody.
   - `useMyTag(circleId)` is who they are in one circle. `agree()` is yes to what was suggested. A child in `children` that isn't `isKnownHere` can't be named there: the server says `child_not_allowed_here` until every parent has said yes. For one of theirs offer `allowChild(id)` first, and say that everybody there will read the nickname. At `child_not_allowed` the other parent's yes is still missing. `useInvite` takes a suggestion as a second thing: `invite(who, tag)`.
   - `useCircle` has the `children` of a circle. For a core member, `takeOffTag(personId)` takes off what somebody is called there. Ask once before, and don't offer it to others: they can report it. `tagOff` says how it went, and for whom.
+- **"My child is in this", and "Take it out of this circle".** A parent can take somebody else's post or memory out where their child is allowed, and whoever runs the circle can too. Both are no report. Keep "Something is wrong here" beside them, and never write that anybody did something wrong. The words are in `takenDown`, the same for every design. For people it is always "take out".
+  - `useTakingDown(what, circleIds)` goes on somebody else's post or memory. `circleIds` is where the page shows it: the one circle of a timeline, or `Entry.circles`. Its own page doesn't know, so take them along in the address, as `/posts/:id?in=…` does in grey. Offer it only when `places` isn't empty, ask once, and then `take(circleId)`. `since` says which words to use: `child` for "My child is in this", `runs` for "Take it out of this circle". A story has neither: there, whoever runs the circle uses `takeOutStory`.
+  - The author's own post or memory has `takenDown`, one line for each circle. Show it on the thing: with `mayReturn` they can share it there again, and otherwise the words are `takenDown.mine`: "Somebody here would rather not have this in the circle." Say `againWithout` in place of `again` when there is no picture or film in it. **Never write that a parent or a child is behind it:** they may not know that there is one. It is the same line when whoever runs the circle took it out. Sharing it anyway is `taken_out`. A letter to everyone there with the same picture has the same line for its sender, because nobody can open it.
+  - `whatToAsk(line)` says what to offer them, and `useAskingBack(line.id)` asks. Say before `askAdmins` that a person sees this one thing. Load the thing again afterwards. At the trouble `changed`, it isn't as it was when it was taken out, so an admin wouldn't see what they are asked about.
+  - `useTakenDown` lists the posts and memories they took out, and `letItBack(id)` is their yes. With `isAskedFor` its author asks for it. With `adminsLetItBack` the same button only puts the line away.
 - `previewForChild`, with a title the adult writes, gives the story exactly as the child will get it, and a `mark`. Show it, then send the same title and mark with `putOnShelf`. For `look_again`, something has changed: show it once more. For `not_for_children`, say that only a story told by voice, by someone confirmed, and judged gentle can go there.
 - `seeShelf` is the adult's list. A story whose `isOpen` is false has changed, and the child can't open it. A new name for whoever told it is such a change too, also when the adult only calls them something else. Offer the preview again.
 - `createPost` and `sendLetter` take `forChildId`, for a child too small to use a phone. The adult stays the writer. Say before they share it that everyone who sees it will see the nickname. Show `forChild` as "for Kuttima" beside the writer's name, never in its place. `seeChildPosts` lists the posts for one child.

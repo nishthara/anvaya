@@ -25,7 +25,8 @@ export async function writeDown(
      values ($1, $2, $3, $4, $5, $6, $7, $8, array(
        select author_id from admin_case where id = $3 and author_id is not null
        union select looked.author_id from admin_case join safety_check looked using (thing_id)
-              where admin_case.id = $3 and looked.author_id is not null))`,
+              where admin_case.id = $3 and looked.author_id is not null
+       union select author_id from taken_down where id = $3))`,
     [by, did, about?.id ?? null, about?.inTheirCircle ?? false, because, of, forGood, reason],
   )
 }
