@@ -29,6 +29,6 @@ export const saying = {
       storage_full: 'There is no more room for your recordings. Delete one first, or write it instead.',
       too_long: 'That is too long to share. Please record a shorter one.',
       failed: "That didn't work. What you said is still here. Please try again in a moment.",
-    } satisfies Record<SayToTrouble, string>,
+    } satisfies Record<SayToTrouble, unknown>,
   },
 }
