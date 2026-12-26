@@ -37,11 +37,16 @@ export async function unlessMoved<T>(db: DatabasePort, work: (tx: DatabasePort) 
 
 /**
  * This circle and every other where this or anything like it is, all in one order. So whoever takes down, shares or joins
- * there waits for each other, and nobody the other way round. Returns the others that are in it, which aren't held yet.
+ * there waits for each other, and nobody the other way round. `also` are circles that are asked for later on. Returns the others that are in it, which aren't held yet.
  */
-export async function holdCirclesOf(tx: DatabasePort, circleId: CircleId, what: What): Promise<Same[]> {
+export async function holdCirclesOf(
+  tx: DatabasePort,
+  circleId: CircleId,
+  what: What,
+  also: readonly CircleId[] = [],
+): Promise<Same[]> {
   const before = await circlesOf(tx, [what, ...(await sameThings(tx, circleId, what))])
-  const circles = [circleId, ...before]
+  const circles = [circleId, ...also, ...before]
   await tx.query('select 1 from circle where id = any($1::uuid[]) order by id for no key update', [circles])
   const others = await sameThings(tx, circleId, what)
   const now = await circlesOf(tx, [what, ...others])

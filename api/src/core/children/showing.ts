@@ -145,7 +145,9 @@ const WAS_NOT_SHOWN = `(${isAllowedIn('thing.child_id', 'place.circle_id')}
 
 const WHERE_IT_IS = {
   post: {
-    from: 'post thing join post_circle at on at.post_id = thing.id',
+    // Also in a memory, or that would say that there is more once the child isn't there any more.
+    from: `post thing join (select post_id, circle_id from post_circle union
+      select memory_thing.post_id, memory_circle.circle_id from memory_thing join memory_circle using (memory_id)) at on at.post_id = thing.id`,
     circle: 'at.circle_id',
     by: 'thing.author_id',
   },

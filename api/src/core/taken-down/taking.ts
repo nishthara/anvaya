@@ -1,6 +1,6 @@
 import type { ChildId, CircleId, PersonId } from '@anvaya/shared'
 import { isAllowedIn } from '../../access/children-here'
-import { whyNotForChild } from '../../access/own-child'
+import { homesOf, whyNotForChild } from '../../access/own-child'
 import { isStillCore } from '../../access/core-member'
 import { tellNew } from '../../access/sight'
 import { isStillIn, mustStillBeHere } from '../../access/still-in'
@@ -35,7 +35,7 @@ export async function takeDownOnce(
 ): Promise<'taken' | 'again' | 'not_found'> {
   const { by, circleId, what } = taking
   // What has the same file goes with it, so its readers have to hear of it too.
-  const others = await holdCirclesOf(tx, circleId, what)
+  const others = await holdCirclesOf(tx, circleId, what, await homesOfTheirs(tx, by))
   if (!(await isThereWithTheirChild(tx, by, circleId))) return 'not_found'
   await mustStillBeHere(tx, by)
   await holdAll(tx, [what, ...others])
@@ -71,6 +71,17 @@ async function goes(
 ): Promise<void> {
   await takeAway(tx, taking.circleId, [taking.what, ...others], () => write(tx, taking, held))
   if (held.author) await tellNew(tx, [held.author])
+}
+
+async function homesOfTheirs(tx: DatabasePort, parent: PersonId): Promise<CircleId[]> {
+  const theirs = await tx.query<{ id: ChildId }>(
+    'select child_id as id from guardian where person_id = $1 and agreed_at is not null',
+    [parent],
+  )
+  return homesOf(
+    tx,
+    theirs.map(({ id }) => id),
+  )
 }
 
 /** They are in it now, and so is a child of theirs, who can't be taken out meanwhile. */
