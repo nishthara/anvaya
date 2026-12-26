@@ -75,13 +75,18 @@ it('scenes shared at the very moment it is put there never reach the child unsee
   const family = await withAChild(world)
   const { meera, child, storyId } = family
   const { mark } = must(await previewFor(meera.call, child.id, storyId))
+  // Between the last look and the change itself, which has the only connection for as long as it takes.
+  const begins = world.db.transaction.bind(world.db)
   let isShared = false
-  world.beforeQuery = async (sql) => {
-    if (isShared || !sql.includes('insert into child_shelf')) return
-    isShared = true
-    await approves(family, [0])
+  world.db.transaction = async (change) => {
+    if (!isShared) {
+      isShared = true
+      await approves(family, [0])
+    }
+    return begins(change)
   }
-  await putOnShelf(meera.call, child.id, storyId, mark)
+  // It was still as she had seen it, so it is put there, and is closed for the child all the same.
+  must(await putOnShelf(meera.call, child.id, storyId, mark))
   expect(isShared).toBe(true)
   must(await openView(meera.call, child.id))
   expect(must(await seeStories(meera.call)).items).toEqual([])
