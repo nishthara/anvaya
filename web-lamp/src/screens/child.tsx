@@ -1,6 +1,6 @@
 import type { ChildId } from '@anvaya/shared'
 import { useState } from 'react'
-import { useChild, useChildCircles, useChildPhones, useChildPosts, useShelf } from '../../../web/src/flows'
+import { useChild, useChildCircles, useChildPhones, useChildPosts, useNewHere, useShelf } from '../../../web/src/flows'
 import type { ChildCirclesState, ChildPage } from '../../../web/src/flows'
 import { useLanguage, useWords } from '../copy'
 import { ChildFields, ChildTroubleNote } from '../parts/child-fields'
@@ -28,12 +28,17 @@ export function ChildScreen({ childId }: { childId: ChildId }) {
   const shelf = useShelf(childId)
   const posts = useChildPosts(childId)
   const phones = useChildPhones(childId)
+  const newHere = useNewHere(childId)
   const [places, placesFlow] = useChildCircles(childId)
+  // Whoever has just signed in here needs all of it.
+  const again = () => {
+    for (const one of [flow, shelf[1], posts[1], phones[1], newHere[1], placesFlow]) void one.open()
+  }
   if (places.show === 'stepped_back') return <SteppedBack name={places.name} />
   if (state.show === 'removed') return <Removed name={state.name} />
-  if (state.show !== 'ready') return <NotNow show={state.show} again={() => void flow.open()} />
+  if (state.show !== 'ready') return <NotNow show={state.show} again={again} />
   // All at once, or a button moves away from under a finger.
-  if ([shelf[0], posts[0], phones[0], places].some(({ show }) => show === 'loading'))
+  if ([shelf[0], posts[0], phones[0], newHere[0], places].some(({ show }) => show === 'loading'))
     return <NotNow show="loading" again={() => undefined} />
   const { child } = state.data
   return (
@@ -47,7 +52,7 @@ export function ChildScreen({ childId }: { childId: ChildId }) {
       <div className="stack roomy aside">
         {places.show === 'ready' && (
           <>
-            <ChildsPlaces page={places.data} flow={placesFlow} />
+            <ChildsPlaces page={places.data} flow={placesFlow} newHere={newHere} />
             <OtherParent page={places.data} flow={placesFlow} />
           </>
         )}

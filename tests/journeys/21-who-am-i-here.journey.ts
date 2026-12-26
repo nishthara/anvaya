@@ -23,12 +23,7 @@ async function twoWorlds(all: Journey) {
   return { ...family, office, child }
 }
 
-async function comesToWork(
-  ravi: Person,
-  { id: circleId }: Home,
-  person: Person,
-  tag?: { of: null; what: 'colleague' },
-) {
+async function joins(ravi: Person, { id: circleId }: Home, person: Person, tag?: { of: null; what: 'colleague' }) {
   const who = { kind: 'new', name: person.name, callName: person.name, language: 'en-IN', ...(tag && { tag }) } as const
   const { linkUrl } = await ravi.does('invite', { circleId, who })
   await person.with(linkUrl ?? '').does('acceptInvitation')
@@ -50,7 +45,7 @@ journey(
     await phone().cannot('seeMyTag', { circleId: circle.id }, 'sign_in_required')
 
     say('Ravi invites him to the office as a colleague. Only Arjun reads that, until he says so himself.')
-    await comesToWork(ravi, office, arjun, { of: null, what: 'colleague' })
+    await joins(ravi, office, arjun, { of: null, what: 'colleague' })
     expect(await arjun.does('seeMyTag', { circleId: office.id })).toMatchObject({
       tag: null,
       suggested: { what: 'colleague' },
@@ -77,7 +72,7 @@ journey(
 
 journey(
   'Two parents, and where their daughter may be',
-  { rules: ['30.5', '30.8', '30.9', '30.10', '30.11', '30.12', '30.13'], needs: ['time'] },
+  { rules: ['30.5', '30.8', '30.9', '30.10', '30.11', '30.12', '30.13', '30.20', '30.21', '30.22'], needs: ['time'] },
   async (all) => {
     const { say, place, phone, onlyTheseSee } = all
     const { arjun, meera, ravi, nila, circle, office, child } = await twoWorlds(all)
@@ -108,6 +103,33 @@ journey(
     await theWaitGoesBy(place)
     await onlyTheseSee({ kind: 'post', id: post.id }, [arjun, meera, ravi])
 
+    say('Nila joins later. She finds nothing of the child until Meera says that she may, and nobody else is asked.')
+    await joins(arjun, circle, nila)
+    await onlyTheseSee({ kind: 'post', id: post.id }, [arjun, meera, ravi])
+    expect((await nila.does('seeCircleChildren', { circleId: circle.id })).items).toEqual([])
+    for (const one of [nila, arjun]) expect((await one.does('seeNewcomers')).items).toEqual([])
+    await phone().cannot('seeNewcomers', {}, 'sign_in_required')
+    const isNew = async () => {
+      const { items } = await meera.does('seeNewcomers')
+      expect(items).toMatchObject([{ child: { name: 'Bujji' }, person: { name: 'Nila' } }])
+      return { childId: child.id, newcomerId: items[0]?.id ?? crypto.randomUUID() }
+    }
+    const first = await isNew()
+    for (const asks of ['letNewcomerSee', 'keepFromNewcomer'] as const)
+      for (const one of [nila, arjun]) await one.cannot(asks, first)
+    await meera.does('keepFromNewcomer', first)
+    await onlyTheseSee({ kind: 'post', id: post.id }, [arjun, meera, ravi])
+    await meera.does('letNewcomerSee', first)
+    await onlyTheseSee({ kind: 'post', id: post.id }, [arjun, meera, ravi, nila])
+
+    say('Nila leaves and comes back. That is coming anew, and the yes from before opens nothing.')
+    await nila.does('leaveCircle', { circleId: circle.id })
+    await joins(arjun, circle, nila)
+    await onlyTheseSee({ kind: 'post', id: post.id }, [arjun, meera, ravi])
+    await meera.cannot('letNewcomerSee', first)
+    expect((await isNew()).newcomerId).not.toBe(first.newcomerId)
+    await nila.does('leaveCircle', { circleId: circle.id })
+
     say('She asks Ravi by mistake, and takes that back. Then she asks Arjun, and he says yes himself.')
     await arjun.cannot('askParent', { ...about, personId: ravi.id })
     await meera.does('askParent', { ...about, personId: ravi.id })
@@ -130,7 +152,7 @@ journey(
     expect(await tagOf(ravi, circle, arjun)).toMatchObject({ of: { name: 'Bujji' }, what: 'dad' })
 
     say('The office is without children, so no child can be let in or named there.')
-    await comesToWork(ravi, office, arjun)
+    await joins(ravi, office, arjun)
     await arjun.cannot('allowChild', { ...about, circleId: office.id }, 'circle_without_children')
     await arjun.cannot(
       'setMyTag',

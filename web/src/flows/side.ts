@@ -1,15 +1,16 @@
 import type { Check, Member, Thread, ThreadId, Turn } from '@anvaya/shared'
+import { createAsChosen } from './as-chosen'
 import { hold, madeOf } from './held'
 import type { Flow } from './held'
 import { troubleWith } from './page'
 import type { PageTrouble, Refused } from './page'
-import { createSaying, isReadyToAdd } from './saying'
+import { createSaying, isReadyToAdd, whatIsSaid } from './saying'
 import type { Saying, SayingActs, SayingNeeds } from './saying'
 
 /** Why a side hasn't gone. What they recorded or typed is still there. */
 export type SideTrouble =
   | 'offline'
-  /** Let them sign in on top of this page, then `send` again. */
+  /** Let them sign in on top of this page, then `signedIn`. */
   | 'signed_out'
   /** They haven't agreed yet that what they share is checked first. Say it, then `agree`. */
   | 'check_needed'
@@ -60,6 +61,8 @@ export interface SideFlow extends Flow<SideState>, SayingActs {
   sendHere: () => Promise<void>
   sendAsItsOwn: () => Promise<void>
   agree: () => Promise<void>
+  /** At `signed_out`, once they are in again. It goes only when nothing was changed since. */
+  signedIn: () => Promise<void>
 }
 
 type Writing = Extract<SideState, { show: 'writing' }>
@@ -69,7 +72,11 @@ type Held = Exclude<SideState, Writing> | (Adding & { show: 'writing' })
 export function createSide(needs: SayingNeeds): SideFlow {
   const { call, threadId } = needs
   const held = hold<Held>({ show: 'loading' })
-  const saying = createSaying(needs)
+  const isSending = () => {
+    const now = held.now()
+    return now.show === 'writing' && now.sending
+  }
+  const saying = createSaying(needs, () => held.now().show !== 'writing' || isSending())
   const state = madeOf([held, saying], (): SideState => {
     const now = held.now()
     return now.show === 'writing' ? { ...saying.now(), ...now } : now
@@ -101,6 +108,7 @@ export function createSide(needs: SayingNeeds): SideFlow {
     const now = state.now()
     if (now.show !== 'writing' || now.sending || !isReadyToAdd(now)) return
     wish = how
+    asChosen.press()
     saying.acts.quiet()
     change({ sending: true, trouble: null })
     if (how === 'ask_first' && (await soundsLikeItsOwn(now))) {
@@ -124,6 +132,13 @@ export function createSide(needs: SayingNeeds): SideFlow {
     held.set({ show: 'sent', threadId: mine, check: check ?? null, isItsOwn: left?.ok ?? false })
   }
 
+  const asChosen = createAsChosen({
+    ...{ isSending, change, troubleOf },
+    chosen: () => whatIsSaid(saying.now()),
+    /** What they wished was for what they had said then. */
+    send: (): Promise<void> => send(asChosen.isAsPressed() ? wish : 'ask_first'),
+  })
+
   return {
     ...{ now: state.now, watch: state.watch, close: saying.close, ...saying.acts },
     async open() {
@@ -131,16 +146,14 @@ export function createSide(needs: SayingNeeds): SideFlow {
       if (show !== 'writing' && show !== 'sent') await (loading ??= load().finally(() => (loading = null)))
     },
     write(words) {
+      if (isSending()) return
       saying.acts.write(words)
       change({ soundsLikeItsOwn: false })
     },
     send: () => send('ask_first'),
     sendHere: () => send('here'),
     sendAsItsOwn: () => send('its_own'),
-    async agree() {
-      const agreed = await call('agree', {})
-      if (agreed.ok) await send(wish)
-      else change({ trouble: troubleOf(agreed.error) })
-    },
+    agree: () => asChosen.after(() => call('agree', {})),
+    signedIn: asChosen.signedIn,
   }
 }

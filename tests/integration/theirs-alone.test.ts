@@ -248,8 +248,9 @@ describe('no flow is left out', () => {
     const typedInto = readdirSync(FLOWS)
       .filter((file) => file.endsWith('.ts'))
       .filter((file) => /^ {4,6}(write|record)\b[(:]/m.test(read(file)) || /^ {2}(write|record): \(/m.test(read(file)))
-    // The answer from a private link is its holder's, whoever is signed in. The others are parts of flows in the table.
-    const others = ['answer.ts', 'ask-state.ts', 'change-draft.ts', 'saying.ts']
+    // The answer from a private link is its holder's, whoever is signed in. The others are parts of flows in the table,
+    // and ask-state.ts and posting-flow.ts hold only their types.
+    const others = ['answer.ts', 'ask-state.ts', 'change-draft.ts', 'posting-flow.ts', 'saying.ts']
     expect(typedInto.filter((file) => !(file in WITH_DRAFTS) && !others.includes(file))).toEqual([])
   })
 

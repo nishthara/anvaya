@@ -1,15 +1,20 @@
-import type { ChildCirclesPage, ChildPlace, useChildCircles } from '../../../web/src/flows'
+import type { ReactNode } from 'react'
+import type { ChildCirclesPage, ChildPlace, useChildCircles, useNewHere } from '../../../web/src/flows'
 import { useLanguage } from '../copy'
 import type { Said } from '../copy'
+import { MayNowSee, NotShownYet } from './not-shown-yet'
 import { Sure } from './sure'
 
 interface Props {
   page: ChildCirclesPage
   flow: ReturnType<typeof useChildCircles>[1]
 }
+interface PlacesProps extends Props {
+  newHere: ReturnType<typeof useNewHere>
+}
 
 /** Each circle, and whether this child may be seen there. */
-export function ChildsPlaces({ page, flow }: Props) {
+export function ChildsPlaces({ page, flow, newHere }: PlacesProps) {
   const [{ words: copy, langs }] = useLanguage()
   const { child, places, trouble } = page
   return (
@@ -17,7 +22,9 @@ export function ChildsPlaces({ page, flow }: Props) {
       <h2 lang={langs.places.title}>{copy.places.title({ name: child.name })}</h2>
       {places.length === 0 && <p lang={langs.places.none}>{copy.places.none}</p>}
       {places.map((place) => (
-        <Place key={place.circleId} place={place} page={page} flow={flow} />
+        <Place key={place.circleId} place={place} page={page} flow={flow}>
+          <NotShownYet child={child.name} circleId={place.circleId} newHere={newHere} />
+        </Place>
       ))}
       {places.some(isOpenToMe) && (
         <p className="small soft" lang={langs.places.means}>
@@ -27,13 +34,18 @@ export function ChildsPlaces({ page, flow }: Props) {
       <p role="alert" lang={trouble ? langs.places.trouble[trouble] : undefined}>
         {trouble && copy.places.trouble[trouble]}
       </p>
+      <MayNowSee child={child.name} state={newHere[0]} />
     </section>
   )
 }
 
 const isOpenToMe = ({ is }: ChildPlace) => is === 'out' || is === 'waits_for_me'
 
-function Place({ place, page: { child, other, isWorking }, flow }: Props & { place: ChildPlace }) {
+interface PlaceProps extends Props {
+  place: ChildPlace
+  children: ReactNode
+}
+function Place({ place, page: { child, other, isWorking }, flow, children }: PlaceProps) {
   const [{ words: copy, langs }] = useLanguage()
   const { circleId, name: circle, is, amIn } = place
   const { sure, notMine, allow, keepOut, takeBackYes } = copy.places
@@ -44,6 +56,7 @@ function Place({ place, page: { child, other, isWorking }, flow }: Props & { pla
         {howItIs(place, { name: child.name, who: other?.name ?? copy.somebody }, copy)}
         {!amIn && ` ${notMine}`}
       </p>
+      {children}
       {isOpenToMe(place) && (
         <button
           className="press other"
