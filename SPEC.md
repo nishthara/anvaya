@@ -116,6 +116,7 @@ Someone who already has an account returns, usually from a link.
 - **8.11** A post, a letter or a memory from somebody else is new until this person has opened it. Nobody else is ever told whether they have.
 - **8.12** What is their own is never new, nor what came before they were in the circle, unless it is for them alone, nor what they can’t see. A letter is new once it has landed.
 - **8.13** What somebody began to say, type or record and hasn’t sent belongs to them alone. If they are signed out on that page, it is still there when they sign in again there. If somebody else signs in, it is gone before anything is shown.
+- **8.14** Nothing is ever done in the name of somebody who isn’t the one it was begun by. If somebody else has signed in beside a page, what is sent from there does nothing, and the page begins anew.
 
 What somebody has opened is kept only so that it isn't shown to them as new again. No answer, email or report tells anybody else, not the writer, not a core member, and not by a count or a time. It goes with the thing itself, with their account, and when they leave the circle or it closes. Coming back, they begin afresh: nothing from before is new.
 

@@ -226,4 +226,21 @@ describe('8. Come back', () => {
     await page.keep()
     expect(must(await meera.call('seeMemories', {})).items).toEqual([])
   })
+
+  it('8.14 Nothing is ever done in the name of somebody who isn’t the one it was begun by. If somebody else has signed in beside a page, what is sent from there does nothing, and the page begins anew.', async () => {
+    const meera = await relativeIn(world, asked.circle, 'Meera')
+    const beside = world.browser()
+    const overheard = createOverheard()
+    const here = createWhoIsHere(overheard)
+    const call = here.listenIn(overheard.listenIn(beside))
+    must(await call('signIn', ARJUN))
+    const page = theirsAlone({ call, here, make: (theirs) => createNewMemory({ call: theirs, put: world.put }) })
+    page.watch(() => undefined)
+    page.call('Only for me')
+
+    must(await beside('signIn', { email: 'meera@example.com', password: PASSWORD }))
+    await page.keep()
+    expect(must(await meera.call('seeMemories', {})).items).toEqual([])
+    expect(page.now()).toMatchObject({ show: 'writing', title: '', trouble: null })
+  })
 })

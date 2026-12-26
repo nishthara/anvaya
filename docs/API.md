@@ -72,8 +72,9 @@ The checks run in this order, and the first that fails is the answer:
 3. Does it come from our own website or app? `403 wrong_origin`
 4. Is it JSON? `415 json_needed`
 5. Who is asking? `401 sign_in_required`, with `WWW-Authenticate: Session`. Also when the secret of a link or an invitation is missing. When a private link's secret is no good, `410 link_unusable`
-6. May they? `404 not_found`, exactly as if it didn't exist
-7. Is everything there, and in the right shape? `400 invalid_request`. An invitation's secret is only looked at after this, so its `410 link_unusable` comes last
+6. Is it somebody else than the page believes? `409 somebody_else_here`, for [what says who is here](#who-the-page-is-for)
+7. May they? `404 not_found`, exactly as if it didn't exist
+8. Is everything there, and in the right shape? `400 invalid_request`. An invitation's secret is only looked at after this, so its `410 link_unusable` comes last
 
 ## Running it while building
 
@@ -109,6 +110,14 @@ Joining with an invitation counts too, but only the limit for one connection can
 Too many wrong tries in a day are `429 too_many_tries`, without saying until when. They are counted for the account, and for the internet connection. A connection has its own count for each of these: passwords, private links and invitations, recovery codes, emails that already have an account, and requests for a new password. The right recovery code always works. A new password can be asked for 3 times a day for the same email from one connection, and 20 times in all, whether or not that email has an account.
 
 After somebody came in with a password, the phone gets a second cookie, `__Host-phone`. It proves nothing and opens nothing. It only means that wrong tries made elsewhere don't stop this phone from signing in to that account. Joining with an email that already has a login counts exactly like signing in, and answers `wrong_credentials`.
+
+## Who the page is for
+
+Several people can use one phone, and two pages can be open on it. So a page sends the id of the person it is for as a header, `x-anvaya-person`, with everything but a `GET`. `createClient` takes it as the third thing of a call: `call('createPost', input, me.id)`.
+
+- If somebody else is signed in by then, the answer is `409 somebody_else_here`. Nothing was read, counted or changed, and it doesn't say who it is. Ask for `GET /me`, begin the page anew, and don't send it again by yourself.
+- It may be left out, and then everything is as before. Leave it out for coming in, signing out, a private link, an invitation and a phone in a child's hand.
+- It opens nothing. Who somebody is comes from their session alone.
 
 ## Links and invitations
 
