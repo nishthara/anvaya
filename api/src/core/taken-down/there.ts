@@ -1,0 +1,132 @@
+import type { CanBeTakenDown, CircleId } from '@anvaya/shared'
+import { noteWhenItOpens } from '../../access/opened'
+import { whileWatched } from '../../access/sight'
+import { FILES, isSameAs, MAKER } from '../../access/taken-down'
+import type { DatabasePort } from '../../integrations/ports'
+import { deleteNobodys } from '../letters'
+import type { Trash } from '../trash'
+
+export type What = CanBeTakenDown
+/** A letter to everyone there goes from the screens with it, but stays a letter of its sender. */
+type Same = What | { kind: 'letter'; id: string }
+const KINDS = ['memory', 'post'] as const
+const AT = {
+  post: 'post other join post_circle at on at.post_id = other.id',
+  memory: 'memory other join memory_circle at on at.memory_id = other.id',
+  letter: 'letter other join letter at on at.id = other.id and at.to_everyone',
+}
+
+const ITS_FILES = `select media.path, media.print from media where media.id in (
+  select media_id from post_media where post_id = $2 union select media_id from memory_thing where memory_id = $2)`
+
+/** Something of this was shared with yet another circle before the circles were held. Nothing has changed yet. */
+class Moved extends Error {
+  override readonly name = 'Moved'
+}
+const MOST_TRIES = 5
+
+/** Begins anew when it has moved meanwhile. */
+export async function unlessMoved<T>(db: DatabasePort, work: (tx: DatabasePort) => Promise<T>, tries = 1): Promise<T> {
+  try {
+    return await db.transaction(work)
+  } catch (error) {
+    if (!(error instanceof Moved) || tries === MOST_TRIES) throw error
+    return unlessMoved(db, work, tries + 1)
+  }
+}
+
+/**
+ * This circle and every other where this or anything like it is, all in one order. So whoever takes down, shares or joins
+ * there waits for each other, and nobody the other way round. `also` are circles that are asked for later on. Returns the others that are in it, which aren't held yet.
+ */
+export async function holdCirclesOf(
+  tx: DatabasePort,
+  circleId: CircleId,
+  what: What,
+  also: readonly CircleId[] = [],
+): Promise<Same[]> {
+  const before = await circlesOf(tx, [what, ...(await sameThings(tx, circleId, what))])
+  const circles = [circleId, ...also, ...before]
+  await tx.query('select 1 from circle where id = any($1::uuid[]) order by id for no key update', [circles])
+  const others = await sameThings(tx, circleId, what)
+  const now = await circlesOf(tx, [what, ...others])
+  if (now.some((id) => !circles.includes(id))) throw new Moved()
+  return others
+}
+
+async function circlesOf(tx: DatabasePort, things: readonly Same[]): Promise<CircleId[]> {
+  const circles = await tx.query<{ id: CircleId }>(
+    `select circle_id as id from post_circle where post_id = any($1::uuid[])
+     union select circle_id from memory_circle where memory_id = any($1::uuid[])`,
+    [things.map(({ id }) => id)],
+  )
+  return circles.map(({ id }) => id)
+}
+
+/** What else its author has there with one of the same files, or with the same words when it has none. */
+async function sameThings(tx: DatabasePort, circleId: CircleId, what: What): Promise<Same[]> {
+  const of = (kind: Same['kind']) => `
+    select '${kind}' as kind, other.id from ${AT[kind]}
+     where at.circle_id = $1 and other.id <> $2
+       and other.${MAKER[kind]} = (select ${MAKER[what.kind]} from ${what.kind} where id = $2)
+       and case when exists (${ITS_FILES}) then exists (
+             select 1 from (select media.path, media.print from media
+                             where media.id in (select media_id from ${FILES[kind]} where ${kind}_id = other.id)) its
+               join (${ITS_FILES}) same on same.path = its.path or same.print = its.print)
+           else exists (select 1 from safety_check said join safety_check mine on mine.content = said.content
+                         where said.${kind}_id = other.id and mine.${what.kind}_id = $2 and mine.content <> '') end`
+  return tx.query<Same>([...KINDS, 'letter' as const].map(of).join(' union all '), [circleId, what.id])
+}
+
+/** Memories first, as in every change of a post that is in one. */
+export async function holdAll(tx: DatabasePort, things: readonly Same[]): Promise<void> {
+  for (const kind of [...KINDS, 'letter' as const]) {
+    const ids = things.filter((one) => one.kind === kind).map(({ id }) => id)
+    await tx.query(`select 1 from ${kind} where id = any($1::uuid[]) order by id for no key update`, [ids])
+  }
+}
+
+const isShared = (one: Same): one is What => one.kind !== 'letter'
+
+/** Out of this circle, and out of every open screen there. Everything must be held. */
+export async function takeAway(
+  tx: DatabasePort,
+  circleId: CircleId,
+  things: readonly Same[],
+  change: () => Promise<unknown>,
+): Promise<void> {
+  await whileWatched(tx, things, async () => {
+    await change()
+    for (const { kind, id } of things.filter(isShared)) {
+      await tx.query(`delete from ${kind}_circle where ${kind}_id = $1 and circle_id = $2`, [id, circleId])
+    }
+  })
+  for (const thing of things.filter(isShared)) await noteWhenItOpens(tx, thing)
+}
+
+/** What was sent there since, and nobody could see, so that a yes shows nothing by itself. Comes before the yes. */
+export async function forgetHidden(tx: DatabasePort, trash: Pick<Trash, 'add'>, takenDownId: string): Promise<void> {
+  for (const kind of KINDS) {
+    await tx.query(
+      `delete from ${kind}_circle at using taken_down down, ${kind} hidden
+        where down.id = $1 and down.lifted_at is null and at.circle_id = down.circle_id and hidden.id = at.${kind}_id
+          and hidden.${MAKER[kind]} = down.author_id and ${isSameAs('down', kind, 'hidden.id')}`,
+      [takenDownId],
+    )
+  }
+  // A letter that was opened already is gone for its readers, and one on its way never lands.
+  const letters = await tx.query<{ id: string }>(
+    `select letter.id from letter join taken_down down on down.id = $1 and down.lifted_at is null and letter.circle_id = down.circle_id
+      where letter.to_everyone and letter.from_id = down.author_id and ${isSameAs('down', 'letter', 'letter.id')}
+      order by letter.id for update of letter`,
+    [takenDownId],
+  )
+  const ids = letters.map(({ id }) => id)
+  await tx.query(
+    `update letter_delivery set stopped_at = case when told_at is null and removed_at is null then now() end,
+            removed_at = case when told_at is not null then coalesce(removed_at, now()) else removed_at end
+      where letter_id = any($1::uuid[]) and stopped_at is null`,
+    [ids],
+  )
+  await deleteNobodys(tx, trash, ids)
+}

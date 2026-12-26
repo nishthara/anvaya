@@ -69,21 +69,38 @@ export async function endWithoutParents(tx: DatabasePort, childId: ChildId, now:
   for (const { id } of alone) await takeBackYes(tx, { childId, circleId: id, now }, 'all')
 }
 
+/** As SQL over `child`: something in one of the circles in `$1` names them. */
+const IS_NAMED_THERE = `child.id in (select child_id from child_circle where circle_id = any($1::uuid[])
+  union select child_id from post join post_circle on post_id = post.id where circle_id = any($1::uuid[])
+  union select child_id from letter where circle_id = any($1::uuid[])
+  union select child_id from turn join thread on thread.id = thread_id where circle_id = any($1::uuid[])
+  union select child_shelf.child_id from child_shelf join turn on turn.id = turn_id
+         join thread on thread.id = thread_id where circle_id = any($1::uuid[])
+  union select of_child_id from tag where circle_id = any($1::uuid[])
+  union select tag_of_child_id from invitation where circle_id = any($1::uuid[]))`
+
 /**
  * Every child that something in this circle names. Whoever changes a child holds the child first and then what was made
  * for it, so nothing of the circle may be held before this. The circle itself is locked already.
  */
 export function holdChildrenOf(tx: DatabasePort, circleId: CircleId): Promise<{ id: ChildId }[]> {
-  return tx.query<{ id: ChildId }>(
-    `select id from child
-      where id in (select child_id from child_circle where circle_id = $1
-                   union select child_id from post join post_circle on post_id = post.id where circle_id = $1
-                   union select child_id from letter where circle_id = $1
-                   union select child_id from turn join thread on thread.id = thread_id where circle_id = $1
-                   union select of_child_id from tag where circle_id = $1
-                   union select tag_of_child_id from invitation where circle_id = $1)
+  return tx.query<{ id: ChildId }>(`select id from child where ${IS_NAMED_THERE} order by id for update`, [[circleId]])
+}
+
+/**
+ * Before circles go for good, and with them perhaps an account: all of theirs at once, in one order. Those that were only
+ * made there count too, because their rows change with the circle.
+ */
+export async function holdBeforeTheyGo(
+  tx: DatabasePort,
+  { circleIds, parent }: { circleIds: CircleId[]; parent: PersonId | null },
+): Promise<void> {
+  await tx.query(
+    `select 1 from child
+      where circle_id = any($1::uuid[]) or ${IS_NAMED_THERE}
+         or id in (select child_id from guardian where person_id = $2 and agreed_at is not null)
       order by id for update`,
-    [circleId],
+    [circleIds, parent],
   )
 }
 

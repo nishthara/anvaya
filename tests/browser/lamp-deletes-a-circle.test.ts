@@ -45,6 +45,15 @@ it('Arjun deletes a circle after typing its name and his password, and brings it
   expect(must(await seeClosedCircles(call)).items).toEqual([])
   await told('Arjun', 'typed another name')
 
+  await arjun.open(`${origin}/circles/${circle.id}/delete`)
+  await arjun.types('delete.name', circle.name)
+  await arjun.types('delete.password', 'not-his-password')
+  await arjun.taps('delete.yes')
+  await expect.poll(text).toContain("That didn't show that it is you.")
+  expect(must(await seeClosedCircles(call)).items).toEqual([])
+  await arjun.open(`${origin}/circles/${circle.id}`)
+  await arjun.sees('circle.delete')
+
   // He begins again, because nothing that he typed is kept.
   await arjun.open(`${origin}/circles/${circle.id}/delete`)
   await arjun.types('delete.name', circle.name)

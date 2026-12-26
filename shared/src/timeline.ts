@@ -4,6 +4,7 @@ import { CircleId, EntryId, MemoryId, PostId, ThreadId, TurnId } from './ids'
 import { Letter, TextFrom } from './letter'
 import { ForChild, Media, Name, Named, Timestamp } from './models'
 import { Check } from './safety'
+import { DownHere } from './taken-down'
 
 /** When something happened, as exactly as anyone knows: 1974, June 1974, or 2 June 1974. */
 export const Happened = z
@@ -52,6 +53,8 @@ export const Post = z.object({
   circles: z.array(CircleId).nullable(),
   /** Where nobody else can see it yet, and until when it can still be stopped. Left out for everyone but its author. */
   waits: z.array(Wait).optional(),
+  /** Where somebody took it down. Left out for everyone but its maker, and when there is nothing to say. */
+  takenDown: z.array(DownHere).optional(),
   /** Null for everyone but its author: something old may have been shared only now. */
   createdAt: Timestamp.nullable(),
   check: Check.optional(),
@@ -69,6 +72,8 @@ export const MemoryCard = z.object({
   circles: z.array(CircleId).nullable(),
   /** Where nobody else can see it yet, and until when it can still be stopped. Left out for everyone but its owner. */
   waits: z.array(Wait).optional(),
+  /** Where somebody took it down. Left out for everyone but its maker, and when there is nothing to say. */
+  takenDown: z.array(DownHere).optional(),
   /** Null for everyone but its owner. */
   createdAt: Timestamp.nullable(),
   check: Check.optional(),

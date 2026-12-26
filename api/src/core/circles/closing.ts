@@ -3,7 +3,7 @@ import { isStillCore } from '../../access/core-member'
 import { forgetSentOnce } from '../../access/sent-once'
 import { forgetScreensOf, peopleIn, peopleWhoSee, startAnew } from '../../access/sight'
 import type { DatabasePort } from '../../integrations/ports'
-import { forgetChildrenIn, forgetEveryChildOf } from '../children'
+import { endAllIn, forgetEveryChildOf, holdBeforeTheyGo } from '../children'
 import { forgetConsentOf } from '../consent'
 import { forgetConversationsOf, forgetShareOf } from '../helper'
 import { forgetDraftsOf, forgetLettersIn, forgetLettersOf } from '../letters'
@@ -83,8 +83,11 @@ export function createClosing(needs: CloseNeeds) {
         await startAnew(tx, await whoKnows(tx, person, locked))
         // First, as when they take it back themselves, so the two can't wait for each other.
         await endVoice(tx, trash, person)
-        for (const { id, hasOthers } of circles) if (!hasOthers) await closeCircle(tx, id, needs)
-        for (const id of await closedForNobodyElse(tx, person)) await closeCircle(tx, id, needs)
+        const alone = circles.filter(({ hasOthers }) => !hasOthers).map(({ id }) => id)
+        const going = [...alone, ...(await closedForNobodyElse(tx, person))]
+        // Each circle holds its own again, and at the end so do theirs. One after the other, that is no order.
+        await holdBeforeTheyGo(tx, { circleIds: going, parent: person })
+        for (const id of going) await closeCircle(tx, id, needs)
         const others = await forgetStoriesOf(tx, person, needs)
         const [login] = await tx.query<{ id: string | null }>(
           'select login_id as id from person where id = $1 for update',
@@ -163,7 +166,7 @@ export type Closing = ReturnType<typeof createClosing>
 
 /**
  * For good. The circle must be locked `for update` by now. Posts stay with their authors, and only stop being shared here.
- * Members, their children, what they call each other and invitations go with the circle itself.
+ * Members, each yes to a child, what they call each other and invitations go with the circle itself.
  */
 export async function closeCircle(tx: DatabasePort, circleId: CircleId, needs: CircleNeeds): Promise<void> {
   const withoutLogin = await tx.query<{ id: PersonId }>(
@@ -173,10 +176,12 @@ export async function closeCircle(tx: DatabasePort, circleId: CircleId, needs: C
   )
   await startAnew(tx, await peopleIn(tx, [circleId]))
   await forgetVoicesIn(tx, needs.trash, circleId)
+  // One that nobody closed first still has its children. Theirs goes before the letters, as in `closeForNow`.
+  await holdBeforeTheyGo(tx, { circleIds: [circleId], parent: null })
+  await endAllIn(tx, circleId, needs.now())
   await forgetStoriesIn(tx, circleId, needs)
   const readers = await forgetLettersIn(tx, needs.trash, circleId, needs.now())
   await forgetSeenIn(tx, circleId, null)
-  await forgetChildrenIn(tx, circleId, needs.now())
   await forgetWaitingIn(tx, circleId)
   await tx.query('delete from circle where id = $1', [circleId])
   await forgetUnneeded(tx, needs.trash, [...withoutLogin.map(({ id }) => id), ...readers])

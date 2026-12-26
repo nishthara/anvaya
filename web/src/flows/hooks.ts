@@ -1,4 +1,13 @@
-import type { ChildId, CircleId, MediaId, SafetyThing, ThreadId, TurnId } from '@anvaya/shared'
+import type {
+  CanBeTakenDown,
+  ChildId,
+  CircleId,
+  MediaId,
+  SafetyThing,
+  TakenDownId,
+  ThreadId,
+  TurnId,
+} from '@anvaya/shared'
 import { useEffect, useState, useSyncExternalStore } from 'react'
 import type { Call } from '../api/client'
 import { startRecording } from '../recording/microphone'
@@ -47,7 +56,7 @@ import { createMyTag } from './my-tag'
 import { createNewHere } from './new-here'
 import { createParentRequests } from './parent-requests'
 import { createPosting } from './posting'
-import type { PostingNeeds } from './posting'
+import type { PostingNeeds } from './posting-flow'
 import { createPreview } from './preview'
 import { createProfile } from './profile'
 import { createPrivateLink } from './stop-link'
@@ -59,11 +68,13 @@ import { createShelf } from './shelf'
 import { createShow } from './show'
 import type { Watching } from './show'
 import { createSide } from './side'
+import { createSomebodyNew } from './somebody-new'
 import { createSignIn } from './sign-in'
 import { createSignUp } from './sign-up'
 import { createSounds } from './sounds'
 import { createStartCircle } from './start-circle'
 import { createTell } from './tell'
+import { createAskingBack, createTakenDown, createTakingDown } from './taking-down'
 import { theirsAlone } from './theirs'
 import type { Screen } from './theirs'
 import { createSuggestedIn } from './suggested-in'
@@ -157,6 +168,12 @@ export const useReport = (what: SafetyThing) => useFlow((call) => createReport(c
 export const useReports = () => useFlow((call) => createReports(call))
 export const useBlocking = () => useFlow((call) => createBlocking(call))
 export const useDispute = (what: SafetyThing) => useFlow((call) => createDispute(call, what))
+/** "My child is in this". `circleIds`: where the page shows it. Give the screen a `key` with the id. */
+export const useTakingDown = (what: CanBeTakenDown, circleIds: readonly CircleId[]) =>
+  useFlow((call) => createTakingDown(call, what, circleIds))
+export const useTakenDown = () => useFlow((call) => createTakenDown(call))
+/** For its author, one line of `takenDown`. Give the screen a `key` with the id. */
+export const useAskingBack = (id: TakenDownId) => useFlow((call) => createAskingBack(call, id))
 export const useStartCircle = () => useFlow((call) => createStartCircle(call))
 export const useInvite = (circleId: CircleId) => useFlow((call) => createInvite({ call, circleId }))
 export const useHome = () => useFlow((call) => createHome(call, NEWS_EVERY_MS))
@@ -178,6 +195,8 @@ export const useChild = (childId: ChildId) => useFlow((call) => createChild(call
 export const useChildCircles = (childId: ChildId) => useFlow((call) => createChildCircles(call, childId, NEWS_EVERY_MS))
 /** Who is new in a circle where a child of theirs is allowed. For their home, or for one child. */
 export const useNewHere = (childId?: ChildId) => useFlow((call) => createNewHere(call, childId))
+/** One card for each new person, everywhere or in one circle. */
+export const useSomebodyNew = (circleId?: CircleId) => useFlow((call) => createSomebodyNew(call, circleId))
 export const useParentRequests = () => useFlow((call) => createParentRequests(call))
 /** Who they are in one circle. */
 export const useMyTag = (circleId: CircleId) => useFlow((call) => createMyTag(call, circleId))

@@ -55,14 +55,17 @@ export function createChildView({ db, waysIn }: ViewNeeds) {
       const { passkeys, hasPassword } = await waysIn.see(guardianId)
       if (!hasPassword && passkeys.length === 0) return 'way_in_needed'
       const sessionHash = await hashToken(sessionToken)
-      // It holds the circle first, so whoever is closing that or the account is waited for, and never the other way round.
+      // It holds the circle first, then the child and then the adult, so whoever is closing that or the account is waited
+      // for, and never the other way round.
       const opened = await db.query(
         `with home as (select id from circle where id = (select circle_id from child where id = $2) for key share),
-              adult as (select person.id from person where id = $3 and (select count(*) from home) >= 0 for key share),
-              theirs as (select child.id, person_id from adult join guardian on person_id = adult.id and agreed_at is not null
-                           join child on child.id = child_id where child.id = $2 for key share of child, guardian),
+              theirs as (select child.id, person_id from child join guardian on child_id = child.id
+                          where child.id = $2 and person_id = $3 and agreed_at is not null
+                            and (select count(*) from home) >= 0 for key share of child, guardian),
+              adult as (select theirs.id as child_id, person_id from theirs join person on person.id = person_id
+                          for key share of person),
               given as (insert into child_view (session_hash, guardian_id, child_id, ends_at)
-                        select $1, person_id, id, now() + ${lengthOf('$4::text')} from theirs
+                        select $1, person_id, child_id, now() + ${lengthOf('$4::text')} from adult
                         on conflict (session_hash) do nothing returning guardian_id, child_id),
               chosen as (update guardian set time_limit = $4::text from given
                           where person_id = given.guardian_id and guardian.child_id = given.child_id and $4::text is not null)

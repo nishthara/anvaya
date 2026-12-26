@@ -1,3 +1,4 @@
+import { readFile } from 'node:fs/promises'
 import { beforeAll, describe, expect, it } from 'vitest'
 import {
   applies,
@@ -45,6 +46,9 @@ last: ''`
   })
 })
 
+/** The journeys wait for a database that is far away, so they get longer. */
+const mostMinutes = (job: Settings) => (job.name === 'journeys' ? 45 : 30)
+
 /** The ones that may touch what is live. */
 const LIVE = ['clean-up.yml', 'deploy.yml', 'families-are-here.yml', 'set-up.yml', 'start-fresh.yml', 'teaser.yml']
 /** These know only the place for testing, and may empty it. */
@@ -81,7 +85,7 @@ describe.each([...LIVE, ...TESTING])('%s', (file) => {
       )
       if (mayWrite || mayLook) expect(knowsSecrets(job)).toBe(false)
       expect(Number(words(job['timeout-minutes']))).toBeGreaterThan(0)
-      expect(Number(words(job['timeout-minutes']))).toBeLessThanOrEqual(30)
+      expect(Number(words(job['timeout-minutes']))).toBeLessThanOrEqual(mostMinutes(job))
       expect(job['continue-on-error']).toBeUndefined()
     }
   })
@@ -215,6 +219,23 @@ it('a live test always tidies up on a machine of its own, and has no choice that
   const { 'leave-nothing': last = {} } = inside(jobs)
   expect(inside(last).needs).toBe('journeys')
   expect(applies(inside(last).if, { event: 'workflow_dispatch', secret }, true)).toBe(true)
+})
+
+it('a live test ends by itself before GitHub stops it, and its place is kept for as long as that may take', async () => {
+  const numberIn = async (file: string, found: RegExp) =>
+    Number(found.exec(await readFile(new URL(`../../${file}`, import.meta.url), 'utf8'))?.[1])
+  const { journeys, 'leave-nothing': last } = inside((await readWorkflow('live-test.yml')).jobs)
+  const minutes = (one: Parameters<typeof inside>[0]) => Number(words(inside(one)['timeout-minutes']))
+  const [before = 0, going = 0] = stepsOf(inside(journeys)).map(minutes).filter(Boolean)
+  const itself = await numberIn('scripts/live-test.js', /^const LONGEST_MS = (\d+) \* 60_000$/m)
+  const kept = await numberIn('api/src/core/housekeeping/turns.ts', /^const LONGEST_MINUTES = (\d+)$/m)
+
+  // With four journeys beside each other, 33 took 15. More journeys come, and some days are slower.
+  expect(itself).toBeGreaterThanOrEqual(35)
+  // Stopped by GitHub, it could not say which journeys were left.
+  expect(going).toBeGreaterThan(itself)
+  expect(minutes(journeys)).toBeGreaterThan(before + going)
+  expect(kept).toBeGreaterThan(minutes(journeys) + minutes(last))
 })
 
 it('starting afresh is agreed to by a person between looking and emptying', async () => {

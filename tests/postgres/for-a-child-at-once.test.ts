@@ -2,7 +2,7 @@ import type { Circle } from '@anvaya/shared'
 import { afterEach, beforeEach, describe, expect, it } from 'vitest'
 import type { Result } from '../../web/src/api/client'
 import { createChild, letsIn, NOT_FOUND, removeChild } from '../support/children'
-import { newPerson, PASSWORD, removeMember, send, setRole, startAlone } from '../support/circles'
+import { newPerson, PASSWORD, removeMember, send, startAlone } from '../support/circles'
 import type { Someone } from '../support/circles'
 import { closeAccount, closeCircle } from '../support/closing'
 import { asks, handOver } from '../support/gatherings'
@@ -92,22 +92,21 @@ describe('something for a child, at the same moment', () => {
     posting: () => createPost(meera.call, { text: 'Look', circleIds: [family.id], forChildId: childId }),
     sending: () => sendLetter(meera.call, family, { to: 'everyone', text: 'Look', forChildId: childId }),
   }
-  const LEAVES: Record<string, () => Promise<Result<unknown>>> = {
-    'is taken out': () => removeMember(arjun.call, family, meera.id),
-    'becomes an ordinary member': () => setRole(arjun.call, family, meera.id, 'member'),
-  }
-  const goings = Object.keys(INSIDE).flatMap((way) =>
-    Object.keys(LEAVES).flatMap((how) => [true, false].map((isFirst) => ({ way, how, isFirst }))),
-  )
-  it.each(goings)('$way in the family as she $how (first: $isFirst): one waits for the other', async (one) => {
+  const goings = Object.keys(INSIDE).flatMap((way) => [true, false].map((isFirst) => ({ way, isFirst })))
+  it.each(goings)('$way in the family as she is taken out (first: $isFirst): one waits for the other', async (one) => {
     const answers: (Result<unknown> | undefined)[] = []
     const makes = async () => answers.push(await INSIDE[one.way]?.())
-    const goes = async () => must((await LEAVES[one.how]?.()) ?? { ok: false, error: 'offline' })
+    const goes = async () => must(await removeMember(arjun.call, family, meera.id))
     const place = { table: 'circle_member', id: meera.id, column: 'person_id' } as const
     await inLine(database(), place, ...(one.isFirst ? [makes, goes] : [goes, makes]))
-    expect(answers).toMatchObject([one.isFirst ? { ok: true } : NOT_FOUND])
+    // It is still her child, whom she no longer lets be there.
+    const refused = { ok: false, error: 'child_not_allowed_here' }
+    expect(answers).toMatchObject([one.isFirst ? { ok: true } : refused])
     expect(await looks()).toHaveLength(one.isFirst ? 1 : 0)
-    expect(await rowsOf('child')).toEqual([])
+    // The profile stays hers, and nothing for the child stays with the family.
+    expect(await rowsOf('child')).toHaveLength(1)
+    const { rows } = await database().pool.query('select 1 from post_circle where circle_id = $1', [family.id])
+    expect(rows).toEqual([])
   })
 
   it.each(Object.keys(WAYS))('%s as the account closes is refused, and nothing is left of it', async (way) => {
@@ -158,6 +157,21 @@ describe('something for a child, at the same moment', () => {
     const removes = async () => must(await removeChild(meera.call, childId))
     await inLine(database(), { table: 'child', id: childId }, closes, removes)
     expect(await rowsOf('child')).toEqual([])
+  })
+
+  // The clean-up deletes one that nobody opens for long, and nobody has closed it first.
+  it('the profile is removed as the clean-up takes a quiet circle: nobody waits for ever', async () => {
+    const letter = { to: { personId: arjun.id }, text: 'Look', sendAs: 'now', forChildId: childId } as const
+    must(await sendLetter(meera.call, cousins, letter))
+    await outside.settle()
+    await database().pool.query(`update circle set opened_on = opened_on - 31 where id = $1`, [cousins.id])
+    const cleaner = outside.startServer({ keep: { quietCircles: 30 } })
+    await inLine(database(), { table: 'child', id: childId }, cleaner.cleanUp, async () =>
+      must(await removeChild(meera.call, childId)),
+    )
+    expect(await rowsOf('child')).toEqual([])
+    expect(await rowsOf('circle')).toHaveLength(1)
+    expect(await looks()).toHaveLength(1)
   })
 
   it.each([true, false])('correcting a post that is theirs already as the profile goes, first: %s', async (isFirst) => {

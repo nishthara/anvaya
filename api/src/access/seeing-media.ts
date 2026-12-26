@@ -9,7 +9,8 @@ import type { Param } from './viewer'
  * Who may open a file, as SQL over `media`. The one definition. Whoever can see the thing it belongs to may: a post, a
  * letter, a memory, or a profile, which everyone in the same circle sees. Its owner may too, but a recording in a story
  * follows the story: whoever took somebody's place owns what they told, before anyone has said that it is them.
- * A picture or film in something that was closed opens for nobody.
+ * A picture or film in something that was closed opens for nobody. What was taken out of a circle comes back there through
+ * none of these: tests/integration/taken-down-doors.test.ts lists them, and a new one belongs there.
  */
 export function maySeeMedia(viewer: Param, nowParam: Param): string {
   return `(media.deleted_at is null and not ${isClosedFile} and (
@@ -30,6 +31,6 @@ export function maySeeMedia(viewer: Param, nowParam: Param): string {
         join circle_member theirs on theirs.person_id = owner.id and theirs.removed_at is null
         join circle_member mine on mine.circle_id = theirs.circle_id and mine.removed_at is null
        where owner.picture_id = media.id and mine.person_id = ${viewer}
-         and ${maySeePictureOf('owner.id', viewer)})
+         and ${maySeePictureOf('owner', 'mine.circle_id', viewer)})
   ))`
 }

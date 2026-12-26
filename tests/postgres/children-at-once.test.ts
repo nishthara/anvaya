@@ -19,7 +19,7 @@ afterEach(async () => {
   expect(outside.problems).toEqual([])
 })
 
-it('a child is never left with an adult who has just stopped being a core member', async () => {
+it('nobody makes a profile in a circle that they have just stopped running, and one made before stays theirs', async () => {
   const server = outside.startServer()
   const [arjun, meera] = [await newPerson(server, 'Arjun'), await newPerson(server, 'Meera')]
   for (let round = 0; round < ROUNDS; round += 1) {
@@ -32,9 +32,12 @@ it('a child is never left with an adult who has just stopped being a core member
       () => leaveCircle(meera.call, circle),
     ]
     const goes = ways[round % ways.length] ?? ways[0]
-    await Promise.all([createChild(meera.call, circle), createChild(meera.call, circle), goes?.()])
+    const creates = () => createChild(meera.call, circle)
+    const [one, other] = await Promise.all([creates(), creates(), goes?.()])
     const { rows } = await database().pool.query('select 1 from child where circle_id = $1', [circle.id])
-    expect(rows).toEqual([])
+    expect(rows).toHaveLength([one, other].filter(({ ok }) => ok).length)
+    expect((await creates()).ok).toBe(false)
+    await database().pool.query('delete from child')
   }
 }, 30_000)
 

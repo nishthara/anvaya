@@ -11,13 +11,15 @@ import { privateLink } from './private-link'
 import { puppets } from './puppets'
 import { safety } from './safety'
 import { saying } from './saying'
+import { takenDown } from './taken-down'
+import { toOne } from './to-one'
 import { voice } from './voice'
 
 /**
  * What every design says in the same words: help, consent, privacy, children, reporting, and what the two admins read.
  * So a person has to check a translation of it only once.
  */
-export const sameWords = { ...safety, ...agreeing, ...children, ...deleting, ...voice, admin, help }
+export const sameWords = { ...safety, ...agreeing, ...children, ...deleting, ...takenDown, ...voice, admin, help }
 
 /** The same in every design too, but only what is `byPeople` here needs a person to translate it. */
 export const everydayWords = {
@@ -28,6 +30,7 @@ export const everydayWords = {
   ...privateLink,
   ...puppets,
   ...saying,
+  ...toOne,
 }
 
 const isPart = (one: unknown): one is Record<string, unknown> =>

@@ -1,5 +1,6 @@
 import { isHiddenFrom, wasKeptFrom } from './children-here'
 import { isSafeFor } from './safe'
+import { isDownIn } from './taken-down'
 import type { Viewer } from './viewer'
 
 /**
@@ -22,7 +23,11 @@ export const isForAHiddenChildIn = (shared: string, viewer: Viewer) => `(exists 
 
 /** The same as `isOpenIn` for a post and one viewer, over a row of `post_circle`. One for a child may be hidden from them. */
 export const isPostOpenIn = (shared: string, viewer: Viewer, by?: Clock) =>
-  `(${isOpenIn(shared, by)} and not ${isForAHiddenChildIn(shared, viewer)})`
+  `(${isOpenIn(shared, by)} and not ${isForAHiddenChildIn(shared, viewer)} and not ${isDownIn(shared, 'post')})`
+
+/** The same for a memory, over a row of `memory_circle`. */
+export const isMemoryOpenIn = (shared: string, by?: Clock) =>
+  `(${isOpenIn(shared, by)} and not ${isDownIn(shared, 'memory')})`
 
 /**
  * Who may see a post, as SQL over `post`. The one definition: can() and every list use it.

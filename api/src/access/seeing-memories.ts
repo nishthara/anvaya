@@ -1,8 +1,8 @@
-import { isHiddenFrom } from './children-here'
+import { isAllowedIn, isHiddenFrom, isUnanswered, wasKeptFrom } from './children-here'
 import { isHeldFrom, isSafeFor, wasOpened } from './safe'
 import { isAboutAHiddenChild, isTalking, mayHear } from './hearing'
 import { isNewIn, maySeeLetter, waitsForItsSender } from './seeing-letters'
-import { isForAHiddenChildIn, isOpenIn, maySeePost } from './seeing-posts'
+import { isForAHiddenChildIn, isMemoryOpenIn, maySeePost } from './seeing-posts'
 import type { Clock } from './seeing-posts'
 import type { Param, Viewer } from './viewer'
 
@@ -17,7 +17,7 @@ export function maySeeMemory(viewer: Viewer, by?: Clock): string {
     union all
     select shared.memory_id from memory_circle shared
       join circle_member viewer on viewer.circle_id = shared.circle_id
-     where viewer.person_id = ${viewer} and viewer.removed_at is null and ${isOpenIn('shared', by)}
+     where viewer.person_id = ${viewer} and viewer.removed_at is null and ${isMemoryOpenIn('shared', by)}
   ) and ${isSafeFor({ kind: 'memory', id: 'memory.id', author: 'memory.owner_id' }, viewer)})`
 }
 
@@ -35,13 +35,27 @@ export function maySeeThing(viewer: Viewer, nowParam: Param): string {
 }
 
 /**
+ * The same once the post is out of a circle where the memory still is: it must read there as before. Where the child
+ * never was, nothing is hidden for their sake, or the sentence would come once the profile is gone.
+ */
+const isWhereItWas = (viewer: Param) => `exists (
+  select 1 from (select memory_thing.post_id, memory_circle.circle_id from memory_circle
+                  where memory_circle.memory_id = memory_thing.memory_id and memory_thing.post_id is not null) there
+    join circle_member mine on mine.circle_id = there.circle_id join post made on made.id = there.post_id
+   where mine.person_id = ${viewer} and mine.removed_at is null
+     and (((${isAllowedIn('made.child_id', 'there.circle_id')} or ${isUnanswered('made.child_id', 'there.circle_id')})
+           and ${isHiddenFrom('made.child_id', 'there.circle_id', viewer)})
+       or ${wasKeptFrom('post', 'made.id', 'there.circle_id', viewer)}))`
+
+/**
  * As SQL over the same: it is there for a child who is hidden from this person where they are, or it was. Where nothing
  * else is private in the memory, a word that there is more would tell them of the child.
  */
 const isForAHiddenChild = (viewer: Param) => `(exists (
     select 1 from post_circle there join circle_member mine on mine.circle_id = there.circle_id
      where there.post_id = memory_thing.post_id and mine.person_id = ${viewer} and mine.removed_at is null
-       and ${isOpenIn('there')} and ${isForAHiddenChildIn('there', viewer)})
+       and ${isForAHiddenChildIn('there', viewer)})
+  or ${isWhereItWas(viewer)}
   or (memory_thing.turn_id is not null
       and (${isHiddenFrom('turn.child_id', 'thread.circle_id', viewer)} or ${isAboutAHiddenChild(viewer)}))
   or (memory_thing.letter_id is not null and ${isNewIn('letter', viewer)}))`

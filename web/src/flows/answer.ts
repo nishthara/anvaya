@@ -13,7 +13,7 @@ import type { Refused } from './page'
 import { findPage } from './page-aloud'
 import type { PagePart, PageSounds, PageToHear } from './page-aloud'
 import { together } from './together'
-import { createRecorder } from './recorder'
+import { createRecorder, isListening } from './recorder'
 import type { Listen, RecorderState } from './recorder'
 
 export type Question = Output<'seeQuestion'>
@@ -223,8 +223,7 @@ export function createAnswer({ call, secret, drafts, put, listen, sound, pages }
   /** Not while he records, or the microphone hears it too. */
   const pageNow = (part: PagePart) => {
     const { question } = state.now()
-    const isBusy = ['asking', 'recording'].includes(recorder.now().is)
-    return question && pages && !isBusy ? findPage(pages, question.language, part) : null
+    return question && pages && !isListening(recorder.now()) ? findPage(pages, question.language, part) : null
   }
 
   return {
@@ -259,9 +258,10 @@ export function createAnswer({ call, secret, drafts, put, listen, sound, pages }
       if (page) await player.play('page', page.url)
     },
     quiet: player.stop,
-    record() {
+    async record() {
+      if (state.now().show !== 'question') return
       player.stop()
-      return recorder.start()
+      await recorder.start()
     },
     stop: recorder.stop,
     async recordAgain() {

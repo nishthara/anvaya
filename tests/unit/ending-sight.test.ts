@@ -10,6 +10,8 @@ const NOT_BY_NAME: Record<string, string> = {
   child: 'Only its guardian ever sees one, and only they can remove it.',
   letter_draft: 'Only whoever writes it ever sees it.',
   media: 'It goes with what holds it, and its links end then. A picture of somebody starts screens anew.',
+  taken_down:
+    'It only notes that something was taken out, for its author and whoever did it. The thing itself is dropped.',
 }
 
 /** Code that writes to what the rules read, though nobody loses sight of anything by it, and why. */
@@ -18,6 +20,7 @@ const ENDS_NOTHING: Record<string, string> = {
   'api/src/core/admins/disputing.ts': 'It is closed already, and an admin is asked about it.',
   'api/src/core/admins/index.ts': 'A case goes with somebody to their account.',
   'api/src/core/admins/opening.ts': 'It only puts a case before the admins.',
+  'api/src/core/admins/asked-back.ts': 'A yes only opens, and a no goes through takeAway, which watches the thing.',
   'api/src/core/changes/index.ts': 'It tells of what the clock has opened.',
   'api/src/core/circles/forgetting.ts': 'Only somebody goes who is in no circle, story or letter any more.',
   'api/src/core/circles/index.ts': 'Whoever starts a circle comes into it.',
@@ -40,6 +43,9 @@ const ENDS_NOTHING: Record<string, string> = {
   'api/src/core/safety/index.ts': 'It notes that somebody agrees to being checked.',
   'api/src/core/safety/looking.ts': 'It notes a fingerprint. What holds the file follows in everywhere.',
   'api/src/core/safety/new-person.ts': 'An account is new.',
+  'api/src/core/taken-down/ended.ts': 'It notes that a question to the admins has ended. What is out stays out.',
+  'api/src/core/taken-down/index.ts': 'It notes what was asked, and a yes only opens.',
+  'api/src/core/taken-down/taking.ts': 'Whatever it takes out goes through takeAway, which watches the thing.',
   'api/src/core/tags/index.ts':
     'What somebody said before goes first, in taking.ts. Others read words from before until the new ones are fine.',
   'api/src/core/tags/suggesting.ts':
@@ -58,7 +64,7 @@ const ENDS_NOTHING: Record<string, string> = {
 const wholeThings = globSync('db/migrations/*.sql')
   .flatMap((path) => [...read(path).matchAll(/create table (\w+)/g)])
   .map(([, table = '']) => table)
-const rules = globSync('api/src/access/{seeing-*,hearing,safe,sight-kinds}.ts').map(read).join('\n')
+const rules = globSync('api/src/access/{seeing-*,hearing,safe,sight-kinds,taken-down}.ts').map(read).join('\n')
 /** Every table that decides whether somebody sees something. A rule that asks another one brings it in here. */
 const decides = new Set(
   [...rules.matchAll(/\b(?:from|join) (\w+)/g)].flatMap(([, table = '']) =>

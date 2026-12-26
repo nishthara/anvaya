@@ -1,7 +1,7 @@
 import type { Named, PersonId } from '@anvaya/shared'
 import { startAnew, tellNew } from '../../access/sight'
 import type { DatabasePort } from '../../integrations/ports'
-import { shareACircle } from './reports'
+import { shareACircle } from '../../access/still-in'
 
 /** Whoever is blocked is never told. What it hides is said where everything else about seeing is: access/safe.ts. */
 export function createBlocks(db: DatabasePort) {

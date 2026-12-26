@@ -50,7 +50,8 @@ const IS_INVOLVED = `($1 = any(admin_case.reported_by || admin_case.guardian_ids
   select 1 from safety_check looked where looked.thing_id = admin_case.thing_id and $1 = any(looked.reporters)))`
 const IS_SHARED = `(admin_case.kind not in ('post', 'memory')
   or exists (select 1 from post_circle where post_id = admin_case.thing_id)
-  or exists (select 1 from memory_circle where memory_id = admin_case.thing_id))`
+  or exists (select 1 from memory_circle where memory_id = admin_case.thing_id)
+  or exists (select 1 from taken_down where thing_id = admin_case.thing_id))`
 const looksSo = (how: string) => `exists (select 1 from safety_check looked
   where looked.thing_id = admin_case.thing_id and looked.content = admin_case.content and ${how})`
 const OUTLIVES = `why in ('child', 'order')`

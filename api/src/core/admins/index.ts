@@ -11,6 +11,7 @@ import type { ReadingNeeds } from './reading'
 import { readRecords } from './records'
 import { createSessions } from './sessions'
 
+export { childrenOf, parentsOf } from './case'
 export { createTellAdmins } from './opening'
 export type { TellAdmins } from './opening'
 export { endingAdminsToo } from './ending'
@@ -56,7 +57,11 @@ export function createAdmins({ admins = [], ...others }: AdminsNeeds) {
                 coalesce(case why when 'child' then said_child[cardinality(said_child)] when 'disputed' then author_id
                                   when 'reported' then reported_by[cardinality(reported_by)] end::text, '') as "from" from admin_case, person
           where admin_case.id = $2 and person.id = any($1::uuid[]) and login_id is not null
-            and not ${isTheirs('person.id')} order by person.id`,
+            and not ${isTheirs('person.id')}
+         union all
+         select person.id, login_id, 'taken_down', admins_asked_at::text, author_id::text from taken_down, person
+          where taken_down.id = $2 and person.id = any($1::uuid[]) and login_id is not null and person.id <> author_id
+         order by id`,
         [admins, caseId],
       )
       for (const { id, loginId, why, since, from } of named) {

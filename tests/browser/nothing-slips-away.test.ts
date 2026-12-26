@@ -23,16 +23,20 @@ const WATCHES = `
   look()`
 const TAPPED = ['sign-in.go', 'sign-in.with-passkey', 'sign-in.forgotten', 'come-back.open', 'sign-up.open']
 
-it('Nothing that Arjun can tap slips away from under his finger where he signs in', async () => {
-  const { origin, arjun } = played()
-  await arjun.tab.ask('Page.enable')
-  await arjun.tab.ask('Page.addScriptToEvaluateOnNewDocument', { source: WATCHES })
-  await arjun.tab.ask('Network.enable')
-  const slow = { offline: false, latency: 400, downloadThroughput: -1, uploadThroughput: -1 }
-  await arjun.tab.ask('Network.emulateNetworkConditions', slow)
+it.each(['/', '/me'])(
+  'Nothing that Arjun can tap slips away from under his finger where he signs in: %s',
+  async (path) => {
+    const { origin, arjun } = played()
+    await arjun.tab.ask('Page.enable')
+    await arjun.tab.ask('Page.addScriptToEvaluateOnNewDocument', { source: WATCHES })
+    await arjun.tab.ask('Network.enable')
+    const slow = { offline: false, latency: 400, downloadThroughput: -1, uploadThroughput: -1 }
+    await arjun.tab.ask('Network.emulateNetworkConditions', slow)
 
-  await arjun.open(`${origin}/`)
-  for (const step of TAPPED) await arjun.sees(step)
-  const places = (await arjun.tab.run('window.places')) as Record<string, number[]>
-  for (const step of TAPPED) expect(places[step], step).toHaveLength(1)
-}, 60_000)
+    await arjun.open(origin + path)
+    for (const step of TAPPED) await arjun.sees(step)
+    const places = (await arjun.tab.run('window.places')) as Record<string, number[]>
+    for (const step of TAPPED) expect(places[step], step).toHaveLength(1)
+  },
+  60_000,
+)

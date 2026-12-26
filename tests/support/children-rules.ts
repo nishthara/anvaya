@@ -17,17 +17,12 @@ export class Rules {
   unsaid = new Set<string>()
   posts: Made[] = []
   inside = new Set(['meera circle', 'meera cousins', 'arjun circle', 'arjun cousins'])
-  /** Whoever runs the family's circle. */
-  core = new Set<Parent>(PARENTS)
-  maker: Parent = 'meera'
-  home: Where | null = 'circle'
-  isGone = false
 
   isAllowed = (where: Where) =>
-    !this.isGone && this.parents.size > 0 && [...this.parents].every((one) => this.yes.has(`${one} ${where}`))
+    this.parents.size > 0 && [...this.parents].every((one) => this.yes.has(`${one} ${where}`))
   isHere = (where: Where) =>
     this.isAllowed(where) && [...this.parents].some((one) => this.inside.has(`${one} ${where}`))
-  isPending = (where: Where) => !this.isGone && PARENTS.some((one) => this.unsaid.has(`${one} ${where}`))
+  isPending = (where: Where) => PARENTS.some((one) => this.unsaid.has(`${one} ${where}`))
   /** Whatever ends its being allowed anywhere takes all that was made for the child from there. */
   change(what: () => void): void {
     const isKept = (where: Where) => this.isAllowed(where) || this.isPending(where)
@@ -55,17 +50,6 @@ export class Rules {
     for (const where of PLACES) {
       this.yes.delete(`${one} ${where}`)
       this.unsaid.delete(`${one} ${where}`)
-    }
-    this.maker = [...this.parents][0] ?? one
-    if (this.home && !this.inside.has(`${this.maker} ${this.home}`)) this.home = null
-  }
-  /** Out of the circle where the profile was made, or no core member there any more. */
-  losesHome(one: Parent, where: Where): void {
-    if (one !== this.maker || where !== this.home || this.isGone) return
-    if (this.parents.size > 1) this.stepsBack(one)
-    else {
-      this.isGone = true
-      for (const post of this.posts) post.isForChild = false
     }
   }
 }
