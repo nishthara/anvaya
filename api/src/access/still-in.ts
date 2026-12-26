@@ -40,17 +40,13 @@ export async function isStillIn(tx: DatabasePort, personId: PersonId, circleIds:
 
 /**
  * Holds every circle of theirs, and then their places in them, for a change to something that may be shared with any of
- * them. Those they have left count too: letters from there are still theirs.
+ * them. Those they have left count too: letters from there are still theirs. `others` are held with them, in one order.
  */
-export async function holdEveryPlaceOf(tx: DatabasePort, personId: PersonId): Promise<void> {
+export async function holdEveryPlaceOf(tx: DatabasePort, personId: PersonId, others: CircleId[] = []): Promise<void> {
   const circles = await tx.query<{ id: CircleId }>('select circle_id as id from circle_member where person_id = $1', [
     personId,
   ])
-  await isStillIn(
-    tx,
-    personId,
-    circles.map(({ id }) => id),
-  )
+  await isStillIn(tx, personId, [...circles.map(({ id }) => id), ...others])
 }
 
 /**
