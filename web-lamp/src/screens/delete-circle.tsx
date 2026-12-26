@@ -75,7 +75,7 @@ function AreYouSure({ circleId, state, flow }: Props) {
         )}
         <p role="alert">{trouble && copy.trouble[trouble]}</p>
         <div className="stack act">
-          <button className="press" type="submit" disabled={isWorking} data-step="delete.yes">
+          <button className="press other" type="submit" disabled={isWorking} data-step="delete.yes">
             {copy.yes}
           </button>
           <Link to={`/circles/${circleId}`} className="word" data-step="delete.no">
