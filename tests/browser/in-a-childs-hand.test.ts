@@ -1,7 +1,7 @@
 import { expect, it } from 'vitest'
 import { createChild, seeChildren, shelves, takeOffShelf } from '../support/children'
 import { ARJUN, arjunStartsACircle, must } from '../support/people'
-import { asksAnswersListens } from './support/play'
+import { asksAnswersListens, choosesHowLong } from './support/play'
 import { playsWithTwoPhones } from './support/two-phones'
 
 const played = playsWithTwoPhones('hand')
@@ -22,6 +22,7 @@ it('Arjun gives his phone to his child, who hears Appa and gets nowhere else, un
 
   await arjun.open(`${origin}/children/${child.id}`)
   await arjun.taps('child.hand-over')
+  await choosesHowLong(arjun)
   await arjun.sees('view.open')
   await told('Arjun', 'is told how he gets his phone back')
   await arjun.taps('view.open')
@@ -68,6 +69,7 @@ it('Arjun gives his phone to his child, who hears Appa and gets nowhere else, un
   // A story that he takes away goes from the phone in the hand of his child too.
   await arjun.open(`${origin}/children/${child.id}`)
   await arjun.taps('child.hand-over')
+  await choosesHowLong(arjun)
   await arjun.taps('view.open')
   await arjun.taps('view.story')
   await arjun.sees('view.play')

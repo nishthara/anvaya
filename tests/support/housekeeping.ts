@@ -13,6 +13,7 @@ export const KEPT = {
   failedWork: ['KEEP_FAILED_WORK', 30],
   records: ['KEEP_RECORDS', 90],
   quietCircles: ['KEEP_QUIET_CIRCLES', 'never'],
+  closedCircles: ['KEEP_CLOSED_CIRCLES', 30],
 } as const
 export type Kind = keyof typeof KEPT
 export const KINDS = Object.keys(KEPT) as Kind[]

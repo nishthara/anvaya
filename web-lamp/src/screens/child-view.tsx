@@ -21,6 +21,8 @@ export function ChildViewScreen() {
   return (
     <IfItBreaks
       key={state.show}
+      // Nothing would be left to stop the voice with.
+      onBreak={flow.quiet}
       instead={
         <ItBroke again={reload}>
           <ForGrownUps flow={flow} />

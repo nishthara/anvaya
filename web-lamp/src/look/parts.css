@@ -248,7 +248,13 @@ video.seen {
 }
 
 /* Closed it is as wide as its words, so that a tap anywhere on it opens it. */
-.reads > .needs-help:not(:has([open])),
 .needs-help:not(:has([open])) {
   width: fit-content;
+}
+
+/* At the end of every page, small, and apart from what one is doing there. */
+.ground > .needs-help {
+  max-width: var(--wide);
+  margin-top: var(--part);
+  font-size: var(--small);
 }
