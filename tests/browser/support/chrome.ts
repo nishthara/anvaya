@@ -2,6 +2,7 @@ import { spawn } from 'node:child_process'
 import { readFile } from 'node:fs/promises'
 import { join } from 'node:path'
 import { afterAll, vi } from 'vitest'
+import { endsWholly } from '../../../scripts/integrate/afterwards.js'
 import { temporaryFolders } from '../../support/temporary'
 
 interface Answer {
@@ -44,17 +45,9 @@ export function startsChrome(): (...flags: string[]) => Promise<Tab> {
         ...flags,
         'about:blank',
       ],
-      { stdio: 'ignore' },
+      { stdio: ['ignore', 'ignore', 'pipe'] },
     )
-    const ended = new Promise<void>((resolve) => {
-      chrome.once('exit', resolve).once('error', () => {
-        resolve()
-      })
-    })
-    closing.push(async () => {
-      chrome.kill()
-      await ended
-    })
+    closing.push(endsWholly(chrome))
     const port = await vi.waitFor(
       async () => (await readFile(join(folder, 'DevToolsActivePort'), 'utf8')).split('\n')[0],
       {
