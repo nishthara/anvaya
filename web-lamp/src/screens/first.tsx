@@ -57,9 +57,15 @@ export function FirstScreen({ done }: { done: () => void }) {
             <h2 ref={signIn} id="sign-in" tabIndex={-1}>
               {copy.signIn.title}
             </h2>
-            <SignInForm done={done} />
-            <WithTheCode />
-            <Forgotten />
+            <SignInForm
+              done={done}
+              below={
+                <>
+                  <WithTheCode />
+                  <Forgotten />
+                </>
+              }
+            />
           </section>
           <NeedHelp />
         </div>

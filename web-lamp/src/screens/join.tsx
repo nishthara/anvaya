@@ -58,6 +58,24 @@ function Invitation({ state, flow }: { state: Invited; flow: Flow }) {
   const copy = useWords()
   const [hasAccount, setHasAccount] = useState(false)
   const { invitation, me } = state
+  const signsIn = !me && hasAccount
+  const others = (
+    <div className="stack tight">
+      {!me && (
+        <button
+          className="word"
+          onClick={() => {
+            setHasAccount(!hasAccount)
+          }}
+        >
+          {hasAccount ? copy.join.noAccount : copy.join.haveAccount}
+        </button>
+      )}
+      <button className="word" disabled={state.sending} onClick={() => void flow.decline()}>
+        {copy.join.decline}
+      </button>
+    </div>
+  )
   return (
     <Page
       title={copy.join.title({ from: invitation.invitedBy })}
@@ -65,28 +83,9 @@ function Invitation({ state, flow }: { state: Invited; flow: Flow }) {
       scene={<p>{copy.join.text({ circle: invitation.circleName, name: invitation.name })}</p>}
     >
       {me && <WithAccount name={me.name} state={state} flow={flow} />}
-      {!me && hasAccount && (
-        <>
-          <SignInForm done={() => void flow.open()} />
-          <Forgotten />
-        </>
-      )}
+      {signsIn && <SignInForm done={() => void flow.open()} below={<Forgotten below={others} />} />}
       {!me && !hasAccount && <NewAccount state={state} flow={flow} />}
-      <div className="stack tight">
-        {!me && (
-          <button
-            className="word"
-            onClick={() => {
-              setHasAccount(!hasAccount)
-            }}
-          >
-            {hasAccount ? copy.join.noAccount : copy.join.haveAccount}
-          </button>
-        )}
-        <button className="word" disabled={state.sending} onClick={() => void flow.decline()}>
-          {copy.join.decline}
-        </button>
-      </div>
+      {!signsIn && others}
     </Page>
   )
 }
