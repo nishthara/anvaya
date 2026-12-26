@@ -47,15 +47,26 @@ function Takeable({ what, circleIds }: { what: Exclude<Which, { kind: 'letter' }
     void flow.take(circleId).then(setIsOut)
   }
   const known = state.show === 'ready' ? { page: state.data, take } : null
-  return <OneThing which={what} taking={state.show === 'loading' ? 'loading' : known} />
+  return (
+    <OneThing which={what} taking={state.show === 'loading' ? 'loading' : known} alsoOpen={() => void flow.open()} />
+  )
 }
 
-function OneThing({ which, taking }: { which: Which; taking: Seen['taking'] }) {
+interface OneThingProps extends Pick<Seen, 'taking'> {
+  which: Which
+  /** What was loaded beside it, for whoever had to sign in or had no connection. */
+  alsoOpen?: () => void
+}
+function OneThing({ which, taking, alsoOpen }: OneThingProps) {
   const [state, flow] = useThing(which)
   const sounds = useSounds()
-  if (state.show !== 'ready') return <NotNow show={state.show} again={() => void flow.open()} />
+  const again = () => {
+    alsoOpen?.()
+    void flow.open()
+  }
+  if (state.show !== 'ready') return <NotNow show={state.show} again={again} />
   const { me, members, circles, thing } = state.data
-  const seen = { me, members, circles, sounds, taking, again: () => void flow.open() }
+  const seen = { me, members, circles, sounds, taking, again }
   if (state.data.doing.is === 'taken_away') return <Gone thing={thing} how={state.data.doing.how} />
   switch (thing.kind) {
     case 'post':

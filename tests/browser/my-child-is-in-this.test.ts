@@ -2,7 +2,7 @@ import { beforeAll, expect, it } from 'vitest'
 import { linkTokenIn } from '../support/browser'
 import { startAlone } from '../support/circles'
 import { accepts } from '../support/invitations'
-import { must, PAATI_LOGIN } from '../support/people'
+import { must } from '../support/people'
 import { allowChild, BUJJI } from '../support/parents'
 import { askAdmins, askForItBack, onlyDown } from '../support/taken-down'
 import { writes } from '../support/timelines'
@@ -95,7 +95,7 @@ it('with two circles Paati chooses one, and the other keeps it', async () => {
   const { origin, other: paati, told } = played()
   const { call, paati: paatis, circle } = family
   const cousins = must(await startAlone(paatis, 'Cousins'))
-  const who = { kind: 'member', personId: must(await call('seeProfile', {})).id }
+  const who = { kind: 'new', name: 'Arjun', callName: 'Arjun', language: 'en-IN' }
   const { linkUrl } = must(await paatis('invite', { circleId: cousins.id, who } as never))
   must(await accepts(call, linkTokenIn(linkUrl ?? '')))
   must(await allowChild(paatis, childId, cousins))
@@ -117,19 +117,23 @@ it('with two circles Paati chooses one, and the other keeps it', async () => {
   await paati.sees('taking.done')
   const line = await onlyDown(call, { kind: 'post', id })
   expect(line.circleId).toBe(chosen === 'Cousins' ? cousins.id : circle.id)
-  must(await paatis('seePost', { postId: id } as never))
+  must(await paatis('seePost', { postId: id }))
 }, 120_000)
 
-it('whoever was signed out finds it there right after they signed in', async () => {
-  const { origin, other: paati } = played()
-  const { call, circle } = family
-  const id = await writes(call, 'She lost a tooth', [circle])
-  await paati.tab.ask('Network.clearBrowserCookies')
-  await paati.open(`${origin}/posts/${id}?in=${circle.id}`)
-  await paati.types('sign-in.email', PAATI_LOGIN.email)
-  await paati.types('sign-in.password', PAATI_LOGIN.password)
-  await paati.taps('sign-in.go')
-  await paati.sees('taking.child')
+it('whoever’s sign-in ran out finds it there right after they signed in again', async () => {
+  const { origin, arjun } = played()
+  const { paati: paatis, circle } = family
+  const id = await writes(paatis, 'She lost a tooth', [circle])
+  await arjun.open(`${origin}/me`)
+  await arjun.sees('taken.open')
+  await arjun.tab.ask('Network.clearBrowserCookies')
+  // Inside the app, because with the page loaded anew, or with somebody else signing in, everything begins anew anyway.
+  const address = JSON.stringify(`/posts/${id}?in=${circle.id}`)
+  await arjun.tab.run(`history.pushState(null, '', ${address}); dispatchEvent(new PopStateEvent('popstate'))`)
+  await arjun.types('sign-in.email', 'arjun@example.com')
+  await arjun.types('sign-in.password', 'murukku-1996')
+  await arjun.taps('sign-in.go')
+  await arjun.sees('taking.runs')
 }, 120_000)
 
 it('an admin reads what its author asks, without a word of who, and lets it back', async () => {
