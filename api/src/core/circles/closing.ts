@@ -3,7 +3,7 @@ import { isStillCore } from '../../access/core-member'
 import { forgetSentOnce } from '../../access/sent-once'
 import { forgetScreensOf, peopleIn, peopleWhoSee, startAnew } from '../../access/sight'
 import type { DatabasePort } from '../../integrations/ports'
-import { forgetEveryChildOf } from '../children'
+import { endAllIn, forgetEveryChildOf } from '../children'
 import { forgetConsentOf } from '../consent'
 import { forgetConversationsOf, forgetShareOf } from '../helper'
 import { forgetDraftsOf, forgetLettersIn, forgetLettersOf } from '../letters'
@@ -173,6 +173,8 @@ export async function closeCircle(tx: DatabasePort, circleId: CircleId, needs: C
   )
   await startAnew(tx, await peopleIn(tx, [circleId]))
   await forgetVoicesIn(tx, needs.trash, circleId)
+  // One that nobody closed first still has its children. Theirs goes before the letters, as in `closeForNow`.
+  await endAllIn(tx, circleId, needs.now())
   await forgetStoriesIn(tx, circleId, needs)
   const readers = await forgetLettersIn(tx, needs.trash, circleId, needs.now())
   await forgetSeenIn(tx, circleId, null)

@@ -159,6 +159,21 @@ describe('something for a child, at the same moment', () => {
     expect(await rowsOf('child')).toEqual([])
   })
 
+  // The clean-up deletes one that nobody opens for long, and nobody has closed it first.
+  it('the profile is removed as the clean-up takes a quiet circle: nobody waits for ever', async () => {
+    const letter = { to: { personId: arjun.id }, text: 'Look', sendAs: 'now', forChildId: childId } as const
+    must(await sendLetter(meera.call, cousins, letter))
+    await outside.settle()
+    await database().pool.query(`update circle set opened_on = opened_on - 31 where id = $1`, [cousins.id])
+    const cleaner = outside.startServer({ keep: { quietCircles: 30 } })
+    await inLine(database(), { table: 'child', id: childId }, cleaner.cleanUp, async () =>
+      must(await removeChild(meera.call, childId)),
+    )
+    expect(await rowsOf('child')).toEqual([])
+    expect(await rowsOf('circle')).toHaveLength(1)
+    expect(await looks()).toHaveLength(1)
+  })
+
   it.each([true, false])('correcting a post that is theirs already as the profile goes, first: %s', async (isFirst) => {
     must(await changePost(meera.call, postId, { forChildId: childId }))
     const answers: (Result<unknown> | undefined)[] = []
