@@ -89,7 +89,8 @@ export function holdChildrenOf(tx: DatabasePort, circleId: CircleId): Promise<{ 
 
 /**
  * Before circles go for good, and with them perhaps an account: all of theirs at once, in one order. Those that were only
- * made there count too, because their rows change with the circle.
+ * made there count too, because their rows change with the circle. So do those about whom somebody was once asked there:
+ * what was said goes with the circle, and with the profile.
  */
 export async function holdBeforeTheyGo(
   tx: DatabasePort,
@@ -98,7 +99,11 @@ export async function holdBeforeTheyGo(
   await tx.query(
     `select 1 from child
       where circle_id = any($1::uuid[]) or ${IS_NAMED_THERE}
-         or id in (select child_id from guardian where person_id = $2 and agreed_at is not null)
+         or id in (select child_id from guardian where person_id = $2 and agreed_at is not null
+                   union select child_id from whose_child where circle_id = any($1::uuid[])
+                   union select child_id from child_known where circle_id = any($1::uuid[])
+                   union select child_id from child_asked where circle_id = any($1::uuid[])
+                   union select child_id from child_doubt where circle_id = any($1::uuid[]))
       order by id for update`,
     [circleIds, parent],
   )

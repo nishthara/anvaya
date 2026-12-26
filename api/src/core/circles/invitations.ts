@@ -6,6 +6,7 @@ import type { NewAccounts } from '../../access/new-accounts'
 import { hashOfLink, signedWith } from '../../access/secret-token'
 import { AccountClosed } from '../../access/still-in'
 import type { DatabasePort, SignInPort } from '../../integrations/ports'
+import { parentComes } from '../children'
 import type { Messages } from '../messages'
 import type { Checking } from '../safety'
 import { keepSuggestion, whyNotNamed } from '../tags'
@@ -235,6 +236,8 @@ export function createInvitations(needs: InvitationsNeeds) {
         const mine = await claim(tx, hash)
         if (typeof mine === 'string') return mine
         await welcome(tx, mine, personId)
+        // Before anything of a kept place is held: a child comes before whatever was made.
+        await parentComes(tx, mine.circleId, personId)
         if (mine.personId === null) return 'accepted'
         await takePlace(tx, { ...mine, personId })
         await replace(tx, trash, mine.circleId, { before: mine.personId, now: personId })

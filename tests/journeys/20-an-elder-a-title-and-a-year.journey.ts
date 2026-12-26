@@ -1,5 +1,5 @@
 import { expect } from 'vitest'
-import { asks, posts, theRamans, theWaitGoesBy } from './support/doings'
+import { asks, posts, saysWhoseChild, theRamans, theWaitGoesBy } from './support/doings'
 import { journey } from './support/journey'
 
 journey(
@@ -25,6 +25,7 @@ journey(
       iAmTheirGuardian: true,
     })
     await meera.does('allowChild', { childId: child.id, circleId: circle.id })
+    await saysWhoseChild(meera, arjun, { childId: child.id, circleId: circle.id })
     const question = { circleId: circle.id, withoutJoining: false, forChildId: child.id } as const
     const said = { kind: 'text', text: 'Were you ever afraid of the dark?' } as const
     await arjun.cannot('ask', { ...question, tellerId: added.id, question: said })

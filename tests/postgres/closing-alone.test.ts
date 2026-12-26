@@ -102,3 +102,24 @@ it.each(Object.keys(ON_ANOTHER_PHONE))('while she %s on another phone', async (d
   const { rows } = await database().pool.query('select id from child where id = $1', [child.id])
   expect(rows).toEqual([])
 })
+
+// Whom somebody asked whose child it is, and whether it is known, stays when a yes is taken back. It goes with the circle.
+it('while the other parent removes a child who was once asked about in two circles of hers', async () => {
+  const more = must(await startAlone(meera.call, 'Only me too'))
+  // They close in this order.
+  const [asked, known] = [alone.id, more.id].toSorted()
+  const { id: childId } = must(await createChild(arjun.call, must(await startAlone(arjun.call, 'His own'))))
+  const elsewhere = '00000000-0000-4000-8000-000000000000'
+  await database().pool.query('insert into circle (id, name) values ($1, $2)', [elsewhere, 'Cousins'])
+  // The removal stops at the first of these. By then it has what is known, and she has the question.
+  for (const circleId of [elsewhere, asked]) {
+    await database().pool.query(
+      'insert into whose_child (child_id, circle_id, person_id, asked_by) values ($1, $2, $3, array[$4::uuid])',
+      [childId, circleId, meera.id, arjun.id],
+    )
+  }
+  const isKnown = `insert into child_known (child_id, circle_id, how) values ($1, $2, 'member')`
+  await database().pool.query(isKnown, [childId, known])
+  const removes = async () => must(await removeChild(arjun.call, childId))
+  await inLine(database(), { table: 'whose_child', column: 'circle_id', id: elsewhere }, removes, closes)
+})

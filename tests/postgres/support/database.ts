@@ -6,6 +6,7 @@ import { Pool } from 'pg'
 import type { PoolClient } from 'pg'
 import { afterAll, beforeAll, expect, vi } from 'vitest'
 import type { DatabasePort } from '../../../api/src/integrations/ports'
+import { KNOWS_WHOSE_CHILD } from '../../support/whose-child'
 
 const MIGRATIONS = fileURLToPath(new URL('../../../db/migrations', import.meta.url))
 const THIS_MACHINE = ['localhost', '127.0.0.1', '[::1]']
@@ -56,6 +57,7 @@ export function realDatabase({ empty = false } = {}): () => RealDatabase {
       const files = (await readdir(MIGRATIONS)).filter((file) => file.endsWith('.sql')).toSorted()
       await oneAtATime(async () => {
         for (const file of files) await pool.query(await readFile(join(MIGRATIONS, file), 'utf8'))
+        await pool.query(KNOWS_WHOSE_CHILD)
         // One file takes a setting away for a moment, and only while nobody else is in here.
         app = new Pool({ connectionString: url.href, max: 20, options: await asTheApp(pool) })
       })

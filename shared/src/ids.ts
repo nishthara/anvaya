@@ -34,6 +34,9 @@ export const SendId = uuid().brand<'SendId'>()
 /** Something that a parent took down in one circle. */
 export const TakenDownId = uuid().brand<'TakenDownId'>()
 export const AdminCaseId = uuid().brand<'AdminCaseId'>()
+/** Asked of somebody in a circle: whether a child is really theirs who says so. */
+export const WhoseChildId = uuid().brand<'WhoseChildId'>()
+export const DoubtId = uuid().brand<'DoubtId'>()
 export const AudioId = uuid().brand<'AudioId'>()
 
 export type SendId = z.infer<typeof SendId>
@@ -59,4 +62,6 @@ export type NewcomerId = z.infer<typeof NewcomerId>
 export type ReportId = z.infer<typeof ReportId>
 export type TakenDownId = z.infer<typeof TakenDownId>
 export type AdminCaseId = z.infer<typeof AdminCaseId>
+export type WhoseChildId = z.infer<typeof WhoseChildId>
+export type DoubtId = z.infer<typeof DoubtId>
 export type AudioId = z.infer<typeof AudioId>

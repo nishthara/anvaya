@@ -36,10 +36,17 @@ interface Did {
   isWorking: boolean
   trouble: SomebodyNewTrouble | null
   /**
-   * What was said last. After a yes, `waitsFor` are the parents whose yes is still missing, by their names. `sent`: their
+   * What was said last. After a yes, `waitsFor` are the parents whose yes is still missing, by their names. `notKnown` are
+   * those of the children whom nobody but the parents sees there yet, because nobody has said whose they are. `sent`: their
    * answer about the child has arrived, and that is all we know. Only say thanks.
    */
-  did: { is: NewPersonAnswer | 'sent'; name: string; children: string[]; waitsFor: (string | null)[] } | null
+  did: {
+    is: NewPersonAnswer | 'sent'
+    name: string
+    children: string[]
+    notKnown: string[]
+    waitsFor: (string | null)[]
+  } | null
 }
 export interface SomebodyNewPage extends Did {
   cards: NewPerson[]
@@ -142,7 +149,8 @@ export function createSomebodyNew(call: Call, circleId?: CircleId): SomebodyNewF
     if (!done.ok && !isEnough) return { trouble: whyNot(done.error), did: null }
     const is = isEnough || (what === 'yes' && !hasLooked) ? 'sent' : what
     const children = card.children.map(({ name }) => name)
-    return { trouble: null, did: { is, name: card.name, children, waitsFor: waitsFor(card) } }
+    const notKnown = card.children.filter(({ newcomer }) => !newcomer.isChildKnown).map(({ name }) => name)
+    return { trouble: null, did: { is, name: card.name, children, notKnown, waitsFor: waitsFor(card) } }
   }
 
   return {

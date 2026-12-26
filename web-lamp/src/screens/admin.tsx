@@ -4,6 +4,7 @@ import type { AdminState } from '../../../web/src/flows'
 import { useLanguage } from '../copy'
 import { arrived } from '../../../web-grey/src/dates'
 import { AdminCasePage } from '../parts/admin-case'
+import { AdminDoubt, AdminDoubts } from '../parts/admin-doubt'
 import { AdminOrder } from '../parts/admin-order'
 import { AdminRecords } from '../parts/admin-records'
 import { AdminDid, AdminTroubleNote } from '../parts/admin-trouble'
@@ -22,13 +23,12 @@ export function AdminScreen() {
   useEffect(() => {
     if (hasLeft) goTo('/', { instead: true })
   }, [hasLeft])
-  return state.show === 'left' ? null : <Shown state={state} flow={flow} />
+  if (state.show === 'left') return null
+  return state.show === 'nothing_here' ? <NothingHere /> : <Shown state={state} flow={flow} />
 }
 
-function Shown({ state, flow }: { state: Exclude<AdminState, { show: 'left' }>; flow: Flow }) {
+function Shown({ state, flow }: { state: Exclude<AdminState, { show: 'left' | 'nothing_here' }>; flow: Flow }) {
   switch (state.show) {
-    case 'nothing_here':
-      return <NothingHere />
     case 'loading':
     case 'offline':
     case 'failed':
@@ -38,7 +38,20 @@ function Shown({ state, flow }: { state: Exclude<AdminState, { show: 'left' }>; 
     case 'cases':
       return <Cases state={state} flow={flow} />
     case 'case':
+    case 'doubt':
+    case 'order':
+    case 'records':
+      return <Opened state={state} flow={flow} />
+  }
+}
+
+/** What they opened from the list. */
+function Opened({ state, flow }: { state: Showing<'case' | 'doubt' | 'order' | 'records'>; flow: Flow }) {
+  switch (state.show) {
+    case 'case':
       return <AdminCasePage key={state.one.id} state={state} flow={flow} />
+    case 'doubt':
+      return <AdminDoubt key={state.one.id} state={state} flow={flow} />
     case 'order':
       return <AdminOrder state={state} flow={flow} />
     case 'records':
@@ -86,14 +99,16 @@ function Door({ state, enter }: { state: Showing<'door'>; enter: Flow['enter'] }
   )
 }
 
-function Cases({ state: { cases, hasMore, isWorking, did, trouble }, flow }: { state: Showing<'cases'>; flow: Flow }) {
+function Cases({ state, flow }: { state: Showing<'cases'>; flow: Flow }) {
   const [{ words: copy, langs, tag }] = useLanguage()
   const words = copy.admin
+  const { cases, doubts, hasMore, isWorking, did, trouble } = state
+  const isNothing = cases.length === 0 && doubts.every(({ decision }) => decision !== 'waiting')
   return (
     <Page quiet title={words.title} heading={<span lang={langs.admin.title}>{words.title}</span>}>
       <AdminDid what={did} />
       <AdminTroubleNote why={trouble} />
-      {cases.length === 0 && (
+      {isNothing && (
         <p className="soft" lang={langs.admin.none}>
           {words.none}
         </p>
@@ -117,6 +132,7 @@ function Cases({ state: { cases, hasMore, isWorking, did, trouble }, flow }: { s
           {words.older}
         </button>
       )}
+      <AdminDoubts doubts={doubts} isWorking={isWorking} flow={flow} />
       <button className="press other" onClick={flow.beginOrder} lang={langs.admin.order.open} data-step="admin.order">
         {words.order.open}
       </button>

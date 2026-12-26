@@ -16,11 +16,14 @@ type ParentsEndpoint =
   | 'seeParentRequests'
   | 'becomeParent'
   | 'stepBack'
+  | 'askWhoseChild'
+  | 'seeWhoseChild'
+  | 'answerWhoseChild'
 type TagsEndpoint = 'seeMyTag' | 'setMyTag' | 'removeMyTag' | 'takeOutTag' | 'seeCircleChildren'
 
 /** Who looks after a child, and where that child may be. And who somebody is in one circle. */
 export function createParentsHandlers(
-  { circles, newcomers, parents }: Pick<Children, 'circles' | 'newcomers' | 'parents'>,
+  { circles, newcomers, parents, whose }: Pick<Children, 'circles' | 'newcomers' | 'parents' | 'whose'>,
   tags: Tags,
 ): Pick<Handlers, ParentsEndpoint | TagsEndpoint> {
   return {
@@ -60,6 +63,16 @@ export function createParentsHandlers(
     },
     stepBack: async (input, { caller }) => {
       allow(await parents.stepBack(caller.personId, input), 'stepped_back')
+      return DONE
+    },
+
+    askWhoseChild: async (input, { caller }) => {
+      allow(await whose.ask(caller.personId, input), 'asked')
+      return DONE
+    },
+    seeWhoseChild: async (_input, { caller }) => whole(await whose.askedOf(caller.personId)),
+    answerWhoseChild: async (input, { caller }) => {
+      allow(await whose.answer(caller.personId, input), 'answered')
       return DONE
     },
 

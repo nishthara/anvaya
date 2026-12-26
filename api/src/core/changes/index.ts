@@ -2,6 +2,7 @@ import type { Changes, Gone, PersonId } from '@anvaya/shared'
 import { KINDS } from '../../access/sight-kinds'
 import { stillSeen } from '../../access/sight'
 import type { DatabasePort } from '../../integrations/ports'
+import { A_CHILD_WAITS } from '../children'
 import { A_LETTER_HAS_LANDED } from '../letters'
 import { A_QUESTION_HAS_OPENED } from '../stories'
 import { createSeals } from './seals'
@@ -36,6 +37,8 @@ interface Heard {
 export interface Due {
   /** A letter has landed or a question has opened, and nobody was told yet. */
   hasToTell: boolean
+  /** Nobody has said for days whose child it is. */
+  hasToAskAdmins: boolean
   hasToMove: boolean
   /** An open page has yet to hear that something is new, or its line has yet to end. */
   hasToRing: boolean
@@ -130,7 +133,8 @@ const EVERY_MINUTE = `
   select exists (select 1 from file_place where move_wanted_at is not null or left_behind <> '{}') as "hasToMove",
          exists (select 1 from told) or exists (select 1 from change where rung_at is null)
            or exists (select 1 from hang_up) as "hasToRing",
-         ${A_LETTER_HAS_LANDED} or ${A_QUESTION_HAS_OPENED} as "hasToTell"`
+         ${A_LETTER_HAS_LANDED} or ${A_QUESTION_HAS_OPENED} as "hasToTell",
+         ${A_CHILD_WAITS} as "hasToAskAdmins"`
 
 const MOST_WRITTEN = 90
 

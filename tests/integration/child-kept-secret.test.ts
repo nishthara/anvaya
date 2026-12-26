@@ -53,10 +53,11 @@ it('nothing that waits for work, an email or a report says who or how old the ch
   const { child } = await handedOver(world)
   await world.tick()
   const { child: profile = [], child_shelf: shelf = [], child_view: view = [], ...others } = await everything(world)
-  const { guardian = [], child_circle: allowed = [], child_shown: shown = [], ...rest } = others
+  const { guardian = [], child_circle: allowed = [], child_shown: shown = [], ...more } = others
+  const { child_known: known, whose_child: asked, child_asked: noted, child_doubt: doubts, ...rest } = more
   expect([profile.length, shelf.length, view.length, guardian.length]).toEqual([1, 1, 1, 1])
-  // Whose they are, and where and to whom they may be shown, by their ids alone.
-  expect(JSON.stringify([guardian, allowed, shown])).not.toContain(child.name)
+  // Whose they are, who said so, and where and to whom they may be shown, by their ids alone.
+  expect(JSON.stringify([guardian, allowed, shown, known, asked, noted, doubts])).not.toContain(child.name)
   const elsewhere = JSON.stringify([rest, world.email.sent, world.problems.map(String)])
   for (const word of [child.id, child.name]) expect(elsewhere).not.toContain(word)
   expect(elsewhere).not.toMatch(/\b4-6\b/)

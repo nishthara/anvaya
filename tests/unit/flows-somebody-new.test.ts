@@ -90,6 +90,13 @@ describe('one card for somebody new', () => {
     })
   })
 
+  it('says after a yes for which child nobody has said yet whose it is', async () => {
+    const both = [isNew('suresh', { isChildKnown: true }), isNew('suresh', { isChildKnown: false }, BUJJI)]
+    const { flow, page, first } = await looks([member('suresh', 'Suresh')], both)
+    await flow.answer(first(), 'yes')
+    expect(page().did).toMatchObject({ children: ['Kuttima', 'Bujji'], notKnown: ['Bujji'] })
+  })
+
   it('"not yet" closes the child first, and only then says that it is them', async () => {
     const unsure = [isNew('suresh', { isUnconfirmed: true })]
     const { flow, answered, first } = await looks([member('suresh', 'Suresh', 'waiting')], unsure)

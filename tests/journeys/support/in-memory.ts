@@ -5,7 +5,7 @@ import { WEB_ORIGIN } from '../../support/api'
 import { WAIT } from '../../support/calm'
 import { clearsAll, daysPass } from '../../support/housekeeping'
 import { minutesPass } from '../../support/letter-drafts'
-import { createWorld } from '../../support/world'
+import { asksWhoseChild, createWorld } from '../../support/world'
 import type { Place } from './place'
 
 /** Work that waits for somebody else, such as writing down a recording, is looked at again every minute or two. */
@@ -14,6 +14,7 @@ const SOME = 3
 /** All of Anvaya in memory, with a real database and the made-up AI, post and storage that every other test has. */
 export async function inMemory(): Promise<Place> {
   const world = await createWorld()
+  await asksWhoseChild(world)
   // The other tests share at once. Here it is as in the live app.
   world.change({ shareWaitMinutes: WAIT })
   return {

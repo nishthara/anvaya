@@ -16,7 +16,6 @@ import type { PutFile } from '../../web/src/recording/outbox'
 import { V1, WEB_ORIGIN } from './api'
 import { asPort } from './as-port'
 import { openBrowser } from './browser'
-import { createTestDatabase } from './database'
 import { LINK_SECRET } from './live'
 import { giveHelper } from './helper'
 import type { GivenHelper } from './helper'
@@ -25,6 +24,7 @@ import type { Judgement } from './judge'
 import type { CleanUp, CleanUpReport, Housekeeper, Keep } from './housekeeping'
 import { createStorage } from './storage'
 import type { Storage } from './storage'
+import { ASKS_WHOSE_CHILD, databaseThatKnows } from './whose-child-database'
 
 export interface World {
   db: PGlite
@@ -143,6 +143,9 @@ export interface WorldOptions {
   outside?: { ai: AiPorts; nextCallback: () => Request | null }
 }
 
+/** As in the live app: a child stays hidden until somebody in the circle has said whose it is. */
+export const asksWhoseChild = ({ db }: Pick<World, 'db'>) => db.exec(ASKS_WHOSE_CHILD)
+
 /** All of Anvaya with a real database and router. Only outside services are fake. */
 export async function createWorld({
   db: given,
@@ -154,7 +157,7 @@ export async function createWorld({
   outside,
   ...chosen
 }: WorldOptions = {}): Promise<World> {
-  const db = given ?? (await createTestDatabase())
+  const db = given ?? (await databaseThatKnows())
   const queries: string[] = []
   const changed: number[] = []
   const problems: unknown[] = []
