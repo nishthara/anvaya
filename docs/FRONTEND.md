@@ -97,7 +97,9 @@ For a story in somebody's voice:
 For sharing something, `usePosting({ circleId })`, where a circle is only what they came from:
 
 - One screen can have it all: words, a recording, up to nine pictures or films with `add(files, 'picture')`, and paper with `add(files, 'page')`. They go together. Show what is in it, also what isn't on the part they look at. `FILE_TYPES` is for `accept`.
-- `when` is `now`, a `day`, or `slow_post`. Now makes one post for all `chosen` circles. The other two make a letter for each circle, which its people see as an envelope until it lands. `happened` counts only for a post.
+- `when` is `now`, a `day`, or `slow_post`. Now makes one post for all `chosen` circles. The other two make a letter for each circle, which its people see as an envelope until it lands. `happened` counts only for a post, so ask for it only when `isPost(state)`.
+- `sendTo('one')` and `chooseReader(personId)` send it to one person in one circle, always as a letter, also when it goes now. Coming from somebody, start with `usePosting({ circleId, personId })`. `readers` are all the others there. Those who are `not_joined` stand there too but can't be chosen, and `instead` says what works. The button names `reader`, never the circle, and so does the page afterwards: each thing then has `only`, which says how far it is.
+- When `reader.may` is `ask`, it can go, and it waits. Ask there whether it is them, before and after, and give the answer to `isThem`. At `no` and `blocked` it can't be sent: say why.
 - `read('voice')` and `read('page')` have AI write down the recording or type out the paper, only when they ask. At `may_we`, ask for their yes and call `allowAi()`. The words come into `words`: ask them to check, show what is `doubtful`, and keep the paper beside it.
 - `isReadyToPost(state)` is for the button. Every trouble leaves everything as it was. At `check_needed`, say what is checked and call `agree()`. At `city_needed`, name those in `cityNeeded`. Those in `sentTo` have their letter already, and `send()` goes on with the others.
 - At `shared`, look at each `check`, first at its `help`. While it is `checking`, `waiting`, `held` or `too_long`, nobody else sees the thing, so don't say that it is shared.
@@ -300,6 +302,11 @@ Sharing something, at `/post?circle=...`, and what its writer can do with it aft
 | `post.file`                                                           | Each file that was chosen                                                                      |
 | `post.read`, `post.allow-ai`                                          | Having AI write it down or type it out, and saying yes to AI                                   |
 | `post.circle`                                                         | Each circle, when there are several                                                            |
+| `post.open-to-one`                                                    | On the card of a person in a circle: to this page, with that person chosen                     |
+| `post.to-everybody`, `post.to-one`                                    | Whom it is for, once a circle with somebody else in it is chosen                               |
+| `post.reader`, `post.instead`                                         | Each person there. For somebody who hasn't joined, what works instead                          |
+| `post.only`, `post.not-to-them`                                       | That nobody else learns of it, or why it can't go to them                                      |
+| `post.is-them`, `post.not-them`                                       | Whether it is really them, before it goes and afterwards while it waits                        |
 | `post.when-now`, `post.when-slow`, `post.when-day`, `post.day`        | When, and the field for the day                                                                |
 | `post.happened`, `post.year`                                          | Optional. Opening the date when it happened, and its year                                      |
 | `post.send`, `post.agree`                                             | Sharing it, and agreeing to the check first                                                    |

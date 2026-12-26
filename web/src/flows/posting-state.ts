@@ -1,4 +1,4 @@
-import type { Circle, CircleId, Happened, Member, Profile } from '@anvaya/shared'
+import type { Circle, CircleId, Happened, Input, Member, Profile } from '@anvaya/shared'
 import { FILE_TYPES } from './files-up'
 import type { FileToSend } from './files-up'
 import type { ForOne } from './for-child'
@@ -9,6 +9,7 @@ import type { PostTrouble } from './post-trouble'
 import type { ReadingState } from './reading'
 import type { RecorderState } from './recorder'
 import type { Shared, When } from './sharing'
+import type { ToWhom } from './whom'
 
 /** In one post, letter or memory. */
 export const MOST_FILES = 9
@@ -48,14 +49,27 @@ export type PostingState =
       /** Letters that have gone already. The next `send` goes only to the others. */
       sentTo: CircleId[]
       sound: PlayerState
-    } & ForOne)
+    } & ForOne &
+      ToWhom)
   /** Look at `check` of each: until it is null or fine, nobody else sees it. */
-  | { show: 'shared'; circles: Circle[]; things: Shared[] }
+  | ({
+      show: 'shared'
+      circles: Circle[]
+      things: Shared[]
+    } & Pick<ToWhom, 'reader' | 'answering' | 'notAnswered'>)
 
 export type Writing = Extract<PostingState, { show: 'writing' }>
+/** Where it can be asked whether the reader is really them. */
+export type Asking = Extract<PostingState, { show: 'writing' | 'shared' }>
+export const askingIn = (now: PostingState): Asking | null =>
+  now.show === 'writing' || now.show === 'shared' ? now : null
+export const circleOf = (now: Asking) => (now.show === 'writing' ? now.chosen[0] : now.things[0]?.circleIds[0])
+
+/** Only what everybody gets now is a post. All else is a letter. */
+export const isPost = ({ when, to }: Pick<Writing, 'when' | 'to'>) => when.is === 'now' && to === 'everybody'
 
 /** Where files go: into one post for all circles, or into a letter for each. */
-export const placeOf = ({ when }: Writing, circleId?: CircleId) => (when.is === 'now' ? 'post' : (circleId ?? ''))
+export const placeOf = (now: Writing, circleId?: CircleId) => (isPost(now) ? 'post' : (circleId ?? ''))
 
 const voiceOf = ({ recorder }: Writing): FileToSend[] =>
   recorder.is === 'recorded'
@@ -78,9 +92,18 @@ export function pick(file: File, wanted: 'picture' | 'page'): Picked | null {
   return FILE_TYPES[kind].some((type) => type === file.type) ? { key: newId(), kind, file } : null
 }
 
-/** AI's reading goes into one thing only. So with it, a letter can go to one circle. */
-const isForOne = ({ when, reading }: Writing) => when.is !== 'now' && reading.is !== 'none' && reading.is !== 'may_we'
-export const oneIfRead = (next: Writing): Writing =>
+/** What they chose comes after what is there. */
+export function withFiles({ files }: Writing, some: Iterable<File>, wanted: 'picture' | 'page') {
+  const picked = [...some].map((file) => pick(file, wanted))
+  const usable = picked.filter((one) => one !== null)
+  const trouble: PostTrouble | null = usable.length < picked.length ? 'file_refused' : null
+  return { files: [...files, ...usable].slice(0, MOST_FILES), trouble }
+}
+
+/** One person is in one circle. And AI's reading goes into one thing only, so with it a letter can go to one circle. */
+const isForOne = ({ to, when, reading }: Writing) =>
+  to === 'one' || (when.is !== 'now' && reading.is !== 'none' && reading.is !== 'may_we')
+export const oneIfNeeded = (next: Writing): Writing =>
   isForOne(next) ? { ...next, chosen: next.chosen.slice(0, 1) } : next
 
 export function chosenAfter(before: Writing, circleId: CircleId): CircleId[] {
@@ -89,9 +112,18 @@ export function chosenAfter(before: Writing, circleId: CircleId): CircleId[] {
   return isForOne(before) ? [circleId] : [...chosen, circleId]
 }
 
+/** Whom a letter is for. It never goes to everybody when somebody has yet to be chosen. */
+export function readerOf({ to, reader }: Writing): Input<'sendLetter'>['to'] {
+  if (to === 'everybody') return 'everyone'
+  if (!reader) throw new Error('Nobody is chosen')
+  return { personId: reader.personId }
+}
+const isSomebodyThere = ({ chosen, to, reader }: Writing) =>
+  chosen.length > 0 && (to === 'everybody' || reader?.may === 'yes' || reader?.may === 'ask')
+
 /** Is there something to send, and somebody to send it to? */
 export function isReadyToPost(now: Writing): boolean {
-  const { chosen, words, recorder, files, reading } = now
-  if (chosen.length === 0 || recorder.is === 'recording' || reading.is === 'sending') return false
+  const { words, recorder, files, reading } = now
+  if (!isSomebodyThere(now) || recorder.is === 'recording' || reading.is === 'sending') return false
   return words.trim() !== '' || recorder.is === 'recorded' || files.length > 0
 }
