@@ -76,7 +76,7 @@ export function createSide(needs: SayingNeeds): SideFlow {
     const now = held.now()
     return now.show === 'writing' && now.sending
   }
-  const saying = createSaying(needs, isSending)
+  const saying = createSaying(needs, () => held.now().show !== 'writing' || isSending())
   const state = madeOf([held, saying], (): SideState => {
     const now = held.now()
     return now.show === 'writing' ? { ...saying.now(), ...now } : now

@@ -79,6 +79,13 @@ button {
   padding: 0;
   cursor: pointer;
 }
+/* Only there to switch everything in it off. What is in it stands as if it weren't there. */
+fieldset {
+  display: contents;
+}
+fieldset > :not(.press, .word, .light, .choice) {
+  width: 100%;
+}
 svg {
   display: block;
   fill: currentColor;
@@ -89,6 +96,9 @@ svg {
 }
 .night :focus-visible {
   outline-color: var(--paper);
+}
+.night .on-paper :focus-visible {
+  outline-color: var(--berry);
 }
 
 .stack {

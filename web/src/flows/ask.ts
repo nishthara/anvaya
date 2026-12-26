@@ -12,7 +12,7 @@ import { newcomerTrouble, readNewcomer } from './newcomer'
 import type { Newcomer } from './newcomer'
 import { troubleWith } from './page'
 import { createPlayer } from './player'
-import { createRecorder } from './recorder'
+import { createRecorder, isListening } from './recorder'
 import { newSendId } from './sharing'
 import { together } from './together'
 import { createUploads } from './upload'
@@ -180,6 +180,7 @@ export function createAsk({ call, put, listen, sound, start = {} }: AskNeeds): A
     const asking = state.now()
     if (asking.show !== 'question' || asking.sending || !asking.who || !isReady(asking)) return
     asChosen.press()
+    recorder.close()
     player.stop()
     change({ sending: true, trouble: null, notAllowed: [] })
     if (asking.instead) await handOver(asking.who)
@@ -222,7 +223,7 @@ export function createAsk({ call, put, listen, sound, start = {} }: AskNeeds): A
       changeIt({ words })
     },
     async record() {
-      if (isSending()) return
+      if (state.now().show !== 'question' || isSending()) return
       player.stop()
       await recorder.start()
     },
@@ -260,5 +261,4 @@ export const isReady = ({
   recorder,
   words,
 }: Pick<Asking, 'who' | 'instead' | 'recorder' | 'words'>): boolean =>
-  who !== null &&
-  (instead !== null || recorder.is === 'recorded' || (recorder.is !== 'recording' && words.trim() !== ''))
+  who !== null && (instead !== null || recorder.is === 'recorded' || (!isListening(recorder) && words.trim() !== ''))

@@ -11,7 +11,7 @@ import { createPage, troubleWith } from './page'
 import type { PageTrouble, Refused } from './page'
 import { createPlayer } from './player'
 import type { PlayerState, Sound } from './player'
-import { createRecorder } from './recorder'
+import { createRecorder, isListening } from './recorder'
 import type { Listen, RecorderState } from './recorder'
 import { together } from './together'
 
@@ -87,8 +87,7 @@ export const isVoiceBusy = ({ doing }: Pick<MyVoice, 'doing'>) => doing === 'len
 
 export function isReadyToLend(state: MyVoice): boolean {
   const { recorder, lent, chosen, hasAgreed } = state
-  const hasSample =
-    recorder.is === 'recorded' || (lent !== null && recorder.is !== 'recording' && recorder.is !== 'asking')
+  const hasSample = recorder.is === 'recorded' || (lent !== null && !isListening(recorder))
   return hasSample && chosen.length > 0 && hasAgreed && !isVoiceBusy(state)
 }
 
@@ -164,6 +163,7 @@ export function createMyVoice({ call, put, listen, sound, asSample }: VoiceNeeds
   async function does(what: () => Promise<Lent>, doing: 'lending' | 'taking_back', done: 'lent' | 'taken_back') {
     pressed = doing
     asChosen.press()
+    recorder.close()
     player.stop()
     change({ doing, trouble: null })
     const result = await what()
@@ -193,7 +193,7 @@ export function createMyVoice({ call, put, listen, sound, asSample }: VoiceNeeds
       player.stop()
     },
     async record() {
-      if (isVoiceBusy(mine.now())) return
+      if (state.now().show !== 'voice' || isVoiceBusy(mine.now())) return
       player.stop()
       change({ doing: 'nothing', trouble: null })
       await recorder.start()
