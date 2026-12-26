@@ -19,23 +19,23 @@ afterEach(() => {
   vi.useRealTimers()
 })
 
-describe('a word in a story', () => {
-  async function open(answers: object = {}) {
-    const backend = scripted({ ourWords: words([word('other', { turnId: 's2' })]), play, seeCircle, ...answers })
-    const sound = fakeSound()
-    const needs = { call: backend.call, sound: () => sound, circleId: 'home' as never, turnId: 's1' as never }
-    const flow = createStoryWords(needs)
-    await flow.open()
-    const seen = () => {
-      const now = flow.now()
-      if (now.show !== 'ready') throw new Error(`It shows ${now.show}`)
-      return now.data
-    }
-    return { backend, sound, flow, seen }
+async function openStory(answers: object = {}) {
+  const backend = scripted({ ourWords: words([word('other', { turnId: 's2' })]), play, seeCircle, ...answers })
+  const sound = fakeSound()
+  const needs = { call: backend.call, sound: () => sound, circleId: 'home' as never, turnId: 's1' as never }
+  const flow = createStoryWords(needs)
+  await flow.open()
+  const seen = () => {
+    const now = flow.now()
+    if (now.show !== 'ready') throw new Error(`It shows ${now.show}`)
+    return now.data
   }
+  return { backend, sound, flow, seen }
+}
 
+describe('a word in a story', () => {
   it('plays exactly that word when it is tapped, and opens it', async () => {
-    const { sound, flow, seen } = await open()
+    const { sound, flow, seen } = await openStory()
     expect(seen().tapped).toBeNull()
     void flow.tap(said)
     await vi.advanceTimersByTimeAsync(0)
@@ -46,7 +46,7 @@ describe('a word in a story', () => {
   })
 
   it('is kept for everybody once, and can be let go', async () => {
-    const { backend, flow, seen } = await open({ keepWord: yes(word('w1', { mine: true })) })
+    const { backend, flow, seen } = await openStory({ keepWord: yes(word('w1', { mine: true })) })
     void flow.tap(said)
     backend.answers.ourWords = words([word('w1', { mine: true })])
     await Promise.all([flow.keep(), flow.keep()])
@@ -65,7 +65,7 @@ describe('a word in a story', () => {
   })
 
   it('without a connection it isn’t called kept', async () => {
-    const { flow, seen } = await open({ keepWord: no('offline') })
+    const { flow, seen } = await openStory({ keepWord: no('offline') })
     void flow.tap(said)
     await flow.keep()
     expect(seen()).toMatchObject({ tapped: { kept: null }, doing: { is: 'refused', why: 'offline' } })
@@ -75,7 +75,44 @@ describe('a word in a story', () => {
   })
 })
 
+describe('what goes wrong with a word', () => {
+  it('a refusal stays with its own word, also when it comes late', async () => {
+    let answers: (result: unknown) => void = () => undefined
+    const late = new Promise((resolve) => {
+      answers = resolve
+    })
+    const { flow, seen } = await openStory({ keepWord: late })
+    void flow.tap(said)
+    const keeping = flow.keep()
+    void flow.tap({ ...said, at: 2, text: 'patti' })
+    answers(no('offline'))
+    await keeping
+    expect(seen()).toMatchObject({ tapped: { at: 2 }, doing: { is: 'nothing' } })
+    flow.close()
+  })
+
+  it('says it when the phone wants one more tap', async () => {
+    const { sound, flow, seen } = await openStory()
+    sound.refuses = 'NotAllowedError'
+    await flow.tap(said)
+    expect(seen().sound).toEqual({ is: 'failed', what: '1', why: 'tap_again' })
+    flow.close()
+  })
+})
+
 describe('our words', () => {
+  it('stops one that is still being made ready', async () => {
+    const backend = scripted({ ourWords: words([word('w1')]), play: no('still_working'), seeCircle })
+    const flow = createOurWords({ call: backend.call, sound: fakeSound, circleId: 'home' as never })
+    await flow.open()
+    void flow.play(word('w1') as never)
+    await vi.advanceTimersByTimeAsync(0)
+    expect(flow.now()).toMatchObject({ data: { sound: { is: 'loading', what: 'w1', gettingReady: true } } })
+    flow.quiet()
+    expect(flow.now()).toMatchObject({ data: { sound: { is: 'quiet' } } })
+    flow.close()
+  })
+
   it('has each once, plays it, and lets go only one’s own', async () => {
     const all = [word('w1', { mine: true }), word('w2')]
     const backend = scripted({ ourWords: words(all), letWordGo: yes({ done: true }), play, seeCircle })

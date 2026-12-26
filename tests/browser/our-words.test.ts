@@ -6,6 +6,13 @@ import { playsWithTwoPhones } from './support/two-phones'
 
 const played = playsWithTwoPhones('our-words')
 
+/** A phone that plays only right after a tap, and one where the sound never comes. */
+const REFUSES = `HTMLMediaElement.prototype.play = () => Promise.reject(new DOMException('No', 'NotAllowedError')); 0`
+const NEVER_BEGINS = `HTMLMediaElement.prototype.play = () => new Promise(() => {}); 0`
+const BUTTON = `document.querySelector('[data-step="words.one"] button.play')`
+const PRESS = `${BUTTON}.click()`
+const LABEL = `${BUTTON}.getAttribute('aria-label')`
+
 it('Arjun taps a word of Appa’s story, keeps it, and finds it among the words of the family', async () => {
   const { origin, local, arjun, other: appa, told } = played()
   const { arjun: call, circle } = await arjunStartsACircle(local)
@@ -21,6 +28,10 @@ it('Arjun taps a word of Appa’s story, keeps it, and finds it among the words 
   await arjun.sees('words.card')
   await told('Arjun', 'taps a word')
   await fitsLargeLetters(arjun)
+  await arjun.tab.run(REFUSES)
+  await arjun.taps('words.hear')
+  await expect.poll(() => arjun.says('words.card')).toContain('Tap once more to listen')
+  await told('Arjun', 'is told to tap once more')
   await arjun.taps('words.keep')
   await arjun.sees('words.kept')
   await told('Arjun', 'has kept it')
@@ -32,6 +43,11 @@ it('Arjun taps a word of Appa’s story, keeps it, and finds it among the words 
   await arjun.sees('words.one')
   expect(await arjun.says('words.one')).toContain(String(kept?.text))
   await told('Arjun', 'finds it among our words')
+  await arjun.tab.run(NEVER_BEGINS)
+  await arjun.tab.run(PRESS)
+  await expect.poll(() => arjun.tab.run(LABEL)).toBe('Stop')
+  await arjun.tab.run(PRESS)
+  await expect.poll(() => arjun.tab.run(LABEL)).not.toBe('Stop')
   await arjun.taps('words.let-go')
   await expect.poll(() => arjun.isThere('words.one')).toBe(false)
 }, 180_000)
