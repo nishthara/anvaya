@@ -1,0 +1,137 @@
+import type { CircleId, PersonId, TakenDown } from '@anvaya/shared'
+import type { Counting } from '../../access/counting'
+import { isStillCore } from '../../access/core-member'
+import { isBlocked, nameFor } from '../../access/safe'
+import { tellNew } from '../../access/sight'
+import { isStillIn } from '../../access/still-in'
+import type { DatabasePort } from '../../integrations/ports'
+import { contentOf, holdCheck } from '../safety'
+import { isoTime } from '../time'
+import type { Trash } from '../trash'
+import { takeDownOnce, takeOutOnce } from './taking'
+import type { Taking } from './taking'
+import { forgetHidden, unlessMoved } from './there'
+import type { What } from './there'
+
+export interface TakenDownNeeds {
+  db: DatabasePort
+  linkSecret: string
+  trash: Pick<Trash, 'add'>
+  counting: Pick<Counting, 'within'>
+  /** The two admins hear that something waits. */
+  noteWaiting: (tx: DatabasePort, takenDownId: string) => Promise<void>
+  wake: () => void
+}
+
+/** So that nobody clears a circle. */
+const TAKEN_A_DAY = 5
+/** As many as somebody can dispute. */
+const ASKED_A_DAY = 10
+
+/**
+ * What a parent takes down where their child is allowed, and what whoever runs a circle takes out of it. It is no report: no
+ * case, no copy. Its author can't tell the two apart, or they'd learn that there is a child.
+ * Owns: taken_down.
+ */
+export function createTakenDown({ db, linkSecret, trash, counting, noteWaiting, wake }: TakenDownNeeds) {
+  return {
+    async takeDown(taking: Taking): Promise<'taken' | 'not_found' | 'too_many_tries'> {
+      const outcome = await counting.within(
+        [{ kind: 'take_down', of: taking.by, most: TAKEN_A_DAY }],
+        () => unlessMoved(db, (tx) => takeDownOnce(tx, linkSecret, taking)),
+        (done) => done === 'taken',
+      )
+      return outcome === 'again' ? 'taken' : outcome
+    },
+
+    /** For a core member, as often as they need to. */
+    takeOut: (taking: Taking): Promise<'taken' | 'not_found'> =>
+      unlessMoved(db, (tx) => takeOutOnce(tx, linkSecret, taking)),
+
+    /** The last one first, for the circles that they are still in, or still run when they took it out for that. */
+    of: (by: PersonId): Promise<TakenDown[]> =>
+      db.query<TakenDown>(
+        `select down.id, down.kind, down.circle_id as "circleId", ${isoTime('down.taken_at')} as "takenAt",
+                json_build_object('personId', person.id, 'name', ${nameFor('person', '$1')}) as author,
+                (down.lifted_at is null and down.asked_at is not null and not ${isBlocked('person.id', '$1')}) as "isAskedFor",
+                down.lifted_at is not null as "adminsLetItBack"
+           from taken_down down join person on person.id = down.author_id
+           join circle_member mine on mine.circle_id = down.circle_id and mine.person_id = $1 and mine.removed_at is null
+          where down.by_id = $1 and (down.is_for_child or mine.role = 'core')
+            and down.lifted_by is distinct from 'whoever_did' order by down.taken_at desc, down.id`,
+        [by],
+      ),
+
+    /** After an admin let it back, it only goes from their list. */
+    letItBack: (by: PersonId, id: string): Promise<'back' | 'not_found'> =>
+      db.transaction(async (tx) => {
+        const [down] = await tx.query<{ circleId: CircleId; isForChild: boolean }>(
+          'select circle_id as "circleId", is_for_child as "isForChild" from taken_down where id = $1 and by_id = $2',
+          [id, by],
+        )
+        if (!down) return 'not_found'
+        await tx.query('select 1 from circle where id = $1 for no key update', [down.circleId])
+        const may = down.isForChild ? isStillIn(tx, by, [down.circleId]) : isStillCore(tx, by, down.circleId)
+        if (!(await may)) return 'not_found'
+        await forgetHidden(tx, trash, id)
+        const lifted = await tx.query<{ author: PersonId }>(
+          `update taken_down set lifted_at = coalesce(lifted_at, now()), lifted_by = 'whoever_did'
+            where id = $1 and by_id = $2 and lifted_by is distinct from 'whoever_did' returning author_id as author`,
+          [id, by],
+        )
+        await tellNew(
+          tx,
+          lifted.map(({ author }) => author),
+        )
+        return lifted.length > 0 ? 'back' : 'not_found'
+      }),
+
+    /** Never says whether anybody is there to read it. */
+    ask: (author: PersonId, id: string): Promise<'asked' | 'not_found'> =>
+      db.transaction(async (tx) => {
+        const [down] = await tx.query<{ by: PersonId | null; isNew: boolean; isHeard: boolean }>(
+          `select by_id as by, asked_at is null and lifted_at is null as "isNew",
+                  not ${isBlocked('taken_down.author_id', 'taken_down.by_id')} as "isHeard"
+             from taken_down where id = $1 and author_id = $2 for update`,
+          [id, author],
+        )
+        if (!down) return 'not_found'
+        if (!down.isNew) return 'asked'
+        await tx.query('update taken_down set asked_at = now() where id = $1', [id])
+        if (down.by && down.isHeard) await tellNew(tx, [down.by])
+        return 'asked'
+      }),
+
+    /** Once, or anew after they changed it, and only while it is what was taken down. An admin's yes never opens anything that they didn't see. */
+    async askAdmins(author: PersonId, id: string): Promise<'asked' | 'not_found' | 'look_again' | 'too_many_tries'> {
+      const outcome = await counting.within(
+        [{ kind: 'ask_it_back', of: author, most: ASKED_A_DAY }],
+        () => db.transaction((tx) => askOnce(tx, author, id)),
+        (done) => done === 'asked',
+      )
+      wake()
+      return outcome === 'nothing_new' ? 'asked' : outcome
+    },
+  }
+
+  async function askOnce(tx: DatabasePort, author: PersonId, id: string) {
+    const [down] = await tx.query<What & { content: string }>(
+      'select kind, thing_id as id, content from taken_down where id = $1 and author_id = $2',
+      [id, author],
+    )
+    const held = down && (await holdCheck(tx, linkSecret, down))
+    if (held?.author !== author) return 'not_found'
+    // Or they'd show an admin something harmless, and put the other back after the yes.
+    if ((await contentOf(linkSecret, held.thing)) !== down?.content) return 'look_again'
+    const asked = await tx.query(
+      `update taken_down set admins_said = 'waiting', admins_asked_at = clock_timestamp(), version = version + 1
+        where id = $1 and lifted_at is null and (admins_said is null or admins_said = 'ended') returning 1`,
+      [id],
+    )
+    if (asked.length === 0) return 'nothing_new'
+    await noteWaiting(tx, id)
+    return 'asked'
+  }
+}
+
+export type TakenDownDoor = ReturnType<typeof createTakenDown>

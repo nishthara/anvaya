@@ -27,6 +27,7 @@ export type ChangeTrouble =
   | 'signed_out'
   | 'landed'
   | 'left_circle'
+  /** Somebody took it out of there. The thing says so in `takenDown`. */
   | 'taken_out'
   | 'check_needed'
   | 'too_long'

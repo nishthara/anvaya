@@ -1,4 +1,4 @@
-import type { Check, ForChild, TextFrom, Wait } from '@anvaya/shared'
+import type { Check, DownHere, ForChild, TextFrom, Wait } from '@anvaya/shared'
 import { isParent, isHiddenFrom, mayReadNameOnTurn } from '../access/children-here'
 
 const IS_NAMED = {
@@ -24,6 +24,7 @@ interface Maybe {
   textFrom?: TextFrom | null
   check?: Check | null
   waits?: Wait[] | null
+  takenDown?: DownHere[] | null
   opensAt?: string | null
   isKeptBack?: true | null
 }
@@ -41,8 +42,14 @@ export function leaveOutNulls<Row extends Maybe>({ forChild: child, textFrom, op
 }
 
 /** The same, when only these may be missing. */
-export type Unchecked<Thing> = Omit<Thing, 'check' | 'waits'> & Pick<Maybe, 'check' | 'waits'>
+export type Unchecked<Thing> = Omit<Thing, 'check' | 'waits' | 'takenDown'> &
+  Pick<Maybe, 'check' | 'waits' | 'takenDown'>
 
-export function leaveOutCheck<Row extends Pick<Maybe, 'check' | 'waits'>>({ check, waits, ...rest }: Row) {
-  return { ...rest, ...(check && { check }), ...(waits && { waits }) }
+export function leaveOutCheck<Row extends Pick<Maybe, 'check' | 'waits' | 'takenDown'>>({
+  check,
+  waits,
+  takenDown,
+  ...rest
+}: Row) {
+  return { ...rest, ...(check && { check }), ...(waits && { waits }), ...(takenDown && { takenDown }) }
 }

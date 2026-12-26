@@ -148,7 +148,7 @@ async function stopWaiting(tx: DatabasePort, which: string, value: string | stri
 }
 
 /** Of these, those that nobody has or will get. Gives back whom they were for. */
-async function deleteNobodys(tx: DatabasePort, trash: Bin, letterIds: string[]): Promise<PersonId[]> {
+export async function deleteNobodys(tx: DatabasePort, trash: Bin, letterIds: string[]): Promise<PersonId[]> {
   const nobodys = await tx.query<{ id: string }>(`select id from letter where id = any($1::uuid[]) and ${NOBODYS}`, [
     letterIds,
   ])

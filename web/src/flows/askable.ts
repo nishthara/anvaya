@@ -16,7 +16,7 @@ export interface Place {
   circleName: string
 }
 
-const runs = ({ members }: Circle, me: PersonId) => members.some(({ id, role }) => id === me && role === 'core')
+export const runs = ({ members }: Circle, me: PersonId) => members.some(({ id, role }) => id === me && role === 'core')
 
 export function askableIn(circle: Circle, me: PersonId): Askable[] {
   const isCore = runs(circle, me)

@@ -7,6 +7,8 @@ import { isName } from '../../access/names'
 import type { DatabasePort } from '../../integrations/ports'
 import { besideOf, closeName, contentOf, createClosedFiles, holdCheck, holdThing, readThing, watched } from '../safety'
 import type { Checking, Thing, Which } from '../safety'
+import type { Trash } from '../trash'
+import { decideAsked, findAsked } from './asked-back'
 import { findCase, holdCase } from './case'
 import { answer } from './answering'
 import type { Case, NoCase } from './case'
@@ -20,6 +22,7 @@ export interface DecidingNeeds {
   now: () => Date
   counting: Pick<Counting, 'within'>
   linkSecret: string
+  trash: Pick<Trash, 'add'>
   tellAdmins: TellAdmins
   safety: Pick<Checking, 'open' | 'everywhere' | 'settleEverywhere'>
   /** Starts work on what was just opened, and tells whom it waits for. Nobody waits for it. */
@@ -30,7 +33,8 @@ export interface DecidingNeeds {
 const DAILY_MAX = 10
 
 /** What happens to a thing once somebody has decided. Always the thing first, then its check, then its case. */
-export function createDeciding({ db, now: clock, counting, linkSecret, tellAdmins, safety, wake }: DecidingNeeds) {
+export function createDeciding(needs: DecidingNeeds) {
+  const { db, now: clock, counting, linkSecret, tellAdmins, safety, wake } = needs
   const holds = createHolds(safety.everywhere)
 
   /** Null when it says something else by now, or has gone. */
@@ -121,10 +125,9 @@ export function createDeciding({ db, now: clock, counting, linkSecret, tellAdmin
 
   return {
     /** Something may have changed since they looked at it. Then there is nothing here to decide any more. */
-    async decide(
-      admin: PersonId,
-      { caseId, decision, version, reason }: Input<'decideCase'>,
-    ): Promise<'decided' | 'look_again' | NoCase> {
+    async decide(admin: PersonId, input: Input<'decideCase'>): Promise<'decided' | 'look_again' | NoCase> {
+      const { caseId, decision, version, reason } = input
+      if (await findAsked(db, admin, caseId)) return decideAsked(needs, admin, input)
       const decided = await db.transaction(async (tx) => {
         const found = await findCase(tx, admin, caseId)
         if (found) await holdThing(tx, found.what)

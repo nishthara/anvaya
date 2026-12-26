@@ -3,6 +3,7 @@ import type { PersonId } from '@anvaya/shared'
 import { AiFailed } from '../../integrations/ports'
 import type { DatabasePort } from '../../integrations/ports'
 import { kindOf, PlainError } from '../plain-error'
+import { endIfChanged } from '../taken-down/ended'
 import { isLetThrough } from './closing'
 import { createConclude } from './concluding'
 import type { Check, ConcludingNeeds } from './concluding'
@@ -204,7 +205,10 @@ export function createChecking(needs: CheckingNeeds) {
      */
     async mark(tx: DatabasePort, which: Which, by?: PersonId): Promise<void> {
       const thing = await readThing(tx, which)
-      if (!thing?.isShared) return
+      if (!thing?.isShared) {
+        await endIfChanged(tx, linkSecret, which)
+        return
+      }
       const { isLongMessage, isTooDear } = looking.lengths
       if (isTooDear(thing) || (isLongMessage(thing) && !(await wasOpen(tx, which)))) throw new TooLongToShare()
       const author = by ?? thing.author
@@ -230,6 +234,8 @@ export function createChecking(needs: CheckingNeeds) {
           [which.id, author, content, LONGEST_LOOK, JSON.stringify(thing), isReportedHere, beside],
         ),
       )
+      // After the check, as wherever both are held.
+      await endIfChanged(tx, linkSecret, which)
       if (changed.length === 0) return
       const missing = await tx.query(
         'select 1 from person where id = $1 and login_id is not null and agreed_at is null',

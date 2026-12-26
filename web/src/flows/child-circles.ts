@@ -6,6 +6,7 @@ import { nameIn } from './home'
 import type { Kept } from './looking'
 import { createPage, troubleWith } from './page'
 import type { PageState, PageTrouble, Refused } from './page'
+import { noSecondTap } from './second-tap'
 import { together } from './together'
 
 /**
@@ -118,7 +119,11 @@ export function createChildCircles(call: Call, childId: ChildId, everyMs?: numbe
     const done = await ask()
     // The other parent may have changed something meanwhile, so it is looked at anew after a no as well.
     if (done.ok || done.error !== 'offline') await page.open()
-    did.set({ isWorking: false, trouble: done.ok ? null : whyNot(done.error) })
+    const trouble = done.ok ? null : whyNot(done.error)
+    did.set({ isWorking: true, trouble })
+    // Another circle may have moved to this place, or the button is now the opposite.
+    await noSecondTap(page.now().show === 'ready')
+    did.set({ isWorking: false, trouble })
     return done.ok
   }
 
