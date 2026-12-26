@@ -51,9 +51,12 @@ interface SayingFlow extends Flow<Saying> {
   close: () => void
 }
 
+/** Also while the phone still asks whether it may, because a recording can begin at any moment then. */
+const isListening = ({ is }: RecorderState) => is === 'asking' || is === 'recording'
+
 /** A recording also needs their yes or no to AI. */
 export const isReadyToAdd = ({ recorder, words, aiAllowed }: Pick<Saying, 'recorder' | 'words' | 'aiAllowed'>) =>
-  recorder.is === 'recorded' ? aiAllowed !== null : recorder.is !== 'recording' && words.trim() !== ''
+  recorder.is === 'recorded' ? aiAllowed !== null : !isListening(recorder) && words.trim() !== ''
 
 /** All that it depends on, for `createAsChosen`. */
 export const whatIsSaid = (now: Saying) =>
