@@ -11,6 +11,8 @@ export interface NotAllowedIn {
   waitsFor: Named[]
   /** The child is allowed there, but whoever is asked came later. Then `allowChild` lets this one person see the child. */
   isNew?: Newcomer
+  /** Nobody else there has said yet whose child it is. Nothing to press here: lead to the child's page, where they can ask. */
+  isUnconfirmed?: true
 }
 
 /** For whom it is, when it is for one of their children. */
@@ -70,7 +72,15 @@ export async function whyNotAsked(
   const isThem = ({ child, circle, person }: Newcomer) =>
     child.id === childId && circle.id === circleId && person?.personId === personId
   const isNew = seen.ok ? seen.data.items.find(isThem) : undefined
-  return isNew ? [{ circleId, needsMyYes: !isNew.saidYes, waitsFor: isNew.waitsFor, isNew }] : []
+  if (isNew) return [{ circleId, needsMyYes: !isNew.saidYes, waitsFor: isNew.waitsFor, isNew }]
+  const isHidden = await isUnconfirmedIn(call, childId, circleId)
+  return isHidden ? [{ circleId, needsMyYes: false, waitsFor: [], isUnconfirmed: true }] : []
+}
+
+async function isUnconfirmedIn(call: Call, childId: ChildId, circleId: CircleId): Promise<boolean> {
+  const places = await call('seeChildCircles', { childId })
+  const place = places.ok ? places.data.items.find((one) => one.circleId === circleId) : undefined
+  return ['asked', 'to_ask', 'nobody_to_ask'].includes(place?.parentIs ?? '')
 }
 
 /** Their own yes, to each of these that waits for it. Null when none does. */

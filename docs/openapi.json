@@ -3142,6 +3142,265 @@
         }
       }
     },
+    "/v1/children/{childId}/circles/{circleId}/questions/{personId}": {
+      "put": {
+        "operationId": "askWhoseChild",
+        "summary": "Ask somebody in a circle to say that this is really your child",
+        "tags": [
+          "Children"
+        ],
+        "security": [
+          {
+            "session": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "childId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "$ref": "#/components/schemas/ChildId"
+            }
+          },
+          {
+            "name": "circleId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "$ref": "#/components/schemas/CircleId"
+            }
+          },
+          {
+            "name": "personId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "$ref": "#/components/schemas/PersonId"
+            }
+          },
+          {
+            "$ref": "#/components/parameters/person"
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "Done. There is nothing more to say."
+          },
+          "400": {
+            "$ref": "#/components/responses/BadRequest"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          },
+          "404": {
+            "$ref": "#/components/responses/NotFound"
+          },
+          "405": {
+            "$ref": "#/components/responses/MethodNotAllowed"
+          },
+          "409": {
+            "$ref": "#/components/responses/Conflict"
+          },
+          "410": {
+            "$ref": "#/components/responses/Gone"
+          },
+          "413": {
+            "$ref": "#/components/responses/ContentTooLarge"
+          },
+          "415": {
+            "$ref": "#/components/responses/UnsupportedMediaType"
+          },
+          "429": {
+            "$ref": "#/components/responses/TooManyRequests"
+          },
+          "500": {
+            "$ref": "#/components/responses/InternalServerError"
+          },
+          "501": {
+            "$ref": "#/components/responses/NotImplemented"
+          },
+          "503": {
+            "$ref": "#/components/responses/ServiceUnavailable"
+          }
+        }
+      }
+    },
+    "/v1/me/parent-questions": {
+      "get": {
+        "operationId": "seeWhoseChild",
+        "summary": "See of which child you are asked whose it is",
+        "tags": [
+          "Children"
+        ],
+        "security": [
+          {
+            "session": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Here it is.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "items": {
+                      "type": "array",
+                      "items": {
+                        "$ref": "#/components/schemas/WhoseChild"
+                      }
+                    },
+                    "next": {
+                      "type": [
+                        "string",
+                        "null"
+                      ]
+                    }
+                  },
+                  "required": [
+                    "items",
+                    "next"
+                  ]
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/BadRequest"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          },
+          "404": {
+            "$ref": "#/components/responses/NotFound"
+          },
+          "405": {
+            "$ref": "#/components/responses/MethodNotAllowed"
+          },
+          "409": {
+            "$ref": "#/components/responses/Conflict"
+          },
+          "410": {
+            "$ref": "#/components/responses/Gone"
+          },
+          "413": {
+            "$ref": "#/components/responses/ContentTooLarge"
+          },
+          "415": {
+            "$ref": "#/components/responses/UnsupportedMediaType"
+          },
+          "429": {
+            "$ref": "#/components/responses/TooManyRequests"
+          },
+          "500": {
+            "$ref": "#/components/responses/InternalServerError"
+          },
+          "501": {
+            "$ref": "#/components/responses/NotImplemented"
+          },
+          "503": {
+            "$ref": "#/components/responses/ServiceUnavailable"
+          }
+        }
+      }
+    },
+    "/v1/me/parent-questions/{questionId}": {
+      "put": {
+        "operationId": "answerWhoseChild",
+        "summary": "Say whether whoever asks is a parent or guardian of that child",
+        "tags": [
+          "Children"
+        ],
+        "security": [
+          {
+            "session": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "questionId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "$ref": "#/components/schemas/WhoseChildId"
+            }
+          },
+          {
+            "$ref": "#/components/parameters/person"
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "isTheirs": {
+                    "type": "boolean"
+                  }
+                },
+                "required": [
+                  "isTheirs"
+                ]
+              }
+            }
+          }
+        },
+        "responses": {
+          "204": {
+            "description": "Done. There is nothing more to say."
+          },
+          "400": {
+            "$ref": "#/components/responses/BadRequest"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          },
+          "404": {
+            "$ref": "#/components/responses/NotFound"
+          },
+          "405": {
+            "$ref": "#/components/responses/MethodNotAllowed"
+          },
+          "409": {
+            "$ref": "#/components/responses/Conflict"
+          },
+          "410": {
+            "$ref": "#/components/responses/Gone"
+          },
+          "413": {
+            "$ref": "#/components/responses/ContentTooLarge"
+          },
+          "415": {
+            "$ref": "#/components/responses/UnsupportedMediaType"
+          },
+          "429": {
+            "$ref": "#/components/responses/TooManyRequests"
+          },
+          "500": {
+            "$ref": "#/components/responses/InternalServerError"
+          },
+          "501": {
+            "$ref": "#/components/responses/NotImplemented"
+          },
+          "503": {
+            "$ref": "#/components/responses/ServiceUnavailable"
+          }
+        }
+      }
+    },
     "/v1/children/{childId}/parents": {
       "get": {
         "operationId": "seeParents",
@@ -12439,6 +12698,330 @@
         }
       }
     },
+    "/v1/admin/doubts": {
+      "get": {
+        "operationId": "seeDoubts",
+        "summary": "See that somebody said a child isn’t the child of whoever says so",
+        "tags": [
+          "Admins"
+        ],
+        "security": [
+          {
+            "adminSession": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Here it is.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "items": {
+                      "type": "array",
+                      "items": {
+                        "$ref": "#/components/schemas/Doubt"
+                      }
+                    },
+                    "next": {
+                      "type": [
+                        "string",
+                        "null"
+                      ]
+                    }
+                  },
+                  "required": [
+                    "items",
+                    "next"
+                  ]
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/BadRequest"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          },
+          "404": {
+            "$ref": "#/components/responses/NotFound"
+          },
+          "405": {
+            "$ref": "#/components/responses/MethodNotAllowed"
+          },
+          "409": {
+            "$ref": "#/components/responses/Conflict"
+          },
+          "410": {
+            "$ref": "#/components/responses/Gone"
+          },
+          "413": {
+            "$ref": "#/components/responses/ContentTooLarge"
+          },
+          "415": {
+            "$ref": "#/components/responses/UnsupportedMediaType"
+          },
+          "429": {
+            "$ref": "#/components/responses/TooManyRequests"
+          },
+          "500": {
+            "$ref": "#/components/responses/InternalServerError"
+          },
+          "501": {
+            "$ref": "#/components/responses/NotImplemented"
+          },
+          "503": {
+            "$ref": "#/components/responses/ServiceUnavailable"
+          }
+        }
+      }
+    },
+    "/v1/admin/doubts/{doubtId}/disclosures": {
+      "post": {
+        "operationId": "askWhoseDoubt",
+        "summary": "Ask who says that they are the parent, and who said no, with a reason",
+        "tags": [
+          "Admins"
+        ],
+        "security": [
+          {
+            "adminSession": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "doubtId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "$ref": "#/components/schemas/DoubtId"
+            }
+          },
+          {
+            "$ref": "#/components/parameters/person"
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "because": {
+                    "type": "string",
+                    "enum": [
+                      "police_report",
+                      "court_order",
+                      "child_in_danger"
+                    ]
+                  }
+                },
+                "required": [
+                  "because"
+                ]
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Here it is.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "people": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "as": {
+                            "type": "string",
+                            "enum": [
+                              "says_parent",
+                              "said_no"
+                            ]
+                          },
+                          "personId": {
+                            "$ref": "#/components/schemas/PersonId"
+                          },
+                          "name": {
+                            "$ref": "#/components/schemas/StoryTitle"
+                          },
+                          "email": {
+                            "type": [
+                              "string",
+                              "null"
+                            ]
+                          }
+                        },
+                        "required": [
+                          "as",
+                          "personId",
+                          "name",
+                          "email"
+                        ]
+                      }
+                    }
+                  },
+                  "required": [
+                    "people"
+                  ]
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/BadRequest"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          },
+          "404": {
+            "$ref": "#/components/responses/NotFound"
+          },
+          "405": {
+            "$ref": "#/components/responses/MethodNotAllowed"
+          },
+          "409": {
+            "$ref": "#/components/responses/Conflict"
+          },
+          "410": {
+            "$ref": "#/components/responses/Gone"
+          },
+          "413": {
+            "$ref": "#/components/responses/ContentTooLarge"
+          },
+          "415": {
+            "$ref": "#/components/responses/UnsupportedMediaType"
+          },
+          "429": {
+            "$ref": "#/components/responses/TooManyRequests"
+          },
+          "500": {
+            "$ref": "#/components/responses/InternalServerError"
+          },
+          "501": {
+            "$ref": "#/components/responses/NotImplemented"
+          },
+          "503": {
+            "$ref": "#/components/responses/ServiceUnavailable"
+          }
+        }
+      }
+    },
+    "/v1/admin/doubts/{doubtId}/decision": {
+      "put": {
+        "operationId": "decideDoubt",
+        "summary": "Let everybody in that circle see the child, or only the parents. Deciding again undoes it",
+        "tags": [
+          "Admins"
+        ],
+        "security": [
+          {
+            "adminSession": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "doubtId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "$ref": "#/components/schemas/DoubtId"
+            }
+          },
+          {
+            "$ref": "#/components/parameters/person"
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "decision": {
+                    "type": "string",
+                    "enum": [
+                      "open",
+                      "closed"
+                    ]
+                  },
+                  "version": {
+                    "type": "integer",
+                    "minimum": -9007199254740991,
+                    "maximum": 9007199254740991
+                  },
+                  "reason": {
+                    "$ref": "#/components/schemas/DecisionReason"
+                  }
+                },
+                "required": [
+                  "decision",
+                  "version"
+                ]
+              }
+            }
+          }
+        },
+        "responses": {
+          "204": {
+            "description": "Done. There is nothing more to say."
+          },
+          "400": {
+            "$ref": "#/components/responses/BadRequest"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          },
+          "404": {
+            "$ref": "#/components/responses/NotFound"
+          },
+          "405": {
+            "$ref": "#/components/responses/MethodNotAllowed"
+          },
+          "409": {
+            "$ref": "#/components/responses/Conflict"
+          },
+          "410": {
+            "$ref": "#/components/responses/Gone"
+          },
+          "413": {
+            "$ref": "#/components/responses/ContentTooLarge"
+          },
+          "415": {
+            "$ref": "#/components/responses/UnsupportedMediaType"
+          },
+          "429": {
+            "$ref": "#/components/responses/TooManyRequests"
+          },
+          "500": {
+            "$ref": "#/components/responses/InternalServerError"
+          },
+          "501": {
+            "$ref": "#/components/responses/NotImplemented"
+          },
+          "503": {
+            "$ref": "#/components/responses/ServiceUnavailable"
+          }
+        }
+      }
+    },
     "/v1/admin/records": {
       "get": {
         "operationId": "seeRecords",
@@ -17952,6 +18535,29 @@
             "items": {
               "$ref": "#/components/schemas/Named"
             }
+          },
+          "parentIs": {
+            "anyOf": [
+              {
+                "type": "string",
+                "enum": [
+                  "known",
+                  "from_before",
+                  "asked",
+                  "to_ask",
+                  "nobody_to_ask"
+                ]
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "asked": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/Named"
+            }
           }
         },
         "required": [
@@ -17959,7 +18565,9 @@
           "name",
           "isAllowed",
           "saidYes",
-          "waitsFor"
+          "waitsFor",
+          "parentIs",
+          "asked"
         ]
       },
       "ChildHere": {
@@ -18435,6 +19043,57 @@
           "landsAt",
           "landsOn"
         ]
+      },
+      "Doubt": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "$ref": "#/components/schemas/DoubtId"
+          },
+          "openedAt": {
+            "$ref": "#/components/schemas/Timestamp"
+          },
+          "decision": {
+            "type": "string",
+            "enum": [
+              "waiting",
+              "open",
+              "closed"
+            ]
+          },
+          "isShown": {
+            "type": "boolean"
+          },
+          "isGone": {
+            "type": "boolean"
+          },
+          "somebodySaidNo": {
+            "type": "boolean"
+          },
+          "mayDecide": {
+            "type": "boolean"
+          },
+          "version": {
+            "type": "integer",
+            "minimum": -9007199254740991,
+            "maximum": 9007199254740991
+          }
+        },
+        "required": [
+          "id",
+          "openedAt",
+          "decision",
+          "isShown",
+          "isGone",
+          "somebodySaidNo",
+          "mayDecide",
+          "version"
+        ]
+      },
+      "DoubtId": {
+        "type": "string",
+        "format": "uuid",
+        "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
       },
       "DownHere": {
         "type": "object",
@@ -20076,6 +20735,9 @@
               }
             ]
           },
+          "isChildKnown": {
+            "type": "boolean"
+          },
           "saidYes": {
             "type": "boolean"
           },
@@ -20097,6 +20759,7 @@
           "child",
           "circle",
           "person",
+          "isChildKnown",
           "saidYes",
           "isLater",
           "isUnconfirmed",
@@ -21635,6 +22298,46 @@
           "colleague",
           "other"
         ]
+      },
+      "WhoseChild": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "$ref": "#/components/schemas/WhoseChildId"
+          },
+          "child": {
+            "$ref": "#/components/schemas/StoryTitle"
+          },
+          "circle": {
+            "type": "object",
+            "properties": {
+              "id": {
+                "$ref": "#/components/schemas/CircleId"
+              },
+              "name": {
+                "$ref": "#/components/schemas/StoryTitle"
+              }
+            },
+            "required": [
+              "id",
+              "name"
+            ]
+          },
+          "askedBy": {
+            "$ref": "#/components/schemas/Named"
+          }
+        },
+        "required": [
+          "id",
+          "child",
+          "circle",
+          "askedBy"
+        ]
+      },
+      "WhoseChildId": {
+        "type": "string",
+        "format": "uuid",
+        "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
       },
       "Word": {
         "type": "object",

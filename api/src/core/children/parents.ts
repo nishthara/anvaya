@@ -1,5 +1,5 @@
 import type { ChildId, CircleId, Input, Parent, ParentRequest, PersonId } from '@anvaya/shared'
-import { allowedCircles, IS_HEARD, isAllowedIn, isParentOf, KEEPS_PLACE } from '../../access/children-here'
+import { allowedCircles, IS_HEARD, isAllowedIn, isParentOf, KEEPS_PLACE, whoKnows } from '../../access/children-here'
 import { nameFor } from '../../access/safe'
 import { tellNew } from '../../access/sight'
 import type { DatabasePort } from '../../integrations/ports'
@@ -7,6 +7,7 @@ import { named } from '../named'
 import { takeBackYes } from './ending'
 import { forgetChildren, stepBackFrom } from './forgetting'
 import { changeChild } from './holding'
+import { parentsSay } from './known'
 import { hasRoom } from './profiles'
 import { showToAll } from './showing'
 
@@ -110,6 +111,10 @@ export function createParents(db: DatabasePort, now: () => Date) {
           // One that is closed for now ends nothing: what is there waits for their answer.
           for (const circleId of others.filter((id) => !waiting.includes(id))) {
             await takeBackYes(tx, { childId, circleId, now: now() }, person)
+          }
+          for (const circleId of circleIds) {
+            const known = await parentsSay(tx, [childId], circleId)
+            await tellNew(tx, known.length > 0 ? await whoKnows(tx, known, circleId) : [])
           }
           await tellNew(tx, await parentsOf(tx, childId))
           return 'agreed'

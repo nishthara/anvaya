@@ -192,7 +192,7 @@ If it stops, its last line says why. Put that right, and run it again. It can be
 
 **First, an owner reads these English sentences.** Nobody has said yes to them yet, and no release checks it. Take each line out once they have:
 
-- Everything about parents, and about where a child may be seen: `web/src/flows/same-words/children.ts`.
+- Everything about parents, and about where a child may be seen: `web/src/flows/same-words/children.ts` and `whose-child.ts` beside it.
 - Why something for a child can't go to a circle, or stays with whoever asked: each `trouble` in `web/src/flows/same-words/agreeing.ts`.
 
 ### First with the teaser in front

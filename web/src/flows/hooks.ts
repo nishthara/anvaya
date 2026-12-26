@@ -55,6 +55,7 @@ import { takeSecret } from './private-link'
 import { createMyTag } from './my-tag'
 import { createNewHere } from './new-here'
 import { createParentRequests } from './parent-requests'
+import { createWhoseChild } from './whose-child'
 import { createPosting } from './posting'
 import type { PostingNeeds } from './posting-flow'
 import { createPreview } from './preview'
@@ -192,6 +193,7 @@ export const useChildren = () => useFlow((call) => createChildren(call))
 export const useChild = (childId: ChildId) => useFlow((call) => createChild(call, childId))
 /** Where a child is allowed, and the other parent. */
 export const useChildCircles = (childId: ChildId) => useFlow((call) => createChildCircles(call, childId, NEWS_EVERY_MS))
+export const useWhoseChild = () => useFlow((call) => createWhoseChild(call))
 /** Who is new in a circle where a child of theirs is allowed. For their home, or for one child. */
 export const useNewHere = (childId?: ChildId) => useFlow((call) => createNewHere(call, childId))
 /** One card for each new person, everywhere or in one circle. */

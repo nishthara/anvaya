@@ -6,7 +6,7 @@ import { seeInvitations } from '../support/invited'
 import { allowAi, showsPage, startDraft } from '../support/letter-drafts'
 import { writeToAll } from '../support/letters'
 import { createMemory } from '../support/memories'
-import { allowChild, seeNewcomers } from '../support/parents'
+import { allowChild, questionAndDoubt, seeNewcomers } from '../support/parents'
 import { must } from '../support/people'
 import { startHelper } from '../support/helper'
 import { askFor } from '../support/readings'
@@ -51,6 +51,9 @@ const SAID: Record<string, object> = {
   tellHelper: { turn: { kind: 'tap', pendingId: crypto.randomUUID(), yes: true } },
   lookAtCase: { mayShowAChild: true },
   askWhoItIs: { because: 'police_report' },
+  answerWhoseChild: { isTheirs: true },
+  askWhoseDoubt: { because: 'police_report' },
+  decideDoubt: { decision: 'open', version: 1 },
   decideCase: { decision: 'open', version: 1 },
   shutDown: { of: 'account', for: 'now' },
   openAgain: { of: 'account' },
@@ -74,6 +77,7 @@ const isGuarded = ([name, { asks }]: [string, { asks: string }]) =>
   name in IN_BODY || (asks.includes('Id') && !NOT_FOR_STRANGERS.includes(name) && !SAFETY.test(asks))
 const guarded = Object.entries(REQUESTS).filter(isGuarded)
 
+const adminsOwn = ({ caseId, doubtId }: Record<string, string | undefined>) => ({ caseId, doubtId })
 const firstOf = ({ items: [first] }: { items: { id: string }[] }) => first?.id ?? ''
 
 it('what isn’t yours looks exactly like what isn’t there, in every byte and header', async () => {
@@ -90,7 +94,7 @@ it('what isn’t yours looks exactly like what isn’t there, in every byte and 
   must(await allowChild(arjun, childId, circle))
   await relativeIn(world, circle, 'Ravi')
   must(await arjun('takeOutPost', { circleId: circle.id, postId: await writes(meera.call, 'By the sea', [circle]) }))
-  const theirs: Record<string, string> = {
+  const theirs: Record<string, string | undefined> = {
     newcomerId: firstOf(must(await seeNewcomers(arjun))),
     invitationId: firstOf(must(await seeInvitations(arjun, circle))),
     wordId: must(await arjun('keepWord', { turnId: storyId, word: 0 })).id,
@@ -108,6 +112,7 @@ it('what isn’t yours looks exactly like what isn’t there, in every byte and 
     takenDownId: firstOf(must(await seeTakenDown(arjun))),
     conversationId: must(await startHelper(arjun)).conversationId,
     draftId: must(await startDraft(arjun, [await showsPage(world, arjun)])).id,
+    ...(await questionAndDoubt(world, arjun, circle, meera)),
   }
   const { call: stranger } = await newPerson(world, 'Somebody')
   for (const [name, { asks }] of guarded) {
@@ -125,7 +130,7 @@ it('what isn’t yours looks exactly like what isn’t there, in every byte and 
     expect([name, isTheirs.status, isTheirs.headers.has('location')]).toEqual([name, 404, false])
     expect(await everythingIn(isTheirs), name).toEqual(await everythingIn(isNowhere))
     // Of an admin's address, not even that there could be something.
-    if (isForAdmins(name)) await expectNowhere(world, stranger, name, { ...SAID[name], caseId: theirs.caseId })
+    if (isForAdmins(name)) await expectNowhere(world, stranger, name, { ...SAID[name], ...adminsOwn(theirs) })
   }
   // And nothing came of it.
   must(await arjun('seeCircle', { circleId: circle.id }))

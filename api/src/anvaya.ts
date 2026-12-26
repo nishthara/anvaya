@@ -182,14 +182,16 @@ export function createAnvaya(outside: Ports, settings: Settings): Anvaya {
       case_waits: (caseId) => admins.tell(caseId),
     },
   })
-  /** What was just let through may be a letter to tell somebody about, or a story to work on. Events come before jobs, because a job may need what they make. */
-  async function work(hasToTell = () => Promise.resolve(true)): Promise<void> {
+  /** What was just let through may be a letter to tell somebody about, or a story to work on. Events come before jobs, because a job may need what they make. The admins come last, so that nothing waits for them. */
+  async function work(look: typeof everyMinute = () => Promise.resolve({ hasToTell: true, hasToAskAdmins: false })) {
     await safety.tick()
-    if (await hasToTell()) {
+    const due = await look()
+    if (due.hasToTell) {
       for (const tell of [letters.noteLandings, stories.noteOpenings]) await tell().catch(settings.report)
     }
     await events.tick()
     await jobs.tick()
+    if (due.hasToAskAdmins) await children.whose.askAdmins().catch(settings.report).then(events.tick)
   }
   function wake(): void {
     settings.background(work())
@@ -225,7 +227,8 @@ export function createAnvaya(outside: Ports, settings: Settings): Anvaya {
   const tags = createTags({ db: database, safety })
   const words = createWords(database, jobs)
   const theatre = createTheatre(database, jobs)
-  const children = createChildren({ ...common, now, jobs, theatre, stories, waysIn: passkeys.waysIn })
+  const forChildren = { ...common, now, wake, tellDoubt: noteWaiting }
+  const children = createChildren({ ...forChildren, jobs, theatre, stories, waysIn: passkeys.waysIn })
   const voices = createVoices({ ...settings, db: database, media, trash })
   const readings = createReadings({ ...settings, db: database, playLink, shelf, trash, wake })
   const consent = createConsent({ ...settings, db: database, jobs, trash, wake })

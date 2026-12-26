@@ -1,7 +1,8 @@
-import type { AdminCase, AdminRecord } from '@anvaya/shared'
+import type { AdminCase } from '@anvaya/shared'
 import { useState } from 'react'
-import type { AdminState, Because, Evidence, useAdmin } from '../../../web/src/flows'
+import type { AdminState, Evidence, useAdmin } from '../../../web/src/flows'
 import { useLanguage } from '../copy'
+import { BecauseChips } from './admin-because'
 import { AdminDecide } from './admin-decide'
 import { AdminDid, AdminTroubleNote } from './admin-trouble'
 import { Page } from './page'
@@ -189,8 +190,6 @@ function File({ file: { kind, url } }: { file: Evidence['files'][number] }) {
   }
 }
 
-const REASONS: Because[] = ['police_report', 'court_order', 'child_in_danger'] satisfies AdminRecord['because'][]
-
 function Whose({ state: { whose, isWorking }, flow }: AdminCaseProps) {
   const [{ words: copy }] = useLanguage()
   const { title, text, noEmail } = copy.admin.whose
@@ -215,17 +214,7 @@ function Whose({ state: { whose, isWorking }, flow }: AdminCaseProps) {
       <summary data-step="admin.whose">{title}</summary>
       <div className="stack">
         <p>{text}</p>
-        {REASONS.map((because) => (
-          <button
-            key={because}
-            className="choice"
-            disabled={isWorking}
-            onClick={() => void flow.askWhose(because)}
-            data-step="admin.because"
-          >
-            {copy.admin.because[because]}
-          </button>
-        ))}
+        <BecauseChips isWorking={isWorking} choose={flow.askWhose} />
       </div>
     </details>
   )

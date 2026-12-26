@@ -1,19 +1,20 @@
 import type { Circle, Named, NewsItem } from '@anvaya/shared'
-import { nameIn, useHome } from '../../../web/src/flows'
+import { useHome, useWhoseChild } from '../../../web/src/flows'
 import type { Home } from '../../../web/src/flows'
-import { onDay } from '../../../web-grey/src/dates'
 import { onRing } from '../../../web-grey/src/ring'
 import { Link } from '../../../web-grey/src/router'
 import { useWords } from '../copy'
 import type { Said } from '../copy'
+import { Envelopes, ToLetters } from '../parts/envelopes'
 import { NeedHelp } from '../parts/help'
 import { Icon } from '../parts/icons'
-import { Lit, Phase, Stars } from '../parts/lit'
+import { Lit, Stars } from '../parts/lit'
 import { NotNow, Page, Top, useTitle } from '../parts/page'
 import { OpenedAgain } from '../parts/opened-again'
 import { ParentRequests } from '../parts/parent-requests'
 import { NewPeople } from '../parts/somebody-new'
 import { StartCircle } from '../parts/start-circle'
+import { WhoseQuestions } from '../parts/whose-question'
 import { CAST } from '../puppets/cast'
 import type { Figure } from '../puppets/cast'
 import { OnStage, Puppet } from '../puppets/puppet'
@@ -22,12 +23,23 @@ import { FirstScreen } from './first'
 
 export function HomeScreen() {
   const [state, flow] = useHome()
-  const again = () => void flow.open()
+  const whose = useWhoseChild()
+  const [{ show: whoseShow }, whoseFlow] = whose
+  const again = () => {
+    void flow.open()
+    void whoseFlow.open()
+  }
   if (state.show === 'signed_out') return <FirstScreen done={again} />
+  // Both together, so that no question pushes in under a finger.
+  if (state.show === 'ready' && whoseShow === 'loading') return <NotNow show="loading" again={again} />
   if (state.show !== 'ready') return <NotNow show={state.show} again={again} />
   const { circles, news, envelopes, parentRequests } = state.data
   const isEmpty = [circles, news, envelopes, parentRequests].every(({ length }) => length === 0)
-  return isEmpty ? <Beginning home={state.data} again={again} /> : <Landscape home={state.data} again={again} />
+  return isEmpty ? (
+    <Beginning home={state.data} again={again} />
+  ) : (
+    <Landscape home={state.data} whose={whose} again={again} />
+  )
 }
 
 /** For somebody who has just come, and belongs nowhere yet. */
@@ -49,7 +61,12 @@ function Beginning({ home, again }: { home: Home; again: () => void }) {
 }
 
 /** One thing on the stage, and behind it the hills with everybody. */
-function Landscape({ home, again }: { home: Home; again: () => void }) {
+interface LandscapeProps {
+  home: Home
+  whose: ReturnType<typeof useWhoseChild>
+  again: () => void
+}
+function Landscape({ home, whose, again }: LandscapeProps) {
   const copy = useWords()
   const { me, circles, news } = home
   const hello = copy.home.hello({ name: me.name })
@@ -87,6 +104,7 @@ function Landscape({ home, again }: { home: Home; again: () => void }) {
             <ParentRequests />
           </div>
         )}
+        <WhoseQuestions whose={whose} />
         <Waiting others={others} home={home} figureFor={figureFor} />
         <Hills circles={circles} />
         <div className="after-hills">
@@ -226,46 +244,6 @@ function Waiting({ others, home, figureFor }: WaitingProps) {
       <Envelopes {...home} />
       {home.sentOnTheWay > 0 && <ToLetters />}
     </>
-  )
-}
-
-/** Only who it is from, and when. What is in it stays a surprise. */
-function Envelopes({ envelopes, circles }: Pick<Home, 'envelopes' | 'circles'>) {
-  const copy = useWords()
-  if (envelopes.length === 0) return null
-  const members = circles.flatMap((circle) => circle.members)
-  return (
-    <section className="waits">
-      <h2>{copy.envelopes.title}</h2>
-      <ul className="stack">
-        {envelopes.map(({ id, from, landsOn, forChild }) => (
-          <li key={id} className="row" data-step="home.envelope">
-            <Phase is="half" />
-            <span className="grow">
-              <b>{copy.envelopes.from({ name: nameIn(members, from) ?? copy.somebody })}</b>
-              <br />
-              <span className="soft">
-                {copy.envelopes.lands({ day: onDay(landsOn) })}
-                {forChild && ` · ${copy.forChild({ name: forChild.name })}`}
-              </span>
-            </span>
-          </li>
-        ))}
-      </ul>
-    </section>
-  )
-}
-
-/** Only while there is one, or it would lead to an empty page. */
-function ToLetters() {
-  const copy = useWords()
-  return (
-    <div className="waits">
-      <Link to="/letters" className="row on" data-step="letters.open">
-        <Phase is="half" />
-        <b>{copy.letters.open}</b>
-      </Link>
-    </div>
   )
 }
 

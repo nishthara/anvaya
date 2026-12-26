@@ -131,8 +131,10 @@ describe('every request, now and later', () => {
   const SHORT = new Set([
     'seeChildCircles',
     'seeCircleChildren',
-    'seeClosedCircles',
     'seeNewcomers',
+    'seeWhoseChild',
+    'seeDoubts',
+    'seeClosedCircles',
     'seeParentRequests',
     'seeParents',
     // Only what they took out themselves, and still are in the circle of.

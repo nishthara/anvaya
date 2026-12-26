@@ -3,6 +3,7 @@ import { linkTokenIn } from '../support/browser'
 import { createChild } from '../support/children'
 import { addMember } from '../support/circles'
 import { joins } from '../support/invitations'
+import { askWhoseChild, saysOfAll } from '../support/parents'
 import { appaIn, arjunStartsACircle, must } from '../support/people'
 import { fitsLargeLetters } from './support/family'
 import { signsIn } from './support/play'
@@ -15,12 +16,16 @@ const SLOWLY = { timeout: 10_000 }
 it('Arjun is asked once about whoever took Appa’s place, and can let him see the child later', async () => {
   const { origin, local, arjun, told } = played()
   const { arjun: call, circle } = await arjunStartsACircle(local)
+  const joined = async (who: object, name: string) => {
+    const { linkUrl } = must(await call('invite', { circleId: circle.id, who } as never))
+    const browser = local.browser()
+    const account = { email: `${name}@example.com`, password: 'coffee-1968' }
+    must(await joins(browser, linkTokenIn(linkUrl ?? ''), account))
+    return browser
+  }
+  const kavya = await joined({ kind: 'new', name: 'Kavya', callName: 'Kavya', language: 'en-IN' }, 'kavya')
   const child = must(await createChild(call, circle))
-  const invited = must(
-    await call('invite', { circleId: circle.id, who: { kind: 'already_here', personId: appaIn(circle) } } as never),
-  )
-  const appa = local.browser()
-  must(await joins(appa, linkTokenIn(invited.linkUrl ?? ''), { email: 'appa@example.com', password: 'coffee-1968' }))
+  const appa = await joined({ kind: 'already_here', personId: appaIn(circle) }, 'appa')
   const seesChild = async () => must(await appa('seeCircleChildren', { circleId: circle.id })).items.length === 1
   const text = async () => String(await arjun.tab.run('document.querySelector("main").innerText'))
 
@@ -48,10 +53,15 @@ it('Arjun is asked once about whoever took Appa’s place, and can let him see t
   await fitsLargeLetters(arjun)
   await told('Arjun', 'reads who does not see the child yet')
   await arjun.taps('child.let-see')
-  await expect.poll(seesChild, SLOWLY).toBe(true)
-  await expect.poll(text, SLOWLY).toMatch(/sees .+ now\./)
+  // Nobody but the parents sees the child until somebody has said whose it is, so it doesn't say "now".
+  await expect.poll(text, SLOWLY).toMatch(/sees Kuttima once somebody here has said whose child this is\./)
+  expect(await seesChild()).toBe(false)
   expect(await arjun.isThere('child.not-shown')).toBe(false)
   await told('Arjun', 'has let him see the child')
+
+  must(await askWhoseChild(call, child.id, circle, must(await kavya('seeProfile', {}))))
+  await saysOfAll(kavya, true)
+  await expect.poll(seesChild, SLOWLY).toBe(true)
 
   const takesThePlaceOf = async (name: string) => {
     const { id: personId } = must(await addMember(call, circle, { name, callName: name, language: 'ta-IN' }))

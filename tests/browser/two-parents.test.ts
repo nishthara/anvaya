@@ -23,12 +23,14 @@ it('a child is seen in a circle once both who look after them have said yes', as
   await told('Arjun', 'makes a page for his child')
   await fitsLargeLetters(arjun)
   await arjun.taps('child.make')
-  expect(await arjun.says('child.place')).toContain('People there see the nickname Kuttima')
-  await told('Arjun', 'sees where his child is seen')
+  await arjun.sees('whose.both')
+  expect(await wordsOf(arjun)()).toContain('Who looks after Kuttima?')
+  expect(await wordsOf(arjun)()).not.toContain('People there see the nickname')
+  await told('Arjun', 'is asked who looks after her')
   const [child] = must(await seeChildren(call)).items
   if (!child) throw new Error('No child was made')
 
-  await arjun.taps('parent.open')
+  await arjun.taps('whose.both')
   await arjun.taps('parent.ask')
   await arjun.sees('parent.yes-ask')
   expect(await wordsOf(arjun)()).toContain("you can't take that back")
@@ -68,8 +70,10 @@ it('a child is seen in a circle once both who look after them have said yes', as
   expect(await arjun.isThere('post.allow-child')).toBe(false)
   await told('Arjun', 'reads whose yes is missing')
 
+  // Both have said yes, so nobody else has to be asked.
   await paati.taps('child.allow')
   await paati.sees('child.keep-out')
+  expect(await paati.says('child.place')).toContain('People there see the nickname Kuttima')
   await arjun.taps('post.send')
   await arjun.sees('calm.opens')
 

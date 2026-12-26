@@ -55,7 +55,7 @@ function Said({ did: { is, about, waitsFor }, name }: { did: NonNullable<NewHere
   if (is !== 'yes' || !about.person) return copy.newHere.thanks
   return waitsFor.length > 0
     ? copy.newHere.waits({ others: waitsFor.map(called) })
-    : copy.newHere.done({ who: called(about.person), name })
+    : copy.newHere[about.isChildKnown ? 'done' : 'doneOnceKnown']({ who: called(about.person), name })
 }
 
 type There = Newcomer & { person: Named }

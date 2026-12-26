@@ -1,6 +1,7 @@
 import type { Ports, Settings } from './anvaya-needs'
 import { afterEach } from './access/sight'
 import { createChanges, createLines } from './core/changes'
+import type { Due } from './core/changes'
 import { createLinks } from './core/links'
 import { ASK_AGAIN_SECONDS } from './share-wait'
 
@@ -44,14 +45,14 @@ export function watching(
     changes,
     lines,
     /**
-     * Asks once, however much there is to do, and only rings or moves files when it has to. True when somebody has yet to be
-     * told of a letter or a question, or when we couldn't find out.
+     * Asks once, however much there is to do, and only rings or moves files when it has to. Says whether somebody has yet to
+     * be told of a letter or a question, and whether the admins have to hear of a child. Yes to both when we couldn't find out.
      */
-    everyMinute: async (): Promise<boolean> => {
+    everyMinute: async (): Promise<Pick<Due, 'hasToTell' | 'hasToAskAdmins'>> => {
       const due = await changes.tick().catch(report)
       if (due?.hasToRing) await lines.ring('everybody').catch(report)
       if (due?.hasToMove) await links.move().catch(report)
-      return due?.hasToTell ?? true
+      return due ?? { hasToTell: true, hasToAskAdmins: true }
     },
   }
 }

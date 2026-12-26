@@ -1,11 +1,13 @@
 import { z } from 'zod'
+import { Doubt } from '../child'
 import { endpoints } from '../endpoint'
-import { AdminCaseId, PersonId } from '../ids'
+import { AdminCaseId, DoubtId, PersonId } from '../ids'
 import { Media, Name, Timestamp } from '../models'
 import { AdminCase, AdminClosure, AdminRecord, DecisionReason, SafetyThing } from '../safety'
 import { admin as admins, Done, listOf, none, Paging, Proven } from './parts'
 
 const OfCase = z.object({ caseId: AdminCaseId })
+const OfDoubt = z.object({ doubtId: DoubtId })
 const Of = AdminClosure.shape.of
 /** Only written down, for the two of them. */
 const Reason = DecisionReason.optional()
@@ -133,6 +135,46 @@ export const admin = endpoints({
     statuses: [204],
     access: admins,
     input: OfCase.extend({ of: Of }),
+    output: Done,
+  },
+  /** Apart from the cases, because there is nothing to look at. The one that waits longest comes first. */
+  seeDoubts: {
+    method: 'GET',
+    path: '/admin/doubts',
+    summary: 'See that somebody said a child isn’t the child of whoever says so',
+    tag: 'Admins',
+    statuses: [200],
+    access: admins,
+    input: none,
+    output: listOf(Doubt),
+  },
+  /** Written down. Never tell the one who says that they are the parent who said no. */
+  askWhoseDoubt: {
+    method: 'POST',
+    path: '/admin/doubts/:doubtId/disclosures',
+    summary: 'Ask who says that they are the parent, and who said no, with a reason',
+    tag: 'Admins',
+    statuses: [200],
+    access: admins,
+    input: OfDoubt.extend({ because: AdminRecord.shape.because.unwrap() }),
+    output: z.object({
+      people: z.array(
+        z.object({
+          as: z.enum(['says_parent', 'said_no']),
+          ...{ personId: PersonId, name: Name, email: z.string().nullable() },
+        }),
+      ),
+    }),
+  },
+  /** `look_again` when somebody has said something since the `version` that they saw. */
+  decideDoubt: {
+    method: 'PUT',
+    path: '/admin/doubts/:doubtId/decision',
+    summary: 'Let everybody in that circle see the child, or only the parents. Deciding again undoes it',
+    tag: 'Admins',
+    statuses: [204],
+    access: admins,
+    input: OfDoubt.extend({ decision: z.enum(['open', 'closed']), version: z.number().int(), reason: Reason }),
     output: Done,
   },
   seeRecords: {

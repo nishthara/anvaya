@@ -1,5 +1,5 @@
 import { expect } from 'vitest'
-import { posts, theRamans, theWaitGoesBy, writes } from './support/doings'
+import { posts, saysWhoseChild, theRamans, theWaitGoesBy, writes } from './support/doings'
 import { journey } from './support/journey'
 import type { Journey } from './support/journey'
 import type { Person } from './support/person'
@@ -91,8 +91,10 @@ journey(
     await arjun.cannot('createPost', forHer)
     await arjun.cannot('setMyTag', { circleId: circle.id, tag: { of: { kind: 'child', id: child.id }, what: 'dad' } })
 
-    say('Meera says yes to home. Everybody there reads the nickname, and nobody else.')
+    say('Meera says yes to home, and Ravi says that she is really the parent. Then everybody there reads the nickname.')
     await meera.does('allowChild', here)
+    expect((await ravi.does('seeCircleChildren', { circleId: circle.id })).items).toEqual([])
+    await saysWhoseChild(meera, ravi, here)
     const { items: children } = await ravi.does('seeCircleChildren', { circleId: circle.id })
     expect(children).toEqual([{ id: child.id, name: 'Bujji', parents: [{ personId: meera.id, name: 'Meera' }] }])
     await nila.cannot('seeCircleChildren', { circleId: circle.id })

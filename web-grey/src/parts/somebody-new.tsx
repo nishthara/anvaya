@@ -104,12 +104,18 @@ function saysOf(isKept: boolean, hasChildren: boolean): NewPersonAnswer[] {
   return hasChildren ? ['yes', 'only_them', 'not_them'] : ['yes', 'not_them']
 }
 
-function Said({ did: { is, name: who, children: name, waitsFor } }: { did: NonNullable<SomebodyNewPage['did']> }) {
+function Said({ did }: { did: NonNullable<SomebodyNewPage['did']> }) {
+  const { is, name: who, children, notKnown, waitsFor } = did
   const copy = useWords()
   const words = copy.newHere
   if (is === 'not_them') return words.closed
-  if (is !== 'yes' || name.length === 0) return words.thanks
-  return waitsFor.length > 0
-    ? words.waits({ others: waitsFor.map((one) => one ?? copy.somebody) })
-    : words.done({ who, name })
+  if (is !== 'yes' || children.length === 0) return words.thanks
+  if (waitsFor.length > 0) return words.waits({ others: waitsFor.map((one) => one ?? copy.somebody) })
+  const seen = children.filter((one) => !notKnown.includes(one))
+  return [
+    seen.length > 0 && words.done({ who, name: seen }),
+    notKnown.length > 0 && words.doneOnceKnown({ who, name: notKnown }),
+  ]
+    .filter((one) => one !== false)
+    .join(' ')
 }
