@@ -123,7 +123,7 @@ function WhatCame({ doing, care }: { doing: Exclude<CarePage['doing'], { is: 'no
   )
 }
 
-function Leave({ page: { circle, isOnlyOne, doing }, flow }: Props) {
+function Leave({ page: { circle, isOnlyOne, hasChild, doing }, flow }: Props) {
   const [{ words: copy, langs }] = useLanguage()
   const { leave, trouble } = copy.care
   // Whoever was taken out isn't in the list any more, so what came of it stands here.
@@ -141,7 +141,12 @@ function Leave({ page: { circle, isOnlyOne, doing }, flow }: Props) {
         <Sure
           {...{ open: leave.open, title: leave.title({ circle: circle.name }), text: leave.text }}
           {...{ yes: leave.yes, no: leave.no, lang: undefined, isWorking: doing.is === 'working' }}
-          more={<p lang={langs.care.leave.child}>{leave.child}</p>}
+          more={
+            <>
+              <p lang={langs.care.leave.child}>{leave.child}</p>
+              {hasChild && <p lang={langs.care.leave.shelf}>{leave.shelf}</p>}
+            </>
+          }
           act={() => void flow.leave()}
           steps={{ open: 'care.leave', yes: 'care.yes-leave' }}
         />

@@ -26,7 +26,7 @@ export interface CircleSettingsFlow extends Flow<PageState<CircleSettings>> {
   /** Each says whether it worked. */
   takeBack: (invitationId: InvitationId) => Promise<boolean>
   rename: (name: string) => Promise<boolean>
-  /** Before `true`, say `care.withoutChildren.text`: it takes away at once what is there for a child. */
+  /** Before `true`, say `care.withoutChildren.text` and `shelf`: it takes away at once what is there for a child. */
   keepChildrenOut: (withoutChildren: boolean) => Promise<boolean>
 }
 

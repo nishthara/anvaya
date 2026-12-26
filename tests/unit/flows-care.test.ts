@@ -19,7 +19,7 @@ async function opened(answers: object, members: object[] = [ARJUN, MEERA, APPA, 
   ]
   const backend = scripted({
     ...{ seeProfile: yes({ id: me }), seeCircle: yes({ id: 'home', name: 'Raman family', members }) },
-    ...{ seeCircleChildren: yes({ items: children, next: null }), ...answers },
+    ...{ seeCircleChildren: yes({ items: children, next: null }), seeChildren: yes({ items: [] }), ...answers },
   })
   const flow = createCare({ call: backend.call, circleId: 'home' as never })
   await flow.open()
@@ -56,6 +56,15 @@ describe('looking after a circle', () => {
     const { about, flow } = await opened({})
     expect(about('meera')?.ourChildren).toEqual(['Kuttima'])
     expect(about('suresh')?.ourChildren).toEqual([])
+    flow.close()
+  })
+
+  it('knows who looks after a child, also one who isn’t shown here', async () => {
+    const without = await opened({})
+    expect(without.seen().hasChild).toBe(false)
+    without.flow.close()
+    const { seen, flow } = await opened({ seeChildren: yes({ items: [{ id: 'elsewhere' }] }) })
+    expect(seen().hasChild).toBe(true)
     flow.close()
   })
 

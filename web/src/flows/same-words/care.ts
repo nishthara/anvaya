@@ -42,6 +42,8 @@ export const care = {
       child: byPeople(
         'If you look after a child, your yes for this circle ends. The child is no longer shown here, even if their other parent stays.',
       ),
+      /** Only for somebody who looks after a child, so that nobody else has to wonder. */
+      shelf: byPeople("Stories from here that you put on a child's shelf are taken off it too."),
       yes: 'Yes, leave',
       no: 'No, stay',
       left: say('You have left {circle}.'),
@@ -58,6 +60,7 @@ export const care = {
       text: byPeople(
         "Then no child can be shown here. What was shared here for a child goes from this circle at once, and doesn't come back by itself.",
       ),
+      shelf: byPeople("Stories from here are also taken off every child's shelf."),
       yes: byPeople('Yes, without children'),
       no: byPeople('No, leave it'),
     },

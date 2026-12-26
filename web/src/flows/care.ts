@@ -41,6 +41,8 @@ export interface CarePage {
   /** Nobody else runs it, so they can't leave: say `care.trouble.nobody_else_runs` instead of asking. */
   isOnlyOne: boolean
   people: CarePerson[]
+  /** Whether they look after a child, here or elsewhere. Only then say `care.leave.shelf` before they leave. */
+  hasChild: boolean
   doing: CareDoing
 }
 /** `left`: they see nothing of it any more, so lead them home. */
@@ -70,7 +72,7 @@ function mayWith({ role, joined }: Member): CarePerson['may'] {
 }
 
 type Seen = Omit<CarePage, 'doing'>
-function pageOf(me: Profile, circle: Circle, children: ChildHere[]): Seen {
+function pageOf(me: Profile, circle: Circle, children: ChildHere[]): Omit<Seen, 'hasChild'> {
   const run = circle.members.filter(({ role }) => role === 'core')
   const runsIt = run.some(({ id }) => id === me.id)
   const looksAfter = (child: ChildHere, personId: PersonId) => child.parents.some((one) => one.personId === personId)
@@ -88,11 +90,14 @@ export function createCare({ call, circleId }: { call: Call; circleId: CircleId 
   const left = hold<string | null>(null)
   const page = createPage(async (): Promise<Result<Seen>> => {
     const all = await together(
-      ...[call('seeProfile', {}), call('seeCircle', { circleId }), call('seeCircleChildren', { circleId })],
+      call('seeProfile', {}),
+      call('seeCircle', { circleId }),
+      call('seeCircleChildren', { circleId }),
+      call('seeChildren', {}),
     )
     if (!all.ok) return all
-    const [me, circle, children] = all.data
-    return { ok: true, data: pageOf(me, circle, children.items) }
+    const [me, circle, children, mine] = all.data
+    return { ok: true, data: { ...pageOf(me, circle, children.items), hasChild: mine.items.length > 0 } }
   })
   const state = madeOf([page, doing, left], (): CareState => {
     const name = left.now()

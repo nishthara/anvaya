@@ -93,6 +93,7 @@ function WithoutChildren({ page: { circle, doing }, flow }: Props) {
       ) : (
         <Sure
           {...{ open: copy.title, title: copy.title, text: copy.text, yes: copy.yes, no: copy.no, lang }}
+          more={<p>{copy.shelf}</p>}
           isWorking={doing.is === 'working'}
           act={() => void flow.keepChildrenOut(true)}
           steps={{ open: 'care.without-children', yes: 'care.yes-without-children' }}
