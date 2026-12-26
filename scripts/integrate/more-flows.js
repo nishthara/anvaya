@@ -28,6 +28,7 @@ export const MORE = [
       { name: 'shelf.put', does: 'tap', says: 'It is a kind one. He puts it on her shelf' },
       { name: 'shelf.back', does: 'tap', says: 'Now it is hers' },
       { name: 'child.hand-over', does: 'tap', says: 'He gives her the phone' },
+      { name: 'view.limit', does: 'tap', optional: true, says: 'Ten minutes are enough tonight' },
       { name: 'view.open', does: 'tap', says: 'She can only get to her stories, and to nothing else' },
       { name: 'view.story', does: 'tap', says: 'Kuttima finds it by herself' },
       { name: 'view.play', does: 'tap', stays: 3000, says: 'And hears her grandfather’s own voice' },
