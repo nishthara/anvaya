@@ -102,7 +102,9 @@ function Send({ state, flow, name }: { state: Writing; flow: Flow; name: string 
   const { trouble, sending } = state
   return (
     <div className="col end">
-      <p role="alert">{trouble && copy.sayTo.trouble[trouble]}</p>
+      <p role="alert" lang={trouble ? langs.sayTo.trouble[trouble] : undefined}>
+        {trouble && copy.sayTo.trouble[trouble]}
+      </p>
       {trouble === 'signed_out' && <SignInForm done={() => void flow.send()} />}
       {trouble === 'check_needed' ? (
         <>
