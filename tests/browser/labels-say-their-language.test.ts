@@ -1,10 +1,8 @@
-import { expect, it, vi } from 'vitest'
+import { expect, it } from 'vitest'
 import { ask, must, QUESTION } from '../support/people'
 import { arjunAndPaati } from './support/family'
 import { playsWithTwoPhones } from './support/two-phones'
 
-// Before it is built, because nobody has checked Tamil yet.
-vi.stubEnv('UNCHECKED_LANGUAGES', 'yes')
 const played = playsWithTwoPhones('labels')
 
 const TAMIL = `document.querySelector('[data-step="language.choose"][lang="ta-IN"]').click()`
