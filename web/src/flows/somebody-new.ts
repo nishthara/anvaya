@@ -8,7 +8,7 @@ import { together } from './together'
 
 /** Everything that is asked about one new person in one circle. One answer, and nobody asks again. */
 export interface NewPerson {
-  /** The same as long as they are there. Whoever leaves and comes back is new again. */
+  /** This person in this circle. It stays the same when they leave and come back. */
   key: string
   circle: { id: CircleId; name: string }
   personId: PersonId
@@ -16,7 +16,10 @@ export interface NewPerson {
   name: string
   /** They took a place that was kept, so it could be anybody: "Yes, that's Suresh", and "No, that isn't Suresh". */
   isKept: boolean
-  /** The reader's children who are hidden from them, and nothing has been said about it yet. */
+  /**
+   * The reader's children who are hidden from them, and nothing has been said about it yet. Until it is said that it is
+   * them, also those with a yes already: only then does that yes open anything, so the card still has to say so.
+   */
   children: { name: string; newcomer: Newcomer }[]
 }
 
@@ -31,8 +34,11 @@ export type SomebodyNewTrouble = 'look_again' | PageTrouble
 interface Did {
   isWorking: boolean
   trouble: SomebodyNewTrouble | null
-  /** What was said last. After a yes, `waitsFor` are the parents whose yes is still missing, by their names. */
-  did: { is: NewPersonAnswer; name: string; children: string[]; waitsFor: (string | null)[] } | null
+  /**
+   * What was said last. After a yes, `waitsFor` are the parents whose yes is still missing, by their names. `sent`: their
+   * answer about the child has arrived, and that is all we know. Only say thanks.
+   */
+  did: { is: NewPersonAnswer | 'sent'; name: string; children: string[]; waitsFor: (string | null)[] } | null
 }
 export interface SomebodyNewPage extends Did {
   cards: NewPerson[]
@@ -46,13 +52,13 @@ const NO_SECOND_TAP_MS = 500
 type There = Pick<Circle, 'id' | 'name' | 'members'>
 const isAbout = (circle: There, member: Member) => (one: Newcomer) =>
   one.circle.id === circle.id && one.person?.personId === member.id
-const nobodyHasSaid = ({ saidYes, isLater }: Newcomer) => !saidYes && !isLater
+const isToSay = ({ saidYes, isLater, isUnconfirmed }: Newcomer) => !isLater && (!saidYes || isUnconfirmed)
 
 /** Whoever the reader invited can already read what is private between the two, so without a child nothing is asked. */
 function cardOf(circle: There, member: Member, newcomers: Newcomer[]): NewPerson[] {
   const about = newcomers.filter(isAbout(circle, member))
   const isKept = member.confirmed === 'waiting' || about.some(({ isUnconfirmed }) => isUnconfirmed)
-  const children = about.filter(nobodyHasSaid).map((newcomer) => ({ name: newcomer.child.name, newcomer }))
+  const children = about.filter(isToSay).map((newcomer) => ({ name: newcomer.child.name, newcomer }))
   if (!isKept && children.length === 0) return []
   const { id: personId, name, callName } = member
   const { id, name: circleName } = circle
@@ -65,15 +71,22 @@ export const newPeopleIn = (circles: There[], newcomers: Newcomer[]): NewPerson[
 
 const whyNot = (error: Refused): SomebodyNewTrouble => (error === 'not_found' ? 'look_again' : troubleWith(error))
 
+interface Went {
+  done: { ok: true } | { ok: false; error: Refused; isHalf: boolean }
+  hasLooked: boolean
+}
+
 /** For the home, or for the page of one circle. */
 export function createSomebodyNew(call: Call, circleId?: CircleId): SomebodyNewFlow {
   const said = hold<Did>({ isWorking: false, trouble: null, did: null })
+  let looks = 0
   const page = createPage(async () => {
+    const look = ++looks
     const all = await together(call('seeCircles', {}), call('seeNewcomers', {}))
     if (!all.ok) return all
     const [{ items: circles }, { items: newcomers }] = all.data
     const here = circles.filter(({ id }) => circleId === undefined || id === circleId)
-    return { ok: true, data: { cards: newPeopleIn(here, newcomers), newcomers } }
+    return { ok: true, data: { cards: newPeopleIn(here, newcomers), newcomers, look } }
   })
   const state = madeOf([page, said], (): PageState<SomebodyNewPage> => {
     const seen = page.now()
@@ -81,16 +94,16 @@ export function createSomebodyNew(call: Call, circleId?: CircleId): SomebodyNewF
   })
   const seen = () => {
     const now = page.now()
-    return now.show === 'ready' ? now.data : { cards: [], newcomers: [] }
+    return now.show === 'ready' ? now.data : { cards: [], newcomers: [], look: 0 }
   }
 
   /** One after the other, up to the first that doesn't arrive. */
-  async function each(asks: (() => Promise<Result<unknown>>)[]): Promise<Result<unknown>> {
-    for (const ask of asks) {
+  async function each(asks: (() => Promise<Result<unknown>>)[]) {
+    for (const [arrived, ask] of asks.entries()) {
       const done = await ask()
-      if (!done.ok) return done
+      if (!done.ok) return { ok: false, error: done.error, isHalf: arrived > 0 } as const
     }
-    return { ok: true, data: null }
+    return { ok: true } as const
   }
 
   /** The child first: once it is said that it is them, an older yes would let them see the child. */
@@ -119,6 +132,15 @@ export function createSomebodyNew(call: Call, circleId?: CircleId): SomebodyNewF
     return [...new Set(about.flatMap((one) => (one.saidYes ? one.waitsFor.map(({ name }) => name) : [])))]
   }
 
+  function howItWent(card: NewPerson, what: NewPersonAnswer, { done, hasLooked }: Went): Pick<Did, 'trouble' | 'did'> {
+    // Their answer about the child counts, and nothing is left to ask. "Didn't arrive" would sound as if it didn't.
+    const isEnough = !done.ok && done.isHalf && hasLooked && seen().cards.every(({ key }) => key !== card.key)
+    if (!done.ok && !isEnough) return { trouble: whyNot(done.error), did: null }
+    const is = isEnough || (what === 'yes' && !hasLooked) ? 'sent' : what
+    const children = card.children.map(({ name }) => name)
+    return { trouble: null, did: { is, name: card.name, children, waitsFor: waitsFor(card) } }
+  }
+
   return {
     now: state.now,
     watch: state.watch,
@@ -130,16 +152,15 @@ export function createSomebodyNew(call: Call, circleId?: CircleId): SomebodyNewF
       if (!card || said.now().isWorking) return false
       said.set({ isWorking: true, trouble: null, did: null })
       const done = await each(asksFor(card, what))
+      const before = looks
       // Also after a no: the first of two answers may have arrived.
       await page.open()
-      const children = card.children.map(({ name }) => name)
-      const did = done.ok ? { is: what, name: card.name, children, waitsFor: waitsFor(card) } : null
-      const now = { trouble: done.ok ? null : whyNot(done.error), did }
+      const now = howItWent(card, what, { done, hasLooked: seen().look > before })
       said.set({ isWorking: true, ...now })
       // The next card may slide up under the finger, and a second quick tap was meant for this one.
       if (seen().cards.length > 0) await new Promise((over) => setTimeout(over, NO_SECOND_TAP_MS))
       said.set({ isWorking: false, ...now })
-      return done.ok
+      return now.did !== null
     },
   }
 }

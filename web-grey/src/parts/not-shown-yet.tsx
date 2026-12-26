@@ -1,6 +1,6 @@
 import type { Named, Newcomer } from '@anvaya/shared'
-import type { useNewHere } from '../../../web/src/flows'
-import { useLanguage } from '../copy'
+import type { NewHerePage, useNewHere } from '../../../web/src/flows'
+import { useLanguage, useWords } from '../copy'
 
 interface Props {
   child: { name: string }
@@ -42,13 +42,20 @@ export function NotShownYet({ child: { name }, people: [state, flow] }: Props) {
         {trouble && words.trouble[trouble]}
       </p>
       <p role="status" lang={langs.newHere.done}>
-        {did?.about.person &&
-          (did.waitsFor.length > 0
-            ? words.waits({ others: did.waitsFor.map(called) })
-            : words.done({ who: called(did.about.person), name }))}
+        {did && <Said did={did} name={name} />}
       </p>
     </>
   )
+}
+
+/** Only once we could look again does anybody know whether they see the child now. */
+function Said({ did: { is, about, waitsFor }, name }: { did: NonNullable<NewHerePage['did']>; name: string }) {
+  const copy = useWords()
+  const called = (one: Named) => one.name ?? copy.somebody
+  if (is !== 'yes' || !about.person) return copy.newHere.thanks
+  return waitsFor.length > 0
+    ? copy.newHere.waits({ others: waitsFor.map(called) })
+    : copy.newHere.done({ who: called(about.person), name })
 }
 
 type There = Newcomer & { person: Named }
