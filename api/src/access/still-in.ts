@@ -40,17 +40,13 @@ export async function isStillIn(tx: DatabasePort, personId: PersonId, circleIds:
 
 /**
  * Holds every circle of theirs, and then their places in them, for a change to something that may be shared with any of
- * them. Those they have left count too: letters from there are still theirs.
+ * them. Those they have left count too: letters from there are still theirs. `others` are held with them, in one order.
  */
-export async function holdEveryPlaceOf(tx: DatabasePort, personId: PersonId): Promise<void> {
+export async function holdEveryPlaceOf(tx: DatabasePort, personId: PersonId, others: CircleId[] = []): Promise<void> {
   const circles = await tx.query<{ id: CircleId }>('select circle_id as id from circle_member where person_id = $1', [
     personId,
   ])
-  await isStillIn(
-    tx,
-    personId,
-    circles.map(({ id }) => id),
-  )
+  await isStillIn(tx, personId, [...circles.map(({ id }) => id), ...others])
 }
 
 /**
@@ -79,4 +75,15 @@ export async function isLeftBehind(
 export async function mustStillBeHere(tx: DatabasePort, personId: PersonId): Promise<void> {
   const here = await tx.query('select 1 from person where id = $1 and name is not null for key share', [personId])
   if (here.length === 0) throw new AccountClosed()
+}
+
+/** Both are in it now. Nobody shares one with themselves. */
+export async function shareACircle(db: DatabasePort, one: PersonId, other: string): Promise<boolean> {
+  const shared = await db.query(
+    `select 1 from circle_member mine join circle_member theirs on theirs.circle_id = mine.circle_id
+      where mine.person_id = $1 and theirs.person_id = $2 and mine.person_id <> theirs.person_id
+        and mine.removed_at is null and theirs.removed_at is null limit 1`,
+    [one, other],
+  )
+  return shared.length > 0
 }

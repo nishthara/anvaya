@@ -1,10 +1,12 @@
 import type { PersonId } from '@anvaya/shared'
+import { KEEPS_PLACE } from '../../access/children-here'
 import type { DatabasePort } from '../../integrations/ports'
 import { forgetMediaOf } from '../media'
 import type { Trash } from '../trash'
 
 /**
- * Of these people, whoever has no login, is in no circle any more, and is in nobody's story or letter. Everybody else stays.
+ * Of these people, whoever has no login, is in no circle any more, nor in one that could open again, and is in nobody's
+ * story or letter. Everybody else stays.
  * Anything that still points to them stops the whole change.
  */
 export async function forgetUnneeded(
@@ -15,7 +17,7 @@ export async function forgetUnneeded(
   const unneeded = await tx.query<{ id: PersonId }>(
     `select id from person
       where id = any($1::uuid[]) and login_id is null
-        and not exists (select 1 from circle_member where person_id = person.id and removed_at is null)
+        and not exists (select 1 from circle_member place where place.person_id = person.id and ${KEEPS_PLACE})
         and not exists (select 1 from thread where person.id in (thread.asked_by, thread.teller_id))
         and not exists (select 1 from letter_delivery where person_id = person.id)
       order by id for update`,

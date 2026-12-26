@@ -14,17 +14,33 @@ export async function startRecording(): Promise<() => Promise<Recording>> {
   if (!contentType) throw new Error('This browser records in no format we know')
 
   const stream = await navigator.mediaDevices.getUserMedia({ audio: true })
-  const recorder = new MediaRecorder(stream, { mimeType: contentType })
+  const close = () => {
+    for (const track of stream.getTracks()) track.stop()
+  }
   const pieces: Blob[] = []
-  recorder.ondataavailable = ({ data }) => pieces.push(data)
-  recorder.start()
+  const recorder = begin()
+
+  function begin(): MediaRecorder {
+    try {
+      const started = new MediaRecorder(stream, { mimeType: contentType })
+      started.ondataavailable = ({ data }) => pieces.push(data)
+      started.start()
+      return started
+    } catch (error) {
+      close()
+      throw error
+    }
+  }
 
   return () =>
     new Promise((resolve) => {
-      recorder.onstop = () => {
-        for (const track of stream.getTracks()) track.stop()
+      const done = () => {
+        close()
         resolve({ audio: new Blob(pieces, { type: contentType }), contentType })
       }
-      recorder.stop()
+      recorder.onstop = done
+      // When it ended by itself, `onstop` never comes any more.
+      if (recorder.state === 'inactive') done()
+      else recorder.stop()
     })
 }

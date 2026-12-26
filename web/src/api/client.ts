@@ -1,4 +1,4 @@
-import { API_VERSION, contract, ErrorBody, INVITATION_HEADER, LINK_HEADER } from '@anvaya/shared'
+import { API_VERSION, contract, ErrorBody, INVITATION_HEADER, LINK_HEADER, PERSON_HEADER } from '@anvaya/shared'
 import type { Endpoint, EndpointName, ErrorCode, Output, PersonId, RequestInput } from '@anvaya/shared'
 import { codeFor, withoutUnknownKinds } from './newer-answers'
 
@@ -15,7 +15,8 @@ export interface ClientOptions {
   fetch?: typeof fetch
 }
 
-export type Call = <K extends EndpointName>(name: K, input: RequestInput<K>) => Promise<Result<Output<K>>>
+/** `as` is the id of whoever the page is for. The backend then does nothing if somebody else is signed in. */
+export type Call = <K extends EndpointName>(name: K, input: RequestInput<K>, as?: string) => Promise<Result<Output<K>>>
 
 /** The only way screens reach the backend. It never throws: every outcome is a Result. */
 export function createClient({
@@ -24,7 +25,7 @@ export function createClient({
   invitationToken,
   fetch: send = globalThis.fetch,
 }: ClientOptions): Call {
-  return async (name, input) => {
+  return async (name, input, as) => {
     const endpoint: Endpoint = contract[name]
     const { path, body } = splitInput(endpoint, input)
     const { who } = endpoint.access
@@ -34,6 +35,7 @@ export function createClient({
     if ((who === 'invitation_holder' || who === 'invited_member') && invitationToken) {
       headers.set(INVITATION_HEADER, invitationToken)
     }
+    if (as !== undefined) headers.set(PERSON_HEADER, as)
 
     let response: Response
     try {

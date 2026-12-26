@@ -2,7 +2,7 @@ import type { Circle, Output } from '@anvaya/shared'
 import { afterEach, beforeEach, describe, expect, it } from 'vitest'
 import type { Call, Result } from '../../web/src/api/client'
 import { newPerson, send } from '../support/circles'
-import { closeAccount, closeCircle } from '../support/closing'
+import { closeAccount, closeCircle, goesForGood } from '../support/closing'
 import { clearsAll, daysPass, everything } from '../support/housekeeping'
 import { allowAi, draftWorld, showsPage, startDraft, WRITTEN } from '../support/letter-drafts'
 import { sendLetter, takeBack } from '../support/letters'
@@ -170,6 +170,7 @@ describe('once it is gone', () => {
     must(await asks())
     must(await closeCircle(arjun, circle, circle.name))
     expect(await asks()).toEqual(NOT_FOUND)
+    await goesForGood(world)
     expect(await countOf('thread')).toBe(0)
   })
 

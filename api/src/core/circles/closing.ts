@@ -3,7 +3,7 @@ import { isStillCore } from '../../access/core-member'
 import { forgetSentOnce } from '../../access/sent-once'
 import { forgetScreensOf, peopleIn, peopleWhoSee, startAnew } from '../../access/sight'
 import type { DatabasePort } from '../../integrations/ports'
-import { forgetChildrenIn, forgetEveryChildOf } from '../children'
+import { endAllIn, forgetEveryChildOf, holdBeforeTheyGo } from '../children'
 import { forgetConsentOf } from '../consent'
 import { forgetConversationsOf, forgetShareOf } from '../helper'
 import { forgetDraftsOf, forgetLettersIn, forgetLettersOf } from '../letters'
@@ -22,14 +22,20 @@ import { forgetSeenBy, forgetSeenIn } from '../timelines'
 import type { Trash } from '../trash'
 import { endVoice, forgetVoicesIn } from '../voices'
 import { forgetWordsOf } from '../words'
+import { closedForNobodyElse, closeForNow, createClosedCircles, knowsOfNothing } from './closed'
+import type { ClosedNeeds } from './closed'
 import { forgetUnneeded } from './forgetting'
 
 export interface CircleNeeds extends ClosingNeeds {
   now: () => Date
 }
 
-export interface CloseNeeds extends CircleNeeds {
-  db: DatabasePort
+export interface NewClosing extends Omit<Input<'closeCircle'>, 'proof'> {
+  /** They have just shown that it's them. */
+  isProven: boolean
+}
+
+export interface CloseNeeds extends CircleNeeds, ClosedNeeds {
   trash: Trash
   background: (work: Promise<void>) => void
   /** Notes that a login has to go at the sign-in service too, as part of the caller's transaction. */
@@ -43,18 +49,23 @@ export function createClosing(needs: CloseNeeds) {
   const { db, trash, now, background, noteClosed, wake } = needs
 
   return {
+    ...createClosedCircles(needs),
+
+    /** What it needs is decided while nothing can come into it. It can be brought back for some days. */
     async circle(
       actor: PersonId,
-      { circleId, name }: Omit<Input<'closeCircle'>, 'proof'>,
-    ): Promise<'closed' | 'not_found' | 'invalid_request'> {
+      { circleId, name, isProven }: NewClosing,
+    ): Promise<'closed' | 'not_found' | 'invalid_request' | 'circle_not_empty'> {
       const outcome = await db.transaction(async (tx) => {
         const [circle] = await tx.query<{ names: (string | null)[] }>(
           'select array[name, wanted_name] as names from circle where id = $1 for update',
           [circleId],
         )
         if (!circle || !(await isStillCore(tx, actor, circleId))) return 'not_found'
-        if (!circle.names.includes(name)) return 'invalid_request'
-        await closeCircle(tx, circleId, needs)
+        if (name !== undefined && !circle.names.includes(name)) return 'invalid_request'
+        const isSure = isProven && name !== undefined
+        if (!isSure && !(await knowsOfNothing(tx, actor, circleId, now()))) return 'circle_not_empty'
+        await closeForNow(tx, circleId, { trash, now: now() })
         return 'closed'
       })
       background(trash.empty())
@@ -72,7 +83,11 @@ export function createClosing(needs: CloseNeeds) {
         await startAnew(tx, await whoKnows(tx, person, locked))
         // First, as when they take it back themselves, so the two can't wait for each other.
         await endVoice(tx, trash, person)
-        for (const { id, hasOthers } of circles) if (!hasOthers) await closeCircle(tx, id, needs)
+        const alone = circles.filter(({ hasOthers }) => !hasOthers).map(({ id }) => id)
+        const going = [...alone, ...(await closedForNobodyElse(tx, person))]
+        // Each circle holds its own again, and at the end so do theirs. One after the other, that is no order.
+        await holdBeforeTheyGo(tx, { circleIds: going, parent: person })
+        for (const id of going) await closeCircle(tx, id, needs)
         const others = await forgetStoriesOf(tx, person, needs)
         const [login] = await tx.query<{ id: string | null }>(
           'select login_id as id from person where id = $1 for update',
@@ -150,8 +165,8 @@ async function untilNobodyJoins<T>(close: () => Promise<T>, tries = 1): Promise<
 export type Closing = ReturnType<typeof createClosing>
 
 /**
- * The circle must be locked `for update` by now. Posts stay with their authors, and only stop being shared here.
- * Members, their children, what they call each other and invitations go with the circle itself.
+ * For good. The circle must be locked `for update` by now. Posts stay with their authors, and only stop being shared here.
+ * Members, each yes to a child, what they call each other and invitations go with the circle itself.
  */
 export async function closeCircle(tx: DatabasePort, circleId: CircleId, needs: CircleNeeds): Promise<void> {
   const withoutLogin = await tx.query<{ id: PersonId }>(
@@ -161,10 +176,12 @@ export async function closeCircle(tx: DatabasePort, circleId: CircleId, needs: C
   )
   await startAnew(tx, await peopleIn(tx, [circleId]))
   await forgetVoicesIn(tx, needs.trash, circleId)
+  // One that nobody closed first still has its children. Theirs goes before the letters, as in `closeForNow`.
+  await holdBeforeTheyGo(tx, { circleIds: [circleId], parent: null })
+  await endAllIn(tx, circleId, needs.now())
   await forgetStoriesIn(tx, circleId, needs)
   const readers = await forgetLettersIn(tx, needs.trash, circleId, needs.now())
   await forgetSeenIn(tx, circleId, null)
-  await forgetChildrenIn(tx, circleId, needs.now())
   await forgetWaitingIn(tx, circleId)
   await tx.query('delete from circle where id = $1', [circleId])
   await forgetUnneeded(tx, needs.trash, [...withoutLogin.map(({ id }) => id), ...readers])

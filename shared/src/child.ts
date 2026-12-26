@@ -1,5 +1,5 @@
 import { z } from 'zod'
-import { ChildId, CircleId, TurnId } from './ids'
+import { ChildId, CircleId, DoubtId, NewcomerId, TurnId, WhoseChildId } from './ids'
 import { Name, Named, Timestamp } from './models'
 import { Scene } from './story'
 
@@ -31,6 +31,16 @@ export const ChildCircle = z.object({
   saidYes: z.boolean(),
   /** Whose yes is missing. Never whether they have seen it, or said no. */
   waitsFor: z.array(Named),
+  /**
+   * Whether somebody else there has said that this is their parent. Until then only the parents see the child there, and
+   * all that was made for them. `known`: others see the child. `from_before`: they do as well, because the child was there
+   * before anybody was asked. Where both parents are and have said yes, it is `known` as well, and nobody is asked.
+   * `asked`: it waits, and nothing ever says that somebody said no. `to_ask`: nobody was asked yet. `nobody_to_ask`: nobody
+   * there with an account could say it, so there is nothing to do yet. Null where the child isn't allowed.
+   */
+  parentIs: z.enum(['known', 'from_before', 'asked', 'to_ask', 'nobody_to_ask']).nullable(),
+  /** Whom this parent has asked there, whether or not they have answered, and while this parent is in it, by name. Never whom the other one has. */
+  asked: z.array(Named),
 })
 export type ChildCircle = z.infer<typeof ChildCircle>
 
@@ -53,6 +63,60 @@ export const ParentRequest = z.object({
   circles: z.array(z.object({ circleId: CircleId, name: Name.nullable(), isClosed: z.boolean() })),
 })
 export type ParentRequest = z.infer<typeof ParentRequest>
+
+/** Somebody is asked whether a child is really the child of whoever says so. It is all that they see of the child. */
+export const WhoseChild = z.object({
+  id: WhoseChildId,
+  /** The nickname. */
+  child: Name,
+  circle: z.object({ id: CircleId, name: Name }),
+  askedBy: Named,
+})
+export type WhoseChild = z.infer<typeof WhoseChild>
+
+/** Somebody said that a child isn't the child of whoever says so, or nobody there has said that it is. It names neither of them, nor the child. */
+export const Doubt = z.object({
+  id: DoubtId,
+  openedAt: Timestamp,
+  /** `open`: an admin is sure enough. `closed`: only the parents see the child there. */
+  decision: z.enum(['waiting', 'open', 'closed']),
+  /** Whether others in that circle see the child now. */
+  isShown: z.boolean(),
+  /** The profile or the circle was removed since. */
+  isGone: z.boolean(),
+  /** About this child, or another one of the same parent. False when only nobody has said yes for seven days. */
+  somebodySaidNo: z.boolean(),
+  /** False for whoever was asked themselves. */
+  mayDecide: z.boolean(),
+  version: z.number().int(),
+})
+export type Doubt = z.infer<typeof Doubt>
+
+/**
+ * Somebody came into a circle where a child is allowed, or came back, and can't see the child there until every parent in
+ * that circle has said yes. Until then only the parents know that there is anything to see.
+ */
+export const Newcomer = z.object({
+  id: NewcomerId,
+  child: z.object({ id: ChildId, name: Name }),
+  circle: z.object({ id: CircleId, name: Name }),
+  /** Null for a parent who isn't in that circle: the others decide, so say only that somebody new is there. */
+  person: Named.nullable(),
+  /**
+   * Whether others in that circle see the child. False until somebody there has said whose child it is. Then a yes shows the
+   * child to this one only from then on.
+   */
+  isChildKnown: z.boolean(),
+  /** The one who asks has said yes, and another parent hasn't. */
+  saidYes: z.boolean(),
+  /** They said "not now". Don't ask them again, but let them find it with the child. */
+  isLater: z.boolean(),
+  /** This is somebody who joined as a person who was there before, and they have yet to say whether it is really them. Ask that first. */
+  isUnconfirmed: z.boolean(),
+  /** Other parents in that circle whose yes is missing. Never whether they have seen it, or said "not now". */
+  waitsFor: z.array(Named),
+})
+export type Newcomer = z.infer<typeof Newcomer>
 
 /** For how long a phone is handed to a child. */
 export const TimeLimit = z.enum(['10_minutes', '20_minutes', '30_minutes', 'no_limit'])

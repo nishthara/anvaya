@@ -19,7 +19,7 @@ For owners, meaning whoever has `admin` on this repository. Put the label `integ
 
 A design may have only two pages, or no step names at all. Then it is shown page by page, on the same phone, with the name of each page below it:
 
-- The pages are found in the design itself: the addresses in its code are opened in the running app, and whatever isn't its "nothing here" page is a page. So a new page needs no list of ours.
+- The pages are found in the design itself: the addresses in its code are opened in the running app, and whatever isn't its "nothing here" page is a page. So a new page needs no list of ours. A page about one thing, such as a circle or a story, is opened with something of its own kind that Arjun may see. When there is none, it is left out.
 - Everybody sees what is theirs: nobody signed in, somebody new, Ravi with an invitation, Arjun with his family, and Appa with a private link.
 - What everybody does at first is tried by what is written on the buttons and beside the fields: sign up, start a circle, invite, join, sign in. Nothing is tapped that takes something away.
 - What is missing or broken is said in the film and in the comment: a page that shows nothing, has only a title, shows `[object Object]`, or breaks, and a button after which nothing happens.

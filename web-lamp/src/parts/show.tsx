@@ -11,7 +11,7 @@ type Scene = ChildStory['scenes'][number]
 const PLACE_FOR: Record<number, number[]> = { 1: [178], 2: [134, 256], 3: [108, 196, 284] }
 
 /** A shadow play. It says nothing in letters, and somebody who can't see it gets the words of the teller. */
-function Stage({ scene }: { scene: Scene }) {
+export function Stage({ scene }: { scene: Scene }) {
   const { people, objects, place, action, imagined, quote } = scene
   const xs = PLACE_FOR[people.length] ?? []
   return (
@@ -65,8 +65,12 @@ function Stage({ scene }: { scene: Scene }) {
 }
 
 /** The scene that goes with what is heard. The first one while nothing plays, and nothing without a show. */
-export function ShowOf({ story: { scenes }, sound }: { story: ChildStory; sound: PlayerState }) {
-  const scene = scenes[sound.is === 'playing' ? sceneAt(scenes, sound.atMs, sound.ofMs) : 0]
+export const ShowOf = ({ story: { scenes }, sound }: { story: ChildStory; sound: PlayerState }) => (
+  <StageOf scenes={scenes} sound={sound} />
+)
+
+export function StageOf({ scenes, sound }: { scenes: Scene[]; sound: PlayerState | null }) {
+  const scene = scenes[sound?.is === 'playing' ? sceneAt(scenes, sound.atMs, sound.ofMs) : 0]
   if (!scene) return null
   return (
     <div className="theatre">

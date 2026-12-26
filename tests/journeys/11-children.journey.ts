@@ -1,7 +1,7 @@
 import { expect } from 'vitest'
 import { TOOTH_SHOW } from '../../api/src/integrations/fake/ai'
 import { withoutIds } from '../support/without-ids'
-import { appaTells, posts, theRamans, theWaitGoesBy, writes } from './support/doings'
+import { appaTells, posts, saysWhoseChild, theRamans, theWaitGoesBy, writes } from './support/doings'
 import type { Told } from './support/doings'
 import { journey } from './support/journey'
 import type { Journey } from './support/journey'
@@ -17,6 +17,7 @@ async function kuttimasFamily(all: Journey) {
   await arjun.does('changeMember', { circleId: circle.id, personId: meera.id, role: 'core' })
   const child = await meera.does('createChild', { circleId: circle.id, ...KUTTIMA })
   await meera.does('allowChild', { childId: child.id, circleId: circle.id })
+  await saysWhoseChild(meera, arjun, { childId: child.id, circleId: circle.id })
   return { ...family, child }
 }
 

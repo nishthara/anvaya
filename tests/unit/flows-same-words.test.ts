@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { sameWords, withSameWords } from '../../web/src/flows/same-words'
+import { everydayWords, sameWords, withSameWords } from '../../web/src/flows/same-words'
 import { say } from '../../web/src/flows/say'
 import { sentencesOf, wordsFrom } from '../../web/src/flows/words'
 import { en } from '../../web/src/copy/en'
@@ -10,6 +10,13 @@ describe('the words that are the same in every design', () => {
     const sentences = sentencesOf(sameWords)
     expect(sentences.length).toBeGreaterThan(200)
     expect(sentences.filter(({ isForPeople }) => !isForPeople)).toEqual([])
+  })
+
+  it('leave to a machine only what says nothing about children, or about help', () => {
+    const forMachines = sentencesOf(everydayWords).filter(({ isForPeople }) => !isForPeople)
+    expect(forMachines.length).toBeGreaterThan(0)
+    expect(forMachines.filter(({ text }) => /child|parent|guardian|help/i.test(JSON.stringify(text)))).toEqual([])
+    expect(Object.keys(everydayWords).filter((name) => name in sameWords)).toEqual([])
   })
 
   it('stand in their places beside the words of a design', () => {

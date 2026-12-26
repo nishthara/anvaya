@@ -4,7 +4,7 @@ import type { Circle } from '@anvaya/shared'
 import { beforeEach, expect, it } from 'vitest'
 import { invitationFor, invite, leaveCircle, newPerson, PASSWORD, relativeIn, startAlone } from '../support/circles'
 import type { Someone } from '../support/circles'
-import { closeAccount, closeCircle } from '../support/closing'
+import { closeAccount, closeCircle, goesForGood } from '../support/closing'
 import { asks, tells } from '../support/conversations'
 import { addSide } from '../support/gatherings'
 import { hearsThread, seeNews } from '../support/home'
@@ -156,6 +156,7 @@ it('it goes with the circle, unless they still see the thing in another one', as
   const [both, one] = [await writes(arjun.call, 'Both', [family, cousins]), await writes(arjun.call, 'One', [cousins])]
   for (const id of [both, one]) must(await markSeen(meera.call, 'post', id))
   must(await closeCircle(arjun.call, cousins, 'Cousins', { password: PASSWORD }))
+  await goesForGood(world)
   expect(await kept()).toBe(1)
   expect(await isNew(meera.call, both)).toBe(false)
 })

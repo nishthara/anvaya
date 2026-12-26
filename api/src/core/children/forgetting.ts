@@ -1,12 +1,10 @@
 import type { ChildId, CircleId, PersonId } from '@anvaya/shared'
-import { allowedCircles, IS_HEARD, isAllowedIn, KEEPS_PLACE } from '../../access/children-here'
-import { peopleIn, peopleWhoSee, startAnew, tellNew } from '../../access/sight'
+import { allowedCircles, IS_HEARD, isAllowedIn, isHiddenFrom, whoKnows } from '../../access/children-here'
+import { peopleWhoSee, startAnew, tellNew } from '../../access/sight'
 import type { Seen } from '../../access/sight'
 import type { DatabasePort } from '../../integrations/ports'
 import { endWithoutParents, takeBackYes } from './ending'
-
-/** Nobody asked them, as SQL over `guardian`: they made the profile, or the one who did has gone. */
-const IS_MAKER = 'asked_by is null and agreed_at is not null'
+import { keepFromWhoIsNew } from './showing'
 
 interface Going {
   person: PersonId
@@ -46,6 +44,7 @@ export async function forgetChildren(tx: DatabasePort, which: { id: ChildId }[])
   if (ids.length === 0) return
   const made = await madeFor(tx, ids)
   const named = await whoReadsNames(tx, ids)
+  await keepFromWhoIsNew(tx, ids)
   await tx.query('delete from child where id = any($1::uuid[])', [ids])
   // Only now, so that nothing opens with the nickname after we looked.
   await startAnew(tx, [...named, ...(await peopleWhoSee(tx, made))])
@@ -58,6 +57,7 @@ export async function forgetChildren(tx: DatabasePort, which: { id: ChildId }[])
 export async function stepBackFrom(tx: DatabasePort, childId: ChildId, { person, now }: Going): Promise<void> {
   const made = await madeFor(tx, [childId], person)
   const named = await whoReadsNames(tx, [childId])
+  await keepFromWhoIsNew(tx, [childId], { by: person })
   for (const [table, author] of MADE) {
     await tx.query(`update ${table} set child_id = null where child_id = $1 and ${author} = $2`, [childId, person])
   }
@@ -65,44 +65,29 @@ export async function stepBackFrom(tx: DatabasePort, childId: ChildId, { person,
   await tx.query('delete from child_shelf where child_id = $1 and put_by = $2', [childId, person])
   // A phone that they handed over is signed out.
   await tx.query('update child_view set child_id = null where child_id = $1 and guardian_id = $2', [childId, person])
-  const before = await allowedCircles(tx, childId)
+  const before = await whoKnowsAnywhere(tx, childId)
   await tx.query('delete from guardian where child_id = $1 and person_id = $2', [childId, person])
-  await handOver(tx, childId)
+  // Nobody asked whoever is left any more. The profile is theirs.
+  await tx.query('update guardian set asked_by = null where child_id = $1 and agreed_at is not null', [childId])
   await endWithoutParents(tx, childId, now)
   // Theirs may have been the only yes that was missing.
-  const opened = (await allowedCircles(tx, childId)).filter((id) => !before.includes(id))
-  await tellNew(tx, await peopleIn(tx, opened))
+  await tellNew(
+    tx,
+    (await whoKnowsAnywhere(tx, childId)).filter((id) => !before.includes(id)),
+  )
 }
 
-/** The profile is the other one's now, and in its circle only while they are there. */
-async function handOver(tx: DatabasePort, childId: ChildId): Promise<void> {
-  await tx.query('update guardian set asked_by = null where child_id = $1 and agreed_at is not null', [childId])
-  await tx.query(
-    `update child set circle_id = null
-      where id = $1 and not exists (
-        select 1 from circle_member place join guardian on guardian.person_id = place.person_id
-         where place.circle_id = child.circle_id and ${KEEPS_PLACE} and guardian.child_id = child.id
-           and guardian.agreed_at is not null)`,
-    [childId],
-  )
+async function whoKnowsAnywhere(tx: DatabasePort, childId: ChildId): Promise<PersonId[]> {
+  const people: PersonId[] = []
+  for (const circleId of await allowedCircles(tx, childId)) people.push(...(await whoKnows(tx, [childId], circleId)))
+  return people
 }
 
 /**
- * When whoever made a profile leaves its circle, is taken out, or stops being a core member. Nobody else has said that
- * they are the guardian, so nobody inherits the child, unless there is another parent.
+ * Somebody has left a circle, or was taken out. Their yes to it goes with them, and so do the stories from there on the
+ * shelves they filled. They stay a parent: the profile belongs to its parents, and never to a circle.
  */
-export async function forgetChildrenOf(tx: DatabasePort, circleId: CircleId, going: Going): Promise<void> {
-  await forgetWhere(
-    tx,
-    going,
-    `child.circle_id = $2 and child.id in (select child_id from guardian where person_id = $1 and ${IS_MAKER})`,
-    [circleId],
-  )
-}
-
-/** Once somebody is out of a circle, their yes to it goes with them. */
 export async function takeChildrenAlong(tx: DatabasePort, circleId: CircleId, going: Going): Promise<void> {
-  await forgetChildrenOf(tx, circleId, going)
   const theirs = await tx.query<{ id: ChildId }>(
     `select id from child where id in (select child_id from guardian where person_id = $1 and agreed_at is not null)
       order by id for update`,
@@ -112,37 +97,25 @@ export async function takeChildrenAlong(tx: DatabasePort, circleId: CircleId, go
     await takeBackYes(tx, { childId, circleId, now: going.now }, going.person)
     await endWithoutParents(tx, childId, going.now)
   }
+  await emptyShelves(tx, circleId, going.person)
 }
 
-/** When a circle closes. What was made for a child of there may stand in another. */
-export async function forgetChildrenIn(tx: DatabasePort, circleId: CircleId, now: Date): Promise<void> {
-  const makers = await tx.query<{ person: PersonId }>(
-    `select distinct person_id as person from guardian where ${IS_MAKER} and child_id in (select id from child where circle_id = $1)
-      order by 1`,
-    [circleId],
+/** Stories told in this circle go from every shelf, or from those that one parent filled. The children must be held. */
+export async function emptyShelves(tx: DatabasePort, circleId: CircleId, putBy: PersonId | null): Promise<void> {
+  await tx.query(
+    `delete from child_shelf using turn, thread
+      where turn.id = turn_id and thread.id = thread_id and circle_id = $1 and ($2::uuid is null or put_by = $2)`,
+    [circleId, putBy],
   )
-  for (const { person } of makers) await forgetChildrenOf(tx, circleId, { person, now })
 }
 
 /** When they close their account. After that, none of their phones is signed in as anybody. */
 export async function forgetEveryChildOf(tx: DatabasePort, going: Going): Promise<void> {
-  await forgetWhere(
-    tx,
-    going,
-    'child.id in (select child_id from guardian where person_id = $1 and agreed_at is not null)',
-    [],
+  const theirs = await tx.query<{ id: ChildId }>(
+    `select id from child where id in (select child_id from guardian where person_id = $1 and agreed_at is not null)
+      order by id for update`,
+    [going.person],
   )
-  // Whatever they were only asked.
-  await tx.query('delete from guardian where person_id = $1', [going.person])
-  await tx.query('delete from child_view where guardian_id = $1', [going.person])
-}
-
-/** `$1` is whoever goes. */
-async function forgetWhere(tx: DatabasePort, going: Going, which: string, more: string[]): Promise<void> {
-  const theirs = await tx.query<{ id: ChildId }>(`select id from child where ${which} order by id for update`, [
-    going.person,
-    ...more,
-  ])
   // Only once they are held: the other may just have stepped back.
   const shared = await tx.query<{ id: ChildId }>(
     `select distinct child_id as id from guardian where child_id = any($1::uuid[]) and person_id <> $2 and agreed_at is not null`,
@@ -154,6 +127,9 @@ async function forgetWhere(tx: DatabasePort, going: Going, which: string, more: 
     theirs.filter(({ id }) => !staying.has(id)),
   )
   for (const { id } of theirs) if (staying.has(id)) await stepBackFrom(tx, id, going)
+  // Whatever they were only asked.
+  await tx.query('delete from guardian where person_id = $1', [going.person])
+  await tx.query('delete from child_view where guardian_id = $1', [going.person])
 }
 
 /** The parents, and whoever was asked and heard of it. */
@@ -165,13 +141,20 @@ const whoLooksAfter = async (tx: DatabasePort, ids: ChildId[]): Promise<PersonId
   return people.map(({ id }) => id)
 }
 
-/** Whoever has the nickname in a list: the parents, and the circles where the child is allowed. */
+/**
+ * Whoever has the nickname in a list: the parents, and whoever can see the child in a circle. The array of circles comes
+ * first, so that the database looks up who is there, and doesn't go through everybody there is.
+ */
 async function whoReadsNames(tx: DatabasePort, ids: ChildId[]): Promise<PersonId[]> {
   const readers = await tx.query<{ id: PersonId }>(
     `select member.person_id as id from circle_member member
-       where member.removed_at is null and member.circle_id in (
-         select circle_id from child_circle here
-          where here.child_id = any($1::uuid[]) and ${isAllowedIn('here.child_id', 'here.circle_id')})`,
+       where member.removed_at is null
+         and member.circle_id = any(array(select circle_id from child_circle where child_id = any($1::uuid[])))
+         and exists (
+         select 1 from child_circle here
+          where here.circle_id = member.circle_id and here.child_id = any($1::uuid[])
+            and ${isAllowedIn('here.child_id', 'here.circle_id')}
+            and not ${isHiddenFrom('here.child_id', 'here.circle_id', 'member.person_id')})`,
     [ids],
   )
   return [...(await whoLooksAfter(tx, ids)), ...readers.map(({ id }) => id)]

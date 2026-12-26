@@ -68,10 +68,16 @@ function cardOf({ item: { entry }, circle: { members }, me }: Seen, copy: Said, 
   const isMine = entry.from.personId === me
   const from = isMine ? null : (nameIn(members, entry.from) ?? copy.somebody)
   const { post, letter, memory, turn, gathering } = entry
+  const within = isMine ? '' : `?${new URLSearchParams(entry.circles.map(({ id }) => ['in', id])).toString()}`
   if (post)
-    return { to: `/posts/${post.id}`, from: from ?? copy.thing.you, text: post.text, note: aboutPost(post, copy, tag) }
+    return {
+      to: `/posts/${post.id}${within}`,
+      from: from ?? copy.thing.you,
+      text: post.text,
+      note: aboutPost(post, copy, tag),
+    }
   if (letter) return { to: `/letters/${letter.id}`, ...aboutLetter(letter, from, copy) }
-  if (memory) return { to: `/memories/${memory.id}`, ...aboutMemory(memory, from, copy, tag) }
+  if (memory) return { to: `/memories/${memory.id}${within}`, ...aboutMemory(memory, from, copy, tag) }
   if (turn && gathering) return { to: `/threads/${turn.threadId}`, ...aboutGathering(gathering, members, me, copy) }
   return null
 }

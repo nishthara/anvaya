@@ -1,3 +1,4 @@
+import { Link } from '../../../web-grey/src/router'
 import { useWords } from '../copy'
 import { Page } from './page'
 
@@ -28,5 +29,15 @@ export function RecoveryCode({ code, done }: { code: string; done: () => void })
         {copy.recovery.done}
       </button>
     </Page>
+  )
+}
+
+/** Below every form for signing in that is a page of its own. */
+export function WithTheCode() {
+  const copy = useWords()
+  return (
+    <Link to="/come-back" className="word" data-step="come-back.open">
+      {copy.comeBack.open}
+    </Link>
   )
 }

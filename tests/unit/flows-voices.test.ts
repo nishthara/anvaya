@@ -17,6 +17,11 @@ afterEach(() => {
   vi.useRealTimers()
 })
 
+const ABOUT_KAMALA = {
+  ...{ id: 'n', child: { id: 'k', name: 'Kuttima' }, circle: { id: 'home', name: 'Home' }, waitsFor: [] },
+  ...{ person: { personId: 'kamala', name: 'kamala' }, saidYes: false, isLater: false, isUnconfirmed: true },
+}
+
 describe("lending one's voice", () => {
   const WAV = new Blob(['a made-up sample'], { type: 'audio/wav' })
   const LENT = { mediaId: 'old', circles: [{ id: 'home', name: 'Raman family' }], agreedAt: '2026-12-26T10:00:00.000Z' }
@@ -213,6 +218,7 @@ describe('stories read aloud in a circle', () => {
     const members = [member('kamala', 'invited'), member('raman', 'waiting', false), member('meera', null)]
     const { backend, flow, seen } = await open({
       ...{ seeCircle: yes({ ...HOME, members }), changeRelationship: yes({}), seeVoices: list([]) },
+      seeNewcomers: list([]),
     })
     expect(seen().toConfirm.map(({ id }) => id)).toEqual(['kamala'])
     backend.answers.seeCircle = yes({ ...HOME, members: [member('kamala', 'yes')] })
@@ -222,6 +228,16 @@ describe('stories read aloud in a circle', () => {
       ...{ circleId: 'home', personId: 'kamala', isThem: true },
     })
     expect([seen().toConfirm, seen().voices]).toEqual([[], [PAATI]])
+    flow.close()
+  })
+
+  it.each([
+    ['a child is hidden from them, or a yes here would show it', list([ABOUT_KAMALA])],
+    ['it isn’t known whether a child is hidden from them', no('failed')],
+  ])('doesn’t ask when %s', async (_why, seeNewcomers) => {
+    const members = [{ id: 'kamala', name: 'kamala', joined: true, confirmed: 'invited' }]
+    const { flow, seen } = await open({ seeCircle: yes({ ...HOME, members }), seeNewcomers })
+    expect(seen().toConfirm).toEqual([])
     flow.close()
   })
 })

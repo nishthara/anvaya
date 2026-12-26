@@ -22,10 +22,10 @@ export const lent = {
       sample_refused: "That recording can't be used. Please record it once more.",
       storage_full: 'There is no more room for your recordings. Delete one first.',
       too_many_files: 'You have sent as much as one can in a day. Try again tomorrow.',
-      offline: 'No connection. Nothing has changed, and your recording is still here.',
+      offline: 'No connection. Please try again once you are online. Your recording is still here.',
       signed_out: 'You were signed out. Sign in, and try again. Your recording is still here.',
       not_found: "You aren't in one of those circles any more. Please load this page again.",
-      failed: `${FAILED} Nothing has changed.`,
+      failed: FAILED,
     } satisfies Record<VoiceTrouble, string>,
   },
   aloud: {
@@ -53,7 +53,7 @@ export const lent = {
     },
     delete: 'Delete it for everybody',
     trouble: {
-      offline: 'No connection. Nothing has changed.',
+      offline: 'No connection. Please try again once you are online.',
       signed_out: 'You were signed out. Please load this page again.',
       not_found: "It isn't here any more.",
       failed: FAILED,

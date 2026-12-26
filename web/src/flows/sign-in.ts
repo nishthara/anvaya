@@ -9,7 +9,8 @@ import type { Passkeys } from './passkeys'
 export type SignInTrouble = 'wrong' | 'no_passkey' | 'too_many_tries' | 'offline' | 'failed'
 
 export type SignInState =
-  | { show: 'form'; canPasskey: boolean; sending: boolean; trouble: SignInTrouble | null }
+  /** `isKnown`: whether they can use a passkey is known by now, so nothing more appears by itself. */
+  | { show: 'form'; canPasskey: boolean; isKnown: boolean; sending: boolean; trouble: SignInTrouble | null }
   | { show: 'signed_in'; me: Person }
 
 const TROUBLE: Partial<Record<Refused, SignInTrouble>> = {
@@ -28,7 +29,7 @@ export interface SignInFlow extends Flow<SignInState> {
 }
 
 export function createSignIn(call: Call, passkeys: Passkeys): SignInFlow {
-  const state = hold<SignInState>({ show: 'form', canPasskey: false, sending: false, trouble: null })
+  const state = hold<SignInState>({ show: 'form', canPasskey: false, isKnown: false, sending: false, trouble: null })
   const change = (more: Partial<Extract<SignInState, { show: 'form' }>>) => {
     const before = state.now()
     if (before.show === 'form') state.set({ ...before, ...more })
@@ -50,7 +51,7 @@ export function createSignIn(call: Call, passkeys: Passkeys): SignInFlow {
     now: state.now,
     watch: state.watch,
     async open() {
-      change({ canPasskey: await passkeys.possible() })
+      change({ canPasskey: await passkeys.possible(), isKnown: true })
     },
     signIn: (email, password) => enter(() => call('signIn', { email: email.trim(), password }), 'wrong'),
     withPasskey: () =>

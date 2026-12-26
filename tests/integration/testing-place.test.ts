@@ -218,7 +218,7 @@ describe('the place for testing', () => {
       async () => {
         await place.run(SET_UP, { RUN: 'one' })
         await leavesThings(place)
-        await db.exec(`update building.live_test set began_at = began_at - interval '46 minutes'`)
+        await db.exec(`update building.live_test set began_at = began_at - interval '61 minutes'`)
         expect((await place.run(EMPTY, { RUN: 'two' })).code).toBe(0)
         expect(await place.left()).toEqual(NOTHING)
       },

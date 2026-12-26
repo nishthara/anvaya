@@ -11,6 +11,7 @@ import {
   childrenIn,
   keepChildOut,
   keepOutChildren,
+  letsAllSee,
   stepBack,
   twoCircles,
 } from '../support/parents'
@@ -34,6 +35,7 @@ beforeEach(async () => {
   const letter = { to: { personId: suresh.id }, forChildId: child.id }
   const kamala = { circleId: cousins.id, name: 'Kamala', callName: 'Paati', language: 'ta-IN' }
   const { id: paati } = must(await send<{ id: PersonId }>(meera.call, 'addMember', kamala))
+  await letsAllSee(meera.call, child.id)
   const about = { forChildId: child.id }
   const soon = new Date(Date.now() + 5 * 24 * 60 * 60_000).toISOString()
   const byLink = { ...about, withoutJoining: true }

@@ -6,7 +6,7 @@ type Change = () => Promise<unknown>
 /** Keeps one row, or all of somebody's, until each of these waits in line for it, in this order, and then lets go. */
 export async function inLine(
   { pool, heldUp }: RealDatabase,
-  hold: { table: string; id: string; column?: 'id' | 'person_id' },
+  hold: { table: string; id: string; column?: 'id' | 'person_id' | 'circle_id' },
   ...changes: Change[]
 ): Promise<void> {
   const under: Promise<unknown>[] = []

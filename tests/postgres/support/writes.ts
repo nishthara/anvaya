@@ -16,6 +16,7 @@ import { changeMemory, createMemory, deleteMemory, put, shareMemory } from '../.
 import {
   allowChild,
   askParent,
+  askWhoseChild,
   becomeParent,
   keepChildOut,
   keepOutChildren,
@@ -24,6 +25,7 @@ import {
 } from '../../support/parents'
 import { askFor, takeVoiceBack } from '../../support/readings'
 import { childs, inviteAs, members, removeMyTag, setMyTag, takeOutTag } from '../../support/tags'
+import { takeDown } from '../../support/taken-down'
 import { changePost, createPost, deletePost, sharePost, unsharePost } from '../../support/timelines'
 import { accepts } from '../../support/invitations'
 import { allFoundFine } from './found-fine'
@@ -99,7 +101,7 @@ const MADE = `
     insert into circle_member (circle_id, person_id, role)
     select home.id, who.id, who.role from home, (
       select $1::uuid as id, 'core' as role union all select $2, 'core' union all select $3, 'member'
-      union all select id, 'member' from appa) who returning person_id),
+      union all select id, 'member' from appa) who returning person_id, coming_id),
   asked as (insert into thread (circle_id, asked_by, teller_id) select id, $3, $2 from home returning id),
   told as (insert into thread (circle_id, asked_by, teller_id) select id, $2, $3 from home returning id),
   sent as (insert into thread (circle_id, asked_by, teller_id) select home.id, $2, appa.id from home, appa returning id),
@@ -131,6 +133,9 @@ const MADE = `
     insert into guardian (child_id, person_id, agreed_at, asked_by)
     select id, $2, now(), null from kid union all select id, $3, null, $2 from kid returning 1),
   allowed as (insert into child_circle (child_id, circle_id, person_id) select kid.id, home.id, $2 from kid, home returning 1),
+  known as (
+    insert into child_shown (child_id, circle_id, parent_id, person_id, coming_id, is_yes)
+    select kid.id, home.id, $2, places.person_id, places.coming_id, true from kid, home, places returning 1),
   tags as (
     insert into tag (circle_id, person_id, what, of_person_id, of_child_id)
     select home.id, $2::uuid, 'friend', $3::uuid, null::uuid from home
@@ -218,6 +223,7 @@ export const CORE_WRITES = {
   inviteAsSomebodys: ({ ravi, circle, childId }) =>
     inviteAs(ravi.call, circle, `Diya-${crypto.randomUUID().slice(0, 8)}`, childs(childId, 'aunt')),
   allowChild: ({ ravi, circle, childId }) => allowChild(ravi.call, childId, circle),
+  askWhoseChild: ({ arjun, ravi, circle, childId }) => askWhoseChild(ravi.call, childId, circle, arjun),
   askParent: ({ ravi, meera, childId }) => askParent(ravi.call, childId, meera),
   createPostForChild: ({ ravi, circle, childId }) =>
     createPost(ravi.call, { text: 'Hello', circleIds: [circle.id], forChildId: childId }),
@@ -244,6 +250,9 @@ export const UNDOINGS: Record<string, Write> = {
   deleteMemory: ({ ravi, memoryId }) => deleteMemory(ravi.call, memoryId),
   deleteTurn: ({ meera, storyId }) => meera.call('deleteTurn', { turnId: storyId }),
   removeMyTag: ({ ravi, circle }) => removeMyTag(ravi.call, circle),
+  takeDown: ({ ravi, circle, meerasPostId }) => takeDown(ravi.call, circle, { kind: 'post', id: meerasPostId }),
+  takeOutPost: ({ arjun, circle, meerasPostId }) =>
+    arjun.call('takeOutPost', { circleId: circle.id, postId: meerasPostId }),
   takeOutTag: ({ arjun, ravi, circle }) => takeOutTag(arjun.call, circle, ravi.id),
   keepChildOut: ({ ravi, circle, childId }) => keepChildOut(ravi.call, childId, circle),
   keepOutChildren: ({ arjun, circle }) => keepOutChildren(arjun.call, circle),

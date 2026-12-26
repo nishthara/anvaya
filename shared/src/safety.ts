@@ -82,7 +82,8 @@ export const AdminCase = z.object({
   id: AdminCaseId,
   /** An invitation can't be disputed, but a name in it may be about a child. */
   kind: z.enum([...SafetyThing.shape.kind.options, 'invitation']),
-  why: z.enum(['disputed', 'child', 'reported', 'order']),
+  /** `taken_down`: somebody took it out of one circle, and its author asks whether it may come back. Nobody reported it. */
+  why: z.enum(['disputed', 'child', 'reported', 'order', 'taken_down']),
   about: SafetyCategory.nullable(),
   /** Of both models. */
   reasons: z.array(SafetyReason),

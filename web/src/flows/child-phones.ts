@@ -28,14 +28,23 @@ export function createChildPhones(call: Call, childId: ChildId, everyMs: number)
     const isEnded = did.now().isEnded && openOn.length === 0
     return { show: 'ready', data: { openOn, ...did.now(), isEnded } }
   })
+  /** Handed over again since they ended it. Then nobody knows how that one is over. */
+  let isOpenAgain = false
+  page.watch(() => {
+    const seen = page.now()
+    if (seen.show !== 'ready' || seen.data.openOn.length === 0) return
+    isOpenAgain = true
+    if (did.now().isEnded) did.set({ ...did.now(), isEnded: false })
+  })
   return {
     ...{ now: state.now, watch: state.watch, open: page.open, close: page.close, kept: page.kept },
     async end() {
       if (did.now().isBusy) return
       did.set({ isBusy: true, isEnded: false, trouble: null })
       const done = await call('endChildViews', { childId })
+      isOpenAgain = false
       if (done.ok) await page.open()
-      did.set({ isBusy: false, isEnded: done.ok, trouble: done.ok ? null : troubleWith(done.error) })
+      did.set({ isBusy: false, isEnded: done.ok && !isOpenAgain, trouble: done.ok ? null : troubleWith(done.error) })
     },
   }
 }

@@ -18,7 +18,7 @@ import {
 } from '../models'
 import { CircleAtHome, MOST_PINNED } from '../home'
 import { Invitee, Newcomer } from './invitee'
-import { invitationHolder, signedIn, listOf, member, none, Done, Proven } from './parts'
+import { invitationHolder, signedIn, listOf, member, none, Done } from './parts'
 
 const InCircle = z.object({ circleId: CircleId, personId: PersonId })
 
@@ -93,17 +93,6 @@ export const circles = endpoints({
       .object({ circleId: CircleId, name: NewName.optional(), withoutChildren: z.boolean().optional() })
       .refine(({ name, withoutChildren }) => name !== undefined || withoutChildren !== undefined),
     output: Circle,
-  },
-  /** The name exactly as it is, so nobody closes the wrong one, and a fresh proof. Everything in it goes, for everyone. */
-  closeCircle: {
-    method: 'POST',
-    path: '/circles/:circleId/closure',
-    summary: 'Close a circle for everyone, and delete what is in it',
-    tag: 'Circles',
-    statuses: [204],
-    access: member('close_circle', 'circle'),
-    input: Proven.extend({ circleId: CircleId, name: z.string().max(80) }),
-    output: Done,
   },
   /** What the circle has them as, and what the person asking calls them. */
   seeMembers: {

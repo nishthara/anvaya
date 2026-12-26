@@ -8,10 +8,9 @@ interface Props {
   flow: ReturnType<typeof useChildCircles>[1]
 }
 
-/** The second parent or guardian: nobody yet, asked, or there. */
+/** The second parent or guardian: nobody yet, asked, or there. Only where `usePartsOfChild` says so. */
 export function OtherParent({ page, flow }: Props) {
   const [{ words: copy, langs }] = useLanguage()
-  if (!page.other && page.mayAsk.length === 0) return null
   return (
     <section className="col">
       <h2 lang={langs.parents.title}>{copy.parents.title}</h2>
@@ -22,8 +21,6 @@ export function OtherParent({ page, flow }: Props) {
 
 function Nobody({ page, flow }: Props) {
   const [{ words: copy, langs }] = useLanguage()
-  const [chosen, setChosen] = useKept<string | null>('parent.ask', null)
-  const who = page.mayAsk.find(({ personId }) => personId === chosen)
   return (
     <>
       <p className="soft" lang={langs.parents.alone}>
@@ -34,33 +31,44 @@ function Nobody({ page, flow }: Props) {
           {copy.parents.open}
         </summary>
         <div className="col">
-          <div className="chips">
-            {page.mayAsk.map(({ personId, name }) => (
-              <button
-                key={personId}
-                className="chip"
-                aria-pressed={personId === chosen}
-                onClick={() => {
-                  setChosen(personId)
-                }}
-                data-step="parent.ask"
-              >
-                {name}
-              </button>
-            ))}
-          </div>
-          {who && (
-            <Asking
-              page={page}
-              flow={flow}
-              who={who}
-              close={() => {
-                setChosen(null)
-              }}
-            />
-          )}
+          <AskParent page={page} flow={flow} />
         </div>
       </details>
+    </>
+  )
+}
+
+/** Whom to ask to look after the child too, and once more before they are. */
+export function AskParent({ page, flow }: Props) {
+  const [chosen, setChosen] = useKept<string | null>('parent.ask', null)
+  const who = page.mayAsk.find(({ personId }) => personId === chosen)
+  return (
+    <>
+      <div className="chips">
+        {page.mayAsk.map(({ personId, name }) => (
+          <button
+            key={personId}
+            className="chip"
+            aria-pressed={personId === chosen}
+            onClick={() => {
+              setChosen(personId)
+            }}
+            data-step="parent.ask"
+          >
+            {name}
+          </button>
+        ))}
+      </div>
+      {who && (
+        <Asking
+          page={page}
+          flow={flow}
+          who={who}
+          close={() => {
+            setChosen(null)
+          }}
+        />
+      )}
     </>
   )
 }

@@ -31,11 +31,13 @@ it('Appa sees what he has to press, and is told about the check before it, on sm
     await appa.needsLetters(letters)
     expect(await appa.hasInSight('answer.open'), `${phone}: what he presses first`).toBe('all')
     expect(await appa.hasInSight('answer.what-is-checked'), `${phone}: the words about the check`).toBe('all')
+    expect(await appa.isThere('help.need'), `${phone}: whom to call`).toBe(true)
     await told('Appa', `begins, ${phone}`)
     await appa.taps('answer.open')
     await appa.sees('answer.record')
     expect(await appa.hasInSight('answer.record'), `${phone}: the big button`).toBe('all')
     expect(await appa.hasInSight('answer.question'), `${phone}: the question`).not.toBe('nothing')
+    expect(await appa.isThere('help.need'), `${phone}: whom to call`).toBe(true)
     await told('Appa', `reads the question, ${phone}`)
   }
 }, 180_000)

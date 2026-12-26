@@ -1,11 +1,8 @@
 import type { DatabasePort } from '../../integrations/ports'
+import { asDays } from '../days'
 import { oldDraft } from '../letters'
 import { UNUSED, UNUSED_BUT_FOR_DRAFTS } from '../media'
 import type { Kind } from './kinds'
-
-/** Longer than anybody will wait, and no more than Postgres can count back. */
-const MOST_DAYS = 100_000
-export const asDays = (days: number) => Math.min(days, MOST_DAYS)
 
 const olderThan = (since: string) => `${since} < now() - $1::int * interval '1 day'`
 
@@ -18,8 +15,14 @@ export const UNUSED_UPLOAD_LATER = `deleted_at is null and ${olderThan('created_
     select 1 from letter_draft_media join letter_draft on letter_draft.id = draft_id
      where media_id = media.id and not ${oldDraft('$1')})`
 
-/** Days, not moments, because opening a circle is noted once a day. It always gets its last day in full. */
-export const QUIET = `opened_on < (now() at time zone 'utc')::date - $1::int`
+/**
+ * Days, not moments, because opening a circle is noted once a day. It always gets its last day in full. One that somebody
+ * closed has days of its own, below.
+ */
+export const QUIET = `opened_on < (now() at time zone 'utc')::date - $1::int and closed_at is null`
+
+/** Not while an admin has closed it too: they may still have to open it, or to look at what is in it. */
+export const CLOSED = `${olderThan('closed_at')} and shut_at is null`
 
 interface Rows {
   table: string

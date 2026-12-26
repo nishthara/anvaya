@@ -83,9 +83,9 @@ export async function tour({
   if (!isPlayed('answer')) await films('tourlink', ({ opens }) => opens(asked))
   if (!isOver() && !(await house.hasNews())) await house.answered(asked)
   const addresses = toTry(found, await house.ids(), isAsked)
-  const member = await pagesFor(origin, addresses, () => phoneOf('Arjun'), isOver)
+  const member = await pagesFor(origin, addresses, () => phoneOf('Arjun'), isOver, house.isAsked)
   const known = waysInFirst([...addresses, ...member.pages.map(({ path }) => path)])
-  const nobody = await pagesFor(origin, known, () => phoneOf(), isOver)
+  const nobody = await pagesFor(origin, known, () => phoneOf(), isOver, house.isAsked)
   isCut ||= member.isCut || nobody.isCut
   const pages = share(own(nobody.pages), own(member.pages))
 

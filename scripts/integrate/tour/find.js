@@ -18,6 +18,20 @@ const hasLike = (pages, { route, seen }) =>
   pages.some((other) => other.route === route || lookOf(other.seen) === lookOf(seen))
 
 /**
+ * Whether this address was made with the id of something else, a story's where a circle's belongs: the backend found
+ * nothing by that id. When it did find something, or doesn't know the request at all, the page is as it should be shown.
+ *
+ * @param {string} path
+ * @param {{ path: string, status: number }[]} answers
+ * @param {(path: string) => boolean} isKnown
+ */
+function isOfAnother(path, answers, isKnown) {
+  const ids = path.split('/').filter((part) => routeOf(part) === ':id')
+  const about = answers.filter((one) => ids.some((id) => one.path.split('/').includes(id)))
+  return about.some((one) => one.status === 404 && isKnown(one.path)) && !about.some(({ status }) => status < 300)
+}
+
+/**
  * Which of these addresses really open a page for whoever holds such a phone, by opening them. What the pages lead to is
  * looked at too.
  *
@@ -25,18 +39,28 @@ const hasLike = (pages, { route, seen }) =>
  * @param {string[]} addresses the most likely first
  * @param {() => Promise<Tab>} newPhone
  * @param {() => boolean} isOver whether there is no time for it any more
+ * @param {(path: string) => boolean} [isKnown] whether the backend has such a request
  * @returns {Promise<{ pages: Page[], isCut: boolean }>} `isCut` when some weren't looked at
  */
-export async function pagesFor(origin, addresses, newPhone, isOver) {
+export async function pagesFor(origin, addresses, newPhone, isOver, isKnown = () => true) {
   const until = Date.now() + FINDS_WITHIN_MS
   const isEnd = () => Date.now() > until || isOver()
   const phones = await Promise.all(Array.from({ length: AT_ONCE }, newPhone))
   const [first] = phones
   if (!first) return { pages: [], isCut: true }
   const { width, height } = PHONE
-  for (const phone of phones)
+  /** What the backend answered since the page was opened. @type {Map<Tab, { path: string, status: number }[]>} */
+  const answers = new Map()
+  for (const phone of phones) {
     await phone.ask('Emulation.setDeviceMetricsOverride', { width, height, deviceScaleFactor: 1, mobile: true })
+    phone.on('Network.responseReceived', ({ response: { url, status } }) => {
+      const [, asked] = /^https?:\/\/[^/]+\/api(\/[^?#]*)/.exec(url) ?? []
+      if (asked) answers.get(phone)?.push({ path: asked, status })
+    })
+    await phone.ask('Network.enable')
+  }
   const look = async (/** @type {Tab} */ phone, /** @type {string} */ path) => {
+    answers.set(phone, [])
     await phone.ask('Page.navigate', { url: `${origin}${path}` })
     return settled(phone)
   }
@@ -51,6 +75,7 @@ export async function pagesFor(origin, addresses, newPhone, isOver) {
       if (found.some(({ route }) => route === routeOf(path))) continue
       const seen = await look(phone, path)
       if (!seen || (path !== '/' && nowhere && lookOf(seen) === lookOf(nowhere))) continue
+      if (isOfAnother(path, answers.get(phone) ?? [], isKnown)) continue
       found.push({ path, route: routeOf(path), seen })
       for (const link of seen.links) {
         if (known.has(link)) continue

@@ -20,7 +20,7 @@ interface Person {
 }
 
 /** What the rules say somebody finds, worked out without asking Anvaya. */
-function shouldFind(posted: Posted[], isIn: string[], child: string | null, isAuthor: boolean): Finds {
+function shouldFind(posted: Posted[], isIn: string[], child: string, isAuthor: boolean): Finds {
   const finds: Finds = {}
   const only = (isSo: boolean, where: string) => (isSo ? [where] : [])
   for (const { name, circle, isForChild, mediaIds } of posted) {
@@ -63,7 +63,7 @@ it('13.10 Whatever is posted, for oneself or for a child, is found by exactly th
   }
   const { id: childId } = must(await createChild(meera.call, family))
   await letsIn(meera.call, childId, cousins)
-  let child: string | null = 'Kuttima'
+  const child = 'Kuttima'
   await allowAi(meera.call)
   const everPosted: Posted[] = []
   for (const one of casesIn(CIRCLES)) everPosted.push(await posts(world, meera, one, { circles, childId }))
@@ -96,10 +96,10 @@ it('13.10 Whatever is posted, for oneself or for a child, is found by exactly th
   people['Suresh, of the cousins'] = { who: suresh, isIn: [] }
   await everybodyFinds('after Kavya left and Suresh was taken out')
 
-  // What she shared stays, and the child's profile goes with her place in the family.
+  // What she shared stays, but for what was for the child. The profile stays hers.
   must(await leaveCircle(meera.call, family))
   people.Meera = { who: meera, isIn: [COUSINS] }
-  child = null
+  posted = posted.map((one) => (one.isForChild && one.circle === FAMILY ? { ...one, circle: null } : one))
   await everybodyFinds('after Meera left the family', true)
   expect(world.problems).toEqual([])
 }, 120_000)

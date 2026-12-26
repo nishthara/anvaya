@@ -25,10 +25,10 @@ const AS_IT_IS_HERE = {
   EMAIL: 'off',
   AI: 'rehearsal',
   PORT: '0',
-  // All journeys together open about 155. Something that opens them without end is stopped.
+  // All journeys together open about 175. Something that opens them without end is stopped.
   NEW_ACCOUNTS_DAILY_MAX: '200',
 }
-const LONGEST_MS = 22 * 60_000
+const LONGEST_MS = 35 * 60_000
 /** Nearly all the time goes to waiting for a database that is far away, and journeys never meet each other. */
 const TOGETHER = 4
 const START_MS = 60_000

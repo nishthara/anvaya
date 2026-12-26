@@ -2,6 +2,7 @@ import type { Check, Member, Thread, ThreadId, Turn } from '@anvaya/shared'
 import type { Call, Result } from '../api/client'
 import type { Recording } from '../recording/microphone'
 import type { DraftStore, PutFile } from '../recording/outbox'
+import { createAsChosen } from './as-chosen'
 import { inMemoryIfNeeded } from './drafts'
 import { hold } from './held'
 import type { Flow } from './held'
@@ -17,7 +18,7 @@ import { createUploads } from './upload'
 /** Why a story hasn't arrived. The recording is still there, also after a reload. */
 export type TellTrouble =
   | 'offline'
-  /** Let them sign in on top of this page, then `send` again. */
+  /** Let them sign in on top of this page, then `signedIn`. */
   | 'signed_out'
   /** They haven't agreed yet that what they share is checked first. Say it, then `agree`. */
   | 'check_needed'
@@ -83,6 +84,8 @@ export interface TellFlow extends Flow<TellState> {
   allowAi: (allowed: boolean) => void
   send: () => Promise<void>
   agree: () => Promise<void>
+  /** At `signed_out`, once they are in again. It goes only when nothing was changed since. */
+  signedIn: () => Promise<void>
 }
 
 export interface TellNeeds {
@@ -112,6 +115,11 @@ export function createTell({ call, threadId, drafts, put, listen, sound }: TellN
   const change = (more: Partial<Omit<Telling, 'show'>>) => {
     const before = state.now()
     if (before.show === 'question') state.set({ ...before, ...more })
+  }
+
+  const isSending = () => {
+    const now = state.now()
+    return now.show === 'question' && now.sending
   }
 
   function heard(): void {
@@ -174,6 +182,7 @@ export function createTell({ call, threadId, drafts, put, listen, sound }: TellN
     if (telling.show !== 'question' || telling.sending) return
     const { recorder: now, aiAllowed, mayAskAi, thread, members } = telling
     if (now.is !== 'recorded' || aiAllowed === null) return
+    asChosen.press()
     player.stop()
     change({ sending: true, trouble: null })
     const told = await deliver(now.recording, mayAskAi ? aiAllowed : null)
@@ -205,6 +214,15 @@ export function createTell({ call, threadId, drafts, put, listen, sound }: TellN
     })
   }
 
+  const asChosen = createAsChosen({
+    ...{ isSending, send, change, troubleOf: (error: Refused) => TROUBLE[error] ?? 'failed' },
+    chosen() {
+      const now = state.now()
+      if (now.show !== 'question' || now.recorder.is !== 'recorded' || now.aiAllowed === null) return null
+      return [now.recorder, now.aiAllowed]
+    },
+  })
+
   return {
     now: state.now,
     watch: state.watch,
@@ -230,12 +248,14 @@ export function createTell({ call, threadId, drafts, put, listen, sound }: TellN
       if (now.is === 'recorded') await player.play('mine', now.recording.audio)
     },
     quiet: player.stop,
-    record() {
+    async record() {
+      if (state.now().show !== 'question' || isSending()) return
       player.stop()
-      return recorder.start()
+      await recorder.start()
     },
     stop: recorder.stop,
     async recordAgain() {
+      if (isSending()) return
       player.stop()
       uploads.forget()
       recorder.put(null)
@@ -243,13 +263,10 @@ export function createTell({ call, threadId, drafts, put, listen, sound }: TellN
     },
     allowAi(aiAllowed) {
       const now = state.now()
-      if (now.show === 'question' && now.mayAskAi) change({ aiAllowed })
+      if (now.show === 'question' && now.mayAskAi && !now.sending) change({ aiAllowed })
     },
     send,
-    async agree() {
-      const agreed = await call('agree', {})
-      if (agreed.ok) await send()
-      else change({ trouble: TROUBLE[agreed.error] ?? 'failed' })
-    },
+    agree: () => asChosen.after(() => call('agree', {})),
+    signedIn: asChosen.signedIn,
   }
 }

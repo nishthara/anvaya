@@ -1,6 +1,7 @@
 import type { CircleId, PersonId } from '@anvaya/shared'
 import type { NotForChild } from '../../access/own-child'
 import { isStillIn } from '../../access/still-in'
+import { isTakenDown } from '../../access/taken-down'
 import type { DatabasePort } from '../../integrations/ports'
 import { isTakenOut } from '../safety'
 import { holdItsChild, isStillFor } from './for-child'
@@ -21,5 +22,6 @@ export async function whyNotShared(
   if (refused) return refused
   if (!(await hold(tx, thing))) return 'not_found'
   if (!(await isStillFor(tx, thing, childId))) return 'look_again'
-  return (await isTakenOut(tx, thing, circleIds)) ? 'taken_out' : null
+  const isOut = (await isTakenOut(tx, thing, circleIds)) || (await isTakenDown(tx, thing, circleIds))
+  return isOut ? 'taken_out' : null
 }

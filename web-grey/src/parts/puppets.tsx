@@ -85,7 +85,11 @@ export function Puppets({ scene }: { scene: Scene }) {
 }
 
 /** The scene that goes with what is heard. The first one while nothing plays, and nothing without a show. */
-export function ShowOf({ story: { scenes }, sound }: { story: ChildStory; sound: PlayerState }) {
-  const scene = scenes[sound.is === 'playing' ? sceneAt(scenes, sound.atMs, sound.ofMs) : 0]
+export const ShowOf = ({ story: { scenes }, sound }: { story: ChildStory; sound: PlayerState }) => (
+  <StageOf scenes={scenes} sound={sound} />
+)
+
+export function StageOf({ scenes, sound }: { scenes: Scene[]; sound: PlayerState | null }) {
+  const scene = scenes[sound?.is === 'playing' ? sceneAt(scenes, sound.atMs, sound.ofMs) : 0]
   return scene ? <Puppets key={scene.fromWord} scene={scene} /> : null
 }

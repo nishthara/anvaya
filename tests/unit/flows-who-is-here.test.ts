@@ -4,6 +4,7 @@ import { createInvite } from '../../web/src/flows/invite'
 import { createLettersOut } from '../../web/src/flows/letters-out'
 import { createMyTag } from '../../web/src/flows/my-tag'
 import { createMyVoice } from '../../web/src/flows/my-voice'
+import { createNewHere } from '../../web/src/flows/new-here'
 import { createOverheard } from '../../web/src/flows/overheard'
 import type { Whose } from '../../web/src/flows/overheard'
 import { createParentRequests } from '../../web/src/flows/parent-requests'
@@ -29,13 +30,14 @@ const FIRST: Record<string, (call: Call) => { open: () => Promise<void>; close?:
   'what they reported': createReports,
   'the shelf of a child': (call) => createShelf(call, 'k' as never),
   'who asks to be a parent': createParentRequests,
+  'who is new beside their child': createNewHere,
   'their ways in': (call) => createWaysIn(call, NO_PASSKEYS),
   'an invitation': (call) => createInvite({ call, circleId: 'home' } as never),
 }
 const ANSWERS = {
   seeMyTag: yes({ me: 'meera', tag: null, suggested: null }),
   ...{ seeChildren: list(), seeCircleChildren: list(), seeLetters: list(), seeReports: list(), seeShelf: list() },
-  ...{ seeParentRequests: list(), seeVoice: yes({ circles: [] }) },
+  ...{ seeParentRequests: list(), seeNewcomers: list(), seeVoice: yes({ circles: [] }) },
   seeWaysIn: yes({ passkeys: [], hasPassword: true, hasRecoveryCode: false, recoveryCodeMadeAt: null }),
 }
 

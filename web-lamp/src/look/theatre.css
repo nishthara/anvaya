@@ -192,6 +192,29 @@
   text-wrap: balance;
 }
 
+/* Beside a story, a stage is as wide as what one reads. */
+.puppets {
+  display: grid;
+  gap: 12px;
+  margin: 0;
+  width: 100%;
+  max-width: min(30rem, 62svh);
+}
+.puppets > .theatre {
+  width: 100%;
+  margin: 0;
+}
+.scenes {
+  display: grid;
+  gap: var(--far);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.taken-out {
+  opacity: 0.45;
+}
+
 /* On its side there is a stage next to the other, and a show as high as the screen with its lamp beside it. */
 @media (min-width: 35em) and (orientation: landscape) {
   .room > .stages {

@@ -44,11 +44,13 @@ it('Arjun hears a story of Appa to its end, and only then puts it on the shelf o
   ])
   await told('Arjun', 'has put it on the shelf')
   await arjun.taps('shelf.back')
+  await arjun.taps('child.shelf')
   await arjun.sees('shelf.off')
 
   // What the child would see has changed, so Arjun has to look again.
   must(await call('directShow', { ...show, status: 'off', keepScenes: [] }))
   await arjun.open(`${origin}/children/${child.id}`)
+  // It shows by itself, because his child can't open the story until then.
   await arjun.sees('shelf.again')
   await told('Arjun', 'has to look at it again')
   await arjun.holds(360, 640)

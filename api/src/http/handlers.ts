@@ -18,6 +18,7 @@ import type { Readings } from '../core/readings'
 import type { Safety } from '../core/safety'
 import type { SharingDoor } from '../core/sharing'
 import type { Stories } from '../core/stories'
+import type { TakenDownDoor } from '../core/taken-down'
 import type { Tags } from '../core/tags'
 import type { Theatre } from '../core/theatre'
 import type { Timelines } from '../core/timelines'
@@ -28,10 +29,12 @@ import { AppError } from './app-error'
 import { createAdminHandlers } from './admin-handlers'
 import { createCircleHandlers } from './circle-handlers'
 import { createChildrenHandlers } from './children-handlers'
+import { createLetterHandlers } from './letter-handlers'
 import { createHelperHandlers } from './helper-handlers'
 import { createGatheringHandlers } from './gathering-handlers'
 import { createSendingHandlers } from './sending-handlers'
 import { createSafetyHandlers } from './safety-handlers'
+import { createTakenDownHandlers } from './taken-down-handlers'
 import { createParentsHandlers } from './parents-handlers'
 import { createSharingHandlers } from './sharing-handlers'
 import { createPasskeyHandlers } from './passkey-handlers'
@@ -66,6 +69,7 @@ export interface Modules {
   sharing: SharingDoor
   stories: Stories
   tags: Tags
+  takenDown: TakenDownDoor
   words: Words
   theatre: Theatre
   voices: Voices
@@ -100,6 +104,7 @@ export function createHandlers({
   sharing,
   stories,
   tags,
+  takenDown,
   words,
   theatre,
   voices,
@@ -114,7 +119,9 @@ export function createHandlers({
     ...createCircleHandlers({ circles, home, closing, phones, waysIn: passkeys.waysIn, invitations }, refuseLink),
     ...createChildrenHandlers(children, timelines, lines),
     ...createParentsHandlers(children, tags),
+    ...createTakenDownHandlers(takenDown),
     ...createHelperHandlers(helper),
+    ...createLetterHandlers(letters, timelines),
     ...createSafetyHandlers(safety, identity.sendsEmail),
     ...createSharingHandlers({ sharing, changes }),
     ...createAdminHandlers(admins, passkeys.waysIn),
@@ -157,22 +164,6 @@ export function createHandlers({
       return DONE
     },
     updateProfile: async (input, { caller }) => orInvalid(await profiles.update(caller.personId, input)),
-
-    seeLetters: async (paging, { caller }) => orInvalid(await timelines.letters(caller.personId, paging)),
-    seeEnvelopes: (_input, { caller }) => letters.onTheWay(caller.personId),
-    seeLetter: async ({ letterId }, { caller }) => orMissing(await letters.see(caller.personId, letterId)),
-    takeBackLetter: async ({ letterId }) => {
-      allow(await letters.takeBack(letterId), 'taken_back')
-      return DONE
-    },
-    removeLetter: async ({ letterId }, { caller }) => {
-      allow(await letters.remove(caller.personId, letterId), 'removed')
-      return DONE
-    },
-    readLetterIn: async (input, { caller }) => orRefused(await letters.readIn(caller.personId, input)),
-    seeLetterIn: async (input) => orMissing(await letters.seeIn(input)),
-    startLetterDraft: async (input, { caller }) => orRefused(await letters.startDraft(caller.personId, input)),
-    seeLetterDraft: ({ draftId }) => letters.seeDraft(draftId),
 
     seeMemories: async (paging, { caller }) => orInvalid(await timelines.ownMemories(caller.personId, paging)),
     seeCircleMemories: async (input, { caller }) => orInvalid(await timelines.memoriesOfCircle(caller.personId, input)),

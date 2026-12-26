@@ -160,6 +160,10 @@
 .waits:has(+ .hills) {
   padding-bottom: 92px;
 }
+/* The paper lies on top, so the first hill begins below it, or its name is hidden. */
+.on-paper + .hills {
+  padding-top: 56px;
+}
 .hills .last {
   color: var(--paper);
 }

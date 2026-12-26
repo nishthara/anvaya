@@ -1,9 +1,12 @@
 import { useState } from 'react'
+import type { ReactNode } from 'react'
 
 interface SureProps {
   open: string
   title: string
   text: string
+  /** After the text. */
+  more?: ReactNode
   yes: string
   no: string
   lang: string | undefined
@@ -13,7 +16,7 @@ interface SureProps {
 }
 
 /** A button that asks once more, and says before what it does. */
-export function Sure({ open, title, text, yes, no, lang, isWorking, act, steps }: SureProps) {
+export function Sure({ open, title, text, more, yes, no, lang, isWorking, act, steps }: SureProps) {
   const [isAsking, setIsAsking] = useState(false)
   const turn = () => {
     setIsAsking(!isAsking)
@@ -29,6 +32,7 @@ export function Sure({ open, title, text, yes, no, lang, isWorking, act, steps }
     <div role="group" aria-label={title} className="card outlined" lang={lang}>
       <b>{title}</b>
       <p>{text}</p>
+      {more}
       <button className="big" disabled={isWorking} onClick={act} data-step={steps.yes}>
         {yes}
       </button>

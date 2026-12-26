@@ -117,5 +117,5 @@ async function putInProfile(call: Call, id: string, language: Language): Promise
   const seen = await call('seeProfile', {})
   if (!seen.ok || seen.data.id !== id) return false
   const { name, city, timeZone, pictureId } = seen.data
-  return (await call('updateProfile', { name, language, city, timeZone, pictureId })).ok
+  return (await call('updateProfile', { name, language, city, timeZone, pictureId }, id)).ok
 }

@@ -119,6 +119,18 @@ svg {
 .end {
   margin-top: auto;
 }
+.in-place {
+  display: contents;
+}
+.not-yet {
+  visibility: hidden;
+  animation: be-there 0s 2s forwards;
+}
+@keyframes be-there {
+  to {
+    visibility: visible;
+  }
+}
 .medium {
   font-size: 1.6rem;
 }
@@ -157,6 +169,11 @@ svg {
   background: none;
   color: var(--ink);
   border: 1.5px solid var(--edge);
+}
+.where-a-button-was {
+  display: grid;
+  align-items: center;
+  min-height: 58px;
 }
 .chip.quiet {
   border-style: dashed;
@@ -239,6 +256,19 @@ svg {
   padding: 6px 18px;
   border: 1.5px solid var(--edge);
   font-weight: 500;
+}
+fieldset {
+  display: flex;
+  flex-direction: column;
+  gap: 22px;
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+.chip:disabled {
+  border-style: dashed;
+  color: var(--soft);
 }
 .chip[aria-pressed='true'] {
   background: var(--strong);

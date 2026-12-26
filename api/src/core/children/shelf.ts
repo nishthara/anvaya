@@ -2,6 +2,7 @@ import type {
   ChildScene,
   ChildStory,
   ChildStoryCard,
+  CircleId,
   Input,
   OnShelf,
   Output,
@@ -9,6 +10,7 @@ import type {
   Scene,
   TurnId,
 } from '@anvaya/shared'
+import { isStillIn } from '../../access/still-in'
 import { signedWith } from '../../access/secret-token'
 import type { DatabasePort } from '../../integrations/ports'
 import type { Jobs } from '../../jobs'
@@ -83,18 +85,21 @@ export function createShelf({ db, read, stories, jobs, linkSecret }: ShelfNeeds)
       const good = await read({ childId: input.childId, guardianId }, input.turnId)
       if (typeof good === 'string') return good
       if (mark !== (await markOf(input, good))) return 'look_again'
-      // It holds the story before the child, as when a circle closes, so the two can't wait for each other.
-      const put = await db.query(
-        `with told as (select id from turn where id = $2 for key share),
+      return db.transaction(async (tx) => {
+        if (!(await staysInReach(tx, guardianId, input.turnId))) return 'not_found'
+        // It holds the story before the child, as when a circle closes, so the two can't wait for each other.
+        const put = await tx.query(
+          `with told as (select id from turn where id = $2 for key share),
               theirs as (select child.id, told.id as turn_id from told join child on child.id = $1
                            join guardian on guardian.child_id = child.id and person_id = $5 and agreed_at is not null
                             for key share of child, guardian)
          insert into child_shelf (child_id, turn_id, title, seen, put_by) select id, turn_id, $3, $4, $5 from theirs
          on conflict (child_id, put_by, turn_id) do update set title = excluded.title, seen = excluded.seen
          returning 1`,
-        [input.childId, input.turnId, input.title, good.seen, guardianId],
-      )
-      return put.length === 0 ? 'not_found' : 'put'
+          [input.childId, input.turnId, input.title, good.seen, guardianId],
+        )
+        return put.length === 0 ? 'not_found' : 'put'
+      })
     },
 
     async takeOff(guardianId: PersonId, { childId, turnId }: Input<'takeOffShelf'>): Promise<void> {
@@ -132,4 +137,14 @@ export function createShelf({ db, read, stories, jobs, linkSecret }: ShelfNeeds)
       return story ? withSound(kept, story) : 'not_found'
     },
   }
+}
+
+/** Until it is on the shelf, nobody leaves the circle it was told in, or makes that one without children. */
+async function staysInReach(tx: DatabasePort, guardianId: PersonId, turnId: TurnId): Promise<boolean> {
+  const [circle] = await tx.query<{ id: CircleId }>(
+    `select circle.id from circle where not without_children
+        and id = (select circle_id from thread join turn on turn.thread_id = thread.id where turn.id = $1) for share`,
+    [turnId],
+  )
+  return circle !== undefined && (await isStillIn(tx, guardianId, [circle.id]))
 }

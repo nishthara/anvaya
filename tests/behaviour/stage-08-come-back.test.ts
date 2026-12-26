@@ -1,6 +1,10 @@
 import { afterEach, beforeEach, describe, expect, it } from 'vitest'
 import { openPage } from '../../web/src/navigation/open-page'
-import { relativeIn } from '../support/circles'
+import { createNewMemory } from '../../web/src/flows/new-memory'
+import { createOverheard } from '../../web/src/flows/overheard'
+import { theirsAlone } from '../../web/src/flows/theirs'
+import { createWhoIsHere } from '../../web/src/flows/who-is-here'
+import { PASSWORD, relativeIn } from '../support/circles'
 import { APPA_LOGIN, appaJoins, appaTellsAStory, ARJUN, ask, must, QUESTION, storyIn, appaIn } from '../support/people'
 import type { Asked } from '../support/people'
 import { addPhone, newRecoveryCode, passkeyPerson, signInWith, startRecovery, WRONG } from '../support/passkeys'
@@ -195,5 +199,48 @@ describe('8. Come back', () => {
     expect(await isNew(meera.call, id)).toBeUndefined()
     await world.db.query(`update letter_delivery set lands_at = now()`)
     expect(await isNew(meera.call, id)).toBe(true)
+  })
+
+  it('8.13 What somebody began to say, type or record and hasn’t sent belongs to them alone. If they are signed out on that page, it is still there when they sign in again there. If somebody else signs in, it is gone before anything is shown.', async () => {
+    const meera = await relativeIn(world, asked.circle, 'Meera')
+    const overheard = createOverheard()
+    const here = createWhoIsHere(overheard)
+    const call = here.listenIn(overheard.listenIn(world.browser()))
+    const signsIn = async (login: { email: string; password: string }) => must(await call('signIn', login))
+    const me = await signsIn(ARJUN)
+
+    const page = theirsAlone({ call, here, make: (theirs) => createNewMemory({ call: theirs, put: world.put }) })
+    const shown: string[] = []
+    page.watch(() => shown.push(JSON.stringify(page.now())))
+    page.call('Only for me')
+    must(await call('signOut', {}))
+    await page.keep()
+    expect(page.now()).toMatchObject({ title: 'Only for me', trouble: 'signed_out' })
+    expect((await signsIn(ARJUN)).id).toBe(me.id)
+    expect(page.now()).toMatchObject({ title: 'Only for me' })
+
+    shown.length = 0
+    expect((await signsIn({ email: 'meera@example.com', password: PASSWORD })).id).toBe(meera.id)
+    expect(page.now()).toMatchObject({ show: 'writing', title: '', trouble: null })
+    expect(shown.join()).not.toContain('Only for me')
+    await page.keep()
+    expect(must(await meera.call('seeMemories', {})).items).toEqual([])
+  })
+
+  it('8.14 Nothing is ever done in the name of somebody who isn’t the one it was begun by. If somebody else has signed in beside a page, what is sent from there does nothing, and the page begins anew. A page opened without a connection belongs to whoever is signed in when it first reaches us.', async () => {
+    const meera = await relativeIn(world, asked.circle, 'Meera')
+    const beside = world.browser()
+    const overheard = createOverheard()
+    const here = createWhoIsHere(overheard)
+    const call = here.listenIn(overheard.listenIn(beside))
+    must(await call('signIn', ARJUN))
+    const page = theirsAlone({ call, here, make: (theirs) => createNewMemory({ call: theirs, put: world.put }) })
+    page.watch(() => undefined)
+    page.call('Only for me')
+
+    must(await beside('signIn', { email: 'meera@example.com', password: PASSWORD }))
+    await page.keep()
+    expect(must(await meera.call('seeMemories', {})).items).toEqual([])
+    expect(page.now()).toMatchObject({ show: 'writing', title: '', trouble: null })
   })
 })

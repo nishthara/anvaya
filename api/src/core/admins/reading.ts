@@ -4,6 +4,7 @@ import { microseconds, pageFrom, placeIn } from '../page'
 import type { Place } from '../page'
 import { contentOf, ownWords, readThing } from '../safety'
 import type { SharedFile } from '../safety'
+import { askedWaiting, findAsked, readAsked, seeAsked } from './asked-back'
 import { findCase, MAY_SEE, SHOWN, WAITS } from './case'
 import type { Case } from './case'
 import { createCopies } from './copies'
@@ -56,8 +57,14 @@ export function createReading(needs: ReadingNeeds) {
     return { words, files: shown }
   }
 
+  async function lookAsked(admin: PersonId, id: string): Promise<Output<'lookAtCase'> | 'not_found'> {
+    const asked = await findAsked(db, admin, id)
+    const whole = asked && (await readAsked(db, linkSecret, admin, asked))
+    return whole ? { ...(await withLinks(whole)), earlier: [] } : 'not_found'
+  }
+
   return {
-    see,
+    see: async (admin: PersonId, caseId: string) => (await see(admin, caseId)) ?? seeAsked(db, admin, caseId),
 
     /** What still waits, first what may be about a child, and then the last one first. Null when `before` is no place in the list. */
     async waiting(admin: PersonId, { before, limit }: Input<'seeCases'>): Promise<Output<'seeCases'> | null> {
@@ -69,7 +76,8 @@ export function createReading(needs: ReadingNeeds) {
           order by ${AT} desc, id desc limit $4`,
         [admin, from?.at ?? null, from?.id ?? null, limit + 1],
       )
-      const { shown, next } = pageFrom(rows, limit)
+      const both = [...rows, ...(await askedWaiting(db, admin, from, limit + 1))].toSorted(lastFirst)
+      const { shown, next } = pageFrom(both.slice(0, limit + 1), limit)
       return { items: shown, next }
     },
 
@@ -79,7 +87,8 @@ export function createReading(needs: ReadingNeeds) {
       { caseId, mayShowAChild }: Input<'lookAtCase'>,
     ): Promise<Output<'lookAtCase'> | 'not_found' | 'child_case'> {
       const found = await findCase(db, admin, caseId)
-      if (!found?.isHere) return 'not_found'
+      if (!found) return lookAsked(admin, caseId)
+      if (!found.isHere) return 'not_found'
       if (found.why === 'child' && !mayShowAChild) return 'child_case'
       const whole = await readWhole(found)
       if (!whole) return 'not_found'
@@ -108,6 +117,13 @@ export function createReading(needs: ReadingNeeds) {
       return { people: [{ as: 'Person A', personId: found.authorId, name: author.name, email }] }
     },
   }
+}
+
+/** As the database puts them in order. */
+function lastFirst(one: Place, other: Place): number {
+  const between = BigInt(other.at) - BigInt(one.at)
+  if (between !== 0n) return between > 0n ? 1 : -1
+  return one.id < other.id ? 1 : -1
 }
 
 /** As SQL over `child_case` and `admin_case`. */

@@ -155,7 +155,7 @@ function Send({ state, flow }: { state: Asking; flow: Flow }) {
   const { people, who, trouble, sending, recorder } = state
   return (
     <div className="col end">
-      <Trouble trouble={trouble} flow={flow} sentTo={whereItGoes(who)} />
+      <Trouble trouble={trouble} sending={sending} flow={flow} sentTo={whereItGoes(who)} />
       <NotYet
         {...state}
         circleName={() => who?.circleName}
@@ -182,7 +182,7 @@ const FEW = 4
 
 function Who({ state, flow, add }: { state: Asking; flow: Flow; add: () => void }) {
   const copy = useWords()
-  const { people, who, addTo } = state
+  const { people, who, addTo, sending } = state
   const isShort = who !== null && people.length > FEW
   const areInOneCircle = new Set(people.map(({ circleId }) => circleId)).size === 1
   return (
@@ -194,6 +194,7 @@ function Who({ state, flow, add }: { state: Asking; flow: Flow; add: () => void 
             key={one.circleId + one.personId}
             className="chip"
             aria-pressed={one === who}
+            disabled={sending}
             onClick={() => {
               flow.choose(one)
             }}
@@ -223,7 +224,7 @@ function Who({ state, flow, add }: { state: Asking; flow: Flow; add: () => void 
   )
 }
 
-function Write({ state: { words, recorder }, flow }: { state: Asking; flow: Flow }) {
+function Write({ state: { words, recorder, sending }, flow }: { state: Asking; flow: Flow }) {
   const copy = useWords()
   return (
     <label className="col tight">
@@ -233,6 +234,7 @@ function Write({ state: { words, recorder }, flow }: { state: Asking; flow: Flow
         maxLength={1000}
         placeholder={copy.ask.placeholder}
         value={words}
+        readOnly={sending}
         onChange={({ target }) => {
           flow.write(target.value)
         }}
@@ -243,7 +245,12 @@ function Write({ state: { words, recorder }, flow }: { state: Asking; flow: Flow
   )
 }
 
-function Trouble({ trouble, flow, sentTo }: { trouble: Asking['trouble']; flow: Flow; sentTo: string }) {
+function Trouble({
+  trouble,
+  sending,
+  flow,
+  sentTo,
+}: Pick<Asking, 'trouble' | 'sending'> & { flow: Flow; sentTo: string }) {
   const [{ words: copy, langs }] = useLanguage()
   return (
     <>
@@ -251,13 +258,13 @@ function Trouble({ trouble, flow, sentTo }: { trouble: Asking['trouble']; flow: 
         {trouble && copy.ask.trouble[trouble]}
       </p>
       {trouble === 'already_sent' && <SeeSent to={sentTo} />}
-      {trouble === 'signed_out' && <SignInForm done={() => void flow.send()} />}
+      {trouble === 'signed_out' && <SignInForm done={() => void flow.signedIn()} />}
       {trouble === 'check_needed' && (
         <>
           <p className="small soft" lang={langs.ask.checkFirst}>
             {copy.ask.checkFirst}
           </p>
-          <button className="big" lang={langs.ask.agree} onClick={() => void flow.agree()}>
+          <button className="big" lang={langs.ask.agree} disabled={sending} onClick={() => void flow.agree()}>
             {copy.ask.agree}
           </button>
         </>

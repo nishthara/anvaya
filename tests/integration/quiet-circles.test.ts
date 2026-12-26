@@ -1,9 +1,11 @@
 import { afterEach, beforeEach, describe, expect, it } from 'vitest'
 import type { Call } from '../../web/src/api/client'
+import { seeChildren, withAChild } from '../support/children'
 import { startAlone } from '../support/circles'
 import { aFamily } from '../support/family'
 import type { Family } from '../support/family'
 import { countOf, daysPass, everything, SHOW } from '../support/housekeeping'
+import { seeLetter, sendLetter } from '../support/letters'
 import { must } from '../support/people'
 import { seeCircleTimeline, sees } from '../support/timelines'
 import { createWorld } from '../support/world'
@@ -97,5 +99,23 @@ describe('circles nobody opens', () => {
     await daysPass(world, 4000)
     expect(countOf(await world.cleanUp(), 'quietCircles')).toBe(0)
     must(await opens(family.arjun))
+  })
+
+  it('take a child’s nickname along, also from a letter that stays with its reader', async () => {
+    world = await createWorld({ keep: { quietCircles: 30 } })
+    const { arjun, meera, circle, child } = await withAChild(world)
+    const letter = { to: { personId: arjun.id }, text: 'A drawing', sendAs: 'now', forChildId: child.id } as const
+    const { id } = must(await sendLetter(meera.call, circle, letter))
+    expect(must(await seeLetter(arjun.call, id))).toMatchObject({ forChild: { name: child.name } })
+    await daysPass(world, 31)
+    await world.cleanUp()
+    expect(await opens(arjun.call, circle)).toEqual(HIDDEN)
+    const seen = must(await seeLetter(arjun.call, id))
+    expect(seen.text).toBe('A drawing')
+    expect(seen).not.toHaveProperty('forChild')
+    // She wrote it herself, so she still knows for whom.
+    expect(must(await seeLetter(meera.call, id))).toMatchObject({ forChild: { name: child.name } })
+    // Her page for the child is no circle's, so it stays.
+    expect(must(await seeChildren(meera.call)).items).toMatchObject([{ id: child.id, name: child.name }])
   })
 })

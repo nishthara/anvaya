@@ -3,6 +3,7 @@ import { z } from 'zod'
 import { CircleId, LetterDraftId, LetterId } from './ids'
 import { ForChild, Language, Media, Named, Timestamp } from './models'
 import { Check } from './safety'
+import { DownHere } from './taken-down'
 
 const Day = z.iso.date()
 
@@ -53,6 +54,8 @@ export const Letter = z.object({
   /** Until then its reader doesn't even hear that it is on its way. Left out for everyone but its sender, and after it. */
   opensAt: Timestamp.optional(),
   check: Check.optional(),
+  /** Only for its sender. Somebody would rather not have what is in it in that circle, so nobody there can open it. */
+  takenDown: z.array(DownHere).optional(),
 })
 export type Letter = z.infer<typeof Letter>
 

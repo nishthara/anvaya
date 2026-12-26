@@ -4,6 +4,7 @@ import type { CalmFamily } from '../support/calm'
 import { relativeIn } from '../support/circles'
 import type { Someone } from '../support/circles'
 import { addSide, asks, cardsOf, handOver, says, seeGathering, waitedFor } from '../support/gatherings'
+import { letsAllSee } from '../support/parents'
 import { must } from '../support/people'
 import { NOT_FOUND } from '../support/safety'
 
@@ -16,6 +17,7 @@ let paati: Someone
 beforeEach(async () => {
   family = await calmFamily()
   paati = await relativeIn(family.world, family.circle, 'Kamala')
+  await letsAllSee(family.meera.call, family.childId)
 })
 afterEach(() => {
   expect(family.world.problems).toEqual([])

@@ -3,7 +3,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import type { Result } from '../../web/src/api/client'
 import { calmFamily, minutesUntil, WAIT, waitIsOver } from '../support/calm'
 import type { CalmFamily } from '../support/calm'
-import { newPerson, PASSWORD, send } from '../support/circles'
+import { leaveCircle, newPerson, PASSWORD, relativeIn, send, setRole } from '../support/circles'
 import { closeCircle } from '../support/closing'
 import { clearsAll, daysPass, everything } from '../support/housekeeping'
 import { minutesPass } from '../support/letter-drafts'
@@ -177,6 +177,17 @@ describe('starting a circle', () => {
     expect((await world.db.query('select 1 from sent_once')).rows).toEqual([])
     must(await closeCircle(call, first, 'First', { password: PASSWORD }))
     must(await starts())
+  })
+
+  it('that they have left since is not_found, and doesn’t show who is there now', async () => {
+    const world = await createWorld()
+    const { call } = await newPerson(world, 'Arjun')
+    const starts = () => send<Circle>(call, 'startCircle', { name: 'Another', sendId: ID })
+    const circle = must(await starts())
+    const meera = await relativeIn(world, circle, 'Meera')
+    must(await setRole(call, circle, meera.id, 'core'))
+    must(await leaveCircle(call, circle))
+    expect(await starts()).toEqual(NOT_FOUND)
   })
 
   it('that they have closed since is not_found, and not started again', async () => {

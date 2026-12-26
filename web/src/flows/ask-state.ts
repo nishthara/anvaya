@@ -68,6 +68,8 @@ export interface AskFlow extends Flow<AskState> {
   recordAgain: () => void
   send: () => Promise<void>
   agree: () => Promise<void>
+  /** At `signed_out`, once they are in again. It goes only when nothing was changed since. */
+  signedIn: () => Promise<void>
   /** For somebody who has to join before they can answer. */
   invite: () => Promise<void>
   /** Afterwards, while it has an `opensAt`: before anybody else learns of it. */

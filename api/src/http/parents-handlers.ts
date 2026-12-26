@@ -7,17 +7,23 @@ type ParentsEndpoint =
   | 'seeChildCircles'
   | 'allowChild'
   | 'keepChildOut'
+  | 'seeNewcomers'
+  | 'letNewcomerSee'
+  | 'keepFromNewcomer'
   | 'seeParents'
   | 'askParent'
   | 'takeBackAsking'
   | 'seeParentRequests'
   | 'becomeParent'
   | 'stepBack'
+  | 'askWhoseChild'
+  | 'seeWhoseChild'
+  | 'answerWhoseChild'
 type TagsEndpoint = 'seeMyTag' | 'setMyTag' | 'removeMyTag' | 'takeOutTag' | 'seeCircleChildren'
 
 /** Who looks after a child, and where that child may be. And who somebody is in one circle. */
 export function createParentsHandlers(
-  { circles, parents }: Pick<Children, 'circles' | 'parents'>,
+  { circles, newcomers, parents, whose }: Pick<Children, 'circles' | 'newcomers' | 'parents' | 'whose'>,
   tags: Tags,
 ): Pick<Handlers, ParentsEndpoint | TagsEndpoint> {
   return {
@@ -28,6 +34,15 @@ export function createParentsHandlers(
     },
     keepChildOut: async (input, { caller }) => {
       allow(await circles.keepOut(caller.personId, input), 'kept_out')
+      return DONE
+    },
+    seeNewcomers: async (_input, { caller }) => whole(await newcomers.of(caller.personId)),
+    letNewcomerSee: async (input, { caller }) => {
+      allow(await newcomers.letSee(caller.personId, input), 'answered')
+      return DONE
+    },
+    keepFromNewcomer: async (input, { caller }) => {
+      allow(await newcomers.keepFrom(caller.personId, input), 'answered')
       return DONE
     },
     seeCircleChildren: async ({ circleId }, { caller }) => whole(await circles.childrenIn(caller.personId, circleId)),
@@ -48,6 +63,16 @@ export function createParentsHandlers(
     },
     stepBack: async (input, { caller }) => {
       allow(await parents.stepBack(caller.personId, input), 'stepped_back')
+      return DONE
+    },
+
+    askWhoseChild: async (input, { caller }) => {
+      allow(await whose.ask(caller.personId, input), 'asked')
+      return DONE
+    },
+    seeWhoseChild: async (_input, { caller }) => whole(await whose.askedOf(caller.personId)),
+    answerWhoseChild: async (input, { caller }) => {
+      allow(await whose.answer(caller.personId, input), 'answered')
       return DONE
     },
 

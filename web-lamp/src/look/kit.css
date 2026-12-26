@@ -79,6 +79,13 @@ button {
   padding: 0;
   cursor: pointer;
 }
+/* Only there to switch everything in it off. What is in it stands as if it weren't there. */
+fieldset {
+  display: contents;
+}
+fieldset > :not(.press, .word, .light, .choice) {
+  width: 100%;
+}
 svg {
   display: block;
   fill: currentColor;
@@ -89,6 +96,9 @@ svg {
 }
 .night :focus-visible {
   outline-color: var(--paper);
+}
+.night .on-paper :focus-visible {
+  outline-color: var(--berry);
 }
 
 .stack {
@@ -272,6 +282,23 @@ textarea.field {
   width: 100%;
   padding: 24px 0;
   border-block: var(--line) solid var(--night);
+}
+
+.in-place {
+  display: contents;
+}
+.in-place > :is(.fold, .stack) {
+  width: 100%;
+}
+/* Also for whoever wants nothing to move: it only appears. */
+.not-yet {
+  visibility: hidden;
+  animation: be-there 0s 2s forwards !important;
+}
+@keyframes be-there {
+  to {
+    visibility: visible;
+  }
 }
 
 .fold > summary {

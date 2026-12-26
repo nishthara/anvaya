@@ -26,6 +26,10 @@ export const onDay = (day: string) => (tag: string) => {
   return new Intl.DateTimeFormat(tag, { weekday: 'long', day: 'numeric', month: 'long' }).format(at)
 }
 
+/** The day of a moment, such as Saturday, 2 January, where the phone is. */
+export const dayOf = (iso: string) => (tag: string) =>
+  new Intl.DateTimeFormat(tag, { weekday: 'long', day: 'numeric', month: 'long' }).format(new Date(iso))
+
 /** A moment of today, such as 10:42, in the way of the language of the sentence it goes into. */
 export const atTime = (iso: string) => (tag: string) =>
   new Intl.DateTimeFormat(tag, { hour: 'numeric', minute: '2-digit' }).format(new Date(iso))

@@ -15,6 +15,14 @@ export async function forgetSafetyOf(tx: DatabasePort, person: PersonId): Promis
   )
   // The name they gave a circle stays with it.
   await tx.query('update safety_check set author_id = null where author_id = $1 and circle_id is not null', [person])
+  // What they took down stays down, by nobody. An admin may still let it back. After the checks, as
+  // wherever both are held.
+  await tx.query('delete from taken_down where author_id = $1', [person])
+  await tx.query(
+    `update taken_down set by_id = nullif(by_id, $1), guardian_ids = array_remove(guardian_ids, $1)
+      where id in (select id from taken_down where by_id = $1 or $1 = any(guardian_ids) order by id for update)`,
+    [person],
+  )
   await tx.query('delete from safety_spending where person_id = $1', [person])
   // Last, as in a report.
   await tx.query(
@@ -44,6 +52,7 @@ export async function forgetTitlesOf(tx: DatabasePort, person: PersonId, threadI
 /** Somebody who was here without a login turns out to have an account. Whoever blocked them meant the same person. */
 export async function handOverSafety(tx: DatabasePort, before: PersonId, now: PersonId): Promise<void> {
   await tx.query('update safety_check set author_id = $2 where author_id = $1', [before, now])
+  await tx.query('update taken_down set author_id = $2 where author_id = $1', [before, now])
   await tx.query(`update closed_file set author_id = $2 where ${inOrder('author_id = $1')}`, [before, now])
   const blockers = await tx.query<{ id: PersonId }>(
     `insert into block (by_id, person_id) select by_id, $2 from block where person_id = $1 and by_id <> $2

@@ -91,6 +91,22 @@ describe('a second parent', () => {
     expect(here).toMatchObject({ isAllowed: false, waitsFor: [{ personId: arjun.id }] })
     expect(must(await childrenIn(appa.call, circle)).items).toEqual([])
   })
+
+  it('whoever made the profile leaves, stays a parent, and can say yes again from the child’s page', async () => {
+    const { arjun, meera, appa, circle, child } = family
+    await bothParents(family, [circle])
+    must(await leaveCircle(meera.call, circle))
+    expect(must(await childrenIn(appa.call, circle)).items).toEqual([])
+    for (const { call } of [arjun, meera])
+      expect(
+        must(await seeParents(call, child.id))
+          .items.map(({ personId }) => personId)
+          .sort(),
+      ).toEqual([arjun.id, meera.id].sort())
+    // The other one's yes still stands, so hers is the only one that is missing.
+    must(await allowChild(meera.call, child.id, circle))
+    expect(must(await childrenIn(appa.call, circle)).items).toMatchObject([{ id: child.id }])
+  })
 })
 
 describe('a yes to a circle', () => {

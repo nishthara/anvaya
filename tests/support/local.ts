@@ -1,3 +1,5 @@
+import { join as inFolder } from 'node:path'
+import { PGlite } from '@electric-sql/pglite'
 import { afterAll, vi } from 'vitest'
 import type { Call } from '../../web/src/api/client'
 import { must } from './people'
@@ -25,6 +27,8 @@ export interface Local {
   browser: (linkUrl?: string, origin?: string) => Call
   cookiesOf: (call: Call) => string
   close: () => Promise<void>
+  /** As if time had gone by. It closes, changes the database in its folder, and starts again at the same address. */
+  restartsAfter: (sql: string, other?: Settings) => Promise<void>
   /** Closes, then starts again with the same folder and settings, but for `other` ones. */
   restart: (other?: Settings) => Promise<void>
 }
@@ -47,14 +51,23 @@ export function startsLocally(): (settings?: Settings) => Promise<Local> {
     const close = async () => {
       if (running.delete(current)) await current.close()
     }
+    const restart = async (other?: Settings) => {
+      await close()
+      current = await start(other)
+    }
     return {
       url: () => current.url,
       browser: browsersFor(() => current.url, settings.WEB_ORIGIN),
       cookiesOf: (call) => cookies.get(call)?.() ?? '',
       close,
-      restart: async (other) => {
+      restart,
+      async restartsAfter(sql, other) {
+        const { port } = new URL(current.url)
         await close()
-        current = await start(other)
+        const db = await PGlite.create(inFolder(all.DATA_FOLDER, 'database'))
+        await db.exec(sql)
+        await db.close()
+        current = await start({ ...other, PORT: port })
       },
     }
   }

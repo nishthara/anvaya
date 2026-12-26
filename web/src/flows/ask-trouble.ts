@@ -3,7 +3,7 @@ import type { Refused } from './page'
 /** Why a question wasn't sent. It is still there in every case. */
 export type AskTrouble =
   | 'offline'
-  /** Let them sign in on top of this page, then `send` again. */
+  /** Let them sign in on top of this page, then `signedIn`. */
   | 'signed_out'
   /** They haven't agreed yet that what they share is checked first. Say it, then `agree`. */
   | 'check_needed'

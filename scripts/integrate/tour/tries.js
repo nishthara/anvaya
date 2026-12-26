@@ -50,7 +50,12 @@ export const TRIES = {
   invite: {
     says: 'And would like to invite her brother Ravi',
     names: [
-      ...['some(?:one|body) new|new person', 'invit', '^\\+? ?add (?:some|an?|family|people|person|member)'],
+      ...[
+        'some(?:one|body) new|new person',
+        'invit',
+        '^\\+? ?add (?:some|an?|family|people|person|member)',
+        '^\\+? ?add$',
+      ],
       ...['famil|circle|people|members', ...ONWARD],
     ],
     known: [{ of: 'name|call|who', words: ON_TOUR.RAVI.name }],

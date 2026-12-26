@@ -30,14 +30,6 @@ export function createSafetyHandlers(safety: Safety, sendsEmail: boolean) {
       return DONE
     },
 
-    takeOutPost: async ({ circleId, postId }, { caller }) => {
-      allow(await takingOut(caller.personId, circleId, { kind: 'post', id: postId }), 'removed')
-      return DONE
-    },
-    takeOutMemory: async ({ circleId, memoryId }, { caller }) => {
-      allow(await takingOut(caller.personId, circleId, { kind: 'memory', id: memoryId }), 'removed')
-      return DONE
-    },
     takeOutStory: async ({ circleId, turnId }, { caller }) => {
       allow(await takingOut(caller.personId, circleId, { kind: 'turn', id: turnId }), 'removed')
       return DONE

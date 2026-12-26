@@ -14,8 +14,12 @@ export type RecorderState =
   | { is: 'recorded'; recording: Recording }
   | { is: 'no_microphone' }
 
+/** Also while the phone still asks whether it may, because a recording can begin at any moment then. */
+export const isListening = ({ is }: RecorderState) => is === 'asking' || is === 'recording'
+
 export interface Recorder extends Flow<RecorderState> {
   start: () => Promise<void>
+  /** While the phone still asks, it takes back that they wanted to record. */
   stop: () => Promise<void>
   /** Throws away what was recorded, or puts back what the phone had kept. */
   put: (recording: Recording | null) => void
@@ -62,6 +66,7 @@ export function createRecorder(seconds: () => number, listen: Listen): Recorder 
   }
 
   async function stop(): Promise<void> {
+    if (state.now().is === 'asking') close()
     if (!running) return
     const { finish, startedAt, timer } = running
     running = null
@@ -85,6 +90,11 @@ export function createRecorder(seconds: () => number, listen: Listen): Recorder 
     running = null
   }
 
+  function close(): void {
+    leave()
+    if (state.now().is !== 'recorded') state.set({ is: 'empty', tooShort: false })
+  }
+
   return {
     now: state.now,
     watch: state.watch,
@@ -94,9 +104,6 @@ export function createRecorder(seconds: () => number, listen: Listen): Recorder 
       leave()
       state.set(recording ? { is: 'recorded', recording } : { is: 'empty', tooShort: false })
     },
-    close() {
-      leave()
-      if (state.now().is !== 'recorded') state.set({ is: 'empty', tooShort: false })
-    },
+    close,
   }
 }

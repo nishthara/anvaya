@@ -1,13 +1,12 @@
-import type { Child, Post } from '@anvaya/shared'
-import type { useChildPosts } from '../../../web/src/flows'
+import type { Child, ChildId, Post } from '@anvaya/shared'
+import { useChildPosts } from '../../../web/src/flows'
 import { useLanguage, useWords } from '../copy'
 import { Link } from '../../../web-grey/src/router'
+import { Opens, PartNotNow } from './opens'
 import { aboutPost } from './entry-words'
 
-type PostsOf = ReturnType<typeof useChildPosts>
-
-/** What they shared for this child, and sharing or asking something new. */
-export function ForThisChild({ child: { id, name }, posts }: { child: Child; posts: PostsOf }) {
+/** Sharing or asking something new for this child. */
+export function ForThisChild({ child: { id, name } }: { child: Child }) {
   const copy = useWords()
   return (
     <>
@@ -17,19 +16,28 @@ export function ForThisChild({ child: { id, name }, posts }: { child: Child; pos
       <Link to={`/ask?child=${id}`} className="press other" data-step="child.ask">
         {copy.children.ask({ name })}
       </Link>
-      <Posts posts={posts} />
     </>
   )
 }
 
-function Posts({ posts: [state, flow] }: { posts: PostsOf }) {
+/** What they shared for this child. It loads once it is opened. */
+export function SharedFor({ child: { id } }: { child: Child }) {
   const copy = useWords()
-  if (state.show !== 'ready') return null
-  const { posts, more } = state.data
-  if (posts.length === 0) return null
   return (
-    <section className="stack">
-      <h2>{copy.children.shared}</h2>
+    <Opens title={copy.children.shared} step="child.shared">
+      <Posts childId={id} />
+    </Opens>
+  )
+}
+
+function Posts({ childId }: { childId: ChildId }) {
+  const copy = useWords()
+  const [state, flow] = useChildPosts(childId)
+  if (state.show !== 'ready') return <PartNotNow show={state.show} again={() => void flow.open()} />
+  const { posts, more } = state.data
+  if (posts.length === 0) return <p className="soft">{copy.time.none}</p>
+  return (
+    <>
       {posts.map((post) => (
         <Link key={post.id} to={`/posts/${post.id}`} className="item" data-step="child.post">
           {post.text !== null && <span className="large short">{post.text}</span>}
@@ -42,7 +50,7 @@ function Posts({ posts: [state, flow] }: { posts: PostsOf }) {
           {more === 'loading' ? copy.circle.loadingOlder : copy.circle.older}
         </button>
       )}
-    </section>
+    </>
   )
 }
 

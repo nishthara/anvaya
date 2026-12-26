@@ -45,7 +45,7 @@ function Tell({ state, flow }: { state: Telling; flow: Flow }) {
         <>
           {mayAskAi && <MayAi allowed={aiAllowed} choose={flow.allowAi} />}
           {!mayAskAi && <p lang={langs.tell.aiKnown}>{copy.tell.aiKnown}</p>}
-          <Trouble trouble={trouble} flow={flow} />
+          <Trouble trouble={trouble} sending={sending} flow={flow} />
           {trouble !== 'check_needed' && (
             <div className="stack tight">
               {aiAllowed === null && <p lang={langs.answer.chooseFirst}>{copy.answer.chooseFirst}</p>}
@@ -110,18 +110,18 @@ function ByAi({ hasOriginal, flow }: { hasOriginal: boolean; flow: Flow }) {
   )
 }
 
-function Trouble({ trouble, flow }: { trouble: Telling['trouble']; flow: Flow }) {
+function Trouble({ trouble, sending, flow }: Pick<Telling, 'trouble' | 'sending'> & { flow: Flow }) {
   const [{ words: copy, langs }] = useLanguage()
   return (
     <>
       <p role="alert" lang={trouble ? langs.tell.trouble[trouble] : undefined}>
         {trouble && copy.tell.trouble[trouble]}
       </p>
-      {trouble === 'signed_out' && <SignInForm done={() => void flow.send()} />}
+      {trouble === 'signed_out' && <SignInForm done={() => void flow.signedIn()} />}
       {trouble === 'check_needed' && (
         <>
           <p lang={langs.ask.checkFirst}>{copy.ask.checkFirst}</p>
-          <button className="press" lang={langs.ask.agree} onClick={() => void flow.agree()}>
+          <button className="press" lang={langs.ask.agree} disabled={sending} onClick={() => void flow.agree()}>
             {copy.ask.agree}
           </button>
         </>

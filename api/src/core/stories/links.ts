@@ -1,6 +1,6 @@
 import type { CircleId, ThreadId, PersonId } from '@anvaya/shared'
 import type { LinkCaller } from '../../access/can'
-import { isUnanswered } from '../../access/children-here'
+import { isHiddenFrom } from '../../access/children-here'
 import type { Counting } from '../../access/counting'
 import { isStillCore } from '../../access/core-member'
 import { isWaiting } from '../../access/hearing'
@@ -128,7 +128,7 @@ const GOOD_LINKS = `from link
   join circle_member member on member.circle_id = thread.circle_id and member.person_id = link.person_id
   join circle_member maker on maker.circle_id = thread.circle_id and maker.person_id = thread.asked_by
  where link.expires_at > now() and not ${isWaiting('question')}
-   and not ${isUnanswered('question.child_id', 'thread.circle_id')}
+   and not ${isHiddenFrom('question.child_id', 'thread.circle_id', 'link.person_id')}
    and link.cancelled_at is null and person.shut_at is null and member.removed_at is null
    and (link.used_at is not null
      or (maker.role = 'core' and maker.removed_at is null and asker.shut_at is null and ${FIRST_STORY_STILL_TO_COME}))`
@@ -189,6 +189,16 @@ export async function endLinksOf(tx: DatabasePort, threadId: ThreadId): Promise<
     [threadId],
   )
   endFor(tx, holders)
+}
+
+/** Every one of a circle that closes. */
+export async function endLinksIn(tx: DatabasePort, circleId: CircleId): Promise<void> {
+  const threads = await tx.query<{ id: ThreadId }>(
+    `select id from thread where circle_id = $1 and exists (
+       select 1 from link where thread_id = thread.id and cancelled_at is null) order by id`,
+    [circleId],
+  )
+  for (const { id } of threads) await endLinksOf(tx, id)
 }
 
 /** Only the last link to somebody opens. One that brought a story still shows that it arrived. */

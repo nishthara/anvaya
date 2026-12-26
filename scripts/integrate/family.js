@@ -94,7 +94,7 @@ export function familyOf({ arjun, circle, appaId, visitor, tells }) {
     /** Of what Arjun may see, so that a page about one thing can be opened. @returns {Promise<string[]>} */
     async ids() {
       const { items } = await arjun.call('seeThreads', { circleId: circle.id })
-      return [...items, circle, ...circle.members].map(({ id }) => String(id)).slice(0, 5)
+      return [circle, ...items, ...circle.members].map(({ id }) => String(id)).slice(0, 5)
     },
     /**
      * The cookies for a phone of somebody who has come in. Each phone is signed in by itself, because one in a child's

@@ -30,6 +30,9 @@ it('Arjun says where he lives, answers about AI, gets a passkey, and signs out',
   await arjun.taps('me.ai-yes')
   const answer = async () => must(await call('seeConsents', {})).items.map(({ granted }) => granted)
   await expect.poll(answer).toEqual([true])
+  // The page asks once more only when it knows of the yes itself.
+  const isYes = () => arjun.tab.run(`document.querySelector('[data-step="me.ai-yes"]').ariaPressed`)
+  await expect.poll(isYes).toBe('true')
   await arjun.taps('me.ai-no')
   await arjun.sees('me.ai-yes-no')
   await told('Arjun', 'is asked once more')

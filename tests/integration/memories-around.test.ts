@@ -1,6 +1,6 @@
 import { afterEach, beforeEach, describe, expect, it } from 'vitest'
 import { PASSWORD, relativeIn, setRole, startAlone } from '../support/circles'
-import { closeAccount, closeCircle } from '../support/closing'
+import { closeAccount, closeCircle, goesForGood } from '../support/closing'
 import { aFamily } from '../support/family'
 import type { Family } from '../support/family'
 import { clearedIn, daysPass, everything } from '../support/housekeeping'
@@ -101,7 +101,7 @@ describe('when something closes', () => {
     const { arjun, meera, appa, circle, cousins } = family
     const { id, mediaId, things } = await summer(circle, cousins)
     must(await closeCircle(arjun, circle, circle.name))
-    await world.settle()
+    await goesForGood(world)
     const mine = must(await seeMemory(arjun, id))
     expect(mine).toMatchObject({ title: 'Summer of 96', circles: [cousins.id], someForOthers: false })
     // Meera's post is still shared with the cousins.

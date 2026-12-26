@@ -9,7 +9,7 @@ const { meetWith } = meetings(database)
 
 /** All that Ravi does for his child, or to where the child may be. */
 const FOR_THE_CHILD = `askForChild createPostForChild changePostForChild sendLetterForChild handOver setMyTagOfChild
-  inviteAsSomebodys allowChild keepChildOut keepOutChildren`.split(/\s+/)
+  inviteAsSomebodys allowChild keepChildOut keepOutChildren askWhoseChild`.split(/\s+/)
 
 /** Meera has said yes, so it is the place of a parent that goes, and not of whoever makes something for the child. */
 async function isParentToo({ childId, meera, circle }: Family) {
@@ -19,6 +19,11 @@ async function isParentToo({ childId, meera, circle }: Family) {
   ])
   const says = 'insert into child_circle (child_id, circle_id, person_id) values ($1, $2, $3)'
   await database().pool.query(says, [childId, circle.id, meera.id])
+  await database().pool.query(
+    `insert into child_shown (child_id, circle_id, parent_id, person_id, coming_id, is_yes)
+     select $1, $2, $3, person_id, coming_id, true from circle_member where circle_id = $2`,
+    [childId, circle.id, meera.id],
+  )
 }
 const GOES: Record<string, Write> = {
   'leaves the circle': ({ meera, circle }) => leaveCircle(meera.call, circle),

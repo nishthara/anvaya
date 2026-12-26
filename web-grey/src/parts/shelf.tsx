@@ -3,6 +3,7 @@ import { useChildren } from '../../../web/src/flows'
 import type { useShelf } from '../../../web/src/flows'
 import { useLanguage, useWords } from '../copy'
 import { Link } from '../router'
+import { Opens, PartNotNow } from './opens'
 
 const lookAt = (childId: Child['id'], turnId: TurnId) => `/children/${childId}/stories/${turnId}`
 
@@ -37,14 +38,29 @@ export function OntoAShelf({ storyId }: { storyId: TurnId }) {
   )
 }
 
-/** What this child finds, as their adult sees it. */
-export function ShelfOf({ child, shelf: [state, flow] }: { child: Child; shelf: ReturnType<typeof useShelf> }) {
+interface ShelfProps {
+  child: Child
+  shelf: ReturnType<typeof useShelf>
+}
+
+/** What this child finds, as their adult sees it. The child can't open a changed story, so that one shows by itself. */
+export function ShelfOf({ child, shelf }: ShelfProps) {
   const copy = useWords()
-  if (state.show !== 'ready') return null
+  const [state] = shelf
+  const isUrgent = state.show === 'ready' && state.data.stories.some(({ isOpen }) => !isOpen)
+  return (
+    <Opens title={copy.shelf.onIt} step="child.shelf" isUrgent={isUrgent}>
+      <OnIt child={child} shelf={shelf} />
+    </Opens>
+  )
+}
+
+function OnIt({ child, shelf: [state, flow] }: ShelfProps) {
+  const copy = useWords()
+  if (state.show !== 'ready') return <PartNotNow show={state.show} again={() => void flow.open()} />
   const { stories, isBusy, trouble } = state.data
   return (
-    <section className="col">
-      <h2>{copy.shelf.onIt}</h2>
+    <>
       {stories.length === 0 && <p className="soft">{copy.shelf.none}</p>}
       {stories.map((story) => (
         <div key={story.turnId} className="card">
@@ -61,7 +77,7 @@ export function ShelfOf({ child, shelf: [state, flow] }: { child: Child; shelf: 
         </div>
       ))}
       <p role="alert">{trouble && copy.shelf.trouble[trouble]}</p>
-    </section>
+    </>
   )
 }
 

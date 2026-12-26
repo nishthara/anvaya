@@ -18,7 +18,7 @@ async function memberLike({ world, circle }: SafeFamily, person: string, circleI
     'select to_jsonb(circle_member) as row from circle_member where person_id = $1 and circle_id = $2',
     [person, circle.id],
   )
-  return { ...rows[0]?.row, circle_id: circleId }
+  return { ...rows[0]?.row, circle_id: circleId, coming_id: crypto.randomUUID() }
 }
 
 it('one false report closes what was reported, and nobody else’s greeting', async () => {

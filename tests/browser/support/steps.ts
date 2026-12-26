@@ -32,7 +32,7 @@ export interface Person {
 /** The first one that can be seen, scrolled to the middle. Null while there is none, or something lies on top of it. */
 const FIND = `(step) => {
   const all = [...document.querySelectorAll('[data-step="' + step + '"]')]
-  const element = all.find((one) => one.checkVisibility() && !one.disabled)
+  const element = all.find((one) => one.checkVisibility({ visibilityProperty: true }) && !one.disabled)
   if (!element) return null
   element.scrollIntoView({ block: 'center', behavior: 'instant' })
   const { left, top, width, height } = element.getBoundingClientRect()

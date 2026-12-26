@@ -55,7 +55,7 @@ export function createReadForChild({ db, jobs, theatre }: ChildStoriesNeeds): Re
   }
 }
 
-/** Null for anything their adult can't hear, or that was said in another circle. */
+/** Null for anything their adult can't hear, or that was said where no child may be. */
 async function hearFor(db: DatabasePort, { childId, guardianId }: Shelf, turnId: TurnId): Promise<Heard | null> {
   const [heard] = await db.query<Heard>(
     `select adult.person_id as "guardianId", coalesce(called.name, teller.name) as "from",
@@ -63,12 +63,13 @@ async function hearFor(db: DatabasePort, { childId, guardianId }: Shelf, turnId:
               as "isRecognisedStory"
        from child
        join guardian adult on adult.child_id = child.id and adult.person_id = $3 and adult.agreed_at is not null
-       join thread on thread.circle_id = child.circle_id
-       join turn on turn.thread_id = thread.id
+       join turn on turn.id = $2
+       join thread on thread.id = turn.thread_id
+       join circle on circle.id = thread.circle_id and not circle.without_children
        join person teller on teller.id = turn.author_id
-       left join call_name called on called.circle_id = child.circle_id
+       left join call_name called on called.circle_id = circle.id
         and called.caller_id = adult.person_id and called.person_id = teller.id
-      where child.id = $1 and turn.id = $2 and ${mayHear('$3')}`,
+      where child.id = $1 and ${mayHear('$3')}`,
     [childId, turnId, guardianId],
   )
   return heard ?? null

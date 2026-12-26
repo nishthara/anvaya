@@ -1,25 +1,51 @@
 import { useState } from 'react'
+import type { ReactNode } from 'react'
 import { useForgotten } from '../../../web/src/flows'
+import type { ForgottenFlow, ForgottenState } from '../../../web/src/flows'
 import { useLanguage } from '../copy'
 import { Field } from './fields'
+import { OnceKnown } from './once-known'
 
-/** Below the form for signing in. Nothing at all where no emails are sent. */
-export function Forgotten() {
-  const [{ words: copy, langs }] = useLanguage()
+/** Below the form for signing in, and above what else is there. Nothing of its own where no emails are sent. */
+export function Forgotten({ below }: { below?: ReactNode }) {
   const [state, flow] = useForgotten()
+  return (
+    <>
+      <AskForNew state={state} flow={flow} />
+      {below && <OnceKnown is={state.show !== 'not_offered' || state.isKnown}>{below}</OnceKnown>}
+    </>
+  )
+}
+
+function AskForNew({ state, flow }: { state: ForgottenState; flow: ForgottenFlow }) {
+  const [{ words: copy, langs }] = useLanguage()
   const [email, setEmail] = useState('')
+  const [wasSent, setWasSent] = useState(false)
   if (state.show === 'not_offered') return null
   if (state.show === 'sent') {
     return (
-      <p role="status" className="plainly" lang={langs.forgotten.sent} data-step="forgotten.sent">
-        {copy.forgotten.sent}
-      </p>
+      <div className="plainly">
+        <p role="status" lang={langs.forgotten.sent} data-step="forgotten.sent">
+          {copy.forgotten.sent}
+        </p>
+        <button
+          className="word"
+          lang={langs.forgotten.again}
+          onClick={() => {
+            setWasSent(true)
+            flow.again()
+          }}
+          data-step="forgotten.again"
+        >
+          {copy.forgotten.again}
+        </button>
+      </div>
     )
   }
   const { sending, trouble } = state
   const send = sending ? 'sending' : 'send'
   return (
-    <details className="fold">
+    <details className="fold" open={wasSent}>
       <summary lang={langs.forgotten.open} data-step="sign-in.forgotten">
         {copy.forgotten.open}
       </summary>

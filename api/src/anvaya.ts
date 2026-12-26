@@ -21,7 +21,7 @@ import {
 } from './core/circles'
 import { createHelper } from './core/helper'
 import { createHome } from './core/home'
-import { createHousekeeping, createWipe } from './core/housekeeping'
+import { createHousekeeping, createWipe, KEEP } from './core/housekeeping'
 import { createLetters } from './core/letters'
 import { createMedia, dropMedia } from './core/media'
 import { createMemories } from './core/memories'
@@ -32,6 +32,7 @@ import { createSafety } from './core/safety'
 import { createStories } from './core/stories'
 import { createSharing, createWaiting } from './core/sharing'
 import { createShelf } from './core/tales'
+import { createTakenDown } from './core/taken-down'
 import { createTags } from './core/tags'
 import { createTheatre } from './core/theatre'
 import { createTimelines } from './core/timelines'
@@ -74,7 +75,8 @@ export function createAnvaya(outside: Ports, settings: Settings): Anvaya {
   const phones = createKnownPhones({ ...settings, db: database })
   const { messages, noteForEmail, noteLeft } = createTelling(ports, settings)
   const can = createCan(database, now)
-  const tellAdmins = createTellAdmins((tx, caseId) => noteForEmail(tx, 'case_waits', caseId))
+  const noteWaiting: Parameters<typeof createTellAdmins>[0] = (tx, id) => noteForEmail(tx, 'case_waits', id)
+  const tellAdmins = createTellAdmins(noteWaiting)
   const safety = createSafety({
     ...withSafetyLimits(settings),
     ...forSafety,
@@ -180,14 +182,16 @@ export function createAnvaya(outside: Ports, settings: Settings): Anvaya {
       case_waits: (caseId) => admins.tell(caseId),
     },
   })
-  /** What was just let through may be a letter to tell somebody about, or a story to work on. Events come before jobs, because a job may need what they make. */
-  async function work(hasToTell = () => Promise.resolve(true)): Promise<void> {
+  /** What was just let through may be a letter to tell somebody about, or a story to work on. Events come before jobs, because a job may need what they make. The admins come last, so that nothing waits for them. */
+  async function work(look: typeof everyMinute = () => Promise.resolve({ hasToTell: true, hasToAskAdmins: false })) {
     await safety.tick()
-    if (await hasToTell()) {
+    const due = await look()
+    if (due.hasToTell) {
       for (const tell of [letters.noteLandings, stories.noteOpenings]) await tell().catch(settings.report)
     }
     await events.tick()
     await jobs.tick()
+    if (due.hasToAskAdmins) await children.whose.askAdmins().catch(settings.report).then(events.tick)
   }
   function wake(): void {
     settings.background(work())
@@ -208,6 +212,8 @@ export function createAnvaya(outside: Ports, settings: Settings): Anvaya {
   })
   const closing = createClosing({
     ...common,
+    limits,
+    keepClosed: settings.keep?.closedCircles ?? KEEP.closedCircles,
     jobs,
     trash,
     now,
@@ -217,10 +223,12 @@ export function createAnvaya(outside: Ports, settings: Settings): Anvaya {
   const posts = createPosts({ db: database, media, safety, waiting, contentsOf: letters.contentsOf })
   const memories = createMemories({ db: database, media, now, safety, waiting })
   const sharing = createSharing({ ...settings, ...forWaiting, db: database, safety })
+  const takenDown = createTakenDown({ ...common, trash, counting, noteWaiting, wake })
   const tags = createTags({ db: database, safety })
   const words = createWords(database, jobs)
   const theatre = createTheatre(database, jobs)
-  const children = createChildren({ ...common, now, jobs, theatre, stories, waysIn: passkeys.waysIn })
+  const forChildren = { ...common, now, wake, tellDoubt: noteWaiting }
+  const children = createChildren({ ...forChildren, jobs, theatre, stories, waysIn: passkeys.waysIn })
   const voices = createVoices({ ...settings, db: database, media, trash })
   const readings = createReadings({ ...settings, db: database, playLink, shelf, trash, wake })
   const consent = createConsent({ ...settings, db: database, jobs, trash, wake })
@@ -253,6 +261,7 @@ export function createAnvaya(outside: Ports, settings: Settings): Anvaya {
       sharing,
       stories,
       tags,
+      takenDown,
       words,
       theatre,
       voices,

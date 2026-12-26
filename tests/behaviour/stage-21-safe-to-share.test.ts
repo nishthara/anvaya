@@ -241,7 +241,18 @@ describe('checking', () => {
       expect(await seesIn(appa.call, circle), name).toEqual([...(othersCan ? ['From somebody else'] : []), 'The first'])
       await daysPass(world, 1)
       await world.tick()
-      expect(await seesIn(appa.call, circle), name).toContain('The second')
+      // Two may be waiting then, for money that is enough for one. Which one goes first is left to chance.
+      const everything = ['From somebody else', 'The first', 'The second']
+      const nextDay = await seesIn(appa.call, circle)
+      expect(nextDay, name).toHaveLength(othersCan ? 3 : 2)
+      expect(nextDay, name).toContain('The first')
+      const { rows } = await world.db.query(
+        `select 1 from safety_check where post_id is not null and status = 'waiting'`,
+      )
+      expect(rows, name).toHaveLength(othersCan ? 0 : 1)
+      await daysPass(world, 1)
+      await world.tick()
+      expect((await seesIn(appa.call, circle)).toSorted(), name).toEqual(everything)
     }
 
     const { world, arjun, meera, circle } = await start({ dailyLimitPaise: 0 })

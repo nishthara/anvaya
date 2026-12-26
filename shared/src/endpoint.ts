@@ -13,6 +13,7 @@ export interface ActionsOn {
     | 'correct_member'
     | 'change_circle'
     | 'close_circle'
+    | 'bring_circle_back'
     | 'ask'
     | 'send_letter'
     | 'add_child'
@@ -28,6 +29,7 @@ export interface ActionsOn {
   memory: 'see_memory' | 'change_memory'
   reading: 'see_reading' | 'delete_reading'
   child: 'look_after'
+  taken_down: 'ask_it_back' | 'let_it_back'
 }
 export type ThingKind = keyof ActionsOn
 export type Action = ActionsOn[ThingKind]
@@ -68,6 +70,8 @@ export type Access =
 /** The secret of a private link, and of an invitation. In a header, they stay out of addresses and logs. */
 export const LINK_HEADER = 'x-anvaya-link'
 export const INVITATION_HEADER = 'x-anvaya-invitation'
+/** Who a page believes is here, with whatever it sends. It opens nothing: it can only stop what somebody else began. */
+export const PERSON_HEADER = 'x-anvaya-person'
 
 /** Every address of the contract is below this. In `v1` we only add. */
 export const API_VERSION = '/v1'

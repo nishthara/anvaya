@@ -12,7 +12,7 @@ import type { MediaDoor, Recording, Refusal } from '../media'
 import { forgetWhatAiMadeOf } from '../readings'
 import type { Checking } from '../safety'
 import type { Trash } from '../trash'
-import { isFirstHeld } from './held'
+import { hearsStory, isFirstHeld } from './held'
 import { deleteTurn } from './deleting'
 import type { DeletingNeeds } from './deleting'
 import { createAsking } from './asking'
@@ -84,11 +84,12 @@ export function createStories(needs: StoriesNeeds) {
 
     /**
      * Their first answer to a question is their story, and everything after it is a reply. Null as for ask, but the
-     * same recording sent here again gives the same turn, so a phone that lost the first reply can be sure.
+     * same recording sent here again gives the same turn, so a phone that lost the first reply can be sure. With
+     * `onlyAsReply` it is a reply or nothing: `no_story_yet` when there is no story that they can hear.
      */
     async reply(
       author: PersonId,
-      { threadId, said }: Input<'reply'>,
+      { threadId, said, onlyAsReply = false }: Input<'reply'>,
     ): Promise<
       | { turn: Turn; isNew: boolean }
       | Refusal
@@ -96,6 +97,7 @@ export function createStories(needs: StoriesNeeds) {
       | 'said_not_them'
       | 'you_blocked_them'
       | 'still_working'
+      | 'no_story_yet'
       | null
     > {
       const content = await readSaid(author, said)
@@ -113,12 +115,12 @@ export function createStories(needs: StoriesNeeds) {
         if (!thread) return null
         const no = await whyNoReply(tx, author, { ...thread, threadId })
         if (no) return no
-        // Else a reply would show the other that something before it is held.
         const isSentAgain = (await sentBefore(tx, { threadId, authorId: author, ...content })) !== null
-        if (!isSentAgain && (await isFirstHeld(tx, threadId, author))) return 'still_working'
+        const notYet = isSentAgain ? null : await whyNotYet(tx, { threadId, author, onlyAsReply })
+        if (notYet) return notYet
         const isNew = await mayUse(tx, content)
         const id = isNew
-          ? await addTurn(tx, { threadId, authorId: author, kind: thread.kind, ...content })
+          ? await addTurn(tx, { threadId, authorId: author, kind: onlyAsReply ? 'reply' : thread.kind, ...content })
           : await sentBefore(tx, { threadId, authorId: author, ...content })
         if (!id) return null
         const { turns } = await readThread(tx, author, threadId, describe)
@@ -192,6 +194,16 @@ export function createStories(needs: StoriesNeeds) {
   }
 }
 
+async function whyNotYet(
+  tx: DatabasePort,
+  { threadId, author, onlyAsReply }: { threadId: ThreadId; author: PersonId; onlyAsReply: boolean },
+) {
+  // The thread is held, so nobody can delete the story from here on.
+  if (onlyAsReply && !(await hearsStory(tx, threadId, author))) return 'no_story_yet'
+  // Else a reply would show the other that something before it is held.
+  return (await isFirstHeld(tx, threadId, author)) ? 'still_working' : null
+}
+
 /** The thread is held by now. The child it was asked for may have been kept out while we waited for it. */
 async function whyNoReply(
   tx: DatabasePort,
@@ -211,7 +223,7 @@ export { handOverStories } from './deleting'
 export { keepBackQuestionsFor } from './keeping-back'
 export { circlesWithNews } from './news'
 export { A_QUESTION_HAS_OPENED } from './opening'
-export { LINKS_DAILY_MAX, stopLinksOf } from './links'
+export { endLinksIn, LINKS_DAILY_MAX, stopLinksOf } from './links'
 export type { LinksMax } from './links'
 
 export type Answered = Refusal | 'saved' | 'recording_missing' | 'link_used'

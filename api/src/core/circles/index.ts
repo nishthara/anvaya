@@ -31,6 +31,12 @@ const TODAY = `(now() at time zone 'utc')::date`
  */
 export function createCircles(needs: CirclesNeeds) {
   const { db, limits, safety, background, report } = needs
+  /** Null as well for whoever has left it, and once it is closed, because then nobody is in it. */
+  async function findOwn(viewer: PersonId, circleId: CircleId): Promise<Circle | null> {
+    const circle = await findCircle(db, viewer, circleId)
+    return circle?.members.some(({ id }) => id === viewer) ? circle : null
+  }
+
   return {
     /** Whoever starts it runs it. A first teller needs no login, and can also be added later. */
     async start(
@@ -60,7 +66,7 @@ export function createCircles(needs: CirclesNeeds) {
       if (!started) return 'too_many_circles'
       const { id, named } = started
       await safety.settled(...named)
-      const circle = await findCircle(db, starter, id)
+      const circle = await findOwn(starter, id)
       // Gone again already: they closed it on another phone, or their account, and then they are signed out.
       if (!circle) await mustStillBeHere(db, starter)
       return circle ?? 'not_found'
@@ -68,7 +74,7 @@ export function createCircles(needs: CirclesNeeds) {
 
     see: (viewer: PersonId, circleId: CircleId) => seeCircle(db, viewer, circleId),
     /** Null when they aren't in it, or it was closed. */
-    find: (viewer: PersonId, circleId: CircleId) => findCircle(db, viewer, circleId),
+    find: findOwn,
     /** Null when they aren't in it. */
     member: (viewer: PersonId, which: { circleId: CircleId; personId: PersonId }) => seeMember(db, viewer, which),
 

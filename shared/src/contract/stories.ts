@@ -212,7 +212,8 @@ export const stories = endpoints({
     tag: 'Stories',
     statuses: [201, 200],
     access: member('reply', 'thread'),
-    input: z.object({ threadId: ThreadId, said: Said }),
+    /** `onlyAsReply`: about a story that is there, and never one itself. */
+    input: z.object({ threadId: ThreadId, said: Said, onlyAsReply: z.boolean().optional() }),
     output: Turn,
   },
   /** What they told, or a question of theirs that nobody else can see yet. */

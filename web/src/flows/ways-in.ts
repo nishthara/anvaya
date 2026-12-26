@@ -1,11 +1,13 @@
-import type { Change, Output, PasskeyId, RequestInput } from '@anvaya/shared'
-import type { Call, Result } from '../api/client'
+import type { Change, Output, PasskeyId } from '@anvaya/shared'
+import type { Call } from '../api/client'
 import { wrongIn } from './entering'
 import { hold } from './held'
 import type { Flow } from './held'
 import { troubleWith } from './page'
 import type { PageTrouble, Refused } from './page'
 import type { Passkeys } from './passkeys'
+import { NO_PASSKEY, prove } from './proof'
+import type { Answer, Proof } from './proof'
 
 export type WaysInTrouble =
   /** The password or passkey that proves it's them. For a first password, also an email that has an account already. */
@@ -54,9 +56,6 @@ export interface WaysInFlow extends Flow<WaysInState> {
   signOutOthers: () => Promise<void>
 }
 
-type Proof = RequestInput<'startPasskey'>['proof']
-type Answer<T> = Result<T> | { ok: false; error: 'no_passkey' }
-
 const TROUBLE: Partial<Record<Refused | 'no_passkey', WaysInTrouble>> = {
   wrong_credentials: 'wrong',
   no_passkey: 'no_passkey',
@@ -66,8 +65,6 @@ const TROUBLE: Partial<Record<Refused | 'no_passkey', WaysInTrouble>> = {
 }
 const troubleOf = (error: Refused | 'no_passkey') =>
   TROUBLE[error] ?? (error === 'no_passkey' ? 'failed' : troubleWith(error))
-
-const NO_PASSKEY = { ok: false, error: 'no_passkey' } as const
 
 export function createWaysIn(call: Call, passkeys: Passkeys): WaysInFlow {
   const state = hold<WaysInState>({ show: 'loading' })
@@ -84,15 +81,6 @@ export function createWaysIn(call: Call, passkeys: Passkeys): WaysInFlow {
     }
     const provesBy = ways.data.hasPassword ? 'password' : 'passkey'
     state.set({ show: 'ways', ...ways.data, canPasskey, provesBy, doing: false, did, trouble: null })
-  }
-
-  async function prove(change: Change, password: string): Promise<Answer<Proof>> {
-    const now = state.now()
-    if (now.show === 'ways' && now.provesBy === 'password') return { ok: true, data: { password } }
-    const started = await call('startProof', { for: change })
-    if (!started.ok) return started
-    const passkey = await passkeys.use(started.data.options).catch(() => null)
-    return passkey ? { ok: true, data: { passkey } } : NO_PASSKEY
   }
 
   /** `ask` gives the new recovery code, if there is one to show. */
@@ -116,7 +104,9 @@ export function createWaysIn(call: Call, passkeys: Passkeys): WaysInFlow {
     ask: (proof: Proof) => Promise<Answer<T>>,
     codeIn: (answer: T) => string | null = () => null,
   ): Promise<Answer<string | null>> {
-    const proof = await prove(what, password)
+    const now = state.now()
+    const isTyped = now.show === 'ways' && now.provesBy === 'password'
+    const proof = await prove({ call, passkeys }, what, isTyped ? password : null)
     if (!proof.ok) return proof
     const answer = await ask(proof.data)
     return answer.ok ? { ok: true, data: codeIn(answer.data) } : answer

@@ -1,6 +1,6 @@
 import { afterEach, beforeEach, describe, expect, it } from 'vitest'
 import { invitationFor, invite, newPerson, setRole, startAlone } from '../support/circles'
-import { closeCircle } from '../support/closing'
+import { closeCircle, goesForGood } from '../support/closing'
 import { aFamily, whatTheySee } from '../support/family'
 import type { Family } from '../support/family'
 import { everything } from '../support/housekeeping'
@@ -29,13 +29,13 @@ describe('closing a circle', () => {
     expect(world.problems).toEqual([])
   })
 
-  it('removes everything in it, and the files behind that', async () => {
+  it('removes everything in it after its days, and the files behind that', async () => {
     const { arjun, circle, meera, threadId, storyId } = family
     must(await invite(arjun, circle, 'Diya'))
     const token = await invitationFor(world, 'Diya')
     const { linkUrl } = await openQuestion()
     must(await closeCircle(arjun, circle, NAME))
-    await world.settle()
+    await goesForGood(world)
 
     const left = JSON.stringify(await everything(world))
     for (const gone of [circle.id, threadId, storyId, NAME, 'And then she laughed.', 'diya@example.com']) {
@@ -70,13 +70,14 @@ describe('closing a circle', () => {
   it('leaves every post with its author, and in their other circles', async () => {
     const { arjun, meera, circle, cousins, postId, pictureId } = family
     must(await closeCircle(arjun, circle, NAME))
-    await world.settle()
+    await goesForGood(world)
     expect(must(await seePost(meera.call, postId)).circles).toEqual([cousins.id])
     expect(await sees(meera.call)).toEqual(['Only for me', 'The beach at last'])
     expect(await seesIn(arjun, cousins)).toEqual(['The beach at last'])
     expect(await opens(world, arjun, pictureId)).not.toBeNull()
 
     must(await closeCircle(arjun, cousins, 'Cousins'))
+    await goesForGood(world)
     expect(must(await seePost(meera.call, postId)).circles).toEqual([])
     expect(await seePost(arjun, postId)).toEqual(HIDDEN)
     expect(await opens(world, meera.call, pictureId)).not.toBeNull()
@@ -134,7 +135,7 @@ describe('closing a circle', () => {
     world = await createWorld()
     const { arjun, circle } = await appaTellsAStory(world)
     must(await closeCircle(arjun, circle, NAME))
-    await world.settle()
+    await goesForGood(world)
     await world.tick()
     expect(world.files.stored.size).toBe(0)
     const left = await everything(world)
@@ -148,6 +149,7 @@ describe('closing a circle', () => {
     const { arjun, circle } = await arjunAsksAppa(world)
     must(await closeCircle(arjun, circle, NAME))
     expect(must(await atHome(arjun)).circles).toEqual([])
+    await goesForGood(world)
     expect(JSON.stringify(await everything(world))).not.toMatch(/Raman|Appa/)
   })
 
@@ -156,6 +158,7 @@ describe('closing a circle', () => {
     must(await closeCircle(family.arjun, family.circle, NAME))
     await world.settle()
     expect(await family.arjun('seeCircle', { circleId: family.circle.id })).toEqual(HIDDEN)
+    await goesForGood(world)
     world.problems.length = 0
     world.files.stuck = false
     await world.tick()

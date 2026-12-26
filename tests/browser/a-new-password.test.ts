@@ -18,6 +18,8 @@ it('Arjun has forgotten his password, and chooses a new one with the link from a
   await arjun.taps('forgotten.send')
   expect(await arjun.says('forgotten.sent')).toContain('If there is an account')
   await told('Arjun', 'is told to look at his email')
+  await arjun.taps('forgotten.again')
+  expect(await arjun.reads('forgotten.email')).toBe(ARJUN.email)
 
   const link = () => /\/reset-password#[\w-]+/.exec(printed())?.[0]
   await expect.poll(link, { timeout: 10_000 }).toBeTruthy()

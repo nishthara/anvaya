@@ -22,8 +22,10 @@ import {
 } from '../support/children'
 import { seeCircles } from '../support/home'
 import type { Household } from '../support/children'
-import { PASSWORD, startAlone } from '../support/circles'
+import { PASSWORD, removeMember, startAlone } from '../support/circles'
+import { circlesOf, keepOutChildren } from '../support/parents'
 import { appaJoins, must } from '../support/people'
+import { joins } from '../support/timelines'
 import { createWorld } from '../support/world'
 import type { World } from '../support/world'
 
@@ -36,6 +38,7 @@ beforeEach(async () => {
   world = await createWorld()
 })
 const shelfOf = async ({ meera, child }: Household) => must(await seeShelf(meera.call, child.id)).items
+const titlesOf = async (family: Household) => (await shelfOf(family)).map(({ title }) => title)
 
 describe('putting a story on the shelf', () => {
   let family: Household
@@ -67,6 +70,42 @@ describe('putting a story on the shelf', () => {
     expect(await shelfOf(family)).toEqual([{ turnId: storyId, title: TITLE, isOpen: true }])
   })
 
+  it('takes one from any circle where its adult hears it, also where the child is shown nowhere', async () => {
+    const { arjun, meera, child, circle } = family
+    const cousins = must(await startAlone(arjun.call, 'Cousins'))
+    await joins(world, cousins, meera)
+    const { storyId } = await tellsAStory(world, { ...family, circle: cousins })
+    await shelves(meera.call, child.id, storyId, 'From the cousins')
+    await shelves(meera.call, child.id, family.storyId)
+    expect((await titlesOf(family)).sort()).toEqual(['From the cousins', TITLE].sort())
+    expect(must(await circlesOf(meera.call, child.id)).items.map(({ circleId }) => circleId)).toEqual([circle.id])
+
+    // It goes at once with her place there, and the other stays.
+    must(await removeMember(arjun.call, cousins, meera.id))
+    expect(await titlesOf(family)).toEqual([TITLE])
+    expect(await previewFor(meera.call, child.id, storyId)).toEqual(NOT_FOUND)
+    await joins(world, cousins, meera)
+    expect(await titlesOf(family)).toEqual([TITLE])
+  })
+
+  it('takes none from a circle without children, and loses those from one that becomes so', async () => {
+    const { arjun, meera, child, circle, storyId } = family
+    const { mark } = must(await previewFor(meera.call, child.id, storyId))
+    must(await putOnShelf(meera.call, child.id, storyId, mark))
+    must(await openView(meera.call, child.id))
+    must(await keepOutChildren(arjun.call, circle))
+    expect(must(await seeStories(meera.call)).items).toEqual([])
+    expect(await seeStory(meera.call, storyId)).toEqual(NOT_FOUND)
+    must(await leaveView(meera.call, { password: PASSWORD }))
+    expect(await previewFor(meera.call, child.id, storyId)).toEqual(NOT_FOUND)
+    expect(await putOnShelf(meera.call, child.id, storyId, mark)).toEqual(NOT_FOUND)
+    // With children again, nothing is back by itself.
+    must(await keepOutChildren(arjun.call, circle, false))
+    expect(await shelfOf(family)).toEqual([])
+    must(await putOnShelf(meera.call, child.id, storyId, mark))
+    expect(await titlesOf(family)).toEqual([TITLE])
+  })
+
   it.each([
     ['sad', { kind: 'memory', mood: 'sad' }],
     ['unsure', { kind: 'tale', mood: 'unsure' }],
@@ -90,13 +129,14 @@ describe('putting a story on the shelf', () => {
     expect(must(await previewFor(family.meera.call, family.child.id, storyId)).story.scenes).toEqual([])
   })
 
-  it('takes only stories the adult can hear, from this circle', async () => {
+  it('takes only stories the adult can hear', async () => {
     const { arjun, meera, circle, child } = family
     const unconfirmed = await tellsAStory(world, family, { confirmed: false })
     expect(await previewFor(meera.call, child.id, unconfirmed.storyId)).toEqual(NOT_FOUND)
-    const cousins = must(await startAlone(meera.call, 'Cousins'))
-    const other = must(await createChild(meera.call, cousins))
-    expect(await previewFor(meera.call, other.id, family.storyId)).toEqual(NOT_FOUND)
+    // Arjun hears one among the cousins, and Meera isn't there.
+    const cousins = must(await startAlone(arjun.call, 'Cousins'))
+    const elsewhere = await tellsAStory(world, { ...family, circle: cousins })
+    expect(await previewFor(meera.call, child.id, elsewhere.storyId)).toEqual(NOT_FOUND)
     // Whoever asked hears it before it is confirmed, but a child waits for that.
     const his = must(await createChild(arjun.call, circle))
     expect((await previewFor(arjun.call, his.id, unconfirmed.storyId)).ok).toBe(false)

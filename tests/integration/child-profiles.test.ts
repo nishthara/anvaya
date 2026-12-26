@@ -3,6 +3,7 @@ import {
   AGE_BANDS,
   CHILDREN_MAX,
   createChild,
+  endViews,
   KAVYA,
   NOT_FOUND,
   openView,
@@ -14,6 +15,7 @@ import {
   removeChild,
   seeChildren,
   seeShelf,
+  seeStories,
   seeView,
   shelves,
   tellsAStory,
@@ -22,13 +24,15 @@ import {
 } from '../support/children'
 import type { Household } from '../support/children'
 import { leaveCircle, membersOf, PASSWORD, relativeIn, removeMember, setRole, startAlone } from '../support/circles'
-import { closeAccount, closeCircle } from '../support/closing'
+import { closeAccount, closeCircle, bringBack, goesForGood } from '../support/closing'
 import { asPrinted, daysPass, everything } from '../support/housekeeping'
 import { writeTo } from '../support/letters'
+import { childrenIn, keepChildOut } from '../support/parents'
 import { ask, must, QUESTION } from '../support/people'
 import { expectProblem } from '../support/problems'
 import { voiceConsent } from '../support/products'
 import { answerTo } from '../support/requests'
+import { joins } from '../support/timelines'
 import { createWorld } from '../support/world'
 import type { World } from '../support/world'
 
@@ -157,26 +161,25 @@ describe('a child is not somebody in the circle', () => {
   })
 })
 
-describe('when the adult goes, so does everything kept for the child', () => {
+describe('a child’s profile belongs to its parents, and never to a circle', () => {
+  let phone: Household['meera']['call']
   beforeEach(async () => {
     await shelves(family.meera.call, family.child.id, family.storyId)
+    phone = world.browser()
+    must(await phone('signIn', { email: 'meera@example.com', password: PASSWORD }))
+    must(await openView(phone, family.child.id))
     expect((await traces()).length).toBeGreaterThan(1)
   })
+  const deletes = async () => {
+    const closed = await closeCircle(family.arjun.call, family.circle, family.circle.name, { password: PASSWORD })
+    await goesForGood(world)
+    return closed
+  }
 
   it.each<[string, () => Promise<unknown>]>([
     ['removes the profile', () => removeChild(family.meera.call, family.child.id)],
-    ['leaves the circle', () => leaveCircle(family.meera.call, family.circle)],
-    ['is taken out', () => removeMember(family.arjun.call, family.circle, family.meera.id)],
-    ['stops being a core member', () => setRole(family.arjun.call, family.circle, family.meera.id, 'member')],
     ['closes their account', () => closeAccount(family.meera.call, { password: PASSWORD })],
-    [
-      'sees the circle close',
-      () => closeCircle(family.arjun.call, family.circle, family.circle.name, { password: PASSWORD }),
-    ],
-  ])('when the adult %s', async (_how, goes) => {
-    const phone = world.browser()
-    must(await phone('signIn', { email: 'meera@example.com', password: PASSWORD }))
-    must(await openView(phone, family.child.id))
+  ])('and all of it goes when the only one %s', async (_how, goes) => {
     expect(await goes()).toMatchObject({ ok: true })
     await world.settle()
     expect(await traces()).toEqual([])
@@ -186,28 +189,96 @@ describe('when the adult goes, so does everything kept for the child', () => {
     expect(world.problems).toEqual([])
   })
 
-  it('and coming back brings nothing back', async () => {
-    const { arjun, meera, circle } = family
+  it.each<[string, () => Promise<unknown>]>([
+    ['leaves the circle', () => leaveCircle(family.meera.call, family.circle)],
+    ['is taken out', () => removeMember(family.arjun.call, family.circle, family.meera.id)],
+    ['sees the circle deleted for good', deletes],
+  ])('and stays when the only one %s, without the stories from there', async (_how, goes) => {
+    const { meera, child } = family
+    expect(await goes()).toMatchObject({ ok: true })
+    await world.settle()
+    expect(await childrenOf('meera')).toMatchObject([{ id: child.id, name: 'Kuttima', ageBand: '4-6' }])
+    expect(must(await seeStories(phone)).items).toEqual([])
+    expect(must(await seeView(phone))).toMatchObject({ name: 'Kuttima' })
+    expect(must(await seeShelf(meera.call, child.id)).items).toEqual([])
+    // It is as good as any other, and goes when its parent says so.
+    must(await updateChild(meera.call, child.id, { name: 'Ammu', ageBand: AGE_BANDS[2] }))
+    must(await removeChild(meera.call, child.id))
+    expect(await traces()).toEqual([])
+    expect(world.problems).toEqual([])
+  })
+
+  it('and all of it stays when the only one no longer runs the circle', async () => {
+    const { arjun, meera, circle, child } = family
     must(await setRole(arjun.call, circle, meera.id, 'member'))
-    must(await setRole(arjun.call, circle, meera.id, 'core'))
-    expect(await childrenOf('meera')).toEqual([])
+    expect((await childrenOf('meera')).map(({ id }) => id)).toEqual([child.id])
+    expect(must(await seeShelf(meera.call, child.id)).items).toMatchObject([{ isOpen: true }])
+    expect(must(await seeStories(phone)).items).toHaveLength(1)
   })
 
-  it('but a child of hers in another circle stays', async () => {
-    const cousins = must(await startAlone(family.meera.call, 'Cousins'))
-    const other = must(await createChild(family.meera.call, cousins))
-    must(await leaveCircle(family.meera.call, family.circle))
-    expect((await childrenOf('meera')).map(({ id }) => id)).toEqual([other.id])
+  it('and coming back puts no story back on the shelf', async () => {
+    const { arjun, meera, circle, child } = family
+    must(await removeMember(arjun.call, circle, meera.id))
+    await joins(world, circle, meera)
+    expect(must(await seeShelf(meera.call, child.id)).items).toEqual([])
+    await shelves(meera.call, child.id, family.storyId)
+    expect(must(await seeStories(phone)).items).toHaveLength(1)
   })
 
-  it('and nothing stays behind when a clean-up closes a quiet circle, or all is wiped', async () => {
+  it('and whoever takes a parent out never learns that there is one', async () => {
+    const { arjun, meera, circle, child } = family
+    const lakshmi = await relativeIn(world, circle, 'Lakshmi')
+    must(await keepChildOut(meera.call, child.id, circle))
+    const answers = [
+      await removeMember(arjun.call, circle, meera.id),
+      await removeMember(arjun.call, circle, lakshmi.id),
+    ]
+    expect(answers[0]).toEqual(answers[1])
+    expect(answers[0]).toMatchObject({ ok: true })
+    expect(await childrenOf('arjun')).toEqual([])
+    expect(must(await childrenIn(arjun.call, circle)).items).toEqual([])
+  })
+
+  it.each([undefined, '20_minutes'])(
+    'and while a closed circle can still come back, nothing from there is on the shelf (time limit: %s)',
+    async (limit) => {
+      const { arjun, meera, circle, child } = family
+      must(await endViews(meera.call, child.id))
+      phone = world.browser()
+      must(await phone('signIn', { email: 'meera@example.com', password: PASSWORD }))
+      must(await openView(phone, child.id, limit))
+      const onIt = async () => must(await seeStories(phone)).items.length
+      expect(await onIt()).toBe(1)
+      must(await closeCircle(arjun.call, circle, circle.name, { password: PASSWORD }))
+      await world.settle()
+      expect(await onIt()).toBe(0)
+      // The phone stays in the child's hand, and its time runs on.
+      const stillTheirs = async () => {
+        const { name, secondsLeft } = must(await seeView(phone))
+        expect(name).toBe('Kuttima')
+        expect(secondsLeft === undefined).toBe(limit === undefined)
+        expect((await seeCircles(phone)).ok).toBe(false)
+      }
+      await stillTheirs()
+      expect((await childrenOf('meera')).map(({ id }) => id)).toEqual([child.id])
+      must(await bringBack(arjun.call, circle))
+      await stillTheirs()
+      // The shelf is its parents' own, and shown to nobody else.
+      expect(await onIt()).toBe(1)
+      must(await closeCircle(arjun.call, circle, circle.name, { password: PASSWORD }))
+      must(await endViews(meera.call, child.id))
+      must(await bringBack(arjun.call, circle))
+      expect(await onIt()).toBe(0)
+    },
+  )
+
+  it('and stays when a clean-up closes a quiet circle, but not when all is wiped', async () => {
     const quiet = await createWorld({ keep: { quietCircles: 30 } })
     const { meera, child } = await withAChild(quiet)
     await daysPass(quiet, 40)
     await quiet.cleanUp()
-    expect(JSON.stringify(await everything(quiet))).not.toContain(child.id)
-    expect(must(await seeChildren(meera.call)).items).toEqual([])
+    expect(must(await seeChildren(meera.call)).items).toMatchObject([{ id: child.id }])
     await quiet.wipe({ appName: 'anvaya' })
-    expect(await traces()).toEqual([])
+    expect(JSON.stringify(await everything(quiet))).not.toContain(child.id)
   })
 })

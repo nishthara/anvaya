@@ -74,8 +74,8 @@ export async function scrollCalmly(pace) {
 }
 
 /**
- * What can be tapped, and has one of these names, or null. The first name counts most. It is marked for the ring, like
- * the things that have a step.
+ * What a tap would really reach, and has one of these names, or null. The first name counts most. It is
+ * marked for the ring, like the things that have a step.
  *
  * @param {string[]} names regular expressions
  * @param {string[]} not names that were tried already
@@ -97,11 +97,25 @@ export function findNamed(names, not, never) {
       !new RegExp(never, 'i').test(nameOf(one))
     )
   })
-  const thing = names
-    .map((name) => all.find((one) => new RegExp(name, 'i').test(nameOf(one)) && !not.includes(nameOf(one))))
-    .find((one) => one !== undefined)
-  if (!thing) return null
-  return { name: nameOf(thing).slice(0, 80), ...bringOut(thing) }
+  for (const name of names) {
+    for (const one of all) {
+      if (!new RegExp(name, 'i').test(nameOf(one)) || not.includes(nameOf(one)) || !isInSight(one)) continue
+      const box = bringOut(one)
+      if (isHit(one, box)) return { name: nameOf(one).slice(0, 80), ...box }
+    }
+  }
+  return null
+
+  /** Some designs have the same words once more where nobody sees them yet. */
+  function isInSight(/** @type {Element} */ one) {
+    if (getComputedStyle(one).pointerEvents === 'none') return false
+    return one.checkVisibility({ opacityProperty: true, visibilityProperty: true })
+  }
+
+  /** Whether a finger there would reach it, and nothing that lies on top. */
+  function isHit(/** @type {Element} */ one, /** @type {ReturnType<typeof bringOut>} */ { x, y, width, height }) {
+    return one.contains(document.elementFromPoint(x + width / 2, y + height / 2))
+  }
 
   function bringOut(/** @type {HTMLElement} */ one) {
     for (const old of document.querySelectorAll('[data-integrate-it=here]')) old.removeAttribute('data-integrate-it')

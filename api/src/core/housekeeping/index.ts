@@ -9,6 +9,7 @@ import { KEEP, KINDS } from './kinds'
 import type { Keep, Kind, Line } from './kinds'
 import { checkTheyBelongTogether, countCleanUp } from './pair'
 
+export { KEEP } from './kinds'
 export type { Keep, Kind, Line } from './kinds'
 export { createWipe } from './wipe'
 export { countAll, emptyTestingPlace, isNothing, keptForThePolice, refuseUnlessTesting } from './emptying'

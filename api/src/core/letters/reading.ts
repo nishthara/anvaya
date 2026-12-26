@@ -1,5 +1,6 @@
 import type { Envelope, Letter, LetterId, PersonId } from '@anvaya/shared'
 import { hasLanded, isComing, maySeeLetter, waitsForItsSender } from '../../access/seeing-letters'
+import { takenDownOf } from '../../access/taken-down'
 import { checkFor } from '../../access/safe'
 import type { DatabasePort } from '../../integrations/ports'
 import { forChild, leaveOutNulls } from '../for-child'
@@ -21,6 +22,7 @@ export async function readLetters(
   const letters = await db.query<Found<Omit<Letter, 'opensAt'>> & { opensAt: string | null }>(
     `select letter.id, letter.text, letter.text_from as "textFrom", ${isoTime('letter.sent_at')} as "sentAt",
             ${forChild('letter', '$1')} as "forChild",
+            ${takenDownOf('letter', 'letter.from_id = $1')} as "takenDown",
             ${checkFor({ kind: 'letter', id: 'letter.id' }, '$1')} as check,
             case when letter.from_id = $1 and letter.opens_at > now() then ${isoTime('letter.opens_at')} end as "opensAt",
             (select ${NAMED} from person where person.id = letter.from_id) as "from",

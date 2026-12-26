@@ -9,6 +9,7 @@ import type { PutFile } from '../../web/src/recording/outbox'
 import { newPerson, startAlone } from '../support/circles'
 import { fakeMicrophone, fakeSound } from '../support/flows'
 import { clearsAll, daysPass } from '../support/housekeeping'
+import { losing } from '../support/losing'
 import { jpeg } from '../support/made/jpeg'
 import { arjunStartsACircle, must } from '../support/people'
 import { deletePost, seePosts } from '../support/timelines'
@@ -29,18 +30,6 @@ afterEach(() => {
   expect(world.problems).toEqual([])
 })
 
-/** Everything arrives, but of these the answer is lost, as often as it says. */
-function losing(call: Call, name: EndpointName, times = 1) {
-  let left = times
-  const lossy: Call = async <K extends EndpointName>(asked: K, input: RequestInput<K>) => {
-    const answer = await call(asked, input)
-    if (asked !== name || left === 0) return answer
-    expect(answer).toMatchObject({ ok: true })
-    left -= 1
-    return { ok: false, error: 'offline' }
-  }
-  return lossy
-}
 const countOf = async (table: string) => (await world.db.query(`select 1 from ${table}`)).rows.length
 /** With what is really in the file, because Anvaya looks at it. */
 const put: PutFile = async (url, file) => {

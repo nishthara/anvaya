@@ -1,11 +1,22 @@
-import type { Check, ChildId, CircleId, Happened, Letter, LetterDraftId, LetterId, MediaId } from '@anvaya/shared'
+import type {
+  Check,
+  ChildId,
+  CircleId,
+  Delivery,
+  Happened,
+  Input,
+  Letter,
+  LetterDraftId,
+  LetterId,
+  MediaId,
+} from '@anvaya/shared'
 import type { MemoryId, Post, PostId, SendId, Wait } from '@anvaya/shared'
 import type { Call, Result } from '../api/client'
 import { asForChild } from './for-child'
 import { newId } from './new-id'
 import type { Stopping } from './waiting'
 
-/** Now is a post. On a day, or by slow post, it is a letter to everybody in the circle. */
+/** Now is a post, but to one person it is a letter. On a day, or by slow post, it always is one. */
 export type When = { is: 'now' } | { is: 'day'; day: string } | { is: 'slow_post' }
 
 export interface Written {
@@ -29,7 +40,13 @@ export type Shared = {
 } & (
   | { kind: 'post'; id: PostId }
   /** `landsOn` is the first day somebody gets it, where they live. */
-  | { kind: 'letter'; id: LetterId; landsOn: string | null }
+  | {
+      kind: 'letter'
+      id: LetterId
+      landsOn: string | null
+      /** Its reader and how far it is, when it is for one person. Then never name the circle. */
+      only: Delivery | null
+    }
 )
 
 /** What can be shown to one more circle later. */
@@ -45,6 +62,14 @@ export function morningOf(day: string): string | null {
   return wait > SOONEST_MS && wait < YEAR_MS ? morning.toISOString() : null
 }
 
+export type SendAs = Input<'sendLetter'>['sendAs']
+/** Null for a day that can't be one. */
+export function sendAsOf(when: When): SendAs | null {
+  if (when.is !== 'day') return when.is === 'now' ? 'now' : 'post'
+  const at = morningOf(when.day)
+  return at === null ? null : { at }
+}
+
 const ofPost = ({ id, check, waits = [] }: Post, circleIds: CircleId[]): Shared => ({
   kind: 'post',
   id,
@@ -54,17 +79,19 @@ const ofPost = ({ id, check, waits = [] }: Post, circleIds: CircleId[]): Shared 
   stopping: { is: 'no' },
 })
 
-function ofLetter({ id, check, deliveries, opensAt }: Letter, circleIds: CircleId[]): Shared {
+function ofLetter({ id, to, check, deliveries, opensAt }: Letter, circleIds: CircleId[]): Shared {
   const [first] = (deliveries ?? []).map(({ landsOn }) => landsOn).sort()
   const waits = opensAt === undefined ? [] : circleIds.map((circleId) => ({ circleId, opensAt }))
   return {
     ...{ kind: 'letter', id, check: check ?? null, circleIds, landsOn: first ?? null },
-    ...{ waits, stopping: { is: 'no' } },
+    ...{ waits, stopping: { is: 'no' }, only: to ? (deliveries?.[0] ?? null) : null },
   }
 }
 
 const made = <T>(result: Result<T>, make: (data: T) => Shared): Result<Shared> =>
   result.ok ? { ok: true, data: make(result.data) } : result
+
+type How = Pick<Input<'sendLetter'>, 'circleId' | 'to' | 'sendAs'>
 
 /** The only place from which a post or letter goes to circles. */
 export function createSharing(call: Call) {
@@ -74,11 +101,11 @@ export function createSharing(call: Call) {
       const posted = await call('createPost', { ...written, circleIds, ...more })
       return made(posted, (post) => ofPost(post, circleIds))
     },
-    async letter(written: Written, circleId: CircleId, sendAs: 'post' | { at: string }): Promise<Result<Shared>> {
+    async letter(written: Written, how: How): Promise<Result<Shared>> {
       const { text, mediaIds, draftId, forChild, sendId } = written
       const more = { ...(draftId && { draftId }), ...asForChild(forChild) }
-      const letter = { circleId, to: 'everyone', text, mediaIds, sendAs, sendId, ...more } as const
-      return made(await call('sendLetter', letter), (sent) => ofLetter(sent, [circleId]))
+      const letter = { ...how, text, mediaIds, sendId, ...more }
+      return made(await call('sendLetter', letter), (sent) => ofLetter(sent, [how.circleId]))
     },
     /** Who would see it there, and when. It has to be shown before they say yes. */
     look: ({ kind, id }: Showable, circleId: CircleId) =>

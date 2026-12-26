@@ -3,7 +3,7 @@ import { useLanguage } from '../copy'
 interface MayAiProps {
   allowed: boolean | null
   choose: (allowed: boolean) => void
-  part?: 'answer' | 'side' | 'me'
+  part?: 'answer' | 'side' | 'say-to' | 'me'
 }
 
 /** Neither is chosen for them. */

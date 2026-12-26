@@ -47,12 +47,21 @@ export function MeScreen() {
       <Link to="/me/reports" className="plain" lang={langs.reports.title} data-step="reports.open">
         {copy.reports.title}
       </Link>
+      <Link to="/me/taken-out" className="plain" lang={langs.takenDown.list.title} data-step="taken.open">
+        {copy.takenDown.list.title}
+      </Link>
       <Link to="/me/blocked" className="plain" lang={langs.blocking.title} data-step="blocking.open">
         {copy.blocking.title}
       </Link>
       <button className="plain" disabled={isBusy} onClick={() => void flow.signOut()} data-step="me.sign-out">
         {copy.me.signOut}
       </button>
+      <Link to="/me/deleted-circles" className="plain" lang={langs.deletedCircles.title} data-step="deleted.open">
+        {copy.deletedCircles.title}
+      </Link>
+      <Link to="/me/close" className="plain" data-step="account.close">
+        {copy.closeAccount.open}
+      </Link>
     </Page>
   )
 }
@@ -67,7 +76,8 @@ function AboutAi({ state: { aiAllowed, doing }, flow }: { state: Mine; flow: Flo
         allowed={aiAllowed}
         choose={(allowed) => {
           if (aiAllowed === true && !allowed) setIsAsking(true)
-          else if (allowed !== aiAllowed) void flow.allowAi(allowed)
+          // After a lost answer their yes may have been kept, though a no is shown. So every no goes.
+          else if (!allowed || allowed !== aiAllowed || doing === 'working') void flow.allowAi(allowed)
         }}
         part="me"
       />

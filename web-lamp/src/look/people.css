@@ -42,6 +42,14 @@
   padding: 2px 12px;
   border-radius: 99px;
 }
+.who > button:disabled .spot {
+  background: none;
+  border-style: dotted;
+  --cut: var(--paper);
+}
+.who > button:disabled {
+  color: var(--soft);
+}
 :is(.who, .row-of-people) .spot.new-one {
   place-items: center;
   background: none;

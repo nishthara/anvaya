@@ -31,8 +31,9 @@ interface About {
 }
 type Tells = (journey: Journey) => Promise<void>
 
-/** With others beside it, and a database far away. */
 const LONG = 300_000
+/** With others beside it, and a database far away. The longest took 210 seconds there, and grows. */
+const LONG_FAR_AWAY = 600_000
 const some = () => crypto.getRandomValues(new Uint16Array(1))[0]?.toString(16) ?? '0'
 
 export function journeyIn(place: Place, onSay: (what: string) => void = () => undefined): Journey {
@@ -110,7 +111,7 @@ export function journey(title: string, { rules, needs = [] }: About, tells: Tell
         if (wrong.length > 1) throw new AggregateError(wrong, wrong.map(String).join('\n\n'))
         if (wrong.length > 0) throw wrong[0]
       },
-      LONG,
+      setting?.staysAfterwards ? LONG_FAR_AWAY : LONG,
     )
   }
   if (setting?.collects) waiting.push({ name, run })

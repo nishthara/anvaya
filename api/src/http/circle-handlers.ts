@@ -33,8 +33,14 @@ export function createCircleHandlers(
     },
     changeCircle: async (input, { caller }) => orMissing(await circles.changeCircle(caller.personId, input)),
     closeCircle: async ({ proof, ...input }, { caller, address }) => {
-      allow(await waysIn.proveToClose(caller.personId, 'close_circle', proof, address), 'proved')
-      allow(await closing.circle(caller.personId, input), 'closed')
+      if (proof) allow(await waysIn.proveToClose(caller.personId, 'close_circle', proof, address), 'proved')
+      allow(await closing.circle(caller.personId, { ...input, isProven: proof !== undefined }), 'closed')
+      return DONE
+    },
+    seeClosure: ({ circleId }, { caller }) => closing.closure(caller.personId, circleId),
+    seeClosedCircles: async (_input, { caller }) => whole(await closing.closedOf(caller.personId)),
+    bringCircleBack: async ({ circleId }, { caller }) => {
+      allow(await closing.bringBack(caller.personId, circleId), 'back')
       return DONE
     },
 

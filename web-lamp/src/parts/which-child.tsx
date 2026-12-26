@@ -5,10 +5,12 @@ import { useLanguage } from '../copy'
 interface Props extends Pick<ForOne, 'children' | 'forChild'> {
   choose: (childId: ChildId | null) => void
   step: 'post.child' | 'ask.child'
+  /** Nothing changes while it goes. */
+  sending?: boolean
 }
 
 /** Only for whoever looks after a child here. A second tap takes the child off again. */
-export function WhichChild({ children, forChild, choose, step }: Props) {
+export function WhichChild({ children, forChild, choose, step, sending = false }: Props) {
   const [{ words: copy, langs }] = useLanguage()
   if (children.length === 0) return null
   const chosen = children.find(({ id }) => id === forChild)
@@ -22,6 +24,7 @@ export function WhichChild({ children, forChild, choose, step }: Props) {
             type="button"
             className="choice"
             aria-pressed={id === forChild}
+            disabled={sending}
             onClick={() => {
               choose(id === forChild ? null : id)
             }}

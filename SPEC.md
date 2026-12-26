@@ -115,6 +115,8 @@ Someone who already has an account returns, usually from a link.
 - **8.10** Only what somebody has seen stops being new. A reply that comes while they listen is still new afterwards. What waits for them alone, such as a question from before they joined, is new until then too.
 - **8.11** A post, a letter or a memory from somebody else is new until this person has opened it. Nobody else is ever told whether they have.
 - **8.12** What is their own is never new, nor what came before they were in the circle, unless it is for them alone, nor what they can’t see. A letter is new once it has landed.
+- **8.13** What somebody began to say, type or record and hasn’t sent belongs to them alone. If they are signed out on that page, it is still there when they sign in again there. If somebody else signs in, it is gone before anything is shown.
+- **8.14** Nothing is ever done in the name of somebody who isn’t the one it was begun by. If somebody else has signed in beside a page, what is sent from there does nothing, and the page begins anew. A page opened without a connection belongs to whoever is signed in when it first reaches us.
 
 What somebody has opened is kept only so that it isn't shown to them as new again. No answer, email or report tells anybody else, not the writer, not a core member, and not by a count or a time. It goes with the thing itself, with their account, and when they leave the circle or it closes. Coming back, they begin afresh: nothing from before is new.
 
@@ -160,6 +162,7 @@ Someone who told a story changes their mind. Their recording goes too, and a rep
 
 - **10.1** Deleting a story also deletes everything made from it, including scenes and kept words.
 - **10.2** Only the person who told a story can delete it.
+- **10.3** Something said to one person about a story is never taken as a story, also when that story is deleted at the same moment. Then it isn’t sent, and whoever said it still has it.
 
 ### 11. Circles and profiles
 
@@ -176,11 +179,18 @@ Arjun is a core member of one circle and an ordinary member of another. A core m
 - **11.9** Each member chooses what they call another, and nobody else sees it.
 - **11.10** A core member can correct the name and language of somebody who hasn't joined, and of nobody who has.
 - **11.11** Everyone can see what they said yes to, and when.
-- **11.12** Closing a circle needs its exact name and a fresh proof of who they are.
+- **11.12** Closing a circle needs its exact name and a fresh proof of who they are. When there is nothing in it that they know of, a yes is enough.
 - **11.13** A core member can add somebody without an account to a circle that is there already. They can then be asked by a private link, and join later, exactly like the first.
 - **11.14** Somebody can pin up to 3 of their circles, in an order of their own. It is the same on every phone, and nobody else sees it.
 - **11.15** For each of their circles they are told when something last arrived there, and whether something there is new for them. What they can’t see changes neither, not even the time.
 - **11.16** One person can be in up to 30 circles, which is a setting. After that they can’t start or join another, and are told why. An invitation stays good until they have left one.
+- **11.17** A closed circle is gone for everybody at once. For 30 days, which is a setting, whoever ran it can bring it back, with everybody who was in it then and what they had put there.
+- **11.18** Invitations, private links, letters on their way, lent voices and each yes to a child end when a circle closes. They don’t come back with it, nor does what was shared there for a child. A parent’s new yes is for everybody who is there then.
+- **11.19** Its name is free at once, and it counts among nobody’s circles. After its days it is deleted for good.
+
+Whoever closes a circle is asked for its name as soon as anything is in it that they can see themselves. What only others know of, such as a letter between two of them, never counts there, or the question would tell them that it exists. So the warning is always the same: everything in it goes, also what they can’t see themselves. The days to bring it back are the same too, and then that is there again.
+
+Nobody can close a circle that an admin has closed (22.10), nor bring one back while an admin has closed it as well, and until that has ended it isn’t deleted either. Once the admin opens it, all its days begin again. Whoever closes their account doesn’t come back with a circle. If nobody else with an account ran it, nobody could bring it back, so it is deleted together with the account. While it is closed, whatever somebody shared with it stays as it is: they can take it out of there, and then change it.
 
 What arrived is what the timeline of that circle shows this person, their own things among it. A letter to only some isn’t on it. New is whatever on that timeline is new to them: what somebody else asked, told or replied, until they have heard it (8.9 and 8.10), and what somebody else posted, wrote to everyone or shared as a memory, until they have opened it (8.11 and 8.12). A letter to only some is marked as new on their own timeline.
 
@@ -274,6 +284,8 @@ Arjun picks two of Appa's stories for his daughter, hands her his phone, and get
 - **17.11** An adult can ask something for their own child. Whoever is asked, and the circle, see that it is for that child, with the adult named as the one who asks.
 - **17.12** When that adult hands the phone over, they choose 10, 20 or 30 minutes, or no limit, and their last choice for that child is remembered. Once the time is over, the child's view opens nothing more, whatever the phone's clock or the page says. A story that is playing may come to its end. More time takes the adult's own password or passkey.
 - **17.13** From another phone, that adult sees which of their own phones are in the child's view, and can end it there. Such a phone opens nothing more, and stays locked. The other parent's phones are never shown.
+- **17.14** The profile belongs to its parents and never to a circle. It stays with them when they leave one, are taken out, stop running it, or it is deleted, and goes only when a lone parent removes it or the last one closes their account.
+- **17.15** The shelf takes stories from any circle in which that adult can hear them and children are welcome. When either ends, they go from the shelf at once, and don't come back by themselves, except when a closed circle is brought back.
 
 **In detail**
 
@@ -282,8 +294,10 @@ Arjun picks two of Appa's stories for his daughter, hands her his phone, and get
 - **Posting for a child.** A six-year-old can't use a phone, so their adult posts for them, in any circle the adult can post in and where the child is allowed (30.8). The adult is the author, with the same rights as over any other post. The nickname is shown only on what they shared for the child, as it is now, and on the envelope of a letter. The child's id is told to nobody but the adult, and naming somebody else's child is refused as if there were none.
 - **Asking for a child.** The question is the adult's, with the same rights as over any other, and it waits before anybody else sees it, as in stage 27. The nickname is there only for whoever can see the question, also on a private link, and goes with the profile. The question is checked without it, and a new nickname never closes the question. The voice helper names only the adult. The answer is a story like any other, so it reaches the child's shelf only when the adult looks at it and puts it there.
 - **A child's recording** is a file like any other of the adult's. Turning it into text sends it to Sarvam, as with any draft, and only when the adult asks for it and has allowed AI.
-- **When the only adult goes, closed wins.** If they leave the circle where they made it, are taken out, stop being a core member, or close their account, or if the circle closes, the profile and its shelf are removed at once. If there is another parent, this one steps back, and the profile stays with the other. Nobody else inherits a child. It costs them a nickname and a list of choices, and coming back means making it again.
-- **The shelf** holds stories told by voice in that circle, whose speaker was confirmed and which Sarvam Prism judged a gentle `memory` or `tale`, as for a puppet show. Sad, unsure and unjudged ones can't be put there, and the adult is told why. The adult gives each a title, because the question it answered was never judged.
+- **When a parent goes from a circle,** by leaving or by being taken out, only what belonged to that circle goes: their yes to it, and the stories from there that they put on their shelf. The child is no longer shown there, also when the other parent stays, until every parent has said yes again. Whoever went stays a parent, and can still say it from the child's page. No longer running the circle changes nothing. Where the profile was made is remembered for older pages, and decides nothing.
+- **When the only parent closes their account,** the profile and its shelf are removed at once. If there is another parent, this one steps back, and the profile stays with the other. Nobody else inherits a child.
+- **Whoever takes a parent out** never hears that there is a child, unless they look after it too.
+- **The shelf** holds stories told by voice in a circle, whose speaker was confirmed and which Sarvam Prism judged a gentle `memory` or `tale`, as for a puppet show. Sad, unsure and unjudged ones can't be put there, and the adult is told why. The adult gives each a title, because the question it answered was never judged.
 - **Seeing it first.** The preview is exactly what the child will get: title, teller, sound and scenes. It carries a mark, and only that mark puts the story on the shelf. If anything about it changes later, such as its scenes or its judgement, or if the adult can no longer hear it, the child can't open it until the adult has looked again.
 - **Taking it back.** When whoever told a story deletes it, it is gone from every shelf. The adult can take it off too.
 - **The child's view** turns the session on that one phone into one that can do five things: see whose shelf it is, see the shelf, open a story, and ask for and give the proof to leave. Everything else is refused by the server, also signing in, a private link and the voice helper, so reloading the page or typing an address changes nothing.
@@ -334,8 +348,8 @@ Anvaya clears up after itself in the database, in file storage and at outside se
 - **19.2** Asking for a clean-up by hand first shows only what would go: how many and how big, never a name or a word. Nothing goes until it is confirmed.
 - **19.3** It works in small batches, can be stopped and run again safely, and never holds up families using the app.
 - **19.4** It finds files that no record points to, and records whose file is missing. The first are removed after a day, but when more than 20, or more than one in ten, look lost, none is, until somebody confirms how many. The second are reported, never guessed at.
-- **19.5** A family's own things are never cleared by age unless that setting has been turned on. It is off by default.
-- **19.6** Closing a circle removes everything in it, everywhere. So does closing an account, apart from what belongs to other people.
+- **19.5** A family's own things are never cleared by age unless that setting has been turned on. It is off by default. Only a circle that somebody closed goes by itself, after its days (11.19).
+- **19.6** Deleting a closed circle removes everything in it, everywhere. So does closing an account, at once, apart from what belongs to other people.
 - **19.7** Everything can be wiped in one go when the hackathon ends. In the live app that needs the app's name typed in, and is never run by a schedule.
 - **19.8** Each run leaves a short record of what kind, how many and when, and nothing else.
 
@@ -350,6 +364,7 @@ A storage and its database both hold the same made-up id. When they don't match,
 | Events and AI jobs that failed                                                   | `KEEP_FAILED_WORK`    | 30 days       |
 | Records of clean-ups, and of what each day cost                                  | `KEEP_RECORDS`        | 90 days       |
 | Circles nobody has opened                                                        | `KEEP_QUIET_CIRCLES`  | `never`       |
+| Circles that somebody closed                                                     | `KEEP_CLOSED_CIRCLES` | 30 days       |
 
 ### 20. Ways in
 
@@ -407,7 +422,7 @@ Whatever somebody shares is looked at before anybody else sees it. Why, what it 
 - **21.16** Two people close it for everybody, and so does one with something serious, but nobody is told by whom. Serious is anything sexual with a child, and intimate pictures shared without a yes. What was reported as sexual with a child stays closed until an admin decides. So does the same file, for its author everywhere and for everybody in the circles where it was reported. For strangers elsewhere it is looked at again at once, and is open only if it is clearly fine by the strictest mark. It closes everywhere, for good, when a look finds it, a second person says so, or an admin agrees. Taking such a report back changes nothing until an admin decides. An intimate picture or film stays closed while it is still in there, whatever the words beside it say, until the report is taken back. Whoever reported something can still say that it is more serious, but not less. Only words that one person reported as intimate open again for the others: when the first look finds nothing at all of that in them, and once there is a second look (23.5), when both its models find them fine as well. Names, the title of a conversation, and the picture of a person always need two.
 - **21.17** Reports are no weapon: only for what reached you, once each, and at most 10 a day.
 - **21.18** Whoever is blocked reaches nobody directly, and never finds out. Directly means a letter, a question or a reply. What they share with the circle is hidden from whoever blocked them.
-- **21.19** A core member can take a post, memory or story out of their circle, and its author keeps it.
+- **21.19** A core member can take a post, memory or story out of their circle, and its author keeps it. A post or a memory can come back when the core member who took it out says so, or an admin whom its author asked. A story can't, nor can what was taken out before there was a way to ask.
 
 **In detail**
 
@@ -599,6 +614,19 @@ At the school Arjun is "Meera's dad", and in the family he is "Chotu". His daugh
 - **30.11** A child is in a circle only while every parent says yes to it. One no is enough, and the other sees only whose yes is missing.
 - **30.12** When a yes is taken back, all that was made for the child goes from that circle at once, also from open screens. It stays its author’s own, and other circles keep theirs.
 - **30.13** A circle can be without children, from the start or later. Then no child can be allowed or named in it, and what was there for one goes.
+- **30.14** A parent whose child is allowed in a circle can take somebody else's post or memory down there. It goes for everybody there at once, also from open screens. Other circles keep theirs. A story told as an answer is only a voice, so there is nothing to take down.
+- **30.15** Its author keeps it, and reads only that somebody there would rather not have it. Every answer is the same as when a core member takes it out, so nobody learns that there is a child or a parent. Only an author who alone runs the circle can work it out. It is no report: no admin hears of it, and nothing is kept for the police.
+- **30.16** It can be shared there again only without its pictures, or after a yes from whoever took it down. The same picture sent anew by the same person, or the same words where there was no picture, stay down too. Nor does a letter to everyone there bring it back: nobody can open one with the same in it, not even one that came before, and its sender reads why in the same words. Nor does it come back as the picture beside its author's name there, though they still see that themselves. A letter to one person is between those two. The yes shares nothing by itself, and the picture beside their name stays hidden there until they choose one anew.
+- **30.17** Whatever is in the way, the answer is the same as for something that isn't there, so nobody learns whether there is a child or a parent. One parent can take down five things a day.
+- **30.18** Its author can ask whoever took it down, and once the two admins. An admin then sees that one thing, as it was when it was taken down, so their yes never opens anything else. When its author changes it meanwhile, the question ends by itself, and they read so. They can ask again once it is as it was. Of two admins at the same moment the first answer counts, and the other one is told to look again. Its author never sees such a case, and whoever took it down, or ever looked after a child with them, can't decide it. What an admin let back stays, for those parents, as long as it says the same.
+- **30.19** The real report stays beside it, also afterwards. A case about a child or an order comes first, and what its author asked waits until that is over.
+- **30.20** Whoever comes into a circle after a parent's yes finds nothing of the child there: not the nickname, nor what was shared for them, nor their name in a tag. Nor can they tell that there is anything, also not by a memory that says there is more in it.
+- **30.21** Every parent in that circle is asked about each of them, and only their yes opens it. Who said "not now" is told to nobody.
+- **30.22** Coming back is coming anew. Somebody without an account counts from when they were added, and "Yes, that's them" opens no more than a parent had already allowed. An earlier yes stays good for whoever was there.
+- **30.23** Until somebody has said whose child it is, only the parents see the child in a circle, and all that was made for them. Until then nothing can be sent in the child's name to one of the others there. Whoever has no account can still open what they were asked by link.
+- **30.24** Where both parents are, and both have said yes, nobody else has to be asked, unless somebody was asked there first. It stays so when one of them leaves and says yes again.
+- **30.25** Whoever is asked reads the nickname and answers once. A parent sees only whom they asked, and never that somebody said no.
+- **30.26** After a no the child stays hidden there until an admin has decided, whoever says yes. A child whom others saw already stays until then. Seven days after the first question an admin looks, whether somebody said no or nobody answered.
 
 - **A circle that an admin has closed for now** (22.10) shows nobody its children, nor their parents its name. Nothing of theirs ends meanwhile, but by a parent’s no, and it is all there again once it is open. Whoever is asked to be a parent meanwhile hears of it too, by its name only if they were in it themselves, and else as a circle that is closed for now. If they say yes to being a parent and nothing about that circle, what is there for the child stays hidden once it opens, and ends only with a no. With their yes it is all there again.
 - **No parent decides as an admin** about what was ever made for a child of theirs, whichever of the two made it, whoever it is for by now, whenever they said yes, and also once they have stepped back. For that alone we remember which adults were ever a parent of the same child, under a mark that isn’t the child’s id. It is all that is left once a profile is removed, and nothing leads from it to the child.
@@ -612,7 +640,12 @@ At the school Arjun is "Meera's dad", and in the family he is "Chotu". His daugh
 - **Naming a child:** only where the child is allowed. Whoever reads "Kuttima's dad" reads that there is a Kuttima, so that takes the yes of every parent, for the parents themselves too. They hear `child_not_allowed_here`, and allow the child first. Others hear `not_found`, as for a child there is none of. What somebody types in their own words is theirs, and we don't look for names in it.
 - **When somebody leaves,** their tag goes with them, and coming back means saying it again. Their name goes from the tags of others, and so does a child's when the child is no longer allowed there, at once and from everybody's tag. "Kuttima's dad" is then "dad". A new yes doesn't put it back.
 - **Allowed** means that every parent has said yes to that circle. Each says it for themselves, for a circle they are in, or for one that the other parent has said yes to. So both see the names of those circles, also of one that only the other is in. A yes to one circle says nothing about the next.
-- **Where a child is allowed,** everybody in the circle sees the nickname and which parents are there. A parent who isn't in the circle isn't named. The child is still no member.
+- **Somebody new in the circle.** A parent's first yes to a circle is for everybody who is there at that moment, and pressing it again adds nobody. Each time somebody comes into a circle has an id of its own, whether they join, are added without an account, or come back, and a parent's answer names that one time. So no clock decides, and an answer about somebody who has left and come back since opens nothing. Until every parent in the circle has said yes, all that is for the child there is hidden from them: posts, letters, the name on a tag, and a question with all that was told to it, because an answer often says the child's name. They are left out of who will see something, no count, news or ring tells them of it, and the child's id is `not_found`. What they said themselves stays theirs. Nor can a parent ask one of them something for the child, or write them a letter for the child, before that yes: it would lie hidden from them, and nobody would know.
+- **What a parent is asked:** whether somebody new may see the child: "Let Ravi see Kuttima", or "Not now". No answer means no. After "not now" nobody asks again, but the yes is still there to be given, on the child's page. After a yes for somebody, only a no to the whole circle takes it back, or "Not them". The other parent sees only whose yes is missing.
+- **A parent who isn't in that circle** hears that somebody new is there, and that the other parent decides. They don't read who it is, because that would tell them who is in a circle that isn't theirs. They can say no to the whole circle at any time, as before. A "not now" or "Not them" that they said while they were still there goes with them, or nobody could ever let that person in. It opens nothing by itself: whoever is left has to say yes to exactly this time that somebody came. When no parent is in the circle, whoever comes sees nothing of the child. This was decided for now, and the owners may change it.
+- **Whoever takes a place that was already there** could be anybody with the link. So the yes to that place waits until each parent there has said "Yes, that's them" themselves. If the place came after a parent's yes, that sentence opens nothing, and the parent is asked. "Not them" from a parent closes the child to them, until that parent says yes to showing the child.
+- **Nothing opens by the back door:** when a parent says no to the circle or steps back, or the profile is removed, what a newcomer couldn't see until then stays hidden from them, though it is for no child any more. If a parent takes the child off a post themselves, it is a post like any other. A story told to a question that was for the child is hidden only from whoever was new at that moment, not from whoever comes after the no.
+- **Where a child is allowed,** everybody in the circle who isn't new to the child sees the nickname and which parents are there. A parent who isn't in the circle isn't named. The child is still no member.
 - **Who hears that something happened:** only whoever can see it. Open screens of others stay quiet about a new profile, a first yes of two, somebody who is asked, and a new nickname that they have on nothing made for the child.
 - **What is refused:** to a child's own parents we say `child_not_allowed_here`. Everybody else hears what they would hear if there were no such child, and as quickly.
 - **What goes with a yes:** posts for the child are no longer shared with that circle, and stay their author's own. So are questions in the child's name, when there are any. Letters that wait are taken back. One that has landed stays with its reader, without the nickname. All of it goes through the one place of 27, in the same transaction. A new yes brings nothing back. So a question that was kept back can't be handed over to somebody else either: that is refused with `kept_back`, and they ask it anew. They alone read on the question that it was kept back. Nobody but its asker and the child’s parents can answer such a question, or one that waits for a parent’s yes, nor leave it or add a side to it: they hear `not_found`, as for one that never was. What its asker added to it is hidden with it. Whoever was just recording an answer keeps the recording as their own. A story that was told before stays, and so does what can be said to it.
@@ -622,8 +655,23 @@ At the school Arjun is "Meera's dad", and in the family he is "Chotu". His daugh
 - **A shelf each:** what a parent puts there comes from what only they can hear. So each has a shelf of their own for the child, and a phone they hand over shows theirs. The other never learns what is on it.
 - **A circle without children** says so to everybody in it. Only a core member changes it. Making it one takes every yes and all that was made for a child away. Changing it back brings nothing back.
 - **What there was before:** whoever made a profile is its one parent. The child is allowed in those circles where that parent has already shared something for them, and in no other, not even where the profile was made. So nothing that is shared goes, and nobody new learns of a child. A letter alone counts as no yes, because only its readers saw it. Each shelf belongs to whoever made it.
-- **Memories** are no part of it: one can be shared where a child isn't allowed, but what was made for the child in it is left out for everybody else.
+- **Memories** are no part of it: one can be shared where a child isn't allowed, but what was made for the child in it is left out for everybody else. "There is more in it" never counts it either, so nothing about a child makes those words come or go. Somebody may then not hear that a memory holds more.
 - **What we can't promise:** we can't know whether somebody is a parent. We have their word, and that of the other parent.
+
+**Whose child it is (30.23 to 30.26).** Anybody can say that they are the parent of a child. So we ask them first who looks after the child. Where both parents are and both have said yes, that is enough. Whoever looks after a child alone chooses somebody in that circle, who is asked, "Is Meera a parent or guardian of Bujji?", as we ask "Is this really Appa?".
+
+- **Who can be asked:** somebody with an account who is in that circle, was never a parent of the child, and was shown the child by the parents. Each parent can ask five in each circle, and all who ever were its parents ten together. Each person is asked once. They hear nothing of it from somebody they blocked.
+- **"I look after them alone" opens nothing.** It only chooses the way through the page. We keep it nowhere and tell it to nobody. Where the other parent isn't in that circle, or hasn't answered, somebody there can be asked as well. Each circle is confirmed by itself.
+- **Nobody to ask.** Where only the parents have an account, there is nobody the child would be hidden from. It begins to count once somebody with an account comes, and what was sent to somebody without one stays open until they join.
+- **Asked once, two yeses are no longer enough there,** for that child or another one of theirs, until others see the child whom it was about.
+- **Nobody is stuck, and nothing tells why.** A parent can ask somebody else, up to five. Seven days after the first question in a circle an admin looks if others still don't see the child, the same after a no as after no answer. Before that they hear of no no, because an early look would only ever come after one. A yes meanwhile opens it at once, unless somebody said no. Of a no about a child whom others see they hear at once.
+- **The question is about a parent who is there.** If whoever asked steps back or leaves, it is about the other one from then on, under another id, so no answer about one ever counts for the other.
+- **A new profile begins nothing anew.** A no is about whoever says that the child is theirs, in this circle, and never about the other parent. Every child of theirs who is new there after it waits for an admin, whoever says yes, with or without a second parent, until an admin has let through the one it was about. A child whom others saw already stays, and a later yes never hides one. For that we remember in which circle somebody was asked about which mark, and who said no about whom, for the admins alone.
+- **It goes when the circle is gone for good.** While a circle is deleted and can still be brought back, the no stays, and no admin sees it or decides. Otherwise it could be washed away.
+- **From before.** A child who was in a circle before we asked stays there. The parent is asked calmly, and nothing is taken away.
+- **What stays:** taking the child out and back in changes nothing about a yes or a no.
+- **The admins** read that there is a doubt, and not whose. With a reason, which is written down, they see who says that they are the parent and who said no, if anybody did. Whoever was ever a parent of the child, or was ever in that circle, hears nothing of it and decides nothing. If that is both admins, the child stays hidden until somebody in the circle says yes, and after a no for good. The doubt stays when the profile is removed. It closes no account by itself.
+- **What it doesn't show.** It is no proof of an identity or of the right to look after a child, and no such right follows from it. We show only the admins that somebody said no, and never tell a parent or anybody else.
 
 ## Stage 6 in detail: the shadow theatre
 
@@ -666,34 +714,34 @@ Sarvam's product list has no image or video generation. Sarvam directs the scene
 
 ## Data
 
-| Owner        | Tables                                                                                                                                |
-| ------------ | ------------------------------------------------------------------------------------------------------------------------------------- |
-| Circles      | person, circle, circle_member, call_name, invitation, member_confirmation, tag                                                        |
-| Stories      | thread, turn, link, heard                                                                                                             |
-| Trash        | file_to_delete                                                                                                                        |
-| Media        | media, upload_day                                                                                                                     |
-| Events       | event                                                                                                                                 |
-| Posts        | post, post_circle, post_media                                                                                                         |
-| Letters      | letter, letter_delivery, letter_media, letter_draft, letter_draft_media                                                               |
-| Memories     | memory, memory_circle, memory_thing                                                                                                   |
-| Voices       | voice, voice_circle                                                                                                                   |
-| Readings     | reading                                                                                                                               |
-| Timelines    | timeline_key, seen                                                                                                                    |
-| Theatre      | show_choice                                                                                                                           |
-| Words        | kept_word, word_keeper                                                                                                                |
-| Consent      | consent                                                                                                                               |
-| Sessions     | session, password_reset                                                                                                               |
-| Guessing     | guess                                                                                                                                 |
-| Sending      | sent_once                                                                                                                             |
-| Passkeys     | passkey, passkey_challenge, recovery_code, known_phone                                                                                |
-| Jobs         | job, spending, spending_share, served, derived (transcripts, translations, scenes, suggestions), letter_job, letter_made, reading_job |
-| Children     | child, child_shelf, child_view, guardian, child_circle, was_parent                                                                    |
-| Helper       | helper_conversation, helper_day                                                                                                       |
-| Safety       | safety_check, safety_left, safety_look, safety_spending, closed_file, report, block, taken_out, child_case                            |
-| Admins       | admin_case, admin_closure, admin_session, admin_record                                                                                |
-| Housekeeping | clean_up, storage_pair                                                                                                                |
-| Screens      | change, hang_up                                                                                                                       |
-| Files        | file_link, file_place                                                                                                                 |
+| Owner        | Tables                                                                                                                                         |
+| ------------ | ---------------------------------------------------------------------------------------------------------------------------------------------- |
+| Circles      | person, circle, circle_member, call_name, invitation, member_confirmation, tag                                                                 |
+| Stories      | thread, turn, link, heard                                                                                                                      |
+| Trash        | file_to_delete                                                                                                                                 |
+| Media        | media, upload_day                                                                                                                              |
+| Events       | event                                                                                                                                          |
+| Posts        | post, post_circle, post_media                                                                                                                  |
+| Letters      | letter, letter_delivery, letter_media, letter_draft, letter_draft_media                                                                        |
+| Memories     | memory, memory_circle, memory_thing                                                                                                            |
+| Voices       | voice, voice_circle                                                                                                                            |
+| Readings     | reading                                                                                                                                        |
+| Timelines    | timeline_key, seen                                                                                                                             |
+| Theatre      | show_choice                                                                                                                                    |
+| Words        | kept_word, word_keeper                                                                                                                         |
+| Consent      | consent                                                                                                                                        |
+| Sessions     | session, password_reset                                                                                                                        |
+| Guessing     | guess                                                                                                                                          |
+| Sending      | sent_once                                                                                                                                      |
+| Passkeys     | passkey, passkey_challenge, recovery_code, known_phone                                                                                         |
+| Jobs         | job, spending, spending_share, served, derived (transcripts, translations, scenes, suggestions), letter_job, letter_made, reading_job          |
+| Children     | child, child_shelf, child_view, guardian, child_circle, child_shown, kept_from, was_parent, whose_child, child_known, child_asked, child_doubt |
+| Helper       | helper_conversation, helper_day                                                                                                                |
+| Safety       | safety_check, safety_left, safety_look, safety_spending, closed_file, report, block, taken_out, taken_down, child_case                         |
+| Admins       | admin_case, admin_closure, admin_session, admin_record                                                                                         |
+| Housekeeping | clean_up, storage_pair                                                                                                                         |
+| Screens      | change, hang_up                                                                                                                                |
+| Files        | file_link, file_place                                                                                                                          |
 
 A person is separate from a login, so Appa can exist before he joins. Link and invitation tokens are stored only as fingerprints made with our own secret, so after a new `LINK_SECRET` none works that was sent before. So are recovery codes and what a phone is asked to sign. Of a passkey, only the public half is kept. Passwords are handled by Supabase, never by Anvaya.
 

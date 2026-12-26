@@ -1,6 +1,6 @@
 import { afterEach, beforeEach, describe, expect, it } from 'vitest'
 import { PASSWORD, relativeIn, setRole } from '../support/circles'
-import { closeAccount, closeCircle } from '../support/closing'
+import { closeAccount, closeCircle, goesForGood } from '../support/closing'
 import { clearedIn, daysPass, everything } from '../support/housekeeping'
 import {
   goingTo,
@@ -90,6 +90,7 @@ it('closing a circle takes the letters to everyone, stops those on their way, an
   const coming = await sending('Never arrives', { sendAs: tomorrow() })
   const emails = await emailsSoFar()
   must(await closeCircle(arjun.call, circle, 'Raman family', { password: PASSWORD }))
+  await goesForGood(world)
   world.clock.pass({ days: 2 })
   await world.tick()
 

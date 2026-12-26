@@ -250,6 +250,14 @@ describe('changing and taking away', () => {
     flow.close()
   })
 
+  it('takes their own memory away', async () => {
+    const seeMemory = yes({ id: 'm', owner: post.author, circles: [], things: [] })
+    const { backend, flow } = await open({ seeMemory, deleteMemory: yes({ done: true }) }, { kind: 'memory', id: 'm' })
+    await flow.takeAway()
+    expect(backend.asked.at(-1)).toEqual({ name: 'deleteMemory', input: { memoryId: 'm' } })
+    expect(flow.now()).toMatchObject({ data: { doing: { is: 'taken_away' } } })
+  })
+
   it('takes a post away, or a letter back before it lands', async () => {
     const { flow } = await open({ deletePost: yes({ done: true }) })
     await flow.takeAway()

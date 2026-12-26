@@ -1,6 +1,7 @@
 import { ChildId, CircleId, LetterId, MemoryId, PostId, ThreadId, TurnId } from '@anvaya/shared'
+import { Fragment } from 'react'
 import type { ReactNode } from 'react'
-import { useChildsPhone } from '../../web/src/flows'
+import { isAnybodys, useChildsPhone, useWhoIsHere } from '../../web/src/flows'
 import { useLanguage } from './copy'
 import { NothingHere } from './parts/nothing-here'
 import { useAddress } from './router'
@@ -10,10 +11,15 @@ import { AnswerScreen } from './screens/answer'
 import { AskScreen } from './screens/ask'
 import { BlockingScreen } from './screens/blocking'
 import { ChildViewScreen } from './screens/child-view'
+import { CareScreen } from './screens/care'
 import { ChildScreen } from './screens/child'
 import { ChildrenScreen } from './screens/children'
+import { CloseAccountScreen } from './screens/close-account'
+import { ComeBackScreen } from './screens/come-back'
 import { CircleScreen } from './screens/circle'
 import { ForTheShelfScreen } from './screens/for-the-shelf'
+import { DeleteCircleScreen } from './screens/delete-circle'
+import { DeletedCirclesScreen } from './screens/deleted-circles'
 import { GatheringScreen } from './screens/gathering'
 import { CirclesScreen } from './screens/circles'
 import { HomeScreen } from './screens/home'
@@ -25,11 +31,14 @@ import { MyTagScreen } from './screens/my-tag'
 import { MyVoiceScreen } from './screens/my-voice'
 import { NewMemoryScreen } from './screens/new-memory'
 import { NewPasswordScreen } from './screens/new-password'
+import { OurWordsScreen } from './screens/our-words'
 import { PostScreen } from './screens/post'
 import { ReportScreen } from './screens/report'
 import { ReportsScreen } from './screens/reports'
+import { SayToScreen } from './screens/say-to'
 import { SideScreen } from './screens/side'
 import { SignUpScreen } from './screens/sign-up'
+import { TakenOutScreen } from './screens/taken-out'
 import { TellScreen } from './screens/tell'
 import { ThingScreen } from './screens/thing'
 import { TimelineScreen } from './screens/timeline'
@@ -43,8 +52,12 @@ const PLACES = new Map<string, ReactNode>([
   ['/me/memory', <NewMemoryScreen key="/me/memory" />],
   ['/me/voice', <MyVoiceScreen key="/me/voice" />],
   ['/letters', <LettersScreen key="/letters" />],
+  ['/me/deleted-circles', <DeletedCirclesScreen key="/me/deleted-circles" />],
+  ['/me/close', <CloseAccountScreen key="/me/close" />],
+  ['/come-back', <ComeBackScreen key="/come-back" />],
   ['/me/ways-in', <WaysInScreen key="/me/ways-in" />],
   ['/me/reports', <ReportsScreen key="/me/reports" />],
+  ['/me/taken-out', <TakenOutScreen key="/me/taken-out" />],
   ['/me/blocked', <BlockingScreen key="/me/blocked" />],
   ['/admin', <AdminScreen key="/admin" />],
   ['/answer', <AnswerScreen key="/answer" />],
@@ -54,7 +67,10 @@ const PLACES = new Map<string, ReactNode>([
 ])
 
 const OF_A_CIRCLE = new Map<string | undefined, typeof CircleScreen>([
+  ['care', CareScreen],
   ['invite', InviteScreen],
+  ['words', OurWordsScreen],
+  ['delete', DeleteCircleScreen],
   ['aloud', AloudScreen],
   ['who', MyTagScreen],
 ])
@@ -64,7 +80,18 @@ export function App() {
   const isAChilds = useChildsPhone()
   // Or English is there for a moment, before the words of another language.
   if (!isReady) return null
-  return isAChilds ? <ChildViewScreen /> : <Place />
+  return isAChilds ? <ChildViewScreen /> : <TheirPlace />
+}
+
+/** What somebody typed into a page goes with them. */
+function TheirPlace() {
+  const { pathname } = new URL(useAddress(), window.location.origin)
+  const who = useWhoIsHere()
+  return (
+    <Fragment key={isAnybodys(pathname) ? 'anybody' : who}>
+      <Place />
+    </Fragment>
+  )
 }
 
 function Place() {
@@ -82,9 +109,12 @@ function Place() {
     return <AskScreen key={address} start={start} />
   }
   if (pathname === '/children') return <ChildrenScreen key={address} from={given('circle')} />
-  if (pathname === '/post') return <PostScreen key={address} circleId={given('circle')} childId={given('child')} />
+  if (pathname === '/post') {
+    const from = { circleId: given('circle'), childId: given('child'), personId: given('person') }
+    return <PostScreen key={address} {...from} />
+  }
   if (pathname === '/report') return <ReportScreen key={address} asked={searchParams} />
-  return <OneOf pathname={pathname} added={searchParams.get('added')} />
+  return <OneOf pathname={pathname} asked={searchParams} />
 }
 
 interface More {
@@ -92,6 +122,8 @@ interface More {
   then: string | undefined
   which: string | undefined
   isNew: boolean
+  /** `?in=`, where the page they come from shows it. */
+  circleIds: CircleId[]
 }
 type Show = (id: string, more: More) => ReactNode
 
@@ -108,13 +140,22 @@ const ONE = new Map<string, Show>([
     'threads',
     withId(ThreadId, (id, { then, isNew }) => {
       if (then === 'tell') return <TellScreen key={id} threadId={id} />
+      if (then === 'say') return <SayToScreen key={id} threadId={id} />
       if (then === 'side') return <SideScreen key={id} threadId={id} />
       return <GatheringScreen key={id} threadId={id} isNew={isNew} />
     }),
   ],
-  ['posts', withId(PostId, (id) => <ThingScreen key={id} which={{ kind: 'post', id }} />)],
+  [
+    'posts',
+    withId(PostId, (id, { circleIds }) => <ThingScreen key={id} which={{ kind: 'post', id }} circleIds={circleIds} />),
+  ],
   ['letters', withId(LetterId, (id) => <ThingScreen key={id} which={{ kind: 'letter', id }} />)],
-  ['memories', withId(MemoryId, (id) => <ThingScreen key={id} which={{ kind: 'memory', id }} />)],
+  [
+    'memories',
+    withId(MemoryId, (id, { circleIds }) => (
+      <ThingScreen key={id} which={{ kind: 'memory', id }} circleIds={circleIds} />
+    )),
+  ],
   [
     'children',
     withId(ChildId, (id, { then, which }) => {
@@ -136,7 +177,8 @@ function withId<T>(kind: Reads<T>, show: (id: T, more: More) => ReactNode): Show
   }
 }
 
-function OneOf({ pathname, added }: { pathname: string; added: string | null }) {
+function OneOf({ pathname, asked }: { pathname: string; asked: URLSearchParams }) {
   const [, place = '', id = '', then, which] = pathname.split('/')
-  return ONE.get(place)?.(id, { then, which, isNew: added !== null }) ?? <NothingHere />
+  const circleIds = asked.getAll('in').flatMap((given) => CircleId.safeParse(given).data ?? [])
+  return ONE.get(place)?.(id, { then, which, isNew: asked.has('added'), circleIds }) ?? <NothingHere />
 }

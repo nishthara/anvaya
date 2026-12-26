@@ -34,14 +34,17 @@ export function AdminDecide({ state, flow }: AdminCaseProps) {
           </button>
         )}
       </div>
-      <AdminClosing
-        state={state}
-        flow={flow}
-        reason={reason}
-        done={() => {
-          setReason(undefined)
-        }}
-      />
+      {/* Nobody reported anybody there, so there is nobody to close. */}
+      {one.why !== 'taken_down' && (
+        <AdminClosing
+          state={state}
+          flow={flow}
+          reason={reason}
+          done={() => {
+            setReason(undefined)
+          }}
+        />
+      )}
     </>
   )
 }

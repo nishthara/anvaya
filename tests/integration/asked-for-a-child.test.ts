@@ -5,6 +5,7 @@ import { relativeIn } from '../support/circles'
 import type { Someone } from '../support/circles'
 import { asks, seeThread, tells } from '../support/conversations'
 import { everything } from '../support/housekeeping'
+import { letsAllSee } from '../support/parents'
 import { appaIn, arjunStartsACircle, ask, must, QUESTION } from '../support/people'
 import { found, report } from '../support/safety'
 import { createWorld } from '../support/world'
@@ -73,6 +74,7 @@ it('whoever can’t read the question isn’t told for whom it was', async () =>
   await world.settle()
   const ravi = await relativeIn(world, circle, 'Ravi')
   const suresh = await relativeIn(world, circle, 'Suresh')
+  await letsAllSee(meera.call, family.child.id)
   expect(await found(suresh.call, circle)).toContain('Kuttima')
   for (const { call } of [kavya, ravi]) must(await report(call, { kind: 'turn', id: thread.turns[0]?.id ?? '' }))
   await world.settle()

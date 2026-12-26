@@ -13,6 +13,8 @@ const OPENED_MS = 15_000
 export interface AfterSharing extends Flow<Shared[]> {
   begin: (things: Shared[]) => void
   close: () => void
+  /** At all of them, also at what nothing more was expected of. */
+  lookAgain: () => Promise<void>
   stop: (id: string) => Promise<void>
 }
 
@@ -36,8 +38,9 @@ export function createAfterSharing(call: Call): AfterSharing {
     timer = setTimeout(() => void look(), left.some(isBeingChecked) ? CHECKED_MS : OPENED_MS)
   }
 
-  async function look(): Promise<void> {
-    const asked = state.now().filter((one) => !isDone(one) && (isBeingChecked(one) || one.waits.length > 0))
+  async function look(isAll = false): Promise<void> {
+    const mayChange = (one: Shared) => isAll || isBeingChecked(one) || one.waits.length > 0
+    const asked = state.now().filter((one) => !isDone(one) && mayChange(one))
     const seen = new Map((await Promise.all(asked.map((one) => sharing.lookAgain(one)))).map((one) => [one.id, one]))
     if (!isOpen) return
     // They may have stopped one meanwhile.
@@ -57,6 +60,7 @@ export function createAfterSharing(call: Call): AfterSharing {
       isOpen = false
       clearTimeout(timer)
     },
+    lookAgain: () => look(true),
     async stop(id) {
       const one = state.now().find((thing) => thing.id === id)
       const [first] = one?.waits.map(({ opensAt }) => opensAt).sort() ?? []

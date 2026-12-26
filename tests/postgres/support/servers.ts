@@ -24,6 +24,8 @@ export interface Server {
   browser: (linkUrl?: string, address?: string) => Call
   tick: () => Promise<void>
   settle: () => Promise<void>
+  /** As every night. */
+  cleanUp: () => Promise<unknown>
 }
 
 type Limits = { admins?: string[] } & Pick<
@@ -36,6 +38,7 @@ type Limits = { admins?: string[] } & Pick<
   | 'circlePeopleMax'
   | 'circleCoreMax'
   | 'circlesPerPersonMax'
+  | 'keep'
   | 'tales'
   | 'safetyWaitMs'
   | 'hasSecondLook'
@@ -119,7 +122,7 @@ export function createOutside({ port }: Pick<RealDatabase, 'port'>, signIn: Sign
       const outward = { email: sendsEmail ? email : null, live: live ?? null }
       const secondLook = limits.hasSecondLook ? safety : null
       const ports = { database: port, signIn, files, ai, safety, secondLook, copies, ...outward }
-      const { app, tick } = createAnvaya(ports, settings)
+      const { app, tick, cleanUp } = createAnvaya(ports, settings)
       return {
         browser: (linkUrl, address = nextAddress()) => {
           const send = (request: Request) => {
@@ -129,6 +132,7 @@ export function createOutside({ port }: Pick<RealDatabase, 'port'>, signIn: Sign
           return openBrowser({ send, linkUrl }).call
         },
         tick: () => begins(tick()),
+        cleanUp: () => begins(cleanUp({ confirm: true })),
         async settle() {
           while (working.length > 0) await Promise.all(working.splice(0))
         },

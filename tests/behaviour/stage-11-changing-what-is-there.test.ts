@@ -1,9 +1,9 @@
 import type { Circle } from '@anvaya/shared'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import type { Call } from '../../web/src/api/client'
-import { addMember, invitationFor, invite, membersOf, relativeIn, send, setRole } from '../support/circles'
+import { addMember, invitationFor, invite, membersOf, relativeIn, send, setRole, startAlone } from '../support/circles'
 import type { Relative, Someone } from '../support/circles'
-import { closeCircle } from '../support/closing'
+import { closeCircle, closePlainly } from '../support/closing'
 import { linkToPlace } from '../support/confirming'
 import { atHome } from '../support/home'
 import type { List } from '../support/home'
@@ -148,7 +148,10 @@ describe('11. Circles and profiles: changing what is there', () => {
     expect(await consents(arjun)).toEqual([])
   })
 
-  it('11.12 Closing a circle needs its exact name and a fresh proof of who they are.', async () => {
+  it('11.12 Closing a circle needs its exact name and a fresh proof of who they are. When there is nothing in it that they know of, a yes is enough.', async () => {
+    const fresh = must(await startAlone(arjun, 'Neighbours'))
+    must(await closePlainly(arjun, fresh))
+    expect(await closePlainly(arjun, circle)).toMatchObject({ error: 'circle_not_empty' })
     expect((await closeCircle(arjun, circle, circle.name, { password: 'not-his-password' })).ok).toBe(false)
     expect((await closeCircle(arjun, circle, 'Another name')).ok).toBe(false)
     must(await arjun('seeCircle', { circleId: circle.id }))

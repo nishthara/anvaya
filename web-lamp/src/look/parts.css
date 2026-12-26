@@ -218,6 +218,12 @@ video.seen {
   padding-inline-start: 16px;
   border-inline-start: var(--line) solid var(--plum);
 }
+/* What is said there now, so that the next button doesn't move under a finger. */
+.where-a-button-was {
+  display: grid;
+  align-items: center;
+  min-height: var(--press);
+}
 /* One line between two of them is enough. */
 .plainly + .plainly {
   border-top: 0;
@@ -225,6 +231,14 @@ video.seen {
 }
 /* Asked before anything else on a dark page. */
 .night .on-paper .soft {
+  color: var(--soft);
+}
+.night .on-paper .press {
+  border-color: var(--night);
+  color: var(--night);
+}
+.night .on-paper .press:disabled {
+  border-color: var(--soft);
   color: var(--soft);
 }
 .on-paper {

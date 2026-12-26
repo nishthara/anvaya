@@ -1,10 +1,11 @@
 import type { ChildId, TurnId } from '@anvaya/shared'
 import { useState } from 'react'
-import { usePreview } from '../../../web/src/flows'
+import { usePreview, useShow } from '../../../web/src/flows'
 import type { PreviewState, PreviewTrouble } from '../../../web/src/flows'
 import { useLanguage, useWords } from '../copy'
 import { Field } from '../parts/fields'
 import { NotNow, Page } from '../parts/page'
+import { ChooseShow } from '../parts/puppet-show'
 import { ShowOf } from '../parts/show'
 import { PlayButton, SoundTrouble } from '../parts/sound'
 import { Link } from '../../../web-grey/src/router'
@@ -15,18 +16,25 @@ type At<Show> = Extract<PreviewState, { show: Show }>
 /** A parent looks at a story as their child would get it, and then puts it on the shelf. */
 export function ForTheShelfScreen({ childId, turnId }: { childId: ChildId; turnId: TurnId }) {
   const [state, flow] = usePreview(childId, turnId)
-  if (state.show === 'title') return <Title state={state} flow={flow} />
+  if (state.show === 'title') return <Title state={state} flow={flow} turnId={turnId} />
   if (state.show === 'preview') return <Preview state={state} flow={flow} />
   if (state.show === 'on_shelf') return <Done state={state} />
   return <NotNow show={state.show} again={() => void flow.open()} />
 }
 
-function Title({ state: { child, title, isBusy, gettingReady, trouble }, flow }: { state: At<'title'>; flow: Flow }) {
+interface TitleProps {
+  state: At<'title'>
+  flow: Flow
+  turnId: TurnId
+}
+
+function Title({ state: { child, title, isBusy, gettingReady, trouble }, flow, turnId }: TitleProps) {
   const copy = useWords()
   const [typed, setTyped] = useState(title)
   const { name } = child
   return (
     <Page title={copy.shelf.title({ name })} who="child" back={`/children/${child.id}`}>
+      <PuppetsFirst turnId={turnId} child={name} />
       <form
         className="stack roomy"
         onSubmit={(event) => {
@@ -53,6 +61,21 @@ function Title({ state: { child, title, isBusy, gettingReady, trouble }, flow }:
         </button>
       </form>
     </Page>
+  )
+}
+
+/** Only for whoever may choose the puppets, and while nobody has looked at them. */
+function PuppetsFirst({ turnId, child }: { turnId: TurnId; child: string }) {
+  const [{ words: copy, langs }] = useLanguage()
+  const [state, flow] = useShow(turnId, 'asker')
+  if (state.show !== 'ready' || state.data.is !== 'to_look_at') return null
+  return (
+    <section className="stack">
+      <p lang={langs.puppets.forShelf} data-step="puppets.first">
+        {copy.puppets.forShelf({ child })}
+      </p>
+      <ChooseShow page={state.data} flow={flow} />
+    </section>
   )
 }
 

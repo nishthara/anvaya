@@ -7,6 +7,8 @@ export const KEEP = {
   failedWork: 30,
   records: 90,
   quietCircles: 'never',
+  /** Those that somebody who ran them closed. Until then they can bring them back. */
+  closedCircles: 30,
 } as const
 
 export type Kind = keyof typeof KEEP

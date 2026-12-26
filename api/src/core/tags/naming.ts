@@ -1,5 +1,5 @@
 import type { ChildId, CircleId, NewTag, PersonId } from '@anvaya/shared'
-import { isAllowedInAll, isParentOf, isWithoutChildren } from '../../access/children-here'
+import { isAllowedInAll, isHiddenFrom, isParentOf, isWithoutChildren } from '../../access/children-here'
 import { holdChild } from '../../access/own-child'
 import type { DatabasePort } from '../../integrations/ports'
 
@@ -34,16 +34,19 @@ async function whyNotChild(tx: DatabasePort, childId: ChildId, { circleId, by }:
 }
 
 /**
- * Where the child isn't allowed it is as if there were none, and as quickly: only then would somebody wait for whatever
- * is just happening to the child.
+ * Where the child isn't allowed, or is hidden from them, it is as if there were none, and as quickly: only then would
+ * somebody wait for whatever is just happening to the child.
  */
 async function whyNotOthersChild(
   tx: DatabasePort,
   { childId, circleId, by }: { childId: ChildId; circleId: CircleId; by: PersonId },
 ): Promise<'not_found' | null> {
-  if (!(await isAllowedInAll(tx, childId, [circleId]))) return 'not_found'
+  const isThere = async () =>
+    (await isAllowedInAll(tx, childId, [circleId])) &&
+    (await tx.query(`select 1 where ${isHiddenFrom('$1', '$2', '$3')}`, [childId, circleId, by])).length === 0
+  if (!(await isThere())) return 'not_found'
   await holdChild(tx, by, childId)
-  return (await isAllowedInAll(tx, childId, [circleId])) ? null : 'not_found'
+  return (await isThere()) ? null : 'not_found'
 }
 
 async function isIn(tx: DatabasePort, personId: PersonId, circleId: CircleId): Promise<boolean> {

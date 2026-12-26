@@ -63,7 +63,7 @@ Every error looks like this, as `application/problem+json` ([RFC 9457](https://w
 
 Go by `code`. `title` is only the usual words for the status. `city_needed` also has `people`, whose city is missing. `still_working` means that a recording is still being cleaned, so ask again in a moment. `children_full` means that this adult already keeps 12 children's profiles, in all their circles together, so one has to be removed first. `too_many_circles` means that this person is already in as many circles as one can be, so they have to leave one before they start or join another. `left_circle` means that a post or a memory can't change while it is shared with a circle its owner is no longer in. `already_sent` means that something else was sent under the same [`sendId`](#sending-again-when-no-answer-came). `too_long_to_share` means that checking a recording or film in a post, a letter or a memory would take more than one person's part of a day, so nothing was saved. `check_needed` means that they haven't agreed yet that what they share is checked first, so nothing was shared. `still_an_admin` means that the settings of Anvaya still name this account, so it has to be taken out of there before it can close. `you_blocked_them` and `taken_out` say why something can't go to a person or a circle. `too_many_files` means that this person, or everybody who answers through the links of the same person, has sent as much as one may in a day, and `storage_full` that they keep as much as one may in all, so something has to be deleted first. `not_ready` means that something isn't set up here, and asking again won't help. Nothing else is ever said about what went wrong. The codes, each with its status, are in `shared/src/errors.ts`.
 
-Around a question there are four more. `no_story_yet` means that the circle can't hear a story there so far, so there is nothing to add a side to. `sides_full` means that this person has added 5 sides to one gathering, and deleting one makes room. `not_waiting` means that a question can't be handed over, because its story was told or somebody else, who can still answer, was asked instead. `kept_back` means that it was asked for a child who was kept out of that circle since: nobody but whoever asked can open it any more, so it can only be asked anew. Its question says `isKeptBack: true` to them alone.
+Around a question there are four more. `no_story_yet` means that the circle can't hear a story there so far, so there is nothing to add a side to. From `reply` with `onlyAsReply` it means that there is no story that they can hear. `sides_full` means that this person has added 5 sides to one gathering, and deleting one makes room. `not_waiting` means that a question can't be handed over, because its story was told or somebody else, who can still answer, was asked instead. `kept_back` means that it was asked for a child who was kept out of that circle since: nobody but whoever asked can open it any more, so it can only be asked anew. Its question says `isKeptBack: true` to them alone.
 
 The checks run in this order, and the first that fails is the answer:
 
@@ -71,9 +71,10 @@ The checks run in this order, and the first that fails is the answer:
 2. Is there such an address? `404 not_found`. With another method? `405 method_not_allowed`, and `Allow` lists the ones there are
 3. Does it come from our own website or app? `403 wrong_origin`
 4. Is it JSON? `415 json_needed`
-5. Who is asking? `401 sign_in_required`, with `WWW-Authenticate: Session`. Also when the secret of a link or an invitation is missing. When a private link's secret is no good, `410 link_unusable`
-6. May they? `404 not_found`, exactly as if it didn't exist
-7. Is everything there, and in the right shape? `400 invalid_request`. An invitation's secret is only looked at after this, so its `410 link_unusable` comes last
+5. Who is asking? `401 sign_in_required`, with `WWW-Authenticate: Session`. Also when the secret of a link or an invitation is missing. Somebody else than [the page believes](#who-the-page-is-for)? `409 somebody_else_here`
+6. Is a private link's secret any good? `410 link_unusable`
+7. May they? `404 not_found`, exactly as if it didn't exist
+8. Is everything there, and in the right shape? `400 invalid_request`. An invitation's secret is only looked at after this, so its `410 link_unusable` comes last
 
 ## Running it while building
 
@@ -88,7 +89,7 @@ The checks run in this order, and the first that fails is the answer:
 A passkey takes two requests. The first gives `{ options }`, in the JSON that browsers and phone apps already read (`PublicKeyCredential.parseCreationOptionsFromJSON`). The phone's answer goes back as `passkey` in the second, in the JSON it already writes (`toJSON()`).
 
 - What is in `options` works once, for 5 minutes, and only for the same address without `/options`.
-- A change to a way in carries `proof`: `{ password }` or `{ passkey }`. So do `POST /me/closure` and `POST /circles/:circleId/closure`. For a passkey, first `POST /me/proofs` with `{ "for": "add_passkey" }`, or `remove_passkey`, `add_password`, `new_recovery_code`, `close_account` or `close_circle`.
+- A change to a way in carries `proof`: `{ password }` or `{ passkey }`. So do `POST /me/closure` and `POST /circles/:circleId/closure`, but for a circle with nothing in it that they know of. For a passkey, first `POST /me/proofs` with `{ "for": "add_passkey" }`, or `remove_passkey`, `add_password`, `new_recovery_code`, `close_account` or `close_circle`.
 - `PUT /me/password` adds the first password, and then needs an `email`, or replaces the one there is. A different email than theirs is `invalid_request`. Only here `proof` can also be `{ recoveryCode }`, which uses the code up. Replacing it signs out every other phone, as `DELETE /sessions` does by itself, ends the recovery code, and ends every link for a new password that was sent before. The answer is `{ recoveryCode }`: a new one if there was one before, or null. It is never shown again.
 - A password can have at most 72 bytes in UTF-8. A longer one is `400 password_too_long` wherever it is chosen. Where it is only typed to come in, it is simply wrong.
 - `POST /password-resets/completion` ends every session, every passkey and the recovery code.
@@ -110,11 +111,21 @@ Too many wrong tries in a day are `429 too_many_tries`, without saying until whe
 
 After somebody came in with a password, the phone gets a second cookie, `__Host-phone`. It proves nothing and opens nothing. It only means that wrong tries made elsewhere don't stop this phone from signing in to that account. Joining with an email that already has a login counts exactly like signing in, and answers `wrong_credentials`.
 
+## Who the page is for
+
+Several people can use one phone, and two pages can be open on it. So a page sends the id of the person it is for as a header, `x-anvaya-person`, with everything but a `GET`. `createClient` takes it as the third thing of a call: `call('createPost', input, me.id)`.
+
+- If somebody else is signed in by then, the answer is `409 somebody_else_here`. Nothing was read, counted or changed, and it doesn't say who it is. Ask for `GET /me`, begin the page anew, and don't send it again by yourself.
+- It may be left out, and then everything is as before. Leave it out for coming in, signing out, a private link, an invitation and a phone in a child's hand.
+- It opens nothing. Who somebody is comes from their session alone.
+
 ## Links and invitations
 
 What follows `#` in a private link or an invitation is its secret. It is sent as a header, `x-anvaya-link` for a question and `x-anvaya-invitation` for an invitation, so that it never ends up in an address or a log. `createClient` takes them as `linkToken` and `invitationToken`.
 
 One person can invite 30 times a day, and make 10 private links with `POST /circles/:circleId/threads`. After that it is `too_many_tries`. Once everything that came through their links is as much as one person may keep, a new link is `storage_full`. A question with `withoutJoining: false` is never refused for either. New names of people and circles can't hold `://`, `www.` or a line break.
+
+A closed circle can be brought back for 30 days, which is a setting. `GET /circles/:circleId/closure` says what closing it `needs`: only a `yes`, and then send neither, or its `name` and a `proof`, both together. It goes by what this person can see there themselves, so it is the same whether something is hidden from them or not. If something came into it meanwhile, the answer is `409 circle_not_empty`, and nothing was closed. `GET /me/closed-circles` lists those that somebody can bring back, with `goneForGoodAt`, or null where they are never deleted by themselves. If an admin has closed it meanwhile, that day is counted anew from when the admin opens it. `DELETE /circles/:circleId/closure` brings one back. It answers `too_many_circles` like starting one.
 
 One person can be in up to 30 circles, which is a setting. After that, `POST /circles` and `POST /invitation/membership` answer `409 too_many_circles`. The invitation isn't used up, and works once they have left a circle.
 
@@ -137,6 +148,8 @@ A phone can lose the answer although everything was saved. So `POST /posts`, `/l
 - Each person has their own. We keep the `sendId`, the id of what was made, and a fingerprint made with our own secret, but nothing of the content. That goes after 30 days (`KEEP_ENDED_LINKS`), and with the account. After that, the same `sendId` would make a new thing.
 
 `reply` and `addSide` need none for a recording: the same `audioId` gives the same turn.
+
+The first thing that whoever was asked sends with `reply` is their story. A page for a word that only one person hears sends `onlyAsReply: true`. Then it is a reply about a story that they can hear, or `409 no_story_yet`, and never a story itself.
 
 ## Changing some of a thing
 
@@ -211,7 +224,7 @@ Both are `ai_not_allowed` when the writer hasn't said yes to AI. For a translati
 
 ## Memories
 
-- A memory gathers posts, stories, letters and files under one title. Putting something in it never shows it to anybody new: each person sees only what they could open by itself. `someForOthers` says that something is hidden, though not what.
+- A memory gathers posts, stories, letters and files under one title. Putting something in it never shows it to anybody new: each person sees only what they could open by itself. `someForOthers` says that something is hidden, though not what. It never counts what was made for a child.
 - What waits for "Yes, that's them" is not even hinted at to the person it waits for.
 - `PUT /memories/:memoryId` takes everything at once. What is left out is taken out of the memory, and a file that is left out is deleted. So it needs the `changedAt` that `seeMemory` gave. When it has changed since, on another phone, the answer is `409 look_again` and nothing changes: get it again, show it, and let them decide.
 
@@ -260,6 +273,8 @@ An adult can post, or send a letter, for a child whose profile they keep: `POST 
 - Whoever may see the post, the letter or its envelope gets `forChild: { name }`. Only that adult also gets `childId`. Without a child, there is no `forChild`.
 - `PATCH /posts/:postId` with `forChildId` changes which child it is for, and null takes the child off. Neither counts as `changed`.
 - `GET /children/:childId/posts` lists the adult's own posts for that child, the private ones too. Letters aren't in it.
+- Whoever came into the circle after a parent's yes, or came back since, gets `not_found` for all of this, and no list, count or news has it, until every parent in that circle has said yes with `PUT /children/:childId/newcomers/:newcomerId`. `GET /me/newcomers` lists them for the parents. A `newcomerId` is for one time that somebody came: after they have left, it is `not_found`. In a list `person` is null for a parent who isn't in that circle, and then only those in `waitsFor` can answer.
+- A question or a letter to one person who can't see the child there yet is `child_not_allowed_here` as well. Otherwise it would lie hidden from them, and nobody would know.
 - A child that isn't theirs is `not_found`, exactly like one that never was, and nothing is made.
 - When the profile goes, posts and letters stay the adult's own, without `forChild`. That includes a letter on its way.
 - Turning a child's recording or page into text sends it to Sarvam, as any draft does, and only when the adult asks with `POST /letter-drafts`. Posting the recording itself sends it nowhere.
@@ -269,6 +284,9 @@ An adult can post, or send a letter, for a child whose profile they keep: `POST 
 - Anything of one's own that others may see can have a `check`: `{ status, about, help }`. Nobody else is ever sent one, and for them it is `404 not_found` until it is fine. [FRONTEND.md](FRONTEND.md#what-is-shared-is-checked-first) says what to show.
 - Sharing waits up to 3 seconds for the check. Afterwards it goes on by itself, so ask for the thing again.
 - `POST /reports` takes a `what`, `{ kind, id }`, and a `category`. Only what reached you can be reported.
+- `POST /circles/:circleId/removals` takes a `what`, `{ kind, id }`, of a post or a memory. A parent takes it down there, because their child is allowed there. It is no report. Whatever is in the way, the answer is `not_found`, and after five in a day `too_many_tries`. Asked again, it is `204` and changes nothing.
+- Only its author reads `takenDown` on a post or memory: `{ id, circleId, mayReturn, hasAsked, admins }` for each circle, and never who or why. It is the same after `takeOutPost` and `takeOutMemory`, so nobody learns that there is a child. Until it may return, sharing it there is `taken_out`. The same picture in something new is hidden there once it is checked, and that thing has the same line. So has a letter to everyone there, which nobody else can open then.
+- `PUT /removals/:takenDownId/question` and `/admins` ask for it back. The admins can only be asked while it is as it was when it was taken down, or the answer is `look_again`. When it is changed while they are asked, the question has `ended`. `GET /me/removals` is for whoever took it down or out, and `DELETE /me/removals/:takenDownId` is their yes. That shares nothing by itself.
 - `PUT /blocks/:personId` says nothing to them. What they send you is `201` for them as always, and never arrives.
 
 ## A child's view

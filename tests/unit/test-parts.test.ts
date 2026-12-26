@@ -24,6 +24,8 @@ it('a pull request runs every part there is', async () => {
   const run = stepsOf(job).find((step) => words(step.run).startsWith(COMMAND))
   expect(words(run?.run)).toBe(`${COMMAND} -- --config ${CONFIG} --shard=\${{ matrix.shard }}/${String(parts.length)}`)
   expect(words(job.name)).toBe(`tests \${{ matrix.shard }} of ${String(parts.length)}`)
+  // As long as in the full regression. The slowest part needs about ten minutes.
+  expect(Number(job['timeout-minutes'])).toBe(15)
   // Everything else is as it is without parts.
   expect(config).toEqual({ ...all, test: { ...all.test, sequence: { sequencer: ByLength } } })
 })

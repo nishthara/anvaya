@@ -156,29 +156,30 @@ The last column has the name each request goes by in the contract.
 
 ### Me
 
-|        | Address                   |                                                              | Name              |
-| ------ | ------------------------- | ------------------------------------------------------------ | ----------------- |
-| GET    | /me                       |                                                              | `seeProfile`      |
-| PUT    | /me                       |                                                              | `updateProfile`   |
-| POST   | /me/closure               |                                                              | `closeAccount`    |
-| GET    | /me/consents              | AI and a lent voice, each with `granted` and `changedAt`     | `seeConsents`     |
-| PUT    | /me/consents/{kind}       | For AI only                                                  | `setConsent`      |
-| GET    | /me/ways-in               |                                                              | `seeWaysIn`       |
-| POST   | /me/proofs                |                                                              | `startProof`      |
-| POST   | /me/passkeys              |                                                              | `finishPasskey`   |
-| POST   | /me/passkeys/options      |                                                              | `startPasskey`    |
-| POST   | /me/recovery-codes        |                                                              | `newRecoveryCode` |
-| POST   | /me/passkeys/{id}/closure |                                                              | `removePasskey`   |
-| PUT    | /me/password              |                                                              | `addPassword`     |
-| GET    | /me/timeline              |                                                              | `seeTimeline`     |
-| GET    | /me/changes               | `?since=` what the last answer gave. Asked every few seconds | `seeChanges`      |
-| GET    | /me/news                  |                                                              | `seeNews`         |
-| PUT    | /me/news/{threadId}       | Up to which turn one has heard it. That much isn't news      | `markHeard`       |
-| PUT    | /me/seen                  | A post, letter or memory one has opened. Nobody else is told | `markSeen`        |
-| PUT    | /me/pinned-circles        | All of them at once, in order                                | `pinCircles`      |
-| GET    | /me/voice                 |                                                              | `seeVoice`        |
-| PUT    | /me/voice                 | The only way to say yes                                      | `lendVoice`       |
-| DELETE | /me/voice                 |                                                              | `takeVoiceBack`   |
+|        | Address                   |                                                              | Name               |
+| ------ | ------------------------- | ------------------------------------------------------------ | ------------------ |
+| GET    | /me                       |                                                              | `seeProfile`       |
+| PUT    | /me                       |                                                              | `updateProfile`    |
+| POST   | /me/closure               |                                                              | `closeAccount`     |
+| GET    | /me/consents              | AI and a lent voice, each with `granted` and `changedAt`     | `seeConsents`      |
+| PUT    | /me/consents/{kind}       | For AI only                                                  | `setConsent`       |
+| GET    | /me/ways-in               |                                                              | `seeWaysIn`        |
+| POST   | /me/proofs                |                                                              | `startProof`       |
+| POST   | /me/passkeys              |                                                              | `finishPasskey`    |
+| POST   | /me/passkeys/options      |                                                              | `startPasskey`     |
+| POST   | /me/recovery-codes        |                                                              | `newRecoveryCode`  |
+| POST   | /me/passkeys/{id}/closure |                                                              | `removePasskey`    |
+| PUT    | /me/password              |                                                              | `addPassword`      |
+| GET    | /me/timeline              |                                                              | `seeTimeline`      |
+| GET    | /me/changes               | `?since=` what the last answer gave. Asked every few seconds | `seeChanges`       |
+| GET    | /me/news                  |                                                              | `seeNews`          |
+| PUT    | /me/news/{threadId}       | Up to which turn one has heard it. That much isn't news      | `markHeard`        |
+| PUT    | /me/seen                  | A post, letter or memory one has opened. Nobody else is told | `markSeen`         |
+| PUT    | /me/pinned-circles        | All of them at once, in order                                | `pinCircles`       |
+| GET    | /me/closed-circles        | Those that one ran and can bring back                        | `seeClosedCircles` |
+| GET    | /me/voice                 |                                                              | `seeVoice`         |
+| PUT    | /me/voice                 | The only way to say yes                                      | `lendVoice`        |
+| DELETE | /me/voice                 |                                                              | `takeVoiceBack`    |
 
 The home screen has no address, because it is a screen: `/me`, `/circles` and `/me/news` give what it needs.
 
@@ -190,7 +191,9 @@ The home screen has no address, because it is a screen: `/me`, `/circles` and `/
 | POST   | /circles                                      |                                                                      | `startCircle`        |
 | GET    | /circles/{id}                                 |                                                                      | `seeCircle`          |
 | PATCH  | /circles/{id}                                 | Its name, and whether it is without children                         | `changeCircle`       |
-| POST   | /circles/{id}/closure                         |                                                                      | `closeCircle`        |
+| GET    | /circles/{id}/closure                         | Whether closing it needs its name and a proof                        | `seeClosure`         |
+| POST   | /circles/{id}/closure                         | With its name and a proof, unless there is nothing in it             | `closeCircle`        |
+| DELETE | /circles/{id}/closure                         | Brings it back                                                       | `bringCircleBack`    |
 | GET    | /circles/{id}/members                         |                                                                      | `seeMembers`         |
 | GET    | /circles/{id}/members/{personId}              |                                                                      | `seeMember`          |
 | PATCH  | /circles/{id}/members/{personId}              | Role, and of somebody who hasn't joined also name, language and city | `changeMember`       |
@@ -284,44 +287,55 @@ The home screen has no address, because it is a screen: `/me`, `/circles` and `/
 
 ### Voices, children and the helper
 
-|        | Address                                  |                                         | Name                    |
-| ------ | ---------------------------------------- | --------------------------------------- | ----------------------- |
-| GET    | /tales                                   |                                         | `seeTales`              |
-| GET    | /circles/{id}/readings                   |                                         | `seeReadings`           |
-| POST   | /circles/{id}/readings                   |                                         | `askForReading`         |
-| GET    | /readings/{id}                           |                                         | `seeReading`            |
-| DELETE | /readings/{id}                           |                                         | `deleteReading`         |
-| GET    | /children                                |                                         | `seeChildren`           |
-| POST   | /children                                | `circleId` in the body                  | `createChild`           |
-| GET    | /children/{id}                           |                                         | `seeChild`              |
-| PUT    | /children/{id}                           |                                         | `updateChild`           |
-| DELETE | /children/{id}                           |                                         | `removeChild`           |
-| GET    | /children/{id}/circles                   | Where allowed, and whose yes is missing | `seeChildCircles`       |
-| PUT    | /children/{id}/circles/{circleId}        | One parent's yes                        | `allowChild`            |
-| DELETE | /children/{id}/circles/{circleId}        | One no is enough                        | `keepChildOut`          |
-| GET    | /children/{id}/parents                   | With whoever was asked                  | `seeParents`            |
-| PUT    | /children/{id}/parents/{personId}        | Asks them                               | `askParent`             |
-| DELETE | /children/{id}/parents/{personId}        | Until they said yes                     | `takeBackAsking`        |
-| PUT    | /children/{id}/parents/me                | Their own yes, and to which circles     | `becomeParent`          |
-| DELETE | /children/{id}/parents/me                | A no, or stepping back                  | `stepBack`              |
-| GET    | /me/parent-requests                      |                                         | `seeParentRequests`     |
-| GET    | /children/{id}/posts                     | One's own posts for that child          | `seeChildPosts`         |
-| GET    | /children/{id}/stories                   |                                         | `seeShelf`              |
-| PUT    | /children/{id}/stories/{turnId}          |                                         | `putOnShelf`            |
-| DELETE | /children/{id}/stories/{turnId}          |                                         | `takeOffShelf`          |
-| POST   | /children/{id}/previews                  | Keeps nothing                           | `previewForChild`       |
-| GET    | /children/{id}/sessions                  | One's own phones, and the last limit    | `seeChildPhones`        |
-| DELETE | /children/{id}/sessions                  | On all of them. They stay locked        | `endChildViews`         |
-| POST   | /child-sessions                          | `childId` in the body                   | `openChildView`         |
-| GET    | /child-sessions/current                  |                                         | `seeChildView`          |
-| GET    | /child-sessions/current/stories          |                                         | `seeChildStories`       |
-| GET    | /child-sessions/current/stories/{turnId} |                                         | `seeChildStory`         |
-| POST   | /child-sessions/current/closure          |                                         | `leaveChildView`        |
-| POST   | /child-sessions/current/closure/options  |                                         | `startLeavingChildView` |
-| GET    | /helper                                  | Whether there is one                    | `seeHelper`             |
-| POST   | /helper/conversations                    | Ends the one before                     | `startHelper`           |
-| POST   | /helper/conversations/{id}/turns         | For 10 minutes, on one phone            | `tellHelper`            |
-| DELETE | /helper/conversations/{id}               |                                         | `endHelper`             |
+|        | Address                                                |                                                  | Name                    |
+| ------ | ------------------------------------------------------ | ------------------------------------------------ | ----------------------- |
+| GET    | /tales                                                 |                                                  | `seeTales`              |
+| GET    | /circles/{id}/readings                                 |                                                  | `seeReadings`           |
+| POST   | /circles/{id}/readings                                 |                                                  | `askForReading`         |
+| GET    | /readings/{id}                                         |                                                  | `seeReading`            |
+| DELETE | /readings/{id}                                         |                                                  | `deleteReading`         |
+| GET    | /children                                              |                                                  | `seeChildren`           |
+| POST   | /children                                              | `circleId` in the body                           | `createChild`           |
+| GET    | /children/{id}                                         |                                                  | `seeChild`              |
+| PUT    | /children/{id}                                         |                                                  | `updateChild`           |
+| DELETE | /children/{id}                                         |                                                  | `removeChild`           |
+| GET    | /children/{id}/circles                                 | Where allowed, and whose yes is missing          | `seeChildCircles`       |
+| PUT    | /children/{id}/circles/{circleId}                      | One parent's yes                                 | `allowChild`            |
+| DELETE | /children/{id}/circles/{circleId}                      | One no is enough                                 | `keepChildOut`          |
+| GET    | /me/newcomers                                          | Who came after a parent's yes                    | `seeNewcomers`          |
+| PUT    | /children/{id}/newcomers/{newcomerId}                  | One parent's yes to showing them                 | `letNewcomerSee`        |
+| DELETE | /children/{id}/newcomers/{newcomerId}                  | "Not now"                                        | `keepFromNewcomer`      |
+| GET    | /children/{id}/parents                                 | With whoever was asked                           | `seeParents`            |
+| PUT    | /children/{id}/parents/{personId}                      | Asks them                                        | `askParent`             |
+| DELETE | /children/{id}/parents/{personId}                      | Until they said yes                              | `takeBackAsking`        |
+| PUT    | /children/{id}/parents/me                              | Their own yes, and to which circles              | `becomeParent`          |
+| DELETE | /children/{id}/parents/me                              | A no, or stepping back                           | `stepBack`              |
+| GET    | /me/parent-requests                                    |                                                  | `seeParentRequests`     |
+| POST   | /circles/{id}/removals                                 | `what` in the body                               | `takeDown`              |
+| GET    | /me/removals                                           | What they took down or out                       | `seeTakenDown`          |
+| DELETE | /me/removals/{id}                                      | It may come back                                 | `letItBack`             |
+| PUT    | /removals/{id}/question                                | Its author asks whoever did it                   | `askForItBack`          |
+| PUT    | /removals/{id}/admins                                  | Its author asks the admins, once                 | `askAdminsAboutIt`      |
+| PUT    | /children/{id}/circles/{circleId}/questions/{personId} | Is it really their child? They read the nickname | `askWhoseChild`         |
+| GET    | /me/parent-questions                                   | For whoever is asked                             | `seeWhoseChild`         |
+| PUT    | /me/parent-questions/{questionId}                      | Once. Nobody but the admins hears a no           | `answerWhoseChild`      |
+| GET    | /children/{id}/posts                                   | One's own posts for that child                   | `seeChildPosts`         |
+| GET    | /children/{id}/stories                                 |                                                  | `seeShelf`              |
+| PUT    | /children/{id}/stories/{turnId}                        |                                                  | `putOnShelf`            |
+| DELETE | /children/{id}/stories/{turnId}                        |                                                  | `takeOffShelf`          |
+| POST   | /children/{id}/previews                                | Keeps nothing                                    | `previewForChild`       |
+| GET    | /children/{id}/sessions                                | One's own phones, and the last limit             | `seeChildPhones`        |
+| DELETE | /children/{id}/sessions                                | On all of them. They stay locked                 | `endChildViews`         |
+| POST   | /child-sessions                                        | `childId` in the body                            | `openChildView`         |
+| GET    | /child-sessions/current                                |                                                  | `seeChildView`          |
+| GET    | /child-sessions/current/stories                        |                                                  | `seeChildStories`       |
+| GET    | /child-sessions/current/stories/{turnId}               |                                                  | `seeChildStory`         |
+| POST   | /child-sessions/current/closure                        |                                                  | `leaveChildView`        |
+| POST   | /child-sessions/current/closure/options                |                                                  | `startLeavingChildView` |
+| GET    | /helper                                                | Whether there is one                             | `seeHelper`             |
+| POST   | /helper/conversations                                  | Ends the one before                              | `startHelper`           |
+| POST   | /helper/conversations/{id}/turns                       | For 10 minutes, on one phone                     | `tellHelper`            |
+| DELETE | /helper/conversations/{id}                             |                                                  | `endHelper`             |
 
 ### Keeping safe
 
@@ -342,19 +356,22 @@ The home screen has no address, because it is a screen: `/me`, `/circles` and `/
 
 ### Admins
 
-|        | Address                         |                                            | Name         |
-| ------ | ------------------------------- | ------------------------------------------ | ------------ |
-| POST   | /admin/sessions                 | Needs a proof. 15 minutes                  | `startAdmin` |
-| DELETE | /admin/sessions/current         |                                            | `endAdmin`   |
-| GET    | /admin/cases                    |                                            | `seeCases`   |
-| POST   | /admin/cases                    |                                            | `takeOrder`  |
-| GET    | /admin/cases/{id}               |                                            | `seeCase`    |
-| POST   | /admin/cases/{id}/looks         | Written down                               | `lookAtCase` |
-| POST   | /admin/cases/{id}/disclosures   | Child cases and orders only, with a reason | `askWhoItIs` |
-| PUT    | /admin/cases/{id}/decision      |                                            | `decideCase` |
-| PUT    | /admin/cases/{id}/closures/{of} | For now, or for good with both admins      | `shutDown`   |
-| DELETE | /admin/cases/{id}/closures/{of} |                                            | `openAgain`  |
-| GET    | /admin/records                  |                                            | `seeRecords` |
+|        | Address                         |                                            | Name            |
+| ------ | ------------------------------- | ------------------------------------------ | --------------- |
+| POST   | /admin/sessions                 | Needs a proof. 15 minutes                  | `startAdmin`    |
+| DELETE | /admin/sessions/current         |                                            | `endAdmin`      |
+| GET    | /admin/cases                    |                                            | `seeCases`      |
+| POST   | /admin/cases                    |                                            | `takeOrder`     |
+| GET    | /admin/cases/{id}               |                                            | `seeCase`       |
+| POST   | /admin/cases/{id}/looks         | Written down                               | `lookAtCase`    |
+| POST   | /admin/cases/{id}/disclosures   | Child cases and orders only, with a reason | `askWhoItIs`    |
+| PUT    | /admin/cases/{id}/decision      |                                            | `decideCase`    |
+| PUT    | /admin/cases/{id}/closures/{of} | For now, or for good with both admins      | `shutDown`      |
+| DELETE | /admin/cases/{id}/closures/{of} |                                            | `openAgain`     |
+| GET    | /admin/doubts                   | Somebody said that it isn't their child    | `seeDoubts`     |
+| POST   | /admin/doubts/{id}/disclosures  | Who, with a reason. Written down           | `askWhoseDoubt` |
+| PUT    | /admin/doubts/{id}/decision     | Open or closed. `look_again`               | `decideDoubt`   |
+| GET    | /admin/records                  |                                            | `seeRecords`    |
 
 ## 6. Where we don't go further, and why
 

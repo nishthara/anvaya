@@ -6,25 +6,30 @@ import { basename } from 'node:path'
  * as it would with short ones.
  */
 const LONG: Record<string, number> = {
-  'gone-at-once.test.ts': 371,
-  'lock-order-circles.test.ts': 347,
-  'lock-order-accounts.test.ts': 333,
-  'lock-order-stories.test.ts': 315,
-  'lock-order-posts.test.ts': 303,
-  'lock-order-children.test.ts': 274,
-  'pairs-for-a-child.test.ts': 235,
-  'lock-order-joining.test.ts': 197,
-  'lock-order-others.test.ts': 197,
-  'lock-order-gatherings.test.ts': 193,
-  'gatherings-attacked.test.ts': 127,
-  'disputes-attacks.test.ts': 117,
-  'lock-order-parents.test.ts': 113,
-  'child-cases-wait-at-once.test.ts': 81,
-  'closed-files-at-once.test.ts': 60,
-  'admins-at-once.test.ts': 35,
-  'tags-at-once.test.ts': 34,
+  'gone-at-once.test.ts': 381,
+  'lock-order-accounts.test.ts': 313,
+  'lock-order-stories.test.ts': 290,
+  'pairs-for-a-child.test.ts': 280,
+  'lock-order-gatherings.test.ts': 232,
+  'lock-order-joining.test.ts': 231,
+  'lock-order-posts.test.ts': 228,
+  'lock-order-circles.test.ts': 216,
+  'lock-order-closing-circles.test.ts': 216,
+  'lock-order-children.test.ts': 210,
+  'lock-order-others.test.ts': 203,
+  'newcomer-attacks-at-once.test.ts': 147,
+  'lock-order-taken-down.test.ts': 145,
+  'gatherings-attacked.test.ts': 143,
+  'lock-order-parents.test.ts': 140,
+  'disputes-attacks.test.ts': 138,
+  'child-cases-wait-at-once.test.ts': 98,
+  'only-a-reply-at-once.test.ts': 64,
+  'admins-at-once.test.ts': 53,
+  'closed-files-at-once.test.ts': 38,
+  'tags-at-once.test.ts': 33,
+  'lock-order-let-back.test.ts': 21,
 }
-const SHORT = 6
+const SHORT = 5
 
 export const secondsOf = (path: string) => LONG[basename(path)] ?? SHORT
 

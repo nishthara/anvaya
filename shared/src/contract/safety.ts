@@ -100,7 +100,7 @@ export const safety = endpoints({
     input: z.object({ personId: PersonId }),
     output: Done,
   },
-  /** Its author hears `taken_out` if they share it there again. */
+  /** Its author hears `taken_out` if they share it there again. They can ask for it back: `letItBack` or an admin allows it. */
   takeOutPost: {
     method: 'DELETE',
     path: '/circles/:circleId/posts/:postId',

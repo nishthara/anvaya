@@ -131,7 +131,7 @@ function Send({ state, flow }: { state: Asking; flow: Flow }) {
   const { people, who, trouble, sending, recorder } = state
   return (
     <div className="stack act">
-      <Trouble trouble={trouble} flow={flow} sentTo={whereItGoes(who)} />
+      <Trouble trouble={trouble} sending={sending} flow={flow} sentTo={whereItGoes(who)} />
       <NotYet
         {...state}
         circleName={() => who?.circleName}
@@ -153,7 +153,7 @@ function Send({ state, flow }: { state: Asking; flow: Flow }) {
   )
 }
 
-function Write({ state: { words, recorder }, flow }: { state: Asking; flow: Flow }) {
+function Write({ state: { words, recorder, sending }, flow }: { state: Asking; flow: Flow }) {
   const copy = useWords()
   return (
     <label className="asked">
@@ -163,6 +163,7 @@ function Write({ state: { words, recorder }, flow }: { state: Asking; flow: Flow
         maxLength={1000}
         placeholder={copy.ask.placeholder}
         value={words}
+        readOnly={sending}
         onChange={({ target }) => {
           flow.write(target.value)
         }}
@@ -173,7 +174,12 @@ function Write({ state: { words, recorder }, flow }: { state: Asking; flow: Flow
   )
 }
 
-function Trouble({ trouble, flow, sentTo }: { trouble: Asking['trouble']; flow: Flow; sentTo: string }) {
+function Trouble({
+  trouble,
+  sending,
+  flow,
+  sentTo,
+}: Pick<Asking, 'trouble' | 'sending'> & { flow: Flow; sentTo: string }) {
   const [{ words: copy, langs }] = useLanguage()
   return (
     <>
@@ -181,11 +187,11 @@ function Trouble({ trouble, flow, sentTo }: { trouble: Asking['trouble']; flow: 
         {trouble && copy.ask.trouble[trouble]}
       </p>
       {trouble === 'already_sent' && <SeeSent to={sentTo} />}
-      {trouble === 'signed_out' && <SignInForm done={() => void flow.send()} />}
+      {trouble === 'signed_out' && <SignInForm done={() => void flow.signedIn()} />}
       {trouble === 'check_needed' && (
         <>
           <p lang={langs.ask.checkFirst}>{copy.ask.checkFirst}</p>
-          <button className="press" lang={langs.ask.agree} onClick={() => void flow.agree()}>
+          <button className="press" lang={langs.ask.agree} disabled={sending} onClick={() => void flow.agree()}>
             {copy.ask.agree}
           </button>
         </>

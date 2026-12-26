@@ -20,6 +20,8 @@ export const ERROR_STATUS = {
   circle_full: 409,
   // They are in as many circles as one person can be. Leaving one makes room.
   too_many_circles: 409,
+  // Something is in it, so closing it needs its exact name and a proof of who they are.
+  circle_not_empty: 409,
   core_full: 409,
   last_core_member: 409,
   must_join_first: 409,
@@ -46,6 +48,8 @@ export const ERROR_STATUS = {
   not_for_children: 409,
   // It isn't what the adult saw, so they have to see it again.
   look_again: 409,
+  // The page it came from is somebody else's than the session is now. Nothing was done.
+  somebody_else_here: 409,
   // Someone with neither a password nor a passkey could never close a child's view.
   way_in_needed: 409,
   // They look after as many children here as one person can.

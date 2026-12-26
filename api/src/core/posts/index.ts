@@ -1,5 +1,5 @@
 import type { ChildId, Happened, Input, MediaId, PersonId, Post, PostId } from '@anvaya/shared'
-import { whyNotForChild } from '../../access/own-child'
+import { homeOfTheirs, whyNotForChild } from '../../access/own-child'
 import type { NotForChild } from '../../access/own-child'
 import { onceOnly } from '../../access/sent-once'
 import type { Sending } from '../../access/sent-once'
@@ -101,7 +101,7 @@ export function createPosts({ db, media, contentsOf, safety, waiting }: PostsNee
       const { postId, text, happened, forChildId } = input
       if (happened && isStillToCome(happened)) return 'invalid_request'
       const changed = await db.transaction(async (tx) => {
-        await holdEveryPlaceOf(tx, author)
+        await holdEveryPlaceOf(tx, author, (await homeOfTheirs(tx, author, forChildId)) ?? [])
         const before = await holdToChange(tx, author, input)
         if (typeof before === 'string') return before
         const wanted = { ...before, ...(text !== undefined && { text }), ...(happened !== undefined && { happened }) }

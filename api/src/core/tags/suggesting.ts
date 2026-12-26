@@ -23,7 +23,7 @@ export async function suggest(
      select $2, $3, true, tag_words, tag_words, tag_what,
             (select person_id from circle_member named
               where named.circle_id = $2 and named.person_id = tag_of_person_id and named.person_id <> $3 and removed_at is null),
-            case when ${isAllowedIn('tag_of_child_id', '$2')} then tag_of_child_id end
+            case when ${isAllowedIn('invitation.tag_of_child_id', '$2')} then tag_of_child_id end
        from invitation where id = $1 and num_nonnulls(tag_words, tag_what) > 0
      on conflict (circle_id, person_id, is_suggestion) do update
        set words = excluded.words, wanted_words = excluded.wanted_words, what = excluded.what,

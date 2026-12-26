@@ -1,6 +1,6 @@
 import { beforeEach, describe, expect, it } from 'vitest'
 import { PASSWORD, setRole, startAlone } from '../support/circles'
-import { closeAccount, closeCircle } from '../support/closing'
+import { closeAccount, closeCircle, goesForGood } from '../support/closing'
 import {
   asPrinted,
   countOf,
@@ -84,7 +84,7 @@ describe('closing an account', () => {
 it('closing a circle takes its readings, and a voice lent only there', async () => {
   const { world, arjun, circle, kamala, readingId } = family
   must(await closeCircle(arjun, circle, FAMILY.name))
-  await world.settle()
+  await goesForGood(world)
   expect(await seeReading(arjun, readingId)).toEqual(HIDDEN)
   expect(must(await seeVoice(kamala.call))).toEqual({ voice: null })
   expect([...world.files.stored]).toEqual([])
@@ -101,7 +101,7 @@ it('closing one circle leaves a voice lent to another', async () => {
   for (const one of [circle, cousins]) must(await askFor(arjun, one, { voiceOf: kamala.id }))
   await world.settle()
   must(await closeCircle(arjun, circle, FAMILY.name))
-  await world.settle()
+  await goesForGood(world)
   expect(must(await seeVoice(kamala.call)).voice).toMatchObject({ mediaId: sampleId, circles: [{ id: cousins.id }] })
   expect(await readingsIn(arjun, cousins)).toHaveLength(1)
   expect(world.files.stored.size).toBe(2)

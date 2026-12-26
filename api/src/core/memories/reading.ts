@@ -1,6 +1,7 @@
 import type { Media, Memory, MemoryCard, MemoryId, PersonId, Put, Thing } from '@anvaya/shared'
 import { maySeeMemory, maySeeThing, waitsForThem } from '../../access/seeing-memories'
 import { sharedCheck } from '../../access/safe'
+import { takenDownOf } from '../../access/taken-down'
 import type { DatabasePort } from '../../integrations/ports'
 import { leaveOutCheck } from '../for-child'
 import type { Unchecked } from '../for-child'
@@ -8,7 +9,7 @@ import { readLetters } from '../letters'
 import { MEDIA } from '../media'
 import { happened, readPosts } from '../posts'
 import { named } from '../named'
-import { waitsOf } from '../sharing'
+import { circlesWith, waitsOf } from '../sharing'
 import { isoTime } from '../time'
 
 export const CHANGED_AT = isoTime('memory.changed_at')
@@ -24,8 +25,8 @@ export async function readMemories(db: DatabasePort, viewer: PersonId, memoryIds
             ${waitsOf('memory', 'memory.owner_id = $1')} as waits,
             case when memory.owner_id = $1 then ${CHANGED_AT} end as "changedAt",
             case when memory.owner_id = $1 then
-              (select coalesce(json_agg(circle_id order by shared_at, circle_id), '[]')
-                 from memory_circle where memory_id = memory.id) end as circles
+              ${circlesWith('memory')} end as circles,
+            ${takenDownOf('memory', 'memory.owner_id = $1')} as "takenDown"
        from memory join person owner on owner.id = memory.owner_id
       where memory.id = any($2::uuid[]) and ${maySeeMemory('$1')}`,
     [viewer, memoryIds],

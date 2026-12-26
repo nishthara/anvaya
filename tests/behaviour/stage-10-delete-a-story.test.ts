@@ -1,4 +1,6 @@
 import { afterEach, beforeEach, describe, expect, it } from 'vitest'
+import { createSayTo } from '../../web/src/flows/say-to'
+import { fakeMicrophone, fakeSound } from '../support/flows'
 import { appaJoins, appaTellsAStory, cousinIn, must, storyIn, appaIn } from '../support/people'
 import type { Asked } from '../support/people'
 import { createWorld } from '../support/world'
@@ -52,6 +54,30 @@ describe('10. Delete a story', () => {
 
     must(await appa('deleteTurn', { turnId }))
     expect(await appa('deleteTurn', { turnId })).toEqual(HIDDEN)
+  })
+
+  it('10.3 Something said to one person about a story is never taken as a story, also when that story is deleted at the same moment. Then it isn’t sent, and whoever said it still has it.', async () => {
+    const { id: turnId } = await storyIn(asked)
+    must(await asked.arjun('confirmSpeaker', { turnId }))
+    const appa = await appaJoins(world, asked)
+    const threadId = asked.thread.id
+    const page = createSayTo({
+      call: appa,
+      threadId,
+      put: world.put,
+      listen: fakeMicrophone().listen,
+      sound: fakeSound,
+    })
+    await page.open()
+    page.write('Only for you, Arjun.')
+
+    must(await appa('deleteTurn', { turnId }))
+    await page.send()
+    await world.settle()
+
+    expect(page.now()).toMatchObject({ show: 'writing', words: 'Only for you, Arjun.', trouble: 'not_open' })
+    const { turns } = must(await appa('seeThread', { threadId }))
+    expect(turns.map(({ kind }) => kind)).toEqual(['question'])
   })
 })
 

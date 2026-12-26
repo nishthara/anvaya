@@ -10,6 +10,7 @@ import { NeedHelp } from './help'
 import { Icon } from './icons'
 import { LinkBeside } from './link-beside'
 import { Family, Rise } from './lit'
+import { WithTheCode } from './passkey'
 import { SignInForm } from './sign-in-form'
 import { isBackIn, useBackIn } from './back-in'
 
@@ -168,6 +169,18 @@ interface NotNowProps {
   again: () => void
 }
 
+function NewHere() {
+  const copy = useWords()
+  return (
+    <>
+      <p className="soft">{copy.signIn.newHere}</p>
+      <Link to="/sign-up" className="press other" data-step="sign-up.open">
+        {copy.signUp.open}
+      </Link>
+    </>
+  )
+}
+
 /** While something loads, or when it can't be shown. Whoever is signed out signs in here, and stays where they were going. */
 export function NotNow({ show, again }: NotNowProps) {
   const copy = useWords()
@@ -183,12 +196,15 @@ export function NotNow({ show, again }: NotNowProps) {
     return (
       <Page title={copy.signIn.title}>
         <p>{copy.signIn.text}</p>
-        <SignInForm done={isBackIn} />
-        <Forgotten />
-        <p className="soft">{copy.signIn.newHere}</p>
-        <Link to="/sign-up" className="press other" data-step="sign-up.open">
-          {copy.signUp.open}
-        </Link>
+        <SignInForm
+          done={isBackIn}
+          below={
+            <>
+              <WithTheCode />
+              <Forgotten below={<NewHere />} />
+            </>
+          }
+        />
       </Page>
     )
   }

@@ -6,7 +6,7 @@ import type { CalmFamily } from '../support/calm'
 import { openView } from '../support/children'
 import { invitationFor, invite, leaveCircle, PASSWORD, relativeIn, send, setRole } from '../support/circles'
 import type { Someone } from '../support/circles'
-import { closeCircle } from '../support/closing'
+import { closeCircle, goesForGood } from '../support/closing'
 import { beforeAppaJoins, joinsAsAppa, saysIsThem } from '../support/confirming'
 import { asks, tells } from '../support/conversations'
 import { hearsThread, seeNews } from '../support/home'
@@ -174,7 +174,7 @@ it('nor after the circle closes, of what was taken out or taken back before', as
   must(await leaveCircle(appa.call, circle))
   expect(await kept(), 'Meera’s').toHaveLength(2)
   must(await closeCircle(arjun.call, circle, circle.name, { password: PASSWORD }))
-  await world.settle()
+  await goesForGood(world)
   expect(await kept()).toEqual([])
 })
 
