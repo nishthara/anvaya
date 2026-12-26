@@ -1,12 +1,13 @@
 import type { ThreadCard, ThreadId } from '@anvaya/shared'
 import { useEffect, useRef } from 'react'
-import { isKnown, nameIn, useGathering } from '../../../web/src/flows'
+import { hasPrivateLink, isKnown, nameIn, useGathering } from '../../../web/src/flows'
 import type { GatheringPage, Part } from '../../../web/src/flows'
 import { useLanguage, useWords } from '../copy'
 import type { Said } from '../copy'
 import { StoppedNote, StopTroubleNote } from '../parts/calm'
 import { DeletedNote, DeletedScreen } from '../parts/delete-mine'
 import { NotNow, Page } from '../parts/page'
+import { StopLink } from '../parts/private-link'
 import { WrongName } from '../parts/something-wrong'
 import { Asked, isAskedAbove, Story } from '../parts/story'
 import { figureFrom } from '../puppets/who'
@@ -171,18 +172,21 @@ function One({ part, page, flow, isMain, isRepeated }: Props & { part: Part; isM
 }
 
 /** Nobody is waited for while nobody knows of the question. */
-function Waiting({ part: { thread, question, isWaiting, mayHandOver }, page }: { part: Part; page: GatheringPage }) {
+function Waiting({ part, page }: { part: Part; page: GatheringPage }) {
+  const { thread, question, isWaiting, mayHandOver } = part
   const copy = useWords()
   if (!isWaiting || (question && !isKnown(question))) return null
+  const name = nameIn(page.members, thread.teller) ?? copy.somebody
   return (
     <div className="plainly" data-step="gathering.waiting-for">
-      <h2>{copy.gathering.waitingFor({ name: nameIn(page.members, thread.teller) ?? copy.somebody })}</h2>
+      <h2>{copy.gathering.waitingFor({ name })}</h2>
       <p className="soft">{copy.gathering.waitingText}</p>
       {mayHandOver && (
         <Link to={`/ask?insteadOf=${thread.id}`} className="press other" data-step="gathering.somebody-else">
           {copy.gathering.somebodyElse}
         </Link>
       )}
+      {hasPrivateLink(part, page.members) && <StopLink threadId={thread.id} name={name} />}
     </div>
   )
 }
