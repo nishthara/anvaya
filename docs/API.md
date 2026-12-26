@@ -269,6 +269,9 @@ An adult can post, or send a letter, for a child whose profile they keep: `POST 
 - Anything of one's own that others may see can have a `check`: `{ status, about, help }`. Nobody else is ever sent one, and for them it is `404 not_found` until it is fine. [FRONTEND.md](FRONTEND.md#what-is-shared-is-checked-first) says what to show.
 - Sharing waits up to 3 seconds for the check. Afterwards it goes on by itself, so ask for the thing again.
 - `POST /reports` takes a `what`, `{ kind, id }`, and a `category`. Only what reached you can be reported.
+- `POST /circles/:circleId/removals` takes a `what`, `{ kind, id }`, of a post or a memory. A parent takes it down there, because their child is allowed there. It is no report. Whatever is in the way, the answer is `not_found`, and after five in a day `too_many_tries`. Asked again, it is `204` and changes nothing.
+- Only its author reads `takenDown` on a post or memory: `{ id, circleId, mayReturn, hasAsked, admins }` for each circle, and never who or why. It is the same after `takeOutPost` and `takeOutMemory`, so nobody learns that there is a child. Until it may return, sharing it there is `taken_out`. The same picture in something new is hidden there once it is checked, and that thing has the same line. So has a letter to everyone there, which nobody else can open then.
+- `PUT /removals/:takenDownId/question` and `/admins` ask for it back. The admins can only be asked while it is as it was when it was taken down, or the answer is `look_again`. When it is changed while they are asked, the question has `ended`. `GET /me/removals` is for whoever took it down or out, and `DELETE /me/removals/:takenDownId` is their yes. That shares nothing by itself.
 - `PUT /blocks/:personId` says nothing to them. What they send you is `201` for them as always, and never arrives.
 
 ## A child's view

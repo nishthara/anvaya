@@ -1,7 +1,7 @@
 import type { CircleId, PersonId, SeenThing } from '@anvaya/shared'
 import { maySeeLetter } from '../../access/seeing-letters'
 import { maySeeMemory } from '../../access/seeing-memories'
-import { isOpenIn, isPostOpenIn, maySeePost } from '../../access/seeing-posts'
+import { isMemoryOpenIn, isPostOpenIn, maySeePost } from '../../access/seeing-posts'
 import { holdEveryPlaceOf, mustStillBeHere } from '../../access/still-in'
 import type { Param } from '../../access/viewer'
 import type { DatabasePort } from '../../integrations/ports'
@@ -21,7 +21,7 @@ const maySee = (kind: Kind, viewer: Param, now: Param) =>
     memory: maySeeMemory(viewer),
   })[kind]
 
-const isThere = { post: isPostOpenIn, memory: isOpenIn }
+const isThere = { post: isPostOpenIn, memory: isMemoryOpenIn }
 /** Shared with a circle of theirs since they came there, as SQL. What is still to open there doesn't count yet. */
 const cameSince = (kind: 'post' | 'memory', viewer: Param) => `exists (
   select 1 from ${kind}_circle at join circle_member mine on mine.circle_id = at.circle_id

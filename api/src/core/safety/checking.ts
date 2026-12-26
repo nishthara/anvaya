@@ -3,6 +3,7 @@ import type { PersonId } from '@anvaya/shared'
 import { AiFailed } from '../../integrations/ports'
 import type { DatabasePort } from '../../integrations/ports'
 import { kindOf, PlainError } from '../plain-error'
+import { endIfChanged } from '../taken-down/ended'
 import { isLetThrough } from './closing'
 import { createConclude } from './concluding'
 import type { Check, ConcludingNeeds } from './concluding'
@@ -204,6 +205,7 @@ export function createChecking(needs: CheckingNeeds) {
      */
     async mark(tx: DatabasePort, which: Which, by?: PersonId): Promise<void> {
       const thing = await readThing(tx, which)
+      await endIfChanged(tx, linkSecret, which)
       if (!thing?.isShared) return
       const { isLongMessage, isTooDear } = looking.lengths
       if (isTooDear(thing) || (isLongMessage(thing) && !(await wasOpen(tx, which)))) throw new TooLongToShare()

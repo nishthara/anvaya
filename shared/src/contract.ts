@@ -15,6 +15,7 @@ import { passkeys } from './contract/passkeys'
 import { safety } from './contract/safety'
 import { stories } from './contract/stories'
 import { tags } from './contract/tags'
+import { takenDown } from './contract/taken-down'
 import { timelines } from './contract/timelines'
 import { voices } from './contract/voices'
 
@@ -26,6 +27,7 @@ export const contract = {
   ...parents,
   ...circles,
   ...tags,
+  ...takenDown,
   ...gatherings,
   ...helper,
   ...letters,

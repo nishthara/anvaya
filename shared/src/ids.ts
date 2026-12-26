@@ -29,6 +29,8 @@ export const ChildId = uuid().brand<'ChildId'>()
 export const ReportId = uuid().brand<'ReportId'>()
 /** Made up by a phone, once for each thing that somebody sends. */
 export const SendId = uuid().brand<'SendId'>()
+/** Something that a parent took down in one circle. */
+export const TakenDownId = uuid().brand<'TakenDownId'>()
 export const AdminCaseId = uuid().brand<'AdminCaseId'>()
 export const AudioId = uuid().brand<'AudioId'>()
 
@@ -52,5 +54,6 @@ export type PendingId = z.infer<typeof PendingId>
 export type PasskeyId = z.infer<typeof PasskeyId>
 export type ChildId = z.infer<typeof ChildId>
 export type ReportId = z.infer<typeof ReportId>
+export type TakenDownId = z.infer<typeof TakenDownId>
 export type AdminCaseId = z.infer<typeof AdminCaseId>
 export type AudioId = z.infer<typeof AudioId>

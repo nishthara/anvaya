@@ -1,6 +1,7 @@
 import { isUnanswered } from './children-here'
 import { isOpenBetween } from './knowing'
 import { isSafeFor, wasOpened } from './safe'
+import { bringsItBack } from './taken-down'
 import type { Clock } from './seeing-posts'
 import type { Param, Viewer } from './viewer'
 
@@ -20,7 +21,7 @@ const isUnsaid = (id: string) => `exists (
 export function hasLanded(delivery: string, nowParam: Param, by?: Clock): string {
   return `(${delivery}.stopped_at is null and (${delivery}.told_at is not null
     or (${delivery}.lands_at <= ${nowParam}::timestamptz and ${hasOpened(`${delivery}.letter_id`, by)}
-        and not ${isUnsaid(`${delivery}.letter_id`)}
+        and not ${isUnsaid(`${delivery}.letter_id`)} and not ${bringsItBack(`${delivery}.letter_id`)}
         and ${wasOpened({ kind: 'letter', id: `${delivery}.letter_id` }, by)})))`
 }
 
@@ -32,6 +33,7 @@ export function isOnItsWay(delivery: string, nowParam: Param, by?: Clock): strin
 /** Whether its reader may know that something is on its way to them, as SQL over `letter` and a delivery of it. */
 export function isComing(delivery: string, viewer: Viewer, nowParam: Param, by?: Clock): string {
   return `(${isOnItsWay(delivery, nowParam, by)} and not ${waitsForItsSender(delivery)} and ${hasOpened('letter.id', by)} and not ${isUnsaid('letter.id')}
+    and not ${bringsItBack('letter.id')}
     and ${isSafeFor({ kind: 'letter', id: 'letter.id', author: 'letter.from_id' }, viewer)})`
 }
 
@@ -48,7 +50,8 @@ export function waitsForItsSender(delivery: string, letter = 'letter'): string {
  * Who may open a letter, as SQL over `letter`. The one definition: can() and every list use it.
  * Its sender always may, and its reader once it has landed and doesn't wait for its sender, each until they remove their
  * own copy.
- * A letter to everyone belongs to the circle, so its readers see it while they are in there.
+ * A letter to everyone belongs to the circle, so its readers see it while they are in there, and it never brings back what
+ * was taken down there.
  */
 export function maySeeLetter(viewer: Viewer, nowParam: Param, by?: Clock): string {
   return `(letter.id in (
@@ -56,7 +59,7 @@ export function maySeeLetter(viewer: Viewer, nowParam: Param, by?: Clock): strin
     union all
     select mine.letter_id from letter_delivery mine join letter theirs on theirs.id = mine.letter_id
      where mine.person_id = ${viewer} and mine.removed_at is null and ${hasLanded('mine', nowParam, by)}
-       and not ${waitsForItsSender('mine', 'theirs')}
+       and not ${waitsForItsSender('mine', 'theirs')} and not ${bringsItBack('theirs.id')}
        and (not theirs.to_everyone or exists (
          select 1 from circle_member viewer
           where viewer.circle_id = theirs.circle_id and viewer.person_id = ${viewer} and viewer.removed_at is null))

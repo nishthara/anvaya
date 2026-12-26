@@ -22,6 +22,7 @@ const TABLES = [
   ...['change', 'hang_up', 'file_link'],
   ...['event', 'file_to_delete', 'clean_up', 'storage_pair'],
   ...['safety_check', 'safety_left', 'safety_look', 'safety_spending', 'closed_file', 'report', 'block', 'taken_out'],
+  'taken_down',
   // Not what admins did: nobody can delete that.
   ...['admin_case', 'admin_closure', 'admin_session'],
 ]

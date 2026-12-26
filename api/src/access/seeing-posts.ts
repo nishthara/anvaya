@@ -1,5 +1,6 @@
 import { isUnanswered } from './children-here'
 import { isSafeFor } from './safe'
+import { isDownIn } from './taken-down'
 import type { Viewer } from './viewer'
 
 /**
@@ -17,7 +18,12 @@ export const SOON = `statement_timestamp() + interval '5 seconds'`
 
 /** The same for a post, over a row of `post_circle`. One for a child waits for the yes of every parent as well. */
 export const isPostOpenIn = (shared: string, by?: Clock) => `(${isOpenIn(shared, by)} and not exists (
-  select 1 from post made where made.id = ${shared}.post_id and ${isUnanswered('made.child_id', `${shared}.circle_id`)}))`
+  select 1 from post made where made.id = ${shared}.post_id and ${isUnanswered('made.child_id', `${shared}.circle_id`)})
+  and not ${isDownIn(shared, 'post')})`
+
+/** The same for a memory, over a row of `memory_circle`. */
+export const isMemoryOpenIn = (shared: string, by?: Clock) =>
+  `(${isOpenIn(shared, by)} and not ${isDownIn(shared, 'memory')})`
 
 /**
  * Who may see a post, as SQL over `post`. The one definition: can() and every list use it.
