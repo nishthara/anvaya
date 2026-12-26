@@ -240,6 +240,12 @@ svg {
   border: 1.5px solid var(--edge);
   font-weight: 500;
 }
+fieldset {
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
 .chip:disabled {
   border-style: dashed;
   color: var(--soft);
