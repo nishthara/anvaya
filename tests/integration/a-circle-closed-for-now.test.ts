@@ -236,6 +236,17 @@ describe('meanwhile', () => {
     expect(JSON.stringify(await everything(world))).not.toMatch(/Kamala|Lakshmi/)
   })
 
+  it('the last one who ran it closes their account: nobody left could bring it back, so it goes too', async () => {
+    const { world, meera } = family
+    const kamala = await newPerson(world, 'Kamala')
+    const hers = must(await startAlone(kamala.call, 'Neighbours'))
+    const add = `insert into circle_member (circle_id, person_id, role) values ($1, $2, 'member')`
+    await world.db.query(add, [hers.id, meera.id])
+    must(await closes(kamala, hers))
+    must(await closeAccount(kamala.call, { password: PASSWORD }))
+    expect((await world.db.query('select 1 from circle where id = $1', [hers.id])).rows).toEqual([])
+  })
+
   it('somebody without an account keeps their place while another circle goes', async () => {
     const { world, arjun, circle, meera, cousins } = family
     must(

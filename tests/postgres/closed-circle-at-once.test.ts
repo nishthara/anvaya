@@ -1,8 +1,11 @@
 import type { CircleId } from '@anvaya/shared'
 import { afterEach, beforeEach, expect, it } from 'vitest'
+import { createFakeSignIn } from '../../api/src/integrations/fake'
+import type { DatabasePort } from '../../api/src/integrations/ports'
 import { newPerson, PASSWORD, startAlone } from '../support/circles'
 import type { Someone } from '../support/circles'
 import { bringBack, closeAccount, closeCircle, closePlainly, seeClosedCircles } from '../support/closing'
+import { accepts, joins } from '../support/invitations'
 import { must } from '../support/people'
 import { createPost } from '../support/timelines'
 import { realDatabase } from './support/database'
@@ -50,6 +53,65 @@ it('a post of theirs and a plain yes from their other phone at once: either the 
     if (!closed.ok) expect(closed.error).toBe('circle_not_empty')
   }
 }, 60_000)
+
+/** A copy of the backend whose next change of a circle has begun, and waits just before it holds the circle. */
+function lateServer() {
+  const { port } = database()
+  let [begins, goOn] = [(): void => undefined, (): void => undefined]
+  const hasBegun = new Promise<void>((resolve) => (begins = resolve))
+  const mayGoOn = new Promise<void>((resolve) => (goOn = resolve))
+  let isLate = false
+  const late: DatabasePort = {
+    query: (sql, params) => port.query(sql, params),
+    transaction: (work) =>
+      port.transaction((tx) =>
+        work({
+          transaction: (inner) => tx.transaction(inner),
+          query: async (sql, params) => {
+            if (isLate && sql.includes(HOLDS_A_CIRCLE)) {
+              begins()
+              await mayGoOn
+            }
+            return tx.query(sql, params)
+          },
+        }),
+      ),
+  }
+  const waits = () => (isLate = true)
+  return { late, waits, hasBegun, goOn }
+}
+const HOLDS_A_CIRCLE = 'from circle where id = $1 for'
+
+it.each(['with an account', 'with a new account'])(
+  'joining %s, begun before the closing and going on after it: nobody comes in',
+  async (how) => {
+    const signIn = createFakeSignIn()
+    const { late, waits, hasBegun, goOn } = lateServer()
+    const slow = createOutside({ port: late }, signIn)
+    const servers = {
+      slow: slow.startServer({ sendsEmail: false }),
+      usual: createOutside(database(), signIn).startServer({ sendsEmail: false }),
+    }
+    const ravi = await newPerson(servers.usual, 'Ravi')
+    const kamala = await newPerson(servers.slow, 'Kamala')
+    const circle = must(await startAlone(ravi.call, 'Raman family'))
+    const who = { kind: 'new', name: 'Kamala', callName: 'Paati', language: 'ta-IN' } as const
+    const token = must(await ravi.call('invite', { circleId: circle.id, who })).linkUrl?.split('#')[1] ?? ''
+    waits()
+    const joining =
+      how === 'with an account'
+        ? accepts(kamala.call, token)
+        : joins(servers.slow.browser(), token, { email: 'new@example.com', password: PASSWORD })
+    await hasBegun
+    must(await closePlainly(ravi.call, circle))
+    goOn()
+    expect(await joining).toEqual({ ok: false, error: 'link_unusable' })
+    const { rows } = await database().pool.query('select person_id from circle_member where removed_at is null')
+    expect(rows).toEqual([])
+    await slow.settle()
+    expect(slow.problems).toEqual([])
+  },
+)
 
 it('two bring it back at once: one does, and everybody is in it once', async () => {
   for (let round = 0; round < ROUNDS; round += 1) {

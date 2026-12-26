@@ -28,6 +28,8 @@ export const deleting = {
       wrong: "That didn't show that it is you. Please try again.",
       no_passkey: 'Your phone gave no passkey. Please try again.',
       too_many_tries: 'That was tried too often. Please wait a while.',
+      not_known:
+        "The connection was lost, so it isn't known yet whether the circle is deleted. Please tap again once you are online, and we look.",
       offline: 'No connection. Nothing has changed.',
       signed_out: 'You were signed out. Please load this page again.',
       not_found: "That isn't possible here any more.",
@@ -50,7 +52,8 @@ export const deleting = {
     done: say('{circle} is back'),
     trouble: {
       too_many_circles: 'You are in as many circles as one person can be. Leave one, and then bring this one back.',
-      offline: 'No connection. Nothing has changed.',
+      not_known:
+        "The connection was lost, so it isn't known yet whether the circle is back. If it isn't among your circles once you are online, please try again.",
       signed_out: 'You were signed out. Please load this page again.',
       not_found: "It can't be brought back any more.",
       failed: "That didn't work. Please try again in a moment.",

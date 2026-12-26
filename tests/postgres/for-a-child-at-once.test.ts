@@ -2,7 +2,7 @@ import type { Circle } from '@anvaya/shared'
 import { afterEach, beforeEach, describe, expect, it } from 'vitest'
 import type { Result } from '../../web/src/api/client'
 import { createChild, letsIn, NOT_FOUND, removeChild } from '../support/children'
-import { newPerson, PASSWORD, removeMember, setRole, startAlone } from '../support/circles'
+import { newPerson, PASSWORD, removeMember, send, setRole, startAlone } from '../support/circles'
 import type { Someone } from '../support/circles'
 import { closeAccount, closeCircle } from '../support/closing'
 import { asks, handOver } from '../support/gatherings'
@@ -127,6 +127,17 @@ describe('something for a child, at the same moment', () => {
     for (const done of await Promise.all(both.map((one) => one()))) must<unknown>(done)
     expect(await rowsOf('child')).toEqual([])
     expect(JSON.stringify(await rowsOf('letter'))).not.toContain(childId)
+  })
+
+  // An old letter still knows whom it was for, so removing the profile changes it, and closing the circle holds it.
+  it('the profile is removed as a circle that keeps the child out closes: nobody waits for ever', async () => {
+    must(await sendLetter(meera.call, cousins, { to: 'everyone', text: 'Look', forChildId: childId }))
+    must(await send(meera.call, 'keepChildOut', { childId, circleId: cousins.id }))
+    const { rows } = await database().pool.query<{ id: string }>('select id from letter')
+    const closes = async () => must(await closeCircle(meera.call, cousins, cousins.name, { password: PASSWORD }))
+    const removes = async () => must(await removeChild(meera.call, childId))
+    await inLine(database(), { table: 'letter', id: rows[0]?.id ?? '' }, closes, removes)
+    expect(await rowsOf('child')).toEqual([])
   })
 
   it.each([true, false])('correcting a post that is theirs already as the profile goes, first: %s', async (isFirst) => {

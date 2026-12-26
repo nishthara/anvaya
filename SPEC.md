@@ -182,12 +182,12 @@ Arjun is a core member of one circle and an ordinary member of another. A core m
 - **11.15** For each of their circles they are told when something last arrived there, and whether something there is new for them. What they can’t see changes neither, not even the time.
 - **11.16** One person can be in up to 30 circles, which is a setting. After that they can’t start or join another, and are told why. An invitation stays good until they have left one.
 - **11.17** A closed circle is gone for everybody at once. For 30 days, which is a setting, whoever ran it can bring it back, with everybody who was in it then and what they had put there.
-- **11.18** Invitations, private links, letters on their way, lent voices and each yes to a child end when a circle closes. They don’t come back with it. A parent’s new yes is for everybody who is there then.
+- **11.18** Invitations, private links, letters on their way, lent voices and each yes to a child end when a circle closes. They don’t come back with it, nor does what was shared there for a child. A parent’s new yes is for everybody who is there then.
 - **11.19** Its name is free at once, and it counts among nobody’s circles. After its days it is deleted for good.
 
 Whoever closes a circle is asked for its name as soon as anything is in it that they can see themselves. What only others know of, such as a letter between two of them, never counts there, or the question would tell them that it exists. So the warning is always the same: everything in it goes, also what they can’t see themselves. The days to bring it back are the same too, and then that is there again.
 
-Nobody can close a circle that an admin has closed (22.10), nor bring one back while an admin has closed it as well, and until that has ended it isn’t deleted either. Whoever closes their account doesn’t come back with a circle. If nobody else with an account was in it, nobody could bring it back, so it is deleted together with the account. While it is closed, whatever somebody shared with it stays as it is: they can take it out of there, and then change it.
+Nobody can close a circle that an admin has closed (22.10), nor bring one back while an admin has closed it as well, and until that has ended it isn’t deleted either. Once the admin opens it, all its days begin again. Whoever closes their account doesn’t come back with a circle. If nobody else with an account ran it, nobody could bring it back, so it is deleted together with the account. While it is closed, whatever somebody shared with it stays as it is: they can take it out of there, and then change it.
 
 What arrived is what the timeline of that circle shows this person, their own things among it. A letter to only some isn’t on it. New is whatever on that timeline is new to them: what somebody else asked, told or replied, until they have heard it (8.9 and 8.10), and what somebody else posted, wrote to everyone or shared as a memory, until they have opened it (8.11 and 8.12). A letter to only some is marked as new on their own timeline.
 
@@ -341,7 +341,7 @@ Anvaya clears up after itself in the database, in file storage and at outside se
 - **19.2** Asking for a clean-up by hand first shows only what would go: how many and how big, never a name or a word. Nothing goes until it is confirmed.
 - **19.3** It works in small batches, can be stopped and run again safely, and never holds up families using the app.
 - **19.4** It finds files that no record points to, and records whose file is missing. The first are removed after a day, but when more than 20, or more than one in ten, look lost, none is, until somebody confirms how many. The second are reported, never guessed at.
-- **19.5** A family's own things are never cleared by age unless that setting has been turned on. It is off by default.
+- **19.5** A family's own things are never cleared by age unless that setting has been turned on. It is off by default. Only a circle that somebody closed goes by itself, after its days (11.19).
 - **19.6** Deleting a closed circle removes everything in it, everywhere. So does closing an account, at once, apart from what belongs to other people.
 - **19.7** Everything can be wiped in one go when the hackathon ends. In the live app that needs the app's name typed in, and is never run by a schedule.
 - **19.8** Each run leaves a short record of what kind, how many and when, and nothing else.

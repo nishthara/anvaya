@@ -3,6 +3,7 @@ import {
   AGE_BANDS,
   CHILDREN_MAX,
   createChild,
+  endViews,
   KAVYA,
   NOT_FOUND,
   openView,
@@ -191,20 +192,37 @@ describe('when the adult goes, so does everything kept for the child', () => {
     expect(world.problems).toEqual([])
   })
 
-  it('and while a closed circle can still come back, nothing from there is on the shelf', async () => {
-    const { arjun, circle, child } = family
-    const phone = world.browser()
-    must(await phone('signIn', { email: 'meera@example.com', password: PASSWORD }))
-    must(await openView(phone, child.id))
-    const onIt = async () => must(await seeStories(phone)).items.length
-    expect(await onIt()).toBe(1)
-    must(await closeCircle(arjun.call, circle, circle.name, { password: PASSWORD }))
-    await world.settle()
-    expect(await onIt()).toBe(0)
-    expect((await childrenOf('meera')).map(({ id }) => id)).toEqual([child.id])
-    must(await bringBack(arjun.call, circle))
-    expect(await childrenOf('meera')).toHaveLength(1)
-  })
+  it.each([undefined, '20_minutes'])(
+    'and while a closed circle can still come back, nothing from there is on the shelf (time limit: %s)',
+    async (limit) => {
+      const { arjun, meera, circle, child } = family
+      const phone = world.browser()
+      must(await phone('signIn', { email: 'meera@example.com', password: PASSWORD }))
+      must(await openView(phone, child.id, limit))
+      const onIt = async () => must(await seeStories(phone)).items.length
+      expect(await onIt()).toBe(1)
+      must(await closeCircle(arjun.call, circle, circle.name, { password: PASSWORD }))
+      await world.settle()
+      expect(await onIt()).toBe(0)
+      // The phone stays in the child's hand, and its time runs on.
+      const stillTheirs = async () => {
+        const { name, secondsLeft } = must(await seeView(phone))
+        expect(name).toBe('Kuttima')
+        expect(secondsLeft === undefined).toBe(limit === undefined)
+        expect((await seeCircles(phone)).ok).toBe(false)
+      }
+      await stillTheirs()
+      expect((await childrenOf('meera')).map(({ id }) => id)).toEqual([child.id])
+      must(await bringBack(arjun.call, circle))
+      await stillTheirs()
+      // The shelf is its parents' own, and shown to nobody else.
+      expect(await onIt()).toBe(1)
+      must(await closeCircle(arjun.call, circle, circle.name, { password: PASSWORD }))
+      must(await endViews(meera.call, child.id))
+      must(await bringBack(arjun.call, circle))
+      expect(await onIt()).toBe(0)
+    },
+  )
 
   it('and coming back brings nothing back', async () => {
     const { arjun, meera, circle } = family

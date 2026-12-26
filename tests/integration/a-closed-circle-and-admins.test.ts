@@ -66,6 +66,25 @@ it('one that the family closed first stays closed to them while an admin closes 
   for (const one of [arjun, meera]) expect(await circlesOf(one)).toEqual([circle.id])
 })
 
+it('one that both have closed has all its days again from the moment the admin opens it', async () => {
+  const { world, arjun, meera, circle } = family
+  await disputedPost(family)
+  const { id } = await onlyCase(first.call)
+  must(await closes())
+  const [was] = await closedOnes()
+  must(await shutDown(first.call, id, 'circle', 'now'))
+  await goesForGood(world)
+  must(await openAgain(first.call, id, 'circle'))
+  const [now] = await closedOnes()
+  const days = (Date.parse(now?.goneForGoodAt ?? '') - Date.now()) / 86_400_000
+  expect(Math.round(days)).toBe(30)
+  expect(now?.goneForGoodAt).not.toBe(was?.goneForGoodAt)
+  await world.cleanUp()
+  expect(await isThere()).toBe(true)
+  must(await bringBack(arjun.call, circle))
+  for (const one of [arjun, meera]) expect(await circlesOf(one)).toEqual([circle.id])
+})
+
 it('closing it, and its going for good, end neither a case nor what an order keeps', async () => {
   const { world, meera, circle } = family
   const kept = await writes(meera.call, 'The old house', [circle])

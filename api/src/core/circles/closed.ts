@@ -9,7 +9,7 @@ import { maySeeReading } from '../../access/seeing-readings'
 import { peopleIn, startAnew, tellNew } from '../../access/sight'
 import type { DatabasePort } from '../../integrations/ports'
 import { asDays } from '../days'
-import { endAllIn } from '../children'
+import { endAllIn, holdChildrenOf } from '../children'
 import { stopLettersIn } from '../letters'
 import { forgetWaitingIn } from '../sharing'
 import { endLinksIn } from '../stories'
@@ -81,6 +81,7 @@ export async function closeForNow(
   circleId: CircleId,
   { trash, now }: { trash: Pick<Trash, 'add'>; now: Date },
 ): Promise<void> {
+  await holdChildrenOf(tx, circleId)
   await startAnew(tx, await peopleIn(tx, [circleId]))
   await forgetVoicesIn(tx, trash, circleId)
   await endLinksIn(tx, circleId)
@@ -129,8 +130,7 @@ export async function knowsOfNothing(
 }
 
 /**
- * Somebody closes their account. Where nobody else with an account was in a closed circle, nobody could ever bring it
- * back. One that an admin has closed too stays until that has ended. Their circles must be locked.
+ * Somebody closes their account. Where nobody else with an account ran a closed circle, nobody could ever bring it back. One that an admin has closed too stays until that has ended. Their circles must be locked.
  */
 export async function closedForNobodyElse(tx: DatabasePort, person: PersonId): Promise<CircleId[]> {
   const alone = await tx.query<{ id: CircleId }>(
@@ -138,7 +138,7 @@ export async function closedForNobodyElse(tx: DatabasePort, person: PersonId): P
       where place.person_id = $1 and ${WAS_IN_IT} and circle.shut_at is null and not exists (
         select 1 from circle_member other join person on person.id = other.person_id
          where other.circle_id = circle.id and other.person_id <> $1 and other.removed_at = circle.closed_at
-           and person.login_id is not null)
+           and person.login_id is not null and other.role = 'core')
       order by circle.id`,
     [person],
   )

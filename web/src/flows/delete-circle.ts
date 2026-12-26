@@ -18,6 +18,8 @@ export type DeleteCircleTrouble =
   /** The phone gave none, or they said no when it asked. */
   | 'no_passkey'
   | 'too_many_tries'
+  /** The answer got lost, so it may be deleted. Asking again looks first. */
+  | 'not_known'
   | PageTrouble
 
 export type DeleteCircleState =
@@ -60,7 +62,12 @@ const whyNot = (error: Refused | 'no_passkey'): DeleteCircleTrouble =>
 
 /** For somebody who runs it. */
 export function createDeleteCircle(call: Call, passkeys: Passkeys, circleId: CircleId): DeleteCircleFlow {
+  /** It was sent, and nothing has come back since. */
+  let wasLost = false
   const page = createPage(async () => {
+    // Whoever is back online would otherwise only read that it isn't there any more.
+    const looked = wasLost ? await look() : null
+    if (looked !== null && !looked.ok) return looked
     const all = await together(
       ...[call('seeCircle', { circleId }), call('seeClosure', { circleId }), call('seeWaysIn', {})],
     )
@@ -83,6 +90,16 @@ export function createDeleteCircle(call: Call, passkeys: Passkeys, circleId: Cir
     return { show: 'ask', ...seen.data, needs, isWorking, trouble }
   })
 
+  /** Whether it was deleted after all. Then this says so. */
+  async function look(): Promise<Result<boolean>> {
+    const closed = await call('seeClosedCircles', {})
+    if (!closed.ok) return closed
+    const found = closed.data.items.find(({ id }) => id === circleId)
+    wasLost = false
+    if (found) did.set({ ...did.now(), isWorking: false, trouble: null, deleted: found.name })
+    return { ok: true, data: found !== undefined }
+  }
+
   async function prove(password: string | undefined): Promise<Answer<Proof>> {
     if (password !== undefined) return { ok: true, data: { password } }
     const started = await call('startProof', { for: 'close_circle' })
@@ -91,10 +108,20 @@ export function createDeleteCircle(call: Call, passkeys: Passkeys, circleId: Cir
     return passkey ? { ok: true, data: { passkey } } : { ok: false, error: 'no_passkey' }
   }
 
+  async function send(input: RequestInput<'closeCircle'>): Promise<Answer<unknown>> {
+    const done = await call('closeCircle', input)
+    wasLost = !done.ok && done.error === 'offline'
+    return done
+  }
+
   async function closeIt(typed: { name: string; password?: string } | undefined): Promise<Answer<unknown>> {
-    if (!typed) return call('closeCircle', { circleId })
+    if (wasLost) {
+      const looked = await look()
+      if (!looked.ok || looked.data) return looked
+    }
+    if (!typed) return send({ circleId })
     const proof = await prove(typed.password)
-    return proof.ok ? call('closeCircle', { circleId, name: typed.name.trim(), proof: proof.data }) : proof
+    return proof.ok ? send({ circleId, name: typed.name.trim(), proof: proof.data }) : proof
   }
 
   return {
@@ -121,7 +148,7 @@ export function createDeleteCircle(call: Call, passkeys: Passkeys, circleId: Cir
         did.set({ ...did.now(), isWorking: false, deleted: name })
         return true
       }
-      const trouble = whyNot(done.error)
+      const trouble = wasLost ? 'not_known' : whyNot(done.error)
       did.set({
         ...did.now(),
         isWorking: false,
@@ -133,7 +160,11 @@ export function createDeleteCircle(call: Call, passkeys: Passkeys, circleId: Cir
   }
 }
 
-export type BringBackTrouble = 'too_many_circles' | PageTrouble
+export type BringBackTrouble =
+  | 'too_many_circles'
+  /** The answer got lost, so it may be back. Asking again tells. */
+  | 'not_known'
+  | Exclude<PageTrouble, 'offline'>
 
 export interface DeletedCirclesPage {
   /** Only those they ran. The day may be null, when a deleted circle never goes by itself. */
@@ -156,6 +187,24 @@ export function createDeletedCircles(call: Call): DeletedCirclesFlow {
     const seen = page.now()
     return seen.show === 'ready' ? { show: 'ready', data: { circles: seen.data.items, did: did.now() } } : seen
   })
+  /** Those that were asked for, and nothing has come back since. */
+  const lost = new Set<CircleId>()
+
+  /** Null once it is back. */
+  async function asks(circleId: CircleId): Promise<BringBackTrouble | null> {
+    const done = await call('bringCircleBack', { circleId })
+    if (done.ok) return null
+    if (done.error === 'too_many_circles') return done.error
+    const why = troubleWith(done.error)
+    if (why === 'offline') {
+      lost.add(circleId)
+      return 'not_known'
+    }
+    // It isn't among the deleted ones any more, perhaps because the first try did arrive.
+    const isBack = why === 'not_found' && lost.has(circleId) && (await call('seeCircle', { circleId })).ok
+    return isBack ? null : why
+  }
+
   return {
     now: state.now,
     watch: state.watch,
@@ -168,11 +217,10 @@ export function createDeletedCircles(call: Call): DeletedCirclesFlow {
       if (!circle || did.now()?.is === 'working') return false
       const { name } = circle
       did.set({ id, name, is: 'working' })
-      const done = await call('bringCircleBack', { circleId: id })
-      if (done.ok || done.error === 'not_found') await page.open()
-      const why = done.ok || done.error === 'too_many_circles' ? 'too_many_circles' : troubleWith(done.error)
-      did.set({ id, name, is: done.ok ? 'back' : why })
-      return done.ok
+      const why = await asks(id)
+      if (why === null || why === 'not_found') await page.open()
+      did.set({ id, name, is: why ?? 'back' })
+      return why === null
     },
   }
 }
