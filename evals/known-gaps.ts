@@ -8,5 +8,8 @@ import type { Row } from './marks'
  */
 export const KNOWN_GAPS: Partial<Record<Row, { floor: number; why: string }>> = {
   letterWarmth: { floor: 0.846, why: 'a Hindi letter to a grandmother slips from आप to तुम once' },
-  words: { floor: 0.777, why: 'offers everyday words' },
+  heard: { floor: 0.84, why: 'spells spoken Tamil as it is written, and English words in Tamil letters' },
 }
+
+/** Their answers show how sure the models were of each text, and this repository is public. So they are kept elsewhere. */
+export const NOT_PUBLISHED: ReadonlySet<string> = new Set(['safety', 'safety-doubts', 'safety-pictures'])

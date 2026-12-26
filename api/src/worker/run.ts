@@ -1,7 +1,7 @@
 import { createAnvaya } from '../anvaya'
 import type { Anvaya, Ports } from '../anvaya'
 import { anvayaSettingsIn } from '../anvaya-settings'
-import { chooseSafety } from '../choose-safety'
+import { chooseSafety, chooseSecondLook } from '../choose-safety'
 import { chooseAi } from '../choose-ai'
 import { liveChoice, needed, readChoices, WrongSetting } from '../choices'
 import type { Settings } from '../choices'
@@ -65,6 +65,7 @@ function livePorts(settings: Settings & { WEB_ORIGIN: string }, database: Databa
     files,
     // First, because without its key nothing could be shared at all.
     safety: chooseSafety(settings, send, files),
+    secondLook: chooseSecondLook(settings, send),
     copies: connectCopies(files, { images: env.IMAGES, media: env.MEDIA }),
     ai: chooseAi(settings, send),
     email,

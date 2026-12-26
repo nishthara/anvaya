@@ -1,13 +1,4 @@
-import {
-  PAISE_A_PAGE,
-  paiseToThink,
-  PER_CHARACTER,
-  PER_SECOND_DICTATED,
-  PER_SECOND_HEARD,
-  PER_TOKEN_IN,
-  PER_TOKEN_JUDGED,
-  PER_TOKEN_OUT,
-} from './cost'
+import { MODELS, PAISE_A_PAGE, PER_CHARACTER, PER_SECOND_DICTATED, PER_SECOND_HEARD } from './cost'
 import { secondsOf } from './phone'
 
 export type Step =
@@ -60,8 +51,8 @@ export const PRODUCTS: Partial<Record<Step, string>> = {
   translate: 'Sarvam Translate',
   hear: 'Saaras',
   spell: 'Transliterate',
-  think: 'Sarvam-105B',
-  judge: 'Sarvam Prism',
+  think: 'Models that write',
+  judge: 'Prism and Clef',
 }
 
 /** Anything we don't know could cost money, so it is never sent. */
@@ -85,24 +76,40 @@ export function priceOf(step: Step, body: unknown, sound: Uint8Array | null): nu
   // How long a letter really was is only known once it is written.
   if (step === 'dictate') return lengthOf(filesIn(body)) * PER_SECOND_DICTATED
   const characters = textIn(body).length
-  if (step === 'judge') return characters * PER_TOKEN_JUDGED
   // A letter of an Indian script can be more than one token, but never more than its bytes.
-  if (step === 'think') return paiseToThink(longestAnswer(body)) + bytesIn(body) * PER_TOKEN_IN
+  if (step === 'think') return bytesIn(body) * priceIn(body).in + longestAnswer(body) * priceIn(body).out
+  if (step === 'judge') return (hasPictures(body) ? MOST_TOKENS_OF_CLEF : characters) * priceIn(body).in
   return characters * PER_CHARACTER
+}
+
+/** Nobody says how many tokens a picture is, only how many a whole request may have. */
+const MOST_TOKENS_OF_CLEF = 65_536
+const fieldsOf = (body: unknown) => (typeof body === 'string' ? JSON.parse(body) : {}) as Record<string, unknown>
+const hasPictures = (body: unknown) => 'images' in fieldsOf(body)
+
+function priceIn(body: unknown): { in: number; out: number } {
+  const { model } = fieldsOf(body)
+  const price = typeof model === 'string' ? MODELS[model] : undefined
+  if (!price) throw new Error(`Nobody knows the price of ${String(model)}`)
+  return price
 }
 
 const bytesIn = (body: unknown) => new TextEncoder().encode(textIn(body)).length
 
 function longestAnswer(body: unknown): number {
-  const { max_tokens: most } = (typeof body === 'string' ? JSON.parse(body) : {}) as { max_tokens?: unknown }
+  const { max_tokens: most } = fieldsOf(body)
   return typeof most === 'number' ? most : MOST_TOKENS
 }
 
-/** What an answer from Sarvam-105B really cost, by its own count. Null when it doesn't say. */
-export function costOfThinking(answer: unknown): number | null {
-  const { usage } = (answer ?? {}) as { usage?: { prompt_tokens?: unknown; completion_tokens?: unknown } }
-  const { prompt_tokens: read, completion_tokens: wrote } = usage ?? {}
-  return typeof read === 'number' && typeof wrote === 'number' ? read * PER_TOKEN_IN + wrote * PER_TOKEN_OUT : null
+/** What an answer really cost, by the model's own count. Null when it doesn't say. */
+export function costOfAnswer(step: Step, body: unknown, answer: unknown): number | null {
+  if (step !== 'think' && step !== 'judge') return null
+  const { usage = {} } = (answer ?? {}) as { usage?: Record<string, unknown> }
+  // Models that write and models that only decide count under different names.
+  const [read, wrote] =
+    step === 'think' ? [usage.prompt_tokens, usage.completion_tokens] : [usage.input_tokens, usage.output_tokens]
+  if (typeof read !== 'number' || typeof wrote !== 'number') return null
+  return read * priceIn(body).in + wrote * priceIn(body).out
 }
 
 const sounds = new WeakMap<File, number>()

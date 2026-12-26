@@ -9,7 +9,7 @@ const FILES = ['tests/recorded/*.json', 'evals/recorded/**/*.json'].flatMap((glo
 const ADDRESSES = /https?:\/\/[^\s"\\]+/giu
 const HOSTS = /^https?:\/\/(api\.sarvam\.ai|ollama\.com|(api\.anvaya|storage)\.test)(\/|$)/u
 /** The fingerprint of a picture in this repository, by which a recorded question is found. */
-const PICTURE = /\["file","image\/(jpeg|png)","[0-9a-f]{64}"\]/gu
+const PICTURE = /\["file","image\/(jpeg|png)","[0-9a-f]{64}"\]|(?<=["\\])picture [0-9a-f]{64}(?=["\\])/gu
 const SOUND = /^(SUQz|\/\/P|UklGR)/u
 
 /** What is wrong with it. Never the secret itself, because everybody can read the build's log. */

@@ -1,9 +1,10 @@
-import type { AdminCase, PersonId, SafetyCategory } from '@anvaya/shared'
+import type { AdminCase, PersonId, SafetyCategory, SafetyReason } from '@anvaya/shared'
 import { isOvertaken } from '../../access/decided'
 import type { DatabasePort } from '../../integrations/ports'
 import { circlesOf, ownWords } from '../safety'
 import type { SharedFile, Which } from '../safety'
 import { childrenOf, parentsOf } from './case'
+import { forReasons } from './reasons'
 
 /** Something as it was looked at, which may have changed since. */
 export interface ForAdmins extends Which {
@@ -13,12 +14,15 @@ export interface ForAdmins extends Which {
   words: string[]
   besides?: string[]
   files: Pick<SharedFile, 'path' | 'kind'>[]
+  /** Of a look that is just ending. Otherwise those of the last one count. */
+  reasons?: SafetyReason[]
 }
 export type Why = AdminCase['why']
 export interface TellAdmins {
   (tx: DatabasePort, thing: ForAdmins, why: Why): Promise<string>
   /** A case that was decided waits once more. */
   again: (tx: DatabasePort, caseId: string) => Promise<void>
+  reasons: typeof forReasons
 }
 
 /** The one that counts most comes last. */
@@ -36,17 +40,22 @@ export function createTellAdmins(noteWaiting: (tx: DatabasePort, caseId: string)
     )
     await noteWaiting(tx, caseId)
   }
-  const tell = async (tx: DatabasePort, { kind, id, author, content, about, files, ...said }: ForAdmins, why: Why) => {
+  const tell = async (
+    tx: DatabasePort,
+    { kind, id, author, content, about, files, reasons = [], ...said }: ForAdmins,
+    why: Why,
+  ) => {
     const [before] = await tx.query<Pick<AdminCase, 'why' | 'decision'>>(
       'select why, decision from admin_case where thing_id = $1 and content = $2',
       [id, content],
     )
     const [kept] = why === 'child' ? await findChildCase(tx, id, ownWords(said), files) : []
     const [opened] = await tx.query<{ id: string }>(
-      `insert into admin_case (kind, thing_id, content, author_id, why, about, child_case_id, check_id, reported_by, circle_ids, file_kinds, guardian_ids, child_marks)
+      `insert into admin_case (kind, thing_id, content, author_id, why, about, child_case_id, check_id, reported_by, circle_ids, file_kinds, guardian_ids, child_marks, reasons)
        select $1, $2::uuid, $3, $4, $5, $6, $7, case when $5 not in ${OUTLIVES} then looked.id end,
               coalesce(looked.reporters, '{}'), array(${circlesOf({ kind }, '$2')}), $9::text[],
-              array(${parentsOf(childrenOf('$2::uuid'))}), array(${childrenOf('$2::uuid')})
+              array(${parentsOf(childrenOf('$2::uuid'))}), array(${childrenOf('$2::uuid')}),
+              case when looked.content = $3 then looked.reasons || $10::text[] else $10 end
          from (select 1) one left join safety_check looked on looked.thing_id = $2::uuid
        on conflict (thing_id, content) do update
          set version = admin_case.version + 1,
@@ -56,10 +65,11 @@ export function createTellAdmins(noteWaiting: (tx: DatabasePort, caseId: string)
              child_case_id = coalesce(admin_case.child_case_id, excluded.child_case_id),
              check_id = case when excluded.why not in ${OUTLIVES} then admin_case.check_id end,
              reported_by = admin_case.reported_by || excluded.reported_by,
+             reasons = array(select distinct unnest(admin_case.reasons || excluded.reasons) order by 1),
              child_marks = admin_case.child_marks || excluded.child_marks,
              author_id = case when excluded.why = 'order' then excluded.author_id else admin_case.author_id end
        returning id`,
-      [kind, id, content, author, why, about, kept?.id ?? null, WHYS, files.map((file) => file.kind)],
+      [kind, id, content, author, why, about, kept?.id ?? null, WHYS, files.map((file) => file.kind), reasons],
     )
     if (!opened) throw new Error('An insert returned no case')
     if (isNews(why, before)) await again(tx, opened.id)
@@ -72,7 +82,7 @@ export function createTellAdmins(noteWaiting: (tx: DatabasePort, caseId: string)
     }
     return opened.id
   }
-  return Object.assign(tell, { again })
+  return Object.assign(tell, { again, reasons: forReasons })
 }
 
 /** Whoever takes an order knows of it. That it is about a child is news, whatever was decided before. */

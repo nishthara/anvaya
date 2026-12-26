@@ -35,6 +35,8 @@ const CHOICES = {
   AI_CLONE_VOICE: AI,
   /** Looks at whatever others may see, before they do. It can't be turned off. */
   SAFETY: { rehearsal: 'building', sarvam: 'live' },
+  /** Dearer models, for what `SAFETY` isn't sure of. With `off`, a doubt just stays closed. */
+  SAFETY_SECOND_LOOK: { off: 'live', rehearsal: 'building', sarvam: 'live' },
   /** Tells open screens at once when something has changed. The first is for one machine, the second for the Worker. */
   LIVE: { memory: 'building', cloudflare: 'live', off: 'live' },
   /** The voice helper. With `off`, everything it does still has its button. */
@@ -85,6 +87,7 @@ export function safetyChoice(settings: Settings): Choice<'SAFETY'> {
   return choiceOf(settings, 'AI') === 'sarvam' ? 'sarvam' : 'rehearsal'
 }
 
+export const secondLookChoice = (settings: Settings) => choiceOf(settings, 'SAFETY_SECOND_LOOK')
 /** Null when nothing is said. Then each place has the one that works there. */
 export const liveChoice = (settings: Settings) => (settings.LIVE ? choiceOf(settings, 'LIVE') : null)
 
@@ -141,7 +144,7 @@ function refuseUntoldPages(settings: Settings): void {
 const PAGES_KEPT = 'AI_PAGES_KEPT_BY_SARVAM'
 
 function refusePretending(settings: Settings): void {
-  const used = new Set<Setting>(['DATABASE', 'FILES', 'SIGN_IN', 'EMAIL'])
+  const used = new Set<Setting>(['DATABASE', 'FILES', 'SIGN_IN', 'EMAIL', 'SAFETY_SECOND_LOOK'])
   for (const job of AI_SETTINGS) used.add(aiSettingFor(settings, job))
   const pretending = [...used].filter((setting) => {
     const kinds: Record<string, Kind> = CHOICES[setting]

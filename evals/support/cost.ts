@@ -5,6 +5,14 @@ export const PER_TOKEN_IN = chatPrices.perTokenIn
 export const PER_TOKEN_OUT = chatPrices.perTokenOut
 /** Sarvam Prism. What it answers is free. */
 export const PER_TOKEN_JUDGED = 0.0004
+/** Each model that reads or writes, for one token. Whoever isn't here is never asked. */
+export const MODELS: Record<string, { in: number; out: number }> = {
+  'sarvam-prism': { in: PER_TOKEN_JUDGED, out: 0 },
+  clef: { in: 0.002, out: 0 },
+  'sarvam-105b': { in: PER_TOKEN_IN, out: PER_TOKEN_OUT },
+  'glm5.3-flash': { in: 0.00135, out: 0.0045 },
+  gemma4: { in: 0.0035, out: 0.009 },
+}
 export const PER_CHARACTER = 0.2
 export const PER_SECOND_HEARD = 49 / 60
 export const PER_SECOND_DICTATED = 50 / 60

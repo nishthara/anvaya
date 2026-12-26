@@ -100,6 +100,8 @@ KEEP_QUIET_CIRCLES=never
 # AI_PAGES can also be off, so no picture of a page is ever sent. Sarvam keeps every page for up to 45 days, and we can't
 # delete one. So the live app sends pages only with AI_PAGES_KEPT_BY_SARVAM=accepted, once the family has been told.
 AI=rehearsal
+# Who looks again at what the check before sharing isn't sure of: rehearsal, sarvam, or off, which keeps it closed.
+SAFETY_SECOND_LOOK=off
 DAILY_LIMIT_INR=75
 # How much of that one person's things may cost.
 DAILY_SHARE_INR=20

@@ -17,6 +17,8 @@ import { chances } from './support/chances'
 import { disputeReport } from './support/disputes'
 import { groupReport } from './support/group-report'
 import { report } from './support/report'
+import { safetyChances } from './support/safety-chances'
+import { safetySummary } from './support/safety-summary'
 
 const print = (text: string) => process.stdout.write(`${text}\n`)
 
@@ -45,7 +47,9 @@ export async function main(args: string[]): Promise<number> {
   if (flags.has('--ask-ollama')) await askOllama(isNamed)
 
   if (flags.has('--chances')) {
-    print(chances(practice.filter(({ job }) => job === 'judging').map(({ one }) => one.id)))
+    const idsOf = (name: string) => practice.filter(({ job }) => job === name).map(({ one }) => one.id)
+    print(chances(idsOf('judging')))
+    print(`\n${safetyChances(idsOf('safety'))}`)
     return 0
   }
   return scoreAll(options)
@@ -72,8 +76,11 @@ async function scoreAll(options: Options): Promise<number> {
     report('THE EVALS THEMSELVES', itself, { gate, showAll }),
   ]
   print(groupReport('WHAT A FAMILY WOULD FEEL, by Sarvam', families))
+  const empty = JOBS.filter(({ cases }) => cases.length === 0).map(({ id }) => id)
+  if (empty.length > 0) print(`\nNot kept here, so not asked about: ${empty.join(', ')}. See README.md`)
   if (isPart) print('  Only a part of the cases, so nothing passes or fails here.')
   for (const { text, isEmpty } of reports) if (!isEmpty) print(text)
+  print(safetySummary([...families, ...practised]))
   const exam = await sitExam()
   print(examReport(exam, showAll))
   print(disputeReport([...families, ...free, ...itself], showAll))

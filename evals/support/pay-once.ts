@@ -2,7 +2,7 @@ import { PLAYED_BACK, written } from '../../tests/support/recorded'
 import { fingerprint, jobIdOf, keep, notebook } from './asked'
 import type { Asked, AskedFile } from './asked'
 import type { Purse } from './purse'
-import { costOfThinking, measure, priceOf, PRODUCTS, stepOf } from './steps'
+import { costOfAnswer, measure, priceOf, PRODUCTS, stepOf } from './steps'
 import type { Step } from './steps'
 import { PER_SECOND_DICTATED } from './cost'
 
@@ -22,10 +22,10 @@ const neverLeft = (error: unknown) =>
   error instanceof TypeError &&
   ['ECONNREFUSED', 'ENOTFOUND', 'EAI_AGAIN'].includes(String((error.cause as { code?: string } | undefined)?.code))
 
-function afterPaying(step: Step, { status, content, isReadable }: Answer): Partial<Asked> {
+function afterPaying(step: Step, body: unknown, { status, content, isReadable }: Answer): Partial<Asked> {
   if (isRefusal(status)) return { state: 'refused', paise: 0, status }
   const isGood = status < 400 && isReadable && (content !== null || step === 'hear')
-  const paise = step === 'think' && isGood ? costOfThinking(content) : null
+  const paise = isGood ? costOfAnswer(step, body, content) : null
   // Whatever else came may still be of use to a person.
   return { state: isGood ? 'answered' : 'sent', status, answer: content, ...(paise === null ? {} : { paise }) }
 }
@@ -90,7 +90,7 @@ export function payOnce({ job, id, purse, askLost }: Given): typeof fetch {
     const asked = book.begin(step, key, paise)
     try {
       const answer = await answerTo(step, send)
-      keep(asked, afterPaying(step, answer))
+      keep(asked, afterPaying(step, body, answer))
       return responseOf(answer)
     } catch (error) {
       if (neverLeft(error)) keep(asked, { state: 'refused', paise: 0 })

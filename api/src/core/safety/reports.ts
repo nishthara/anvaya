@@ -132,6 +132,8 @@ export function createReports(needs: ReportsNeeds) {
     const why = await reasonToClose(tx, seen, shown)
     // What others see may be another name than the one that waits, and then only that one closes.
     if (why !== null && isName(thing)) await closeName(tx, thing)
+    // Two had closed it already, and one of them now says something serious.
+    if (why === 'two' && status === 'reported') await tellOfReports(tx, tellAdmins, seen, shown)
     return why !== null && status === 'fine' && (await closeFor(tx, held, why))
   }
 
