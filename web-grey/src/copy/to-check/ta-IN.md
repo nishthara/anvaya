@@ -151,6 +151,7 @@ This has to sound calm, and never like an alarm or like somebody's fault.
 | `calm.takeOut.no`           | No, leave it                                                         | வேண்டாம், அப்படியே இருக்கட்டும்                                          | No, let it stay as it is                                                        |
 | `calm.gone.title`           | This isn't here any more                                             | இது இப்போது இங்கே இல்லை                                               | This isn't here now                                                             |
 | `calm.gone.text`            | That can happen. There is nothing you need to do.                    | இப்படி நடப்பது உண்டு. நீங்கள் எதுவும் செய்ய வேண்டியதில்லை.                   | This does happen. You don't have to do anything.                                |
+| `thing.nothingForYou`       | There is nothing here for you to open yet.                           | நீங்கள் திறக்க இங்கே இன்னும் எதுவும் இல்லை.                                 | There is nothing here yet for you to open.                                      |
 | `mine.trouble.look_again`   | Something has changed. Please look once more.                        | ஏதோ மாறியிருக்கிறது. தயவுசெய்து மீண்டும் ஒருமுறை பாருங்கள்.               | Something has changed. Please look once again.                                  |
 
 ## What is kept about a child

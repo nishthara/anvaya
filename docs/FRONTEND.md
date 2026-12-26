@@ -880,7 +880,7 @@ Every open screen asks `seeChanges`. First ask without `since`, and only then fo
 
 ### Memories
 
-`createMemory` gathers posts, stories, letters and files under one title. It starts private, and `shareMemory` shows it to a circle. Everyone sees only what they could open anyway. When `someForOthers` is true, say that there is more they can't see, and not what. `changeMemory` needs the `changedAt` they were shown. For `look_again`, it was changed on another phone meanwhile: show it as it is now, and never send the old list again by itself.
+`createMemory` gathers posts, stories, letters and files under one title. It starts private, and `shareMemory` shows it to a circle. Everyone sees only what they could open anyway. When `someForOthers` is true, say that there is more they can't see, and not what. Where there is nothing to show, its owner reads `thing.empty` and everybody else `thing.nothingForYou`, whatever the reason. `changeMemory` needs the `changedAt` they were shown. For `look_again`, it was changed on another phone meanwhile: show it as it is now, and never send the old list again by itself.
 
 ### A story in someone's voice
 

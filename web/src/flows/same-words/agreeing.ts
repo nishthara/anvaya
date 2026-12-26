@@ -126,6 +126,10 @@ export const agreeing = {
       no: 'No, leave it as it is',
     }),
   },
+  thing: {
+    /** A memory of somebody else's in which they find nothing. The same words, whatever the reason. */
+    nothingForYou: byPeople('There is nothing here for you to open yet.'),
+  },
   post: {
     mayWe: byPeople('May AI read and hear what you share, to write it down? You can take this back at any time.'),
     yes: byPeople('Yes, it may'),
