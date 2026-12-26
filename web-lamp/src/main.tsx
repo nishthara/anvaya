@@ -2,6 +2,7 @@ import { StrictMode } from 'react'
 import { createRoot } from 'react-dom/client'
 import { App } from './app'
 import { IfItBreaks } from './parts/if-it-breaks'
+import { BrokenScreen } from './screens/broken'
 import './look/tokens.css'
 import './look/kit.css'
 import './look/sky.css'
@@ -25,7 +26,7 @@ const patience = new Promise((resolve) => setTimeout(resolve, 1500))
 const show = () => {
   createRoot(root).render(
     <StrictMode>
-      <IfItBreaks>
+      <IfItBreaks instead={<BrokenScreen />}>
         <App />
       </IfItBreaks>
     </StrictMode>,
