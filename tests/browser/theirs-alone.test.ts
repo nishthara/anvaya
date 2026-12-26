@@ -48,8 +48,9 @@ it('What Arjun began to write is gone when Paati signs in on his phone, and is t
   await arjun.sees('home.ask')
   await begins()
   await signsIn('arjun@example.com', 'murukku-1996')
-  // It goes by itself, as he wanted.
-  await expect.poll(() => arjun.tab.run('document.body.innerText'), { timeout: 15_000 }).toContain('Only for me')
+  // It goes by itself, as he wanted. A design may write its title in capitals.
+  const saved = `location.pathname.startsWith('/memories/') ? document.body.innerText : ''`
+  await expect.poll(() => arjun.tab.run(saved), { timeout: 15_000 }).toContain('Nobody has read this.')
 }, 180_000)
 
 it('What Arjun typed into a form is gone when Paati has signed in beside it', async () => {
