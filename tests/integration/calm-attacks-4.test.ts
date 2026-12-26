@@ -18,6 +18,7 @@ import {
   wordsIn,
 } from '../support/gatherings'
 import { minutesPass } from '../support/letter-drafts'
+import { letsAllSee } from '../support/parents'
 import { must } from '../support/people'
 import { found, NOT_FOUND } from '../support/safety'
 import { recordsFor } from '../support/sounds'
@@ -31,6 +32,7 @@ let paati: Someone
 beforeEach(async () => {
   family = await calmFamily()
   paati = await relativeIn(family.world, family.circle, 'Kamala')
+  await letsAllSee(family.meera.call, family.childId)
 })
 afterEach(() => {
   expect(family.world.problems).toEqual([])

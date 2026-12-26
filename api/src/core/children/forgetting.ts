@@ -176,11 +176,16 @@ const whoLooksAfter = async (tx: DatabasePort, ids: ChildId[]): Promise<PersonId
   return people.map(({ id }) => id)
 }
 
-/** Whoever has the nickname in a list: the parents, and whoever can see the child in a circle. */
+/**
+ * Whoever has the nickname in a list: the parents, and whoever can see the child in a circle. The array of circles comes
+ * first, so that the database looks up who is there, and doesn't go through everybody there is.
+ */
 async function whoReadsNames(tx: DatabasePort, ids: ChildId[]): Promise<PersonId[]> {
   const readers = await tx.query<{ id: PersonId }>(
     `select member.person_id as id from circle_member member
-       where member.removed_at is null and exists (
+       where member.removed_at is null
+         and member.circle_id = any(array(select circle_id from child_circle where child_id = any($1::uuid[])))
+         and exists (
          select 1 from child_circle here
           where here.circle_id = member.circle_id and here.child_id = any($1::uuid[])
             and ${isAllowedIn('here.child_id', 'here.circle_id')}
