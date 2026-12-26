@@ -8,6 +8,7 @@ import { createNewMemory } from '../../web/src/flows/new-memory'
 import { createOverheard } from '../../web/src/flows/overheard'
 import { createPosting } from '../../web/src/flows/posting'
 import { createReport } from '../../web/src/flows/report'
+import { createSayTo } from '../../web/src/flows/say-to'
 import { createSide } from '../../web/src/flows/side'
 import { createTell } from '../../web/src/flows/tell'
 import { theirsAlone } from '../../web/src/flows/theirs'
@@ -93,6 +94,14 @@ const WITH_DRAFTS: Record<string, () => Row<Made>> = {
         flow.write(WORDS)
       },
       sends: (flow) => flow.sendHere(),
+    }),
+  'say-to.ts': () =>
+    row({
+      make: (call) => createSayTo({ call, threadId: storyIn, ...needs() }),
+      begins: (flow) => {
+        flow.write(WORDS)
+      },
+      sends: (flow) => flow.send(),
     }),
   'posting.ts': () =>
     row({
@@ -240,13 +249,14 @@ describe('no flow is left out', () => {
       .filter((file) => file.endsWith('.ts'))
       .filter((file) => /^ {4,6}(write|record)\b[(:]/m.test(read(file)) || /^ {2}(write|record): \(/m.test(read(file)))
     // The answer from a private link is its holder's, whoever is signed in. The others are parts of flows in the table.
-    const others = ['answer.ts', 'ask-state.ts', 'change-draft.ts']
+    const others = ['answer.ts', 'ask-state.ts', 'change-draft.ts', 'saying.ts']
     expect(typedInto.filter((file) => !(file in WITH_DRAFTS) && !others.includes(file))).toEqual([])
   })
 
   it('only coming in, and a private link, go on when somebody else is here', () => {
     const anybodys = [...read('hooks.ts').matchAll(/(use\w+) = [^\n]*=>\s*useAnybodys\(/g)].map(([, name]) => name)
-    expect(anybodys).toEqual(['useSignIn', 'useSignUp', 'useForgotten', 'useNewPassword', 'useAnswer', 'useJoin'])
+    const comingIn = ['useSignIn', 'useSignUp', 'useForgotten', 'useRecovery', 'useNewPassword', 'useAnswer', 'useJoin']
+    expect(anybodys).toEqual(comingIn)
     expect(read('hooks.ts').match(/useMade\b/g)).toHaveLength(3)
     // With the `call` that `useFlow` gives. The one of the module would go on for whoever comes next.
     expect(read('hooks.ts')).not.toMatch(/useFlow\(\(\) =>\s*create/)

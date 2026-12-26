@@ -11,6 +11,7 @@ const turn = (id: string, kind: string, more = {}) => ({
   id,
   kind,
   text: id,
+  author: { personId: 'somebody', name: 'Somebody' },
   hasAudio: false,
   understanding: null,
   ...more,

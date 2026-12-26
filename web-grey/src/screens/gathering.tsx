@@ -5,6 +5,7 @@ import type { GatheringPage, Part } from '../../../web/src/flows'
 import { useLanguage, useWords } from '../copy'
 import type { Said } from '../copy'
 import { StoppedNote, StopTroubleNote } from '../parts/calm'
+import { DeletedNote, DeletedScreen } from '../parts/delete-mine'
 import { NotNow, Page } from '../parts/page'
 import { WrongName } from '../parts/something-wrong'
 import { Story } from '../parts/story'
@@ -27,6 +28,7 @@ export function GatheringScreen({ threadId, isNew = false }: { threadId: ThreadI
   // It was the one of this page, so nothing else is left here.
   const isAll = parts.some(({ thread, question }) => thread.id === threadId && question?.opensAt !== undefined)
   if (doing.is === 'stopped' && isAll) return <StoppedScreen how={doing.how} />
+  if (doing.is === 'deleted' && doing.isAll) return <DeletedScreen />
   return <Gathering main={main} added={added} page={state.data} flow={flow} newOne={isNew ? threadId : null} />
 }
 
@@ -76,6 +78,7 @@ function Title({ thread: { id, title } }: Pick<Part, 'thread'>) {
 
 function WhatCameOfIt({ page: { doing }, flow }: Props) {
   if (doing.is === 'stopped') return <StoppedNote how={doing.how} />
+  if (doing.is === 'deleted') return <DeletedNote />
   return <StopTroubleNote why={doing.is === 'refused' ? doing.why : null} again={() => void flow.open()} />
 }
 

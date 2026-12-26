@@ -173,6 +173,19 @@ describe('somebody with an account', () => {
     expect(now(all)).toEqual(['ta-IN', 'அ'])
   })
 
+  it('what was chosen before coming back with a recovery code stays, and goes into the profile', async () => {
+    const all = family()
+    await all.flow.choose('ta-IN')
+    all.backend.answers.finishRecovery = yes({ person: profile('en-IN'), recoveryCode: 'new-code' })
+    all.backend.answers.seeProfile = yes(profile('en-IN'))
+    all.backend.answers.updateProfile = yes(profile('ta-IN'))
+    await all.call('finishRecovery', { code: 'old-code', passkeyName: 'Phone', passkey: {} as never })
+    await vi.waitFor(() => {
+      expect(all.backend.times('updateProfile')).toBe(1)
+    })
+    expect(now(all)).toEqual(['ta-IN', 'அ'])
+  })
+
   it('who signs out leaves the phone as it is, and the next one gets their own', async () => {
     const all = family()
     all.backend.answers.seeProfile = yes(profile('mr-IN'))
