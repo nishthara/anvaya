@@ -69,7 +69,7 @@ export interface ThingFlow extends Flow<PageState<ThingPage>> {
   forgetChange: () => void
   /** Says whether it worked. Only then the draft goes, but for what they typed meanwhile. */
   saveChange: () => Promise<boolean>
-  /** Deletes their post, takes back a letter that hasn't landed, or removes their own copy of one that has. */
+  /** Deletes their post or memory, takes back a letter that hasn't landed, or removes their own copy of one that has. */
   takeAway: () => Promise<void>
   /** Who would see their own post or memory in one more circle, and when. Show it, and only then ask for their yes. */
   lookAtSharing: (circleId: CircleId) => Promise<Sharing | null>
@@ -171,9 +171,9 @@ export function createThing(call: Call, which: Which, everyMs?: number): ThingFl
     return done.ok
   }
 
-  function removal(thing: Thing): Promise<Result<unknown>> | null {
+  function removal(thing: Thing): Promise<Result<unknown>> {
     if (thing.kind === 'post') return call('deletePost', { postId: thing.post.id })
-    if (thing.kind === 'memory') return null
+    if (thing.kind === 'memory') return call('deleteMemory', { memoryId: thing.memory.id })
     const { letter } = thing
     const { id: letterId } = letter
     return canTakeBack(letter) ? call('takeBackLetter', { letterId }) : call('removeLetter', { letterId })
@@ -229,7 +229,6 @@ export function createThing(call: Call, which: Which, everyMs?: number): ThingFl
       const seen = page.now()
       if (seen.show !== 'ready' || doing.now().is === 'working') return
       const going = removal(seen.data.thing)
-      if (!going) return
       const { thing } = seen.data
       const opensAt = thing.kind === 'letter' ? thing.letter.opensAt : null
       // Looking again would say that it is not found.

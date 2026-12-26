@@ -10,7 +10,7 @@ import { CheckNote } from '../parts/check-note'
 import { Files } from '../parts/files'
 import type { Sounds } from '../parts/files'
 import { AboutLetter } from '../parts/letter'
-import { MyPost, Trouble } from '../parts/mine'
+import { MyPost, TakeAway, Trouble } from '../parts/mine'
 import { NotNow, Page } from '../parts/page'
 import { SomethingWrong } from '../parts/something-wrong'
 import { WhoSees } from '../parts/who-sees'
@@ -45,6 +45,7 @@ export function ThingScreen({ which }: { which: Which }) {
           {thing.memory.circles && (
             <>
               <WhoSees thing={thing.memory} page={state.data} flow={flow} />
+              <TakeAway how="delete" page={state.data} flow={flow} />
               <Trouble page={state.data} flow={flow} />
             </>
           )}
@@ -55,7 +56,7 @@ export function ThingScreen({ which }: { which: Which }) {
 
 function Gone({ thing, how }: { thing: Thing; how: Stopped }) {
   const copy = useWords()
-  const isForAll = thing.kind === 'post' || (thing.kind === 'letter' && canTakeBack(thing.letter))
+  const isForAll = thing.kind !== 'letter' || canTakeBack(thing.letter)
   return (
     <Page title={copy.mine.gone.title}>
       {how === 'gone' ? (

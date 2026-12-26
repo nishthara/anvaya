@@ -76,6 +76,21 @@ it('whoever asked isn’t shown a reply to a story that they can’t hear', asyn
   expect(turns.map(({ kind }) => kind)).not.toContain('reply')
 })
 
+it('a word about a story gets the same answer when it is held as when there is none', async () => {
+  const { world, arjun, meera } = family
+  const threadId = await asks(arjun, meera, 'What did you see?')
+  await world.settle()
+  const aboutIt = () => arjun.call('reply', { threadId, said: says('Thank you'), onlyAsReply: true })
+  const before = await aboutIt()
+  expect(before).toMatchObject({ ok: false, error: 'no_story_yet' })
+  must(await meera.call('reply', { threadId, said: says(`This ${BAD}`) }))
+  await world.settle()
+  expect(await aboutIt()).toEqual(before)
+  // To whoever told it, it is there and still held.
+  const hers = await meera.call('reply', { threadId, said: says('Did you hear it?'), onlyAsReply: true })
+  expect(hers).toMatchObject({ ok: false, error: 'still_working' })
+})
+
 it('whoever was asked isn’t shown what follows a question that they can’t hear', async () => {
   const { world, arjun, meera, circle } = family
   const before = await found(meera.call, circle)
