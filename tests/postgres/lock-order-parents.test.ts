@@ -19,6 +19,11 @@ async function isParentToo({ childId, meera, circle }: Family) {
   ])
   const says = 'insert into child_circle (child_id, circle_id, person_id) values ($1, $2, $3)'
   await database().pool.query(says, [childId, circle.id, meera.id])
+  await database().pool.query(
+    `insert into child_shown (child_id, circle_id, parent_id, person_id, coming_id, is_yes)
+     select $1, $2, $3, person_id, coming_id, true from circle_member where circle_id = $2`,
+    [childId, circle.id, meera.id],
+  )
 }
 const GOES: Record<string, Write> = {
   'leaves the circle': ({ meera, circle }) => leaveCircle(meera.call, circle),

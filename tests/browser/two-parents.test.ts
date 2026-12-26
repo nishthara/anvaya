@@ -23,7 +23,7 @@ it('a child is seen in a circle once both who look after them have said yes', as
   await told('Arjun', 'makes a page for his child')
   await fitsLargeLetters(arjun)
   await arjun.taps('child.make')
-  expect(await arjun.says('child.place')).toContain('Everybody there sees the nickname Kuttima')
+  expect(await arjun.says('child.place')).toContain('People there see the nickname Kuttima')
   await told('Arjun', 'sees where his child is seen')
   const [child] = must(await seeChildren(call)).items
   if (!child) throw new Error('No child was made')

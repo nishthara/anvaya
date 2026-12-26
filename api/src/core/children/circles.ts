@@ -1,11 +1,20 @@
 import type { ChildCircle, ChildHere, ChildId, CircleId, Input, PersonId } from '@anvaya/shared'
-import { hasParentIn, isAllowedIn, isAllowedInAll, isParentOf, isWithoutChildren } from '../../access/children-here'
+import {
+  hasParentIn,
+  isAllowedIn,
+  isAllowedInAll,
+  isHiddenFrom,
+  isParentOf,
+  isWithoutChildren,
+  whoKnows,
+} from '../../access/children-here'
 import { nameFor } from '../../access/safe'
-import { peopleIn, tellNew } from '../../access/sight'
+import { tellNew } from '../../access/sight'
 import type { DatabasePort } from '../../integrations/ports'
 import { named } from '../named'
 import { takeBackYes } from './ending'
 import { changeChild } from './holding'
+import { hasSaidYes, showToAll } from './showing'
 
 type NotAllowed = 'not_found' | 'circle_without_children'
 
@@ -40,13 +49,14 @@ export function createChildCircles(db: DatabasePort, now: () => Date) {
                   where guardian.child_id = child.id and guardian.agreed_at is not null) as parents
            from child where child.id in (select child_id from child_circle where circle_id = $1)
             and ${isAllowedIn('child.id', '$1')} and ${hasParentIn('child.id', '$1')}
+            and not ${isHiddenFrom('child.id', '$1', '$2')}
             and exists (select 1 from circle_member mine
                          where mine.circle_id = $1 and mine.person_id = $2 and mine.removed_at is null)
           order by child.name, child.id`,
         [circleId, viewer],
       ),
 
-    /** Pressed twice, it is one yes. */
+    /** For everybody who is there now. Pressed twice, it is one yes, and says nothing about whoever came since. */
     allow: (parent: PersonId, { childId, circleId }: Input<'allowChild'>): Promise<'allowed' | NotAllowed> =>
       changeChild(
         db,
@@ -56,14 +66,16 @@ export function createChildCircles(db: DatabasePort, now: () => Date) {
           const refused = await whyNotAllow(tx, parent, { childId, circleId })
           if (refused) return refused
           const wasAllowed = await isAllowedInAll(tx, childId, [circleId])
+          const isAgain = await hasSaidYes(tx, { childId, circleId, parent })
           await tx.query(
             `insert into child_circle (child_id, circle_id, person_id) values ($1, $2, $3)
              on conflict (child_id, circle_id, person_id) do update set has_answered = true`,
             [childId, circleId, parent],
           )
+          if (!isAgain) await showToAll(tx, { childId, circleId, parent })
           // While the other parent's yes is missing nobody hears of the first.
           const isNew = !wasAllowed && (await isAllowedInAll(tx, childId, [circleId]))
-          if (isNew) await tellNew(tx, await peopleIn(tx, [circleId]))
+          if (isNew) await tellNew(tx, await whoKnows(tx, [childId], circleId))
           return 'allowed'
         },
       ),

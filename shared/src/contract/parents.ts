@@ -1,7 +1,7 @@
 import { z } from 'zod'
-import { ChildCircle, Parent, ParentRequest } from '../child'
+import { ChildCircle, Newcomer, Parent, ParentRequest } from '../child'
 import { endpoints } from '../endpoint'
-import { ChildId, CircleId, PersonId } from '../ids'
+import { ChildId, CircleId, NewcomerId, PersonId } from '../ids'
 import { Done, listOf, member, MOST_CIRCLES, none, signedIn } from './parts'
 
 const OneChild = z.object({ childId: ChildId })
@@ -21,7 +21,10 @@ export const parents = endpoints({
     output: listOf(ChildCircle),
   },
 
-  /** One's own yes. For a circle that one is in, or that the other parent has said yes to. */
+  /**
+   * One's own yes, for a circle that one is in, or that the other parent has said yes to. It is for everybody who is there
+   * now. Whoever comes later is one of `seeNewcomers`.
+   */
   allowChild: {
     method: 'PUT',
     path: '/children/:childId/circles/:circleId',
@@ -30,6 +33,42 @@ export const parents = endpoints({
     statuses: [204],
     access: lookAfter,
     input: OneChild.extend({ circleId: CircleId }),
+    output: Done,
+  },
+
+  /** For their home, and beside the circles of a child. Nobody but a parent has any. */
+  seeNewcomers: {
+    method: 'GET',
+    path: '/me/newcomers',
+    summary: 'See who is new in the circles of your children, and can’t see them yet',
+    tag: 'Children',
+    statuses: [200],
+    access: signedIn,
+    input: none,
+    output: listOf(Newcomer),
+  },
+
+  /** For a parent who is in that circle. It opens once every such parent has said yes. */
+  letNewcomerSee: {
+    method: 'PUT',
+    path: '/children/:childId/newcomers/:newcomerId',
+    summary: 'Let somebody new in a circle see a child there',
+    tag: 'Children',
+    statuses: [204],
+    access: lookAfter,
+    input: OneChild.extend({ newcomerId: NewcomerId }),
+    output: Done,
+  },
+
+  /** "Not now". Nobody else hears of it, and a yes is still possible. */
+  keepFromNewcomer: {
+    method: 'DELETE',
+    path: '/children/:childId/newcomers/:newcomerId',
+    summary: 'Don’t let somebody new in a circle see a child there for now',
+    tag: 'Children',
+    statuses: [204],
+    access: lookAfter,
+    input: OneChild.extend({ newcomerId: NewcomerId }),
     output: Done,
   },
 

@@ -1,14 +1,16 @@
-import type { Child, ChildId, CircleId, Named, PersonId } from '@anvaya/shared'
+import type { Child, ChildId, CircleId, Named, Newcomer, PersonId } from '@anvaya/shared'
 import type { Call, Result } from '../api/client'
 import { together } from './together'
 
-/** With `child_not_allowed`: a circle where not every parent has said yes to this child. */
+/** With `child_not_allowed`: a circle where not every parent has said yes to this child, or to showing them this person. */
 export interface NotAllowedIn {
   circleId: CircleId
   /** Then `allowChild` says it. Say before that everybody there will see the nickname. */
   needsMyYes: boolean
   /** Others whose yes is missing. We don't know why, so never say that they said no. */
   waitsFor: Named[]
+  /** The child is allowed there, but whoever is asked came later. Then `allowChild` lets this one person see the child. */
+  isNew?: Newcomer
 }
 
 /** For whom it is, when it is for one of their children. */
@@ -56,10 +58,29 @@ export async function whereNotAllowed(
   })
 }
 
+/** What is missing before this one person can be asked something for the child: a yes to the circle, or to them. */
+export async function whyNotAsked(
+  call: Call,
+  { childId, me }: { childId: ChildId; me: PersonId },
+  { circleId, personId }: { circleId: CircleId; personId: PersonId },
+): Promise<NotAllowedIn[]> {
+  const missing = await whereNotAllowed(call, { childId, me }, [circleId])
+  if (missing.length > 0) return missing
+  const seen = await call('seeNewcomers', {})
+  const isThem = ({ child, circle, person }: Newcomer) =>
+    child.id === childId && circle.id === circleId && person?.personId === personId
+  const isNew = seen.ok ? seen.data.items.find(isThem) : undefined
+  return isNew ? [{ circleId, needsMyYes: !isNew.saidYes, waitsFor: isNew.waitsFor, isNew }] : []
+}
+
 /** Their own yes, to each of these that waits for it. Null when none does. */
 export async function sayYesTo(call: Call, childId: ChildId, places: NotAllowedIn[]): Promise<Result<unknown> | null> {
   const mine = places.filter(({ needsMyYes }) => needsMyYes)
   if (mine.length === 0) return null
-  const said = await Promise.all(mine.map(({ circleId }) => call('allowChild', { childId, circleId })))
+  const said = await Promise.all(
+    mine.map(({ circleId, isNew }) =>
+      isNew ? call('letNewcomerSee', { childId, newcomerId: isNew.id }) : call('allowChild', { childId, circleId }),
+    ),
+  )
   return said.find(({ ok }) => !ok) ?? { ok: true, data: null }
 }
