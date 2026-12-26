@@ -39,15 +39,19 @@ function InviteThem({ state, name }: { state: Writing | Sent; name: string }) {
 }
 
 function HasSent({ state }: { state: Sent }) {
-  const { sayTo, sent } = useWords()
+  const [{ words, langs }] = useLanguage()
+  const { sayTo } = words
   const name = useTheirName(state)
+  // Never that they hear it while nobody can.
+  const isHeld = state.check !== null && state.check.status !== 'fine'
+  const title = isHeld ? words.post.shared.title.held : state.hasJoined ? sayTo.sent({ name }) : sayTo.kept({ name })
   return (
-    <Page title={state.hasJoined ? sayTo.sent({ name }) : sayTo.kept({ name })}>
+    <Page title={title} heading={<span lang={isHeld ? langs.post.shared.title.held : undefined}>{title}</span>}>
       <span data-step="say-to.sent" />
       {state.check && <CheckNote check={state.check} again={() => undefined} />}
       <InviteThem state={state} name={name} />
       <Link to={`/threads/${state.threadId}`} className="big end" data-step="say-to.back">
-        {sent.done}
+        {sayTo.back}
       </Link>
     </Page>
   )

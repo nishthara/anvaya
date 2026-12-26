@@ -7,7 +7,6 @@ import { Link } from '../../../web-grey/src/router'
 import { useWords } from '../copy'
 import { CheckNote } from '../parts/check-note'
 import { CirclesChildren } from '../parts/circles-children'
-import { NeedHelp } from '../parts/help'
 import { Icon } from '../parts/icons'
 import { Older } from '../parts/older'
 import { ListNotNow, NotNow, Page } from '../parts/page'
@@ -74,7 +73,6 @@ export function CircleScreen({ circleId, opened }: CircleProps) {
         </Link>
         <WrongName kind="circle" id={circle.id} />
       </div>
-      <NeedHelp />
     </Page>
   )
 }

@@ -50,7 +50,7 @@ function useWhatBecameOfIt({ check, hasJoined }: Sent, name: string): { title: s
 }
 
 function HasSent({ state }: { state: Sent }) {
-  const { sent } = useWords()
+  const { sayTo } = useWords()
   const name = useTheirName(state)
   const { title, lang } = useWhatBecameOfIt(state, name)
   return (
@@ -59,7 +59,7 @@ function HasSent({ state }: { state: Sent }) {
       {state.check && <CheckNote check={state.check} again={() => undefined} />}
       <InviteThem state={state} name={name} />
       <Link to={`/threads/${state.threadId}`} className="press" data-step="say-to.back">
-        {sent.done}
+        {sayTo.back}
       </Link>
     </Page>
   )

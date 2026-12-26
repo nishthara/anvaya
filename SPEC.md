@@ -115,6 +115,7 @@ Someone who already has an account returns, usually from a link.
 - **8.10** Only what somebody has seen stops being new. A reply that comes while they listen is still new afterwards. What waits for them alone, such as a question from before they joined, is new until then too.
 - **8.11** A post, a letter or a memory from somebody else is new until this person has opened it. Nobody else is ever told whether they have.
 - **8.12** What is their own is never new, nor what came before they were in the circle, unless it is for them alone, nor what they can’t see. A letter is new once it has landed.
+- **8.13** What somebody began to say, type or record and hasn’t sent belongs to them alone. If they are signed out on that page, it is still there when they sign in again there. If somebody else signs in, it is gone before anything is shown.
 
 What somebody has opened is kept only so that it isn't shown to them as new again. No answer, email or report tells anybody else, not the writer, not a core member, and not by a count or a time. It goes with the thing itself, with their account, and when they leave the circle or it closes. Coming back, they begin afresh: nothing from before is new.
 
@@ -160,6 +161,7 @@ Someone who told a story changes their mind. Their recording goes too, and a rep
 
 - **10.1** Deleting a story also deletes everything made from it, including scenes and kept words.
 - **10.2** Only the person who told a story can delete it.
+- **10.3** Something said to one person about a story is never taken as a story, also when that story is deleted at the same moment. Then it isn’t sent, and whoever said it still has it.
 
 ### 11. Circles and profiles
 
@@ -451,7 +453,7 @@ Whatever somebody shares is looked at before anybody else sees it. Why, what it 
 - **Said to be about a child, after an admin let exactly that through:** it closes as at a first report, the same file elsewhere included, it is kept for the police, and both admins hear of it. Taking the report back opens nothing. Whoever has said so of exactly this before, also before an admin's first answer, closes nothing with it any more. It is still kept, and the admins hear of it. For a picture, a film or a voice that counts for the file, whatever it is in: whoever had an answer about it closes it nowhere else again, and somebody new closes it everywhere. It closes for strangers only when a second person says the same of it, not just anything. A name needs two reports, as always, and once an admin has let it through no report closes it.
 - **What an admin has answered by letting something through** counts no more, also when its author changes a word beside the same file. What somebody is called beside a question is no part of what was decided. It is still looked at each time it changes, and an unkind one keeps the question closed.
 - **Messages** are at most 5 a day to each admin for each reason and each person that it comes from, and one more that says that more is waiting. So nobody can keep them from hearing of somebody else.
-- **A decision names what the admin saw.** A case has a `version`, which grows with everything that somebody adds. With an older one the answer is `look_again`, and nothing is decided.
+- **A decision names what the admin saw.** A case has a `version`, which grows with everything that somebody adds and with every decision. With an older one the answer is `look_again`, and nothing is decided.
 - **Let through, and closed all the same:** when a file in it is closed for another reason, it stays closed, and the case says `stillClosed`. It opens by itself once that reason is gone.
 - **What has gone for them:** when its author has taken it back, or it is open again by itself, an ordinary case is `not_found`. A child case and an order stay.
 - **For the police** what somebody is called in a question is kept too, apart from the words. An admin reads only the words.
