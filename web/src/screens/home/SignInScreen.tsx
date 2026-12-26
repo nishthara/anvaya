@@ -1,5 +1,6 @@
 import { useState } from 'react'
 import { PageFrame } from '../../components/layout/PageFrame'
+import { WelcomePicture } from '../../components/layout/WelcomePicture'
 import { Button } from '../../components/ui/Button'
 import { Field } from '../../components/ui/Field'
 import { call } from '../../api/index'
@@ -60,7 +61,7 @@ export function SignInScreen({ then, navigate }: SignInScreenProps) {
   }
 
   return (
-    <PageFrame>
+    <PageFrame picture={<WelcomePicture />}>
       <div className="screen">
         <h2 className="screen-heading">{en.auth.signInHeading}</h2>
 
