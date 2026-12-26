@@ -172,7 +172,7 @@ export function createAsk({ call, put, listen, sound, start = {} }: AskNeeds): A
     if (added.ok) {
       const who = askable(place, added.data, true)
       change({ people: [...before.people, who], adding: { is: 'no' } })
-      changeIt({ who, trouble: null })
+      changeIt({ who, trouble: null, notAllowed: [] })
     } else change({ adding: { is: 'refused', trouble: newcomerTrouble(added.error) } })
   }
 
