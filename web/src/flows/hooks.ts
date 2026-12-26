@@ -22,6 +22,7 @@ import { createChildView } from './child-view'
 import { createChildCircles } from './child-circles'
 import { createChild, createChildren } from './children'
 import { createCircle } from './circle'
+import { createDeleteCircle, createDeletedCircles } from './delete-circle'
 import { createDispute } from './dispute'
 import { createFile } from './file'
 import { createGathering } from './gathering'
@@ -156,6 +157,10 @@ export const useInvite = (circleId: CircleId) => useFlow((call) => createInvite(
 export const useHome = () => useFlow((call) => createHome(call, NEWS_EVERY_MS))
 export const useCircle = (circleId: CircleId) =>
   useFlow((call) => createCircle({ call, circleId, everyMs: NEWS_EVERY_MS }))
+export const useDeleteCircle = (circleId: CircleId) =>
+  useFlow((call) => createDeleteCircle(call, browserPasskeys, circleId))
+/** Those they ran, and can still bring back. */
+export const useDeletedCircles = () => useFlow((call) => createDeletedCircles(call))
 /** The children they look after, and making a profile. Nobody else sees them. */
 export const useChildren = () => useFlow((call) => createChildren(call))
 export const useChild = (childId: ChildId) => useFlow((call) => createChild(call, childId))

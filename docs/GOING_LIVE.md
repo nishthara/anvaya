@@ -238,7 +238,7 @@ If something isn't right, repair it and release again. The teaser stays in front
 
 Then try everything yourselves, at the real address. Everything you made can go again: see [Start fresh](#starting-afresh-before-families-come). **Before the first family comes, run Families are here.**
 
-After this, **Clean up** runs by itself every night at about 3 in the morning in India. It keeps every lost file and fails when there are unusually many: more than 20, or more than one in ten. It removes nothing at all once the database was put back from a backup, because that has forgotten the newest recordings. Find out why first. If they may really go, run it by hand with **clean**, and put the number it names under **lost**. `main` is never deployed by itself: each time, you run **Deploy**.
+After this, **Clean up** runs by itself every night at about 3 in the morning in India. It also deletes for good what somebody closed more than 30 days ago: a circle, with everything in it (`KEEP_CLOSED_CIRCLES`). It keeps every lost file and fails when there are unusually many: more than 20, or more than one in ten. It removes nothing at all once the database was put back from a backup, because that has forgotten the newest recordings. Find out why first. If they may really go, run it by hand with **clean**, and put the number it names under **lost**. `main` is never deployed by itself: each time, you run **Deploy**.
 
 ## A place for testing
 

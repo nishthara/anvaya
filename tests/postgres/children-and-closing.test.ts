@@ -1,7 +1,7 @@
 import { afterEach, beforeEach, expect, it } from 'vitest'
 import { createChild, openView, previewFor, putOnShelf } from '../support/children'
 import { newPerson, PASSWORD, startAlone } from '../support/circles'
-import { closeAccount, closeCircle } from '../support/closing'
+import { closeAccount, closeCircle, goesForGood } from '../support/closing'
 import { must } from '../support/people'
 import { realDatabase } from './support/database'
 import { allFoundFine } from './support/found-fine'
@@ -80,7 +80,8 @@ async function gentleStoryIn(circleId: string, askedBy: string): Promise<string>
 }
 
 it('putting a story on the shelf and closing the circle never wait for each other', async () => {
-  const { call, id } = await newPerson(outside.startServer(), 'Meera')
+  const server = outside.startServer()
+  const { call, id } = await newPerson(server, 'Meera')
   for (let round = 0; round < ROUNDS; round += 1) {
     const circle = must(await startAlone(call, 'Raman family'))
     const child = must(await createChild(call, circle))
@@ -91,6 +92,7 @@ it('putting a story on the shelf and closing the circle never wait for each othe
       closeCircle(call, circle, circle.name, { password: PASSWORD }),
     ])
     must(closed)
+    await goesForGood({ ...server, db: database().pool })
     expect(await left()).toEqual([])
   }
 }, 60_000)

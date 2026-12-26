@@ -240,6 +240,15 @@ svg {
   border: 1.5px solid var(--edge);
   font-weight: 500;
 }
+fieldset {
+  display: flex;
+  flex-direction: column;
+  gap: 22px;
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
 .chip:disabled {
   border-style: dashed;
   color: var(--soft);

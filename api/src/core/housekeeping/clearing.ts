@@ -1,10 +1,11 @@
 import type { CircleId, MediaId } from '@anvaya/shared'
 import type { DatabasePort, FilesPort, StoredFile } from '../../integrations/ports'
 import { READING_PLACE } from '../../access/seeing-readings'
+import { asDays } from '../days'
 import { forgetOldDrafts } from '../letters'
 import type { MediaDoor } from '../media'
 import { PlainError } from '../plain-error'
-import { asDays, countRows, deleteRows, QUIET, rowsOf, UNUSED_UPLOAD, UNUSED_UPLOAD_LATER } from './due'
+import { CLOSED, countRows, deleteRows, QUIET, rowsOf, UNUSED_UPLOAD, UNUSED_UPLOAD_LATER } from './due'
 import { isUsual, unknownOf } from './files'
 import type { Listing } from './files'
 import type { Kind } from './kinds'
@@ -47,7 +48,8 @@ export const WAYS: Record<Kind, Way> = {
   finishedWork: rows('finishedWork'),
   failedWork: rows('failedWork'),
   records: rows('records'),
-  quietCircles: { show: showQuiet, clear: clearQuiet },
+  quietCircles: circlesWhere(QUIET, 'opened_on'),
+  closedCircles: circlesWhere(CLOSED, 'closed_at'),
 }
 
 function rows(kind: Kind): Way {
@@ -157,37 +159,41 @@ async function clearLost(round: Round): Promise<void> {
   if (failed.length > 0) throw failed[0]
 }
 
-async function showQuiet({ db, days, listing, note }: Round): Promise<void> {
-  const quiet = await db.query<{ id: CircleId }>(`select id from circle where ${QUIET}`, [asDays(days)])
-  for (const { id } of quiet) note(1, sizeOf(listing, await filesIn(db, id)))
-}
+/** Whole circles that are over, as SQL, those first that are over the longest. */
+function circlesWhere(isOver: string, since: string): Way {
+  async function show({ db, days, listing, note }: Round): Promise<void> {
+    const quiet = await db.query<{ id: CircleId }>(`select id from circle where ${isOver}`, [asDays(days)])
+    for (const { id } of quiet) note(1, sizeOf(listing, await filesIn(db, id)))
+  }
 
-async function clearQuiet({ db, closeCircle, days, batch, listing, note }: Round): Promise<void> {
-  const closeOne = (id: CircleId) =>
-    db.transaction(async (tx) => {
-      await tx.query('select 1 from circle where id = $1 for update', [id])
-      // Asked again while holding on to it, because somebody may just have opened it.
-      const still = await tx.query(`select 1 from circle where ${QUIET} and id = $2`, [asDays(days), id])
-      if (still.length === 0) return null
-      const paths = await filesIn(tx, id)
-      await closeCircle(tx, id)
-      return paths
+  async function clear({ db, closeCircle, days, batch, listing, note }: Round): Promise<void> {
+    const closeOne = (id: CircleId) =>
+      db.transaction(async (tx) => {
+        await tx.query('select 1 from circle where id = $1 for update', [id])
+        // Asked again while holding on to it, because somebody may just have opened it.
+        const still = await tx.query(`select 1 from circle where ${isOver} and id = $2`, [asDays(days), id])
+        if (still.length === 0) return null
+        const paths = await filesIn(tx, id)
+        await closeCircle(tx, id)
+        return paths
+      })
+
+    await inBatches(async () => {
+      const quiet = await db.query<{ id: CircleId }>(
+        `select id from circle where ${isOver} order by ${since}, id limit $2`,
+        [asDays(days), batch],
+      )
+      let closed = 0
+      for (const { id } of quiet) {
+        const paths = await closeOne(id)
+        if (!paths) continue
+        closed += 1
+        note(1, sizeOf(listing, paths))
+      }
+      return closed
     })
-
-  await inBatches(async () => {
-    const quiet = await db.query<{ id: CircleId }>(
-      `select id from circle where ${QUIET} order by opened_on, id limit $2`,
-      [asDays(days), batch],
-    )
-    let closed = 0
-    for (const { id } of quiet) {
-      const paths = await closeOne(id)
-      if (!paths) continue
-      closed += 1
-      note(1, sizeOf(listing, paths))
-    }
-    return closed
-  })
+  }
+  return { show, clear }
 }
 
 /** What was said in a circle, read aloud, or sent to everyone. What is in a post stays with its author. */

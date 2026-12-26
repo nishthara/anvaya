@@ -93,10 +93,13 @@ function Write({ state, flow, back }: Props & { back: string }) {
         ))}
       </div>
       <Panel way={way} state={state} flow={flow} />
-      {state.circles.length > 1 && <ForWhom state={state} choose={flow.choose} />}
-      <ToWhom state={state} flow={flow} />
-      <WhichChild {...state} choose={flow.chooseChild} step="post.child" />
-      <When state={state} choose={flow.when} />
+      {/* What goes is what they pressed "send" for, so nothing here can be tapped while it does. */}
+      <fieldset disabled={state.sending}>
+        {state.circles.length > 1 && <ForWhom state={state} choose={flow.choose} />}
+        <ToWhom state={state} flow={flow} />
+        <WhichChild {...state} choose={flow.chooseChild} step="post.child" />
+        <When state={state} choose={flow.when} />
+      </fieldset>
       {isPost(state) && (
         <details className="help">
           <summary data-step="post.happened">{copy.post.addDate}</summary>
@@ -214,13 +217,19 @@ function Send({ state, flow }: Props) {
       {sending && <StillSending />}
       <CityNeeded people={cityNeeded} me={state.me.id} />
       {sentTo.length > 0 && <p>{copy.post.sentTo({ names: names(sentTo) })}</p>}
-      {trouble === 'signed_out' && <SignInForm done={() => void flow.send()} />}
+      {trouble === 'signed_out' && <SignInForm done={() => void flow.signedIn()} />}
       {trouble === 'check_needed' ? (
         <>
           <p className="small soft" lang={langs.ask.checkFirst}>
             {copy.ask.checkFirst}
           </p>
-          <button className="big" lang={langs.post.agree} onClick={() => void flow.agree()} data-step="post.agree">
+          <button
+            className="big"
+            lang={langs.post.agree}
+            disabled={sending}
+            onClick={() => void flow.agree()}
+            data-step="post.agree"
+          >
             {copy.post.agree}
           </button>
         </>

@@ -38,6 +38,8 @@ export interface PostingFlow extends Flow<PostingState> {
   allowAi: () => Promise<void>
   send: () => Promise<void>
   agree: () => Promise<void>
+  /** At `signed_out`, once they are in again. It goes only when nothing else was chosen since. */
+  signedIn: () => Promise<void>
   /** Afterwards, by its id: something that waits, before anybody else sees it. */
   stopSharing: (id: string) => Promise<void>
 }
