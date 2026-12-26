@@ -191,6 +191,16 @@ export async function endLinksOf(tx: DatabasePort, threadId: ThreadId): Promise<
   endFor(tx, holders)
 }
 
+/** Every one of a circle that closes. */
+export async function endLinksIn(tx: DatabasePort, circleId: CircleId): Promise<void> {
+  const threads = await tx.query<{ id: ThreadId }>(
+    `select id from thread where circle_id = $1 and exists (
+       select 1 from link where thread_id = thread.id and cancelled_at is null) order by id`,
+    [circleId],
+  )
+  for (const { id } of threads) await endLinksOf(tx, id)
+}
+
 /** Only the last link to somebody opens. One that brought a story still shows that it arrived. */
 export async function cancelUnused(tx: DatabasePort, threadId: ThreadId): Promise<void> {
   const holders = await tx.query<{ id: PersonId }>(
