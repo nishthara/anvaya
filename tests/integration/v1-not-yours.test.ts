@@ -74,6 +74,8 @@ const isGuarded = ([name, { asks }]: [string, { asks: string }]) =>
   name in IN_BODY || (asks.includes('Id') && !NOT_FOR_STRANGERS.includes(name) && !SAFETY.test(asks))
 const guarded = Object.entries(REQUESTS).filter(isGuarded)
 
+const firstOf = ({ items: [first] }: { items: { id: string }[] }) => first?.id ?? ''
+
 it('what isn’t yours looks exactly like what isn’t there, in every byte and header', async () => {
   const world = await createWorld()
   const { arjun, meera, circle, threadId, storyId, postId, pictureId } = await aFamily(world)
@@ -89,10 +91,10 @@ it('what isn’t yours looks exactly like what isn’t there, in every byte and 
   await relativeIn(world, circle, 'Ravi')
   must(await arjun('takeOutPost', { circleId: circle.id, postId: await writes(meera.call, 'By the sea', [circle]) }))
   const theirs: Record<string, string> = {
-    newcomerId: must(await seeNewcomers(arjun)).items[0]?.id ?? '',
-    invitationId: must(await seeInvitations(arjun, circle)).items[0]?.id ?? '',
+    newcomerId: firstOf(must(await seeNewcomers(arjun))),
+    invitationId: firstOf(must(await seeInvitations(arjun, circle))),
     wordId: must(await arjun('keepWord', { turnId: storyId, word: 0 })).id,
-    caseId: cases.rows[0]?.id ?? '',
+    caseId: firstOf({ items: cases.rows }),
     circleId: circle.id,
     personId: meera.id,
     threadId,
@@ -103,7 +105,7 @@ it('what isn’t yours looks exactly like what isn’t there, in every byte and 
     memoryId: must(await createMemory(arjun, memory)).id,
     readingId: must(await askFor(arjun, circle, { what: { kind: 'story', turnId: storyId }, language: 'ta-IN' })).id,
     childId,
-    takenDownId: must(await seeTakenDown(arjun)).items[0]?.id ?? '',
+    takenDownId: firstOf(must(await seeTakenDown(arjun))),
     conversationId: must(await startHelper(arjun)).conversationId,
     draftId: must(await startDraft(arjun, [await showsPage(world, arjun)])).id,
   }

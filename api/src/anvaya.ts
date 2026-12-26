@@ -75,7 +75,8 @@ export function createAnvaya(outside: Ports, settings: Settings): Anvaya {
   const phones = createKnownPhones({ ...settings, db: database })
   const { messages, noteForEmail, noteLeft } = createTelling(ports, settings)
   const can = createCan(database, now)
-  const tellAdmins = createTellAdmins((tx, caseId) => noteForEmail(tx, 'case_waits', caseId))
+  const noteWaiting: Parameters<typeof createTellAdmins>[0] = (tx, id) => noteForEmail(tx, 'case_waits', id)
+  const tellAdmins = createTellAdmins(noteWaiting)
   const safety = createSafety({
     ...withSafetyLimits(settings),
     ...forSafety,
@@ -220,13 +221,7 @@ export function createAnvaya(outside: Ports, settings: Settings): Anvaya {
   const posts = createPosts({ db: database, media, safety, waiting, contentsOf: letters.contentsOf })
   const memories = createMemories({ db: database, media, now, safety, waiting })
   const sharing = createSharing({ ...settings, ...forWaiting, db: database, safety })
-  const takenDown = createTakenDown({
-    ...common,
-    trash,
-    counting,
-    noteWaiting: (tx, id) => noteForEmail(tx, 'case_waits', id),
-    wake,
-  })
+  const takenDown = createTakenDown({ ...common, trash, counting, noteWaiting, wake })
   const tags = createTags({ db: database, safety })
   const words = createWords(database, jobs)
   const theatre = createTheatre(database, jobs)

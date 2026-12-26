@@ -14524,6 +14524,9 @@
                         ]
                       }
                     ]
+                  },
+                  "onlyAsReply": {
+                    "type": "boolean"
                   }
                 },
                 "required": [
