@@ -19,7 +19,7 @@ export type SayToTrouble =
   | 'being_checked'
   | 'said_not_them'
   | 'you_blocked_them'
-  /** It isn't there for them any more. */
+  /** The story isn't there for them any more. */
   | 'not_open'
   | 'too_many_files'
   | 'storage_full'
@@ -34,6 +34,7 @@ const TROUBLE: Partial<Record<Refused, SayToTrouble>> = {
   said_not_them: 'said_not_them',
   you_blocked_them: 'you_blocked_them',
   not_found: 'not_open',
+  no_story_yet: 'not_open',
   too_many_files: 'too_many_files',
   storage_full: 'storage_full',
   too_long_to_share: 'too_long',
@@ -146,7 +147,7 @@ export function createSayTo(needs: SayingNeeds): SayToFlow {
     held.set({ show: 'sent', threadId, circleId, to, members, hasJoined, mayInvite, check })
   }
 
-  const deliver = () => saying.deliver((what) => call('reply', { threadId, said: what }))
+  const deliver = () => saying.deliver((what) => call('reply', { threadId, said: what, onlyAsReply: true }))
   /** As long as nobody could look, sending it again might say it twice. */
   async function sendOnce(words: string): Promise<Result<Turn>> {
     const arrived = await whatArrived(words)
