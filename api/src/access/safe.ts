@@ -1,6 +1,7 @@
 import type { PersonId } from '@anvaya/shared'
 import type { DatabasePort } from '../integrations/ports'
 import type { Clock } from './seeing-posts'
+import { isFaceDownIn } from './taken-down'
 
 /** Whatever others may see is looked at first. Each kind has a column of its own in `safety_check`. */
 export type CheckedKind = 'post' | 'letter' | 'memory' | 'turn' | 'person' | 'circle' | 'thread' | 'tag' | 'invitation'
@@ -122,9 +123,13 @@ const CITY = `case when person.city_name is not null
 export const OWN_CITY = `coalesce(person.wanted_city::json, ${CITY})`
 export const cityFor = (viewer: string) => `case when ${gaveIt('person', viewer)} then ${OWN_CITY} else ${CITY} end`
 
-/** Whether somebody may see the picture of a person who is in a circle with them, as SQL. Who that person is, is no secret. */
-export const maySeePictureOf = (person: string, viewer: string) =>
-  `not ${isUnwanted({ kind: 'person', id: person, author: person }, viewer)}`
+/**
+ * Whether somebody may see the picture of a person who is in this circle with them, as SQL over their row of `person`. Who
+ * that person is, is no secret. Themselves they always see it, also when it was taken down there.
+ */
+export const maySeePictureOf = (person: string, circle: string, viewer: string) =>
+  `(not ${isUnwanted({ kind: 'person', id: `${person}.id`, author: `${person}.id` }, viewer)}
+    and (${person}.id = ${viewer} or not ${isFaceDownIn(person, circle)}))`
 
 export async function hasBlocked(db: DatabasePort, by: PersonId, person: PersonId): Promise<boolean> {
   return (await db.query('select 1 from block where by_id = $1 and person_id = $2', [by, person])).length > 0

@@ -126,10 +126,11 @@ export function TakeAway({ how, page, flow }: Props & { how: 'delete' | 'takeBac
 export function Trouble({ page: { doing }, flow }: Props) {
   const [{ words: copy, langs }] = useLanguage()
   if (doing.is !== 'refused') return null
+  const isOut = doing.why === 'taken_out'
   return (
     <>
-      <p role="alert" lang={langs.mine.trouble[doing.why]}>
-        {copy.mine.trouble[doing.why]}
+      <p role="alert" lang={isOut ? langs.takenDown.refused : langs.mine.trouble[doing.why]}>
+        {isOut ? copy.takenDown.refused : copy.mine.trouble[doing.why]}
       </p>
       {doing.why === 'signed_out' && <SignInForm done={() => void flow.open()} />}
     </>

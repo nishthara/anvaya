@@ -1,7 +1,6 @@
 import {
   ChildId,
   CircleId,
-  LetterDraftId,
   LetterId,
   MediaId,
   MemoryId,
@@ -15,12 +14,14 @@ import type { Action, ActionsOn, PersonId, ThingKind } from '@anvaya/shared'
 import type { DatabasePort } from '../integrations/ports'
 import { isParentOf } from './children-here'
 import { mayBringBack } from './closed-circles'
+import { isDrafting } from './drafting'
 import { isKeptFrom, isTalking, isTheirOwn, isWaiting, mayHear } from './hearing'
 import { maySeeLetter } from './seeing-letters'
 import { maySeeMedia } from './seeing-media'
 import { maySeeMemory } from './seeing-memories'
 import { maySeePost } from './seeing-posts'
 import { maySeeReading } from './seeing-readings'
+import { isOf } from './taken-down'
 
 export interface MemberCaller {
   kind: 'member'
@@ -96,7 +97,7 @@ const RULES: Record<Action, Rule> = {
   send_letter: isInCircle,
   see_letter: isOpenLetter,
   take_back_letter: isSender,
-  see_letter_draft: isDrafting,
+  see_letter_draft: ({ db }, personId, id) => isDrafting(db, personId, id),
   see_memory: isShownMemory,
   change_memory: isKeeper,
   add_child: isCore,
@@ -105,6 +106,8 @@ const RULES: Record<Action, Rule> = {
   see_reading: isShownReading,
   delete_reading: isInReading,
   take_out: isCore,
+  ask_it_back: ({ db }, personId, id) => isOf(db, 'author_id', personId, id),
+  let_it_back: ({ db }, personId, id) => isOf(db, 'by_id', personId, id),
 }
 
 /** The only privacy check. */
@@ -244,11 +247,6 @@ async function isSender({ db }: Asked, personId: PersonId, letterId: string): Pr
   if (!LetterId.safeParse(letterId).success) return false
   const sent = 'select 1 from letter where id = $1 and from_id = $2 and removed_at is null'
   return (await db.query(sent, [letterId, personId])).length > 0
-}
-
-async function isDrafting({ db }: Asked, personId: PersonId, draftId: string): Promise<boolean> {
-  if (!LetterDraftId.safeParse(draftId).success) return false
-  return (await db.query('select 1 from letter_draft where id = $1 and writer_id = $2', [draftId, personId])).length > 0
 }
 
 async function isShownMemory({ db }: Asked, personId: PersonId, memoryId: string): Promise<boolean> {

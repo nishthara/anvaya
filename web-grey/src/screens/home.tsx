@@ -1,5 +1,5 @@
 import type { Circle, NewsItem } from '@anvaya/shared'
-import { nameIn, useHome } from '../../../web/src/flows'
+import { nameIn, useHome, useSomebodyNew } from '../../../web/src/flows'
 import type { Home } from '../../../web/src/flows'
 import { useLanguage, useWords } from '../copy'
 import type { Said } from '../copy'
@@ -7,6 +7,7 @@ import { onDay } from '../dates'
 import { Ball } from '../parts/ball'
 import { Face, initialOf } from '../parts/face'
 import { NotNow, Page } from '../parts/page'
+import { SomebodyNew } from '../parts/somebody-new'
 import { ParentRequests } from '../parts/parent-requests'
 import { StartCircle } from '../parts/start-circle'
 import { onRing, placeOn } from '../ring'
@@ -15,7 +16,10 @@ import { Link } from '../router'
 export function HomeScreen() {
   const copy = useWords()
   const [state, flow] = useHome()
-  if (state.show !== 'ready') return <NotNow show={state.show} again={() => void flow.open()} />
+  const newPeople = useSomebodyNew()
+  // Whoever was signed out is asked about them only now.
+  const again = () => void Promise.all([flow.open(), newPeople[1].open()])
+  if (state.show !== 'ready') return <NotNow show={state.show} again={again} />
   const { me, circles, news } = state.data
   const first = news.find(({ kind }) => kind === 'story') ?? news.find(({ kind }) => kind === 'question')
   const others = news.filter((one) => one !== first)
@@ -25,6 +29,7 @@ export function HomeScreen() {
       <OpenedAgain at={me.openedAgainAt} />
       {circles.length === 0 && <StartCircle done={() => void flow.open()} />}
       <Requests {...state.data} />
+      <SomebodyNew people={newPeople} first={state.data.newPeople} most={3} />
       {first && <First news={first} />}
       {!first && circles.length > 0 && <NothingNew circles={circles} />}
       {circles.length > 0 && <Ring {...state.data} />}

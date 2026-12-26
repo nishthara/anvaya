@@ -12,10 +12,10 @@ describe('a forgotten password', () => {
   ])('offers nothing while %s', async (_why, seeLimits) => {
     const { call, times } = scripted({ seeLimits, requestPasswordReset: done })
     const flow = createForgotten(call)
-    expect(flow.now()).toEqual({ show: 'not_offered' })
+    expect(flow.now()).toEqual({ show: 'not_offered', isKnown: false })
     await flow.open()
     await flow.ask('arjun@example.com')
-    expect(flow.now()).toEqual({ show: 'not_offered' })
+    expect(flow.now()).toEqual({ show: 'not_offered', isKnown: true })
     expect(times('requestPasswordReset')).toBe(0)
   })
 
