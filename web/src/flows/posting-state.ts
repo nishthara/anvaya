@@ -7,6 +7,7 @@ import type { PageTrouble } from './page'
 import type { PlayerState } from './player'
 import type { PostTrouble } from './post-trouble'
 import type { ReadingState } from './reading'
+import { isListening } from './recorder'
 import type { RecorderState } from './recorder'
 import type { Shared, When } from './sharing'
 import type { ToWhom } from './whom'
@@ -125,8 +126,7 @@ const isSomebodyThere = ({ chosen, to, reader }: Writing) =>
 export function isReadyToPost(now: Writing): boolean {
   const { words, recorder, files, reading } = now
   // Also while the phone asks whether it may, because a recording can begin at any moment then.
-  const isListening = recorder.is === 'asking' || recorder.is === 'recording'
-  if (!isSomebodyThere(now) || isListening || reading.is === 'sending') return false
+  if (!isSomebodyThere(now) || isListening(recorder) || reading.is === 'sending') return false
   return words.trim() !== '' || recorder.is === 'recorded' || files.length > 0
 }
 
