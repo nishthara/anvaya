@@ -6,7 +6,7 @@ import { nameIn } from './home'
 import type { Kept } from './looking'
 import { createPage, troubleWith } from './page'
 import type { PageState, PageTrouble, Refused } from './page'
-import { noSecondTap } from './second-tap'
+import { noSecondTap, restsWhenBack } from './second-tap'
 import { together } from './together'
 
 /**
@@ -106,15 +106,19 @@ export function createChildCircles(call: Call, childId: ChildId, everyMs?: numbe
     const places = placesOf(me.id, circles, said).map((one) => ({ ...one, waitsFor: one.waitsFor.map(called) }))
     return { ok: true, data: { me, child, places, other, mayAsk: other ? [] : whoMayBeAsked(me.id, members) } }
   }, everyMs)
-  const state = madeOf([page, did, steppedBack], (): ChildCirclesState => {
+  const rests = restsWhenBack(page)
+  const isWorking = () => did.now().isWorking || rests.now()
+  const state = madeOf([rests, page, did, steppedBack], (): ChildCirclesState => {
     const name = steppedBack.now()
     if (name !== null) return { show: 'stepped_back', name }
     const seen = page.now()
-    return seen.show === 'ready' ? { show: 'ready', data: { ...seen.data, ...did.now() } } : seen
+    return seen.show === 'ready'
+      ? { show: 'ready', data: { ...seen.data, ...did.now(), isWorking: isWorking() } }
+      : seen
   })
 
   async function does(ask: () => Promise<Result<unknown>>): Promise<boolean> {
-    if (did.now().isWorking) return false
+    if (isWorking()) return false
     did.set({ isWorking: true, trouble: null })
     const done = await ask()
     // The other parent may have changed something meanwhile, so it is looked at anew after a no as well.
@@ -146,7 +150,7 @@ export function createChildCircles(call: Call, childId: ChildId, everyMs?: numbe
     },
     async stepBack() {
       const seen = page.now()
-      if (seen.show !== 'ready' || did.now().isWorking) return
+      if (seen.show !== 'ready' || isWorking()) return
       did.set({ isWorking: true, trouble: null })
       const done = await call('stepBack', { childId })
       if (done.ok) {
