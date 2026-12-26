@@ -702,6 +702,7 @@ They have to be in sight before he can record. The question and the big button c
 - Evidence is there only after `look()`. For `why: 'child'` ask a second time, and then call `look(true)`. Each look is written down, so say so.
 - Keep evidence out of the address, the title, `localStorage` and any cache. The flow forgets it after a decision, after 15 minutes, and when the page is put away.
 - `reasons` says what was found and by whom. The one who decides can add a reason of their own, one of `DecisionReason`, with `decide(…, reason)` and `shut(…, reason)`. It is only written down for the two of them: say so, and never make them give one.
+- After `look_again` the flow has loaded the case anew. Show the trouble, and what `one.decision` says by now: the other admin may have decided meanwhile.
 - **Closing an account or a circle:** `closableFor(one)` says what to offer. Say what it does to the family before they tap, and ask a second time:
   - An account: they are signed out everywhere and can't come in, and links that they sent stop. Once it is open again they sign in as before, with their password or passkey. What they shared stays where it is.
   - A circle, and there may be more than one for the same thing: everybody is taken out at once. Nothing is deleted.

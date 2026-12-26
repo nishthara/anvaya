@@ -197,3 +197,51 @@ it('a report about a child at any moment of letting it through ends closed or op
   }
   expect({ wrong, hasRun: steps > 1 }).toEqual({ wrong: [], hasRun: true })
 }, 280_000)
+
+/** Everything that one of them does is tried with the other one coming in the middle of it. */
+it.each([
+  ['closed', 'open'],
+  ['open', 'closed'],
+] as const)(
+  'of two admins who decide at the same moment, %s and then %s, only one does',
+  async (one, other) => {
+    const stopping = stoppable(database().port)
+    const wrong: unknown[] = []
+    let steps = 0
+    for (let after = 1; after < MOST_STEPS; after += 1) {
+      await database().pool.query('truncate person, circle, admin_case, child_case, closed_file cascade')
+      const { meera, post, first, second, caseId } = await waiting(stopping)
+      // Open first, or nobody could report it.
+      must(await decide(first, caseId, 'open'))
+      await outside.settle()
+      must(await report(meera.call, postOf(post), 'child_sexual'))
+      await outside.settle()
+      const { id } = await onlyCase(first)
+      must(await seeCase(second, id))
+      const { at, goOn, ends } = await stopping.stop(() => decide(first, id, one), { after, onlyHolding: true })
+      if (at === null) {
+        must(await ends)
+        break
+      }
+      steps += 1
+      const comes = decide(second, id, other)
+      await endsAlone(database(), comes)
+      goOn()
+      const [said, late] = await Promise.all([ends, comes])
+      await outside.settle()
+      const { decision } = must(await seeCase(second, id))
+      const { rows } = await database().pool.query<{ status: string }>(
+        'select status from safety_check where thing_id = $1',
+        [post],
+      )
+      const isOpen = rows[0]?.status === 'fine'
+      // Before it holds the case, the other one may still be quicker.
+      const [won, lost] = said.ok ? [one, late] : [other, said]
+      const isOne = said.ok !== late.ok && !lost.ok && lost.error === 'look_again'
+      if (isOne && decision === won && isOpen === (won === 'open')) continue
+      wrong.push({ at, said, late, decision, isOpen })
+    }
+    expect({ wrong, hasRun: steps > 1 }).toEqual({ wrong: [], hasRun: true })
+  },
+  280_000,
+)
