@@ -2,7 +2,7 @@ import type { Did, ProfileTrouble, WaysInTrouble } from '../../../web/src/flows'
 import { say } from '../../../web/src/flows/say'
 
 const FAILED = "That didn't work. Please try again in a moment."
-const OFFLINE = 'No connection. Nothing has changed.'
+const OFFLINE = 'No connection. Please try again once you are online.'
 const SIGNED_OUT = 'You were signed out. Please load this page again.'
 
 /** Somebody's own page, and how they sign in. */

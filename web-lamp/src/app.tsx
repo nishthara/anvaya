@@ -11,6 +11,7 @@ import { AloudScreen } from './screens/aloud'
 import { AnswerScreen } from './screens/answer'
 import { AskScreen } from './screens/ask'
 import { BlockingScreen } from './screens/blocking'
+import { CareScreen } from './screens/care'
 import { ChildViewScreen } from './screens/child-view'
 import { ChildScreen } from './screens/child'
 import { ChildrenScreen } from './screens/children'
@@ -31,6 +32,7 @@ import { MyTagScreen } from './screens/my-tag'
 import { MyVoiceScreen } from './screens/my-voice'
 import { NewMemoryScreen } from './screens/new-memory'
 import { NewPasswordScreen } from './screens/new-password'
+import { OurWordsScreen } from './screens/our-words'
 import { PostScreen } from './screens/post'
 import { ReportScreen } from './screens/report'
 import { ReportsScreen } from './screens/reports'
@@ -67,7 +69,9 @@ const PLACES = new Map<string, ReactNode>([
 const OF_A_CIRCLE = new Map<string | undefined, typeof InviteScreen>([
   ['invite', InviteScreen],
   ['aloud', AloudScreen],
+  ['words', OurWordsScreen],
   ['who', MyTagScreen],
+  ['care', CareScreen],
   ['delete', DeleteCircleScreen],
 ])
 
