@@ -11,7 +11,7 @@ jobs:
   postgres:
     name: postgres ${{ matrix.shard }} of 5
     runs-on: ubuntu-latest
-    timeout-minutes: 10
+    timeout-minutes: 15
     strategy:
       fail-fast: false
       matrix:

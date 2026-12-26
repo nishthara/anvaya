@@ -26,6 +26,7 @@ it('it runs every part, and only when another workflow asks', async () => {
   expect(parts).toEqual(parts.map((_part, i) => String(i + 1)))
   expect(words(run?.run)).toBe(`npm run test:postgres -- --shard=\${{ matrix.shard }}/${String(parts.length)}`)
   expect(words(job.name)).toContain(`of ${String(parts.length)}`)
+  expect(Number(job['timeout-minutes'])).toBe(15)
 })
 
 it('a merge still needs every one of them', async () => {
@@ -45,7 +46,7 @@ it('every file is in exactly one part, and the longest are not together', async 
   for (const part of parts) expect(part.filter((name) => longest.includes(name))).toHaveLength(1)
 })
 
-/** A part may take ten minutes in all, and these grow with the app. GitHub's machines run three files at once. */
+/** A part may take fifteen minutes in all, and these grow with the app. GitHub's machines run three files at once. */
 it('no part takes more than seven minutes', async () => {
   const names = (await readdir(new URL('../postgres', import.meta.url))).filter((name) => name.endsWith('.test.ts'))
   const { jobs } = await readWorkflow(SHARED)
