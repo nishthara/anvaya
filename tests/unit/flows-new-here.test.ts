@@ -1,5 +1,4 @@
 import { describe, expect, it } from 'vitest'
-import { loadHome } from '../../web/src/flows/home'
 import { createNewHere } from '../../web/src/flows/new-here'
 import { no, scripted, yes } from '../support/flows'
 
@@ -41,6 +40,12 @@ describe('who is new in a circle of a child', () => {
     expect(flow.now()).toMatchObject({ data: { asks: [{ id: 'other' }], others: [] } })
   })
 
+  it('calls each as the parent calls them in that circle', async () => {
+    const members = [{ id: 'ravi', name: 'Ravi', callName: 'Appa' }]
+    const { flow } = await looks({ seeCircles: list({ id: 'family', members }, { id: 'other', members: [] }) }, 'b')
+    expect(flow.now()).toMatchObject({ data: { asks: [{ id: 'other', person: { personId: 'ravi', name: 'Appa' } }] } })
+  })
+
   it('takes one yes, and one "not now"', async () => {
     const { flow, asked, answers } = await looks({ letNewcomerSee: done, keepFromNewcomer: done })
     answers.seeNewcomers = list(isNew('one', { isLater: true }))
@@ -71,13 +76,5 @@ describe('who is new in a circle of a child', () => {
     answers.seeNewcomers = list()
     expect(await flow.letSee('one' as never)).toBe(false)
     expect(flow.now()).toMatchObject({ data: { asks: [], trouble: 'look_again', did: null } })
-  })
-
-  it('stands on the home too, only what they are asked', async () => {
-    const people = { seeProfile: yes({ id: 'meera' }), seeCircles: list(), seeNews: list() }
-    expect(await loadHome(scripted({ ...people, seeNewcomers: list(...ALL) }).call)).toMatchObject({
-      data: { newcomers: [{ id: 'one' }, { id: 'other' }] },
-    })
-    expect(await loadHome(scripted(people).call)).toMatchObject({ ok: true, data: { newcomers: [] } })
   })
 })

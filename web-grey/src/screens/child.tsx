@@ -1,6 +1,6 @@
 import type { ChildId } from '@anvaya/shared'
 import { useState } from 'react'
-import { useChild, useChildCircles, useChildPhones, useChildPosts, useShelf } from '../../../web/src/flows'
+import { useChild, useChildCircles, useChildPhones, useChildPosts, useNewHere, useShelf } from '../../../web/src/flows'
 import type { ChildCirclesState, ChildPage } from '../../../web/src/flows'
 import { useLanguage, useWords } from '../copy'
 import { ChildFields, ChildTroubleNote } from '../parts/child-fields'
@@ -8,6 +8,7 @@ import { ForThisChild } from '../parts/child-posts'
 import { ChildsPhones } from '../parts/childs-phones'
 import { ChildsPlaces } from '../parts/childs-places'
 import { GiveThePhone } from '../parts/hand-over'
+import { NotShownYet } from '../parts/not-shown-yet'
 import { OtherParent } from '../parts/other-parent'
 import { NotNow, Page } from '../parts/page'
 import { ShelfOf } from '../parts/shelf'
@@ -27,13 +28,24 @@ export function ChildScreen({ childId }: { childId: ChildId }) {
   const [state, flow] = useChild(childId)
   const shelf = useShelf(childId)
   const posts = useChildPosts(childId)
+  const newHere = useNewHere(childId)
   const phones = useChildPhones(childId)
   const [places, placesFlow] = useChildCircles(childId)
   if (places.show === 'stepped_back') return <SteppedBack name={places.name} />
   if (state.show === 'removed') return <Removed name={state.name} />
-  if (state.show !== 'ready') return <NotNow show={state.show} again={() => void flow.open()} />
+  // Each of them was refused while they were signed out.
+  const again = () =>
+    void Promise.all([
+      flow.open(),
+      shelf[1].open(),
+      posts[1].open(),
+      newHere[1].open(),
+      phones[1].open(),
+      placesFlow.open(),
+    ])
+  if (state.show !== 'ready') return <NotNow show={state.show} again={again} />
   // All at once, or a button moves away from under a finger.
-  if ([shelf[0], posts[0], phones[0], places].some(({ show }) => show === 'loading'))
+  if ([shelf[0], posts[0], newHere[0], phones[0], places].some(({ show }) => show === 'loading'))
     return <NotNow show="loading" again={() => undefined} />
   const { child } = state.data
   return (
@@ -45,6 +57,7 @@ export function ChildScreen({ childId }: { childId: ChildId }) {
       {places.show === 'ready' && (
         <>
           <ChildsPlaces page={places.data} flow={placesFlow} />
+          <NotShownYet child={child} people={newHere} />
           <OtherParent page={places.data} flow={placesFlow} />
         </>
       )}

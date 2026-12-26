@@ -97,6 +97,7 @@ function Says({ state, flow }: { state: Writing; flow: Flow }) {
             className="field"
             maxLength={1000}
             value={state.words}
+            readOnly={state.sending}
             onChange={({ target }) => {
               flow.write(target.value)
             }}
@@ -143,11 +144,17 @@ function Send({ state, flow, name }: { state: Writing; flow: Flow; name: string 
       <p role="alert" lang={trouble ? langs.sayTo.trouble[trouble] : undefined}>
         {trouble && copy.sayTo.trouble[trouble]}
       </p>
-      {trouble === 'signed_out' && <SignInForm done={() => void flow.send()} />}
+      {trouble === 'signed_out' && <SignInForm done={() => void flow.signedIn()} />}
       {trouble === 'check_needed' ? (
         <>
           <p lang={langs.ask.checkFirst}>{copy.ask.checkFirst}</p>
-          <button className="press" lang={langs.ask.agree} onClick={() => void flow.agree()} data-step="say-to.agree">
+          <button
+            className="press"
+            lang={langs.ask.agree}
+            disabled={sending}
+            onClick={() => void flow.agree()}
+            data-step="say-to.agree"
+          >
             {copy.ask.agree}
           </button>
         </>
