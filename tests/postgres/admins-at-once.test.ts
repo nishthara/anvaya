@@ -32,7 +32,7 @@ const MOST_STEPS = 60
 let outside: Outside
 
 beforeEach(async () => {
-  await database().pool.query('truncate person, circle, admin_case cascade')
+  await database().pool.query('truncate person, circle, admin_case, guess cascade')
   outside = createOutside(database())
 })
 afterEach(async () => {
@@ -209,7 +209,7 @@ it.each([
     const wrong: unknown[] = []
     let steps = 0
     for (let after = 1; after < MOST_STEPS; after += 1) {
-      await database().pool.query('truncate person, circle, admin_case, child_case, closed_file cascade')
+      await database().pool.query('truncate person, circle, admin_case, child_case, closed_file, guess cascade')
       const { meera, post, first, second, caseId } = await waiting(stopping)
       // Open first, or nobody could report it.
       must(await decide(first, caseId, 'open'))
