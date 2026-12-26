@@ -13681,6 +13681,9 @@
                         ]
                       }
                     ]
+                  },
+                  "onlyAsReply": {
+                    "type": "boolean"
                   }
                 },
                 "required": [

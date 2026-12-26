@@ -160,6 +160,7 @@ Someone who told a story changes their mind. Their recording goes too, and a rep
 
 - **10.1** Deleting a story also deletes everything made from it, including scenes and kept words.
 - **10.2** Only the person who told a story can delete it.
+- **10.3** Something said to one person about a story is never taken as a story, also when that story is deleted at the same moment. Then it isn't sent, and whoever said it still has it.
 
 ### 11. Circles and profiles
 
