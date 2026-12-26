@@ -11,6 +11,7 @@ import { Icon } from '../parts/icons'
 import { Older } from '../parts/older'
 import { ListNotNow, NotNow, Page } from '../parts/page'
 import { SomebodysTag } from '../parts/somebodys-tag'
+import { SomebodyNew } from '../parts/somebody-new'
 import { WrongName } from '../parts/something-wrong'
 import { tagOf } from '../parts/tag'
 import { Thread } from '../parts/thread'
@@ -53,6 +54,7 @@ export function CircleScreen({ circleId, opened }: CircleProps) {
       opened={opened}
     >
       <CheckNote check={circle.check} what={{ kind: 'circle', id: circle.id }} again={() => void flow.open()} />
+      <SomebodyNew circleId={circleId} />
       <Link to={`/post?circle=${circleId}`} className="press other" data-step="post.open">
         <Icon name="plus" />
         {copy.post.open}

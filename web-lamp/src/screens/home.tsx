@@ -12,6 +12,7 @@ import { Lit, Phase, Stars } from '../parts/lit'
 import { NotNow, Page, Top, useTitle } from '../parts/page'
 import { OpenedAgain } from '../parts/opened-again'
 import { ParentRequests } from '../parts/parent-requests'
+import { NewPeople } from '../parts/somebody-new'
 import { StartCircle } from '../parts/start-circle'
 import { CAST } from '../puppets/cast'
 import type { Figure } from '../puppets/cast'
@@ -80,6 +81,7 @@ function Landscape({ home, again }: { home: Home; again: () => void }) {
         {!first && circles.length > 0 && <Quiet circles={circles} />}
       </div>
       <div className="beyond">
+        <NewPeople first={home.newPeople} />
         {home.parentRequests.length > 0 && (
           <div className="on-paper">
             <ParentRequests />

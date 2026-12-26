@@ -227,6 +227,14 @@ video.seen {
 .night .on-paper .soft {
   color: var(--soft);
 }
+.night .on-paper .press {
+  border-color: var(--night);
+  color: var(--night);
+}
+.night .on-paper .press:disabled {
+  border-color: var(--soft);
+  color: var(--soft);
+}
 .on-paper {
   position: relative;
   z-index: 1;
