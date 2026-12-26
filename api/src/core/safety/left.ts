@@ -39,12 +39,13 @@ export async function lookAtLeft(
   if (!left) return
   const thing = { ...left.thing, author: left.authorId, files: left.thing.files.map(asItArrived) }
   try {
-    const seen = await looking.at(thing)
+    const seen = await looking.at(thing, 'doubts')
     await db.transaction(async (tx) => {
       await holdThing(tx, thing)
       if (seen.about === 'child_sexual') {
         await keepForThePolice(tx, thing, left.authorName)
-        await tellAdmins(tx, { ...thing, content: await contentOf(linkSecret, left.thing), about: seen.about }, 'child')
+        const { about, reasons } = seen
+        await tellAdmins(tx, { ...thing, content: await contentOf(linkSecret, left.thing), about, reasons }, 'child')
         await closeForAChild(tx, thing, now())
       }
       await tx.query('delete from safety_left where id = $1', [id])

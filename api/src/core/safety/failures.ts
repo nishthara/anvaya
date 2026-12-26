@@ -3,6 +3,9 @@ import { kindOf } from '../plain-error'
 import { NotCleanedYet, NotWrittenYet, TooLongToShare } from './looking'
 import { NoMoneyForSafety } from './money'
 
+/** After so many answers that were paid for and no use, nobody can look at it. */
+export const MOST_TRIES = 5
+
 export interface Rest {
   status: 'checking' | 'waiting' | 'too_long'
   wait: string

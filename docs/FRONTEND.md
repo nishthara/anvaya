@@ -802,7 +802,7 @@ Every open screen asks `seeChanges`. First ask without `since`, and only then fo
 - **When in doubt, cover.** When neither an answer nor a sign of life on the line has come for 60 seconds, cover what others shared: "No connection. This comes back as soon as there is one." A recording that is playing may come to its end. Uncover only after `seeChanges` has answered.
 - For each thing in `gone`, take it off the screen and out of memory in the same moment, without a word about why. Stop it if it plays, take `src` away from every `audio`, `video` and `img` that showed it, call `load()`, and forget its address. Also when it is inside something else, such as a memory.
 - With `startAnew`, drop everything that others shared, and ask for it again.
-- With `hasNew`, ask again for what the screen shows. Say "Something new", and don't move what somebody is reading.
+- With `hasNew`, ask again for what the screen shows, also for what they shared themselves: its `check` may have ended or changed. Say "Something new", and don't move what somebody is reading.
 - `sign_in_required` means: drop everything, and show signing in.
 - **A file's address can end before its time.** When something stops loading, ask `seeMedia` or `play` once more. Only `not_found` means that it is gone.
 - **Keep nothing private on the phone:** not in storage, not in a service worker, not in the page that "back" brings up again. On `pagehide`, empty the media elements. When `pageshow` says `persisted`, cover everything until `seeChanges` has answered.

@@ -5,7 +5,17 @@ import { closedForAdmins, isOpenChildCase, isOfItsFiles } from '../../access/dec
 import { ONLY_IF_OPENED } from '../../access/opened'
 import { isName } from '../../access/names'
 import type { DatabasePort } from '../../integrations/ports'
-import { besideOf, closeName, contentOf, createClosedFiles, holdCheck, holdThing, readThing, watched } from '../safety'
+import {
+  besideOf,
+  closeName,
+  contentOf,
+  createClosedFiles,
+  holdCheck,
+  holdThing,
+  readThing,
+  tellingItsAuthor,
+  watched,
+} from '../safety'
 import type { Checking, Thing, Which } from '../safety'
 import { findCase, holdCase } from './case'
 import { answer } from './answering'
@@ -55,8 +65,8 @@ export function createDeciding({ db, now: clock, counting, linkSecret, tellAdmin
     const status = now !== content || (closed === 'fine' && beside !== '') ? 'checking' : closed
     await tx.query(
       `update safety_check set status = $2, content = $3, beside = $5, pending = $4::jsonb, attempts = 0, began_at = now(),
-              next_try_at = now(), about = case when $2 in ('held', 'for_admin') then null else about end,
-              opened_at = ${ONLY_IF_OPENED}
+              next_try_at = now(), is_awaited = $2 = 'checking', about = case when $2 in ('held', 'for_admin') then null else about end,
+              reasons = case when $2 = 'checking' then '{}' else reasons end, opened_at = ${ONLY_IF_OPENED}
         where id = $1`,
       [check.id, status, now, status === 'checking' ? JSON.stringify(thing) : null, beside],
     )
@@ -77,7 +87,7 @@ export function createDeciding({ db, now: clock, counting, linkSecret, tellAdmin
       return
     }
     await tx.query(
-      `update safety_check set status = 'checking', about = null, content = $3, beside = $4, pending = $2::jsonb,
+      `update safety_check set status = 'checking', about = null, reasons = '{}', content = $3, beside = $4, pending = $2::jsonb,
               attempts = 0, began_at = now(), next_try_at = now()
         where thing_id = $1 and content <> '' and ((status = 'held' and about is null) or (status = 'for_admin' and $5))`,
       [
@@ -132,7 +142,8 @@ export function createDeciding({ db, now: clock, counting, linkSecret, tellAdmin
         if (typeof held === 'string') return held
         if (!held.isHere) return 'not_found'
         if (held.version !== version || held.isOvertaken) return 'look_again'
-        if (!(await watched(tx, held.what, clock(), () => carryOut(tx, held, decision)))) return 'not_found'
+        const change = () => watched(tx, held.what, clock(), () => carryOut(tx, held, decision))
+        if (!(await tellingItsAuthor(tx, held.what, change))) return 'not_found'
         await writeDown(tx, admin, decision === 'open' ? 'let_through' : 'kept_closed', held, {
           reason: reason ?? null,
         })

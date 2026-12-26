@@ -18,21 +18,34 @@ it.each(['open', 'closed'] as const)('an answer of %s to the newer of two cases'
   expect(await walks(await stage(), [...steps, { do: 'admin', says: answer }], 'plain')).toBeNull()
 })
 
-it('whatever people do one after another, only an admin opens what waits for one, and nothing stays closed for no reason', async () => {
-  const next = numbersFrom(SEED)
-  const oneOf = <T>(all: readonly T[]): T => {
-    const one = all[Math.floor(next() * all.length)]
-    if (one === undefined) throw new Error('Nothing to choose from')
-    return one
-  }
-  let on = await stage()
-  const wrong: string[] = []
-  for (let walk = 0; walk < WALKS; walk += 1) {
-    // Before anybody has shared as many files as one may.
-    if (walk % 150 === 149) on = await stage()
-    const steps = Array.from({ length: 9 }, () => oneOf(ALL_STEPS))
-    const found = await walks(on, steps, oneOf(Object.keys(TEXTS) as Text[]), next() < 0.3)
-    if (found) wrong.push(found)
-  }
-  expect(wrong).toEqual([])
+it('the judge looks at new words beside a picture that it knows already', async () => {
+  const steps: Step[] = [
+    { ...reports, as: 'intimate' },
+    says('hidden'),
+    says('forChild'),
+    { do: 'takes back', who: 'meera' },
+  ]
+  expect(await walks(await stage(true), steps, 'plain', true)).toBeNull()
 })
+
+it.each([false, true])(
+  'with a second look: %s. Whatever people do one after another, only an admin opens what waits for one, and nothing stays closed for no reason',
+  async (hasSecondLook) => {
+    const next = numbersFrom(SEED)
+    const oneOf = <T>(all: readonly T[]): T => {
+      const one = all[Math.floor(next() * all.length)]
+      if (one === undefined) throw new Error('Nothing to choose from')
+      return one
+    }
+    let on = await stage(hasSecondLook)
+    const wrong: string[] = []
+    for (let walk = 0; walk < WALKS; walk += 1) {
+      // Before anybody has shared as many files as one may.
+      if (walk % 150 === 149) on = await stage(hasSecondLook)
+      const steps = Array.from({ length: 9 }, () => oneOf(ALL_STEPS))
+      const found = await walks(on, steps, oneOf(Object.keys(TEXTS) as Text[]), next() < 0.3)
+      if (found) wrong.push(found)
+    }
+    expect(wrong).toEqual([])
+  },
+)

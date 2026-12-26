@@ -2,3 +2,9 @@
 .asked/
 # What each run saw, for comparing two of them.
 .runs/
+# What the models said of bad texts, and how sure they were. It isn't published. See README.md.
+recorded/*/safety/
+recorded/*/safety-doubts/
+recorded/*/safety-pictures/
+# And the texts and pages for trying that out.
+stories/private/

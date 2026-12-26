@@ -1,7 +1,7 @@
 import { AI_OUTCOMES, fingerprintOf } from '../../api/src/integrations/ai-call'
 import type { AiCall } from '../../api/src/integrations/ai-call'
 import { PLAYED_BACK, written } from '../../tests/support/recorded'
-import { costOfThinking, priceOf, PRODUCTS, stepOf } from './steps'
+import { costOfAnswer, priceOf, PRODUCTS, stepOf } from './steps'
 
 /** The same as the app notes about each call, except that the job is one of the evals' own. */
 export type EvalCall = Omit<AiCall, 'job'> & { job: string }
@@ -72,9 +72,13 @@ interface Fields {
 const fieldsOf = (body: string): Fields => (body.startsWith('{') ? (JSON.parse(body) as Fields) : {})
 
 function tokensIn(answer: unknown): Pick<AiCall, 'tokensIn' | 'tokensOut'> {
-  const { usage } = (answer ?? {}) as { usage?: { prompt_tokens?: unknown; completion_tokens?: unknown } }
+  const { usage = {} } = (answer ?? {}) as { usage?: Record<string, unknown> }
   const count = (value: unknown) => (typeof value === 'number' ? value : null)
-  return { tokensIn: count(usage?.prompt_tokens), tokensOut: count(usage?.completion_tokens) }
+  // Models that only decide count under other names.
+  return {
+    tokensIn: count(usage.prompt_tokens ?? usage.input_tokens),
+    tokensOut: count(usage.completion_tokens ?? usage.output_tokens),
+  }
 }
 
 /** What it costs to ask, even when the answer was played back. Null for sound, which no recording keeps. */
@@ -83,7 +87,7 @@ function paiseFor(url: string, { method = 'GET', body }: RequestInit, answer: un
   const step = stepOf(method, url)
   if (!PRODUCTS[step]) return 0
   if (step === 'hear' || step === 'dictate') return null
-  return (step === 'think' ? costOfThinking(answer) : null) ?? priceOf(step, body, null)
+  return costOfAnswer(step, body, answer) ?? priceOf(step, body, null)
 }
 
 function outcomeOf({ ok, status }: Response): Pick<AiCall, 'outcome' | 'error'> {

@@ -4,6 +4,10 @@ import { NotRecorded, recordedService } from '../../tests/support/recorded'
 import { chooseAi } from '../../api/src/choose-ai'
 import { AiFailed } from '../../api/src/integrations/ports'
 import type { AiPorts, SpeechPort } from '../../api/src/integrations/ports'
+import type { SafetyPort } from '../../api/src/integrations/safety-port'
+import type { SecondLookPort } from '../../api/src/integrations/second-look-port'
+import { createSarvamSafety, createSarvamSecondLook } from '../../api/src/integrations/sarvam'
+import { NOT_PUBLISHED } from '../known-gaps'
 import { askJudge as ask } from '../judges/one-judge'
 import type { JudgeName } from '../judges/one-judge'
 import { createPanel } from '../judges/panel'
@@ -24,6 +28,8 @@ export type Provider = 'sarvam' | 'ollama'
 export interface Services {
   ai: AiPorts
   judge: Judge
+  /** Both looks at what somebody shares. */
+  safety: Pick<SafetyPort, 'look'> & Pick<SecondLookPort, 'judge' | 'challenge'>
   /** Sends a recording and waits for what was heard. */
   hear: (input: { audio: Uint8Array<ArrayBuffer>; language: Language }) => Promise<Transcript>
   recording: boolean
@@ -47,7 +53,7 @@ export interface Asking extends Live {
 }
 
 /** `not judged yet` costs nothing to put right. The other two need the provider. */
-export type Missing = 'not recorded yet' | 'out of date' | 'not judged yet'
+export type Missing = 'not recorded yet' | 'not recorded here' | 'out of date' | 'not judged yet'
 export type Outcome<T> = ({ result: T } | { missing: Missing }) & { traces: Trace[] }
 
 /** Different from the names in the tests: what was said in that recording was never written down, so it can't be scored. */
@@ -65,6 +71,9 @@ export const SETTINGS = {
   ollama: { AI_STORY: 'ollama', OLLAMA_API_KEY: 'swapped-on-the-way', OLLAMA_MODEL: 'gpt-oss:20b' },
 }
 
+/** Only voices are read from storage, and no case here has one. */
+const NO_FILES = { read: () => Promise.reject(new Error('No files here')) }
+
 /** The app's own code, answered from a recording. Each case has its own files, so one can be asked again alone. */
 export async function withServices<T>(asking: Asking, work: (services: Services) => Promise<T>): Promise<Outcome<T>> {
   const { provider, job, id, askProvider, askJudge, mayJudge } = asking
@@ -76,7 +85,10 @@ export async function withServices<T>(asking: Asking, work: (services: Services)
       : recordedService(provider, { folder: TESTS_FOLDER, recording: false })
   const verdicts = recordingIn(new URL(`judge-of-${provider}/${job}/`, kept('recorded')), id, askJudge, { reuse: true })
   const traces: Trace[] = []
-  const ai = chooseAi(SETTINGS[provider], guarded(job, traced(job, answers.send, traces)))
+  const send = guarded(job, traced(job, answers.send, traces))
+  const ai = chooseAi(SETTINGS[provider], send)
+  const needs = { apiKey: SETTINGS.sarvam.SARVAM_API_KEY, send }
+  const safety = { ...createSarvamSafety(needs, NO_FILES), ...createSarvamSecondLook(needs) }
 
   const toJudges = traced('judges', verdicts.send, traces)
 
@@ -84,6 +96,7 @@ export async function withServices<T>(asking: Asking, work: (services: Services)
   try {
     const result = await work({
       ai,
+      safety,
       judge: async (...question) => {
         judged.asked = true
         const toOne: AskOne = (...one) => ask(toJudges, ...one)
@@ -106,9 +119,12 @@ export async function withServices<T>(asking: Asking, work: (services: Services)
     if (askProvider && isUseless(error)) answers.save()
     if (!(error instanceof NotRecorded)) throw error
     if (judged.asked) return { missing: 'not judged yet', traces }
-    return { missing: isOwn ? 'out of date' : 'not recorded yet', traces }
+    return { missing: missingFrom(job, isOwn), traces }
   }
 }
+
+const missingFrom = (job: string, isOwn: boolean): Missing =>
+  isOwn ? 'out of date' : NOT_PUBLISHED.has(job) ? 'not recorded here' : 'not recorded yet'
 
 const isUseless = (error: unknown) =>
   error instanceof AiFailed &&

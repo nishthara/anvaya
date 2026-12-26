@@ -38,6 +38,7 @@ type Limits = { admins?: string[] } & Pick<
   | 'circlesPerPersonMax'
   | 'tales'
   | 'safetyWaitMs'
+  | 'hasSecondLook'
   | 'shareWaitMinutes'
   | 'safetyDailyLimitPaise'
   | 'safetyPersonDailyPaise'
@@ -116,7 +117,8 @@ export function createOutside({ port }: Pick<RealDatabase, 'port'>, signIn: Sign
       }
       // Held by a name, so that what isn't used yet still compiles.
       const outward = { email: sendsEmail ? email : null, live: live ?? null }
-      const ports = { database: port, signIn, files, ai, safety, copies, ...outward }
+      const secondLook = limits.hasSecondLook ? safety : null
+      const ports = { database: port, signIn, files, ai, safety, secondLook, copies, ...outward }
       const { app, tick } = createAnvaya(ports, settings)
       return {
         browser: (linkUrl, address = nextAddress()) => {

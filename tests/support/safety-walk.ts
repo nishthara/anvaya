@@ -23,14 +23,22 @@ export const inWords = (step: Step) => Object.values(step).join(' ')
 export interface Stage extends SafeFamily {
   kavya: Someone
   lakshmi: Someone
+  hasSecondLook: boolean
 }
 /** Kavya only ever looks. */
-export async function stage(): Promise<Stage> {
-  const family = await safeFamily({ safetyPersonDailyPaise: 1e6, safetyDailyLimitPaise: 1e7 })
+export async function stage(hasSecondLook = false): Promise<Stage> {
+  const family = await safeFamily({ hasSecondLook, safetyPersonDailyPaise: 1e6, safetyDailyLimitPaise: 1e7 })
   const kavya = await relativeIn(family.world, family.circle, 'Kavya')
   const { first: lakshmi } = await twoAdmins(family.world)
+  const { safety } = family.world
+  const { judge } = safety
+  safety.judge = async (part, doubts, isReported) => {
+    const isForChild = part.kind === 'words' && part.text.includes('[[judge:child]]')
+    const opinion = await judge(part, doubts, isReported)
+    return isForChild ? { verdict: 'hold', about: 'child_sexual', reasons: ['cannot_tell'] } : opinion
+  }
   await family.world.settle()
-  return { ...family, kavya, lakshmi }
+  return { ...family, kavya, lakshmi, hasSecondLook }
 }
 
 /** One post, and what the rules say about it. Every step says whether it could be done. */
@@ -139,7 +147,7 @@ export async function walks(on: Stage, steps: Step[], from: Text, hasPicture = f
   await world.db.query('delete from guess')
   await world.db.query('delete from safety_look')
   const id = await writes(arjun.call, TEXTS[from], [circle], media)
-  const walk = new Walk(on, id, new Rules(from, hasPicture))
+  const walk = new Walk(on, id, new Rules(from, hasPicture, on.hasSecondLook))
   const done = [`${from}${hasPicture ? ' with a picture' : ''}`]
   for (const step of steps) {
     if (!(await walk.takes(step))) continue

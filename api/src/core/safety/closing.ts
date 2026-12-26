@@ -1,11 +1,12 @@
 import type { PersonId } from '@anvaya/shared'
-import { decidedByAdmin, isOfItsFiles } from '../../access/decided'
+import { closedForAdmins, decidedByAdmin, isForAdmins, isOfItsFiles } from '../../access/decided'
 import { isName } from '../../access/names'
 import type { DatabasePort } from '../../integrations/ports'
 import type { TellAdmins } from '../admins'
 import { createClosedFiles } from './closed-files'
-import { NOT_INTIMATE_UP_TO } from './rules'
-import type { Thing } from './things'
+import { CANT_BE_OPENED, NOT_INTIMATE_UP_TO } from './rules'
+import type { Verdict } from './rules'
+import type { Thing, Which } from './things'
 
 /**
  * What was said of it as it is now. What an admin has let through since counts no more.
@@ -59,10 +60,62 @@ export async function isLetThrough(tx: DatabasePort, thing: Thing, content: stri
   return !(await createClosedFiles(tx).isClosedBesides(paths, thing))
 }
 
-/** Once it was found fine. */
+/** Somebody said once that a child is in it, whatever it said then. So no other model may see it. */
+async function wasSaidOfAChild(tx: DatabasePort, { kind, id }: Which): Promise<boolean> {
+  const said = await tx.query(
+    `select 1 from report join safety_check looked on looked.id = report.check_id
+      where looked.${kind}_id = $1 and category = 'child_sexual' limit 1`,
+    [id],
+  )
+  return said.length > 0
+}
+
+/** Once it was found fine. Reported words that no other model may see wait for an admin. */
 export async function staysClosed(tx: DatabasePort, thing: Thing, content: string, intimate: number): Promise<boolean> {
   const why = await reasonToClose(tx, thing, content)
-  return why === 'look' ? intimate > NOT_INTIMATE_UP_TO : why !== null
+  if (why === 'look') return intimate > NOT_INTIMATE_UP_TO || (await wasSaidOfAChild(tx, thing))
+  return why !== null
+}
+
+/**
+ * No look opens it, because it is for an admin to say. But when only reports had closed what its author disputed, and
+ * all of them were taken back, nobody has to answer that any more.
+ */
+export async function waitsForAdmin(tx: DatabasePort, thing: Thing, content: string): Promise<boolean> {
+  if (!(await isForAdmins(tx, thing.id, content))) return false
+  if ((await decidedByAdmin(tx, thing.id, content)) !== null) return true
+  const closedByReports = await tx.query(
+    `select 1 from safety_check where ${thing.kind}_id = $1 and content = $2 and disputed_from = 'reported'`,
+    [thing.id, content],
+  )
+  return closedByReports.length === 0 || (await reasonToClose(tx, thing, content)) !== null
+}
+
+/** What comes of something that nothing else keeps closed. */
+export const mayOpen = async (tx: DatabasePort, { id }: Which) => (await closedForAdmins(tx, id)) ?? 'fine'
+
+/** Others could see it before they reported it. So when nobody could look at its words, only the reports close them. */
+const mayBeFine = ({ files }: Thing, seen: Verdict) =>
+  seen.verdict === 'fine' || (seen === CANT_BE_OPENED && files.length === 0)
+
+/**
+ * How a look ends. Reports and admins count for more than it, and what waits for an admin goes on waiting, also when its
+ * author changed it and went back.
+ */
+export async function statusAfter(tx: DatabasePort, thing: Thing, content: string, seen: Verdict) {
+  const { verdict, about, intimate } = seen
+  const decided = await decidedByAdmin(tx, thing.id, content)
+  if (decided === null && about !== 'child_sexual' && (await waitsForAdmin(tx, thing, content))) return 'disputed'
+  if (mayBeFine(thing, seen) && (await staysClosed(tx, thing, content, intimate))) return 'reported'
+  // Nobody looks a second time at what an admin closed.
+  if (verdict === 'unsure' && decided === 'closed') return 'held'
+  return ofItself(tx, thing, verdict)
+}
+
+/** A doubt waits for a second look only where that could open something. */
+async function ofItself(tx: DatabasePort, thing: Thing, verdict: Verdict['verdict']) {
+  const status = await mayOpen(tx, thing)
+  return verdict === 'fine' || (verdict === 'unsure' && status === 'for_admin') ? status : verdict
 }
 
 /** Only what somebody said is serious goes to an admin. The rest waits for its author. */

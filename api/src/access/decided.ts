@@ -54,6 +54,15 @@ export async function decidedByAdmin(
   return found?.stands ?? null
 }
 
+/** Its author disputed exactly this, or an admin has decided about it. From then on no look opens it. */
+export async function isForAdmins(tx: DatabasePort, thingId: string, content: string): Promise<boolean> {
+  const found = await tx.query(
+    `select 1 from admin_case where thing_id = $1 and content = $2 and (disputes > 0 or decision <> 'waiting')`,
+    [thingId, content],
+  )
+  return found.length > 0
+}
+
 /**
  * As SQL, of a report: it is about a picture or a recording among these, so it counts whatever the words beside it say,
  * and a yes to that file answers it. Any other report is about the words alone.

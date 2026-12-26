@@ -20,6 +20,7 @@ export { closeName } from './opening'
 export { createClosedFiles } from './closed-files'
 export { holdCheck } from './held'
 export { watched } from './watched'
+export { tellingItsAuthor } from './its-author'
 
 /**
  * Whatever others may see is looked at first, and what they say about it afterwards.

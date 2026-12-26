@@ -130,8 +130,7 @@ it.each(WHO)('%s opens nothing after a no, when %s said that it is about a child
   expect(await isOpen(id)).toBe(false)
   await changes(id, 'Three')
   expect(await isOpen(id)).toBe(false)
-  must(await decide(admin.call, caseId, 'open'))
-  await settles()
+  await decides(caseId, 'open')
   expect(await isOpen(id)).toBe(true)
 })
 

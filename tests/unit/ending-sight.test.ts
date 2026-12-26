@@ -19,6 +19,7 @@ const ENDS_NOTHING: Record<string, string> = {
   'api/src/core/admins/index.ts': 'A case goes with somebody to their account.',
   'api/src/core/admins/opening.ts': 'It only puts a case before the admins.',
   'api/src/core/changes/index.ts': 'It tells of what the clock has opened.',
+  'api/src/core/admins/reasons.ts': 'It notes how often a dearer look for the admins was tried.',
   'api/src/core/circles/forgetting.ts': 'Only somebody goes who is in no circle, story or letter any more.',
   'api/src/core/circles/index.ts': 'Whoever starts a circle comes into it.',
   'api/src/core/circles/joining.ts': 'Joining only opens things.',
@@ -38,6 +39,7 @@ const ENDS_NOTHING: Record<string, string> = {
   'api/src/core/safety/due.ts': 'It notes when somebody looks next.',
   'api/src/core/safety/held.ts': 'What was here before checks gets one, as fine as it was. It notes who reported.',
   'api/src/core/safety/index.ts': 'It notes that somebody agrees to being checked.',
+  'api/src/core/safety/its-author.ts': 'It notes that an author has heard how a check ended.',
   'api/src/core/safety/looking.ts': 'It notes a fingerprint. What holds the file follows in everywhere.',
   'api/src/core/safety/new-person.ts': 'An account is new.',
   'api/src/core/tags/index.ts':
