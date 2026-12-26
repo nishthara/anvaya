@@ -3,6 +3,7 @@ import { VOICE_PROMISES } from '@anvaya/shared'
 import type { Call, Result } from '../api/client'
 import type { PutFile } from '../recording/outbox'
 import type { Sample } from '../recording/sample'
+import { createAsChosen } from './as-chosen'
 import { createFilesUp } from './files-up'
 import { hold, madeOf } from './held'
 import type { Flow } from './held'
@@ -52,6 +53,8 @@ export interface MyVoiceFlow extends Flow<MyVoiceState> {
   lend: () => Promise<void>
   /** Deletes the recording and everything read in their voice. Say that before. */
   takeBack: () => Promise<void>
+  /** At `signed_out`, once they are in again. Goes on with what they pressed, only when nothing was changed since. */
+  signedIn: () => Promise<void>
 }
 
 interface VoiceNeeds {
@@ -79,12 +82,14 @@ type Lent = { ok: true } | { ok: false; why: VoiceTrouble }
 const no = (why: VoiceTrouble) => ({ ok: false, why }) as const
 const refused = (error: Refused) => no(TROUBLE[error] ?? troubleWith(error))
 
-const isBusy = ({ doing }: Pick<MyVoice, 'doing'>) => doing === 'lending' || doing === 'taking_back'
+/** Then nothing can be chosen, agreed to or recorded. */
+export const isVoiceBusy = ({ doing }: Pick<MyVoice, 'doing'>) => doing === 'lending' || doing === 'taking_back'
 
 export function isReadyToLend(state: MyVoice): boolean {
   const { recorder, lent, chosen, hasAgreed } = state
-  const hasSample = recorder.is === 'recorded' || (lent !== null && recorder.is !== 'recording')
-  return hasSample && chosen.length > 0 && hasAgreed && !isBusy(state)
+  const hasSample =
+    recorder.is === 'recorded' || (lent !== null && recorder.is !== 'recording' && recorder.is !== 'asking')
+  return hasSample && chosen.length > 0 && hasAgreed && !isVoiceBusy(state)
 }
 
 export function createMyVoice({ call, put, listen, sound, asSample }: VoiceNeeds): MyVoiceFlow {
@@ -139,8 +144,26 @@ export function createMyVoice({ call, put, listen, sound, asSample }: VoiceNeeds
     return done.ok ? { ok: true } : refused(done.error)
   }
 
+  let pressed: 'lending' | 'taking_back' = 'lending'
+  const asChosen = createAsChosen<VoiceTrouble>({
+    chosen() {
+      const now = state.now()
+      if (now.show !== 'voice') return null
+      const { recorder: heard, lent, chosen, hasAgreed } = now
+      return [heard.is === 'recorded' ? heard : null, lent, chosen, hasAgreed]
+    },
+    isSending: () => isVoiceBusy(mine.now()),
+    send: () => (pressed === 'lending' ? lend() : takeBack()),
+    change: ({ trouble = null }) => {
+      change({ trouble })
+    },
+    troubleOf: troubleWith,
+  })
+
   /** What is shown afterwards is what the backend has. */
   async function does(what: () => Promise<Lent>, doing: 'lending' | 'taking_back', done: 'lent' | 'taken_back') {
+    pressed = doing
+    asChosen.press()
     player.stop()
     change({ doing, trouble: null })
     const result = await what()
@@ -153,6 +176,15 @@ export function createMyVoice({ call, put, listen, sound, asSample }: VoiceNeeds
     change({ doing: done, hasAgreed: false })
   }
 
+  async function lend(): Promise<void> {
+    const now = state.now()
+    if (now.show === 'voice' && isReadyToLend(now)) await does(() => lendIt(now), 'lending', 'lent')
+  }
+  async function takeBack(): Promise<void> {
+    const now = state.now()
+    if (now.show === 'voice' && !isVoiceBusy(now)) await does(takeItBack, 'taking_back', 'taken_back')
+  }
+
   return {
     ...{ now: state.now, watch: state.watch, open: page.open, stop: recorder.stop, quiet: player.stop },
     close() {
@@ -160,35 +192,33 @@ export function createMyVoice({ call, put, listen, sound, asSample }: VoiceNeeds
       recorder.close()
       player.stop()
     },
-    record() {
+    async record() {
+      if (isVoiceBusy(mine.now())) return
       player.stop()
       change({ doing: 'nothing', trouble: null })
-      return recorder.start()
+      await recorder.start()
     },
     playBack() {
       const heard = recorder.now()
       if (heard.is === 'recorded') void player.play('mine', heard.recording.audio)
     },
     recordAgain() {
+      if (isVoiceBusy(mine.now())) return
       player.stop()
       recorder.put(null)
       change({ trouble: null })
     },
     choose(circleId) {
+      if (isVoiceBusy(mine.now())) return
       const { chosen } = mine.now()
       const without = chosen.filter((id) => id !== circleId)
       change({ chosen: without.length < chosen.length ? without : [...chosen, circleId], doing: 'nothing' })
     },
     agree(hasAgreed) {
-      change({ hasAgreed })
+      if (!isVoiceBusy(mine.now())) change({ hasAgreed })
     },
-    async lend() {
-      const now = state.now()
-      if (now.show === 'voice' && isReadyToLend(now)) await does(() => lendIt(now), 'lending', 'lent')
-    },
-    async takeBack() {
-      const now = state.now()
-      if (now.show === 'voice' && !isBusy(now)) await does(takeItBack, 'taking_back', 'taken_back')
-    },
+    lend,
+    takeBack,
+    signedIn: asChosen.signedIn,
   }
 }

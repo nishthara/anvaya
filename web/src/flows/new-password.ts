@@ -11,8 +11,8 @@ interface Form {
 }
 
 export type ForgottenState =
-  /** No email can be sent here, or nobody knows yet. Then say nothing about it. */
-  | { show: 'not_offered' }
+  /** No email can be sent here, or nobody knows yet. Then say nothing about it. `isKnown`: it won't appear by itself any more. */
+  | { show: 'not_offered'; isKnown: boolean }
   | Form
   /** Say only that an email comes if there is an account. Nobody learns here whether there is one. */
   | { show: 'sent' }
@@ -43,13 +43,15 @@ const FORM: Form = { show: 'form', sending: false, trouble: null }
 
 /** Asking for an email with a link to a new password. */
 export function createForgotten(call: Call): ForgottenFlow {
-  const state = hold<ForgottenState>({ show: 'not_offered' })
+  const state = hold<ForgottenState>({ show: 'not_offered', isKnown: false })
   return {
     now: state.now,
     watch: state.watch,
     async open() {
       const limits = await call('seeLimits', {})
-      if (limits.ok && limits.data.newPasswordByEmail && state.now().show === 'not_offered') state.set(FORM)
+      if (state.now().show !== 'not_offered') return
+      const isOffered = limits.ok && limits.data.newPasswordByEmail
+      state.set(isOffered ? FORM : { show: 'not_offered', isKnown: true })
     },
     async ask(email) {
       const before = state.now()
