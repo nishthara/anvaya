@@ -32,6 +32,9 @@ describe('a forgotten password', () => {
     await flow.ask(' arjun@example.com ')
     expect(backend.asked.at(-1)).toEqual({ name: 'requestPasswordReset', input: { email: 'arjun@example.com' } })
     expect(flow.now()).toEqual({ show: 'sent' })
+    // The email may have been mistyped.
+    flow.again()
+    expect(flow.now()).toEqual({ show: 'form', sending: false, trouble: null })
   })
 
   it('says what is wrong with an email before anything is sent', async () => {
@@ -64,7 +67,7 @@ describe('choosing a new password with the link from the email', () => {
 
   it('without what follows # in the address, cut off, or once it was used, the link is no good', async () => {
     expect(createNewPassword(scripted({}).call, null).now()).toEqual({ show: 'link_unusable' })
-    for (const error of ['link_unusable', 'invalid_request']) {
+    for (const error of ['link_unusable', 'invalid_request', 'too_many_tries']) {
       const flow = createNewPassword(scripted({ finishPasswordReset: no(error) }).call, 'a-token')
       await flow.choose('a-better-password')
       expect(flow.now()).toEqual({ show: 'link_unusable' })

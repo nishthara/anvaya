@@ -46,6 +46,7 @@ export const begin = {
     sending: 'Sending…',
     // Never whether there is an account.
     sent: 'If there is an account with this email, the link is on its way. It works once. Look among the spam too.',
+    again: 'Use another email',
     trouble: {
       ...entry,
       too_many_tries: 'Too many emails were asked for. Please try again tomorrow.',
@@ -57,7 +58,7 @@ export const begin = {
     chosen: { title: 'Your new password works', text: 'Sign in with it now.', go: 'Sign in' },
     unusable: {
       title: 'This link no longer works',
-      text: 'It works only once, and not for long. You can ask for a new one where you sign in.',
+      text: 'It works only once, and not for long. You can ask for a new one where you sign in. If you have just chosen a new password, try signing in with it.',
       go: 'To signing in',
     },
   },
