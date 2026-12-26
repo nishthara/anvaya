@@ -91,7 +91,7 @@ For somebody's own timeline:
 
 For a story in somebody's voice:
 
-- `useMyVoice` lends one's own. Show every one of `VOICE_PROMISES` before `agree(true)`, and choose nothing for them, neither the yes nor a circle. It wants a recording made for this, of 3 to 14 seconds. `isReadyToLend(state)` is for the button. Once it is `lent`, other circles need no new recording, but a new yes. Before `takeBack()`, say what it deletes.
+- `useMyVoice` lends one's own. Show every one of `VOICE_PROMISES` before `agree(true)`, and choose nothing for them, neither the yes nor a circle. It wants a recording made for this, of 3 to 14 seconds. `isReadyToLend(state)` is for the button. Once it is `lent`, other circles need no new recording, but a new yes. Before `takeBack()`, say what it deletes. While it `isVoiceBusy(state)`, nothing of it can change, so disable the circles and the yes. At `signed_out`, call `signedIn()` once they are in again: it goes on with what they pressed, lending or taking back, only when nothing was changed since.
 - `useAloud(circleId)` has the `tales` on our shelf, the `voices` lent there, and the `readings`. `ask({ taleId, language, voiceOf })` has one read. With `inStandard`, say that it comes in the standard voice. `play`, `quiet` and `remove` are for each reading, and `remove` only while `mayDelete`.
 - **On each reading, also while it plays, say that AI made it, whose voice it copies, and that it is no recording of them.** It never looks like a story that they told.
 - At `toConfirm`, ask "Is this really Paati?", and give the answer to `isThem`. Only after a yes can her voice be in `voices`. Don't say that she has lent it.
@@ -428,6 +428,7 @@ The name of a field may be on the field itself, or on what is around it.
 - **From screen to screen** is the design's own choice. Only `/` and the [addresses below](#addresses-the-backend-already-links-to) are fixed. Whoever goes on to asking takes the person along: `useAsk({ personId, circleId, words })`. From listening, these are `thread.teller.personId`, `thread.circleId` and, for the idea from AI, `nextQuestion`.
 - **One hook can be several screens.** `useAsk` covers asking and what comes after sending, at `state.show === 'sent'`.
 - **Signed out in the middle:** show your own sign-in form, made with `useSignIn`, on the same page. Its button does `await signIn.signIn(email, password)`, and when `signIn.now().show` is `signed_in` then, it calls `flow.open()` for the whole page, or `flow.send()` when only sending was refused. That needs no effect. What they wrote or recorded is still there. Don't go to another address for it.
+- **Nothing slips away from under a finger:** a passkey button and “Forgotten your password?” may appear a moment after the form. What stands below them keeps its place, but can’t be seen or tapped until `isKnown` is true in `useSignIn` and in `useForgotten`. Show it after two seconds in any case. “Sign in” itself is there at once, and nothing that appears later may move it.
 - **Every page trouble except `signed_out` and `not_found` has a "Try again"** that calls `flow.open()`.
 - **Without a story,** at `no_story_yet`, no `listen.*` step has to be there. They come with `story`.
 - **`ask.who` may be missing** once somebody is chosen, because there is nothing left to tap. The people may stay on the screen, to choose somebody else.

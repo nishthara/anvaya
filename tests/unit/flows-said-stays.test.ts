@@ -181,3 +181,17 @@ describe('a story', () => {
     expect(flow.now()).toMatchObject({ show: 'sent' })
   })
 })
+
+it.each([
+  ['a word to one person', createSayTo],
+  ['a side', createSide],
+])('%s, typed, goes nowhere while the phone asks whether it may listen', async (_, create) => {
+  const { backend, of } = needs([], { reply: yes(story), addSide: yes({ id: 's2', threadId: 't9' }) })
+  const flow = create({ ...of, listen: () => new Promise<never>(() => undefined) })
+  await flow.open()
+  flow.write('Thank you')
+  void flow.record()
+  await flow.send()
+  expect(flow.now()).toMatchObject({ show: 'writing', recorder: { is: 'asking' }, words: 'Thank you' })
+  expect(backend.times('reply') + backend.times('addSide')).toBe(0)
+})

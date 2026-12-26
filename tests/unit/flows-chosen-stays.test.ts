@@ -119,6 +119,20 @@ describe('what was chosen for a question stays chosen while it is being sent', (
   })
 })
 
+it('asks for a yes to a child only for the circle where the question goes', async () => {
+  const places = list([{ circleId: 'home', isAllowed: false, saidYes: false, waitsFor: [] }])
+  const seeCircles = list([HOME, { ...HOME, id: 'cousins', name: 'Cousins' }])
+  const more = { seeCircles, seeChildCircles: places, seeParents: list([]) }
+  const { flow, backend, now } = await asking(no('child_not_allowed_here'), [], more)
+  flow.chooseChild('kuttima' as never)
+  await flow.send()
+  expect(now()).toMatchObject({ notAllowed: [{ circleId: 'home', needsMyYes: true }] })
+  await flow.add('cousins' as never, { name: 'Ravi', callName: '', language: 'en-IN' })
+  expect(now()).toMatchObject({ who: { circleId: 'cousins' }, notAllowed: [], trouble: null })
+  await flow.allowChild()
+  expect(backend.times('allowChild')).toBe(0)
+})
+
 describe('after signing in', () => {
   it('a question goes when nothing was chosen since', async () => {
     const { flow, backend } = await asking(no('sign_in_required'))
