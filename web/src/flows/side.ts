@@ -1,16 +1,10 @@
 import type { Check, Member, Thread, ThreadId, Turn } from '@anvaya/shared'
-import type { Call, Result } from '../api/client'
-import type { PutFile } from '../recording/outbox'
-import { hold } from './held'
+import { hold, madeOf } from './held'
 import type { Flow } from './held'
 import { troubleWith } from './page'
 import type { PageTrouble, Refused } from './page'
-import { createPlayer } from './player'
-import type { PlayerState, Sound } from './player'
-import { createRecorder } from './recorder'
-import type { Listen, RecorderState } from './recorder'
-import { together } from './together'
-import { createUploads } from './upload'
+import { createSaying, isReadyToAdd } from './saying'
+import type { Saying, SayingActs, SayingNeeds } from './saying'
 
 /** Why a side hasn't gone. What they recorded or typed is still there. */
 export type SideTrouble =
@@ -41,41 +35,26 @@ const TROUBLE: Partial<Record<Refused, SideTrouble>> = {
 }
 const troubleOf = (error: Refused): SideTrouble => TROUBLE[error] ?? 'failed'
 
+interface Adding {
+  /** The one that a side is added to. */
+  thread: Thread
+  members: Member[]
+  /** AI thinks so. Offer both, `sendHere` and `sendAsItsOwn`, and never stand in the way. */
+  soundsLikeItsOwn: boolean
+  sending: boolean
+  trouble: SideTrouble | null
+}
+
 export type SideState =
   | { show: 'loading' }
   | { show: PageTrouble }
-  | {
-      show: 'writing'
-      /** The one that a side is added to. */
-      thread: Thread
-      members: Member[]
-      /** Typed instead of spoken. What was spoken goes first. */
-      words: string
-      recorder: RecorderState
-      secondsAllowed: number
-      /** "May Anvaya write this down?" Null until they have answered, and asked only for a recording while `mayAskAi`. */
-      aiAllowed: boolean | null
-      mayAskAi: boolean
-      /** AI thinks so. Offer both, `sendHere` and `sendAsItsOwn`, and never stand in the way. */
-      soundsLikeItsOwn: boolean
-      sending: boolean
-      trouble: SideTrouble | null
-      /** `what` is `mine`. */
-      sound: PlayerState
-    }
+  | (Saying & Adding & { show: 'writing' })
   /** `check` is why nobody else can hear it yet. Null when they can. */
   | { show: 'sent'; threadId: ThreadId; check: Check | null; isItsOwn: boolean }
 
-export interface SideFlow extends Flow<SideState> {
+export interface SideFlow extends Flow<SideState>, SayingActs {
   open: () => Promise<void>
   close: () => void
-  write: (words: string) => void
-  record: () => Promise<void>
-  stop: () => Promise<void>
-  playBack: () => void
-  quiet: () => void
-  recordAgain: () => void
-  allowAi: (allowed: boolean) => void
   /** Something typed may get the hint first. Then it hasn't gone yet. */
   send: () => Promise<void>
   sendHere: () => Promise<void>
@@ -83,62 +62,37 @@ export interface SideFlow extends Flow<SideState> {
   agree: () => Promise<void>
 }
 
-export interface SideNeeds {
-  call: Call
-  threadId: ThreadId
-  put: PutFile
-  listen: Listen
-  sound: () => Sound
-}
-
 type Writing = Extract<SideState, { show: 'writing' }>
 type Wish = 'ask_first' | 'here' | 'its_own'
+type Held = Exclude<SideState, Writing> | (Adding & { show: 'writing' })
 
-export function createSide({ call, threadId, put, listen, sound }: SideNeeds): SideFlow {
-  const state = hold<SideState>({ show: 'loading' })
-  const uploads = createUploads(call, put)
-  const player = createPlayer(sound)
-  let secondsAllowed = 0
-  const recorder = createRecorder(() => secondsAllowed, listen)
-  let watching: (() => void)[] = []
+export function createSide(needs: SayingNeeds): SideFlow {
+  const { call, threadId } = needs
+  const held = hold<Held>({ show: 'loading' })
+  const saying = createSaying(needs)
+  const state = madeOf([held, saying], (): SideState => {
+    const now = held.now()
+    return now.show === 'writing' ? { ...saying.now(), ...now } : now
+  })
   let wish: Wish = 'ask_first'
 
-  const change = (more: Partial<Omit<Writing, 'show'>>) => {
-    const before = state.now()
-    if (before.show === 'writing') state.set({ ...before, ...more })
+  const change = (more: Partial<Adding>) => {
+    const before = held.now()
+    if (before.show === 'writing') held.set({ ...before, ...more })
   }
 
   let loading: Promise<void> | null = null
 
-  async function open(): Promise<void> {
-    if (watching.length === 0) {
-      watching = [
-        recorder.watch(() => {
-          change({ recorder: recorder.now() })
-        }),
-        player.watch(() => {
-          change({ sound: player.now() })
-        }),
-      ]
-    }
-    const { show } = state.now()
-    if (show !== 'writing' && show !== 'sent') await (loading ??= load().finally(() => (loading = null)))
-  }
-
   async function load(): Promise<void> {
-    state.set({ show: 'loading' })
-    const all = await together(call('seeThread', { threadId }), call('seeLimits', {}), call('seeConsents', {}))
-    if (!all.ok) {
-      state.set({ show: troubleWith(all.error) })
+    held.set({ show: 'loading' })
+    const [thread, ready] = await Promise.all([call('seeThread', { threadId }), saying.load()])
+    if (!thread.ok || !ready.ok) {
+      held.set({ show: troubleWith(!thread.ok ? thread.error : !ready.ok ? ready.error : 'internal') })
       return
     }
-    const [thread, limits, consents] = all.data
-    secondsAllowed = limits.storySeconds
-    const circle = await call('seeCircle', { circleId: thread.circleId })
-    const answered = consents.items.find(({ kind }) => kind === 'ai_processing')
-    state.set({
-      ...{ show: 'writing', thread, members: circle.ok ? circle.data.members : [], words: '', secondsAllowed },
-      ...{ recorder: recorder.now(), sound: player.now(), aiAllowed: answered?.granted ?? null, mayAskAi: !answered },
+    const circle = await call('seeCircle', { circleId: thread.data.circleId })
+    held.set({
+      ...{ show: 'writing', thread: thread.data, members: circle.ok ? circle.data.members : [] },
       ...{ soundsLikeItsOwn: false, sending: false, trouble: null },
     })
   }
@@ -147,13 +101,13 @@ export function createSide({ call, threadId, put, listen, sound }: SideNeeds): S
     const now = state.now()
     if (now.show !== 'writing' || now.sending || !isReadyToAdd(now)) return
     wish = how
-    player.stop()
+    saying.acts.quiet()
     change({ sending: true, trouble: null })
     if (how === 'ask_first' && (await soundsLikeItsOwn(now))) {
       change({ sending: false, soundsLikeItsOwn: true })
       return
     }
-    const added = await deliver(now)
+    const added = await saying.deliver((said) => call('addSide', { threadId, said }))
     if (added.ok) await showSent(added.data)
     else change({ sending: false, trouble: troubleOf(added.error) })
   }
@@ -165,50 +119,20 @@ export function createSide({ call, threadId, put, listen, sound }: SideNeeds): S
     return hint.ok && hint.data.soundsLikeItsOwn
   }
 
-  async function deliver({ recorder: heard, words, aiAllowed, mayAskAi }: Writing): Promise<Result<Turn>> {
-    if (heard.is !== 'recorded') return call('addSide', { threadId, said: { kind: 'text', text: words.trim() } })
-    // It goes first, because a recording that arrives before a yes is never written down.
-    if (mayAskAi && aiAllowed !== null) {
-      const said = await call('setConsent', { kind: 'ai_processing', granted: aiAllowed })
-      if (!said.ok) return said
-    }
-    return uploads.use(heard.recording, (audioId) => call('addSide', { threadId, said: { kind: 'audio', audioId } }))
-  }
-
   async function showSent({ threadId: mine, check }: Turn): Promise<void> {
     const left = wish === 'its_own' ? await call('leaveGathering', { threadId: mine }) : null
-    state.set({ show: 'sent', threadId: mine, check: check ?? null, isItsOwn: left?.ok ?? false })
+    held.set({ show: 'sent', threadId: mine, check: check ?? null, isItsOwn: left?.ok ?? false })
   }
 
   return {
-    now: state.now,
-    watch: state.watch,
-    open,
-    close() {
-      recorder.close()
-      player.stop()
-      for (const leave of watching.splice(0)) leave()
+    ...{ now: state.now, watch: state.watch, close: saying.close, ...saying.acts },
+    async open() {
+      const { show } = held.now()
+      if (show !== 'writing' && show !== 'sent') await (loading ??= load().finally(() => (loading = null)))
     },
     write(words) {
-      change({ words, soundsLikeItsOwn: false })
-    },
-    record() {
-      player.stop()
-      return recorder.start()
-    },
-    stop: recorder.stop,
-    playBack() {
-      const heard = recorder.now()
-      if (heard.is === 'recorded') void player.play('mine', heard.recording.audio)
-    },
-    quiet: player.stop,
-    recordAgain() {
-      player.stop()
-      uploads.forget()
-      recorder.put(null)
-    },
-    allowAi(aiAllowed) {
-      change({ aiAllowed })
+      saying.acts.write(words)
+      change({ soundsLikeItsOwn: false })
     },
     send: () => send('ask_first'),
     sendHere: () => send('here'),
@@ -220,7 +144,3 @@ export function createSide({ call, threadId, put, listen, sound }: SideNeeds): S
     },
   }
 }
-
-/** A recording also needs their yes or no to AI. */
-export const isReadyToAdd = ({ recorder, words, aiAllowed }: Pick<Writing, 'recorder' | 'words' | 'aiAllowed'>) =>
-  recorder.is === 'recorded' ? aiAllowed !== null : recorder.is !== 'recording' && words.trim() !== ''

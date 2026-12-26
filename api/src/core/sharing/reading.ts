@@ -1,4 +1,5 @@
 import type { CircleId, Named, PersonId, Sharing } from '@anvaya/shared'
+import { isNotShownTo, wasKeptFrom } from '../../access/children-here'
 import { isFine, nameFor } from '../../access/safe'
 import { maySeeThing } from '../../access/seeing-memories'
 import { isOpenIn } from '../../access/seeing-posts'
@@ -67,6 +68,10 @@ async function isSeen(db: DatabasePort, { kind, id }: Shared, author: PersonId):
   return others.length > 0
 }
 
+/** As SQL over `member`: they won't see this post, because they are new there to the child whom it is for. */
+const WONT_SEE = `(${wasKeptFrom('post', '$3', 'member.circle_id', 'member.person_id')} or exists (
+  select 1 from post made where made.id = $3 and ${isNotShownTo('made.child_id', 'member.circle_id', 'member.person_id')}))`
+
 /** Null for a circle they aren't in. */
 export async function readSharing(
   db: DatabasePort,
@@ -78,8 +83,8 @@ export async function readSharing(
   const members = await db.query<Named>(
     `select person.id as "personId", ${nameFor('person', '$2')} as name
        from circle_member member join person on person.id = member.person_id
-      where member.circle_id = $1 and member.removed_at is null order by person.name, person.id`,
-    [circleId, author],
+      where member.circle_id = $1 and member.removed_at is null and not ${WONT_SEE} order by person.name, person.id`,
+    [circleId, author, thing.id],
   )
   if (!members.some(({ personId }) => personId === author)) return null
   const hasChild = await isForChild(db, thing, now)

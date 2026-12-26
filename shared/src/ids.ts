@@ -26,6 +26,8 @@ export const HelperConversationId = uuid().brand<'HelperConversationId'>()
 export const PendingId = uuid().brand<'PendingId'>()
 export const PasskeyId = uuid().brand<'PasskeyId'>()
 export const ChildId = uuid().brand<'ChildId'>()
+/** One time that somebody came into a circle. Whoever leaves and comes back has another one. */
+export const NewcomerId = uuid().brand<'NewcomerId'>()
 export const ReportId = uuid().brand<'ReportId'>()
 /** Made up by a phone, once for each thing that somebody sends. */
 export const SendId = uuid().brand<'SendId'>()
@@ -53,6 +55,7 @@ export type HelperConversationId = z.infer<typeof HelperConversationId>
 export type PendingId = z.infer<typeof PendingId>
 export type PasskeyId = z.infer<typeof PasskeyId>
 export type ChildId = z.infer<typeof ChildId>
+export type NewcomerId = z.infer<typeof NewcomerId>
 export type ReportId = z.infer<typeof ReportId>
 export type TakenDownId = z.infer<typeof TakenDownId>
 export type AdminCaseId = z.infer<typeof AdminCaseId>

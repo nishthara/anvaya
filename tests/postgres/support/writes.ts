@@ -100,7 +100,7 @@ const MADE = `
     insert into circle_member (circle_id, person_id, role)
     select home.id, who.id, who.role from home, (
       select $1::uuid as id, 'core' as role union all select $2, 'core' union all select $3, 'member'
-      union all select id, 'member' from appa) who returning person_id),
+      union all select id, 'member' from appa) who returning person_id, coming_id),
   asked as (insert into thread (circle_id, asked_by, teller_id) select id, $3, $2 from home returning id),
   told as (insert into thread (circle_id, asked_by, teller_id) select id, $2, $3 from home returning id),
   sent as (insert into thread (circle_id, asked_by, teller_id) select home.id, $2, appa.id from home, appa returning id),
@@ -132,6 +132,9 @@ const MADE = `
     insert into guardian (child_id, person_id, agreed_at, asked_by)
     select id, $2, now(), null from kid union all select id, $3, null, $2 from kid returning 1),
   allowed as (insert into child_circle (child_id, circle_id, person_id) select kid.id, home.id, $2 from kid, home returning 1),
+  known as (
+    insert into child_shown (child_id, circle_id, parent_id, person_id, coming_id, is_yes)
+    select kid.id, home.id, $2, places.person_id, places.coming_id, true from kid, home, places returning 1),
   tags as (
     insert into tag (circle_id, person_id, what, of_person_id, of_child_id)
     select home.id, $2::uuid, 'friend', $3::uuid, null::uuid from home

@@ -2,7 +2,7 @@ import { beforeAll, expect, it } from 'vitest'
 import { linkTokenIn } from '../support/browser'
 import { startAlone } from '../support/circles'
 import { accepts } from '../support/invitations'
-import { must } from '../support/people'
+import { must, PAATI_LOGIN } from '../support/people'
 import { allowChild, BUJJI } from '../support/parents'
 import { askAdmins, askForItBack, onlyDown } from '../support/taken-down'
 import { writes } from '../support/timelines'
@@ -118,6 +118,18 @@ it('with two circles Paati chooses one, and the other keeps it', async () => {
   const line = await onlyDown(call, { kind: 'post', id })
   expect(line.circleId).toBe(chosen === 'Cousins' ? cousins.id : circle.id)
   must(await paatis('seePost', { postId: id } as never))
+}, 120_000)
+
+it('whoever was signed out finds it there right after they signed in', async () => {
+  const { origin, other: paati } = played()
+  const { call, circle } = family
+  const id = await writes(call, 'She lost a tooth', [circle])
+  await paati.tab.ask('Network.clearBrowserCookies')
+  await paati.open(`${origin}/posts/${id}?in=${circle.id}`)
+  await paati.types('sign-in.email', PAATI_LOGIN.email)
+  await paati.types('sign-in.password', PAATI_LOGIN.password)
+  await paati.taps('sign-in.go')
+  await paati.sees('taking.child')
 }, 120_000)
 
 it('an admin reads what its author asks, without a word of who, and lets it back', async () => {

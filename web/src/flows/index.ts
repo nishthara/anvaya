@@ -10,6 +10,11 @@ export type { AskTrouble } from './ask-trouble'
 export type { BlockingFlow, BlockingPage } from './blocking'
 export { lineAt } from './captions'
 export type { Caption } from './captions'
+export type { CloseAccountPage, CloseAccountTrouble } from './close-account'
+export { hasPrivateLink } from './stop-link'
+export type { PrivateLinkState } from './stop-link'
+export type { OurWords, SaidWord, StoryWords } from './kept-words'
+export type { RecoveryState, RecoveryTrouble } from './recovery'
 export type { ChildCirclesPage, ChildCirclesState, ChildCirclesTrouble, ChildPlace, PlaceIs } from './child-circles'
 export { newChildFrom } from './children'
 export type { AboutChild, ChildPage, ChildrenPage, ChildState, ChildTrouble, NewChild } from './children'
@@ -18,6 +23,13 @@ export type { ChildViewState, LeaveTrouble } from './child-view'
 export type { ChildPosts } from './child-posts'
 export type { ForOne, NotAllowedIn } from './for-child'
 export type { CirclePage } from './circle'
+export type {
+  BringBackTrouble,
+  DeleteCircleState,
+  DeleteCircleTrouble,
+  DeletedCirclesPage,
+  DeletedCirclesState,
+} from './delete-circle'
 export { mayAskSomebody } from './dispute'
 export type { EntryTrouble } from './entering'
 export type { Home, HomePage, Pinning } from './home'
@@ -44,8 +56,13 @@ export {
   useChildPosts,
   useChildView,
   useChildsPhone,
+  useCloseAccount,
+  useWhoIsHere,
+  isAnybodys,
   useChildren,
   useCircle,
+  useDeleteCircle,
+  useDeletedCircles,
   useDispute,
   useFile,
   useHome,
@@ -60,15 +77,22 @@ export {
   useMyVoice,
   useMyTag,
   useNewMemory,
+  useNewHere,
   useNewPassword,
+  useOurWords,
+  usePrivateLink,
   useParentRequests,
   usePosting,
   usePreview,
   useSecret,
   useProfile,
+  useRecovery,
   useReport,
   useReports,
+  useSayTo,
   useShelf,
+  useShow,
+  useStoryWords,
   useSide,
   useSignIn,
   useSignUp,
@@ -93,6 +117,7 @@ export { isReadyToLend } from './my-voice'
 export type { MyVoice, MyVoiceState, VoiceTrouble } from './my-voice'
 export { isReadyToKeep } from './new-memory'
 export type { NewMemoryState, WritingMemory } from './new-memory'
+export type { NewHerePage, NewHereTrouble } from './new-here'
 export type { Newcomer, NewcomerTrouble } from './newcomer'
 export type { More, TimelineItem, TimelineShown } from './older'
 export type { PageState, PageTrouble } from './page'
@@ -114,7 +139,9 @@ export type { PreviewState, PreviewTrouble } from './preview'
 export { sceneAt } from './puppets'
 export type { Shelf } from './shelf'
 export type { ProfileState, ProfileTrouble, Written } from './profile'
-export { isReadyToAdd } from './side'
+export { isReadyToAdd } from './saying'
+export type { ShowPage, Watching } from './show'
+export type { SayToState, SayToTrouble } from './say-to'
 export type { SideState, SideTrouble } from './side'
 export type { ForgottenState, NewPasswordState } from './new-password'
 export type { SignInState, SignInTrouble } from './sign-in'

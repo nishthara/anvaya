@@ -13,6 +13,7 @@ export interface ActionsOn {
     | 'correct_member'
     | 'change_circle'
     | 'close_circle'
+    | 'bring_circle_back'
     | 'ask'
     | 'send_letter'
     | 'add_child'
@@ -28,6 +29,7 @@ export interface ActionsOn {
   memory: 'see_memory' | 'change_memory'
   reading: 'see_reading' | 'delete_reading'
   child: 'look_after'
+  taken_down: 'ask_it_back' | 'let_it_back'
 }
 export type ThingKind = keyof ActionsOn
 export type Action = ActionsOn[ThingKind]

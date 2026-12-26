@@ -1,7 +1,8 @@
+import { isHiddenFrom } from './children-here'
 import { isHeldFrom, isSafeFor, wasOpened } from './safe'
-import { isTalking, mayHear } from './hearing'
-import { maySeeLetter, waitsForItsSender } from './seeing-letters'
-import { isMemoryOpenIn, maySeePost } from './seeing-posts'
+import { isAboutAHiddenChild, isTalking, mayHear } from './hearing'
+import { isNewIn, maySeeLetter, waitsForItsSender } from './seeing-letters'
+import { isForAHiddenChildIn, isMemoryOpenIn, isOpenIn, maySeePost } from './seeing-posts'
 import type { Clock } from './seeing-posts'
 import type { Param, Viewer } from './viewer'
 
@@ -34,12 +35,25 @@ export function maySeeThing(viewer: Viewer, nowParam: Param): string {
 }
 
 /**
+ * As SQL over the same: it is there for a child who is hidden from this person where they are, or it was. Where nothing
+ * else is private in the memory, a word that there is more would tell them of the child.
+ */
+const isForAHiddenChild = (viewer: Param) => `(exists (
+    select 1 from post_circle there join circle_member mine on mine.circle_id = there.circle_id
+     where there.post_id = memory_thing.post_id and mine.person_id = ${viewer} and mine.removed_at is null
+       and ${isOpenIn('there')} and ${isForAHiddenChildIn('there', viewer)})
+  or (memory_thing.turn_id is not null
+      and (${isHiddenFrom('turn.child_id', 'thread.circle_id', viewer)} or ${isAboutAHiddenChild(viewer)}))
+  or (memory_thing.letter_id is not null and ${isNewIn('letter', viewer)}))`
+
+/**
  * Whether a thing in a memory is held, or is between this person and somebody who has yet to say "Yes, that's them", as
  * SQL like the one above. They are never told that there is such a thing, not even after "Not them".
- * A post that nobody else has ever seen is as good as private, so nothing changes for them when somebody shares it.
+ * Nor of one for a child who is hidden from them. A post that nobody else has ever seen is as good as private, so nothing changes for them when somebody shares it.
  */
 export function waitsForThem(viewer: Param): string {
   return `case
+    when ${isForAHiddenChild(viewer)} then true
     when memory_thing.post_id is not null then
       ${isHeldFrom({ kind: 'post', id: 'post.id', author: 'post.author_id' }, viewer)}
       and ${wasOpened({ kind: 'post', id: 'post.id' })}

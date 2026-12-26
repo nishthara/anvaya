@@ -29,6 +29,7 @@ export {
   handOverLetters,
   stopLetters,
   stopLettersFor,
+  stopLettersIn,
 } from './leaving'
 export { A_LETTER_HAS_LANDED } from './landing'
 export { readLetters } from './reading'
@@ -92,8 +93,9 @@ export function createLetters(needs: LettersNeeds) {
     /** Nothing is saved unless all of it can be sent as asked. */
     async send(sender: PersonId, input: Input<'sendLetter'>, sending?: Sending): Promise<Sent> {
       const { circleId, to, sendAs, forChildId } = input
+      const where = { circleIds: [circleId], to: to === 'everyone' ? undefined : to.personId }
       const send = async (tx: DatabasePort): Promise<Sent> => {
-        const notForChild = await whyNotForChild(tx, sender, { forChildId, circleIds: [circleId], holdsEveryone: true })
+        const notForChild = await whyNotForChild(tx, sender, { forChildId, ...where, holdsEveryone: true })
         if (notForChild) return notForChild
         const people = await holdPeople(tx, circleId)
         const me = people.find(({ id }) => id === sender)

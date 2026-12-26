@@ -1,6 +1,7 @@
 import type { CircleId, PersonId } from '@anvaya/shared'
 import type { DatabasePort } from '../../integrations/ports'
 import { handOverCases } from '../admins'
+import { handOverShown } from '../children'
 import { handOverConsent, holdAiConsent } from '../consent'
 import { handOverLetters } from '../letters'
 import { handOverMedia } from '../media'
@@ -31,6 +32,7 @@ export async function replace(
      on conflict (circle_id, caller_id, person_id) do update set name = excluded.name`,
     [circleId, before, now],
   )
+  await handOverShown(tx, circleId, { before, now })
   await handOverCity(tx, before, now)
   await tx.query('update invitation set person_id = $2 where person_id = $1', [before, now])
   await handOverTags(tx, before, now)
