@@ -15,6 +15,7 @@ import { watchFront } from '../changes/true-page'
 import type { Joining } from '../changes/true-page'
 import { backend, call, childsPhone, keptTyping, truePage, whoIsHere } from './backend'
 import { createBlocking } from './blocking'
+import { createCloseAccount } from './close-account'
 import { createChildPosts } from './child-posts'
 import { createChildPhones } from './child-phones'
 import { createChildView } from './child-view'
@@ -47,8 +48,14 @@ import { createPosting } from './posting'
 import type { PostingNeeds } from './posting'
 import { createPreview } from './preview'
 import { createProfile } from './profile'
+import { createPrivateLink } from './stop-link'
+import { createOurWords, createStoryWords } from './kept-words'
+import { createRecovery } from './recovery'
 import { createReport, createReports } from './report'
+import { createSayTo } from './say-to'
 import { createShelf } from './shelf'
+import { createShow } from './show'
+import type { Watching } from './show'
 import { createSide } from './side'
 import { createSomebodyNew } from './somebody-new'
 import { createSignIn } from './sign-in'
@@ -136,6 +143,9 @@ export function useKept<T>(name: string, start: T): [T, (value: T) => void] {
 export const useSignIn = () => useAnybodys(() => createSignIn(call, browserPasskeys))
 export const useSignUp = () => useAnybodys(() => createSignUp(call, browserPasskeys))
 export const useForgotten = () => useAnybodys(() => createForgotten(call))
+/** "I have a recovery code", for whoever is signed out. */
+export const useRecovery = () => useAnybodys(() => createRecovery(call, browserPasskeys))
+export const useCloseAccount = () => useFlow((call) => createCloseAccount(call, browserPasskeys))
 /** With `useSecret()`. Give the screen the secret as its `key`. */
 export const useNewPassword = (secret: string | null) => useAnybodys(() => createNewPassword(call, secret))
 export const useLettersOut = () => useFlow((call) => createLettersOut(call))
@@ -173,6 +183,16 @@ export const useSuggestedIn = () => useFlow((call) => createSuggestedIn(call))
 export const useChildPosts = (childId: ChildId) => useFlow((call) => createChildPosts(call, childId))
 /** The stories a child finds, as their adult sees them. */
 export const useShelf = (childId: ChildId) => useFlow((call) => createShelf(call, childId))
+/** Stopping the link of somebody without an account. Give the screen the id as its `key`. */
+export const usePrivateLink = (threadId: ThreadId) => useFlow((call) => createPrivateLink(call, threadId))
+/** The written words of one story, to tap. Give the screen the id as its `key`. */
+export const useStoryWords = (turnId: TurnId, circleId: CircleId) =>
+  useFlow((call) => createStoryWords({ call, sound: phone.sound, circleId, turnId }))
+/** Every word that a circle keeps. */
+export const useOurWords = (circleId: CircleId) =>
+  useFlow((call) => createOurWords({ call, sound: phone.sound, circleId }))
+/** The puppets of a story. Give the screen the id as its `key`. */
+export const useShow = (turnId: TurnId, as: Watching) => useFlow((call) => createShow({ call, turnId, as }))
 export const usePreview = (childId: ChildId, turnId: TurnId) =>
   useFlow((call) => createPreview({ call, sound: phone.sound, childId, turnId }))
 /** Whether a child holds this phone. Then show only `useChildView`, whatever the address is. */
@@ -203,6 +223,8 @@ export const useListen = (threadId: ThreadId) => useFlow((call) => createListen(
 export const useGathering = (threadId: ThreadId) =>
   useFlow((call) => createGathering({ call, threadId, sound: phone.sound }))
 export const useSide = (threadId: ThreadId) => useFlow((call) => createSide({ call, threadId, ...phone }))
+/** Something only for whoever told a story, or for whoever asked for it. */
+export const useSayTo = (threadId: ThreadId) => useFlow((call) => createSayTo({ call, threadId, ...phone }))
 export const useTell = (threadId: ThreadId) =>
   useFlow((call) => createTell({ call, threadId, drafts: createPhoneDrafts(), ...phone }))
 

@@ -40,9 +40,15 @@ export type Address = { url: string } | { why: PlayTrouble }
 export type Source = string | Blob | (() => Promise<Address>)
 export type Played = 'ended' | 'stopped' | 'failed'
 
+/** Such as one word of a recording. */
+export interface Part {
+  startMs: number
+  endMs: number
+}
+
 export interface Player extends Flow<PlayerState> {
-  /** Only one thing plays at a time. Comes back when it has ended, or something else began. */
-  play: (what: string, source: Source) => Promise<Played>
+  /** Only one thing plays at a time. Comes back when it has ended, or something else began. `only`: just that part of it. */
+  play: (what: string, source: Source, only?: Part) => Promise<Played>
   stop: () => void
   /** For something that is gone: its address goes too. */
   forget: () => void
@@ -52,6 +58,8 @@ const WHY: Partial<Record<Refused, PlayTrouble>> = { offline: 'offline', still_w
 export const whyNoSound = (error: Refused): PlayTrouble => WHY[error] ?? 'failed'
 
 const LOOK_EVERY_MS = 100
+/** Any later, and the next word can be heard. */
+const LOOK_AT_A_PART_EVERY_MS = 20
 
 const lengthOf = ({ duration }: Sound) =>
   duration !== undefined && Number.isFinite(duration) && duration > 0 ? { ofMs: Math.round(duration * 1000) } : {}
@@ -65,7 +73,7 @@ export function createPlayer(newSound: () => Sound): Player {
 
   const stop = () => finish?.('stopped', { is: 'quiet' })
 
-  function play(what: string, source: Source): Promise<Played> {
+  function play(what: string, source: Source, only?: Part): Promise<Played> {
     stop()
     // The same one each time: once a phone has let it play, it goes on letting it.
     const speaker = (sound ??= newSound())
@@ -91,6 +99,7 @@ export function createPlayer(newSound: () => Sound): Player {
       const begin = (url: string) => {
         if (finish !== end) return
         speaker.src = url
+        if (only) speaker.currentTime = only.startMs / 1000
         speaker.onended = () => {
           end('ended', { is: 'quiet' })
         }
@@ -98,13 +107,17 @@ export function createPlayer(newSound: () => Sound): Player {
           fail('failed')
         }
         const look = () => {
+          if (only && speaker.currentTime * 1000 >= only.endMs) {
+            end('ended', { is: 'quiet' })
+            return
+          }
           state.set({ is: 'playing', what, atMs: Math.round(speaker.currentTime * 1000), ...lengthOf(speaker) })
         }
         speaker.play().then(
           () => {
             if (finish !== end) return
             look()
-            timer = setInterval(look, LOOK_EVERY_MS)
+            timer = setInterval(look, only ? LOOK_AT_A_PART_EVERY_MS : LOOK_EVERY_MS)
           },
           (error: unknown) => {
             const wantsTap = error instanceof DOMException && error.name === 'NotAllowedError'

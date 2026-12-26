@@ -14132,6 +14132,9 @@
                         ]
                       }
                     ]
+                  },
+                  "onlyAsReply": {
+                    "type": "boolean"
                   }
                 },
                 "required": [
