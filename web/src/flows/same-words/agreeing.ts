@@ -27,9 +27,11 @@ export const agreeing = {
   },
   listen: {
     confirm: byPeople({
-      title: say('Is this really {name}?'),
+      title: say("Is this {name}'s voice?"),
       text: 'Only you can hear this story now. If you say yes, everybody in the circle can.',
-      yes: say("Yes, that's {name}"),
+      yes: say("Yes, that's {name}'s voice"),
+      /** For an answer that was typed, so there is no voice to hear. */
+      typed: { title: say('Did {name} write this?'), yes: say('Yes, {name} wrote this') },
       saving: 'One moment…',
       done: 'Everybody in the circle can hear this story.',
     }),
