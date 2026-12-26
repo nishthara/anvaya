@@ -51,11 +51,19 @@ interface SayingFlow extends Flow<Saying> {
   close: () => void
 }
 
+/** Also while the phone still asks whether it may, because a recording can begin at any moment then. */
+const isListening = ({ is }: RecorderState) => is === 'asking' || is === 'recording'
+
 /** A recording also needs their yes or no to AI. */
 export const isReadyToAdd = ({ recorder, words, aiAllowed }: Pick<Saying, 'recorder' | 'words' | 'aiAllowed'>) =>
-  recorder.is === 'recorded' ? aiAllowed !== null : recorder.is !== 'recording' && words.trim() !== ''
+  recorder.is === 'recorded' ? aiAllowed !== null : !isListening(recorder) && words.trim() !== ''
 
-export function createSaying({ call, put, listen, sound }: SayingNeeds): SayingFlow {
+/** All that it depends on, for `createAsChosen`. */
+export const whatIsSaid = (now: Saying) =>
+  isReadyToAdd(now) ? [now.recorder.is === 'recorded' ? now.recorder : null, now.words, now.aiAllowed] : null
+
+/** While it `isSending`, nothing of what they said changes. */
+export function createSaying({ call, put, listen, sound }: SayingNeeds, isSending: () => boolean): SayingFlow {
   const player = createPlayer(sound)
   const uploads = createUploads(call, put)
   let secondsAllowed = 0
@@ -102,11 +110,12 @@ export function createSaying({ call, put, listen, sound }: SayingNeeds): SayingF
     },
     acts: {
       write(words) {
-        change({ words })
+        if (!isSending()) change({ words })
       },
-      record() {
+      async record() {
+        if (isSending()) return
         player.stop()
-        return recorder.start()
+        await recorder.start()
       },
       stop: recorder.stop,
       playBack() {
@@ -115,12 +124,13 @@ export function createSaying({ call, put, listen, sound }: SayingNeeds): SayingF
       },
       quiet: player.stop,
       recordAgain() {
+        if (isSending()) return
         player.stop()
         uploads.forget()
         recorder.put(null)
       },
       allowAi(aiAllowed) {
-        change({ aiAllowed })
+        if (!isSending()) change({ aiAllowed })
       },
     },
   }

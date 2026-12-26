@@ -6,6 +6,7 @@ import {
   errorBody,
   INVITATION_HEADER,
   LINK_HEADER,
+  PERSON_HEADER,
 } from '@anvaya/shared'
 import * as shared from '@anvaya/shared'
 import type { Endpoint, ErrorCode } from '@anvaya/shared'
@@ -17,6 +18,7 @@ const SESSION = 'session'
 const ADMIN_SESSION = 'adminSession'
 const PRIVATE_LINK = 'privateLink'
 const INVITATION = 'invitation'
+const PERSON = 'person'
 const NEEDS: Record<Endpoint['access']['who'], Json[]> = {
   anyone: [],
   link_holder: [{ [PRIVATE_LINK]: [] }],
@@ -70,6 +72,7 @@ export function openApi(): Json {
     paths,
     components: {
       schemas,
+      parameters: { [PERSON]: WHO_IS_HERE },
       responses: refusals(),
       securitySchemes: {
         [SESSION]: {
@@ -91,6 +94,14 @@ export function openApi(): Json {
   }
 }
 
+const WHO_IS_HERE = {
+  name: PERSON_HEADER,
+  in: 'header',
+  required: false,
+  schema: { type: 'string', format: 'uuid' },
+  description: 'Who the page believes is signed in. If it is somebody else, nothing is done: `somebody_else_here`.',
+}
+
 /** What is in the address, then what follows "?" or is in the body. */
 function requestOf({ method, path }: Endpoint, input: Json): Json {
   const properties = (input.properties ?? {}) as Record<string, Json>
@@ -102,6 +113,7 @@ function requestOf({ method, path }: Endpoint, input: Json): Json {
   const parameters = [
     ...inPath.map((name) => ({ name, in: 'path', required: true, schema: properties[name] })),
     ...inQuery.map((name) => ({ name, in: 'query', required: needed.includes(name), schema: properties[name] })),
+    ...(method === 'GET' ? [] : [{ $ref: `#/components/parameters/${PERSON}` }]),
   ]
   const required = others.filter((name) => needed.includes(name))
   const schema = {

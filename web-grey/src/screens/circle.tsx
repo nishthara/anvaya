@@ -2,7 +2,7 @@ import type { CircleId, Member, PersonId } from '@anvaya/shared'
 import { useState } from 'react'
 import { useCircle, useSomebodyNew } from '../../../web/src/flows'
 import type { CirclePage } from '../../../web/src/flows'
-import { useWords } from '../copy'
+import { useLanguage, useWords } from '../copy'
 import { CheckNote } from '../parts/check-note'
 import { CirclesChildren } from '../parts/circles-children'
 import { Face } from '../parts/face'
@@ -16,7 +16,7 @@ import { TimelineCard } from '../parts/timeline'
 import { Link } from '../router'
 
 export function CircleScreen({ circleId }: { circleId: CircleId }) {
-  const copy = useWords()
+  const [{ words: copy, langs }] = useLanguage()
   const [state, flow] = useCircle(circleId)
   const newPeople = useSomebodyNew(circleId)
   // Whoever was signed out is asked about them only now.
@@ -24,7 +24,7 @@ export function CircleScreen({ circleId }: { circleId: CircleId }) {
   if (state.show !== 'ready') return <NotNow show={state.show} again={again} />
   // All at once, or a card pushes in where another button just was.
   if (newPeople[0].show === 'loading') return <NotNow show="loading" again={() => undefined} />
-  const { me, circle, children, timeline, more, tagOff } = state.data
+  const { me, circle, children, timeline, more, tagOff, mayDelete } = state.data
   return (
     <Page title={circle.name} back="/" bar>
       <CheckNote check={circle.check} what={{ kind: 'circle', id: circle.id }} again={() => void flow.open()} />
@@ -42,6 +42,16 @@ export function CircleScreen({ circleId }: { circleId: CircleId }) {
         <Older more={more} show={() => void flow.more()} />
       </section>
       <WrongName kind="circle" id={circle.id} />
+      {mayDelete && (
+        <Link
+          to={`/circles/${circle.id}/delete`}
+          className="plain"
+          lang={langs.deleteCircle.open}
+          data-step="circle.delete"
+        >
+          {copy.deleteCircle.open}
+        </Link>
+      )}
     </Page>
   )
 }

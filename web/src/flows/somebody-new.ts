@@ -4,6 +4,7 @@ import { hold, madeOf } from './held'
 import type { Flow } from './held'
 import { createPage, troubleWith } from './page'
 import type { KeptPage, PageState, PageTrouble, Refused } from './page'
+import { noSecondTap } from './second-tap'
 import { together } from './together'
 
 /** Everything that is asked about one new person in one circle. One answer, and nobody asks again. */
@@ -46,8 +47,6 @@ export interface SomebodyNewPage extends Did {
 export interface SomebodyNewFlow extends KeptPage<SomebodyNewPage>, Flow<PageState<SomebodyNewPage>> {
   answer: (key: string, what: NewPersonAnswer) => Promise<boolean>
 }
-
-const NO_SECOND_TAP_MS = 500
 
 type There = Pick<Circle, 'id' | 'name' | 'members'>
 const isAbout = (circle: There, member: Member) => (one: Newcomer) =>
@@ -132,9 +131,14 @@ export function createSomebodyNew(call: Call, circleId?: CircleId): SomebodyNewF
     return [...new Set(about.flatMap((one) => (one.saidYes ? one.waitsFor.map(({ name }) => name) : [])))]
   }
 
+  /** After a yes the child may be shown already, so "didn't arrive" would be wrong. A card that stays asks the rest. */
+  function isEnoughSaid({ key }: NewPerson, what: NewPersonAnswer) {
+    const left = seen().cards.find((one) => one.key === key)
+    return !left || (what === 'yes' && left.children.length === 0)
+  }
+
   function howItWent(card: NewPerson, what: NewPersonAnswer, { done, hasLooked }: Went): Pick<Did, 'trouble' | 'did'> {
-    // Their answer about the child counts, and nothing is left to ask. "Didn't arrive" would sound as if it didn't.
-    const isEnough = !done.ok && done.isHalf && hasLooked && seen().cards.every(({ key }) => key !== card.key)
+    const isEnough = !done.ok && done.isHalf && hasLooked && isEnoughSaid(card, what)
     if (!done.ok && !isEnough) return { trouble: whyNot(done.error), did: null }
     const is = isEnough || (what === 'yes' && !hasLooked) ? 'sent' : what
     const children = card.children.map(({ name }) => name)
@@ -157,8 +161,7 @@ export function createSomebodyNew(call: Call, circleId?: CircleId): SomebodyNewF
       await page.open()
       const now = howItWent(card, what, { done, hasLooked: seen().look > before })
       said.set({ isWorking: true, ...now })
-      // The next card may slide up under the finger, and a second quick tap was meant for this one.
-      if (seen().cards.length > 0) await new Promise((over) => setTimeout(over, NO_SECOND_TAP_MS))
+      await noSecondTap(seen().cards.length > 0)
       said.set({ isWorking: false, ...now })
       return now.did !== null
     },
