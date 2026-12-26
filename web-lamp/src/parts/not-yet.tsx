@@ -1,5 +1,6 @@
 import type { CircleId, Named } from '@anvaya/shared'
 import type { ForOne } from '../../../web/src/flows'
+import { Link } from '../../../web-grey/src/router'
 import { useLanguage } from '../copy'
 
 interface NotYetProps extends ForOne {
@@ -22,6 +23,11 @@ export function NotYet({ children, forChild, notAllowed, circleName, callOf, sen
       {notAllowed.map((one) => (
         <Missing key={one.circleId} one={one} child={child.name} circleName={circleName} callOf={callOf} />
       ))}
+      {notAllowed.some(({ isUnconfirmed }) => isUnconfirmed) && (
+        <Link to={`/children/${child.id}`} className="press other" data-step="child.whose">
+          {copy.notYet.toChild({ name: child.name })}
+        </Link>
+      )}
       <p className="small soft">{instead}</p>
       {notAllowed.some(({ needsMyYes }) => needsMyYes) && (
         <button className="press" disabled={sending} onClick={() => void allow()} data-step={step}>
@@ -36,13 +42,19 @@ interface MissingProps extends Pick<NotYetProps, 'circleName' | 'callOf'> {
   one: ForOne['notAllowed'][number]
   child: string
 }
-function Missing({ one: { circleId, needsMyYes, waitsFor, isNew }, child: name, circleName, callOf }: MissingProps) {
+function Missing({
+  one: { circleId, needsMyYes, waitsFor, isNew, isUnconfirmed },
+  child: name,
+  circleName,
+  callOf,
+}: MissingProps) {
   const [{ words: copy }] = useLanguage()
   const circle = circleName(circleId) ?? ''
   const called = (somebody: Named) => callOf(somebody) ?? copy.somebody
   return (
     <div className="stack tight">
       {isNew?.person && <p>{copy.newHere.not({ who: called(isNew.person), name })}</p>}
+      {isUnconfirmed && <p>{copy.places.whose.first.why({ circle, name })}</p>}
       {needsMyYes && (
         <p>
           {isNew?.person ? copy.newHere.means({ who: called(isNew.person), name }) : copy.notYet.mine({ name, circle })}

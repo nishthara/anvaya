@@ -1,8 +1,7 @@
-import { isHiddenFrom } from './children-here'
 import { isHeldFrom, isSafeFor, wasOpened } from './safe'
-import { isAboutAHiddenChild, isTalking, mayHear } from './hearing'
-import { isNewIn, maySeeLetter, waitsForItsSender } from './seeing-letters'
-import { isForAHiddenChildIn, isMemoryOpenIn, isOpenIn, maySeePost } from './seeing-posts'
+import { isTalking, mayHear } from './hearing'
+import { maySeeLetter, waitsForItsSender } from './seeing-letters'
+import { isMemoryOpenIn, maySeePost } from './seeing-posts'
 import type { Clock } from './seeing-posts'
 import type { Param, Viewer } from './viewer'
 
@@ -35,25 +34,21 @@ export function maySeeThing(viewer: Viewer, nowParam: Param): string {
 }
 
 /**
- * As SQL over the same: it is there for a child who is hidden from this person where they are, or it was. Where nothing
- * else is private in the memory, a word that there is more would tell them of the child.
+ * As SQL over the same: it was ever made for a child, or a story is about something asked for one. Whoever is there by now,
+ * and whether there is still a child, makes no difference, so the word that there is more never comes or goes with a child.
  */
-const isForAHiddenChild = (viewer: Param) => `(exists (
-    select 1 from post_circle there join circle_member mine on mine.circle_id = there.circle_id
-     where there.post_id = memory_thing.post_id and mine.person_id = ${viewer} and mine.removed_at is null
-       and ${isOpenIn('there')} and ${isForAHiddenChildIn('there', viewer)})
-  or (memory_thing.turn_id is not null
-      and (${isHiddenFrom('turn.child_id', 'thread.circle_id', viewer)} or ${isAboutAHiddenChild(viewer)}))
-  or (memory_thing.letter_id is not null and ${isNewIn('letter', viewer)}))`
+const wasForAChild = `(post.was_for <> '{}' or letter.was_for <> '{}' or exists (
+  select 1 from turn asked join thread near on near.id = asked.thread_id
+   where asked.was_for <> '{}' and (near.gathering_id = thread.gathering_id or near.id = thread.told_under)))`
 
 /**
  * Whether a thing in a memory is held, or is between this person and somebody who has yet to say "Yes, that's them", as
  * SQL like the one above. They are never told that there is such a thing, not even after "Not them".
- * Nor of one for a child who is hidden from them. A post that nobody else has ever seen is as good as private, so nothing changes for them when somebody shares it.
+ * Nor of one that was made for a child, whoever may see it. A post that nobody else has ever seen is as good as private, so nothing changes for them when somebody shares it.
  */
 export function waitsForThem(viewer: Param): string {
   return `case
-    when ${isForAHiddenChild(viewer)} then true
+    when ${wasForAChild} then true
     when memory_thing.post_id is not null then
       ${isHeldFrom({ kind: 'post', id: 'post.id', author: 'post.author_id' }, viewer)}
       and ${wasOpened({ kind: 'post', id: 'post.id' })}

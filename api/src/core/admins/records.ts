@@ -16,7 +16,7 @@ export async function writeDown(
   tx: DatabasePort,
   by: PersonId,
   did: AdminRecord['did'],
-  about: Pick<Case, 'id' | 'inTheirCircle'> | null = null,
+  about: (Pick<Case, 'id' | 'inTheirCircle'> & { whose?: PersonId[] }) | null = null,
   more: Partial<Pick<AdminRecord, Why>> = {},
 ): Promise<void> {
   const { because, of, forGood, reason } = { ...NOTHING_MORE, ...more }
@@ -26,8 +26,9 @@ export async function writeDown(
        select author_id from admin_case where id = $3 and author_id is not null
        union select looked.author_id from admin_case join safety_check looked using (thing_id)
               where admin_case.id = $3 and looked.author_id is not null
-       union select author_id from taken_down where id = $3))`,
-    [by, did, about?.id ?? null, about?.inTheirCircle ?? false, because, of, forGood, reason],
+       union select author_id from taken_down where id = $3
+       union select unnest($9::uuid[])))`,
+    [by, did, about?.id ?? null, about?.inTheirCircle ?? false, because, of, forGood, reason, about?.whose ?? []],
   )
 }
 

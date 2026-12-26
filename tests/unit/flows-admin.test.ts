@@ -19,7 +19,13 @@ afterEach(() => {
 })
 
 async function open(answers = {}, passkeys: Passkeys = NO_PASSKEYS) {
-  const backend = scripted({ seeCases: cases([ONE]), seeCase: yes(ONE), lookAtCase: yes(SEEN), ...answers })
+  const backend = scripted({
+    seeCases: cases([ONE]),
+    seeDoubts: cases([]),
+    seeCase: yes(ONE),
+    lookAtCase: yes(SEEN),
+    ...answers,
+  })
   const flow = createAdmin(backend.call, passkeys)
   await flow.open()
   return { ...backend, flow }

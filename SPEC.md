@@ -602,6 +602,10 @@ At the school Arjun is "Meera's dad", and in the family he is "Chotu". His daugh
 - **30.20** Whoever comes into a circle after a parent's yes finds nothing of the child there: not the nickname, nor what was shared for them, nor their name in a tag. Nor can they tell that there is anything, also not by a memory that says there is more in it.
 - **30.21** Every parent in that circle is asked about each of them, and only their yes opens it. Who said "not now" is told to nobody.
 - **30.22** Coming back is coming anew. Somebody without an account counts from when they were added, and "Yes, that's them" opens no more than a parent had already allowed. An earlier yes stays good for whoever was there.
+- **30.23** Until somebody has said whose child it is, only the parents see the child in a circle, and all that was made for them. Until then nothing can be sent in the child's name to one of the others there. Whoever has no account can still open what they were asked by link.
+- **30.24** Where both parents are, and both have said yes, nobody else has to be asked, unless somebody was asked there first. It stays so when one of them leaves and says yes again.
+- **30.25** Whoever is asked reads the nickname and answers once. A parent sees only whom they asked, and never that somebody said no.
+- **30.26** After a no the child stays hidden there until an admin has decided, whoever says yes. A child whom others saw already stays until then. Seven days after the first question an admin looks, whether somebody said no or nobody answered.
 
 - **A circle that an admin has closed for now** (22.10) shows nobody its children, nor their parents its name. Nothing of theirs ends meanwhile, but by a parent’s no, and it is all there again once it is open. Whoever is asked to be a parent meanwhile hears of it too, by its name only if they were in it themselves, and else as a circle that is closed for now. If they say yes to being a parent and nothing about that circle, what is there for the child stays hidden once it opens, and ends only with a no. With their yes it is all there again.
 - **No parent decides as an admin** about what was ever made for a child of theirs, whichever of the two made it, whoever it is for by now, whenever they said yes, and also once they have stepped back. For that alone we remember which adults were ever a parent of the same child, under a mark that isn’t the child’s id. It is all that is left once a profile is removed, and nothing leads from it to the child.
@@ -630,8 +634,23 @@ At the school Arjun is "Meera's dad", and in the family he is "Chotu". His daugh
 - **A shelf each:** what a parent puts there comes from what only they can hear. So each has a shelf of their own for the child, and a phone they hand over shows theirs. The other never learns what is on it.
 - **A circle without children** says so to everybody in it. Only a core member changes it. Making it one takes every yes and all that was made for a child away. Changing it back brings nothing back.
 - **What there was before:** whoever made a profile is its one parent. The child is allowed in those circles where that parent has already shared something for them, and in no other, not even where the profile was made. So nothing that is shared goes, and nobody new learns of a child. A letter alone counts as no yes, because only its readers saw it. Each shelf belongs to whoever made it.
-- **Memories** are no part of it: one can be shared where a child isn't allowed, but what was made for the child in it is left out for everybody else.
+- **Memories** are no part of it: one can be shared where a child isn't allowed, but what was made for the child in it is left out for everybody else. "There is more in it" never counts it either, so nothing about a child makes those words come or go. Somebody may then not hear that a memory holds more.
 - **What we can't promise:** we can't know whether somebody is a parent. We have their word, and that of the other parent.
+
+**Whose child it is (30.23 to 30.26).** Anybody can say that they are the parent of a child. So we ask them first who looks after the child. Where both parents are and both have said yes, that is enough. Whoever looks after a child alone chooses somebody in that circle, who is asked, "Is Meera a parent or guardian of Bujji?", as we ask "Is this really Appa?".
+
+- **Who can be asked:** somebody with an account who is in that circle, was never a parent of the child, and was shown the child by the parents. Five for each circle, and each once. They hear nothing of it from somebody they blocked.
+- **"I look after them alone" opens nothing.** It only chooses the way through the page. We keep it nowhere and tell it to nobody. Where the other parent isn't in that circle, or hasn't answered, somebody there can be asked as well. Each circle is confirmed by itself.
+- **Nobody to ask.** Where only the parents have an account, there is nobody the child would be hidden from. It begins to count once somebody with an account comes, and what was sent to somebody without one stays open until they join.
+- **Asked once, two yeses are no longer enough there,** for that child or another one of theirs, until others see the child whom it was about.
+- **Nobody is stuck, and nothing tells why.** A parent can ask somebody else, up to five. Seven days after the first question in a circle an admin looks if others still don't see the child, the same after a no as after no answer. Before that they hear of no no, because an early look would only ever come after one. A yes meanwhile opens it at once, unless somebody said no. Of a no about a child whom others see they hear at once.
+- **The question is about a parent who is there.** If whoever asked steps back or leaves, it is about the other one from then on, under another id, so no answer about one ever counts for the other.
+- **A new profile begins nothing anew.** A no is about whoever says that the child is theirs, in this circle, and never about the other parent. Every child of theirs who is new there after it waits for an admin, whoever says yes, with or without a second parent, until an admin has let through the one it was about. A child whom others saw already stays, and a later yes never hides one. For that we remember in which circle somebody was asked about which mark, and who said no about whom, for the admins alone.
+- **It goes when the circle is gone for good.** While a circle is deleted and can still be brought back, the no stays, and no admin sees it or decides. Otherwise it could be washed away.
+- **From before.** A child who was in a circle before we asked stays there. The parent is asked calmly, and nothing is taken away.
+- **What stays:** taking the child out and back in changes nothing about a yes or a no.
+- **The admins** read that there is a doubt, and not whose. With a reason, which is written down, they see who says that they are the parent and who said no, if anybody did. Whoever was ever a parent of the child, or was ever in that circle, hears nothing of it and decides nothing. If that is both admins, the child stays hidden until somebody in the circle says yes, and after a no for good. The doubt stays when the profile is removed. It closes no account by itself.
+- **What it doesn't show.** It is no proof of an identity or of the right to look after a child, and no such right follows from it. We show only the admins that somebody said no, and never tell a parent or anybody else.
 
 ## Stage 6 in detail: the shadow theatre
 
@@ -674,34 +693,34 @@ Sarvam's product list has no image or video generation. Sarvam directs the scene
 
 ## Data
 
-| Owner        | Tables                                                                                                                                |
-| ------------ | ------------------------------------------------------------------------------------------------------------------------------------- |
-| Circles      | person, circle, circle_member, call_name, invitation, member_confirmation, tag                                                        |
-| Stories      | thread, turn, link, heard                                                                                                             |
-| Trash        | file_to_delete                                                                                                                        |
-| Media        | media, upload_day                                                                                                                     |
-| Events       | event                                                                                                                                 |
-| Posts        | post, post_circle, post_media                                                                                                         |
-| Letters      | letter, letter_delivery, letter_media, letter_draft, letter_draft_media                                                               |
-| Memories     | memory, memory_circle, memory_thing                                                                                                   |
-| Voices       | voice, voice_circle                                                                                                                   |
-| Readings     | reading                                                                                                                               |
-| Timelines    | timeline_key, seen                                                                                                                    |
-| Theatre      | show_choice                                                                                                                           |
-| Words        | kept_word, word_keeper                                                                                                                |
-| Consent      | consent                                                                                                                               |
-| Sessions     | session, password_reset                                                                                                               |
-| Guessing     | guess                                                                                                                                 |
-| Sending      | sent_once                                                                                                                             |
-| Passkeys     | passkey, passkey_challenge, recovery_code, known_phone                                                                                |
-| Jobs         | job, spending, spending_share, served, derived (transcripts, translations, scenes, suggestions), letter_job, letter_made, reading_job |
-| Children     | child, child_shelf, child_view, guardian, child_circle, child_shown, kept_from, was_parent                                            |
-| Helper       | helper_conversation, helper_day                                                                                                       |
-| Safety       | safety_check, safety_left, safety_look, safety_spending, closed_file, report, block, taken_out, taken_down, child_case                |
-| Admins       | admin_case, admin_closure, admin_session, admin_record                                                                                |
-| Housekeeping | clean_up, storage_pair                                                                                                                |
-| Screens      | change, hang_up                                                                                                                       |
-| Files        | file_link, file_place                                                                                                                 |
+| Owner        | Tables                                                                                                                                         |
+| ------------ | ---------------------------------------------------------------------------------------------------------------------------------------------- |
+| Circles      | person, circle, circle_member, call_name, invitation, member_confirmation, tag                                                                 |
+| Stories      | thread, turn, link, heard                                                                                                                      |
+| Trash        | file_to_delete                                                                                                                                 |
+| Media        | media, upload_day                                                                                                                              |
+| Events       | event                                                                                                                                          |
+| Posts        | post, post_circle, post_media                                                                                                                  |
+| Letters      | letter, letter_delivery, letter_media, letter_draft, letter_draft_media                                                                        |
+| Memories     | memory, memory_circle, memory_thing                                                                                                            |
+| Voices       | voice, voice_circle                                                                                                                            |
+| Readings     | reading                                                                                                                                        |
+| Timelines    | timeline_key, seen                                                                                                                             |
+| Theatre      | show_choice                                                                                                                                    |
+| Words        | kept_word, word_keeper                                                                                                                         |
+| Consent      | consent                                                                                                                                        |
+| Sessions     | session, password_reset                                                                                                                        |
+| Guessing     | guess                                                                                                                                          |
+| Sending      | sent_once                                                                                                                                      |
+| Passkeys     | passkey, passkey_challenge, recovery_code, known_phone                                                                                         |
+| Jobs         | job, spending, spending_share, served, derived (transcripts, translations, scenes, suggestions), letter_job, letter_made, reading_job          |
+| Children     | child, child_shelf, child_view, guardian, child_circle, child_shown, kept_from, was_parent, whose_child, child_known, child_asked, child_doubt |
+| Helper       | helper_conversation, helper_day                                                                                                                |
+| Safety       | safety_check, safety_left, safety_look, safety_spending, closed_file, report, block, taken_out, taken_down, child_case                         |
+| Admins       | admin_case, admin_closure, admin_session, admin_record                                                                                         |
+| Housekeeping | clean_up, storage_pair                                                                                                                         |
+| Screens      | change, hang_up                                                                                                                                |
+| Files        | file_link, file_place                                                                                                                          |
 
 A person is separate from a login, so Appa can exist before he joins. Link and invitation tokens are stored only as fingerprints made with our own secret, so after a new `LINK_SECRET` none works that was sent before. So are recovery codes and what a phone is asked to sign. Of a passkey, only the public half is kept. Passwords are handled by Supabase, never by Anvaya.
 

@@ -21,7 +21,16 @@ const family = circle('family', [
 const office = circle('office', [member('meera'), member('boss')], true)
 const cousins = circle('cousins', [member('meera'), member('suresh'), member('arjun')])
 const said = (circleId: string, more: object) => ({
-  ...{ circleId, name: `The ${circleId}`, isAllowed: false, saidYes: true, waitsFor: [], ...more },
+  ...{
+    circleId,
+    name: `The ${circleId}`,
+    isAllowed: false,
+    saidYes: true,
+    waitsFor: [],
+    parentIs: null,
+    asked: [],
+    ...more,
+  },
 })
 const both = list({ ...MEERA, hasAgreed: true }, { ...ARJUN, hasAgreed: true })
 
@@ -29,7 +38,7 @@ const looksAt = async (answers: object = {}) => {
   const backend = scripted({
     ...{ seeProfile: yes({ id: 'meera', name: 'Meera' }), seeCircles: list(family, office, cousins) },
     ...{ seeChild: yes({ id: 'k', name: 'Kuttima' }), seeChildCircles: list() },
-    ...{ seeParents: list({ ...MEERA, hasAgreed: true }), ...answers },
+    ...{ seeParents: list({ ...MEERA, hasAgreed: true }), seeNewcomers: list(), ...answers },
   })
   const flow = createChildCircles(backend.call, 'k' as never)
   await flow.open()
@@ -37,6 +46,16 @@ const looksAt = async (answers: object = {}) => {
 }
 
 describe('where a child is allowed', () => {
+  it('says whether the other parent is there, because somebody else may have to confirm it all the same', async () => {
+    const more = { isAllowed: true, parentIs: 'to_ask' }
+    const { flow } = await looksAt({
+      seeParents: both,
+      seeCircles: list(circle('alone', [member('meera'), member('boss')]), cousins),
+      seeChildCircles: list(said('alone', more), said('cousins', more)),
+    })
+    expect(flow.now()).toMatchObject({ data: { places: [{ isOtherThere: false }, { isOtherThere: true }] } })
+  })
+
   it('is nowhere at first, and never where a circle is without children', async () => {
     const { flow } = await looksAt()
     expect(flow.now()).toMatchObject({
@@ -71,6 +90,45 @@ describe('where a child is allowed', () => {
         other: { ...KANNA, hasAgreed: true },
       },
     })
+  })
+
+  it('offers whom to ask whose child it is, where somebody has to say it', async () => {
+    const { flow, asked, answers } = await looksAt({
+      askWhoseChild: done,
+      seeChildCircles: list(
+        said('cousins', { isAllowed: true, parentIs: 'to_ask' }),
+        said('family', { isAllowed: true, parentIs: 'known' }),
+      ),
+    })
+    expect(flow.now()).toMatchObject({
+      data: {
+        places: [{ mayBeAsked: [{ personId: 'suresh' }, { personId: 'arjun' }], asked: [] }, { mayBeAsked: [] }, {}],
+      },
+    })
+    answers.seeChildCircles = list(said('cousins', { isAllowed: true, parentIs: 'asked', asked: [ARJUN] }))
+    expect(await flow.askWhoseChild('cousins' as never, 'arjun' as never)).toBe(true)
+    const input = { childId: 'k', circleId: 'cousins', personId: 'arjun' }
+    expect(asked).toContainEqual({ name: 'askWhoseChild', input })
+    expect(flow.now()).toMatchObject({
+      data: { places: [{ parentIs: 'asked', asked: [KANNA], mayBeAsked: [{ personId: 'suresh' }] }, {}, {}] },
+    })
+    answers.askWhoseChild = no('too_many_tries')
+    expect(await flow.askWhoseChild('cousins' as never, 'suresh' as never)).toBe(false)
+    expect(flow.now()).toMatchObject({ data: { trouble: 'asked_enough' } })
+  })
+
+  it('offers nobody who can’t see the child there yet, because they can’t be asked', async () => {
+    const isNew = { circle: { id: 'cousins', name: 'The cousins' }, person: { personId: 'suresh', name: 'suresh' } }
+    const elsewhere = { circle: { id: 'family', name: 'The family' }, person: ARJUN }
+    const { flow } = await looksAt({
+      seeChildCircles: list(said('cousins', { isAllowed: true, parentIs: 'to_ask' })),
+      seeNewcomers: list(
+        { ...isNew, child: { id: 'k' } },
+        { ...elsewhere, child: { id: 'k' } },
+        { ...isNew, person: ARJUN, child: { id: 'other' } },
+      ),
+    })
+    expect(flow.now()).toMatchObject({ data: { places: [{ mayBeAsked: [{ personId: 'arjun' }] }, {}, {}] } })
   })
 
   it('takes no second quick tap as a yes for the circle that has moved to its place', async () => {

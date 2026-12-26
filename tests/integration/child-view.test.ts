@@ -28,7 +28,7 @@ describe('a phone in a child’s hand', () => {
     const cookie = world.cookieOf(phone)
     expect(cookie).not.toBe('')
     const others = Object.entries<Endpoint>(contract).filter(([name]) => !THEIRS.includes(name))
-    expect(others.filter(([, one]) => isForAdmins(one))).toHaveLength(11)
+    expect(others.filter(([, one]) => isForAdmins(one))).toHaveLength(14)
     const letThrough: string[] = []
     for (const [name, endpoint] of others) {
       const { method, path } = endpoint

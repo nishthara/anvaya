@@ -1,4 +1,4 @@
-import type { Circle, Letter, Output, PersonId, Post, RequestInput, Turn } from '@anvaya/shared'
+import type { ChildId, Circle, CircleId, Letter, Output, PersonId, Post, RequestInput, Turn } from '@anvaya/shared'
 import { jpeg } from '../../support/made/jpeg'
 import { VOICES } from '../../support/made/voices'
 import { webm } from '../../support/made/webm'
@@ -99,6 +99,13 @@ export const writes = (
   to: Pick<Person, 'id'> | 'everyone',
   more: Partial<NewLetter>,
 ): Promise<Letter> => person.does('sendLetter', letterTo(circle, to, more))
+
+/** Until somebody else there has said that a child is really theirs, only the parents see the child in that circle. */
+export async function saysWhoseChild(parent: Person, other: Person, place: { childId: ChildId; circleId: CircleId }) {
+  await parent.does('askWhoseChild', { ...place, personId: other.id })
+  const { items } = await other.does('seeWhoseChild')
+  for (const { id: questionId } of items) await other.does('answerWhoseChild', { questionId, isTheirs: true })
+}
 
 export const QUESTION = 'What trouble did I cause when I was small?'
 export const asks = (

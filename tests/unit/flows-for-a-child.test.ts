@@ -149,6 +149,20 @@ describe('a circle where the child is not allowed', () => {
     expect([backend.times('allowChild'), backend.times('ask')]).toEqual([0, 2])
   })
 
+  it('is said when nobody has confirmed there whose child it is, and then there is no yes to give', async () => {
+    const allowed = { circleId: 'home', name: 'Home', isAllowed: true, saidYes: true, waitsFor: [], parentIs: 'asked' }
+    const answers = { ...notHere, seeChildCircles: list(allowed), seeNewcomers: list() }
+    const backend = scripted({ ...people, ...answers })
+    const flow = createAsk({ call: backend.call, ...phone, start })
+    await flow.open()
+    flow.write('What did you play?')
+    await flow.send()
+    const missing = { circleId: 'home', needsMyYes: false, waitsFor: [], isUnconfirmed: true }
+    expect(flow.now()).toMatchObject({ trouble: 'child_not_allowed', notAllowed: [missing] })
+    await flow.allowChild()
+    expect(backend.times('allowChild')).toBe(0)
+  })
+
   it('never gets a yes that was meant for another one', async () => {
     const circles = list({ id: 'home', name: 'Home', members }, { id: 'school', name: 'School', members })
     const backend = scripted({ ...people, ...notHere, seeCircles: circles })

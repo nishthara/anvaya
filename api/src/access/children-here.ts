@@ -2,15 +2,21 @@ import type { ChildId, CircleId, PersonId } from '@anvaya/shared'
 import type { DatabasePort } from '../integrations/ports'
 import type { Viewer } from './viewer'
 
+/**
+ * A name in SQL with its table, or a value. The rules here have tables of their own, and a bare `child_id` would mean the
+ * one of the nearest table: a rule about one child would then be asked of every child there is.
+ */
+export type Named = `${string}.${string}` | `$${string}` | 'null'
+
 /** Whether somebody looks after a child, as SQL. The one definition. Whoever was only asked doesn't. */
-export const isParent = (child: string, person: string) => `exists (
+export const isParent = (child: Named, person: Named) => `exists (
   select 1 from guardian mine where mine.child_id = ${child} and mine.person_id = ${person} and mine.agreed_at is not null)`
 
 /**
  * Whether a child is allowed in a circle, as SQL. The one definition: every parent has said yes to it. One who was only
  * asked doesn't count yet.
  */
-export const isAllowedIn = (child: string, circle: string) => `(
+export const isAllowedIn = (child: Named, circle: Named) => `(
   exists (select 1 from guardian allowed where allowed.child_id = ${child} and allowed.agreed_at is not null)
   and not exists (
     select 1 from guardian missing
@@ -23,16 +29,33 @@ export const isAllowedIn = (child: string, circle: string) => `(
  * As SQL: somebody became a parent of this child while an admin had closed the circle, and hasn't answered for it yet.
  * What was made for the child there is hidden from all but its author, and is there again with their yes.
  */
-export const isUnanswered = (child: string, circle: string) => `exists (
+export const isUnanswered = (child: Named, circle: Named) => `exists (
   select 1 from child_circle unsaid
    where unsaid.child_id = ${child} and unsaid.circle_id = ${circle} and not unsaid.has_answered)`
+
+/**
+ * As SQL: somebody else there has said whose child it is, or the child was there before anybody was asked, or an admin is
+ * sure. Not while somebody said no before any of that, or an admin did.
+ */
+export const isKnownIn = (child: Named, circle: Named) => `(exists (
+  select 1 from child_known said where said.child_id = ${child} and said.circle_id = ${circle})
+  and not exists (
+    select 1 from child_doubt doubt where doubt.child_id = ${child} and doubt.circle_id = ${circle} and doubt.hides))`
+
+/**
+ * As SQL: nobody else there has said yet whose child it is. Then nobody with an account sees the child there but the
+ * parents. Whoever has no account sees nothing but the one question behind their link, and that stays open.
+ */
+export const isUnconfirmed = (child: Named, circle: Named, viewer: Named) =>
+  `(${child} is not null and not ${isKnownIn(child, circle)} and not ${isParent(child, viewer)}
+    and exists (select 1 from person reader where reader.id = ${viewer} and reader.login_id is not null))`
 
 /**
  * As SQL: somebody came into this circle, or came back, and not every parent has said yes to showing them the child.
  * Parents themselves are never new. A parent who hasn't answered for the circle makes nobody new: that is `isUnanswered`,
  * and whoever was there keeps the letters in their hand meanwhile. Nor is whoever was never there, who sees nothing of the circle anyway.
  */
-export const isNewTo = (child: string, circle: string, viewer: string) => `(exists (
+export const isNewTo = (child: Named, circle: Named, viewer: Named) => `(exists (
   select 1 from circle_member newcomer join guardian shows on shows.child_id = ${child} and shows.agreed_at is not null
    where newcomer.circle_id = ${circle} and newcomer.person_id = ${viewer} and not exists (
      select 1 from child_shown shown
@@ -45,20 +68,21 @@ export const isNewTo = (child: string, circle: string, viewer: string) => `(exis
   and not ${isParent(child, viewer)})`
 
 /** As SQL: a reason that lies with this viewer, or with the child. Whatever else hides a child from somebody is added here. */
-export const isNotShownTo = (child: string, circle: string, viewer: string) => isNewTo(child, circle, viewer)
+export const isNotShownTo = (child: Named, circle: Named, viewer: Named) =>
+  `(${isNewTo(child, circle, viewer)} or ${isUnconfirmed(child, circle, viewer)})`
 
 /**
  * As SQL: what is for this child in this circle is hidden from this viewer. The one definition. Every rule about seeing
  * something asks it, and nobody who can't see it may learn that there is anything. It says nothing about whoever made it.
  */
-export const isHiddenFrom = (child: string, circle: string, viewer: string) =>
+export const isHiddenFrom = (child: Named, circle: Named, viewer: Named) =>
   `(${isUnanswered(child, circle)} or ${isNotShownTo(child, circle, viewer)})`
 
 /**
  * As SQL: this was hidden from this viewer as something for a child when it stopped being that. They came to this circle
  * once since then at most, so whoever leaves and comes back finds what anybody finds who comes after that.
  */
-export const wasKeptFrom = (kind: 'post' | 'letter' | 'thread', id: string, circle: string, viewer: string) => `exists (
+export const wasKeptFrom = (kind: 'post' | 'letter' | 'thread', id: Named, circle: Named, viewer: Named) => `exists (
   select 1 from kept_from join circle_member kept on kept.coming_id = kept_from.coming_id
    where kept_from.${kind}_id = ${id} and kept.circle_id = ${circle} and kept.person_id = ${viewer})`
 
@@ -83,7 +107,7 @@ export async function whoKnows(db: DatabasePort, childIds: ChildId[], circleId: 
 }
 
 /** Whether a parent of the child is in the circle now, as SQL. Without one, the child isn't there either. */
-export const hasParentIn = (child: string, circle: string) => `exists (
+export const hasParentIn = (child: Named, circle: Named) => `exists (
   select 1 from guardian here join circle_member place on place.person_id = here.person_id
    where here.child_id = ${child} and here.agreed_at is not null
      and place.circle_id = ${circle} and place.removed_at is null)`

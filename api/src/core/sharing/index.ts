@@ -8,6 +8,7 @@ import { createWaiting } from './waiting'
 import type { Shared, Wait } from './waiting'
 import { whyNotShared } from './why-not'
 import type { NotShared } from './why-not'
+import { holdWithItsHome } from './for-child'
 import { hold, readBefore, readSharing } from './reading'
 
 export { AFTER_THE_WAIT, createWaiting } from './waiting'
@@ -61,7 +62,7 @@ export function createSharing(needs: SharingNeeds) {
       const { circleId, ...thing } = which
       const shared = await db.transaction<Outcome>(async (tx) => {
         // Joining holds the circle so that nobody else can: either they are in the list, or it is shared before.
-        await tx.query('select 1 from circle where id = $1 for share', [circleId])
+        await holdWithItsHome(tx, thing, circleId)
         const refused = await whyNotShared(tx, author, thing, [circleId])
         if (refused) return refused
         const found = await read(tx, author, which)

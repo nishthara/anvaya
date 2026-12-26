@@ -9,7 +9,7 @@ const { meetWith } = meetings(database)
 
 /** All that Ravi does for his child, or to where the child may be. */
 const FOR_THE_CHILD = `askForChild createPostForChild changePostForChild sendLetterForChild handOver setMyTagOfChild
-  inviteAsSomebodys allowChild keepChildOut keepOutChildren`.split(/\s+/)
+  inviteAsSomebodys allowChild keepChildOut keepOutChildren askWhoseChild`.split(/\s+/)
 
 /** Meera has said yes, so it is the place of a parent that goes, and not of whoever makes something for the child. */
 async function isParentToo({ childId, meera, circle }: Family) {
