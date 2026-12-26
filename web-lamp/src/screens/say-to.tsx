@@ -40,14 +40,21 @@ function InviteThem({ state, name }: { state: Writing | Sent; name: string }) {
   )
 }
 
+/** Never that they hear it, while the check keeps it back. */
+function useWhatBecameOfIt({ check, hasJoined }: Sent, name: string): { title: string; lang: string | undefined } {
+  const [{ words: copy, langs }] = useLanguage()
+  if (check && check.status !== 'fine') {
+    return { title: copy.post.shared.title.held, lang: langs.post.shared.title.held }
+  }
+  return { title: hasJoined ? copy.sayTo.sent({ name }) : copy.sayTo.kept({ name }), lang: undefined }
+}
+
 function HasSent({ state }: { state: Sent }) {
-  const { sayTo, sent } = useWords()
+  const { sent } = useWords()
   const name = useTheirName(state)
+  const { title, lang } = useWhatBecameOfIt(state, name)
   return (
-    <Page
-      title={state.hasJoined ? sayTo.sent({ name }) : sayTo.kept({ name })}
-      who={figureFrom(state.members, state.to)}
-    >
+    <Page title={title} heading={<span lang={lang}>{title}</span>} who={figureFrom(state.members, state.to)}>
       <span data-step="say-to.sent" />
       {state.check && <CheckNote check={state.check} again={() => undefined} />}
       <InviteThem state={state} name={name} />
