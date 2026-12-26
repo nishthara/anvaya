@@ -1,5 +1,5 @@
 import type { EndpointName } from '@anvaya/shared'
-import type { Call } from '../api/client'
+import type { Call, Result } from '../api/client'
 import { hold } from './held'
 import type { Flow } from './held'
 import type { Overheard } from './overheard'
@@ -17,6 +17,10 @@ export interface WhoIsHere extends Flow<number> {
   meet: () => void
   /** Somebody else may have signed in beside this page. */
   look: () => void
+  /** Whose the page is now. Null before anybody has said it. */
+  who: () => string | null
+  /** The same as `look`, for whoever can't go on without the answer. */
+  ask: () => Promise<Result<unknown>>
 }
 
 /** After these, somebody else may be here. */
@@ -54,6 +58,11 @@ export function createWhoIsHere(overheard: Pick<Overheard, 'watch' | 'moment'>):
   function look(): void {
     if (ask && !pending) void waitFor(ask('seeProfile', {}))
   }
+  async function askNow(): Promise<Result<unknown>> {
+    // What was asked before may be from before somebody else came in.
+    while (pending) await pending
+    return ask ? waitFor(ask('seeProfile', {})) : { ok: false, error: 'offline' }
+  }
   function comesIn<T>(answer: Promise<T>): Promise<T> {
     isComingIn = true
     return waitFor(
@@ -68,7 +77,7 @@ export function createWhoIsHere(overheard: Pick<Overheard, 'watch' | 'moment'>):
     watch: turn.watch,
     listenIn(call) {
       ask = call
-      return (name, input) => (COMING_IN.has(name) ? comesIn(call(name, input)) : call(name, input))
+      return (name, input, as) => (COMING_IN.has(name) ? comesIn(call(name, input, as)) : call(name, input, as))
     },
     settled: () => pending,
     meet() {
@@ -76,7 +85,9 @@ export function createWhoIsHere(overheard: Pick<Overheard, 'watch' | 'moment'>):
       wasAsked = true
     },
     look() {
-      if (who !== null) look()
+      if (who !== null || wasAsked) look()
     },
+    who: () => who,
+    ask: askNow,
   }
 }

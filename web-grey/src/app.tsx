@@ -17,6 +17,8 @@ import { CloseAccountScreen } from './screens/close-account'
 import { ComeBackScreen } from './screens/come-back'
 import { CircleScreen } from './screens/circle'
 import { ForTheShelfScreen } from './screens/for-the-shelf'
+import { DeleteCircleScreen } from './screens/delete-circle'
+import { DeletedCirclesScreen } from './screens/deleted-circles'
 import { GatheringScreen } from './screens/gathering'
 import { CirclesScreen } from './screens/circles'
 import { HomeScreen } from './screens/home'
@@ -49,6 +51,7 @@ const PLACES = new Map<string, ReactNode>([
   ['/me/memory', <NewMemoryScreen key="/me/memory" />],
   ['/me/voice', <MyVoiceScreen key="/me/voice" />],
   ['/letters', <LettersScreen key="/letters" />],
+  ['/me/deleted-circles', <DeletedCirclesScreen key="/me/deleted-circles" />],
   ['/me/close', <CloseAccountScreen key="/me/close" />],
   ['/come-back', <ComeBackScreen key="/come-back" />],
   ['/me/ways-in', <WaysInScreen key="/me/ways-in" />],
@@ -65,6 +68,7 @@ const PLACES = new Map<string, ReactNode>([
 const OF_A_CIRCLE = new Map<string | undefined, typeof CircleScreen>([
   ['invite', InviteScreen],
   ['words', OurWordsScreen],
+  ['delete', DeleteCircleScreen],
   ['aloud', AloudScreen],
   ['who', MyTagScreen],
 ])
@@ -103,7 +107,10 @@ function Place() {
     return <AskScreen key={address} start={start} />
   }
   if (pathname === '/children') return <ChildrenScreen key={address} from={given('circle')} />
-  if (pathname === '/post') return <PostScreen key={address} circleId={given('circle')} childId={given('child')} />
+  if (pathname === '/post') {
+    const from = { circleId: given('circle'), childId: given('child'), personId: given('person') }
+    return <PostScreen key={address} {...from} />
+  }
   if (pathname === '/report') return <ReportScreen key={address} asked={searchParams} />
   return <OneOf pathname={pathname} asked={searchParams} />
 }

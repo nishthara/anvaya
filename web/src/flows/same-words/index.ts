@@ -11,6 +11,7 @@ import { puppets } from './puppets'
 import { safety } from './safety'
 import { saying } from './saying'
 import { takenDown } from './taken-down'
+import { toOne } from './to-one'
 import { voice } from './voice'
 
 /**
@@ -20,7 +21,15 @@ import { voice } from './voice'
 export const sameWords = { ...safety, ...agreeing, ...children, ...deleting, ...takenDown, ...voice, admin, help }
 
 /** The same in every design too, but only what is `byPeople` here needs a person to translate it. */
-export const everydayWords = { ...backAndGone, ...deleteMine, ...ourWords, ...privateLink, ...puppets, ...saying }
+export const everydayWords = {
+  ...backAndGone,
+  ...deleteMine,
+  ...ourWords,
+  ...privateLink,
+  ...puppets,
+  ...saying,
+  ...toOne,
+}
 
 const isPart = (one: unknown): one is Record<string, unknown> =>
   typeof one === 'object' && one !== null && !Array.isArray(one) && !('$say' in one) && !('$byPeople' in one)

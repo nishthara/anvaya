@@ -5,7 +5,7 @@ import { hold } from './held'
 import type { Flow } from './held'
 import { createPlayer } from './player'
 import type { PlayerState, Sound } from './player'
-import { createRecorder } from './recorder'
+import { createRecorder, isListening } from './recorder'
 import type { Listen, RecorderState } from './recorder'
 import { createUploads } from './upload'
 
@@ -53,9 +53,14 @@ interface SayingFlow extends Flow<Saying> {
 
 /** A recording also needs their yes or no to AI. */
 export const isReadyToAdd = ({ recorder, words, aiAllowed }: Pick<Saying, 'recorder' | 'words' | 'aiAllowed'>) =>
-  recorder.is === 'recorded' ? aiAllowed !== null : recorder.is !== 'recording' && words.trim() !== ''
+  recorder.is === 'recorded' ? aiAllowed !== null : !isListening(recorder) && words.trim() !== ''
 
-export function createSaying({ call, put, listen, sound }: SayingNeeds): SayingFlow {
+/** All that it depends on, for `createAsChosen`. */
+export const whatIsSaid = (now: Saying) =>
+  isReadyToAdd(now) ? [now.recorder.is === 'recorded' ? now.recorder : null, now.words, now.aiAllowed] : null
+
+/** Once it `isClosed`, which it also is while it goes, nothing of what they said changes. */
+export function createSaying({ call, put, listen, sound }: SayingNeeds, isClosed: () => boolean): SayingFlow {
   const player = createPlayer(sound)
   const uploads = createUploads(call, put)
   let secondsAllowed = 0
@@ -102,11 +107,12 @@ export function createSaying({ call, put, listen, sound }: SayingNeeds): SayingF
     },
     acts: {
       write(words) {
-        change({ words })
+        if (!isClosed()) change({ words })
       },
-      record() {
+      async record() {
+        if (isClosed()) return
         player.stop()
-        return recorder.start()
+        await recorder.start()
       },
       stop: recorder.stop,
       playBack() {
@@ -115,12 +121,13 @@ export function createSaying({ call, put, listen, sound }: SayingNeeds): SayingF
       },
       quiet: player.stop,
       recordAgain() {
+        if (isClosed()) return
         player.stop()
         uploads.forget()
         recorder.put(null)
       },
       allowAi(aiAllowed) {
-        change({ aiAllowed })
+        if (!isClosed()) change({ aiAllowed })
       },
     },
   }

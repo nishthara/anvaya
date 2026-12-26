@@ -54,7 +54,7 @@ import { createMyTag } from './my-tag'
 import { createNewHere } from './new-here'
 import { createParentRequests } from './parent-requests'
 import { createPosting } from './posting'
-import type { PostingNeeds } from './posting'
+import type { PostingNeeds } from './posting-flow'
 import { createPreview } from './preview'
 import { createProfile } from './profile'
 import { createPrivateLink } from './stop-link'
@@ -66,6 +66,7 @@ import { createShelf } from './shelf'
 import { createShow } from './show'
 import type { Watching } from './show'
 import { createSide } from './side'
+import { createSomebodyNew } from './somebody-new'
 import { createSignIn } from './sign-in'
 import { createSignUp } from './sign-up'
 import { createSounds } from './sounds'
@@ -188,6 +189,8 @@ export const useChild = (childId: ChildId) => useFlow((call) => createChild(call
 export const useChildCircles = (childId: ChildId) => useFlow((call) => createChildCircles(call, childId, NEWS_EVERY_MS))
 /** Who is new in a circle where a child of theirs is allowed. For their home, or for one child. */
 export const useNewHere = (childId?: ChildId) => useFlow((call) => createNewHere(call, childId))
+/** One card for each new person, everywhere or in one circle. */
+export const useSomebodyNew = (circleId?: CircleId) => useFlow((call) => createSomebodyNew(call, circleId))
 export const useParentRequests = () => useFlow((call) => createParentRequests(call))
 /** Who they are in one circle. */
 export const useMyTag = (circleId: CircleId) => useFlow((call) => createMyTag(call, circleId))

@@ -51,14 +51,16 @@ export function realDatabase({ empty = false } = {}): () => RealDatabase {
     end = async () => {
       for (const one of ends) await one()
     }
+    let app = pool
     if (!empty) {
       const files = (await readdir(MIGRATIONS)).filter((file) => file.endsWith('.sql')).toSorted()
       await oneAtATime(async () => {
         for (const file of files) await pool.query(await readFile(join(MIGRATIONS, file), 'utf8'))
+        // One file takes a setting away for a moment, and only while nobody else is in here.
+        app = new Pool({ connectionString: url.href, max: 20, options: await asTheApp(pool) })
       })
+      ends.push(endsQuietly(app))
     }
-    const app = empty ? pool : new Pool({ connectionString: url.href, max: 20, options: await asTheApp(pool) })
-    if (app !== pool) ends.push(endsQuietly(app))
     made = { pool, url, port: asPort(app), heldUp: (count) => heldUp(pool, count) }
     // Every other file may be first.
   }, 120_000)

@@ -1,6 +1,6 @@
 import { VOICE_PROMISES } from '@anvaya/shared'
 import { useState } from 'react'
-import { isReadyToLend, useMyVoice } from '../../../web/src/flows'
+import { isReadyToLend, isVoiceBusy, useMyVoice } from '../../../web/src/flows'
 import type { MyVoice } from '../../../web/src/flows'
 import { useLanguage, useWords } from '../copy'
 import { NotNow, Page } from '../parts/page'
@@ -38,16 +38,16 @@ export function MyVoiceScreen() {
       )}
       {circles.length > 0 && !lent && <Lend state={state} flow={flow} />}
       <p role="alert">{trouble && copy.lend.trouble[trouble]}</p>
-      {trouble === 'signed_out' && <SignInForm done={() => void flow.lend()} />}
+      {trouble === 'signed_out' && <SignInForm done={() => void flow.signedIn()} />}
     </Page>
   )
 }
 
-function Lent({ state: { lent, doing }, flow }: Props) {
+function Lent({ state, flow }: Props) {
   const [{ words: copy, langs, tag }] = useLanguage()
   const [isAsking, setIsAsking] = useState(false)
+  const { lent } = state
   if (!lent) return null
-  const isBusy = doing === 'lending' || doing === 'taking_back'
   const since = new Intl.DateTimeFormat(tag, { dateStyle: 'long' }).format(new Date(lent.agreedAt))
   const { title, text, yes, no } = copy.lend.sure
   return (
@@ -62,7 +62,7 @@ function Lent({ state: { lent, doing }, flow }: Props) {
           <p>{text}</p>
           <button
             className="big"
-            disabled={isBusy}
+            disabled={isVoiceBusy(state)}
             onClick={() => void flow.takeBack()}
             data-step="voice.yes-take-back"
           >
@@ -81,7 +81,7 @@ function Lent({ state: { lent, doing }, flow }: Props) {
       ) : (
         <button
           className="big quiet"
-          disabled={isBusy}
+          disabled={isVoiceBusy(state)}
           onClick={() => {
             setIsAsking(true)
           }}
@@ -110,8 +110,9 @@ function Lend({ state, flow }: Props) {
   )
 }
 
-function Circles({ state: { circles, chosen }, flow }: Props) {
+function Circles({ state, flow }: Props) {
   const copy = useWords()
+  const { circles, chosen } = state
   return (
     <div role="group" aria-label={copy.lend.circles} className="col">
       <h2>{copy.lend.circles}</h2>
@@ -121,6 +122,7 @@ function Circles({ state: { circles, chosen }, flow }: Props) {
             key={id}
             className="chip"
             aria-pressed={chosen.includes(id)}
+            disabled={isVoiceBusy(state)}
             onClick={() => {
               flow.choose(id)
             }}
@@ -154,7 +156,7 @@ function Agree({ state, flow }: Props) {
         className="card outlined option"
         role="checkbox"
         aria-checked={hasAgreed}
-        disabled={isGoing}
+        disabled={isVoiceBusy(state)}
         onClick={() => {
           flow.agree(!hasAgreed)
         }}
