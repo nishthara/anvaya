@@ -99,6 +99,13 @@ describe('opening an account', () => {
 })
 
 describe('coming back with a passkey', () => {
+  it.each([true, false])('says when it is known whether one can be used here: %s', async (possible) => {
+    const flow = createSignIn(scripted({}).call, phone({ possible }))
+    expect(flow.now()).toMatchObject({ canPasskey: false, isKnown: false })
+    await flow.open()
+    expect(flow.now()).toMatchObject({ canPasskey: possible, isKnown: true })
+  })
+
   it('needs nothing typed', async () => {
     const backend = scripted({ startPasskeySignIn: OPTIONS, finishPasskeySignIn: yes(KAMALA) })
     const flow = createSignIn(backend.call, phone())

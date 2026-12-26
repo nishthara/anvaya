@@ -1,10 +1,13 @@
 import { useEffect, useState } from 'react'
+import type { ReactNode } from 'react'
 import { useSignIn } from '../../../web/src/flows'
 import { useWords } from '../copy'
 import { Field } from './fields'
 import { Forgotten } from './forgotten'
+import { OnceKnown } from './once-known'
 
-export function SignInForm({ done }: { done: () => void }) {
+/** `below`: other ways in. The button stays right below the fields, whatever appears after it. */
+export function SignInForm({ done, below }: { done: () => void; below?: ReactNode }) {
   const copy = useWords()
   const [state, flow] = useSignIn()
   const [email, setEmail] = useState('')
@@ -16,12 +19,12 @@ export function SignInForm({ done }: { done: () => void }) {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [isIn])
   if (state.show === 'signed_in') return null
-  const { sending, trouble, canPasskey } = state
+  const { sending, trouble, canPasskey, isKnown } = state
 
   return (
     <>
       <form
-        className="col grow"
+        className="col"
         onSubmit={(event) => {
           event.preventDefault()
           void flow.signIn(email, password)
@@ -46,7 +49,7 @@ export function SignInForm({ done }: { done: () => void }) {
           step="sign-in.password"
         />
         <p role="alert">{trouble && copy.signIn.trouble[trouble]}</p>
-        <div className="col end">
+        <div className="col">
           <button className="big" type="submit" disabled={sending} data-step="sign-in.go">
             {sending ? copy.signIn.going : copy.signIn.go}
           </button>
@@ -63,7 +66,9 @@ export function SignInForm({ done }: { done: () => void }) {
           )}
         </div>
       </form>
-      <Forgotten />
+      <OnceKnown is={isKnown}>
+        <Forgotten below={below} />
+      </OnceKnown>
     </>
   )
 }
