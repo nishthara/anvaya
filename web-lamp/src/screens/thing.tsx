@@ -186,6 +186,16 @@ function LetterPage({ letter, seen, children }: { letter: Letter; seen: Seen; ch
   )
 }
 
+function Nothing({ isMine }: { isMine: boolean }) {
+  const [{ words, langs }] = useLanguage()
+  if (isMine) return <p className="soft">{words.thing.empty}</p>
+  return (
+    <p className="soft" lang={langs.thing.nothingForYou}>
+      {words.thing.nothingForYou}
+    </p>
+  )
+}
+
 function MemoryPage({ memory, seen, children }: { memory: Memory; seen: Seen; children: ReactNode }) {
   const [{ words: copy, tag }] = useLanguage()
   const { title, owner, happened, text, things, someForOthers, circles } = memory
@@ -205,7 +215,7 @@ function MemoryPage({ memory, seen, children }: { memory: Memory; seen: Seen; ch
       <Checked thing={memory} what={{ kind: 'memory', id: memory.id }} again={seen.again} />
       <OutOfCircle lines={memory.takenDown} media={things.flatMap(({ media }) => media ?? [])} {...seen} />
       {text && <p className="large written">{text}</p>}
-      {!text && things.length === 0 && !someForOthers && <p className="soft">{copy.thing.empty}</p>}
+      {!text && things.length === 0 && !someForOthers && <Nothing isMine={by === null} />}
       {things.map((thing) => (
         <Inside key={thing.id} thing={thing} sounds={seen.sounds} />
       ))}

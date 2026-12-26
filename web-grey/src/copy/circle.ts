@@ -31,6 +31,7 @@ export const circle = {
     to: say('To {name}'),
     changed: 'Changed since',
     private: 'Only you see this',
+    /** Only for its owner. Everybody else reads `nothingForYou`. */
     empty: 'Nothing is in it yet.',
     more: "There is more in it that isn't open to you.",
     conversation: 'A conversation. Open it to listen.',
