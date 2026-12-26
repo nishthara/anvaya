@@ -93,6 +93,14 @@ describe('deleting a circle', () => {
     },
   )
 
+  it('says so when they were signed out before it could look', async () => {
+    const { flow, answers } = await opened({ closeCircle: no('offline') })
+    await flow.remove({ name: 'Raman family', password: 'murukku' })
+    answers.seeClosedCircles = no('sign_in_required')
+    expect(await flow.remove({ name: 'Raman family', password: 'murukku' })).toBe(false)
+    expect(flow.now()).toMatchObject({ trouble: 'signed_out' })
+  })
+
   it('finds out by itself, once the page looks again', async () => {
     const { flow, answers } = await opened({ closeCircle: no('offline') })
     await flow.remove({ name: 'Raman family', password: 'murukku' })

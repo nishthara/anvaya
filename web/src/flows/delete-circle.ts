@@ -148,7 +148,7 @@ export function createDeleteCircle(call: Call, passkeys: Passkeys, circleId: Cir
         did.set({ ...did.now(), isWorking: false, deleted: name })
         return true
       }
-      const trouble = wasLost ? 'not_known' : whyNot(done.error)
+      const trouble = wasLost && done.error === 'offline' ? 'not_known' : whyNot(done.error)
       did.set({
         ...did.now(),
         isWorking: false,

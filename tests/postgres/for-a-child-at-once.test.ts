@@ -7,15 +7,18 @@ import type { Someone } from '../support/circles'
 import { closeAccount, closeCircle } from '../support/closing'
 import { asks, handOver } from '../support/gatherings'
 import { sendLetter } from '../support/letters'
+import { finishMedia, startMedia } from '../support/media'
 import { must } from '../support/people'
+import { lendVoice, SAMPLE } from '../support/readings'
 import { changePost, createPost, seePost, writes } from '../support/timelines'
 import { realDatabase } from './support/database'
 import { inLine, whileClosing } from './support/in-line'
 import { createOutside } from './support/servers'
-import type { Outside } from './support/servers'
+import type { Outside, Server } from './support/servers'
 
 const database = realDatabase()
 let outside: Outside
+let server: Server
 let arjun: Someone
 let meera: Someone
 /** The profile belongs to the family, and everything goes to the cousins. */
@@ -27,7 +30,7 @@ let postId: string
 beforeEach(async () => {
   await database().pool.query('truncate person, circle cascade')
   outside = createOutside(database())
-  const server = outside.startServer()
+  server = outside.startServer()
   meera = await newPerson(server, 'Meera')
   family = must(await startAlone(meera.call, 'Raman family'))
   cousins = must(await startAlone(meera.call, 'Cousins'))
@@ -137,6 +140,22 @@ describe('something for a child, at the same moment', () => {
     const closes = async () => must(await closeCircle(meera.call, cousins, cousins.name, { password: PASSWORD }))
     const removes = async () => must(await removeChild(meera.call, childId))
     await inLine(database(), { table: 'letter', id: rows[0]?.id ?? '' }, closes, removes)
+    expect(await rowsOf('child')).toEqual([])
+  })
+
+  // Whoever changes a child holds themselves first, and closing the circle holds everybody who lent a voice there.
+  it('the profile is removed as such a circle closes, where its parent lent a voice', async () => {
+    const promised = { kind: 'voice_sample', contentType: 'audio/wav', bytes: SAMPLE.length }
+    const { mediaId, uploadUrl } = must(await startMedia(meera.call, promised))
+    outside.files.receive(uploadUrl, SAMPLE)
+    must(await finishMedia(meera.call, mediaId))
+    await server.settle()
+    must(await lendVoice(meera.call, mediaId, [cousins]))
+    must(await sendLetter(meera.call, cousins, { to: 'everyone', text: 'Look', forChildId: childId }))
+    must(await send(meera.call, 'keepChildOut', { childId, circleId: cousins.id }))
+    const closes = async () => must(await closeCircle(arjun.call, cousins, cousins.name, { password: PASSWORD }))
+    const removes = async () => must(await removeChild(meera.call, childId))
+    await inLine(database(), { table: 'child', id: childId }, closes, removes)
     expect(await rowsOf('child')).toEqual([])
   })
 
