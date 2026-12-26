@@ -119,7 +119,8 @@ export function meetings(database = realDatabase()) {
     meet(changeNamed(other), one, () => Promise.resolve(people), prepare)
 
   /** A new Ravi each time, because his account is gone afterwards. */
-  const meetClosing = (one: Write) => meet(one, ({ ravi }) => closeAccount(ravi.call, { password: PASSWORD }), newRavi)
+  const meetClosing = (one: Write, prepare?: (family: Family) => Promise<unknown>) =>
+    meet(one, ({ ravi }) => closeAccount(ravi.call, { password: PASSWORD }), newRavi, prepare)
 
   return { meetOne, meetWith, meetClosing }
 }

@@ -28,17 +28,25 @@ export async function whyNotForChild(
   adult: PersonId,
   { forChildId, circleIds, to, holdsEveryone = false }: For,
 ): Promise<NotForChild | null> {
-  const isForNobody = forChildId === null || forChildId === undefined
-  const isTheirs = !isForNobody && (await isParentOf(tx, adult, forChildId))
-  const home = isTheirs ? await homeOf(tx, forChildId) : []
+  const home = await homeOfTheirs(tx, adult, forChildId)
   // Whether they are in all of these is for whoever asks to say.
-  await isStillIn(tx, adult, [...circleIds, ...home])
-  if (isForNobody) return null
+  await isStillIn(tx, adult, [...circleIds, ...(home ?? [])])
+  if (forChildId === null || forChildId === undefined) return null
   // Whoever leaves holds their place and then the children, so all the places come before the child here too.
   if (holdsEveryone) await holdEveryPlaceIn(tx, circleIds)
   // Nobody else waits for whatever is just happening to the child: that alone would say that there is one.
-  if (!isTheirs || !(await holdChild(tx, adult, forChildId))) return 'not_found'
+  if (!home || !(await holdChild(tx, adult, forChildId))) return 'not_found'
   return (await isOpenTo(tx, forChildId, circleIds, to)) ? null : 'child_not_allowed_here'
+}
+
+/** Where the profile of their child was made, for whoever holds other circles first. Null when it isn't a child of theirs. */
+export async function homeOfTheirs(
+  tx: DatabasePort,
+  adult: PersonId,
+  childId: ChildId | null | undefined,
+): Promise<CircleId[] | null> {
+  if (childId === null || childId === undefined || !(await isParentOf(tx, adult, childId))) return null
+  return homesOf(tx, [childId])
 }
 
 const isOpenTo = async (tx: DatabasePort, childId: ChildId, circleIds: CircleId[], person: PersonId | undefined) =>
@@ -50,10 +58,11 @@ export async function holdChild(tx: DatabasePort, adult: PersonId, childId: Chil
   return isParentOf(tx, adult, childId)
 }
 
-async function homeOf(tx: DatabasePort, childId: ChildId): Promise<CircleId[]> {
+/** Where the profiles of these children were made. Whoever holds a circle before this asks holds these with it, in one order. */
+export async function homesOf(tx: DatabasePort, childIds: ChildId[]): Promise<CircleId[]> {
   const homes = await tx.query<{ id: CircleId }>(
-    'select circle_id as id from child where id = $1 and circle_id is not null',
-    [childId],
+    'select distinct circle_id as id from child where id = any($1::uuid[]) and circle_id is not null',
+    [childIds],
   )
   return homes.map(({ id }) => id)
 }
