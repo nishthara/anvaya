@@ -39,6 +39,7 @@ import { browserPasskeys } from './passkeys'
 import type { Sound } from './player'
 import { takeSecret } from './private-link'
 import { createMyTag } from './my-tag'
+import { createNewHere } from './new-here'
 import { createParentRequests } from './parent-requests'
 import { createPosting } from './posting'
 import type { PostingNeeds } from './posting'
@@ -47,6 +48,7 @@ import { createProfile } from './profile'
 import { createReport, createReports } from './report'
 import { createShelf } from './shelf'
 import { createSide } from './side'
+import { createSomebodyNew } from './somebody-new'
 import { createSignIn } from './sign-in'
 import { createSignUp } from './sign-up'
 import { createSounds } from './sounds'
@@ -131,6 +133,10 @@ export const useChild = (childId: ChildId) => useFlow(() => createChild(call, ch
 /** What they shared for one child. */
 /** Where a child is allowed, and the other parent. */
 export const useChildCircles = (childId: ChildId) => useFlow(() => createChildCircles(call, childId, NEWS_EVERY_MS))
+/** Who is new in a circle where a child of theirs is allowed. For their home, or for one child. */
+export const useNewHere = (childId?: ChildId) => useFlow(() => createNewHere(call, childId))
+/** One card for each new person, everywhere or in one circle. */
+export const useSomebodyNew = (circleId?: CircleId) => useFlow(() => createSomebodyNew(call, circleId))
 export const useParentRequests = () => useFlow(() => createParentRequests(call))
 /** Who they are in one circle. */
 export const useMyTag = (circleId: CircleId) => useFlow(() => createMyTag(call, circleId))

@@ -7,6 +7,7 @@ import { onDay } from '../dates'
 import { Ball } from '../parts/ball'
 import { Face, initialOf } from '../parts/face'
 import { NotNow, Page } from '../parts/page'
+import { SomebodyNew } from '../parts/somebody-new'
 import { ParentRequests } from '../parts/parent-requests'
 import { StartCircle } from '../parts/start-circle'
 import { onRing, placeOn } from '../ring'
@@ -25,6 +26,7 @@ export function HomeScreen() {
       <OpenedAgain at={me.openedAgainAt} />
       {circles.length === 0 && <StartCircle done={() => void flow.open()} />}
       <Requests {...state.data} />
+      <SomebodyNew first={state.data.newPeople} most={3} />
       {first && <First news={first} />}
       {!first && circles.length > 0 && <NothingNew circles={circles} />}
       {circles.length > 0 && <Ring {...state.data} />}

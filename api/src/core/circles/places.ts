@@ -44,7 +44,8 @@ export async function addMember(
   await tx.query(
     `insert into circle_member (circle_id, person_id, role, invited_by) values ($1, $2, 'member', $3)
      on conflict (circle_id, person_id) do update
-       set removed_at = null, role = 'member', pin = null, came_at = now(), invited_by = excluded.invited_by`,
+       set removed_at = null, role = 'member', pin = null, came_at = now(), invited_by = excluded.invited_by,
+           coming_id = gen_random_uuid(), coming_before = null`,
     [circleId, personId, invitedBy],
   )
 }
@@ -76,7 +77,9 @@ export async function takePlace(
   { circleId, personId, invitedBy }: { circleId: CircleId; personId: PersonId; invitedBy: PersonId },
 ): Promise<void> {
   await tx.query(
-    'update circle_member set was_here_before = true, came_at = now(), invited_by = $3 where circle_id = $1 and person_id = $2',
+    `update circle_member set was_here_before = true, came_at = now(), invited_by = $3,
+            coming_id = gen_random_uuid(), coming_before = coming_id
+      where circle_id = $1 and person_id = $2`,
     [circleId, personId, invitedBy],
   )
   await tx.query('delete from member_confirmation where circle_id = $1 and person_id = $2 and is_them', [

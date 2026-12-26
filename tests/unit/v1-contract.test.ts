@@ -128,6 +128,7 @@ describe('every request, now and later', () => {
   const SHORT = new Set([
     'seeChildCircles',
     'seeCircleChildren',
+    'seeNewcomers',
     'seeParentRequests',
     'seeParents',
     'ourWords',

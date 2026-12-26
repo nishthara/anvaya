@@ -59,6 +59,7 @@ export {
   useMyVoice,
   useMyTag,
   useNewMemory,
+  useNewHere,
   useNewPassword,
   useParentRequests,
   usePosting,
@@ -69,6 +70,7 @@ export {
   useReports,
   useShelf,
   useSide,
+  useSomebodyNew,
   useSignIn,
   useSignUp,
   useSounds,
@@ -90,6 +92,7 @@ export { isReadyToLend } from './my-voice'
 export type { MyVoice, MyVoiceState, VoiceTrouble } from './my-voice'
 export { isReadyToKeep } from './new-memory'
 export type { NewMemoryState, WritingMemory } from './new-memory'
+export type { NewHerePage, NewHereTrouble } from './new-here'
 export type { Newcomer, NewcomerTrouble } from './newcomer'
 export type { More, TimelineItem, TimelineShown } from './older'
 export type { PageState, PageTrouble } from './page'
@@ -127,3 +130,4 @@ export type { TranslationState } from './translation'
 export type { Stopped, Stopping, StopTrouble } from './waiting'
 export type { Did, WaysInState, WaysInTrouble } from './ways-in'
 export { thingAt } from './thing-at'
+export type { NewPerson, NewPersonAnswer, SomebodyNewPage } from './somebody-new'

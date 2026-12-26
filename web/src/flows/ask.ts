@@ -5,7 +5,7 @@ import type { AskFlow, AskNeeds, AskState } from './ask-state'
 import { askTrouble, troubleThere, uploadTrouble } from './ask-trouble'
 import { askable, firstOf } from './askable'
 import type { Askable } from './askable'
-import { asForChild, childrenFor, sayYesTo, whereNotAllowed } from './for-child'
+import { asForChild, childrenFor, sayYesTo, whyNotAsked } from './for-child'
 import { hold } from './held'
 import { newcomerTrouble, readNewcomer } from './newcomer'
 import type { Newcomer } from './newcomer'
@@ -114,7 +114,7 @@ export function createAsk({ call, put, listen, sound, start = {} }: AskNeeds): A
         ? await uploads.use(heard.recording, (audioId) => send({ kind: 'audio', audioId }))
         : await send({ kind: 'text', text: words.trim() })
     if (!asked.ok && asked.error === 'child_not_allowed_here' && forChild !== null && myId !== null)
-      change({ notAllowed: await whereNotAllowed(call, { childId: forChild, me: myId }, [circleId]) })
+      change({ notAllowed: await whyNotAsked(call, { childId: forChild, me: myId }, who) })
     if (asked.ok) showSent(who, asked.data)
     else change({ sending: false, trouble: (asked.uploading ? uploadTrouble : troubleOf(byLink))(asked.error) })
   }

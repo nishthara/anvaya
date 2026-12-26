@@ -27,6 +27,61 @@ export const isUnanswered = (child: string, circle: string) => `exists (
   select 1 from child_circle unsaid
    where unsaid.child_id = ${child} and unsaid.circle_id = ${circle} and not unsaid.has_answered)`
 
+/**
+ * As SQL: somebody came into this circle, or came back, and not every parent has said yes to showing them the child.
+ * Parents themselves are never new. A parent who hasn't answered for the circle makes nobody new: that is `isUnanswered`,
+ * and whoever was there keeps the letters in their hand meanwhile. Nor is whoever was never there, who sees nothing of the circle anyway.
+ */
+export const isNewTo = (child: string, circle: string, viewer: string) => `(exists (
+  select 1 from circle_member newcomer join guardian shows on shows.child_id = ${child} and shows.agreed_at is not null
+   where newcomer.circle_id = ${circle} and newcomer.person_id = ${viewer} and not exists (
+     select 1 from child_shown shown
+      where shown.child_id = shows.child_id and shown.circle_id = newcomer.circle_id and shown.parent_id = shows.person_id
+        and shown.person_id = newcomer.person_id and shown.coming_id = newcomer.coming_id and shown.is_yes)
+     and not exists (
+     select 1 from child_circle unsaid
+      where unsaid.child_id = shows.child_id and unsaid.person_id = shows.person_id
+        and unsaid.circle_id = newcomer.circle_id and not unsaid.has_answered))
+  and not ${isParent(child, viewer)})`
+
+/** As SQL: a reason that lies with this viewer, or with the child. Whatever else hides a child from somebody is added here. */
+export const isNotShownTo = (child: string, circle: string, viewer: string) => isNewTo(child, circle, viewer)
+
+/**
+ * As SQL: what is for this child in this circle is hidden from this viewer. The one definition. Every rule about seeing
+ * something asks it, and nobody who can't see it may learn that there is anything. It says nothing about whoever made it.
+ */
+export const isHiddenFrom = (child: string, circle: string, viewer: string) =>
+  `(${isUnanswered(child, circle)} or ${isNotShownTo(child, circle, viewer)})`
+
+/**
+ * As SQL: this was hidden from this viewer as something for a child when it stopped being that. They came to this circle
+ * once since then at most, so whoever leaves and comes back finds what anybody finds who comes after that.
+ */
+export const wasKeptFrom = (kind: 'post' | 'letter' | 'thread', id: string, circle: string, viewer: string) => `exists (
+  select 1 from kept_from join circle_member kept on kept.coming_id = kept_from.coming_id
+   where kept_from.${kind}_id = ${id} and kept.circle_id = ${circle} and kept.person_id = ${viewer})`
+
+/** Its author shares a post there anew, and that is for everybody who may see it now. */
+export async function keepFromNobody(tx: DatabasePort, postId: string, circleIds: CircleId[]): Promise<void> {
+  await tx.query(
+    `delete from kept_from using circle_member kept
+      where kept.coming_id = kept_from.coming_id and kept_from.post_id = $1 and kept.circle_id = any($2::uuid[])`,
+    [postId, circleIds],
+  )
+}
+
+/** Everybody in the circle now who can see that one of these children is there. Only they may hear of a change. */
+export async function whoKnows(db: DatabasePort, childIds: ChildId[], circleId: CircleId): Promise<PersonId[]> {
+  const people = await db.query<{ id: PersonId }>(
+    `select member.person_id as id from circle_member member
+      where member.circle_id = $2 and member.removed_at is null and exists (
+        select 1 from unnest($1::uuid[]) as known (id) where not ${isHiddenFrom('known.id', 'member.circle_id', 'member.person_id')})`,
+    [childIds, circleId],
+  )
+  return people.map(({ id }) => id)
+}
+
 /** Whether a parent of the child is in the circle now, as SQL. Without one, the child isn't there either. */
 export const hasParentIn = (child: string, circle: string) => `exists (
   select 1 from guardian here join circle_member place on place.person_id = here.person_id
@@ -51,10 +106,10 @@ export const IS_HEARD = `guardian.agreed_at is null
 
 /**
  * Whether somebody reads a child's nickname on a question they can hear, as SQL over `turn`. The two who talk always did.
- * The others do where the child is allowed.
+ * The others do where the child is allowed and shown to them.
  */
 export const mayReadNameOnTurn = (viewer: Viewer | 'null') => `(select ${viewer}::uuid is null
-    or ${viewer} in (asked.asked_by, asked.teller_id) or ${isAllowedIn('turn.child_id', 'asked.circle_id')}
+    or ${viewer} in (asked.asked_by, asked.teller_id) or (${isAllowedIn('turn.child_id', 'asked.circle_id')} and not ${isHiddenFrom('turn.child_id', 'asked.circle_id', viewer)})
   from thread asked where asked.id = turn.thread_id)`
 
 export async function isParentOf(db: DatabasePort, person: PersonId, childId: ChildId): Promise<boolean> {
@@ -68,6 +123,20 @@ export async function isAllowedInAll(db: DatabasePort, childId: ChildId, circleI
     [childId, circleIds],
   )
   return refused.length === 0
+}
+
+/** Whether this person sees the child in all of these. */
+export async function isShownTo(
+  db: DatabasePort,
+  childId: ChildId,
+  circleIds: CircleId[],
+  person: PersonId,
+): Promise<boolean> {
+  const hidden = await db.query(
+    `select 1 from unnest($2::uuid[]) as wanted (id) where ${isHiddenFrom('$1::uuid', 'wanted.id', '$3::uuid')} limit 1`,
+    [childId, circleIds, person],
+  )
+  return hidden.length === 0
 }
 
 export async function isWithoutChildren(db: DatabasePort, circleId: CircleId): Promise<boolean> {
