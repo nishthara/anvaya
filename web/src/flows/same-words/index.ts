@@ -1,8 +1,9 @@
 import { admin } from './admin'
 import { agreeing } from './agreeing'
-import { children } from './children'
 import { backAndGone } from './back-and-gone'
+import { children } from './children'
 import { deleteMine } from './delete-mine'
+import { deleting } from './deleting'
 import { help } from './help'
 import { puppets } from './puppets'
 import { safety } from './safety'
@@ -14,7 +15,7 @@ import { voice } from './voice'
  * What every design says in the same words: help, consent, privacy, children, reporting, and what the two admins read.
  * So a person has to check a translation of it only once.
  */
-export const sameWords = { ...safety, ...agreeing, ...children, ...voice, admin, help }
+export const sameWords = { ...safety, ...agreeing, ...children, ...deleting, ...voice, admin, help }
 
 /** The same in every design too, but only what is `byPeople` here needs a person to translate it. */
 export const everydayWords = { ...backAndGone, ...deleteMine, ...puppets, ...saying, ...toOne }

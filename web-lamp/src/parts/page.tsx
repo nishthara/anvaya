@@ -68,6 +68,8 @@ interface PageProps {
   foot?: ReactNode
   /** What was opened from the list on this page. It stands where the night was. Null while there could be something. */
   opened?: { from: string; it: ReactNode } | null
+  /** Only for a moment, so without "Need help?", which every other page has at its end. */
+  isLoading?: boolean
   children?: ReactNode
 }
 
@@ -78,13 +80,14 @@ export function Page(props: PageProps) {
 
 /** The night with the title, and the day where one reads. One above the other, or side by side where there is room. */
 function WholePage(props: PageProps) {
-  const { quiet = false, foot, opened, children } = props
+  const { quiet = false, foot, opened, isLoading, children } = props
   return (
     <main className={`page ${quiet ? 'quiet' : ''} ${opened === undefined ? '' : 'of-many'}`}>
       <Night {...props} isCovered={Boolean(opened)} />
       {opened && <BesideContext value={opened.from}>{opened.it}</BesideContext>}
       <div className="ground">
         <div className="reads">{children}</div>
+        {!isLoading && <NeedHelp />}
       </div>
       {!opened && foot}
     </main>
@@ -114,7 +117,8 @@ function Night({ isCovered, ...props }: PageProps & { isCovered: boolean }) {
 }
 
 /** The same thing, opened next to the thread that it hangs on. */
-function Beside({ title, heading = title, back = '/', who, scene, asked, quiet = false, foot, children }: PageProps) {
+function Beside(props: PageProps) {
+  const { title, heading = title, back = '/', who, scene, asked, quiet = false, foot, isLoading, children } = props
   const copy = useWords()
   const top = useTitle(title)
   return (
@@ -136,6 +140,7 @@ function Beside({ title, heading = title, back = '/', who, scene, asked, quiet =
       </header>
       <div className="ground">
         <div className="reads">{children}</div>
+        {!isLoading && <NeedHelp />}
       </div>
       {foot}
     </section>
@@ -169,7 +174,7 @@ export function NotNow({ show, again }: NotNowProps) {
   useBackIn(show === 'signed_out', again)
   if (show === 'loading') {
     return (
-      <Page title={copy.loading} quiet>
+      <Page title={copy.loading} quiet isLoading>
         {null}
       </Page>
     )
@@ -184,7 +189,6 @@ export function NotNow({ show, again }: NotNowProps) {
         <Link to="/sign-up" className="press other" data-step="sign-up.open">
           {copy.signUp.open}
         </Link>
-        <NeedHelp />
       </Page>
     )
   }
@@ -198,7 +202,6 @@ export function NotNow({ show, again }: NotNowProps) {
           {copy.tryAgain}
         </button>
       )}
-      <NeedHelp />
     </Page>
   )
 }
@@ -223,7 +226,6 @@ export function ListNotNow({ show, again }: NotNowProps) {
           {copy.tryAgain}
         </button>
       )}
-      <NeedHelp />
     </>
   )
 }
