@@ -9,9 +9,11 @@ import { createReadForChild } from './stories'
 import type { ChildStoriesNeeds } from './stories'
 import { createChildView } from './view'
 import type { ViewNeeds } from './view'
+import { createChildPhones } from './view-time'
 
 export { endAllIn } from './ending'
 export { handOverShown, hearsWhoItIs } from './showing'
+export { endViewsOf, VIEW_IS_OVER } from './view-time'
 export { forgetChildrenIn, forgetChildrenOf, forgetEveryChildOf, takeChildrenAlong } from './forgetting'
 
 export type ChildrenNeeds = ChildStoriesNeeds &
@@ -28,6 +30,7 @@ export function createChildren(needs: ChildrenNeeds) {
     newcomers: createNewcomers(needs.db),
     shelf: createShelf({ ...needs, read: createReadForChild(needs) }),
     view: createChildView(needs),
+    phones: createChildPhones(needs.db),
   }
 }
 
