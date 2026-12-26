@@ -29,7 +29,7 @@ afterEach(() => {
 describe('sharing for a child', () => {
   const opened = async (answers: object = {}, start: object = {}) => {
     const backend = scripted({ ...people, createPost: yes({ id: 'p' }), sendLetter: yes({ id: 'l' }), ...answers })
-    const flow = createPosting({ call: backend.call, ...phone, start })
+    const flow = createPosting({ call: backend.call, ...phone, start: { circleId: 'home', ...start } })
     await flow.open()
     flow.write('Her first tooth')
     const sentWith = (name: string) => backend.asked.find((one) => one.name === name)?.input
@@ -95,7 +95,7 @@ describe('a circle where the child is not allowed', () => {
     ...{ seeChildCircles: list(), seeParents: list({ personId: 'arjun', name: 'Arjun', hasAgreed: true }) },
     allowChild: yes({ done: true }),
   }
-  const start = { childId: 'k' }
+  const start = { childId: 'k', circleId: 'home' }
 
   it('is said with whose yes is missing, and goes after their own', async () => {
     const backend = scripted({ ...people, ...notHere })

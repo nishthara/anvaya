@@ -1,12 +1,12 @@
-import type { CircleId } from '@anvaya/shared'
 import type { When as Chosen } from '../../../web/src/flows'
-import { useLanguage, useWords } from '../copy'
-import type { Writing } from '../screens/post'
+import { useLanguage } from '../copy'
+import type { PostingFlow, Writing } from '../screens/post'
 import { Field } from './fields'
 
-export function ForWhom({ state, choose }: { state: Writing; choose: (circleId: CircleId) => void }) {
-  const copy = useWords()
-  const { circles, chosen, sentTo, when, reading } = state
+/** Their circles, or only themselves. Nothing is chosen before they choose. */
+export function ForWhom({ state, flow }: { state: Writing; flow: PostingFlow }) {
+  const [{ words: copy, langs }] = useLanguage()
+  const { circles, chosen, onlyMe, sentTo, when, reading } = state
   return (
     <div role="group" aria-label={copy.post.circles} className="col">
       <h2>{copy.post.circles}</h2>
@@ -18,14 +18,31 @@ export function ForWhom({ state, choose }: { state: Writing; choose: (circleId: 
             aria-pressed={chosen.includes(id)}
             disabled={sentTo.includes(id)}
             onClick={() => {
-              choose(id)
+              flow.choose(id)
             }}
             data-step="post.circle"
           >
             {name}
           </button>
         ))}
+        <button
+          className="chip"
+          lang={langs.post.onlyMe.name}
+          aria-pressed={onlyMe}
+          // Some have it as a letter already.
+          disabled={sentTo.length > 0}
+          onClick={flow.keepForMe}
+          data-step="post.only-me"
+        >
+          {copy.post.onlyMe.name}
+        </button>
       </div>
+      {onlyMe && (
+        <p className="small soft" lang={langs.memory.forYou} data-step="post.for-me">
+          {copy.memory.forYou}
+        </p>
+      )}
+      {circles.length === 0 && !onlyMe && <p className="small soft">{copy.post.nobody.text}</p>}
       {when.is !== 'now' && reading.is === 'ready' && <p className="small soft">{copy.post.onlyOne}</p>}
     </div>
   )

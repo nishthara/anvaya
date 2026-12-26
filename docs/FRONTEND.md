@@ -98,8 +98,9 @@ For a story in somebody's voice:
 - **On each reading, also while it plays, say that AI made it, whose voice it copies, and that it is no recording of them.** It never looks like a story that they told.
 - At `toConfirm`, which has only those whom this reader invited and who have no card, ask "Is this really Paati?", and give the answer to `isThem`. Only after a yes can her voice be in `voices`. Don't say that she has lent it.
 
-For sharing something, `usePosting({ circleId })`, where a circle is only what they came from:
+For sharing something, `usePosting({ circleId })`, where a circle is only what they came from. Nothing else is chosen for them, not even their only circle:
 
+- `keepForMe()` is "Only me", among the circles, also for somebody who is in none. While `onlyMe`, nobody else gets it: leave out whom it is for, when it goes and what others learn of a child, say `memory.forYou`, and say "Keep it" on the button. A circle leaves it out, and it leaves out every circle. Coming from their own timeline, at `/post?only=me`, start with `usePosting({ onlyMe: true })` and open the field for words. Afterwards its `circleIds` are empty: say "Only you have this", and lead to their timeline. From there it can be shared later, like any post of theirs.
 - One screen can have it all: words, a recording, up to nine pictures or films with `add(files, 'picture')`, and paper with `add(files, 'page')`. They go together. Show what is in it, also what isn't on the part they look at. `FILE_TYPES` is for `accept`.
 - `when` is `now`, a `day`, or `slow_post`. Now makes one post for all `chosen` circles. The other two make a letter for each circle, which its people see as an envelope until it lands. `happened` counts only for a post, so ask for it only when `isPost(state)`.
 - `sendTo('one')` and `chooseReader(personId)` send it to one person in one circle, always as a letter, also when it goes now. Coming from somebody, start with `usePosting({ circleId, personId })`. `readers` are all the others there. Those who are `not_joined` stand there too but can't be chosen, and `instead` says what works. The button names `reader`, never the circle, and so does the page afterwards: each thing then has `only`, which says how far it is.
@@ -236,7 +237,7 @@ A question that gathers the family, at `/threads/:threadId`, for each of its thr
 | `puppets.end`, `puppets.yes-end`                                                                                                             | Ending them for good, for whoever told the story                                |
 | `puppets.trouble`                                                                                                                            | Why that hasn't worked, for both of them                                        |
 | `come-back.open`, `come-back.code`, `come-back.go`, `come-back.trouble`, `come-back.not-here`                                                | Coming back with a recovery code                                                |
-| `circle.delete`, `delete.name`, `delete.password`, `delete.yes`, `delete.trouble`, `delete.done`                                             | Deleting a circle, from its own page, and what shows once it is deleted         |
+| `circle.delete`, `delete.name`, `delete.password`, `delete.yes`, `delete.trouble`, `delete.done`                                             | Deleting a circle, from the care page, and what shows once it is gone           |
 | `deleted.open`, `deleted.circle`, `deleted.none`, `deleted.bring-back`, `deleted.yes`, `deleted.trouble`, `deleted.back`                     | The deleted circles, from one's own page, and bringing one back                 |
 | `account.close`, `account.password`, `account.yes-close`, `account.trouble`, `account.nobody-else`, `account.closed`                         | Closing one's own account                                                       |
 | `care.open`                                                                                                                                  | "Look after this circle", on a circle's page                                    |
@@ -282,6 +283,7 @@ Somebody's own timeline, at `/me/timeline`, and a new memory, at `/me/memory`:
 | `timeline.go`, `timeline.all`                     | Finding it, and going back to everything                                     |
 | `timeline.found`                                  | Which days they are looking at, once those are there                         |
 | `memory.open`                                     | From the timeline to a new memory                                            |
+| `post.open-only-me`                               | From the timeline: something only for themselves, with "Only me" chosen      |
 | `memory.title`, `memory.words`                    | The fields                                                                   |
 | `memory.year`, `memory.month`, `memory.day`       | When it was. As for finding a day                                            |
 | `memory.keep`                                     | Keeping it. Afterwards comes the page of that memory                         |
@@ -320,7 +322,8 @@ Sharing something, at `/post?circle=...`, and what its writer can do with it aft
 | `post.choose-picture`, `post.choose-page`                             | The fields for files, which may be out of sight. The first one takes films too                 |
 | `post.file`                                                           | Each file that was chosen                                                                      |
 | `post.read`, `post.allow-ai`                                          | Having AI write it down or type it out, and saying yes to AI                                   |
-| `post.circle`                                                         | Each circle, when there are several                                                            |
+| `post.circle`                                                         | Each circle                                                                                    |
+| `post.only-me`, `post.for-me`                                         | "Only me" beside the circles, and what that means                                              |
 | `post.open-to-one`                                                    | On the card of a person in a circle: to this page, with that person chosen                     |
 | `post.to-everybody`, `post.to-one`                                    | Whom it is for, once a circle with somebody else in it is chosen                               |
 | `post.reader`, `post.instead`                                         | Each person there. For somebody who hasn't joined, what works instead                          |
@@ -642,7 +645,7 @@ Every entry of a timeline has `isNew`. Call `markSeen` with `{ what: { kind, id 
 
 ### Deleting a circle
 
-The app says "delete", and the backend "close". Offer it at the end of "Look after this circle", while `runsIt`. A design without that page can offer it on the circle's page while `useCircle` has `mayDelete`.
+The app says "delete", and the backend "close". Offer it at the end of "Look after this circle", while `runsIt`.
 
 - **`useDeleteCircle(circleId)`** says in `needs` whether a plain yes is enough, or they have to type the circle's name and prove who they are. With `provesBy: 'password'` ask for the password too. With `passkey` the phone asks them. Then call `remove()`, or `remove({ name, password })`.
 - **Say before what will happen,** always all of it, whatever `needs` is, with the sentences of `deleteCircle`: `goes`, `back` with `keptForDays` (or `backAnyTime` when that is null), `ends` and `keeps`.

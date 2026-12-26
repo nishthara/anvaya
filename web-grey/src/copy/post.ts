@@ -8,7 +8,8 @@ export const post = {
   post: {
     open: 'Share something',
     title: 'Share something',
-    nobody: { title: 'No circle yet', text: 'You can share something once you are in a circle.' },
+    /** In no circle yet. */
+    nobody: { text: 'You can share something once you are in a circle.' },
     how: 'How',
     ways: { say: 'Say', write: 'Write', picture: 'Photo', page: 'Paper' },
     inIt: 'something is in it',
