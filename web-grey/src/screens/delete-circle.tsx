@@ -86,12 +86,13 @@ interface ProofProps {
   change: (more: Partial<Typed>) => void
 }
 function Proof({ circle, asksPassword, typed, change }: ProofProps) {
-  const [{ words }] = useLanguage()
-  const copy = words.deleteCircle
+  const [{ words, langs }] = useLanguage()
+  const [copy, lang] = [words.deleteCircle, langs.deleteCircle]
   return (
     <>
       <Field
         label={copy.name({ circle })}
+        labelLang={lang.name}
         required
         autoComplete="off"
         value={typed.name}
@@ -103,6 +104,7 @@ function Proof({ circle, asksPassword, typed, change }: ProofProps) {
       {asksPassword && (
         <Field
           label={copy.password}
+          labelLang={lang.password}
           type="password"
           autoComplete="current-password"
           required
