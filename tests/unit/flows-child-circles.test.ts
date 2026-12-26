@@ -1,4 +1,4 @@
-import { describe, expect, it } from 'vitest'
+import { describe, expect, it, vi } from 'vitest'
 import { createChildCircles } from '../../web/src/flows/child-circles'
 import { createParentRequests } from '../../web/src/flows/parent-requests'
 import { no, scripted, yes } from '../support/flows'
@@ -71,6 +71,22 @@ describe('where a child is allowed', () => {
         other: { ...KANNA, hasAgreed: true },
       },
     })
+  })
+
+  it('takes no second quick tap as a yes for the circle that has moved to its place', async () => {
+    const { flow, asked, answers } = await looksAt({ allowChild: done, keepChildOut: done })
+    answers.seeChildCircles = list(said('cousins', { isAllowed: true }))
+    const allowing = flow.allow('cousins' as never)
+    await vi.waitFor(() => {
+      expect(flow.now()).toMatchObject({ data: { places: [{ circleId: 'cousins', is: 'allowed' }, {}, {}] } })
+    })
+    await new Promise((over) => setTimeout(over, 0))
+    // The last place on the page is now another circle's, and the button at the top may be the opposite.
+    expect(await flow.allow('family' as never)).toBe(false)
+    expect(await flow.keepOut('cousins' as never)).toBe(false)
+    expect(await allowing).toBe(true)
+    expect(asked.filter(({ name }) => name === 'allowChild' || name === 'keepChildOut')).toHaveLength(1)
+    expect(await flow.allow('family' as never)).toBe(true)
   })
 
   it('changes with one tap, and is looked at anew', async () => {

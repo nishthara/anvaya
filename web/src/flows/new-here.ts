@@ -4,6 +4,7 @@ import { hold, madeOf } from './held'
 import { nameIn } from './home'
 import { createPage, troubleWith } from './page'
 import type { KeptPage, PageState, PageTrouble, Refused } from './page'
+import { noSecondTap } from './second-tap'
 
 /** `look_again`: they have left, or came back since, or can see the child by now. What is shown now is how it is. */
 export type NewHereTrouble = 'look_again' | PageTrouble
@@ -74,6 +75,11 @@ export function createNewHere(call: Call, childId?: ChildId): NewHereFlow {
     return seen.show === 'ready' ? seen.data.items.find((one) => one.id === id) : undefined
   }
 
+  const isSomebodyListed = () => {
+    const now = state.now()
+    return now.show === 'ready' && now.data.asks.length + now.data.others.length > 0
+  }
+
   const waitsFor = (id: NewcomerId): Named[] => find(id)?.waitsFor ?? []
 
   const asSeen = (is: 'yes' | 'later', before: number) => {
@@ -92,7 +98,10 @@ export function createNewHere(call: Call, childId?: ChildId): NewHereFlow {
     if (done.ok || done.error === 'not_found') await page.open()
     const nowIs = asSeen(is, before)
     const did = done.ok ? ({ is: nowIs, about: one, waitsFor: waitsFor(id) } as const) : null
-    said.set({ isWorking: false, trouble: done.ok ? null : whyNot(done.error), did })
+    const now = { trouble: done.ok ? null : whyNot(done.error), did }
+    said.set({ isWorking: true, ...now })
+    await noSecondTap(isSomebodyListed())
+    said.set({ isWorking: false, ...now })
     return done.ok
   }
 
