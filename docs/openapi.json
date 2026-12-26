@@ -3014,6 +3014,9 @@
             "schema": {
               "$ref": "#/components/schemas/NewcomerId"
             }
+          },
+          {
+            "$ref": "#/components/parameters/person"
           }
         ],
         "responses": {
@@ -3088,6 +3091,9 @@
             "schema": {
               "$ref": "#/components/schemas/NewcomerId"
             }
+          },
+          {
+            "$ref": "#/components/parameters/person"
           }
         ],
         "responses": {
