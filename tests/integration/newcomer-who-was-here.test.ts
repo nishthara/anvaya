@@ -10,6 +10,7 @@ import {
   askParent,
   becomeParent,
   childrenIn,
+  keepFromNewcomer,
   letNewcomerSee,
   seeNewcomers,
   twoCircles,
@@ -66,6 +67,19 @@ describe.each([
     must(await saysIsThem(on.meera.call, on.cousins, paati.id, true))
     expect(await sees(paati, post)).toEqual(both(true))
     expect(must(await seeNewcomers(on.meera.call))).toEqual(EMPTY)
+  })
+
+  it('added before the yes, and "not now" was said first: that it is them brings no yes back', async () => {
+    const place = await isAdded()
+    await saysYes()
+    const post = await posts()
+    const paati = await joinsAs(place)
+    await on.world.settle()
+    const { id = '' } = must(await seeNewcomers(on.meera.call)).items[0] ?? {}
+    must(await keepFromNewcomer(on.meera.call, on.child.id, id))
+    must(await saysIsThem(on.meera.call, on.cousins, paati.id, true))
+    expect(await sees(paati, post)).toEqual(both(false))
+    expect(must(await seeNewcomers(on.meera.call)).items).toMatchObject([{ isLater: true, isUnconfirmed: false }])
   })
 
   it('added after the yes: that it is them opens nothing, and the parent is still asked', async () => {

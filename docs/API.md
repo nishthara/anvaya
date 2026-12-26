@@ -260,6 +260,7 @@ An adult can post, or send a letter, for a child whose profile they keep: `POST 
 - Whoever may see the post, the letter or its envelope gets `forChild: { name }`. Only that adult also gets `childId`. Without a child, there is no `forChild`.
 - `PATCH /posts/:postId` with `forChildId` changes which child it is for, and null takes the child off. Neither counts as `changed`.
 - `GET /children/:childId/posts` lists the adult's own posts for that child, the private ones too. Letters aren't in it.
+- Whoever came into the circle after a parent's yes, or came back since, gets `not_found` for all of this, and no list, count or news has it, until every parent in that circle has said yes with `PUT /children/:childId/newcomers/:newcomerId`. `GET /me/newcomers` lists them for the parents. A `newcomerId` is for one time that somebody came: after they have left, it is `not_found`. In a list `person` is null for a parent who isn't in that circle, and then only those in `waitsFor` can answer.
 - A child that isn't theirs is `not_found`, exactly like one that never was, and nothing is made.
 - When the profile goes, posts and letters stay the adult's own, without `forChild`. That includes a letter on its way.
 - Turning a child's recording or page into text sends it to Sarvam, as any draft does, and only when the adult asks with `POST /letter-drafts`. Posting the recording itself sends it nowhere.

@@ -298,6 +298,9 @@ The home screen has no address, because it is a screen: `/me`, `/circles` and `/
 | GET    | /children/{id}/circles                   | Where allowed, and whose yes is missing | `seeChildCircles`       |
 | PUT    | /children/{id}/circles/{circleId}        | One parent's yes                        | `allowChild`            |
 | DELETE | /children/{id}/circles/{circleId}        | One no is enough                        | `keepChildOut`          |
+| GET    | /me/newcomers                            | Who came after a parent's yes           | `seeNewcomers`          |
+| PUT    | /children/{id}/newcomers/{newcomerId}    | One parent's yes to showing them        | `letNewcomerSee`        |
+| DELETE | /children/{id}/newcomers/{newcomerId}    | "Not now"                               | `keepFromNewcomer`      |
 | GET    | /children/{id}/parents                   | With whoever was asked                  | `seeParents`            |
 | PUT    | /children/{id}/parents/{personId}        | Asks them                               | `askParent`             |
 | DELETE | /children/{id}/parents/{personId}        | Until they said yes                     | `takeBackAsking`        |

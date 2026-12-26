@@ -1,4 +1,5 @@
 import type { ChildCirclesTrouble, PlaceIs } from '../child-circles'
+import type { NewHereTrouble } from '../new-here'
 import type { PageTrouble } from '../page'
 import type { RequestTrouble } from '../parent-requests'
 import { byPeople, say } from '../say'
@@ -84,7 +85,9 @@ export const children = {
     title: say('Who may see {name}'),
     none: 'Nobody else for now.',
     is: {
-      allowed: say('Everybody there sees the nickname {name}, and who the parents are.'),
+      allowed: say(
+        'People there see the nickname {name}, and who the parents are. Whoever comes later sees it only after your yes.',
+      ),
       waits_for_me: say('{who} has said yes. People there see {name} once you say yes too.'),
       waits_for_other: say('You have said yes. It waits for a yes from {who}.'),
       out: say('Nobody there sees {name}.'),
@@ -92,7 +95,8 @@ export const children = {
     } satisfies Record<PlaceIs, unknown>,
     notMine: 'You are not in this circle yourself.',
     allow: say('Yes, in {circle}'),
-    means: 'After a yes, everybody there sees the nickname, and who the parents are.',
+    means:
+      'After a yes, everybody who is there now sees the nickname, and who the parents are. Whoever comes later sees it only after your yes to them.',
     /** While the other yes is missing: nobody sees the child there, so nothing has to be asked first. */
     takeBackYes: 'Take my yes back',
     keepOut: say('Stop showing in {circle}'),
@@ -150,6 +154,23 @@ export const children = {
       full: 'You look after as many children as one can. Remove one first.',
       look_again: 'Something has changed. Please look once more.',
     } satisfies Record<RequestTrouble, string>,
+  }),
+  /** Somebody came into a circle after a parent's yes. They themselves are never told that there is anything to see. */
+  newHere: byPeople({
+    title: say('{who} is new in {circle}'),
+    asks: say('May they see {name} there?'),
+    until: say('Until you say yes, they see nothing of {name} there, and nobody tells them.'),
+    yes: say('Yes, they may see {name}'),
+    no: 'Not now',
+    /** On the child's page, after a "not now". */
+    later: say("{who} doesn't see {name} in {circle}."),
+    waits: say('You have said yes. {who} sees {name} in {circle} once {others} says yes too.'),
+    unconfirmed: say('Say first whether this is really {who}.'),
+    notMine: say('Somebody new is in {circle}. {others} decides whether they see {name}, because you are not there.'),
+    trouble: {
+      ...COMMON,
+      look_again: 'Something has changed. Please look once more.',
+    } satisfies Record<NewHereTrouble, string>,
   }),
   /** When something for a child can't go to a circle yet. */
   notYet: byPeople({
