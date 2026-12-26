@@ -10,6 +10,7 @@ import { NeedHelp } from './help'
 import { Icon } from './icons'
 import { LinkBeside } from './link-beside'
 import { Family, Rise } from './lit'
+import { WithTheCode } from './passkey'
 import { SignInForm } from './sign-in-form'
 import { isBackIn, useBackIn } from './back-in'
 
@@ -179,10 +180,8 @@ export function NotNow({ show, again }: NotNowProps) {
       <Page title={copy.signIn.title}>
         <p>{copy.signIn.text}</p>
         <SignInForm done={isBackIn} />
+        <WithTheCode />
         <Forgotten />
-        <Link to="/come-back" className="word" data-step="come-back.open">
-          {copy.comeBack.open}
-        </Link>
         <p className="soft">{copy.signIn.newHere}</p>
         <Link to="/sign-up" className="press other" data-step="sign-up.open">
           {copy.signUp.open}
