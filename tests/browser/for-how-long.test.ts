@@ -32,10 +32,10 @@ it('Arjun says for how long Kuttima may have his phone, and ends it from his oth
   await arjun.sees('view.leave')
   await tablet.sees('child.phones')
   expect(await tablet.says('child.phones')).toContain('Until')
-  await told('Tablet', 'sees that Kuttima has the phone')
+  await told('Kamala', 'on the other phone, sees that Kuttima has the phone')
   await tablet.taps('child.end-view')
   await tablet.sees('child.view-ended')
-  await told('Tablet', 'has ended it')
+  await told('Kamala', 'on the other phone, has ended it')
   await arjun.sees('view.night')
   await told('Arjun', 'has a phone that says good night')
 
