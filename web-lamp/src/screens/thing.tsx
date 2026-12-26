@@ -11,7 +11,7 @@ import { CheckNote } from '../parts/check-note'
 import { Files } from '../parts/files'
 import type { Sounds } from '../parts/files'
 import { AboutLetter } from '../parts/letter'
-import { MyPost, Trouble } from '../parts/mine'
+import { MyPost, TakeAway, Trouble } from '../parts/mine'
 import { OutOfCircle } from '../parts/out-of-circle'
 import { NotNow, Page } from '../parts/page'
 import { SomethingWrong } from '../parts/something-wrong'
@@ -93,6 +93,7 @@ function OneThing({ which, taking, alsoOpen }: OneThingProps) {
             <>
               <WhoSees thing={thing.memory} page={state.data} flow={flow} />
               <Trouble page={state.data} flow={flow} />
+              <TakeAway how="delete" page={state.data} flow={flow} />
             </>
           )}
         </MemoryPage>
@@ -102,7 +103,7 @@ function OneThing({ which, taking, alsoOpen }: OneThingProps) {
 
 function Gone({ thing, how }: { thing: Thing; how: Stopped }) {
   const copy = useWords()
-  const isForAll = thing.kind === 'post' || (thing.kind === 'letter' && canTakeBack(thing.letter))
+  const isForAll = thing.kind !== 'letter' || canTakeBack(thing.letter)
   return (
     <Page title={copy.mine.gone.title} quiet>
       {how === 'gone' ? (

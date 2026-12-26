@@ -48,6 +48,8 @@ export const ERROR_STATUS = {
   not_for_children: 409,
   // It isn't what the adult saw, so they have to see it again.
   look_again: 409,
+  // The page it came from is somebody else's than the session is now. Nothing was done.
+  somebody_else_here: 409,
   // Someone with neither a password nor a passkey could never close a child's view.
   way_in_needed: 409,
   // They look after as many children here as one person can.

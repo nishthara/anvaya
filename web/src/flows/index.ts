@@ -94,6 +94,7 @@ export {
   useShow,
   useStoryWords,
   useSide,
+  useSomebodyNew,
   useSignIn,
   useSignUp,
   useSounds,
@@ -113,7 +114,7 @@ export { speakIn } from './language-hooks'
 export { countryIn } from './languages'
 export type { ListenState, Words } from './listen'
 export type { MyTagPage, NamedChild, TagTrouble } from './my-tag'
-export { isReadyToLend } from './my-voice'
+export { isReadyToLend, isVoiceBusy } from './my-voice'
 export type { MyVoice, MyVoiceState, VoiceTrouble } from './my-voice'
 export { isReadyToKeep } from './new-memory'
 export type { NewMemoryState, WritingMemory } from './new-memory'
@@ -143,7 +144,7 @@ export { isReadyToAdd } from './saying'
 export type { ShowPage, Watching } from './show'
 export type { SayToState, SayToTrouble } from './say-to'
 export type { SideState, SideTrouble } from './side'
-export type { ForgottenState, NewPasswordState } from './new-password'
+export type { ForgottenFlow, ForgottenState, NewPasswordState } from './new-password'
 export type { SignInState, SignInTrouble } from './sign-in'
 export { whatToAsk } from './taking-down'
 export type { AskingBackState, TakenDownPage, TakingDownPage } from './taking-down'
@@ -159,3 +160,5 @@ export type { TranslationState } from './translation'
 export type { Stopped, Stopping, StopTrouble } from './waiting'
 export type { Did, WaysInState, WaysInTrouble } from './ways-in'
 export { thingAt } from './thing-at'
+export type { NewPerson, NewPersonAnswer, SomebodyNewPage } from './somebody-new'
+export { whoTold } from './who-told'

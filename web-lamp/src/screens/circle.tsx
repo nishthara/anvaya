@@ -1,16 +1,17 @@
 import type { CircleId, Member, PersonId } from '@anvaya/shared'
 import { useState } from 'react'
 import type { ReactNode } from 'react'
-import { useCircle } from '../../../web/src/flows'
+import { useCircle, useSomebodyNew } from '../../../web/src/flows'
 import type { CirclePage } from '../../../web/src/flows'
 import { Link } from '../../../web-grey/src/router'
-import { useWords } from '../copy'
+import { useLanguage, useWords } from '../copy'
 import { CheckNote } from '../parts/check-note'
 import { CirclesChildren } from '../parts/circles-children'
 import { Icon } from '../parts/icons'
 import { Older } from '../parts/older'
 import { ListNotNow, NotNow, Page } from '../parts/page'
 import { SomebodysTag } from '../parts/somebodys-tag'
+import { SomebodyNew } from '../parts/somebody-new'
 import { WrongName } from '../parts/something-wrong'
 import { tagOf } from '../parts/tag'
 import { Thread } from '../parts/thread'
@@ -24,10 +25,16 @@ interface CircleProps {
 }
 
 export function CircleScreen({ circleId, opened }: CircleProps) {
-  const copy = useWords()
+  const [{ words: copy, langs }] = useLanguage()
   const [state, flow] = useCircle(circleId)
-  if (state.show !== 'ready') {
-    const isNot = { show: state.show, again: () => void flow.open() }
+  const newPeople = useSomebodyNew(circleId)
+  // All at once, or a yes comes to lie under a finger.
+  if (state.show !== 'ready' || newPeople[0].show === 'loading') {
+    const again = () => {
+      void flow.open()
+      void newPeople[1].open()
+    }
+    const isNot = { show: state.show === 'ready' ? 'loading' : state.show, again }
     if (!opened) return <NotNow {...isNot} />
     // The same page as below, so what was opened beside the list goes on.
     return (
@@ -36,7 +43,7 @@ export function CircleScreen({ circleId, opened }: CircleProps) {
       </Page>
     )
   }
-  const { me, circle, children, timeline, more, tagOff } = state.data
+  const { me, circle, children, timeline, more, tagOff, mayDelete } = state.data
   const foot = circle.members.length > 1 && (
     <Link to={`/ask?circle=${circleId}`} className="foot">
       <Icon name="lamp" />
@@ -53,6 +60,7 @@ export function CircleScreen({ circleId, opened }: CircleProps) {
       opened={opened}
     >
       <CheckNote check={circle.check} what={{ kind: 'circle', id: circle.id }} again={() => void flow.open()} />
+      <SomebodyNew newPeople={newPeople} />
       <Link to={`/post?circle=${circleId}`} className="press other" data-step="post.open">
         <Icon name="plus" />
         {copy.post.open}
@@ -72,6 +80,16 @@ export function CircleScreen({ circleId, opened }: CircleProps) {
           {copy.tag.open}
         </Link>
         <WrongName kind="circle" id={circle.id} />
+        {mayDelete && (
+          <Link
+            to={`/circles/${circleId}/delete`}
+            className="word"
+            lang={langs.deleteCircle.open}
+            data-step="circle.delete"
+          >
+            {copy.deleteCircle.open}
+          </Link>
+        )}
       </div>
     </Page>
   )

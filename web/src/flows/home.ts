@@ -1,22 +1,13 @@
 import { MOST_PINNED } from '@anvaya/shared'
-import type {
-  CircleAtHome,
-  CircleId,
-  Envelope,
-  Member,
-  Named,
-  Newcomer,
-  NewsItem,
-  ParentRequest,
-  Profile,
-} from '@anvaya/shared'
+import type { CircleAtHome, CircleId, Envelope, Member, Named, NewsItem, ParentRequest, Profile } from '@anvaya/shared'
 import type { Call, Result } from '../api/client'
 import { hold, madeOf } from './held'
 import { asList } from './looking'
 import type { KeptList } from './looking'
-import { isToAsk } from './new-here'
 import { createPage, troubleWith } from './page'
 import type { KeptPage, PageTrouble } from './page'
+import { newPeopleIn } from './somebody-new'
+import type { NewPerson } from './somebody-new'
 import { together } from './together'
 
 export interface Home {
@@ -29,8 +20,8 @@ export interface Home {
   envelopes: Envelope[]
   /** Somebody asks them to look after a child together: `useParentRequests`. */
   parentRequests: ParentRequest[]
-  /** Somebody new in a circle of their child, whom they haven't answered about: `useNewHere`. */
-  newcomers: Newcomer[]
+  /** One card for each new person whom something is asked about. `useSomebodyNew` takes the answer. */
+  newPeople: NewPerson[]
   /** How many of their own haven't arrived everywhere. `useLettersOut` lists them. */
   sentOnTheWay: number
 }
@@ -52,7 +43,7 @@ export async function loadHome(call: Call): Promise<Result<Home>> {
       envelopes: envelopes.ok ? envelopes.data.items : [],
       sentOnTheWay: envelopes.ok ? (envelopes.data.sentOnTheWay ?? 0) : 0,
       parentRequests: requests.ok ? requests.data.items : [],
-      newcomers: newcomers.ok ? newcomers.data.items.filter(isToAsk) : [],
+      newPeople: newcomers.ok ? newPeopleIn(circles.items, newcomers.data.items) : [],
     },
   }
 }

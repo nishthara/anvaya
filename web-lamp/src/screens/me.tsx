@@ -62,9 +62,15 @@ export function MeScreen() {
           <Link to="/me/blocked" className="word" lang={langs.blocking.title} data-step="blocking.open">
             {copy.blocking.title}
           </Link>
+          <Link to="/me/deleted-circles" className="word" lang={langs.deletedCircles.title} data-step="deleted.open">
+            {copy.deletedCircles.title}
+          </Link>
           <button className="word" disabled={isBusy} onClick={() => void flow.signOut()} data-step="me.sign-out">
             {copy.me.signOut}
           </button>
+          <Link to="/me/close" className="word" data-step="account.close">
+            {copy.closeAccount.open}
+          </Link>
         </div>
       </div>
       <div className="stack roomy aside">

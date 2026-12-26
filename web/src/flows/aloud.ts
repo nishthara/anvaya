@@ -8,6 +8,7 @@ import { createPage, quietWithout, troubleWith } from './page'
 import type { PageState, PageTrouble } from './page'
 import { createPlayer, whyNoSound } from './player'
 import type { PlayerState, Sound } from './player'
+import { newPeopleIn } from './somebody-new'
 import { together } from './together'
 
 export interface AloudItem {
@@ -32,7 +33,10 @@ export interface AloudPage {
   voices: Named[]
   /** The last one asked for first. */
   readings: AloudItem[]
-  /** They took a place that was kept for them. Ask "Is this really Paati?" before their voice could be offered. */
+  /**
+   * Whoever this reader invited took a place that was kept. Ask "Is this really Paati?" before their voice could be offered.
+   * Whoever has a card of their own (`useSomebodyNew`) is asked about there, or a yes here could show them a child too.
+   */
   toConfirm: Member[]
   doing: AloudDoing
   /** `what` is the id of the reading. */
@@ -76,14 +80,18 @@ export function createAloud({ call, circleId, sound, everyMs }: AloudNeeds): Alo
 
   const page = createPage(
     async () => {
+      const arriving = call('seeNewcomers', {})
       const all = await together(
         ...[call('seeProfile', {}), call('seeCircle', { circleId }), call('seeTales', {})],
         ...[call('seeVoices', { circleId }), call('seeReadings', { circleId, limit: MOST_READINGS })],
       )
       if (!all.ok) return all
       const [me, circle, tales, voices, readings] = all.data
+      const newcomers = await arriving
+      const cards = newcomers.ok ? newPeopleIn([circle], newcomers.data.items) : []
       const toConfirm = circle.members.filter(
-        ({ joined, confirmed }) => joined && (confirmed === 'invited' || confirmed === 'waiting'),
+        ({ id, joined, confirmed }) =>
+          newcomers.ok && joined && confirmed === 'invited' && !cards.some(({ personId }) => personId === id),
       )
       const items = readings.items.map((reading) => ({ reading, mayDelete: isTheirs(reading, me.id) }))
       return {
