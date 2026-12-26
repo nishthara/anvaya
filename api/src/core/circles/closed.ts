@@ -81,9 +81,10 @@ export async function closeForNow(
   circleId: CircleId,
   { trash, now }: { trash: Pick<Trash, 'add'>; now: Date },
 ): Promise<void> {
-  await holdChildrenOf(tx, circleId)
   await startAnew(tx, await peopleIn(tx, [circleId]))
   await forgetVoicesIn(tx, trash, circleId)
+  // After those who lent a voice, and before the letters, as whoever changes a child does.
+  await holdChildrenOf(tx, circleId)
   await endLinksIn(tx, circleId)
   await stopLettersIn(tx, circleId, now)
   await endAllIn(tx, circleId, now)
@@ -130,7 +131,8 @@ export async function knowsOfNothing(
 }
 
 /**
- * Somebody closes their account. Where nobody else with an account ran a closed circle, nobody could ever bring it back. One that an admin has closed too stays until that has ended. Their circles must be locked.
+ * Somebody closes their account. Where nobody else with an account ran a closed circle, nobody could ever bring it
+ * back. One that an admin has closed too stays until that has ended. Their circles must be locked.
  */
 export async function closedForNobodyElse(tx: DatabasePort, person: PersonId): Promise<CircleId[]> {
   const alone = await tx.query<{ id: CircleId }>(

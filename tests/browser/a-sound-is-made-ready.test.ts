@@ -2,7 +2,7 @@ import { errorBody } from '@anvaya/shared'
 import { expect, it } from 'vitest'
 import { createChild, shelves } from '../support/children'
 import { arjunStartsACircle, must } from '../support/people'
-import { asksAnswersListens } from './support/play'
+import { asksAnswersListens, choosesHowLong } from './support/play'
 import { playsWithTwoPhones } from './support/two-phones'
 
 const played = playsWithTwoPhones('ready')
@@ -51,6 +51,7 @@ it('Arjun and his child wait calmly for a sound that is being made ready, and it
   await shelves(call, child.id, story.id)
   await arjun.open(`${origin}/children/${child.id}`)
   await arjun.taps('child.hand-over')
+  await choosesHowLong(arjun)
   await arjun.taps('view.open')
   await arjun.taps('view.story')
   await says('It opens by itself in a moment')
