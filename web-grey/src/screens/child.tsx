@@ -31,7 +31,10 @@ export function ChildScreen({ childId }: { childId: ChildId }) {
   const [places, placesFlow] = useChildCircles(childId)
   if (places.show === 'stepped_back') return <SteppedBack name={places.name} />
   if (state.show === 'removed') return <Removed name={state.name} />
-  if (state.show !== 'ready') return <NotNow show={state.show} again={() => void flow.open()} />
+  // Each of them was refused while they were signed out.
+  const again = () =>
+    void Promise.all([flow.open(), shelf[1].open(), posts[1].open(), newHere[1].open(), placesFlow.open()])
+  if (state.show !== 'ready') return <NotNow show={state.show} again={again} />
   // All at once, or a button moves away from under a finger.
   if ([shelf[0], posts[0], newHere[0], places].some(({ show }) => show === 'loading'))
     return <NotNow show="loading" again={() => undefined} />
