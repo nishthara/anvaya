@@ -4,6 +4,7 @@ import type { PageTrouble } from '../../../web/src/flows'
 import { Link } from '../../../web-grey/src/router'
 import { useLanguage, useWords } from '../copy'
 import type { Figure } from '../puppets/cast'
+import { Forgotten } from './forgotten'
 import { Globe } from './globe'
 import { NeedHelp } from './help'
 import { Icon } from './icons'
@@ -178,6 +179,7 @@ export function NotNow({ show, again }: NotNowProps) {
       <Page title={copy.signIn.title}>
         <p>{copy.signIn.text}</p>
         <SignInForm done={isBackIn} />
+        <Forgotten />
         <p className="soft">{copy.signIn.newHere}</p>
         <Link to="/sign-up" className="press other" data-step="sign-up.open">
           {copy.signUp.open}
