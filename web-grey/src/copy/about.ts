@@ -15,6 +15,7 @@ export const about = {
   instead: 'Asking somebody else the same question, because the first person has not answered yet.',
   puppets: 'A little shadow play that AI makes from a story. Whoever asked for the story looks at it first.',
   sayTo: 'For somebody who says something about a story only to the one who told it, or only to the one who asked.',
+  toOne: 'Writing a letter that only one person can open. The button and what comes after it name that person.',
   comeBack: 'For somebody who has lost their phone and their password, and has a code on paper.',
   closeAccount: 'For somebody who deletes their own account, with all that is theirs.',
   deleteMine: 'For somebody who deletes a story, a side, a reply or a memory of their own.',

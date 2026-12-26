@@ -1,6 +1,6 @@
 import type { Member, PersonId } from '@anvaya/shared'
 import { useState } from 'react'
-import { isReadyToPost, nameIn, usePosting } from '../../../web/src/flows'
+import { isPost, isReadyToPost, nameIn, usePosting } from '../../../web/src/flows'
 import type { PostingState } from '../../../web/src/flows'
 import { useLanguage, useWords } from '../copy'
 import type { Said } from '../copy'
@@ -13,6 +13,7 @@ import { ForWhom, When } from '../parts/for-whom'
 import { SeeSent, StillSending, useLeftWhileSending } from '../parts/sending'
 import { SignInForm } from '../parts/sign-in-form'
 import { Talk } from '../parts/talk'
+import { ToWhom } from '../parts/to-whom'
 import { WhenHappened } from '../parts/when-happened'
 import { WhichChild } from '../parts/which-child'
 import { Link } from '../router'
@@ -28,14 +29,15 @@ interface Props {
 interface From {
   circleId: string | undefined
   childId: string | undefined
+  personId: string | undefined
 }
 
-export function PostScreen({ circleId, childId }: From) {
+export function PostScreen({ circleId, childId, personId }: From) {
   const copy = useWords()
-  const [state, flow] = usePosting({ circleId, childId })
+  const [state, flow] = usePosting({ circleId, childId, personId })
   const back = backTo({ circleId, childId })
   const isWriting = state.show === 'writing'
-  useLeftWhileSending(isWriting && state.sending, whereItGoes(isWriting ? state.chosen : []))
+  useLeftWhileSending(isWriting && state.sending, isWriting ? whereItGoes(state) : '/')
   if (state.show === 'writing') return <Write state={state} flow={flow} back={back} />
   if (state.show === 'shared') return <SharedScreen state={state} flow={flow} back={back} />
   if (state.show === 'no_circle') {
@@ -51,9 +53,11 @@ export function PostScreen({ circleId, childId }: From) {
   return <NotNow show={state.show} again={() => void flow.open()} />
 }
 
-const whereItGoes = ([first]: string[]) => (first === undefined ? '/' : `/circles/${first}`)
+/** What only one person gets is never in the circle. */
+const whereItGoes = ({ to, chosen: [first] }: Pick<Writing, 'to' | 'chosen'>) =>
+  to === 'one' ? '/me/timeline' : first === undefined ? '/' : `/circles/${first}`
 
-function backTo({ circleId, childId }: From): string {
+function backTo({ circleId, childId }: Omit<From, 'personId'>): string {
   if (childId !== undefined) return `/children/${childId}`
   return circleId === undefined ? '/' : `/circles/${circleId}`
 }
@@ -90,9 +94,10 @@ function Write({ state, flow, back }: Props & { back: string }) {
       </div>
       <Panel way={way} state={state} flow={flow} />
       {state.circles.length > 1 && <ForWhom state={state} choose={flow.choose} />}
+      <ToWhom state={state} flow={flow} />
       <WhichChild {...state} choose={flow.chooseChild} step="post.child" />
       <When state={state} choose={flow.when} />
-      {state.when.is === 'now' && (
+      {isPost(state) && (
         <details className="help">
           <summary data-step="post.happened">{copy.post.addDate}</summary>
           <WhenHappened was={state.happened} change={flow.happenedIn} />
@@ -170,7 +175,8 @@ function CityNeeded({ people, me }: { people: Member[]; me: PersonId }) {
   )
 }
 
-function sendTo([circle, ...more]: string[], copy: Said): string {
+function sendTo([circle, ...more]: string[], { to, reader }: Writing, copy: Said): string {
+  if (to === 'one') return reader ? copy.toOne.send({ name: reader.name }) : copy.toOne.whom
   if (circle === undefined) return copy.post.send
   return more.length === 0 ? copy.post.sendTo({ circle }) : copy.post.sendToMore({ count: more.length + 1 })
 }
@@ -204,7 +210,7 @@ function Send({ state, flow }: Props) {
         allow={flow.allowChild}
         step="post.allow-child"
       />
-      {trouble === 'already_sent' && <SeeSent to={whereItGoes(chosen)} />}
+      {trouble === 'already_sent' && <SeeSent to={whereItGoes(state)} />}
       {sending && <StillSending />}
       <CityNeeded people={cityNeeded} me={state.me.id} />
       {sentTo.length > 0 && <p>{copy.post.sentTo({ names: names(sentTo) })}</p>}
@@ -226,7 +232,7 @@ function Send({ state, flow }: Props) {
             onClick={() => void flow.send()}
             data-step="post.send"
           >
-            {sending ? copy.post.sending : sendTo(names(chosen), copy)}
+            {sending ? copy.post.sending : sendTo(names(chosen), state, copy)}
           </button>
         )
       )}

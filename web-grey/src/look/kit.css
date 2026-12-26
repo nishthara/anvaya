@@ -240,6 +240,10 @@ svg {
   border: 1.5px solid var(--edge);
   font-weight: 500;
 }
+.chip:disabled {
+  border-style: dashed;
+  color: var(--soft);
+}
 .chip[aria-pressed='true'] {
   background: var(--strong);
   color: var(--on-strong);
