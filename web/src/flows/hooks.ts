@@ -47,6 +47,8 @@ import { createPosting } from './posting'
 import type { PostingNeeds } from './posting'
 import { createPreview } from './preview'
 import { createProfile } from './profile'
+import { createPrivateLink } from './stop-link'
+import { createOurWords, createStoryWords } from './kept-words'
 import { createRecovery } from './recovery'
 import { createReport, createReports } from './report'
 import { createSayTo } from './say-to'
@@ -175,6 +177,14 @@ export const useSuggestedIn = () => useFlow((call) => createSuggestedIn(call))
 export const useChildPosts = (childId: ChildId) => useFlow((call) => createChildPosts(call, childId))
 /** The stories a child finds, as their adult sees them. */
 export const useShelf = (childId: ChildId) => useFlow((call) => createShelf(call, childId))
+/** Stopping the link of somebody without an account. Give the screen the id as its `key`. */
+export const usePrivateLink = (threadId: ThreadId) => useFlow((call) => createPrivateLink(call, threadId))
+/** The written words of one story, to tap. Give the screen the id as its `key`. */
+export const useStoryWords = (turnId: TurnId, circleId: CircleId) =>
+  useFlow((call) => createStoryWords({ call, sound: phone.sound, circleId, turnId }))
+/** Every word that a circle keeps. */
+export const useOurWords = (circleId: CircleId) =>
+  useFlow((call) => createOurWords({ call, sound: phone.sound, circleId }))
 /** The puppets of a story. Give the screen the id as its `key`. */
 export const useShow = (turnId: TurnId, as: Watching) => useFlow((call) => createShow({ call, turnId, as }))
 export const usePreview = (childId: ChildId, turnId: TurnId) =>
