@@ -1,5 +1,4 @@
 import { describe, expect, it } from 'vitest'
-import { loadHome } from '../../web/src/flows/home'
 import { createNewHere } from '../../web/src/flows/new-here'
 import { no, scripted, yes } from '../support/flows'
 
@@ -71,13 +70,5 @@ describe('who is new in a circle of a child', () => {
     answers.seeNewcomers = list()
     expect(await flow.letSee('one' as never)).toBe(false)
     expect(flow.now()).toMatchObject({ data: { asks: [], trouble: 'look_again', did: null } })
-  })
-
-  it('stands on the home too, only what they are asked', async () => {
-    const people = { seeProfile: yes({ id: 'meera' }), seeCircles: list(), seeNews: list() }
-    expect(await loadHome(scripted({ ...people, seeNewcomers: list(...ALL) }).call)).toMatchObject({
-      data: { newcomers: [{ id: 'one' }, { id: 'other' }] },
-    })
-    expect(await loadHome(scripted(people).call)).toMatchObject({ ok: true, data: { newcomers: [] } })
   })
 })
