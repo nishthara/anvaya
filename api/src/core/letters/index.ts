@@ -22,7 +22,14 @@ import type { Correspondent, Landing, Landings, LetterTimes } from './when'
 
 export { forgetDraftsOf, forgetOldDrafts, oldDraft, orUnusable } from './drafts'
 export type { Contents } from './drafts'
-export { forgetLettersIn, forgetLettersOf, handOverLetters, stopLetters, stopLettersFor } from './leaving'
+export {
+  forgetLettersIn,
+  forgetLettersOf,
+  handOverLetters,
+  stopLetters,
+  stopLettersFor,
+  stopLettersIn,
+} from './leaving'
 export { A_LETTER_HAS_LANDED } from './landing'
 export { readLetters } from './reading'
 export type { LandedLetter } from './reading'

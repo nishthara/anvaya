@@ -8,6 +8,9 @@ import { endWithoutParents, takeBackYes } from './ending'
 /** Nobody asked them, as SQL over `guardian`: they made the profile, or the one who did has gone. */
 const IS_MAKER = 'asked_by is null and agreed_at is not null'
 
+/** As SQL over `child`: `$1` made the profile in circle `$2`. */
+const MADE_HERE = `child.circle_id = $2 and child.id in (select child_id from guardian where person_id = $1 and ${IS_MAKER})`
+
 interface Going {
   person: PersonId
   now: Date
@@ -92,12 +95,7 @@ async function handOver(tx: DatabasePort, childId: ChildId): Promise<void> {
  * they are the guardian, so nobody inherits the child, unless there is another parent.
  */
 export async function forgetChildrenOf(tx: DatabasePort, circleId: CircleId, going: Going): Promise<void> {
-  await forgetWhere(
-    tx,
-    going,
-    `child.circle_id = $2 and child.id in (select child_id from guardian where person_id = $1 and ${IS_MAKER})`,
-    [circleId],
-  )
+  await forgetWhere(tx, going, MADE_HERE, [circleId])
 }
 
 /** Once somebody is out of a circle, their yes to it goes with them. */
@@ -114,14 +112,19 @@ export async function takeChildrenAlong(tx: DatabasePort, circleId: CircleId, go
   }
 }
 
-/** When a circle closes. What was made for a child of there may stand in another. */
+/**
+ * When a circle is deleted. What was made for a child of there may stand in another. A child that a parent has said yes to
+ * somewhere else is still in use, and stays.
+ */
 export async function forgetChildrenIn(tx: DatabasePort, circleId: CircleId, now: Date): Promise<void> {
   const makers = await tx.query<{ person: PersonId }>(
     `select distinct person_id as person from guardian where ${IS_MAKER} and child_id in (select id from child where circle_id = $1)
       order by 1`,
     [circleId],
   )
-  for (const { person } of makers) await forgetChildrenOf(tx, circleId, { person, now })
+  const isOnlyHere =
+    'not exists (select 1 from child_circle used where used.child_id = child.id and used.circle_id <> $2)'
+  for (const { person } of makers) await forgetWhere(tx, { person, now }, `${MADE_HERE} and ${isOnlyHere}`, [circleId])
 }
 
 /** When they close their account. After that, none of their phones is signed in as anybody. */

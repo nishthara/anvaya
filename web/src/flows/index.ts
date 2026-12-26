@@ -18,6 +18,13 @@ export type { ChildViewState, LeaveTrouble } from './child-view'
 export type { ChildPosts } from './child-posts'
 export type { ForOne, NotAllowedIn } from './for-child'
 export type { CirclePage } from './circle'
+export type {
+  BringBackTrouble,
+  DeleteCircleState,
+  DeleteCircleTrouble,
+  DeletedCirclesPage,
+  DeletedCirclesState,
+} from './delete-circle'
 export { mayAskSomebody } from './dispute'
 export type { EntryTrouble } from './entering'
 export type { Home, HomePage, Pinning } from './home'
@@ -45,6 +52,8 @@ export {
   useChildsPhone,
   useChildren,
   useCircle,
+  useDeleteCircle,
+  useDeletedCircles,
   useDispute,
   useFile,
   useHome,

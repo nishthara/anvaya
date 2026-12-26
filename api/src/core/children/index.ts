@@ -10,7 +10,7 @@ import { createChildView } from './view'
 import type { ViewNeeds } from './view'
 import { createChildPhones } from './view-time'
 
-export { endAllIn } from './ending'
+export { endAllIn, holdChildrenOf } from './ending'
 export { endViewsOf, VIEW_IS_OVER } from './view-time'
 export { forgetChildrenIn, forgetChildrenOf, forgetEveryChildOf, takeChildrenAlong } from './forgetting'
 

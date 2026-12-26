@@ -21,7 +21,7 @@ import {
 } from './core/circles'
 import { createHelper } from './core/helper'
 import { createHome } from './core/home'
-import { createHousekeeping, createWipe } from './core/housekeeping'
+import { createHousekeeping, createWipe, KEEP } from './core/housekeeping'
 import { createLetters } from './core/letters'
 import { createMedia, dropMedia } from './core/media'
 import { createMemories } from './core/memories'
@@ -208,6 +208,8 @@ export function createAnvaya(outside: Ports, settings: Settings): Anvaya {
   })
   const closing = createClosing({
     ...common,
+    limits,
+    keepClosed: settings.keep?.closedCircles ?? KEEP.closedCircles,
     jobs,
     trash,
     now,
