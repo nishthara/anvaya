@@ -71,9 +71,10 @@ The checks run in this order, and the first that fails is the answer:
 2. Is there such an address? `404 not_found`. With another method? `405 method_not_allowed`, and `Allow` lists the ones there are
 3. Does it come from our own website or app? `403 wrong_origin`
 4. Is it JSON? `415 json_needed`
-5. Who is asking? `401 sign_in_required`, with `WWW-Authenticate: Session`. Also when the secret of a link or an invitation is missing. When a private link's secret is no good, `410 link_unusable`
-6. May they? `404 not_found`, exactly as if it didn't exist
-7. Is everything there, and in the right shape? `400 invalid_request`. An invitation's secret is only looked at after this, so its `410 link_unusable` comes last
+5. Who is asking? `401 sign_in_required`, with `WWW-Authenticate: Session`. Also when the secret of a link or an invitation is missing. Somebody else than [the page believes](#who-the-page-is-for)? `409 somebody_else_here`
+6. Is a private link's secret any good? `410 link_unusable`
+7. May they? `404 not_found`, exactly as if it didn't exist
+8. Is everything there, and in the right shape? `400 invalid_request`. An invitation's secret is only looked at after this, so its `410 link_unusable` comes last
 
 ## Running it while building
 
@@ -109,6 +110,14 @@ Joining with an invitation counts too, but only the limit for one connection can
 Too many wrong tries in a day are `429 too_many_tries`, without saying until when. They are counted for the account, and for the internet connection. A connection has its own count for each of these: passwords, private links and invitations, recovery codes, emails that already have an account, and requests for a new password. The right recovery code always works. A new password can be asked for 3 times a day for the same email from one connection, and 20 times in all, whether or not that email has an account.
 
 After somebody came in with a password, the phone gets a second cookie, `__Host-phone`. It proves nothing and opens nothing. It only means that wrong tries made elsewhere don't stop this phone from signing in to that account. Joining with an email that already has a login counts exactly like signing in, and answers `wrong_credentials`.
+
+## Who the page is for
+
+Several people can use one phone, and two pages can be open on it. So a page sends the id of the person it is for as a header, `x-anvaya-person`, with everything but a `GET`. `createClient` takes it as the third thing of a call: `call('createPost', input, me.id)`.
+
+- If somebody else is signed in by then, the answer is `409 somebody_else_here`. Nothing was read, counted or changed, and it doesn't say who it is. Ask for `GET /me`, begin the page anew, and don't send it again by yourself.
+- It may be left out, and then everything is as before. Leave it out for coming in, signing out, a private link, an invitation and a phone in a child's hand.
+- It opens nothing. Who somebody is comes from their session alone.
 
 ## Links and invitations
 
@@ -264,6 +273,8 @@ An adult can post, or send a letter, for a child whose profile they keep: `POST 
 - Whoever may see the post, the letter or its envelope gets `forChild: { name }`. Only that adult also gets `childId`. Without a child, there is no `forChild`.
 - `PATCH /posts/:postId` with `forChildId` changes which child it is for, and null takes the child off. Neither counts as `changed`.
 - `GET /children/:childId/posts` lists the adult's own posts for that child, the private ones too. Letters aren't in it.
+- Whoever came into the circle after a parent's yes, or came back since, gets `not_found` for all of this, and no list, count or news has it, until every parent in that circle has said yes with `PUT /children/:childId/newcomers/:newcomerId`. `GET /me/newcomers` lists them for the parents. A `newcomerId` is for one time that somebody came: after they have left, it is `not_found`. In a list `person` is null for a parent who isn't in that circle, and then only those in `waitsFor` can answer.
+- A question or a letter to one person who can't see the child there yet is `child_not_allowed_here` as well. Otherwise it would lie hidden from them, and nobody would know.
 - A child that isn't theirs is `not_found`, exactly like one that never was, and nothing is made.
 - When the profile goes, posts and letters stay the adult's own, without `forChild`. That includes a letter on its way.
 - Turning a child's recording or page into text sends it to Sarvam, as any draft does, and only when the adult asks with `POST /letter-drafts`. Posting the recording itself sends it nowhere.

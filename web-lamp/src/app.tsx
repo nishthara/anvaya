@@ -15,6 +15,8 @@ import { ChildViewScreen } from './screens/child-view'
 import { ChildScreen } from './screens/child'
 import { ChildrenScreen } from './screens/children'
 import { CircleScreen } from './screens/circle'
+import { CloseAccountScreen } from './screens/close-account'
+import { ComeBackScreen } from './screens/come-back'
 import { ForTheShelfScreen } from './screens/for-the-shelf'
 import { DeleteCircleScreen } from './screens/delete-circle'
 import { DeletedCirclesScreen } from './screens/deleted-circles'
@@ -32,6 +34,7 @@ import { NewPasswordScreen } from './screens/new-password'
 import { PostScreen } from './screens/post'
 import { ReportScreen } from './screens/report'
 import { ReportsScreen } from './screens/reports'
+import { SayToScreen } from './screens/say-to'
 import { SideScreen } from './screens/side'
 import { SignUpScreen } from './screens/sign-up'
 import { TellScreen } from './screens/tell'
@@ -43,6 +46,7 @@ const PLACES = new Map<string, ReactNode>([
   ['/', <HomeScreen key="/" />],
   ['/circles', <CirclesScreen key="/circles" />],
   ['/me', <MeScreen key="/me" />],
+  ['/me/close', <CloseAccountScreen key="/me/close" />],
   ['/me/memory', <NewMemoryScreen key="/me/memory" />],
   ['/me/voice', <MyVoiceScreen key="/me/voice" />],
   ['/letters', <LettersScreen key="/letters" />],
@@ -52,6 +56,7 @@ const PLACES = new Map<string, ReactNode>([
   ['/me/deleted-circles', <DeletedCirclesScreen key="/me/deleted-circles" />],
   ['/admin', <AdminScreen key="/admin" />],
   ['/answer', <AnswerScreen key="/answer" />],
+  ['/come-back', <ComeBackScreen key="/come-back" />],
   ['/join', <JoinScreen key="/join" />],
   ['/reset-password', <NewPasswordScreen key="/reset-password" />],
   ['/sign-up', <SignUpScreen key="/sign-up" />],
@@ -141,6 +146,7 @@ const ONE = new Map<string, Show>([
     withId(ThreadId, (id, { then, isNew }) => {
       if (then === 'tell') return <TellScreen key={id} threadId={id} />
       if (then === 'side') return <SideScreen key={id} threadId={id} />
+      if (then === 'say') return <SayToScreen key={id} threadId={id} />
       return <GatheringScreen key={id} threadId={id} isNew={isNew} />
     }),
   ],

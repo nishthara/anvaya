@@ -1,11 +1,12 @@
 import { expect, it, vi } from 'vitest'
 import { createChild, KAVYA } from '../support/children'
-import { invite, newPerson, PASSWORD } from '../support/circles'
+import { invite, newPerson, PASSWORD, relativeIn } from '../support/circles'
 import { aFamily } from '../support/family'
 import { seeInvitations } from '../support/invited'
 import { allowAi, showsPage, startDraft } from '../support/letter-drafts'
 import { writeToAll } from '../support/letters'
 import { createMemory } from '../support/memories'
+import { allowChild, seeNewcomers } from '../support/parents'
 import { must } from '../support/people'
 import { startHelper } from '../support/helper'
 import { askFor } from '../support/readings'
@@ -80,7 +81,11 @@ it('what isn’t yours looks exactly like what isn’t there, in every byte and 
   must(await report(meera.call, postOf(await writes(arjun, 'Look at this', [circle])), 'child_sexual'))
   await admin(world)
   const cases = await world.db.query<{ id: string }>('select id from admin_case')
+  const childId = must(await createChild(arjun, circle)).id
+  must(await allowChild(arjun, childId, circle))
+  await relativeIn(world, circle, 'Ravi')
   const theirs: Record<string, string> = {
+    newcomerId: must(await seeNewcomers(arjun)).items[0]?.id ?? '',
     invitationId: must(await seeInvitations(arjun, circle)).items[0]?.id ?? '',
     wordId: must(await arjun('keepWord', { turnId: storyId, word: 0 })).id,
     caseId: cases.rows[0]?.id ?? '',
@@ -93,7 +98,7 @@ it('what isn’t yours looks exactly like what isn’t there, in every byte and 
     letterId: must(await writeToAll(arjun, circle, 'The mangoes came.')).id,
     memoryId: must(await createMemory(arjun, memory)).id,
     readingId: must(await askFor(arjun, circle, { what: { kind: 'story', turnId: storyId }, language: 'ta-IN' })).id,
-    childId: must(await createChild(arjun, circle)).id,
+    childId,
     conversationId: must(await startHelper(arjun)).conversationId,
     draftId: must(await startDraft(arjun, [await showsPage(world, arjun)])).id,
   }

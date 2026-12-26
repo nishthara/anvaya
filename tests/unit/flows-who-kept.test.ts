@@ -1,6 +1,7 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { createChildCircles } from '../../web/src/flows/child-circles'
 import { createMyTag } from '../../web/src/flows/my-tag'
+import { createNewHere } from '../../web/src/flows/new-here'
 import { createParentRequests } from '../../web/src/flows/parent-requests'
 import { no, scripted, yes } from '../support/flows'
 
@@ -9,6 +10,10 @@ const member = (id: string) => ({ id, name: id, callName: null, joined: true, ro
 const FAMILY = { id: 'family', name: 'The family', withoutChildren: false, members: [member('arjun'), member('appa')] }
 const BUJJI = { id: 'b', name: 'Bujji', parents: [] }
 const REQUEST = { childId: 'b', name: 'Bujji', askedBy: { personId: 'meera', name: 'Meera' }, circles: [] }
+const NEW = {
+  ...{ id: 'n', child: { id: 'b', name: 'Bujji' }, circle: { id: 'family', name: 'The family' }, person: null },
+  ...{ saidYes: false, isLater: false, isUnconfirmed: false, waitsFor: [] },
+}
 
 beforeEach(() => {
   vi.useFakeTimers()
@@ -22,15 +27,17 @@ function answersOf() {
     ...{ seeProfile: yes({ id: 'arjun', name: 'Arjun' }), seeCircle: yes(FAMILY), seeCircles: list(FAMILY) },
     ...{ seeMyTag: yes({ tag: null, suggested: null }), seeCircleChildren: list(BUJJI), seeChildren: list() },
     ...{ seeChild: yes(BUJJI), seeChildCircles: list(), seeParents: list(), seeParentRequests: list(REQUEST) },
+    seeNewcomers: list(NEW),
   })
   const flows = {
     'who I am here': createMyTag(backend.call, 'family' as never),
     'where a child is': createChildCircles(backend.call, 'b' as never),
     'who asks me': createParentRequests(backend.call),
+    'who is new': createNewHere(backend.call),
   }
   return { backend, flows }
 }
-const PAGES = ['who I am here', 'where a child is', 'who asks me'] as const
+const PAGES = ['who I am here', 'where a child is', 'who asks me', 'who is new'] as const
 
 describe('a page with children of others', () => {
   it.each(PAGES)('hears it at once when one is kept out: %s', async (page) => {
@@ -38,7 +45,8 @@ describe('a page with children of others', () => {
     const flow = flows[page]
     await flow.open()
     expect(JSON.stringify(flow.now())).toContain('Bujji')
-    for (const name of ['seeCircleChildren', 'seeParentRequests'] as const) backend.answers[name] = list()
+    for (const name of ['seeCircleChildren', 'seeParentRequests', 'seeNewcomers'] as const)
+      backend.answers[name] = list()
     backend.answers.seeChild = no('not_found')
     flow.kept.look(true)
     await vi.advanceTimersByTimeAsync(0)
