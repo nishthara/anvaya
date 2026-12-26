@@ -124,6 +124,9 @@ export function createDeleteCircle(call: Call, passkeys: Passkeys, circleId: Cir
     return proof.ok ? send({ circleId, name: typed.name.trim(), proof: proof.data }) : proof
   }
 
+  /** Without a connection it may be deleted all the same, once an answer was lost. */
+  const troubleOf = (error: Refused | 'no_passkey') => (wasLost && error === 'offline' ? 'not_known' : whyNot(error))
+
   return {
     now: state.now,
     watch: state.watch,
@@ -148,7 +151,7 @@ export function createDeleteCircle(call: Call, passkeys: Passkeys, circleId: Cir
         did.set({ ...did.now(), isWorking: false, deleted: name })
         return true
       }
-      const trouble = wasLost && done.error === 'offline' ? 'not_known' : whyNot(done.error)
+      const trouble = troubleOf(done.error)
       did.set({
         ...did.now(),
         isWorking: false,

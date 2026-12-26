@@ -51,6 +51,8 @@ export {
   useChildPosts,
   useChildView,
   useChildsPhone,
+  useWhoIsHere,
+  isAnybodys,
   useChildren,
   useCircle,
   useDeleteCircle,
