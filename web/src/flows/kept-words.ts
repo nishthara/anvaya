@@ -128,7 +128,7 @@ export function createStoryWords(needs: Needs & { turnId: TurnId }): StoryWordsF
     async letGo() {
       const word = tapped.now()
       const kept = word && keptAs(word)
-      if (kept?.mine) await doesWith(word, () => call('letWordGo', { wordId: kept.id }))
+      if (word && kept?.mine) await doesWith(word, () => call('letWordGo', { wordId: kept.id }))
     },
     leave() {
       player.stop()
