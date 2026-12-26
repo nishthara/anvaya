@@ -46,6 +46,8 @@ it('Arjun gives his phone to his child, who hears Appa and gets nowhere else, un
   await told('Arjun', 'needs large letters')
   await arjun.needsLetters(16)
   await arjun.holds(390, 844)
+  // Numbers to call are for grown-ups.
+  expect(await arjun.isThere('help.need')).toBe(false)
   await arjun.taps('view.back')
 
   await arjun.taps('view.leave')
