@@ -115,7 +115,7 @@ export async function knowsOfNothing(
   const known = [
     `select 1 from turn join thread on thread.id = turn.thread_id where thread.circle_id = $1 and ${mayHear('$2', SOON)}`,
     `select 1 from post join post_circle at on at.post_id = post.id
-      where at.circle_id = $1 and (post.author_id = $2 or ${isPostOpenIn('at', SOON)}) and ${maySeePost('$2', SOON)}`,
+      where at.circle_id = $1 and (post.author_id = $2 or ${isPostOpenIn('at', '$2', SOON)}) and ${maySeePost('$2', SOON)}`,
     `select 1 from memory join memory_circle at on at.memory_id = memory.id
       where at.circle_id = $1 and (memory.owner_id = $2 or ${isOpenIn('at', SOON)}) and ${maySeeMemory('$2', SOON)}`,
     `select 1 from letter where circle_id = $1 and (${maySeeLetter('$2', '$3', SOON)} or exists (

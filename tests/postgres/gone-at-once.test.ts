@@ -90,6 +90,8 @@ describe('whoever is out has written their last', () => {
   it.each(Object.entries({ ...WRITES, ...CORE_WRITES }))('%s, while Ravi is taken out', async (_name, write) => {
     // First by itself, or a refusal would prove nothing.
     must(await write(await aFamily(database().pool, people), { ...server, ...outside }))
+    // What a worker still makes of that one would look as if Ravi had written it later.
+    await outside.settle()
     const takesOut = async ({ arjun, ravi, circle }: Family) => must(await removeMember(arjun.call, circle, ravi.id))
     expect(await arrivesLate((family) => write(family, { ...server, ...outside }), takesOut)).toEqual([])
   })

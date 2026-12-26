@@ -128,6 +128,27 @@ describe('a circle where the child is not allowed', () => {
     expect(flow.now()).toMatchObject({ trouble: null, notAllowed: [] })
   })
 
+  it('is said when whoever is asked came after the yes, and goes after a yes to them', async () => {
+    const allowed = { circleId: 'home', name: 'Home', isAllowed: true, saidYes: true, waitsFor: [] }
+    const isNew = {
+      ...{ id: 'n', child: { id: 'k', name: 'Kuttima' }, circle: { id: 'home', name: 'Home' } },
+      ...{ person: { personId: 'raman', name: 'Appa' }, saidYes: false, isLater: false },
+      ...{ isUnconfirmed: false, waitsFor: [] },
+    }
+    const other = { ...isNew, id: 'other', person: { personId: 'ravi', name: 'Ravi' } }
+    const answers = { ...notHere, seeChildCircles: list(allowed), seeNewcomers: list(other, isNew) }
+    const backend = scripted({ ...people, ...answers, letNewcomerSee: yes({ done: true }) })
+    const flow = createAsk({ call: backend.call, ...phone, start })
+    await flow.open()
+    flow.write('What did you play?')
+    await flow.send()
+    const missing = { circleId: 'home', needsMyYes: true, waitsFor: [], isNew }
+    expect(flow.now()).toMatchObject({ trouble: 'child_not_allowed', notAllowed: [missing] })
+    await flow.allowChild()
+    expect(backend.asked).toContainEqual({ name: 'letNewcomerSee', input: { childId: 'k', newcomerId: 'n' } })
+    expect([backend.times('allowChild'), backend.times('ask')]).toEqual([0, 2])
+  })
+
   it('never gets a yes that was meant for another one', async () => {
     const circles = list({ id: 'home', name: 'Home', members }, { id: 'school', name: 'School', members })
     const backend = scripted({ ...people, ...notHere, seeCircles: circles })
