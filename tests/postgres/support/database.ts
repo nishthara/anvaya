@@ -47,17 +47,21 @@ export function realDatabase({ empty = false } = {}): () => RealDatabase {
     const url = serverIn(process.env)
     url.pathname = `/${name}`
     const pool = new Pool({ connectionString: url.href, max: 20 })
-    const app = empty ? pool : new Pool({ connectionString: url.href, max: 20, options: `-c role=${APP_ROLE}` })
-    const ends = [...new Set([pool, app])].map(endsQuietly)
+    const ends = [endsQuietly(pool)]
     end = async () => {
       for (const one of ends) await one()
     }
+    let app = pool
+    if (!empty) {
+      const files = (await readdir(MIGRATIONS)).filter((file) => file.endsWith('.sql')).toSorted()
+      await oneAtATime(async () => {
+        for (const file of files) await pool.query(await readFile(join(MIGRATIONS, file), 'utf8'))
+        // One file takes a setting away for a moment, and only while nobody else is in here.
+        app = new Pool({ connectionString: url.href, max: 20, options: await asTheApp(pool) })
+      })
+      ends.push(endsQuietly(app))
+    }
     made = { pool, url, port: asPort(app), heldUp: (count) => heldUp(pool, count) }
-    if (empty) return
-    const files = (await readdir(MIGRATIONS)).filter((file) => file.endsWith('.sql')).toSorted()
-    await oneAtATime(async () => {
-      for (const file of files) await pool.query(await readFile(join(MIGRATIONS, file), 'utf8'))
-    })
     // Every other file may be first.
   }, 120_000)
   afterAll(async () => {
@@ -70,6 +74,16 @@ export function realDatabase({ empty = false } = {}): () => RealDatabase {
     if (!made) throw new Error('The database is not there yet')
     return made
   }
+}
+
+/** Taking on a role doesn't bring its own settings, such as `jit = off`. Only signing in does, as the live app does. */
+async function asTheApp(pool: Pool): Promise<string> {
+  const { rows } = await pool.query<{ setting: string }>(
+    `select unnest(setconfig) as setting from pg_db_role_setting join pg_roles on pg_roles.oid = setrole
+      where rolname = $1 and setdatabase = 0`,
+    [APP_ROLE],
+  )
+  return [`role=${APP_ROLE}`, ...rows.map(({ setting }) => setting)].map((one) => `-c ${one}`).join(' ')
 }
 
 /**

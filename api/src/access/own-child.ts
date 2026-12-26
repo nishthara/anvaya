@@ -1,6 +1,6 @@
 import type { ChildId, CircleId, PersonId } from '@anvaya/shared'
 import type { DatabasePort } from '../integrations/ports'
-import { isAllowedInAll, isParentOf } from './children-here'
+import { isAllowedInAll, isParentOf, isShownTo } from './children-here'
 import { holdEveryPlaceIn, isStillIn } from './still-in'
 
 /** Only a parent hears that a child isn't allowed somewhere. To anybody else there is no such child. */
@@ -9,6 +9,8 @@ export type NotForChild = 'not_found' | 'child_not_allowed_here'
 interface For {
   forChildId: ChildId | null | undefined
   circleIds: CircleId[]
+  /** When it is for one person: they must see the child there, or it would lie hidden from them, and nobody would know. */
+  to?: PersonId | undefined
   /** For a letter: everybody in these circles stays there meanwhile. */
   holdsEveryone?: boolean
 }
@@ -24,7 +26,7 @@ interface For {
 export async function whyNotForChild(
   tx: DatabasePort,
   adult: PersonId,
-  { forChildId, circleIds, holdsEveryone = false }: For,
+  { forChildId, circleIds, to, holdsEveryone = false }: For,
 ): Promise<NotForChild | null> {
   const isForNobody = forChildId === null || forChildId === undefined
   const isTheirs = !isForNobody && (await isParentOf(tx, adult, forChildId))
@@ -36,8 +38,11 @@ export async function whyNotForChild(
   if (holdsEveryone) await holdEveryPlaceIn(tx, circleIds)
   // Nobody else waits for whatever is just happening to the child: that alone would say that there is one.
   if (!isTheirs || !(await holdChild(tx, adult, forChildId))) return 'not_found'
-  return (await isAllowedInAll(tx, forChildId, circleIds)) ? null : 'child_not_allowed_here'
+  return (await isOpenTo(tx, forChildId, circleIds, to)) ? null : 'child_not_allowed_here'
 }
+
+const isOpenTo = async (tx: DatabasePort, childId: ChildId, circleIds: CircleId[], person: PersonId | undefined) =>
+  (await isAllowedInAll(tx, childId, circleIds)) && (!person || (await isShownTo(tx, childId, circleIds, person)))
 
 /** False when it is gone, or not theirs any more. */
 export async function holdChild(tx: DatabasePort, adult: PersonId, childId: ChildId): Promise<boolean> {

@@ -22,6 +22,8 @@ export interface CirclePage extends TimelineShown {
   /** Those whose every parent has said yes. They aren't members: show them with their parents, as in "with Meera". */
   children: ChildHere[]
   tagOff: TagOff | null
+  /** They run it, so offer `useDeleteCircle`. */
+  mayDelete: boolean
 }
 
 export interface CircleFlow extends Flow<PageState<CirclePage>> {
@@ -59,9 +61,10 @@ export function createCircle({ call, circleId, everyMs }: CircleNeeds): CircleFl
   const tagOff = hold<TagOff | null>(null)
   const state = madeOf([page, older, tagOff], (): PageState<CirclePage> => {
     const now = page.now()
-    return now.show === 'ready'
-      ? { show: 'ready', data: { ...now.data, ...timelineOf(older), tagOff: tagOff.now() } }
-      : now
+    if (now.show !== 'ready') return now
+    const { me, circle } = now.data
+    const mayDelete = circle.members.some(({ id, role }) => id === me.id && role === 'core')
+    return { show: 'ready', data: { ...now.data, ...timelineOf(older), tagOff: tagOff.now(), mayDelete } }
   })
 
   async function takeOffTag(personId: PersonId): Promise<boolean> {

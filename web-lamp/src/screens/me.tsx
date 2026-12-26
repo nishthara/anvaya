@@ -4,7 +4,6 @@ import type { ProfileState } from '../../../web/src/flows'
 import { useLanguage } from '../copy'
 import { CheckNote } from '../parts/check-note'
 import { Choice, Field, LanguageChoice } from '../parts/fields'
-import { NeedHelp } from '../parts/help'
 import { MayAi } from '../parts/may-ai'
 import { NotNow, Page } from '../parts/page'
 import { figureOf } from '../puppets/who'
@@ -60,14 +59,19 @@ export function MeScreen() {
           <Link to="/me/blocked" className="word" lang={langs.blocking.title} data-step="blocking.open">
             {copy.blocking.title}
           </Link>
+          <Link to="/me/deleted-circles" className="word" lang={langs.deletedCircles.title} data-step="deleted.open">
+            {copy.deletedCircles.title}
+          </Link>
           <button className="word" disabled={isBusy} onClick={() => void flow.signOut()} data-step="me.sign-out">
             {copy.me.signOut}
           </button>
+          <Link to="/me/close" className="word" data-step="account.close">
+            {copy.closeAccount.open}
+          </Link>
         </div>
       </div>
       <div className="stack roomy aside">
         <Fields state={state} flow={flow} />
-        <NeedHelp />
       </div>
     </Page>
   )

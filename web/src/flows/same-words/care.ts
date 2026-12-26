@@ -67,7 +67,7 @@ export const care = {
       nobody_else_runs: 'Nobody else runs this circle. Let somebody else run it first, or delete it.',
       five_run_it: "Five people run this circle already. There can't be more.",
       not_joined: 'Only somebody who has joined can run a circle.',
-      offline: 'No connection. Nothing has changed.',
+      offline: 'No connection. Please try again once you are online.',
       signed_out: 'You were signed out. Please load this page again.',
       not_found: "That isn't possible here any more.",
       failed: "That didn't work. Please try again in a moment.",

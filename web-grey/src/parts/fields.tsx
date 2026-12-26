@@ -3,10 +3,18 @@ import type { ComponentProps, ReactNode } from 'react'
 import { useLanguage } from '../copy'
 import { languagesIn } from '../languages'
 
-function Labelled({ label, hint, children }: { label: string; hint?: string | undefined; children: ReactNode }) {
+interface LabelledProps {
+  label: string
+  labelLang?: string | undefined
+  hint?: string | undefined
+  children: ReactNode
+}
+function Labelled({ label, labelLang, hint, children }: LabelledProps) {
   return (
     <label className="col tight">
-      <span className="small soft">{label}</span>
+      <span className="small soft" lang={labelLang}>
+        {label}
+      </span>
       {children}
       {hint && <span className="small soft">{hint}</span>}
     </label>
@@ -15,15 +23,17 @@ function Labelled({ label, hint, children }: { label: string; hint?: string | un
 
 interface FieldProps extends Omit<ComponentProps<'input'>, 'onChange' | 'value' | 'className'> {
   label: string
+  /** For words that only a person translates, so that a screen reader says them right. */
+  labelLang?: string | undefined
   hint?: string
   value: string
   change: (value: string) => void
   step?: string
 }
 
-export function Field({ label, hint, change, step, ...rest }: FieldProps) {
+export function Field({ label, labelLang, hint, change, step, ...rest }: FieldProps) {
   return (
-    <Labelled label={label} hint={hint}>
+    <Labelled label={label} labelLang={labelLang} hint={hint}>
       <input
         className="field"
         {...rest}

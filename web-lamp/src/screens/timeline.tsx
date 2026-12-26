@@ -5,7 +5,6 @@ import { useKept, useTimeline, whoHas } from '../../../web/src/flows'
 import type { TimelinePage } from '../../../web/src/flows'
 import { useLanguage, useWords } from '../copy'
 import { happenedOn } from '../../../web-grey/src/dates'
-import { NeedHelp } from '../parts/help'
 import { Phase } from '../parts/lit'
 import { Older } from '../parts/older'
 import { ListNotNow, NotNow, Page } from '../parts/page'
@@ -46,7 +45,6 @@ export function TimelineScreen({ opened }: { opened: { from: string; it: ReactNo
       <Find find={(search) => void flow.find(search)} />
       <Shown page={state.data} flow={flow} />
       <Older more={more} show={() => void flow.more()} />
-      <NeedHelp />
     </Page>
   )
 }

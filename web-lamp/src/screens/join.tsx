@@ -5,6 +5,7 @@ import { useLanguage, useWords } from '../copy'
 import { Field } from '../parts/fields'
 import { NotNow, Page } from '../parts/page'
 import { PasskeyInstead, RecoveryCode } from '../parts/passkey'
+import { Forgotten } from '../parts/forgotten'
 import { SignInForm } from '../parts/sign-in-form'
 import { goTo } from '../../../web-grey/src/router'
 
@@ -64,7 +65,12 @@ function Invitation({ state, flow }: { state: Invited; flow: Flow }) {
       scene={<p>{copy.join.text({ circle: invitation.circleName, name: invitation.name })}</p>}
     >
       {me && <WithAccount name={me.name} state={state} flow={flow} />}
-      {!me && hasAccount && <SignInForm done={() => void flow.open()} />}
+      {!me && hasAccount && (
+        <>
+          <SignInForm done={() => void flow.open()} />
+          <Forgotten />
+        </>
+      )}
       {!me && !hasAccount && <NewAccount state={state} flow={flow} />}
       <div className="stack tight">
         {!me && (

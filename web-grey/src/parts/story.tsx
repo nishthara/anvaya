@@ -1,9 +1,10 @@
 import type { PersonId, Turn } from '@anvaya/shared'
-import { lineAt, nameIn } from '../../../web/src/flows'
-import type { GatheringPage, Part, useGathering, Watching, Words } from '../../../web/src/flows'
+import { nameIn } from '../../../web/src/flows'
+import type { GatheringPage, Part, useGathering, Watching } from '../../../web/src/flows'
 import { useLanguage, useWords } from '../copy'
 import { Link } from '../router'
 import { Opens } from './calm'
+import { Captions } from './captions'
 import { CheckNote } from './check-note'
 import { DeleteMine } from './delete-mine'
 import { Face } from './face'
@@ -102,7 +103,15 @@ function Told(props: ToldProps) {
         <Teller {...props} name={name} />
         <SoundTrouble sound={page.sound} what={story.id} />
         {story.text === null ? (
-          <Captions words={part.words} atMs={playsAt(page.sound, story)} isMain={isMain} />
+          <Captions
+            key={story.id}
+            story={story}
+            circleId={page.circleId}
+            words={part.words}
+            atMs={playsAt(page.sound, story)}
+            isMain={isMain}
+            quiet={flow.quiet}
+          />
         ) : (
           <p className="quote">{story.text}</p>
         )}
@@ -179,47 +188,6 @@ function Teller({ story, part: { thread }, page: { sound, me }, flow, isMain, na
 }
 
 const isHeard = ({ speakerConfirmed, check }: Turn) => speakerConfirmed && (!check || check.status === 'fine')
-
-/** Folded for what was added, so that nobody has to read a whole family to reach the end. */
-function Captions({ isMain, ...rest }: { words: Words; atMs: number | null; isMain: boolean }) {
-  const copy = useWords()
-  if (isMain) return <Lines {...rest} />
-  return (
-    <details className="help">
-      <summary>{copy.gathering.words}</summary>
-      <div className="col">
-        <Lines {...rest} />
-      </div>
-    </details>
-  )
-}
-
-function Lines({ words, atMs }: { words: Words; atMs: number | null }) {
-  const copy = useWords()
-  if (words.is !== 'ready') {
-    return (
-      <p role="status" className="soft" data-step="listen.words">
-        {copy.listen.words[words.is]}
-      </p>
-    )
-  }
-  const now = atMs === null ? -1 : lineAt(words.lines, atMs)
-  return (
-    <div className="col" data-step="listen.words">
-      <ol className="col captions">
-        {words.lines.map((line, n) => (
-          <li key={line.startMs} aria-current={n === now || undefined}>
-            <p className="said" lang={words.language}>
-              {line.words.map(({ text }) => text).join(' ')}
-            </p>
-            {line.translation && <p className="soft">{line.translation}</p>}
-          </li>
-        ))}
-      </ol>
-      <p className="small soft">{words.lines.length === 0 ? copy.listen.noWords : copy.listen.byAi}</p>
-    </div>
-  )
-}
 
 /** Away from "Add your side", which everybody hears. */
 function SayTo({ part: { thread, maySayTo }, page: { members } }: Pick<Props, 'part' | 'page'>) {

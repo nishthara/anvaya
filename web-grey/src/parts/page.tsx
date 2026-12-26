@@ -14,13 +14,16 @@ interface PageProps {
   heading?: ReactNode
   back?: string
   bar?: boolean
+  /** Only for a moment, so it has nothing but its title. Every other page ends with "Need help?". */
+  isLoading?: boolean
   /** Beside the title. */
   corner?: ReactNode
   className?: string
   children?: ReactNode
 }
 
-export function Page({ title, heading = title, back, bar = false, corner, className = '', children }: PageProps) {
+export function Page(props: PageProps) {
+  const { title, heading = title, back, bar = false, isLoading = false, corner, className = '', children } = props
   const copy = useWords()
   const top = useRef<HTMLHeadingElement>(null)
   // A screen reader then says where they are, as it does for a new page.
@@ -46,7 +49,7 @@ export function Page({ title, heading = title, back, bar = false, corner, classN
           {corner}
         </div>
         {children}
-        {bar && <NeedHelp />}
+        {!isLoading && <NeedHelp />}
       </main>
       {bar && <Bar />}
     </>
@@ -91,12 +94,27 @@ function Gone() {
   )
 }
 
+function OtherWaysIn() {
+  const copy = useWords()
+  return (
+    <>
+      <Link to="/come-back" className="plain" data-step="come-back.open">
+        {copy.comeBack.open}
+      </Link>
+      <p className="small soft middle">{copy.signIn.newHere}</p>
+      <Link to="/sign-up" className="plain" data-step="sign-up.open">
+        {copy.signUp.open}
+      </Link>
+    </>
+  )
+}
+
 /** While something loads, or when it can't be shown. Whoever is signed out signs in here, and stays where they were going. */
 export function NotNow({ show, again }: { show: 'loading' | 'gone' | PageTrouble; again: () => void }) {
   const copy = useWords()
   if (show === 'loading') {
     return (
-      <Page title={copy.loading} className="middle">
+      <Page title={copy.loading} className="middle" isLoading>
         {null}
       </Page>
     )
@@ -105,15 +123,7 @@ export function NotNow({ show, again }: { show: 'loading' | 'gone' | PageTrouble
     return (
       <Page title={copy.signIn.title}>
         <p className="soft">{copy.signIn.text}</p>
-        <SignInForm done={again} />
-        <Link to="/come-back" className="plain" data-step="come-back.open">
-          {copy.comeBack.open}
-        </Link>
-        <p className="small soft middle">{copy.signIn.newHere}</p>
-        <Link to="/sign-up" className="plain" data-step="sign-up.open">
-          {copy.signUp.open}
-        </Link>
-        <NeedHelp />
+        <SignInForm done={again} below={<OtherWaysIn />} />
       </Page>
     )
   }
@@ -127,7 +137,6 @@ export function NotNow({ show, again }: { show: 'loading' | 'gone' | PageTrouble
           {copy.tryAgain}
         </button>
       )}
-      <NeedHelp />
     </Page>
   )
 }

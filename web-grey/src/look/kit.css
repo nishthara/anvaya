@@ -119,6 +119,18 @@ svg {
 .end {
   margin-top: auto;
 }
+.in-place {
+  display: contents;
+}
+.not-yet {
+  visibility: hidden;
+  animation: be-there 0s 2s forwards;
+}
+@keyframes be-there {
+  to {
+    visibility: visible;
+  }
+}
 .medium {
   font-size: 1.6rem;
 }

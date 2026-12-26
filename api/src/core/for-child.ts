@@ -1,10 +1,10 @@
 import type { Check, ForChild, TextFrom, Wait } from '@anvaya/shared'
-import { isParent, isUnanswered, mayReadNameOnTurn } from '../access/children-here'
+import { isParent, isHiddenFrom, mayReadNameOnTurn } from '../access/children-here'
 
 const IS_NAMED = {
   post: () => 'true',
   letter: (viewer: ForViewer) => `(letter.from_id = ${viewer}
-    or not (letter.is_nameless or ${isUnanswered('letter.child_id', 'letter.circle_id')}))`,
+    or not (letter.is_nameless or ${isHiddenFrom('letter.child_id', 'letter.circle_id', viewer)}))`,
   turn: (viewer: ForViewer) => mayReadNameOnTurn(viewer),
 }
 type ForViewer = `$${number}` | 'null'

@@ -1,6 +1,7 @@
 import { ChildId, CircleId, LetterId, MemoryId, PostId, ThreadId, TurnId } from '@anvaya/shared'
+import { Fragment } from 'react'
 import type { ReactNode } from 'react'
-import { useChildsPhone } from '../../web/src/flows'
+import { isAnybodys, useChildsPhone, useWhoIsHere } from '../../web/src/flows'
 import { useLanguage } from './copy'
 import { NothingHere } from './parts/nothing-here'
 import { useAddress } from './router'
@@ -17,6 +18,8 @@ import { CloseAccountScreen } from './screens/close-account'
 import { ComeBackScreen } from './screens/come-back'
 import { CircleScreen } from './screens/circle'
 import { ForTheShelfScreen } from './screens/for-the-shelf'
+import { DeleteCircleScreen } from './screens/delete-circle'
+import { DeletedCirclesScreen } from './screens/deleted-circles'
 import { GatheringScreen } from './screens/gathering'
 import { CirclesScreen } from './screens/circles'
 import { HomeScreen } from './screens/home'
@@ -28,6 +31,7 @@ import { MyTagScreen } from './screens/my-tag'
 import { MyVoiceScreen } from './screens/my-voice'
 import { NewMemoryScreen } from './screens/new-memory'
 import { NewPasswordScreen } from './screens/new-password'
+import { OurWordsScreen } from './screens/our-words'
 import { PostScreen } from './screens/post'
 import { ReportScreen } from './screens/report'
 import { ReportsScreen } from './screens/reports'
@@ -47,6 +51,7 @@ const PLACES = new Map<string, ReactNode>([
   ['/me/memory', <NewMemoryScreen key="/me/memory" />],
   ['/me/voice', <MyVoiceScreen key="/me/voice" />],
   ['/letters', <LettersScreen key="/letters" />],
+  ['/me/deleted-circles', <DeletedCirclesScreen key="/me/deleted-circles" />],
   ['/me/close', <CloseAccountScreen key="/me/close" />],
   ['/come-back', <ComeBackScreen key="/come-back" />],
   ['/me/ways-in', <WaysInScreen key="/me/ways-in" />],
@@ -62,6 +67,8 @@ const PLACES = new Map<string, ReactNode>([
 const OF_A_CIRCLE = new Map<string | undefined, typeof CircleScreen>([
   ['care', CareScreen],
   ['invite', InviteScreen],
+  ['words', OurWordsScreen],
+  ['delete', DeleteCircleScreen],
   ['aloud', AloudScreen],
   ['who', MyTagScreen],
 ])
@@ -71,7 +78,18 @@ export function App() {
   const isAChilds = useChildsPhone()
   // Or English is there for a moment, before the words of another language.
   if (!isReady) return null
-  return isAChilds ? <ChildViewScreen /> : <Place />
+  return isAChilds ? <ChildViewScreen /> : <TheirPlace />
+}
+
+/** What somebody typed into a page goes with them. */
+function TheirPlace() {
+  const { pathname } = new URL(useAddress(), window.location.origin)
+  const who = useWhoIsHere()
+  return (
+    <Fragment key={isAnybodys(pathname) ? 'anybody' : who}>
+      <Place />
+    </Fragment>
+  )
 }
 
 function Place() {

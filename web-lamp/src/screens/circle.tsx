@@ -4,10 +4,9 @@ import type { ReactNode } from 'react'
 import { useCircle } from '../../../web/src/flows'
 import type { CirclePage } from '../../../web/src/flows'
 import { Link } from '../../../web-grey/src/router'
-import { useWords } from '../copy'
+import { useLanguage, useWords } from '../copy'
 import { CheckNote } from '../parts/check-note'
 import { CirclesChildren } from '../parts/circles-children'
-import { NeedHelp } from '../parts/help'
 import { Icon } from '../parts/icons'
 import { Older } from '../parts/older'
 import { ListNotNow, NotNow, Page } from '../parts/page'
@@ -25,7 +24,7 @@ interface CircleProps {
 }
 
 export function CircleScreen({ circleId, opened }: CircleProps) {
-  const copy = useWords()
+  const [{ words: copy, langs }] = useLanguage()
   const [state, flow] = useCircle(circleId)
   if (state.show !== 'ready') {
     const isNot = { show: state.show, again: () => void flow.open() }
@@ -37,7 +36,7 @@ export function CircleScreen({ circleId, opened }: CircleProps) {
       </Page>
     )
   }
-  const { me, circle, children, timeline, more, tagOff } = state.data
+  const { me, circle, children, timeline, more, tagOff, mayDelete } = state.data
   const foot = circle.members.length > 1 && (
     <Link to={`/ask?circle=${circleId}`} className="foot">
       <Icon name="lamp" />
@@ -73,8 +72,17 @@ export function CircleScreen({ circleId, opened }: CircleProps) {
           {copy.tag.open}
         </Link>
         <WrongName kind="circle" id={circle.id} />
+        {mayDelete && (
+          <Link
+            to={`/circles/${circleId}/delete`}
+            className="word"
+            lang={langs.deleteCircle.open}
+            data-step="circle.delete"
+          >
+            {copy.deleteCircle.open}
+          </Link>
+        )}
       </div>
-      <NeedHelp />
     </Page>
   )
 }
