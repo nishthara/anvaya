@@ -16,6 +16,7 @@ export const saying = {
     sent: say('Sent. Only {name} hears it.'),
     /** Instead of `sent`, while they haven't joined. */
     kept: say('It is kept for {name}, who can hear it after joining. Nobody else can.'),
+    back: 'Back to the story',
     trouble: {
       offline: 'No connection. What you said is still here.',
       signed_out: 'You were signed out. Sign in, and it goes. What you said is still here.',

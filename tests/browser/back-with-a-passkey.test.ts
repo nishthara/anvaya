@@ -1,7 +1,7 @@
 import { expect, it } from 'vitest'
 import { createChild } from '../support/children'
 import { ARJUN, arjunStartsACircle, must } from '../support/people'
-import { signsIn } from './support/play'
+import { choosesHowLong, signsIn } from './support/play'
 import { playsWithTwoPhones } from './support/two-phones'
 
 const played = playsWithTwoPhones('back')
@@ -22,6 +22,7 @@ it('Arjun takes his phone back from his child with a passkey, and nobody else ca
   const givesIt = async () => {
     await arjun.open(`${origin}/children/${child.id}`)
     await arjun.taps('child.hand-over')
+    await choosesHowLong(arjun)
     await arjun.taps('view.open')
     await arjun.taps('view.leave')
     await arjun.sees('view.passkey')

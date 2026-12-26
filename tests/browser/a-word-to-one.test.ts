@@ -1,5 +1,6 @@
 import { expect, it } from 'vitest'
 import { ask, must, QUESTION } from '../support/people'
+import { BAD } from '../support/safety'
 import { arjunAndPaati, fitsLargeLetters } from './support/family'
 import { playsWithTwoPhones } from './support/two-phones'
 
@@ -35,6 +36,13 @@ it('Arjun says something only to Paati about her story, and she deletes it for e
   await told('Arjun', 'has said it')
   await arjun.taps('say-to.back')
   await expect.poll(() => arjun.tab.run('document.body.innerText')).toContain('Thank you, Paati')
+  // What isn't found fine reaches nobody, and the page never says that it did.
+  await arjun.taps('say-to.open')
+  await arjun.taps('say-to.write')
+  await arjun.types('say-to.words', `Not this ${BAD}`)
+  await arjun.taps('say-to.send')
+  await arjun.sees('say-to.back')
+  expect(await arjun.tab.run(`document.querySelector('h1').textContent`)).toBe('Only you see it for now')
   await paati.open(`${origin}/threads/${threadId}`)
   await paati.sees('mine.delete')
   await expect.poll(() => paati.tab.run('document.body.innerText')).toContain('Thank you, Paati')
@@ -44,5 +52,5 @@ it('Arjun says something only to Paati about her story, and she deletes it for e
   expect(await paati.says('mine.deleted')).toBe('It is deleted.')
   await told('Kamala', 'has deleted her story')
   const kinds = must(await call('seeThread', { threadId })).turns.map(({ kind }) => kind)
-  expect(kinds).toEqual(['question', 'reply'])
+  expect(kinds).toEqual(['question', 'reply', 'reply'])
 }, 180_000)

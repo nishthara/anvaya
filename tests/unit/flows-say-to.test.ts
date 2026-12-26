@@ -33,7 +33,7 @@ describe('a word only to one person', () => {
     flow.write(' Thank you, Appa ')
     await flow.send()
     const said = { kind: 'text', text: 'Thank you, Appa' }
-    expect(backend.asked).toContainEqual({ name: 'reply', input: { threadId: 't1', said } })
+    expect(backend.asked).toContainEqual({ name: 'reply', input: { threadId: 't1', said, onlyAsReply: true } })
     expect(flow.now()).toMatchObject({ show: 'sent', to: appa, threadId: 't1', check: null })
 
     const his = await opened({}, { me: 'raman' })
@@ -73,7 +73,7 @@ describe('a word only to one person', () => {
     flow.allowAi(false)
     await Promise.all([flow.send(), flow.send()])
     expect(backend.asked.filter(({ name }) => name === 'reply')).toEqual([
-      { name: 'reply', input: { threadId: 't1', said: { kind: 'audio', audioId: 'a1' } } },
+      { name: 'reply', input: { threadId: 't1', said: { kind: 'audio', audioId: 'a1' }, onlyAsReply: true } },
     ])
   })
 

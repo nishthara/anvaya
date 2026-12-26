@@ -3,7 +3,6 @@ import { circlesInOrder, useHome } from '../../../web/src/flows'
 import { useWords } from '../copy'
 import { Puppet } from '../puppets/puppet'
 import { figureOf } from '../puppets/who'
-import { NeedHelp } from '../parts/help'
 import { NotNow, Page } from '../parts/page'
 import { Link } from '../../../web-grey/src/router'
 
@@ -32,7 +31,6 @@ export function CirclesScreen() {
           <OneCircle key={circle.id} circle={circle} flow={flow} isBusy={pinning.is === 'working'} />
         ))}
       </ul>
-      <NeedHelp />
     </Page>
   )
 }
