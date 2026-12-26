@@ -49,7 +49,7 @@ function One({ word, page: { sound, doing }, flow }: { word: KeptWord; page: Our
           what={id}
           label={copy.hearOne({ word: text })}
           play={() => void flow.play(word)}
-          stop={() => undefined}
+          stop={flow.quiet}
         />
       </div>
       <SoundTrouble sound={sound} what={id} />

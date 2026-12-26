@@ -48,6 +48,8 @@ journey(
 
     say('A plain yes isn’t enough, because Appa’s story is in it.')
     expect((await arjun.does('seeClosure', { circleId: circle.id })).needs).toBe('name_and_proof')
+    // What it needs would say that something is in it, so only whoever could close it hears that.
+    for (const somebody of [meera, nila, vikram]) await somebody.cannot('seeClosure', { circleId: circle.id })
     await arjun.cannot('closeCircle', { circleId: circle.id }, 'circle_not_empty')
     const invitation = await invites(arjun, circle, 'Suresh')
 

@@ -2,6 +2,7 @@ import type { CircleId, Turn } from '@anvaya/shared'
 import { lineAt, useStoryWords } from '../../../web/src/flows'
 import type { StoryWords, Words } from '../../../web/src/flows'
 import { useWords } from '../copy'
+import { SoundTrouble } from './sound'
 
 interface CaptionsProps {
   story: Turn
@@ -61,11 +62,11 @@ function Written({ story, circleId, words: { lines, language }, atMs, quiet }: L
         const from = starts[n] ?? 0
         const isOpen = page?.tapped && page.tapped.at >= from && page.tapped.at < from + line.words.length
         return (
-          <li key={line.startMs} aria-current={n === now || undefined}>
+          <li key={from} aria-current={n === now || undefined}>
             <p className="said" lang={language}>
               {line.words.map((word, inLine) => (
                 <Word
-                  key={word.startMs}
+                  key={from + inLine}
                   text={word.text}
                   isSuggested={meanings.has(from + inLine)}
                   isOpen={page?.tapped?.at === from + inLine}
@@ -114,7 +115,7 @@ interface CardProps {
   language: string
   flow: ReturnType<typeof useStoryWords>[1]
 }
-function WordCard({ page: { tapped, circle, doing }, meaning, language, flow }: CardProps) {
+function WordCard({ page: { tapped, circle, sound, doing }, meaning, language, flow }: CardProps) {
   const { ourWords: copy } = useWords()
   if (!tapped) return null
   const isWorking = doing.is === 'working'
@@ -130,6 +131,7 @@ function WordCard({ page: { tapped, circle, doing }, meaning, language, flow }: 
           {copy.hear}
         </button>
       </div>
+      <SoundTrouble sound={sound} what={String(tapped.at)} />
       {means !== null && (
         <p>
           <span className="small soft">{copy.meaning}</span> {means}

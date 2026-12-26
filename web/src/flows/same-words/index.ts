@@ -1,7 +1,7 @@
 import { admin } from './admin'
 import { agreeing } from './agreeing'
-import { children } from './children'
 import { backAndGone } from './back-and-gone'
+import { children } from './children'
 import { deleteMine } from './delete-mine'
 import { deleting } from './deleting'
 import { help } from './help'

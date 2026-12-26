@@ -56,6 +56,8 @@ export {
   useChildView,
   useChildsPhone,
   useCloseAccount,
+  useWhoIsHere,
+  isAnybodys,
   useChildren,
   useCircle,
   useDeleteCircle,

@@ -48,6 +48,8 @@ export interface OurWords {
 
 export interface OurWordsFlow extends KeptPage<OurWords> {
   play: (word: KeptWord) => Promise<void>
+  /** Stops the word, also while it is being made ready. */
+  quiet: () => void
   letGo: (id: WordId) => Promise<void>
 }
 
@@ -100,6 +102,11 @@ export function createStoryWords(needs: Needs & { turnId: TurnId }): StoryWordsF
   const { page, player, doing, words, does, close } = createKept(needs)
   const tapped = hold<SaidWord | null>(null)
   const keptAs = (word: SaidWord) => words().find((one) => isSame(one, turnId, word)) ?? null
+  /** A refusal that comes after another word was tapped isn't about that one. */
+  const doesWith = async (word: SaidWord, ask: () => Promise<Result<unknown>>) => {
+    await does(ask)
+    if (tapped.now()?.at !== word.at && doing.now().is === 'refused') doing.set(NOTHING)
+  }
   const state = madeOf([page, player, doing, tapped], (): PageState<StoryWords> => {
     const seen = page.now()
     if (seen.show !== 'ready') return seen
@@ -116,12 +123,12 @@ export function createStoryWords(needs: Needs & { turnId: TurnId }): StoryWordsF
     },
     async keep() {
       const word = tapped.now()
-      if (word) await does(() => call('keepWord', { turnId, word: word.at }))
+      if (word) await doesWith(word, () => call('keepWord', { turnId, word: word.at }))
     },
     async letGo() {
       const word = tapped.now()
       const kept = word && keptAs(word)
-      if (kept?.mine) await does(() => call('letWordGo', { wordId: kept.id }))
+      if (word && kept?.mine) await doesWith(word, () => call('letWordGo', { wordId: kept.id }))
     },
     leave() {
       player.stop()
@@ -145,6 +152,7 @@ export function createOurWords(needs: Needs): OurWordsFlow {
     async play(word) {
       await player.play(word.id, voiceOf(call, word.turnId), word)
     },
+    quiet: player.stop,
     async letGo(id) {
       if (words().some((one) => one.id === id && one.mine)) await does(() => call('letWordGo', { wordId: id }))
     },

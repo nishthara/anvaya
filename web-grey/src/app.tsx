@@ -1,6 +1,7 @@
 import { ChildId, CircleId, LetterId, MemoryId, PostId, ThreadId, TurnId } from '@anvaya/shared'
+import { Fragment } from 'react'
 import type { ReactNode } from 'react'
-import { useChildsPhone } from '../../web/src/flows'
+import { isAnybodys, useChildsPhone, useWhoIsHere } from '../../web/src/flows'
 import { useLanguage } from './copy'
 import { NothingHere } from './parts/nothing-here'
 import { useAddress } from './router'
@@ -75,7 +76,18 @@ export function App() {
   const isAChilds = useChildsPhone()
   // Or English is there for a moment, before the words of another language.
   if (!isReady) return null
-  return isAChilds ? <ChildViewScreen /> : <Place />
+  return isAChilds ? <ChildViewScreen /> : <TheirPlace />
+}
+
+/** What somebody typed into a page goes with them. */
+function TheirPlace() {
+  const { pathname } = new URL(useAddress(), window.location.origin)
+  const who = useWhoIsHere()
+  return (
+    <Fragment key={isAnybodys(pathname) ? 'anybody' : who}>
+      <Place />
+    </Fragment>
+  )
 }
 
 function Place() {
