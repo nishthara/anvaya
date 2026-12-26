@@ -14,7 +14,7 @@ import {
 import type { Action, ActionsOn, PersonId, ThingKind } from '@anvaya/shared'
 import type { DatabasePort } from '../integrations/ports'
 import { isParentOf } from './children-here'
-import { MAY_BRING_BACK } from './closed-circles'
+import { mayBringBack } from './closed-circles'
 import { isKeptFrom, isTalking, isTheirOwn, isWaiting, mayHear } from './hearing'
 import { maySeeLetter } from './seeing-letters'
 import { maySeeMedia } from './seeing-media'
@@ -85,7 +85,7 @@ const RULES: Record<Action, Rule> = {
   correct_member: isCore,
   change_circle: isCore,
   close_circle: isCore,
-  bring_circle_back: ranItWhenClosed,
+  bring_circle_back: ({ db }, personId, id) => mayBringBack(db, personId, id),
   delete: hasTold,
   see_media: maySee,
   change_media: isOwner,
@@ -159,17 +159,6 @@ async function isCore({ db }: Asked, personId: PersonId, circleId: string): Prom
   const rows = await db.query(
     `select 1 from circle_member
       where circle_id = $1 and person_id = $2 and role = 'core' and removed_at is null`,
-    [circleId, personId],
-  )
-  return rows.length > 0
-}
-
-/** An admin may have closed it since. Then nobody can bring it back before that has ended. */
-async function ranItWhenClosed({ db }: Asked, personId: PersonId, circleId: string): Promise<boolean> {
-  if (!CircleId.safeParse(circleId).success) return false
-  const rows = await db.query(
-    `select 1 from circle join circle_member place on place.circle_id = circle.id
-      where circle.id = $1 and place.person_id = $2 and ${MAY_BRING_BACK}`,
     [circleId, personId],
   )
   return rows.length > 0

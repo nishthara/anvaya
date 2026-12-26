@@ -6,14 +6,15 @@ export const deleting = {
   deleteCircle: byPeople({
     open: 'Delete this circle',
     title: say('Delete {circle}?'),
-    goes: 'It goes at once, for everybody in it.',
+    /** Always all of this, whatever `needs` is. */
+    goes: "Everything in it goes at once, for everybody, also what you can't see yourself.",
     /** Beside `goes`. The other one is for when no number of days was chosen. */
     back: say(
-      'For {days} days, everybody who runs it now can bring it back. After that, what is in it is deleted for good.',
+      'For {days} days, everybody who runs it now can bring it back. After that, all of it is deleted for good.',
     ),
     backAnyTime: 'Everybody who runs it now can bring it back.',
     ends: "These don't come back with it: invitations, questions sent by link, letters on their way, lent voices, and what was shared there for a child.",
-    keeps: 'Everybody keeps their own posts, and the letters that they got.',
+    keeps: 'Everybody keeps their own posts, and the letters that were sent to them alone.',
     name: say('Type {circle} to be sure.'),
     password: 'Your password',
     yes: 'Yes, delete it',
@@ -42,7 +43,7 @@ export const deleting = {
     sure: {
       title: say('Bring {circle} back?'),
       who: 'Everybody who was in it then is in it again, and finds what was there.',
-      children: 'A child is shown there only after a new yes from each parent.',
+      children: 'A child is shown there only after a new yes from each parent, and then everybody there can see them.',
       yes: 'Yes, bring it back',
       no: 'No, leave it',
     },

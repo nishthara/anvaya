@@ -25,7 +25,7 @@ export type DeleteCircleState =
   | {
       show: 'ask'
       name: string
-      /** `yes`: they know of nothing in it, so a plain yes is enough. */
+      /** Never say that a circle is empty, or that something may be hidden: `yes` says nothing about either. */
       needs: 'yes' | 'name_and_proof'
       /** For `password`, ask for it. For `passkey` there is nothing to type: the phone asks them. */
       provesBy: 'password' | 'passkey'
@@ -65,8 +65,8 @@ export function createDeleteCircle(call: Call, passkeys: Passkeys, circleId: Cir
       ...[call('seeCircle', { circleId }), call('seeClosure', { circleId }), call('seeWaysIn', {})],
     )
     if (!all.ok) return all
-    const [{ name }, { isEmpty, keptForDays }, { hasPassword }] = all.data
-    return { ok: true, data: { name, isEmpty, keptForDays, provesBy: hasPassword ? 'password' : 'passkey' } as const }
+    const [{ name }, { needs, keptForDays }, { hasPassword }] = all.data
+    return { ok: true, data: { name, needs, keptForDays, provesBy: hasPassword ? 'password' : 'passkey' } as const }
   })
   const did = hold({
     isWorking: false,
@@ -79,9 +79,8 @@ export function createDeleteCircle(call: Call, passkeys: Passkeys, circleId: Cir
     if (deleted !== null) return { show: 'deleted', name: deleted }
     const seen = page.now()
     if (seen.show !== 'ready') return seen
-    const { isEmpty, ...about } = seen.data
-    const needs = isEmpty && !hasSomething ? 'yes' : 'name_and_proof'
-    return { show: 'ask', ...about, needs, isWorking, trouble }
+    const needs = hasSomething ? 'name_and_proof' : seen.data.needs
+    return { show: 'ask', ...seen.data, needs, isWorking, trouble }
   })
 
   async function prove(password: string | undefined): Promise<Answer<Proof>> {

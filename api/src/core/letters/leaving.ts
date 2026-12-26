@@ -41,6 +41,12 @@ export async function stopLettersFor(
   )
 }
 
+/** A circle closes. What was on its way there never lands, and its sender keeps it. The circle is locked already. */
+export async function stopLettersIn(tx: DatabasePort, circleId: CircleId, now: Date): Promise<void> {
+  await stop(tx, 'letter.circle_id = $2', now, [circleId])
+  await stopWaiting(tx, 'letter.circle_id = $1', circleId, now)
+}
+
 /**
  * The circle must be locked `for update` by now. Letters to everyone go with it. Those on their way are stopped, and so
  * are those that still waited for their sender: without a circle nobody could say yes any more. What has landed with one
@@ -58,8 +64,7 @@ export async function forgetLettersIn(
   )
   const idsOf = (toEveryone: boolean) => all.filter((one) => one.toEveryone === toEveryone).map(({ id }) => id)
   const readers = await deleteLetters(tx, trash, idsOf(true))
-  await stop(tx, 'letter.circle_id = $2', now, [circleId])
-  await stopWaiting(tx, 'letter.circle_id = $1', circleId, now)
+  await stopLettersIn(tx, circleId, now)
   return [...readers, ...(await deleteNobodys(tx, trash, idsOf(false)))]
 }
 

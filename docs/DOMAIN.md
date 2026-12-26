@@ -155,29 +155,30 @@ The last column has the name each request goes by in the contract.
 
 ### Me
 
-|        | Address                   |                                                              | Name              |
-| ------ | ------------------------- | ------------------------------------------------------------ | ----------------- |
-| GET    | /me                       |                                                              | `seeProfile`      |
-| PUT    | /me                       |                                                              | `updateProfile`   |
-| POST   | /me/closure               |                                                              | `closeAccount`    |
-| GET    | /me/consents              | AI and a lent voice, each with `granted` and `changedAt`     | `seeConsents`     |
-| PUT    | /me/consents/{kind}       | For AI only                                                  | `setConsent`      |
-| GET    | /me/ways-in               |                                                              | `seeWaysIn`       |
-| POST   | /me/proofs                |                                                              | `startProof`      |
-| POST   | /me/passkeys              |                                                              | `finishPasskey`   |
-| POST   | /me/passkeys/options      |                                                              | `startPasskey`    |
-| POST   | /me/recovery-codes        |                                                              | `newRecoveryCode` |
-| POST   | /me/passkeys/{id}/closure |                                                              | `removePasskey`   |
-| PUT    | /me/password              |                                                              | `addPassword`     |
-| GET    | /me/timeline              |                                                              | `seeTimeline`     |
-| GET    | /me/changes               | `?since=` what the last answer gave. Asked every few seconds | `seeChanges`      |
-| GET    | /me/news                  |                                                              | `seeNews`         |
-| PUT    | /me/news/{threadId}       | Up to which turn one has heard it. That much isn't news      | `markHeard`       |
-| PUT    | /me/seen                  | A post, letter or memory one has opened. Nobody else is told | `markSeen`        |
-| PUT    | /me/pinned-circles        | All of them at once, in order                                | `pinCircles`      |
-| GET    | /me/voice                 |                                                              | `seeVoice`        |
-| PUT    | /me/voice                 | The only way to say yes                                      | `lendVoice`       |
-| DELETE | /me/voice                 |                                                              | `takeVoiceBack`   |
+|        | Address                   |                                                              | Name               |
+| ------ | ------------------------- | ------------------------------------------------------------ | ------------------ |
+| GET    | /me                       |                                                              | `seeProfile`       |
+| PUT    | /me                       |                                                              | `updateProfile`    |
+| POST   | /me/closure               |                                                              | `closeAccount`     |
+| GET    | /me/consents              | AI and a lent voice, each with `granted` and `changedAt`     | `seeConsents`      |
+| PUT    | /me/consents/{kind}       | For AI only                                                  | `setConsent`       |
+| GET    | /me/ways-in               |                                                              | `seeWaysIn`        |
+| POST   | /me/proofs                |                                                              | `startProof`       |
+| POST   | /me/passkeys              |                                                              | `finishPasskey`    |
+| POST   | /me/passkeys/options      |                                                              | `startPasskey`     |
+| POST   | /me/recovery-codes        |                                                              | `newRecoveryCode`  |
+| POST   | /me/passkeys/{id}/closure |                                                              | `removePasskey`    |
+| PUT    | /me/password              |                                                              | `addPassword`      |
+| GET    | /me/timeline              |                                                              | `seeTimeline`      |
+| GET    | /me/changes               | `?since=` what the last answer gave. Asked every few seconds | `seeChanges`       |
+| GET    | /me/news                  |                                                              | `seeNews`          |
+| PUT    | /me/news/{threadId}       | Up to which turn one has heard it. That much isn't news      | `markHeard`        |
+| PUT    | /me/seen                  | A post, letter or memory one has opened. Nobody else is told | `markSeen`         |
+| PUT    | /me/pinned-circles        | All of them at once, in order                                | `pinCircles`       |
+| GET    | /me/closed-circles        | Those that one ran and can bring back                        | `seeClosedCircles` |
+| GET    | /me/voice                 |                                                              | `seeVoice`         |
+| PUT    | /me/voice                 | The only way to say yes                                      | `lendVoice`        |
+| DELETE | /me/voice                 |                                                              | `takeVoiceBack`    |
 
 The home screen has no address, because it is a screen: `/me`, `/circles` and `/me/news` give what it needs.
 
@@ -189,7 +190,9 @@ The home screen has no address, because it is a screen: `/me`, `/circles` and `/
 | POST   | /circles                                      |                                                                      | `startCircle`        |
 | GET    | /circles/{id}                                 |                                                                      | `seeCircle`          |
 | PATCH  | /circles/{id}                                 | Its name, and whether it is without children                         | `changeCircle`       |
-| POST   | /circles/{id}/closure                         |                                                                      | `closeCircle`        |
+| GET    | /circles/{id}/closure                         | Whether closing it needs its name and a proof                        | `seeClosure`         |
+| POST   | /circles/{id}/closure                         | With its name and a proof, unless there is nothing in it             | `closeCircle`        |
+| DELETE | /circles/{id}/closure                         | Brings it back                                                       | `bringCircleBack`    |
 | GET    | /circles/{id}/members                         |                                                                      | `seeMembers`         |
 | GET    | /circles/{id}/members/{personId}              |                                                                      | `seeMember`          |
 | PATCH  | /circles/{id}/members/{personId}              | Role, and of somebody who hasn't joined also name, language and city | `changeMember`       |
