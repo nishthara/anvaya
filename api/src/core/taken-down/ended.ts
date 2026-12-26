@@ -15,7 +15,8 @@ interface Asked {
 export async function endIfChanged(tx: DatabasePort, linkSecret: string, { id }: { id: string }): Promise<boolean> {
   const asked = await tx.query<Asked>(
     `select id, json_build_object('kind', kind, 'id', thing_id) as what, content from taken_down
-      where admins_said = 'waiting' and (thing_id = $1 or thing_id in (select memory_id from memory_thing where post_id = $1))`,
+      where admins_said = 'waiting' and (thing_id = $1 or thing_id in (select memory_id from memory_thing where post_id = $1))
+      order by id`,
     [id],
   )
   let hasEnded = false

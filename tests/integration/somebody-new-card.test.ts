@@ -2,7 +2,7 @@ import type { PersonId } from '@anvaya/shared'
 import { beforeEach, expect, it, vi } from 'vitest'
 import { createSomebodyNew } from '../../web/src/flows/somebody-new'
 import type { Call } from '../../web/src/api/client'
-import { PASSWORD, send } from '../support/circles'
+import { PASSWORD, send, setRole } from '../support/circles'
 import type { Someone } from '../support/circles'
 import { linkToPlace } from '../support/confirming'
 import { joins } from '../support/invitations'
@@ -105,4 +105,27 @@ it('never says that a yes went wrong when its half about the child arrived, they
   expect(await flow.answer(key, 'yes')).toBe(true)
   expect([await seesTheChild(), cards()]).toEqual([true, []])
   expect(flow.now()).toMatchObject({ data: { trouble: null, did: { is: 'sent' } } })
+})
+
+it('asks only who it is when somebody else sent the link, and "not them" takes the child away again', async () => {
+  const { meera, arjun, cousins } = on
+  must(await setRole(meera.call, cousins, arjun.id, 'core'))
+  const thatha = { circleId: cousins.id, name: 'Raghavan', callName: 'Thatha', language: 'ta-IN' }
+  const { id: place } = must(await send<{ id: PersonId }>(arjun.call, 'addMember', thatha))
+  const token = await linkToPlace(arjun.call, cousins, place)
+  const call = on.world.browser()
+  const { id } = must(await joins(call, token, { email: 'thatha@example.com', password: PASSWORD }))
+  await on.world.settle()
+  let isCut = true
+  const { flow, cards } = await meerasCard(withoutTheSecondHalf(() => isCut))
+  const his = () => cards()?.find(({ personId }) => personId === id)
+  const sees = async () => must(await childrenIn(call, cousins)).items.length === 1
+  expect([his(), await sees()]).toMatchObject([{ isKept: true, children: [{ name: 'Bujji' }] }, false])
+  expect(await flow.answer(his()?.key ?? '', 'yes')).toBe(true)
+  expect(flow.now()).toMatchObject({ data: { trouble: null, did: { is: 'sent' } } })
+  // The yes to the child counts already. What is left asks only who it is.
+  expect([his(), await sees()]).toMatchObject([{ isKept: true, children: [] }, true])
+  isCut = false
+  expect(await flow.answer(his()?.key ?? '', 'not_them')).toBe(true)
+  expect([his(), await sees()]).toEqual([undefined, false])
 })
