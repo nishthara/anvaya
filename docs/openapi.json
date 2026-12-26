@@ -7568,6 +7568,10 @@
                       "type": "integer",
                       "minimum": 1,
                       "maximum": 9007199254740991
+                    },
+                    "newPasswordByEmail": {
+                      "type": "boolean",
+                      "const": true
                     }
                   },
                   "required": [

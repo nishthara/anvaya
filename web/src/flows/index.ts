@@ -47,6 +47,7 @@ export {
   useInvite,
   useJoin,
   useKept,
+  useForgotten,
   useGathering,
   useHandOver,
   useLettersOut,
@@ -55,6 +56,7 @@ export {
   useMyTag,
   useNewMemory,
   useNewHere,
+  useNewPassword,
   useParentRequests,
   usePosting,
   usePreview,
@@ -109,6 +111,7 @@ export type { Shelf } from './shelf'
 export type { ProfileState, ProfileTrouble, Written } from './profile'
 export { isReadyToAdd } from './side'
 export type { SideState, SideTrouble } from './side'
+export type { ForgottenState, NewPasswordState } from './new-password'
 export type { SignInState, SignInTrouble } from './sign-in'
 export type { SignUpState } from './sign-up'
 export type { StartCircleState, StartCircleTrouble } from './start-circle'
