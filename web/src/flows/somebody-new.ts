@@ -41,6 +41,8 @@ export interface SomebodyNewFlow extends KeptPage<SomebodyNewPage>, Flow<PageSta
   answer: (key: string, what: NewPersonAnswer) => Promise<boolean>
 }
 
+const NO_SECOND_TAP_MS = 500
+
 type There = Pick<Circle, 'id' | 'name' | 'members'>
 const isAbout = (circle: There, member: Member) => (one: Newcomer) =>
   one.circle.id === circle.id && one.person?.personId === member.id
@@ -132,7 +134,11 @@ export function createSomebodyNew(call: Call, circleId?: CircleId): SomebodyNewF
       await page.open()
       const children = card.children.map(({ name }) => name)
       const did = done.ok ? { is: what, name: card.name, children, waitsFor: waitsFor(card) } : null
-      said.set({ isWorking: false, trouble: done.ok ? null : whyNot(done.error), did })
+      const now = { trouble: done.ok ? null : whyNot(done.error), did }
+      said.set({ isWorking: true, ...now })
+      // The next card may slide up under the finger, and a second quick tap was meant for this one.
+      if (seen().cards.length > 0) await new Promise((over) => setTimeout(over, NO_SECOND_TAP_MS))
+      said.set({ isWorking: false, ...now })
       return done.ok
     },
   }
