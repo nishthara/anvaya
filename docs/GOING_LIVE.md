@@ -296,14 +296,14 @@ The testing place has no address of its own. To try something there by hand, run
 | This database belongs to the live app        | The keys of `production` were saved in `staging`. Save those of the other project                                                                             |
 | This database is for testing                 | **Deploy** found the testing project in `production`. If it really was meant to be the live one, keep it for testing, and make a new project for `production` |
 | It isn't marked, and it isn't empty          | Look which project it is. If it is the one for testing, remove what is there at Supabase and Cloudflare yourself, once                                        |
-| The place is being used by another live test | Wait. If a machine died, it is free again after 45 minutes                                                                                                    |
+| The place is being used by another live test | Wait. If a machine died, it is free again after 60 minutes                                                                                                    |
 | This is still there                          | Run **Empty the test place** again. A file with a name Anvaya never gives must be removed at Cloudflare                                                       |
 
 ### How long a live test takes
 
 Nearly all of it is waiting for the database: a journey asks it 1,500 questions or more, one after the other. So four journeys go on beside each other, each with people of its own. Here that took 9 minutes for all 33, against a Postgres as far away as the real one, and stand-ins for the rest.
 
-After 22 minutes it is stopped, tidied up and red. The log then names the journeys that were left, with `LEFT`, and the next live test begins with those. `out` means something else: that journey needs days to go by, or emails to be read, and can never run there.
+After 35 minutes it is stopped, tidied up and red, and so is the release that asked for it. The log then names the journeys that were left, with `LEFT`, and the next live test begins with those. `out` means something else: that journey needs days to go by, or emails to be read, and can never run there.
 
 ### What a live test costs
 
@@ -458,7 +458,7 @@ No real account existed while this was built. **Set up** has gone well since, on
 
 **Testing against the real services**
 
-- Whether a live test with four journeys beside each other ends within its 22 minutes. One after the other, 19 took 21 minutes on 26 December 2026.
+- Whether a live test always ends within its 35 minutes. 33 journeys, four beside each other, took 15 on 26 December 2026. That was one run on one day.
 - Whether the second half of a live test begins when the machine of the first one died. If not, the next run or the nightly one tidies up.
 - Whether a nightly look is enough to keep Supabase from pausing the testing project after a week without use. When it is paused, the nightly run fails until somebody wakes it up at Supabase.
 - Whether Supabase counts people who were deleted among those of the month. The sums above say it does.
