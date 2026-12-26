@@ -169,9 +169,7 @@ describe('what is taken back while others have it open', () => {
   it('takes the question along, with every link, when nothing else was told', async () => {
     const { arjun, appa } = family
     const { threadId, storyId } = await told()
-    const { id: replyId } = must(
-      await arjun.call('reply', { threadId: threadId, said: { kind: 'text', text: 'Every day' } }),
-    )
+    const { id: replyId } = must(await arjun.call('reply', { threadId, said: { kind: 'text', text: 'Every day' } }))
     await family.world.settle()
     const screen = await watches(appa.call)
     const link = await linkTo(appa.call, storyId)

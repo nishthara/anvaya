@@ -19,7 +19,9 @@ export function CircleScreen({ circleId }: { circleId: CircleId }) {
   const copy = useWords()
   const [state, flow] = useCircle(circleId)
   const newPeople = useSomebodyNew(circleId)
-  if (state.show !== 'ready') return <NotNow show={state.show} again={() => void flow.open()} />
+  // Whoever was signed out is asked about them only now.
+  const again = () => void Promise.all([flow.open(), newPeople[1].open()])
+  if (state.show !== 'ready') return <NotNow show={state.show} again={again} />
   // All at once, or a card pushes in where another button just was.
   if (newPeople[0].show === 'loading') return <NotNow show="loading" again={() => undefined} />
   const { me, circle, children, timeline, more, tagOff } = state.data

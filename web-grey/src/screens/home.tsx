@@ -17,7 +17,9 @@ export function HomeScreen() {
   const copy = useWords()
   const [state, flow] = useHome()
   const newPeople = useSomebodyNew()
-  if (state.show !== 'ready') return <NotNow show={state.show} again={() => void flow.open()} />
+  // Whoever was signed out is asked about them only now.
+  const again = () => void Promise.all([flow.open(), newPeople[1].open()])
+  if (state.show !== 'ready') return <NotNow show={state.show} again={again} />
   const { me, circles, news } = state.data
   const first = news.find(({ kind }) => kind === 'story') ?? news.find(({ kind }) => kind === 'question')
   const others = news.filter((one) => one !== first)
