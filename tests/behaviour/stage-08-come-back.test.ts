@@ -227,7 +227,7 @@ describe('8. Come back', () => {
     expect(must(await meera.call('seeMemories', {})).items).toEqual([])
   })
 
-  it('8.14 Nothing is ever done in the name of somebody who isn’t the one it was begun by. If somebody else has signed in beside a page, what is sent from there does nothing, and the page begins anew.', async () => {
+  it('8.14 Nothing is ever done in the name of somebody who isn’t the one it was begun by. If somebody else has signed in beside a page, what is sent from there does nothing, and the page begins anew. A page opened without a connection belongs to whoever is signed in when it first reaches us.', async () => {
     const meera = await relativeIn(world, asked.circle, 'Meera')
     const beside = world.browser()
     const overheard = createOverheard()

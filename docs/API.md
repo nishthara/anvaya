@@ -71,8 +71,8 @@ The checks run in this order, and the first that fails is the answer:
 2. Is there such an address? `404 not_found`. With another method? `405 method_not_allowed`, and `Allow` lists the ones there are
 3. Does it come from our own website or app? `403 wrong_origin`
 4. Is it JSON? `415 json_needed`
-5. Who is asking? `401 sign_in_required`, with `WWW-Authenticate: Session`. Also when the secret of a link or an invitation is missing. When a private link's secret is no good, `410 link_unusable`
-6. Is it somebody else than the page believes? `409 somebody_else_here`, for [what says who is here](#who-the-page-is-for)
+5. Who is asking? `401 sign_in_required`, with `WWW-Authenticate: Session`. Also when the secret of a link or an invitation is missing. Somebody else than [the page believes](#who-the-page-is-for)? `409 somebody_else_here`
+6. Is a private link's secret any good? `410 link_unusable`
 7. May they? `404 not_found`, exactly as if it didn't exist
 8. Is everything there, and in the right shape? `400 invalid_request`. An invitation's secret is only looked at after this, so its `410 link_unusable` comes last
 
