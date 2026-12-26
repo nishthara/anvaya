@@ -13,6 +13,8 @@ export const about = {
   gathering: 'What others in the family add to one story. A side is how somebody else remembers the same thing.',
   side: 'Adding how you remember the story that somebody else told.',
   instead: 'Asking somebody else the same question, because the first person has not answered yet.',
+  ourWords: 'Words from the stories that a family keeps, in the voice of whoever told them.',
+  privateLink: 'For somebody who stops the link that they gave to somebody without an account.',
   puppets: 'A little shadow play that AI makes from a story. Whoever asked for the story looks at it first.',
   sayTo: 'For somebody who says something about a story only to the one who told it, or only to the one who asked.',
   comeBack: 'For somebody who has lost their phone and their password, and has a code on paper.',
