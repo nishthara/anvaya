@@ -15,6 +15,15 @@ const PAGE =
   'document.title + " " + document.documentElement.outerHTML + [...document.querySelectorAll("textarea, input")].map((one) => one.value).join(" ")'
 const WAITS = { timeout: 60_000 }
 
+/** A mistake of ours, made up: until `window.hasBoxes`, nothing with a box in it can be drawn. */
+const NO_BOXES = `{
+  const real = document.createElement.bind(document)
+  document.createElement = (name, ...more) => {
+    if (name === 'div' && !window.hasBoxes) throw new Error('Made up')
+    return real(name, ...more)
+  }
+}`
+
 /** As another tab of the same phone would. */
 const asks = (method: string, path: string, body?: object) =>
   `fetch('/api${API_VERSION}${path}', ${JSON.stringify({ method, ...(body && { headers: { 'content-type': 'application/json' }, body: JSON.stringify(body) }) })}).then(({ status }) => status)`
@@ -84,6 +93,16 @@ it('a child who is given the laptop sees nothing of the circle that is open, and
     await arjun.open(origin + address)
     await isTheirs()
   }
+
+  // Their shelf stands in a box. When it can't be drawn, a child reads calm words, and a grown-up still gets out.
+  await arjun.tab.ask('Page.enable')
+  await arjun.tab.ask('Page.addScriptToEvaluateOnNewDocument', { source: NO_BOXES })
+  await arjun.open(`${origin}/`)
+  await expect.poll(() => arjun.tab.run('document.body.innerText'), WAITS).toContain('Something went wrong')
+  await isTheirs()
+  await arjun.tab.run('window.hasBoxes = true')
+  await arjun.taps('view.leave')
+  await arjun.sees('view.password')
 }, 240_000)
 
 it('the secret of a private link is in no address, no storage and no title, and stays through a reload', async () => {
