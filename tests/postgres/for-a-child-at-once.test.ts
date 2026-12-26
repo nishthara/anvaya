@@ -2,7 +2,7 @@ import type { Circle } from '@anvaya/shared'
 import { afterEach, beforeEach, describe, expect, it } from 'vitest'
 import type { Result } from '../../web/src/api/client'
 import { createChild, letsIn, NOT_FOUND, removeChild } from '../support/children'
-import { newPerson, PASSWORD, removeMember, setRole, startAlone } from '../support/circles'
+import { newPerson, PASSWORD, removeMember, send, setRole, startAlone } from '../support/circles'
 import type { Someone } from '../support/circles'
 import { closeAccount, closeCircle } from '../support/closing'
 import { asks, handOver } from '../support/gatherings'
@@ -54,7 +54,6 @@ const WAYS: Record<string, () => Promise<Result<unknown>>> = {
 }
 const ENDS: Record<string, () => Promise<Result<unknown>>> = {
   'the profile is removed': () => removeChild(meera.call, childId),
-  'its circle closes': () => closeCircle(meera.call, family, family.name, { password: PASSWORD }),
 }
 /** What says "Look". */
 const looks = async () =>
@@ -74,6 +73,16 @@ describe('something for a child, at the same moment', () => {
     expect(await rowsOf('child')).toEqual([])
     const left = JSON.stringify([await rowsOf('post'), await rowsOf('letter')])
     for (const theirs of [childId, 'Kuttima']) expect(left).not.toContain(theirs)
+  })
+
+  // The child is with the cousins too, so nothing of this ends with the family's circle.
+  it.each(Object.keys(WAYS))('%s as the circle closes that the profile was made in: it is there', async (way) => {
+    const [made, closed] = await Promise.all([
+      WAYS[way]?.(),
+      closeCircle(meera.call, family, family.name, { password: PASSWORD }),
+    ])
+    must(closed)
+    expect(made).toMatchObject({ ok: true, data: { forChild: { childId } } })
   })
 
   const INSIDE: Record<string, () => Promise<Result<unknown>>> = {
@@ -110,18 +119,26 @@ describe('something for a child, at the same moment', () => {
     for (const table of ['post', 'letter', 'child']) expect(await rowsOf(table), table).toEqual([])
   })
 
-  it.each([true, false])('the profile is removed as its circle closes, letters and all, first: %s', async (isFirst) => {
+  it('the profile is removed as its circle closes, letters and all: nothing is left of it', async () => {
     must(await sendLetter(meera.call, family, { to: 'everyone', text: 'Look', forChildId: childId }))
+    const both = [
+      () => removeChild(meera.call, childId),
+      () => closeCircle(meera.call, family, family.name, { password: PASSWORD }),
+    ]
+    for (const done of await Promise.all(both.map((one) => one()))) must<unknown>(done)
+    expect(await rowsOf('child')).toEqual([])
+    expect(JSON.stringify(await rowsOf('letter'))).not.toContain(childId)
+  })
+
+  // An old letter still knows whom it was for, so removing the profile changes it, and closing the circle holds it.
+  it('the profile is removed as a circle that keeps the child out closes: nobody waits for ever', async () => {
+    must(await sendLetter(meera.call, cousins, { to: 'everyone', text: 'Look', forChildId: childId }))
+    must(await send(meera.call, 'keepChildOut', { childId, circleId: cousins.id }))
     const { rows } = await database().pool.query<{ id: string }>('select id from letter')
-    const removes = async () => {
-      const removed = await removeChild(meera.call, childId)
-      // Once the circle has closed there is nothing left to remove.
-      if (!removed.ok) expect(removed).toEqual(NOT_FOUND)
-    }
-    const closes = async () => must(await closeCircle(meera.call, family, family.name, { password: PASSWORD }))
-    const order = isFirst ? [removes, closes] : [closes, removes]
-    await inLine(database(), { table: 'letter', id: rows[0]?.id ?? '' }, ...order)
-    for (const table of ['letter', 'child']) expect(await rowsOf(table), table).toEqual([])
+    const closes = async () => must(await closeCircle(meera.call, cousins, cousins.name, { password: PASSWORD }))
+    const removes = async () => must(await removeChild(meera.call, childId))
+    await inLine(database(), { table: 'letter', id: rows[0]?.id ?? '' }, closes, removes)
+    expect(await rowsOf('child')).toEqual([])
   })
 
   it.each([true, false])('correcting a post that is theirs already as the profile goes, first: %s', async (isFirst) => {

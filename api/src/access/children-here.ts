@@ -90,7 +90,7 @@ export const hasParentIn = (child: string, circle: string) => `exists (
 
 /** Whether they are in it, or come back to it once it opens again, as SQL over `place`. Nothing may end meanwhile. */
 export const KEEPS_PLACE = `(place.removed_at is null
-  or place.removed_at = (select shut_at from circle where circle.id = place.circle_id))`
+  or exists (select 1 from circle where circle.id = place.circle_id and place.removed_at in (shut_at, closed_at)))`
 
 /**
  * As SQL over `guardian`, for somebody who was asked: whether they hear of it. Not from somebody they blocked, nor once
