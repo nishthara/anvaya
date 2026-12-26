@@ -1,0 +1,104 @@
+import type { Circle } from '@anvaya/shared'
+import { afterEach, beforeEach, expect, it } from 'vitest'
+import type { Call } from '../../web/src/api/client'
+import { AGE_BANDS, createChild, openView, removeChild } from '../support/children'
+import { newPerson, PASSWORD, startAlone } from '../support/circles'
+import type { Someone } from '../support/circles'
+import { closeAccount } from '../support/closing'
+import { allowChild, askParent, becomeParent, keepOutChildren } from '../support/parents'
+import { must } from '../support/people'
+import { realDatabase } from './support/database'
+import { inLine, whileClosing } from './support/in-line'
+import { createOutside } from './support/servers'
+import type { Outside, Server } from './support/servers'
+
+/** Meera closes her account, and is the only one in a circle where her child may be. That circle goes first. */
+const database = realDatabase()
+let outside: Outside
+let server: Server
+let arjun: Someone
+let meera: Someone
+let family: Circle
+let alone: Circle
+
+beforeEach(async () => {
+  await database().pool.query('truncate person, circle cascade')
+  outside = createOutside(database())
+  server = outside.startServer()
+  meera = await newPerson(server, 'Meera')
+  arjun = await newPerson(server, 'Arjun')
+  family = must(await startAlone(arjun.call, 'Raman family'))
+  alone = must(await startAlone(meera.call, 'Only me'))
+  const add = `insert into circle_member (circle_id, person_id, role) values ($1, $2, 'core')`
+  await database().pool.query(add, [family.id, meera.id])
+})
+/** Two that wait for each other are ended by Postgres, and that is reported here. */
+afterEach(async () => {
+  await outside.settle()
+  expect(outside.problems).toEqual([])
+})
+
+const leavesTheFamily = async () => must(await meera.call('leaveCircle', { circleId: family.id }))
+const closes = async () => must(await closeAccount(meera.call, { password: PASSWORD }))
+
+it('while she hands another phone over', async () => {
+  const child = must(await createChild(meera.call, family))
+  must(await allowChild(meera.call, child.id, alone))
+  await leavesTheFamily()
+  const phone = server.browser()
+  must(await phone('signIn', { email: 'meera@example.com', password: PASSWORD }))
+  await inLine(database(), { table: 'child', id: child.id }, closes, () => openView(phone, child.id))
+})
+
+/** Two children of both, the one that is held first and the other. They are where the test says, and nowhere else. */
+async function twoOfBoth(): Promise<[string, string]> {
+  const about = { ageBand: AGE_BANDS[1], iAmTheirGuardian: true }
+  const both = [
+    must(await createChild(meera.call, family, { name: 'Kuttima', ...about })),
+    must(await createChild(meera.call, family, { name: 'Bujji', ...about })),
+  ]
+  for (const { id } of both) {
+    must(await askParent(meera.call, id, arjun))
+    must(await becomeParent(arjun.call, id, []))
+  }
+  const [first, last] = both.map(({ id }) => id).toSorted()
+  if (!first || !last) throw new Error('There are not two')
+  return [first, last]
+}
+
+it('while the other parent makes a circle where she never was one without children', async () => {
+  const his = must(await startAlone(arjun.call, 'His own'))
+  const [first, last] = await twoOfBoth()
+  for (const id of [first, last]) must(await allowChild(arjun.call, id, his))
+  must(await allowChild(meera.call, last, alone))
+  await inLine(database(), { table: 'child', id: last }, closes, async () =>
+    must(await keepOutChildren(arjun.call, his)),
+  )
+})
+
+it('while the other parent closes theirs, once the circle where they met has gone', async () => {
+  const [first, last] = await twoOfBoth()
+  must(await allowChild(meera.call, last, alone))
+  // Closing holds every circle that somebody was ever in, so they take turns while they have one in common.
+  await database().pool.query('delete from circle where id = $1', [family.id])
+  await inLine(database(), { table: 'child', id: last }, closes, async () =>
+    must(await closeAccount(arjun.call, { password: PASSWORD })),
+  )
+  const { rows } = await database().pool.query('select id from child where id = any($1::uuid[])', [[first, last]])
+  expect(rows).toEqual([])
+})
+
+const ON_ANOTHER_PHONE: Record<string, (call: Call, childId: string) => Promise<unknown>> = {
+  'opens the view of a child who is in no circle': (call, childId) => openView(call, childId),
+  'removes a child who is in no circle': (call, childId) => removeChild(call, childId),
+}
+it.each(Object.keys(ON_ANOTHER_PHONE))('while she %s on another phone', async (does) => {
+  const child = must(await createChild(meera.call, family))
+  // So the child holds up nothing else of hers.
+  await database().pool.query('delete from circle where id = $1', [family.id])
+  const phone = server.browser()
+  must(await phone('signIn', { email: 'meera@example.com', password: PASSWORD }))
+  await whileClosing(database(), meera.id, closes, async () => ON_ANOTHER_PHONE[does]?.(phone, child.id))
+  const { rows } = await database().pool.query('select id from child where id = $1', [child.id])
+  expect(rows).toEqual([])
+})

@@ -42,23 +42,24 @@ it('a post that also stands in another circle changes there, and never comes bac
   expect(await seePost(arjun.call, id)).toEqual(NOT_FOUND)
 })
 
-const WHOSE: Record<string, () => object> = {
-  'for her child': () => ({ forChildId: family.child.id }),
-  'for no child': () => ({}),
+const WHOSE: Record<string, { more: () => object; answers: object }> = {
+  // It has left the circle with her, so she changes what only she has.
+  'for her child': { more: () => ({ forChildId: family.child.id }), answers: { ok: true } },
+  'for no child': { more: () => ({}), answers: { ok: false, error: 'left_circle' } },
 }
 it.each(Object.keys(WHOSE))('no new words reach the circle through a memory that is still there: %s', async (whose) => {
   const { arjun, meera, circle } = family
-  const id = await post([circle], WHOSE[whose]?.())
+  const id = await post([circle], WHOSE[whose]?.more())
   const about = { title: 'Our summer', things: [{ kind: 'post', id }], circleIds: [circle.id] }
   const memory = must(await createMemory(meera.call, about))
   await world.settle()
   await takesOut()
-  await changePost(meera.call, id, { text: 'New words' })
-  await changePost(meera.call, id, { text: 'New words', forChildId: null })
+  for (const more of [{}, { forChildId: null }])
+    expect(await changePost(meera.call, id, { text: 'New words', ...more })).toMatchObject(WHOSE[whose]?.answers ?? {})
   await world.settle()
-  expect(JSON.stringify([await seeMemory(arjun.call, memory.id), await seePost(arjun.call, id)])).not.toContain(
-    'New words',
-  )
+  const seen = must(await seeMemory(arjun.call, memory.id))
+  expect(seen.title).toBe('Our summer')
+  expect(JSON.stringify([seen, await seePost(arjun.call, id)])).not.toContain('New words')
 })
 
 it('a letter for her child that is still on its way never lands, and one that has landed names nobody', async () => {
