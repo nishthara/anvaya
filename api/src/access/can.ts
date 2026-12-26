@@ -44,6 +44,8 @@ export interface ChildCaller {
   kind: 'child'
   childId: ChildId
   guardianId: PersonId
+  /** The time is over, or a parent has ended it. Nothing opens any more, and the phone stays locked. */
+  isOver: boolean
 }
 
 export type Caller = MemberCaller | LinkCaller | ChildCaller | { kind: 'stranger' }
@@ -185,11 +187,8 @@ async function mayTakePart({ db }: Asked, personId: PersonId, threadOrTurnId: st
 
 async function isOwner({ db }: Asked, personId: PersonId, mediaId: string): Promise<boolean> {
   if (!MediaId.safeParse(mediaId).success) return false
-  const rows = await db.query('select 1 from media where id = $1 and owner_id = $2 and deleted_at is null', [
-    mediaId,
-    personId,
-  ])
-  return rows.length > 0
+  const owned = 'select 1 from media where id = $1 and owner_id = $2 and deleted_at is null'
+  return (await db.query(owned, [mediaId, personId])).length > 0
 }
 
 async function maySee({ db, now }: Asked, personId: PersonId, mediaId: string): Promise<boolean> {
