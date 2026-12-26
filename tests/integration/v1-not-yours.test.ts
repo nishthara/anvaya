@@ -11,6 +11,7 @@ import { must } from '../support/people'
 import { startHelper } from '../support/helper'
 import { askFor } from '../support/readings'
 import { admin, postOf, report } from '../support/safety'
+import { seeTakenDown } from '../support/taken-down'
 import { writes } from '../support/timelines'
 import { answerTo, everythingIn, expectNowhere, isForAdmins, REQUESTS } from '../support/requests'
 import { createWorld } from '../support/world'
@@ -41,6 +42,8 @@ const SAID: Record<string, object> = {
   changeMemory: { title: 'Mine now', text: null, happened: null, things: [], changedAt: '2026-12-30T09:00:00.000Z' },
   sharePost: { mark: 'made-up' },
   shareMemory: { mark: 'made-up' },
+  takeDown: { what: { kind: 'post', id: crypto.randomUUID() } },
+  askAdminsAboutIt: { letsAnAdminSeeIt: true },
   setMyTag: { tag: { words: 'Me' } },
   createChild: KAVYA,
   updateChild: { name: 'Mine', ageBand: '4-6' },
@@ -84,6 +87,7 @@ it('what isn’t yours looks exactly like what isn’t there, in every byte and 
   const childId = must(await createChild(arjun, circle)).id
   must(await allowChild(arjun, childId, circle))
   await relativeIn(world, circle, 'Ravi')
+  must(await arjun('takeOutPost', { circleId: circle.id, postId: await writes(meera.call, 'By the sea', [circle]) }))
   const theirs: Record<string, string> = {
     newcomerId: must(await seeNewcomers(arjun)).items[0]?.id ?? '',
     invitationId: must(await seeInvitations(arjun, circle)).items[0]?.id ?? '',
@@ -99,6 +103,7 @@ it('what isn’t yours looks exactly like what isn’t there, in every byte and 
     memoryId: must(await createMemory(arjun, memory)).id,
     readingId: must(await askFor(arjun, circle, { what: { kind: 'story', turnId: storyId }, language: 'ta-IN' })).id,
     childId,
+    takenDownId: must(await seeTakenDown(arjun)).items[0]?.id ?? '',
     conversationId: must(await startHelper(arjun)).conversationId,
     draftId: must(await startDraft(arjun, [await showsPage(world, arjun)])).id,
   }

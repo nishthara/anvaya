@@ -1,3 +1,6 @@
+import { LetterDraftId } from '@anvaya/shared'
+import type { PersonId } from '@anvaya/shared'
+import type { DatabasePort } from '../integrations/ports'
 import { isNotShownTo, isUnanswered, wasKeptFrom } from './children-here'
 import { isOpenBetween } from './knowing'
 import { isSafeFor, wasOpened } from './safe'
@@ -72,4 +75,10 @@ export function maySeeLetter(viewer: Viewer, nowParam: Param, by?: Clock): strin
          select 1 from circle_member viewer
           where viewer.circle_id = theirs.circle_id and viewer.person_id = ${viewer} and viewer.removed_at is null))
   ) and ${isSafeFor({ kind: 'letter', id: 'letter.id', author: 'letter.from_id' }, viewer)})`
+}
+
+/** Only its writer ever sees a draft. */
+export async function isDrafting(db: DatabasePort, personId: PersonId, draftId: string): Promise<boolean> {
+  if (!LetterDraftId.safeParse(draftId).success) return false
+  return (await db.query('select 1 from letter_draft where id = $1 and writer_id = $2', [draftId, personId])).length > 0
 }

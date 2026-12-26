@@ -1,3 +1,4 @@
+import { TakenDownId } from '@anvaya/shared'
 import type { CircleId, PersonId } from '@anvaya/shared'
 import type { DatabasePort } from '../integrations/ports'
 
@@ -84,3 +85,14 @@ export const tookItDown = async (db: DatabasePort, personId: PersonId, id: strin
       [personId, id],
     )
   ).length > 0
+
+/** Whether something of theirs was taken down, or they took it down. Nobody else may learn that anything was. */
+export async function isOf(
+  db: DatabasePort,
+  whose: 'author_id' | 'by_id',
+  person: PersonId,
+  id: string,
+): Promise<boolean> {
+  if (!TakenDownId.safeParse(id).success) return false
+  return (await db.query(`select 1 from taken_down where id = $1 and ${whose} = $2`, [id, person])).length > 0
+}

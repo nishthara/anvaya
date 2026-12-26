@@ -2,9 +2,11 @@ import { z } from 'zod'
 import { endpoints } from '../endpoint'
 import { CircleId, TakenDownId } from '../ids'
 import { CanBeTakenDown, TakenDown } from '../taken-down'
-import { Done, listOf, none, signedIn } from './parts'
+import { Done, listOf, member, none, signedIn } from './parts'
 
 const One = z.object({ takenDownId: TakenDownId })
+const may = <A extends 'ask_it_back' | 'let_it_back'>(action: A) =>
+  ({ who: 'member', action, thing: 'taken_down', param: 'takenDownId' }) as const
 
 /** "My child is in this": a parent takes something down where their child is allowed. It is no report. */
 export const takenDown = endpoints({
@@ -18,7 +20,7 @@ export const takenDown = endpoints({
     summary: 'Take a post or a memory down in a circle, because your child is in it. Its author keeps it',
     tag: 'Children',
     statuses: [204],
-    access: signedIn,
+    access: member('see_circle', 'circle'),
     input: z.object({ circleId: CircleId, what: CanBeTakenDown }),
     output: Done,
   },
@@ -39,7 +41,7 @@ export const takenDown = endpoints({
     summary: 'Say yes to something you took down',
     tag: 'Children',
     statuses: [204],
-    access: signedIn,
+    access: may('let_it_back'),
     input: One,
     output: Done,
   },
@@ -50,7 +52,7 @@ export const takenDown = endpoints({
     summary: 'Ask whether something of yours may come back',
     tag: 'Children',
     statuses: [204],
-    access: signedIn,
+    access: may('ask_it_back'),
     input: One,
     output: Done,
   },
@@ -61,7 +63,7 @@ export const takenDown = endpoints({
     summary: 'Ask the admins whether something of yours may come back',
     tag: 'Children',
     statuses: [204],
-    access: signedIn,
+    access: may('ask_it_back'),
     input: One.extend({ letsAnAdminSeeIt: z.literal(true) }),
     output: Done,
   },
