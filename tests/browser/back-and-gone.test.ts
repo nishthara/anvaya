@@ -1,5 +1,7 @@
 import { expect, it } from 'vitest'
-import { fitsLargeLetters } from './support/family'
+import { createMemory } from '../support/memories'
+import { ARJUN, must } from '../support/people'
+import { arjunAndPaati, fitsLargeLetters } from './support/family'
 import { playsWithTwoPhones } from './support/two-phones'
 
 const played = playsWithTwoPhones('back-and-gone')
@@ -48,4 +50,41 @@ it('with the code on paper Kamala is home on a new phone, and later she closes h
   await told('Kamala', 'has closed her account')
   await phone.open(`${origin}/me`)
   await phone.sees('come-back.open')
+}, 180_000)
+
+it('Arjun deletes a memory, and can close his account only once somebody else runs the circle', async () => {
+  const play = played()
+  const { origin, arjun, told } = play
+  const { call, circle, paati } = await arjunAndPaati(play)
+  const beach = must(await createMemory(call, { title: 'The secret beach', circleIds: [circle.id] }))
+  await arjun.open(`${origin}/memories/${beach.id}`)
+  await arjun.taps('thing.take-away')
+  await told('Arjun', 'is asked whether to delete a memory')
+  await arjun.taps('thing.yes-take-away')
+  await arjun.sees('thing.gone')
+  expect(await paati('seeMemory', { memoryId: beach.id })).toMatchObject({ ok: false, error: 'not_found' })
+
+  await arjun.open(`${origin}/me/close`)
+  expect(await arjun.says('account.nobody-else')).toContain(circle.name)
+  expect(await arjun.isThere('account.yes-close')).toBe(false)
+  await told('Arjun', 'hears that nobody else runs the circle')
+  const { id: personId } = must(await paati('seeProfile', {}))
+  must(await call('changeMember', { circleId: circle.id, personId, role: 'core' }))
+
+  await arjun.open(`${origin}/me/close`)
+  await arjun.types('account.password', 'not-his-password')
+  await arjun.taps('account.yes-close')
+  await expect.poll(() => arjun.says('account.trouble')).toContain('Nothing has been closed')
+  await told('Arjun', 'hears that his password is wrong')
+  must(await call('seeProfile', {}))
+
+  await arjun.open(`${origin}/me/close`)
+  await arjun.types('account.password', ARJUN.password)
+  await arjun.taps('account.yes-close')
+  await arjun.sees('account.closed')
+  await told('Arjun', 'has closed his account')
+  expect(await call('seeProfile', {})).toMatchObject({ ok: false, error: 'sign_in_required' })
+  const { email, password } = ARJUN
+  expect(await call('signIn', { email, password })).toMatchObject({ ok: false, error: 'wrong_credentials' })
+  must(await paati('seeCircle', { circleId: circle.id }))
 }, 180_000)

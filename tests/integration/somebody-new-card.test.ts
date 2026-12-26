@@ -6,7 +6,15 @@ import { PASSWORD, send } from '../support/circles'
 import type { Someone } from '../support/circles'
 import { linkToPlace } from '../support/confirming'
 import { joins } from '../support/invitations'
-import { allowChild, childrenIn, seeNewcomers, twoCircles } from '../support/parents'
+import {
+  allowChild,
+  askParent,
+  becomeParent,
+  childrenIn,
+  letsAllSee,
+  seeNewcomers,
+  twoCircles,
+} from '../support/parents'
 import type { TwoCircles } from '../support/parents'
 import { must } from '../support/people'
 
@@ -64,4 +72,37 @@ it('"that isn’t them" is one answer, and nobody asks again', async () => {
   const { flow, cards, key } = await meerasCard()
   expect(await flow.answer(key, 'not_them')).toBe(true)
   expect([cards(), await seesTheChild()]).toEqual([[], false])
+})
+
+const withoutTheSecondHalf = (isCut: () => boolean) =>
+  (async (...asked: Parameters<Call>) =>
+    isCut() && asked[0] === 'changeRelationship' ? { ok: false, error: 'offline' } : on.meera.call(...asked)) as Call
+
+it('still names the child when only half of a yes arrived and it waits for the other parent, and "not yet" closes it', async () => {
+  const { meera, arjun, cousins, child } = on
+  must(await askParent(meera.call, child.id, arjun))
+  must(await becomeParent(arjun.call, child.id, [cousins]))
+  must(await send(meera.call, 'removeMember', { circleId: cousins.id, personId: paati.id }))
+  const kamala = { circleId: cousins.id, name: 'Kamala', callName: 'Paati', language: 'ta-IN' }
+  const { id: place } = must(await send<{ id: PersonId }>(meera.call, 'addMember', kamala))
+  const token = await linkToPlace(meera.call, cousins, place)
+  const call = on.world.browser()
+  paati = { call, id: must(await joins(call, token, { email: 'kamala@example.com', password: PASSWORD })).id }
+  await on.world.settle()
+  let isCut = true
+  const { flow, cards, key } = await meerasCard(withoutTheSecondHalf(() => isCut))
+  expect(await flow.answer(key, 'yes')).toBe(false)
+  expect(must(await seeNewcomers(meera.call)).items).toMatchObject([{ saidYes: true, isUnconfirmed: true }])
+  expect(cards()).toMatchObject([{ isKept: true, children: [{ name: 'Bujji' }] }])
+  isCut = false
+  expect(await flow.answer(key, 'only_them')).toBe(true)
+  await letsAllSee(arjun.call, child.id)
+  expect([cards(), await seesTheChild()]).toEqual([[], false])
+})
+
+it('never says that a yes went wrong when its half about the child arrived, they see it, and nothing is left to ask', async () => {
+  const { flow, cards, key } = await meerasCard(withoutTheSecondHalf(() => true))
+  expect(await flow.answer(key, 'yes')).toBe(true)
+  expect([await seesTheChild(), cards()]).toEqual([true, []])
+  expect(flow.now()).toMatchObject({ data: { trouble: null, did: { is: 'sent' } } })
 })

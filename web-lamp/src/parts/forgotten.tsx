@@ -8,18 +8,32 @@ export function Forgotten() {
   const [{ words: copy, langs }] = useLanguage()
   const [state, flow] = useForgotten()
   const [email, setEmail] = useState('')
+  const [wasSent, setWasSent] = useState(false)
   if (state.show === 'not_offered') return null
   if (state.show === 'sent') {
     return (
-      <p role="status" className="plainly" lang={langs.forgotten.sent} data-step="forgotten.sent">
-        {copy.forgotten.sent}
-      </p>
+      <div className="plainly">
+        <p role="status" lang={langs.forgotten.sent} data-step="forgotten.sent">
+          {copy.forgotten.sent}
+        </p>
+        <button
+          className="word"
+          lang={langs.forgotten.again}
+          onClick={() => {
+            setWasSent(true)
+            flow.again()
+          }}
+          data-step="forgotten.again"
+        >
+          {copy.forgotten.again}
+        </button>
+      </div>
     )
   }
   const { sending, trouble } = state
   const send = sending ? 'sending' : 'send'
   return (
-    <details className="fold">
+    <details className="fold" open={wasSent}>
       <summary lang={langs.forgotten.open} data-step="sign-in.forgotten">
         {copy.forgotten.open}
       </summary>

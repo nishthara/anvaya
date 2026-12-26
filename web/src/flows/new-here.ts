@@ -10,8 +10,11 @@ export type NewHereTrouble = 'look_again' | PageTrouble
 interface Did {
   isWorking: boolean
   trouble: NewHereTrouble | null
-  /** What they said last, and about whom. After a yes, `waitsFor` are the parents whose yes is still missing. */
-  did: { is: 'yes' | 'later'; about: Newcomer; waitsFor: Named[] } | null
+  /**
+   * What they said last, and about whom. After a yes, `waitsFor` are the parents whose yes is still missing. `sent`: the
+   * yes has arrived, but we couldn't look since, so nobody knows whether it still waits for somebody. Only say thanks.
+   */
+  did: { is: 'yes' | 'later' | 'sent'; about: Newcomer; waitsFor: Named[] } | null
 }
 export interface NewHerePage extends Did {
   /** "Ravi is new in Raman family. Ravi can't see Kuttima here yet." */
@@ -52,7 +55,12 @@ async function loadNewcomers(call: Call): Promise<Result<{ items: Newcomer[] }>>
 /** Who came into a circle after a parent's yes to it. With a child, only about that one. */
 export function createNewHere(call: Call, childId?: ChildId): NewHereFlow {
   const said = hold<Did>({ isWorking: false, trouble: null, did: null })
-  const page = createPage(() => loadNewcomers(call))
+  let looks = 0
+  const page = createPage(async () => {
+    const look = ++looks
+    const all = await loadNewcomers(call)
+    return all.ok ? { ok: true, data: { ...all.data, look } } : all
+  })
   const state = madeOf([page, said], (): PageState<NewHerePage> => {
     const seen = page.now()
     if (seen.show !== 'ready') return seen
@@ -68,14 +76,22 @@ export function createNewHere(call: Call, childId?: ChildId): NewHereFlow {
 
   const waitsFor = (id: NewcomerId): Named[] => find(id)?.waitsFor ?? []
 
+  const asSeen = (is: 'yes' | 'later', before: number) => {
+    const seen = page.now()
+    const hasLooked = seen.show === 'ready' && seen.data.look > before
+    return is === 'yes' && !hasLooked ? 'sent' : is
+  }
+
   async function answer(id: NewcomerId, is: 'yes' | 'later'): Promise<boolean> {
     const one = find(id)
     if (!one?.person || said.now().isWorking) return false
     said.set({ isWorking: true, trouble: null, did: null })
     const which = { childId: one.child.id, newcomerId: id }
     const done = await (is === 'yes' ? call('letNewcomerSee', which) : call('keepFromNewcomer', which))
+    const before = looks
     if (done.ok || done.error === 'not_found') await page.open()
-    const did = done.ok ? { is, about: one, waitsFor: waitsFor(id) } : null
+    const nowIs = asSeen(is, before)
+    const did = done.ok ? ({ is: nowIs, about: one, waitsFor: waitsFor(id) } as const) : null
     said.set({ isWorking: false, trouble: done.ok ? null : whyNot(done.error), did })
     return done.ok
   }
