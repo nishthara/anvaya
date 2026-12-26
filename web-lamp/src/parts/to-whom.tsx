@@ -95,7 +95,7 @@ function About({ state, isThem }: { state: Writing; isThem: PostingFlow['isThem'
   const { reader } = state
   if (!reader) return null
   const { name, may } = reader
-  if (may === 'no' || may === 'blocked') return <NotToThem reader={reader} />
+  if (may === 'no' || may === 'blocked') return <NotToThem state={state} isThem={isThem} />
   return (
     <>
       <p lang={langs.toOne.only} data-step="post.only">
@@ -106,21 +106,43 @@ function About({ state, isThem }: { state: Writing; isThem: PostingFlow['isThem'
   )
 }
 
-export function NotToThem({ reader }: { reader: Reader | null }) {
+type Asks = Pick<Extract<PostingState, { show: 'writing' | 'shared' }>, 'reader' | 'answering' | 'notAnswered'>
+interface AsksProps {
+  state: Asks
+  isThem: PostingFlow['isThem']
+}
+
+/** Why it can't go. A no by mistake can be put right for as long as this page is open. */
+export function NotToThem({ state: { reader, answering, notAnswered }, isThem }: AsksProps) {
   const [{ words: copy, langs }] = useLanguage()
   if (reader?.may !== 'no' && reader?.may !== 'blocked') return null
-  const which = reader.may === 'no' ? 'saidNo' : 'blocked'
+  const { name, may, wasNoHere } = reader
+  const which = may === 'no' ? 'saidNo' : 'blocked'
   return (
-    <p role="status" className="plainly" lang={langs.toOne[which]} data-step="post.not-to-them">
-      {copy.toOne[which]({ name: reader.name })}
-    </p>
+    <div className="plainly">
+      <p role="status" lang={langs.toOne[which]} data-step="post.not-to-them">
+        {copy.toOne[which]({ name })}
+      </p>
+      {may === 'no' && wasNoHere && (
+        <>
+          <p role="alert">{notAnswered && copy.toOne.notAnswered}</p>
+          <button
+            className="word"
+            lang={langs.toOne.itIs}
+            disabled={answering}
+            onClick={() => void isThem(true)}
+            data-step="post.is-them"
+          >
+            {copy.toOne.itIs({ name })}
+          </button>
+        </>
+      )}
+    </div>
   )
 }
 
-type Asks = Pick<Extract<PostingState, { show: 'writing' | 'shared' }>, 'reader' | 'answering' | 'notAnswered'>
-
 /** Somebody who took a place that was kept. Their letter waits for the answer, before it goes and afterwards. */
-export function WhoIsIt({ state, isThem }: { state: Asks; isThem: PostingFlow['isThem'] }) {
+export function WhoIsIt({ state, isThem }: AsksProps) {
   const [{ words: copy, langs }] = useLanguage()
   const { reader, answering, notAnswered } = state
   if (reader?.may !== 'ask') return null

@@ -31,7 +31,7 @@ export function SharedScreen({ state, flow, back }: Props) {
           {isWaiting(thing) && (
             <>
               <WhoIsIt state={state} isThem={flow.isThem} />
-              <NotToThem reader={reader} />
+              <NotToThem state={state} isThem={flow.isThem} />
             </>
           )}
           <Waits thing={thing} flow={flow} />
@@ -42,7 +42,7 @@ export function SharedScreen({ state, flow, back }: Props) {
                   ? copy.thing.private
                   : (toOne(thing, copy, reader) ?? copy.post.shared.with({ names: namesOf(thing) }))}
               </b>
-              {thing.kind === 'letter' && hasADay(thing) && thing.landsOn && (
+              {thing.kind === 'letter' && isGoing(thing) && thing.landsOn && (
                 <span className="small soft">
                   {copy.post.shared.lands({ day: onDay(thing.landsOn) })} {copy.post.shared.takeBack}
                 </span>
@@ -92,7 +92,7 @@ type Letter = Extract<SharedThing, { kind: 'letter' }>
 const isWaiting = (thing: SharedThing) =>
   thing.kind === 'letter' && thing.only?.status === 'waits_for_you' && thing.stopping.is !== 'stopped'
 /** Not once it is there, nor while it waits for their yes. */
-const hasADay = ({ only }: Letter) => only === null || only.status === 'on_its_way'
+const isGoing = (thing: Letter) => isOut(thing) && (thing.only === null || thing.only.status === 'on_its_way')
 
 /** How far a letter to one person is. It names them, and never the circle. Null for all else. */
 function toOne(thing: SharedThing, copy: Said, reader: Shared['reader']): string | null {
@@ -100,7 +100,9 @@ function toOne(thing: SharedThing, copy: Said, reader: Shared['reader']): string
   const { person, status } = thing.only
   const name = reader?.name ?? person.name ?? copy.somebody
   if (isRefused(thing, reader)) return copy.mine.status.not_delivered({ name })
-  return status === 'landed' && isOut(thing) ? copy.toOne.has({ name }) : copy.toOne.onItsWay({ name })
+  if (isOut(thing) && status === 'landed') return copy.toOne.has({ name })
+  // Nothing goes while it is checked or held, or before they have said who it is.
+  return isGoing(thing) ? copy.toOne.onItsWay({ name }) : copy.post.shared.with({ names: [name] })
 }
 
 /** Not theirs any more, or whoever wrote it said that this isn't them. */
