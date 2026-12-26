@@ -4,32 +4,37 @@ import type { PageState, PageTrouble } from './page'
 interface Loaded {
   show: PageState<unknown>['show']
 }
-interface Seen {
+export interface SeenOfChild {
   places: ChildCirclesState
   newHere: Loaded
   phones: Loaded
+  shelf: Loaded
+  /** The page was there a moment ago, so they may have typed or opened something. */
+  wasThere: boolean
 }
 
 export type PartsOfChild =
-  | { is: 'loading' | 'signed_out' }
+  /** `gone` and `not_found`: the child isn't theirs any more, so nothing of the profile may stay. */
+  | { is: 'loading' | 'signed_out' | 'gone' | 'not_found' }
   | {
       is: 'there'
       /** Whether to speak of another parent at all: one is there or was asked, or somebody could be. */
       otherParent: boolean
       /** The last thing on the page. Null while nobody knows whether another parent looks after the child too. */
       end: 'remove' | 'step_back' | null
-      /** Some of it didn't come. Say so in its place, with a way to try again, and show the rest. */
-      missing: Extract<PageTrouble, 'offline' | 'failed'> | null
+      /** Some of it didn't come, or loads again. Say so in its place, with a way to try again, and show the rest. */
+      missing: Extract<PageTrouble, 'offline' | 'failed'> | 'loading' | null
     }
 
 /**
- * What a parent finds on the one page about a child. It waits for what stands above other buttons, or one moves away
- * from under a finger. The shelf and what was shared aren't here: each comes only once it is opened.
+ * What a parent finds on the one page about a child. At first it waits for what stands above other buttons, or
+ * one moves away from under a finger. What was shared isn't here: it comes only once it is opened.
  */
-export function partsOfChild({ places, newHere, phones }: Seen): PartsOfChild {
-  const shown = [places.show, newHere.show, phones.show]
+export function partsOfChild({ places, newHere, phones, shelf, wasThere }: SeenOfChild): PartsOfChild {
+  const shown = [places.show, newHere.show, phones.show, shelf.show]
   if (shown.includes('signed_out')) return { is: 'signed_out' }
-  if (shown.includes('loading')) return { is: 'loading' }
+  for (const is of ['gone', 'not_found'] as const) if (shown.includes(is)) return { is }
+  if (shown.includes('loading') && !wasThere) return { is: 'loading' }
   return { is: 'there', ...about(places), missing: missingOf(shown) }
 }
 
@@ -41,6 +46,7 @@ function about(places: ChildCirclesState) {
 }
 
 function missingOf(shown: string[]) {
+  if (shown.includes('loading')) return 'loading'
   if (shown.includes('offline')) return 'offline'
   return shown.every((show) => show === 'ready') ? null : 'failed'
 }

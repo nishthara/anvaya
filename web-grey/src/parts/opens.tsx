@@ -3,15 +3,24 @@ import type { ReactNode } from 'react'
 import { useLanguage } from '../copy'
 import type { PageState } from '../../../web/src/flows'
 
-/** A part of a page that asks for what is in it only once somebody opens it. */
-export function Opens({ title, step, children }: { title: string; step: string; children: ReactNode }) {
-  const [isOpen, setIsOpen] = useState(false)
+interface OpensProps {
+  title: string
+  step: string
+  /** Something in it has to be seen. Then it opens by itself, until somebody closes it. */
+  isUrgent?: boolean
+  children: ReactNode
+}
+
+/** A part of a page that is there only once somebody opens it. */
+export function Opens({ title, step, isUrgent = false, children }: OpensProps) {
+  const [chosen, setChosen] = useState<boolean | null>(null)
+  const isOpen = chosen ?? isUrgent
   return (
     <details
       className="help"
       open={isOpen}
       onToggle={(event) => {
-        setIsOpen(event.currentTarget.open)
+        setChosen(event.currentTarget.open)
       }}
     >
       <summary data-step={step}>{title}</summary>

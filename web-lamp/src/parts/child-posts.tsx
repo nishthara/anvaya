@@ -5,7 +5,7 @@ import { Link } from '../../../web-grey/src/router'
 import { Opens, PartNotNow } from './opens'
 import { aboutPost } from './entry-words'
 
-/** What they shared for this child, and sharing or asking something new. */
+/** Sharing or asking something new for this child. */
 export function ForThisChild({ child: { id, name } }: { child: Child }) {
   const copy = useWords()
   return (
@@ -16,10 +16,17 @@ export function ForThisChild({ child: { id, name } }: { child: Child }) {
       <Link to={`/ask?child=${id}`} className="press other" data-step="child.ask">
         {copy.children.ask({ name })}
       </Link>
-      <Opens title={copy.children.shared} step="child.shared">
-        <Posts childId={id} />
-      </Opens>
     </>
+  )
+}
+
+/** What they shared for this child. It loads once it is opened. */
+export function SharedFor({ child: { id } }: { child: Child }) {
+  const copy = useWords()
+  return (
+    <Opens title={copy.children.shared} step="child.shared">
+      <Posts childId={id} />
+    </Opens>
   )
 }
 

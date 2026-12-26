@@ -1,5 +1,6 @@
 import type { Child, OnShelf, TurnId } from '@anvaya/shared'
-import { useChildren, useShelf } from '../../../web/src/flows'
+import { useChildren } from '../../../web/src/flows'
+import type { useShelf } from '../../../web/src/flows'
 import { useLanguage, useWords } from '../copy'
 import { Link } from '../router'
 import { Opens, PartNotNow } from './opens'
@@ -37,19 +38,25 @@ export function OntoAShelf({ storyId }: { storyId: TurnId }) {
   )
 }
 
-/** What this child finds, as their adult sees it. */
-export function ShelfOf({ child }: { child: Child }) {
+interface ShelfProps {
+  child: Child
+  shelf: ReturnType<typeof useShelf>
+}
+
+/** What this child finds, as their adult sees it. The child can't open a changed story, so that one shows by itself. */
+export function ShelfOf({ child, shelf }: ShelfProps) {
   const copy = useWords()
+  const [state] = shelf
+  const isUrgent = state.show === 'ready' && state.data.stories.some(({ isOpen }) => !isOpen)
   return (
-    <Opens title={copy.shelf.onIt} step="child.shelf">
-      <OnIt child={child} />
+    <Opens title={copy.shelf.onIt} step="child.shelf" isUrgent={isUrgent}>
+      <OnIt child={child} shelf={shelf} />
     </Opens>
   )
 }
 
-function OnIt({ child }: { child: Child }) {
+function OnIt({ child, shelf: [state, flow] }: ShelfProps) {
   const copy = useWords()
-  const [state, flow] = useShelf(child.id)
   if (state.show !== 'ready') return <PartNotNow show={state.show} again={() => void flow.open()} />
   const { stories, isBusy, trouble } = state.data
   return (

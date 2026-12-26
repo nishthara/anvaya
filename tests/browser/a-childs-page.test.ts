@@ -1,5 +1,5 @@
 import { expect, it } from 'vitest'
-import { createChild, letsIn } from '../support/children'
+import { createChild, letsIn, removeChild } from '../support/children'
 import { arjunStartsACircle, must } from '../support/people'
 import { createPost } from '../support/timelines'
 import { fitsLargeLetters } from './support/family'
@@ -25,9 +25,9 @@ const ORDER = [
   'child.change',
   'child.hand-over',
   'child.place',
-  'child.shelf',
   'child.share',
   'child.ask',
+  'child.shelf',
   'child.shared',
 ]
 
@@ -54,7 +54,7 @@ it('everything about a child is on one page, in one order, and what costs more c
   expect(found.indexOf('child.remove')).toBeGreaterThan(found.indexOf('child.shared'))
   // Nobody else has an account there, so nothing speaks of another parent.
   expect(await words()).not.toContain('Who looks after them')
-  expect(await asked()).not.toMatch(/children\/[^/"]+\/(stories|posts|shelf)/u)
+  expect(await asked()).not.toMatch(/children\/[^/"]+\/posts/u)
 
   await arjun.taps('child.shelf')
   await expect.poll(words).toContain('Open a story that was told aloud')
@@ -71,7 +71,22 @@ it('everything about a child is on one page, in one order, and what costs more c
   expect(await arjun.isThere('child.hand-over')).toBe(true)
   expect(await arjun.isThere('child.place')).toBe(true)
   await told('Arjun', 'reads that a part did not come')
+  await arjun.taps('child.shelf')
+  await arjun.taps('child.change')
+  await arjun.types('child.name', ' the second')
+  const kept = `document.querySelector('[data-step="child.name"]')?.value + document.querySelectorAll('details[open]').length`
+  expect(await arjun.tab.run(kept)).toBe('Kuttima the second1')
+  await arjun.taps('child.again')
+  await arjun.sees('child.again')
+  expect(await arjun.tab.run(kept)).toBe('Kuttima the second1')
   await arjun.tab.run(`sessionStorage.removeItem('broken')`)
   await arjun.taps('child.again')
   await expect.poll(() => arjun.isThere('child.again')).toBe(false)
+  await expect.poll(words).not.toContain('One moment')
+  expect(await arjun.tab.run(kept)).toBe('Kuttima the second1')
+
+  // He stepped back on another phone, or it was removed there. Then nothing of the child stays.
+  must(await removeChild(call, child.id))
+  await arjun.sees('calm.gone')
+  expect(await words()).not.toContain('Kuttima')
 }, 180_000)

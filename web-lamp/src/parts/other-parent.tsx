@@ -8,7 +8,7 @@ interface Props {
   flow: ReturnType<typeof useChildCircles>[1]
 }
 
-/** The second parent or guardian: nobody yet, asked, or there. Only where `partsOfChild` says so. */
+/** The second parent or guardian: nobody yet, asked, or there. Only where `usePartsOfChild` says so. */
 export function OtherParent({ page, flow }: Props) {
   const [{ words: copy, langs }] = useLanguage()
   return (

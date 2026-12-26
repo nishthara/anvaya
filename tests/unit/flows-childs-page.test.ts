@@ -12,7 +12,7 @@ const places = (more: Partial<ChildCirclesPage> = {}): ChildCirclesState => ({
 })
 const arjun = { personId: 'arjun', name: 'Arjun' } as ChildCirclesPage['mayAsk'][number]
 const of = (about: ChildCirclesState, more: Partial<Parameters<typeof partsOfChild>[0]> = {}) =>
-  partsOfChild({ places: about, newHere: ready, phones: ready, ...more })
+  partsOfChild({ places: about, newHere: ready, phones: ready, shelf: ready, wasThere: false, ...more })
 
 describe('what a parent finds on the page of their child', () => {
   it('says nothing of another parent where there is none, nor anybody to ask', () => {
@@ -29,7 +29,7 @@ describe('what a parent finds on the page of their child', () => {
   })
 
   it('offers no end while nobody knows whether there is another parent', () => {
-    for (const show of ['offline', 'failed', 'not_found', 'gone'] as const)
+    for (const show of ['offline', 'failed'] as const)
       expect(of({ show })).toMatchObject({ is: 'there', otherParent: false, end: null })
   })
 })
@@ -37,7 +37,8 @@ describe('what a parent finds on the page of their child', () => {
 describe('a part that does not come', () => {
   it('is said, and the others stay', () => {
     expect(of(places(), { newHere: { show: 'offline' } })).toMatchObject({ is: 'there', missing: 'offline' })
-    expect(of(places(), { phones: { show: 'not_found' } })).toMatchObject({ is: 'there', missing: 'failed' })
+    expect(of(places(), { phones: { show: 'failed' } })).toMatchObject({ is: 'there', missing: 'failed' })
+    expect(of(places(), { shelf: { show: 'failed' } })).toMatchObject({ is: 'there', missing: 'failed' })
     expect(of({ show: 'failed' }, { phones: { show: 'offline' } })).toMatchObject({ missing: 'offline' })
   })
 
@@ -45,10 +46,28 @@ describe('a part that does not come', () => {
     expect(of({ show: 'loading' }).is).toBe('loading')
     expect(of(places(), { newHere: { show: 'loading' } }).is).toBe('loading')
     expect(of(places(), { phones: { show: 'loading' } }).is).toBe('loading')
+    expect(of(places(), { shelf: { show: 'loading' } }).is).toBe('loading')
+  })
+
+  it('loads again in its own place once the page was there, so nothing typed or opened goes', () => {
+    const wasThere = true
+    expect(of(places(), { wasThere, newHere: { show: 'loading' } })).toMatchObject({ is: 'there', missing: 'loading' })
+    expect(of({ show: 'loading' }, { wasThere, phones: { show: 'offline' } })).toMatchObject({
+      ...{ is: 'there', end: null, missing: 'loading' },
+    })
+    expect(of({ show: 'gone' }, { wasThere }).is).toBe('gone')
+    expect(of({ show: 'signed_out' }, { wasThere }).is).toBe('signed_out')
   })
 
   it('asks them to sign in again once any part says so, also while another still loads', () => {
     expect(of({ show: 'signed_out' }).is).toBe('signed_out')
     expect(of({ show: 'loading' }, { phones: { show: 'signed_out' } }).is).toBe('signed_out')
+  })
+
+  it('takes the whole page with it once the child isn’t theirs any more, as when they stepped back elsewhere', () => {
+    expect(of({ show: 'gone' })).toEqual({ is: 'gone' })
+    expect(of({ show: 'not_found' })).toEqual({ is: 'not_found' })
+    expect(of(places(), { phones: { show: 'gone' }, newHere: { show: 'loading' } })).toEqual({ is: 'gone' })
+    expect(of(places(), { shelf: { show: 'gone' } })).toEqual({ is: 'gone' })
   })
 })

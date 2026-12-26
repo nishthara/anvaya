@@ -10,11 +10,11 @@ import { playsWithTwoPhones } from './support/two-phones'
 
 const played = playsWithTwoPhones('for-a-child')
 
-const SLOW_SHELF = `(() => {
+const SLOW_PARTS = `(() => {
   const real = window.fetch
   window.fetch = async (...what) => {
     const url = what[0] instanceof Request ? what[0].url : String(what[0])
-    if (/children\\/[^/]+\\/(stories|posts|shelf)/.test(url)) await new Promise((resolve) => setTimeout(resolve, 1500))
+    if (/newcomers|children\\/[^/]+\\/(circles|parents|sessions|stories)/.test(url)) await new Promise((resolve) => setTimeout(resolve, 1500))
     return real(...what)
   }
 })()`
@@ -31,7 +31,7 @@ it('Arjun shares and asks something for his child, and finds it on the child’s
 
   // On a slow line, what loads later must not push a button away from under a finger.
   await arjun.tab.ask('Page.enable')
-  await arjun.tab.ask('Page.addScriptToEvaluateOnNewDocument', { source: SLOW_SHELF })
+  await arjun.tab.ask('Page.addScriptToEvaluateOnNewDocument', { source: SLOW_PARTS })
   await arjun.open(`${origin}/children/${child.id}`)
   await arjun.sees('child.share')
   const place = () => arjun.tab.run(`document.querySelector('[data-step="child.share"]').getBoundingClientRect().top`)
