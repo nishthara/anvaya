@@ -374,6 +374,18 @@ Whoever closes theirs reads this before.
 2. Write the day into `byPeople.checked`. Only then does the app show them.
 3. Add `'ta-IN'` to `forLinks` in `src/copy/en.ts`. Then the page behind a private link comes in Tamil too.
 
+## A letter that only one person gets
+
+Whoever writes it relies on this, so please promise neither more nor less than the English.
+
+| Where           | English                                                                                    | Tamil, a draft                                                                                             | What the draft says                                                                            |
+| --------------- | ------------------------------------------------------------------------------------------ | ---------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------- |
+| `toOne.only`    | Only {name} can open it. Nobody else learns of it.                                         | {name} மட்டுமே இதைத் திறக்க முடியும். வேறு யாருக்கும் இதைப் பற்றித் தெரியாது.                                       | Only {name} can open this. Nobody else knows about it.                                         |
+| `toOne.waits`   | {name} gets it once you have said that it's really them.                                   | இது உண்மையில் {name} தான் என்று நீங்கள் சொன்ன பிறகு இது அவருக்குக் கிடைக்கும்.                                         | They get it after you have said that this is really {name}.                                    |
+| `toOne.saidNo`  | You said that this isn't {name}, so nothing private can go there.                          | இது {name} இல்லை என்று சொன்னீர்கள். அதனால் தனிப்பட்ட எதையும் அங்கே அனுப்ப முடியாது.                                    | You said that this is not {name}. So nothing private can be sent there.                        |
+| `toOne.itIs`    | Yes, it is {name}                                                                          | ஆம், இது {name} தான்                                                                                         | Yes, this is {name}                                                                            |
+| `toOne.blocked` | You have blocked {name}, so nothing goes there. Unblock {name} first if you want to write. | நீங்கள் {name} என்பவரைத் தடுத்திருக்கிறீர்கள். அதனால் எதுவும் அங்கே போகாது. எழுத விரும்பினால், முதலில் அந்தத் தடையை நீக்குங்கள். | You have blocked {name}. So nothing goes there. If you want to write, remove that block first. |
+
 ## Waiting for a person, and a link that opens a little later
 
 | Where                       | English                                                                          | Tamil, a draft                                                        | What the draft says                                                                 |
