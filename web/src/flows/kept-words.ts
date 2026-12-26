@@ -77,14 +77,14 @@ function createKept({ call, sound, circleId }: Needs) {
       const seen = page.now()
       return seen.show === 'ready' ? seen.data.words : []
     },
-    async does(ask: () => Promise<Result<unknown>>): Promise<void> {
+    does: async (ask: () => Promise<Result<unknown>>): Promise<void> => {
       if (doing.now().is === 'working') return
       doing.set({ is: 'working' })
       const done = await ask()
       if (done.ok || done.error === 'not_found') await page.open()
       doing.set(done.ok ? NOTHING : { is: 'refused', why: troubleWith(done.error) })
     },
-    close() {
+    close: () => {
       page.close()
       player.stop()
     },
