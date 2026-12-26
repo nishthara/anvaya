@@ -281,6 +281,23 @@ textarea.field {
   border-block: var(--line) solid var(--night);
 }
 
+.in-place {
+  display: contents;
+}
+.in-place > :is(.fold, .stack) {
+  width: 100%;
+}
+/* Also for whoever wants nothing to move: it only appears. */
+.not-yet {
+  visibility: hidden;
+  animation: be-there 0s 2s forwards !important;
+}
+@keyframes be-there {
+  to {
+    visibility: visible;
+  }
+}
+
 .fold > summary {
   min-height: 48px;
   display: inline-flex;
