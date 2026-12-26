@@ -1,4 +1,4 @@
-import { describe, expect, it } from 'vitest'
+import { describe, expect, it, vi } from 'vitest'
 import { createCircleSettings } from '../../web/src/flows/circle-settings'
 import { no, scripted, yes } from '../support/flows'
 
@@ -35,6 +35,28 @@ describe('invitations, the name, and a circle without children', () => {
       input: { circleId: 'home', invitationId: 'i1' },
     })
     expect(seen()).toMatchObject({ invitations: [{ id: 'i2' }], doing: { is: 'done', what: 'takeBack' } })
+    flow.close()
+  })
+
+  it('a second quick tap takes back nothing more, though the next invitation stands there now', async () => {
+    const { backend, flow, seen } = await opened({ takeBackInvitation: yes({ done: true }) })
+    backend.answers.seeInvitations = open([invited('i2')])
+    const first = flow.takeBack('i1' as never)
+    await vi.waitUntil(() => seen().invitations.length === 1)
+    expect(await flow.takeBack('i2' as never)).toBe(false)
+    expect(await first).toBe(true)
+    expect(backend.times('takeBackInvitation')).toBe(1)
+    flow.close()
+  })
+
+  it('a second quick tap doesn’t let children in again', async () => {
+    const { backend, flow, seen } = await opened({ changeCircle: yes({ ...circle, withoutChildren: true }) })
+    backend.answers.seeCircle = yes({ ...circle, withoutChildren: true })
+    const first = flow.keepChildrenOut(true)
+    await vi.waitUntil(() => seen().circle.withoutChildren)
+    expect(await flow.keepChildrenOut(false)).toBe(false)
+    expect(await first).toBe(true)
+    expect(backend.times('changeCircle')).toBe(1)
     flow.close()
   })
 

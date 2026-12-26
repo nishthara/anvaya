@@ -1,4 +1,4 @@
-import { describe, expect, it } from 'vitest'
+import { describe, expect, it, vi } from 'vitest'
 import { createCare } from '../../web/src/flows/care'
 import { no, scripted, yes } from '../support/flows'
 
@@ -84,6 +84,17 @@ describe('looking after a circle', () => {
     ])
     expect(backend.times('seeCircle')).toBe(looked + 1)
     expect(seen().doing).toEqual({ is: 'done', what: does, personId: 'suresh' })
+    flow.close()
+  })
+
+  it('a second quick tap does nothing with whoever stands there now', async () => {
+    const { backend, flow, seen } = await opened({ removeMember: done })
+    backend.answers.seeCircle = yes({ id: 'home', name: 'Raman family', members: [ARJUN, SURESH] })
+    const first = flow.takeOut(id('meera'))
+    await vi.waitUntil(() => seen().people.length === 2)
+    expect(await flow.takeOut(id('suresh'))).toBe(false)
+    expect(await first).toBe(true)
+    expect(backend.times('removeMember')).toBe(1)
     flow.close()
   })
 

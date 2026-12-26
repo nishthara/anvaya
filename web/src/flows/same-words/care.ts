@@ -29,7 +29,7 @@ export const care = {
       /** Only for a parent, about a child whom the one who goes looks after too. */
       ourChild: byPeople(
         say(
-          "Your yes stays, but {name}'s yes for this circle ends. {child} is no longer shown here until {name} says yes again.",
+          "Your yes stays, but {name}'s yes for this circle ends. {child} is no longer shown here until {name} says yes again. What was shared here for {child} goes from this circle at once. A new yes doesn't bring it back.",
         ),
       ),
       yes: say('Yes, take {name} out'),
@@ -40,7 +40,7 @@ export const care = {
       title: say('Leave {circle}?'),
       text: 'You see nothing here any more. What you told and shared stays. To come back, somebody has to invite you again.',
       child: byPeople(
-        'If you look after a child, your yes for this circle ends. The child is no longer shown here, even if their other parent stays.',
+        "If you look after a child, your yes for this circle ends. The child is no longer shown here, even if their other parent stays. What was shared here for the child goes from this circle at once. A new yes doesn't bring it back.",
       ),
       /** Only for somebody who looks after a child, so that nobody else has to wonder. */
       shelf: byPeople("Stories from here that you put on a child's shelf are taken off it too."),

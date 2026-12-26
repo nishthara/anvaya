@@ -5,6 +5,7 @@ import type { Flow } from './held'
 import type { Kept } from './looking'
 import { createPage, troubleWith } from './page'
 import type { PageState, PageTrouble, Refused } from './page'
+import { noSecondTap } from './second-tap'
 import { together } from './together'
 
 export type CareTrouble =
@@ -112,6 +113,8 @@ export function createCare({ call, circleId }: { call: Call; circleId: CircleId 
     const done = await ask()
     // At `not_found` they have gone already, or somebody else runs it now.
     if (done.ok || done.error === 'not_found') await page.open()
+    // Whoever stood below has moved up under the finger.
+    await noSecondTap(what === 'takeOut' && page.now().show === 'ready')
     doing.set(done.ok ? { is: 'done', what, personId } : { is: 'refused', what, personId, why: whyNot(done.error) })
     return done.ok
   }

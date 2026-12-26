@@ -6,6 +6,7 @@ import type { Flow } from './held'
 import type { Kept } from './looking'
 import { createPage, troubleWith } from './page'
 import type { PageState, PageTrouble } from './page'
+import { noSecondTap } from './second-tap'
 import { together } from './together'
 
 type What = 'takeBack' | 'rename' | 'withoutChildren'
@@ -50,6 +51,8 @@ export function createCircleSettings({ call, circleId }: { call: Call; circleId:
     const done = await ask()
     // At `not_found` they have answered already, or nobody lets this person change it any more.
     if (done.ok || done.error === 'not_found') await page.open()
+    // The next invitation has moved up under the finger, or the button is now the opposite.
+    await noSecondTap(what !== 'rename' && page.now().show === 'ready')
     doing.set(done.ok ? { is: 'done', what } : { is: 'refused', what, why: troubleWith(done.error) })
     return done.ok
   }
