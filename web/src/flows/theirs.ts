@@ -40,7 +40,7 @@ export function theirsAlone<S, F extends Screen<S>>({ call, here, make }: Theirs
   function begin(): F {
     const mine = turn
     return make(async (name, input) => {
-      if (isSending(name)) await here.settled()
+      while (isSending(name) && here.settled()) await here.settled()
       if (here.now() !== mine) return { ok: false, error: 'sign_in_required' }
       return call(name, input)
     })

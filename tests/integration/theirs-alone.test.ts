@@ -248,5 +248,7 @@ describe('no flow is left out', () => {
     const anybodys = [...read('hooks.ts').matchAll(/(use\w+) = [^\n]*=>\s*useAnybodys\(/g)].map(([, name]) => name)
     expect(anybodys).toEqual(['useSignIn', 'useSignUp', 'useForgotten', 'useNewPassword', 'useAnswer', 'useJoin'])
     expect(read('hooks.ts').match(/useMade\b/g)).toHaveLength(3)
+    // With the `call` that `useFlow` gives. The one of the module would go on for whoever comes next.
+    expect(read('hooks.ts')).not.toMatch(/useFlow\(\(\) =>\s*create/)
   })
 })
