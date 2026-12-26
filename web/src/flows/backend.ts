@@ -4,10 +4,13 @@ import { createTruePage } from '../changes/true-page'
 import { createChildsPhone } from './childs-phone'
 import { createKeptTyping } from './kept-typing'
 import { createOverheard } from './overheard'
+import { createWhoIsHere } from './who-is-here'
 
 const BASE_URL = '/api'
 
 export const overheard = createOverheard()
+/** For whatever belongs to one person alone. */
+export const whoIsHere = createWhoIsHere(overheard)
 /** Whether a child holds this phone. */
 export const childsPhone = createChildsPhone({
   getItem: (name) => localStorage.getItem(name),
@@ -21,7 +24,7 @@ export const childsPhone = createChildsPhone({
 export const plainBackend: Call = createClient({ baseUrl: BASE_URL })
 /** For every flow. The language of the screens hears in it who is here. */
 export const backend = (secrets: Pick<ClientOptions, 'linkToken' | 'invitationToken'> = {}): Call =>
-  childsPhone.listenIn(overheard.listenIn(createClient({ baseUrl: BASE_URL, ...secrets })))
+  whoIsHere.listenIn(childsPhone.listenIn(overheard.listenIn(createClient({ baseUrl: BASE_URL, ...secrets }))))
 /** For what needs no secret of a link. */
 export const call = backend()
 /** One for the whole page, however many flows are open. */

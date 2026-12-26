@@ -43,6 +43,8 @@ export {
   useChildPosts,
   useChildView,
   useChildsPhone,
+  useWhoIsHere,
+  isAnybodys,
   useChildren,
   useCircle,
   useDispute,
