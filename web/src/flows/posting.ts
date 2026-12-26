@@ -1,14 +1,16 @@
 import type { Result } from '../api/client'
 import { createAfterSharing } from './after-sharing'
+import { createAsChosen } from './as-chosen'
 import { createFilesUp } from './files-up'
 import { childrenFor, sayYesTo, whereNotAllowed } from './for-child'
 import { troubleWith } from './page'
 import { createPlayer } from './player'
 import type { PostingFlow, PostingNeeds } from './posting-flow'
 import { holdPosting } from './posting-held'
-import { chosenAfter, filesOf, isPost, isReadyToPost, oneIfNeeded, withFiles } from './posting-state'
+import { chosenAfter, filesOf, isPost, isReadyToPost, oneIfNeeded, whatGoes, withFiles } from './posting-state'
 import { askingIn, circleOf, placeOf, readerOf, toRead } from './posting-state'
 import { postTrouble } from './post-trouble'
+import type { PostTrouble } from './post-trouble'
 import type { Readable, Writing } from './posting-state'
 import { createReading } from './reading'
 import { createRecorder } from './recorder'
@@ -18,7 +20,7 @@ import { together } from './together'
 import { TO_EVERYBODY } from './whom'
 
 export function createPosting({ call, put, listen, sound, start = {} }: PostingNeeds): PostingFlow {
-  const { state, whom, writing, change, lookInstead, pickAnew } = holdPosting(call)
+  const { state, whom, writing, change, changeIt, isSending, lookInstead, pickAnew } = holdPosting(call)
   const filesUp = createFilesUp(call, put)
   const sharing = createSharing(call)
   const after = createAfterSharing(call)
@@ -35,6 +37,7 @@ export function createPosting({ call, put, listen, sound, start = {} }: PostingN
   const reading = createReading({
     call,
     files: filesUp,
+    isSending,
     into: () => {
       const now = writing()
       return now ? placeOf(now, now.chosen[0]) : ''
@@ -105,6 +108,7 @@ export function createPosting({ call, put, listen, sound, start = {} }: PostingN
       change(() => ({ trouble: 'wrong_day' }))
       return
     }
+    asChosen.press()
     player.stop()
     change(() => ({ sending: true, trouble: null, cityNeeded: [], notAllowed: [] }))
     const refused = await (isPost(now) ? post(now) : letters(now, sendAs))
@@ -112,15 +116,18 @@ export function createPosting({ call, put, listen, sound, start = {} }: PostingN
     else showShared(now)
   }
 
-  /** Sends what waited for their word. Nothing goes when they had nothing to say. */
-  async function sendAfter(word: (now: Writing) => Promise<Result<unknown> | null>): Promise<void> {
-    const now = writing()
-    if (!now || now.sending) return
-    change(() => ({ sending: true }))
-    const said = await word(now)
-    change(({ trouble }) => ({ sending: false, trouble: said?.ok === false ? postTrouble(said.error) : trouble }))
-    if (said?.ok) await send()
-  }
+  const asChosen = createAsChosen<PostTrouble>({
+    ...{ isSending, send, troubleOf: postTrouble },
+    chosen() {
+      const now = writing()
+      return now && isReadyToPost(now) ? [...whatGoes(now), reading.draft()?.id] : null
+    },
+    change(more) {
+      // They have said their yes by then, so it isn't asked for once more.
+      change(() => (more.trouble === null ? { ...more, notAllowed: [] } : more))
+      if (more.sending === false) reading.letIn()
+    },
+  })
 
   type No = Extract<Result<unknown>, { ok: false }>
   async function stay({ error, people = [] }: No, now: Writing): Promise<void> {
@@ -143,6 +150,7 @@ export function createPosting({ call, put, listen, sound, start = {} }: PostingN
         cityNeeded: people.flatMap((id) => missing.get(id) ?? []),
       }
     })
+    reading.letIn()
   }
 
   async function post(now: Writing) {
@@ -222,11 +230,12 @@ export function createPosting({ call, put, listen, sound, start = {} }: PostingN
     },
     isThem,
     write(words) {
-      change(() => ({ words }))
+      changeIt(() => ({ words }))
     },
-    record() {
+    async record() {
+      if (isSending()) return
       player.stop()
-      return recorder.start()
+      await recorder.start()
     },
     stop: recorder.stop,
     playBack() {
@@ -235,25 +244,32 @@ export function createPosting({ call, put, listen, sound, start = {} }: PostingN
     },
     quiet: player.stop,
     recordAgain() {
+      if (isSending()) return
       player.stop()
       reading.forget()
       recorder.put(null)
     },
     add(some, kind) {
+      if (isSending()) return
       change((before) => withFiles(before, some, kind))
       if (kind === 'page') reading.forget()
     },
     remove(key) {
+      if (isSending()) return
       if (writing()?.files.some((one) => one.key === key && one.kind === 'page')) reading.forget()
       change(({ files }) => ({ files: files.filter((one) => one.key !== key) }))
     },
     chooseChild(forChild) {
       pickAnew(() => ({ forChild }))
     },
-    allowChild: () =>
-      sendAfter(async ({ forChild, notAllowed }) => (forChild ? sayYesTo(call, forChild, notAllowed) : null)),
+    async allowChild() {
+      const now = writing()
+      if (!now?.forChild) return
+      const { forChild, notAllowed } = now
+      await asChosen.after(() => sayYesTo(call, forChild, notAllowed))
+    },
     happenedIn(happened) {
-      change(() => ({ happened }))
+      changeIt(() => ({ happened }))
     },
     when(when) {
       pickAnew(() => ({ when }))
@@ -269,14 +285,12 @@ export function createPosting({ call, put, listen, sound, start = {} }: PostingN
       else change(() => ({ trouble: postTrouble(said.error) }))
     },
     send,
-    agree: () => sendAfter(() => call('agree', {})),
-    async signedIn() {
-      if (writing()?.trouble === 'signed_out') await send()
-    },
+    agree: () => asChosen.after(() => call('agree', {})),
+    signedIn: asChosen.signedIn,
   }
 
   async function begin(): Promise<void> {
     const now = writing()
-    if (now) await reading.begin(toRead(now, wanted), mayUseAi)
+    if (now && !now.sending) await reading.begin(toRead(now, wanted), mayUseAi)
   }
 }

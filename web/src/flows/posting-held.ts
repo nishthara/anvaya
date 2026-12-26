@@ -18,6 +18,11 @@ export function holdPosting(call: Call) {
     const before = writing()
     if (before) state.set(whom.seen({ ...before, ...make(before) }))
   }
+  const isSending = () => writing()?.sending === true
+  /** What goes. Nothing of it changes while it goes, so it's always what they pressed "send" for. */
+  const changeIt: Change = (make) => {
+    if (!isSending()) change(make)
+  }
   /** Those who haven't joined can't be chosen, so it says what works instead. */
   const lookInstead = () => {
     const now = writing()
@@ -26,11 +31,11 @@ export function holdPosting(call: Call) {
       change(() => ({}))
     })
   }
-  /** Whom it goes to, and when. Nothing changes while it goes, so it's always what they pressed "send" for. */
+  /** Whom it goes to, and when. */
   const pickAnew: Change = (make) => {
-    if (writing()?.sending) return
+    if (isSending()) return
     change((before) => oneIfNeeded({ ...before, ...make(before), trouble: null, cityNeeded: [], notAllowed: [] }))
     lookInstead()
   }
-  return { state, whom, writing, change, lookInstead, pickAnew }
+  return { state, whom, writing, change, changeIt, isSending, lookInstead, pickAnew }
 }
