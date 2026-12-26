@@ -33,7 +33,7 @@ const MADE: Record<string, () => Promise<Put>> = {
     return put('turn', story.id)
   },
   'a letter': async () => {
-    const letter = { to: 'everyone', text: 'Dear all', forChildId: on.child.id }
+    const letter = { to: 'everyone' as const, text: 'Dear all', forChildId: on.child.id }
     return put('letter', must(await sendLetter(on.meera.call, on.cousins, letter)).id)
   },
 }
