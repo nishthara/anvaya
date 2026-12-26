@@ -62,6 +62,15 @@ export const wasKeptFrom = (kind: 'post' | 'letter' | 'thread', id: string, circ
   select 1 from kept_from join circle_member kept on kept.coming_id = kept_from.coming_id
    where kept_from.${kind}_id = ${id} and kept.circle_id = ${circle} and kept.person_id = ${viewer})`
 
+/** Its author shares a post there anew, and that is for everybody who may see it now. */
+export async function keepFromNobody(tx: DatabasePort, postId: string, circleIds: CircleId[]): Promise<void> {
+  await tx.query(
+    `delete from kept_from using circle_member kept
+      where kept.coming_id = kept_from.coming_id and kept_from.post_id = $1 and kept.circle_id = any($2::uuid[])`,
+    [postId, circleIds],
+  )
+}
+
 /** Everybody in the circle now who can see that one of these children is there. Only they may hear of a change. */
 export async function whoKnows(db: DatabasePort, childIds: ChildId[], circleId: CircleId): Promise<PersonId[]> {
   const people = await db.query<{ id: PersonId }>(

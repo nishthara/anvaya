@@ -1,5 +1,5 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest'
-import { NOTHING, watches } from '../support/calm'
+import { NOTHING, waitIsOver, watches } from '../support/calm'
 import { removeChild } from '../support/children'
 import { leaveCircle, relativeIn, send } from '../support/circles'
 import type { Someone } from '../support/circles'
@@ -25,7 +25,7 @@ import type { TwoCircles } from '../support/parents'
 import { must } from '../support/people'
 import { found } from '../support/safety'
 import { childs, setMyTag, tagSeen } from '../support/tags'
-import { seePost, seePostSharing, writes } from '../support/timelines'
+import { seePost, seePostSharing, sharePost, writes } from '../support/timelines'
 
 /** SPEC 30.20 to 30.22: whoever comes into a circle after a parent's yes sees nothing of the child until every parent says so. */
 vi.setConfig({ testTimeout: 90_000, hookTimeout: 60_000 })
@@ -241,6 +241,19 @@ describe('30.21 what was hidden from a newcomer stays hidden from them', () => {
     // For whoever was there it goes on as ever.
     expect(await finds(suresh)).toMatchObject({ question: true, letter: true })
   })
+})
+
+it('a post that is shared there again after a no is a new one for everybody whom a parent has let in since', async () => {
+  const { world, meera, cousins, child } = on
+  const ravi = await comes('Ravi')
+  must(await keepChildOut(meera.call, child.id, cousins))
+  must(await allowChild(meera.call, child.id, cousins))
+  expect((await seePost(ravi.call, made.post)).ok).toBe(false)
+  must(await sharePost(meera.call, made.post, cousins))
+  await waitIsOver(world)
+  expect((await seePost(ravi.call, made.post)).ok).toBe(true)
+  // What they were kept from as somebody new, and nobody has shared anew.
+  expect((await seeLetter(ravi.call, made.letter)).ok).toBe(false)
 })
 
 it('whoever was there keeps a letter that has landed, after a no and also when the profile goes later', async () => {

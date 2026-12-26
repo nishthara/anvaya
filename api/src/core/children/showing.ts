@@ -1,4 +1,4 @@
-import type { ChildId, CircleId, PersonId } from '@anvaya/shared'
+import type { ChildId, CircleId, NewcomerId, PersonId } from '@anvaya/shared'
 import { isAllowedIn, isHiddenFrom, isNotShownTo, isParent } from '../../access/children-here'
 import { startAnew, tellNew } from '../../access/sight'
 import type { DatabasePort } from '../../integrations/ports'
@@ -28,36 +28,45 @@ export async function showToAll(tx: DatabasePort, { childId, circleId, parent }:
   )
 }
 
-/** One parent's answer about one person, for the time that they came last. */
+/** One parent's answer about one person, for the time that they came as this. Nothing if they came back at this very moment. */
 export async function answerFor(
   tx: DatabasePort,
-  { childId, circleId, parent, person, isYes }: Shown & { person: PersonId; isYes: boolean },
+  {
+    childId,
+    circleId,
+    parent,
+    person,
+    coming,
+    isYes,
+  }: Shown & { person: PersonId; coming: NewcomerId; isYes: boolean },
 ): Promise<void> {
   await tx.query(
     `insert into child_shown (child_id, circle_id, parent_id, person_id, coming_id, is_yes)
-     select $1, circle_id, $3, person_id, coming_id, $5 from circle_member where circle_id = $2 and person_id = $4
+     select $1, circle_id, $3, person_id, coming_id, $5 from circle_member
+      where circle_id = $2 and person_id = $4 and coming_id = $6
      on conflict (child_id, circle_id, parent_id, person_id) do update
        set coming_id = excluded.coming_id, is_yes = excluded.is_yes`,
-    [childId, circleId, parent, person, isYes],
+    [childId, circleId, parent, person, isYes, coming],
   )
-  if (isYes) await answerForWhoIsAway(tx, [childId], { circleId, person })
+  if (isYes) await answerForWhoIsAway(tx, [childId], { circleId, person, coming })
 }
 
 /** A parent who isn't in that circle can't say who somebody there is. So the other decides for both. */
 async function answerForWhoIsAway(
   tx: DatabasePort,
   childIds: ChildId[],
-  { circleId, person }: { circleId: CircleId; person: PersonId },
+  { circleId, person, coming }: { circleId: CircleId; person: PersonId; coming: NewcomerId },
 ): Promise<void> {
   await tx.query(
     `insert into child_shown (child_id, circle_id, parent_id, person_id, coming_id, is_yes)
      select said.child_id, said.circle_id, said.person_id, place.person_id, place.coming_id, true
        from child_circle said join circle_member place on place.circle_id = said.circle_id and place.person_id = $3
+        and place.coming_id = $4
       where said.child_id = any($1::uuid[]) and said.circle_id = $2 and said.has_answered and not exists (
         select 1 from circle_member here
          where here.circle_id = said.circle_id and here.person_id = said.person_id and here.removed_at is null)
      on conflict (child_id, circle_id, parent_id, person_id) do update set coming_id = excluded.coming_id, is_yes = true`,
-    [childIds, circleId, person],
+    [childIds, circleId, person, coming],
   )
 }
 
@@ -78,15 +87,16 @@ export async function hearsWhoItIs(
   )
   if (shown.length === 0) return
   const saw = await childrenSeenBy(tx, circleId, personId)
-  const changed = await tx.query<{ id: ChildId }>(
+  const changed = await tx.query<{ id: ChildId; coming: NewcomerId }>(
     `update child_shown shown set coming_id = place.coming_id, is_yes = $4
        from circle_member place
       where ${which} and place.circle_id = $1 and place.person_id = $2
-        and (not $4 or shown.coming_id = place.coming_before) returning shown.child_id as id`,
+        and (not $4 or shown.coming_id = place.coming_before) returning shown.child_id as id, shown.coming_id as coming`,
     [circleId, personId, parent, isThem],
   )
   const ids = changed.map(({ id }) => id)
-  if (isThem) await answerForWhoIsAway(tx, ids, { circleId, person: personId })
+  const [one] = changed
+  if (isThem && one) await answerForWhoIsAway(tx, ids, { circleId, person: personId, coming: one.coming })
   const sees = await childrenSeenBy(tx, circleId, personId)
   if (saw.some((id) => !sees.includes(id))) await startAnew(tx, [personId])
   else if (sees.length > saw.length) await tellNew(tx, [personId])

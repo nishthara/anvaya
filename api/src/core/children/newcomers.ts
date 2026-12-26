@@ -37,7 +37,7 @@ export function createNewcomers(db: DatabasePort) {
           [newcomerId, childId, parent],
         )
         if (!found) return 'not_found'
-        await answerFor(tx, { childId, parent, isYes, ...found })
+        await answerFor(tx, { childId, parent, isYes, coming: newcomerId, ...found })
         // Nobody else hears of any answer, and they only once they can see something.
         const hidden = await tx.query(`select 1 where ${isHiddenFrom('$1', '$2', '$3')}`, [
           childId,
