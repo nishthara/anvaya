@@ -30,8 +30,8 @@ it('Paati ends the puppets of her story, and hears it when that hasn’t worked'
   await paati.tab.ask('Network.emulateNetworkConditions', { offline: true, ...WITH })
   await paati.taps('puppets.yes-end')
   await paati.sees('puppets.trouble')
-  expect(await paati.says('puppets.trouble')).toContain('Nothing has changed')
-  await told('Kamala', 'hears that they are still shown')
+  expect(await paati.says('puppets.trouble')).toContain('Please try again once you are online')
+  await told('Kamala', 'hears that there is no connection')
   expect(must(await call('seeShow', { turnId })).status).toBe('approved')
 
   await paati.tab.ask('Network.emulateNetworkConditions', { offline: false, ...WITH })

@@ -27,7 +27,7 @@ export interface StoryWords {
 }
 
 export interface StoryWordsFlow extends KeptPage<StoryWords> {
-  /** Plays just that word in the teller's own voice, and opens it. */
+  /** Plays just that word in the teller's own voice, and opens it. The first tap asks which ones are kept, and not before. */
   tap: (word: SaidWord) => Promise<void>
   /** Say before that everybody in the circle sees it. Never say who keeps one. */
   keep: () => Promise<void>
@@ -115,11 +115,15 @@ export function createStoryWords(needs: Needs & { turnId: TurnId }): StoryWordsF
     return { show: 'ready', data: { circle: seen.data.circle, tapped: open, sound: player.now(), doing: doing.now() } }
   })
   return {
-    ...{ now: state.now, watch: state.watch, open: page.open, close, kept: page.kept },
+    ...{ now: state.now, watch: state.watch, close, kept: page.kept },
+    /** A page may have many stories, and most are read without a tap. */
+    open: () => (tapped.now() ? page.open() : Promise.resolve()),
     async tap(word) {
       if (tapped.now()?.at !== word.at && doing.now().is === 'refused') doing.set(NOTHING)
       tapped.set(word)
-      await player.play(String(word.at), voiceOf(call, turnId), word)
+      const played = player.play(String(word.at), voiceOf(call, turnId), word)
+      if (page.now().show !== 'ready') await page.open()
+      await played
     },
     async keep() {
       const word = tapped.now()

@@ -18,7 +18,7 @@ export const children = {
     shared: 'What you shared',
     trouble: {
       name: "That can't be a nickname. Please write it without a web address.",
-      offline: 'No connection. Nothing has changed.',
+      offline: 'No connection. Please try again once you are online.',
       signed_out: 'You were signed out. Please load this page again.',
       not_found: "That isn't possible here any more.",
       failed: FAILED,
