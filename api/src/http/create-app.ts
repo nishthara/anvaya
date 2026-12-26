@@ -70,8 +70,8 @@ export function createApp(handlers: Handlers, services: Services): Hono {
     app.on(endpoint.method, API_VERSION + endpoint.path, async (c) => {
       // HEAD gets what GET would, without the body.
       if (endpoint.method !== 'GET') await checkRequest(c, services.webOrigin)
-      const admin = await services.admins?.enter(c.req.raw, endpoint.access)
       const caller = await services.identify(c.req.raw)
+      const admin = await services.admins?.enter(c.req.raw, endpoint.access)
       if (!admin) await checkAccess(c, endpoint, caller, services)
       const input = await readInput(c, endpoint)
       if (!handler) throw new AppError('not_ready')

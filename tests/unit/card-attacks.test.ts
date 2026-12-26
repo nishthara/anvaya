@@ -56,3 +56,20 @@ it('after a yes of which only the half about the child arrived, the card still n
   await flow.open()
   expect(ready(flow.now()).cards[0]?.children).toMatchObject([{ name: 'Kuttima' }])
 })
+
+it('takes no second quick tap on the child’s page as a yes for the next person', async () => {
+  const ravi = { id: 'r', person: { personId: 'ravi', name: 'Ravi' } }
+  const { call, answers, asked } = backendWith(null, {})
+  answers.seeNewcomers = list(isNew({}), isNew(ravi))
+  const flow = createNewHere(call)
+  await flow.open()
+  answers.seeNewcomers = list(isNew(ravi))
+  const answering = flow.letSee('n' as never)
+  await vi.waitFor(() => {
+    expect(ready(flow.now()).asks).toMatchObject([{ id: 'r' }])
+  })
+  // Ravi's button is now where the one for Suresh was.
+  expect(await flow.letSee('r' as never)).toBe(false)
+  await answering
+  expect(asked.filter(({ name }) => name === 'letNewcomerSee')).toHaveLength(1)
+})

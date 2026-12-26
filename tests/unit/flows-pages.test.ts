@@ -75,6 +75,6 @@ describe('signing in', () => {
   ])('%s shows as %s, and the form stays', async (error, trouble) => {
     const flow = createSignIn(scripted({ signIn: no(error) }).call, NO_PASSKEYS)
     await flow.signIn('arjun@example.com', 'wrong')
-    expect(flow.now()).toEqual({ show: 'form', canPasskey: false, sending: false, trouble })
+    expect(flow.now()).toEqual({ show: 'form', canPasskey: false, isKnown: false, sending: false, trouble })
   })
 })

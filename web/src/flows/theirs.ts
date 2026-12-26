@@ -10,11 +10,16 @@ export type Screen<S> = Flow<S> & { open?: () => Promise<void>; close?: () => vo
 
 interface TheirsNeeds<F> {
   call: Call
-  here: Pick<WhoIsHere, 'now' | 'watch' | 'settled' | 'meet'>
+  here: Pick<WhoIsHere, 'now' | 'watch' | 'settled' | 'meet' | 'who' | 'ask'>
   make: (call: Call) => F
 }
 
 const isSending = (name: EndpointName) => (contract[name] as Endpoint).method !== 'GET'
+/** Not for one person alone: coming in, a private link, a phone in a child's hand. And anybody may always sign out. */
+const ANYBODYS = new Set<Endpoint['access']['who']>(['anyone', 'link_holder', 'invitation_holder', 'child_view'])
+const isTheirs = (name: EndpointName) =>
+  isSending(name) && name !== 'signOut' && !ANYBODYS.has(contract[name].access.who)
+const NOT_THEIRS = { ok: false, error: 'sign_in_required' } as const
 
 type Does = (...given: unknown[]) => unknown
 /** All that it has, done by whatever there is at that moment. */
@@ -41,9 +46,25 @@ export function theirsAlone<S, F extends Screen<S>>({ call, here, make }: Theirs
     const mine = turn
     return make(async (name, input) => {
       while (isSending(name) && here.settled()) await here.settled()
-      if (here.now() !== mine) return { ok: false, error: 'sign_in_required' }
-      return call(name, input)
+      if (here.now() !== mine) return NOT_THEIRS
+      return isTheirs(name) ? sendAs(mine)(name, input) : call(name, input)
     })
+  }
+
+  /** Says whose it is, so that the backend does nothing if somebody else has signed in on another page. */
+  function sendAs(mine: number): Call {
+    return async (name, input) => {
+      if (here.who() === null) {
+        const heard = await here.ask()
+        if (!heard.ok) return heard
+        if (here.now() !== mine) return NOT_THEIRS
+      }
+      const said = await call(name, input, here.who() ?? undefined)
+      if (said.ok || said.error !== 'somebody_else_here') return said
+      // The page begins anew as soon as we hear who it is.
+      await here.ask()
+      return NOT_THEIRS
+    }
   }
 
   function current(): F {

@@ -36,12 +36,12 @@ export function createOverheard(): Overheard {
   }
 
   function listenIn(call: Call): Call {
-    const listening: Call = async (name, input) => {
+    const listening: Call = async (name, input, as) => {
       const asked = moment()
       // Before its answer, because what somebody agrees to there may be in the wrong language already.
       if (name === 'seeQuestion') tell({ who: 'link_opened' }, asked)
       known.asked(name)
-      const result = await call(name, input)
+      const result = await call(name, input, as)
       const whose = result.ok ? WHO[name]?.(result.data) : undefined
       if (whose) tell(whose, asked)
       if (result.ok && MARKS.has(name)) for (const heard of watchingSeen) heard()

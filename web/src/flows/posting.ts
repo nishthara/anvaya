@@ -1,64 +1,26 @@
-import type { ChildId, CircleId, Happened } from '@anvaya/shared'
-import type { Call, Result } from '../api/client'
-import type { PutFile } from '../recording/outbox'
+import type { Result } from '../api/client'
 import { createAfterSharing } from './after-sharing'
+import { createAsChosen } from './as-chosen'
 import { createFilesUp } from './files-up'
 import { childrenFor, sayYesTo, whereNotAllowed } from './for-child'
-import { hold } from './held'
-import type { Flow } from './held'
 import { troubleWith } from './page'
 import { createPlayer } from './player'
-import type { Sound } from './player'
+import type { PostingFlow, PostingNeeds } from './posting-flow'
+import { holdPosting } from './posting-held'
+import { chosenAfter, filesOf, isPost, isReadyToPost, oneIfNeeded, whatGoes, withFiles } from './posting-state'
+import { askingIn, circleOf, placeOf, readerOf, toRead } from './posting-state'
 import { postTrouble } from './post-trouble'
-import { chosenAfter, filesOf, isReadyToPost, MOST_FILES, oneIfRead, pick, placeOf, toRead } from './posting-state'
-import type { PostingState, Readable, Writing } from './posting-state'
+import type { PostTrouble } from './post-trouble'
+import type { Readable, Writing } from './posting-state'
 import { createReading } from './reading'
 import { createRecorder } from './recorder'
-import type { Listen } from './recorder'
-import { createSharing, morningOf, newSendId } from './sharing'
-import type { Shared, When, Written } from './sharing'
+import { createSharing, newSendId, sendAsOf } from './sharing'
+import type { SendAs, Shared, Written } from './sharing'
 import { together } from './together'
-
-export interface PostingFlow extends Flow<PostingState> {
-  open: () => Promise<void>
-  close: () => void
-  /** Chooses a circle, or no longer. */
-  choose: (circleId: CircleId) => void
-  write: (words: string) => void
-  record: () => Promise<void>
-  stop: () => Promise<void>
-  playBack: () => void
-  quiet: () => void
-  recordAgain: () => void
-  /** `page` is something handwritten, that AI may type out. */
-  add: (files: Iterable<File>, kind: 'picture' | 'page') => void
-  remove: (key: string) => void
-  /** One of `children`, or nobody. */
-  chooseChild: (childId: ChildId | null) => void
-  /** At `child_not_allowed`: their own yes to those circles, and then it goes. */
-  allowChild: () => Promise<void>
-  happenedIn: (happened: Happened | null) => void
-  when: (when: When) => void
-  /** Has AI write down the recording, or type out the pages. The words come into `words`. */
-  read: (what: Readable) => Promise<void>
-  allowAi: () => Promise<void>
-  send: () => Promise<void>
-  agree: () => Promise<void>
-  /** Afterwards, by its id: something that waits, before anybody else sees it. */
-  stopSharing: (id: string) => Promise<void>
-}
-
-export interface PostingNeeds {
-  call: Call
-  put: PutFile
-  listen: Listen
-  sound: () => Sound
-  /** `childId`: they came from the page of this child. */
-  start?: { circleId?: string | undefined; childId?: string | undefined }
-}
+import { TO_EVERYBODY } from './whom'
 
 export function createPosting({ call, put, listen, sound, start = {} }: PostingNeeds): PostingFlow {
-  const state = hold<PostingState>({ show: 'loading' })
+  const { state, whom, writing, change, changeIt, isSending, lookInstead, pickAnew } = holdPosting(call)
   const filesUp = createFilesUp(call, put)
   const sharing = createSharing(call)
   const after = createAfterSharing(call)
@@ -72,16 +34,13 @@ export function createPosting({ call, put, listen, sound, start = {} }: PostingN
   let sendId = newSendId()
   let watching: (() => void)[] = []
 
-  const change = (make: (before: Writing) => Partial<Writing>) => {
-    const before = state.now()
-    if (before.show === 'writing') state.set({ ...before, ...make(before) })
-  }
   const reading = createReading({
     call,
     files: filesUp,
+    isSending,
     into: () => {
-      const now = state.now()
-      return now.show === 'writing' ? placeOf(now, now.chosen[0]) : ''
+      const now = writing()
+      return now ? placeOf(now, now.chosen[0]) : ''
     },
     read: (text) => {
       change(({ words }) => ({ words: words.trim() === '' ? text : `${words}\n\n${text}` }))
@@ -104,7 +63,7 @@ export function createPosting({ call, put, listen, sound, start = {} }: PostingN
           if (now.show === 'shared') state.set({ ...now, things: after.now() })
         }),
         reading.watch(() => {
-          change((before) => oneIfRead({ ...before, reading: reading.now() }))
+          change((before) => oneIfNeeded({ ...before, reading: reading.now() }))
         }),
       ]
     }
@@ -131,31 +90,50 @@ export function createPosting({ call, put, listen, sound, start = {} }: PostingN
       return
     }
     const [only] = circles.length === 1 ? circles : circles.filter(({ id }) => id === start.circleId)
-    state.set({
+    const first = whom.seen({
       ...{ show: 'writing', me, circles, chosen: only ? [only.id] : [], words: '', files: [], happened: null },
       ...{ recorder: recorder.now(), secondsAllowed, when: { is: 'now' }, reading: { is: 'none' } },
-      ...forOne,
+      ...{ ...forOne, ...TO_EVERYBODY, ...(start.personId !== undefined && { to: 'one' }) },
       ...{ sending: false, trouble: null, cityNeeded: [], sentTo: [], sound: player.now() },
     })
+    state.set(whom.choose(first, start.personId))
+    lookInstead()
   }
 
   async function send(): Promise<void> {
-    const now = state.now()
-    if (now.show !== 'writing' || now.sending || !isReadyToPost(now)) return
-    const at = now.when.is === 'day' ? morningOf(now.when.day) : null
-    if (now.when.is === 'day' && at === null) {
+    const now = writing()
+    if (!now || now.sending || !isReadyToPost(now)) return
+    const sendAs = sendAsOf(now.when)
+    if (!sendAs) {
       change(() => ({ trouble: 'wrong_day' }))
       return
     }
+    asChosen.press()
     player.stop()
     change(() => ({ sending: true, trouble: null, cityNeeded: [], notAllowed: [] }))
-    const refused = now.when.is === 'now' ? await post(now) : await letters(now, at ? { at } : 'post')
+    const refused = await (isPost(now) ? post(now) : letters(now, sendAs))
     if (refused) await stay(refused, now)
-    else showShared()
+    else showShared(now)
   }
 
+  const asChosen = createAsChosen<PostTrouble>({
+    ...{ isSending, send, troubleOf: postTrouble },
+    chosen() {
+      const now = writing()
+      return now && isReadyToPost(now) ? [...whatGoes(now), reading.draft()?.id] : null
+    },
+    change(more) {
+      // They have said their yes by then, so it isn't asked for once more.
+      change(() => (more.trouble === null ? { ...more, notAllowed: [] } : more))
+      if (more.sending === false) reading.letIn()
+    },
+  })
+
   type No = Extract<Result<unknown>, { ok: false }>
-  async function stay({ error, people = [] }: No, { forChild, chosen, me }: Writing): Promise<void> {
+  async function stay({ error, people = [] }: No, now: Writing): Promise<void> {
+    const { forChild, chosen, me } = now
+    const isAboutThem = error === 'said_not_them' || error === 'you_blocked_them'
+    if (isAboutThem) change(({ circles }) => ({ circles: whom.refused({ ...now, circles }, error) }))
     const isChild = error === 'child_not_allowed_here' && forChild !== null
     const notAllowed = isChild ? await whereNotAllowed(call, { childId: forChild, me: me.id }, chosen) : []
     // A file may have been cleared meanwhile. AI's reading needs the ones it was made from.
@@ -163,21 +141,27 @@ export function createPosting({ call, put, listen, sound, start = {} }: PostingN
     change(({ circles }) => {
       const missing = new Map(circles.flatMap(({ members }) => members).map((member) => [member.id, member]))
       return {
-        ...{ sending: false, trouble: postTrouble(error), sentTo: gone.flatMap(({ circleIds }) => circleIds) },
+        ...{
+          sending: false,
+          trouble: isAboutThem ? null : postTrouble(error),
+          sentTo: gone.flatMap(({ circleIds }) => circleIds),
+        },
         notAllowed,
         cityNeeded: people.flatMap((id) => missing.get(id) ?? []),
       }
     })
+    reading.letIn()
   }
 
   async function post(now: Writing) {
     return share(now, placeOf(now), (written) => sharing.post(written, now.chosen))
   }
 
-  async function letters(now: Writing, sendAs: 'post' | { at: string }) {
+  async function letters(now: Writing, sendAs: SendAs) {
+    const to = readerOf(now)
     const done = new Set(gone.flatMap(({ circleIds }) => circleIds))
     for (const circleId of now.chosen.filter((id) => !done.has(id))) {
-      const refused = await share(now, placeOf(now, circleId), (it) => sharing.letter(it, circleId, sendAs))
+      const refused = await share(now, placeOf(now, circleId), (it) => sharing.letter(it, { circleId, to, sendAs }))
       if (refused) return refused
     }
     return null
@@ -198,12 +182,27 @@ export function createPosting({ call, put, listen, sound, start = {} }: PostingN
     return null
   }
 
-  function showShared(): void {
-    const now = state.now()
-    if (now.show !== 'writing') return
+  function showShared(sent: Writing): void {
+    const now = writing()
+    if (!now) return
     reading.close()
-    state.set({ show: 'shared', circles: now.circles, things: gone })
+    // They may have tapped somebody else, or said who it is, while it went.
+    const reader = whom.readerIn({ circles: now.circles, reader: sent.reader }, sent.chosen[0])
+    state.set({ show: 'shared', circles: now.circles, things: gone, reader, answering: false, notAnswered: false })
     after.begin(gone)
+  }
+
+  async function isThem(yes: boolean): Promise<void> {
+    const now = askingIn(state.now())
+    const circleId = now && circleOf(now)
+    if (!now?.reader || now.answering || !circleId) return
+    state.set({ ...now, answering: true, notAnswered: false })
+    const said = await whom.say(circleId, now.reader, yes)
+    const then = askingIn(state.now())
+    if (!then) return
+    // It may have gone meanwhile.
+    state.set(whom.answered(then, circleId, said))
+    if (said && then.show === 'shared') await after.lookAgain()
   }
 
   return {
@@ -219,14 +218,24 @@ export function createPosting({ call, put, listen, sound, start = {} }: PostingN
       for (const leave of watching.splice(0)) leave()
     },
     choose(circleId) {
-      change((before) => ({ chosen: chosenAfter(before, circleId), trouble: null, notAllowed: [] }))
+      pickAnew((before) => ({ chosen: chosenAfter(before, circleId) }))
     },
+    sendTo(to) {
+      // Some circle has its letter already, so the others get the same.
+      if (gone.length > 0) return
+      pickAnew(() => ({ to }))
+    },
+    chooseReader(personId) {
+      pickAnew((before) => whom.choose(before, personId))
+    },
+    isThem,
     write(words) {
-      change(() => ({ words }))
+      changeIt(() => ({ words }))
     },
-    record() {
+    async record() {
+      if (!writing() || isSending()) return
       player.stop()
-      return recorder.start()
+      await recorder.start()
     },
     stop: recorder.stop,
     playBack() {
@@ -235,39 +244,35 @@ export function createPosting({ call, put, listen, sound, start = {} }: PostingN
     },
     quiet: player.stop,
     recordAgain() {
+      if (isSending()) return
       player.stop()
       reading.forget()
       recorder.put(null)
     },
     add(some, kind) {
-      change(({ files }) => {
-        const picked = [...some].map((file) => pick(file, kind))
-        const usable = picked.filter((one) => one !== null)
-        const all = [...files, ...usable].slice(0, MOST_FILES)
-        return { files: all, trouble: usable.length < picked.length ? 'file_refused' : null }
-      })
+      if (isSending()) return
+      change((before) => withFiles(before, some, kind))
       if (kind === 'page') reading.forget()
     },
     remove(key) {
-      const now = state.now()
-      if (now.show === 'writing' && now.files.some((one) => one.key === key && one.kind === 'page')) reading.forget()
+      if (isSending()) return
+      if (writing()?.files.some((one) => one.key === key && one.kind === 'page')) reading.forget()
       change(({ files }) => ({ files: files.filter((one) => one.key !== key) }))
     },
     chooseChild(forChild) {
-      change(() => ({ forChild, trouble: null, notAllowed: [] }))
+      pickAnew(() => ({ forChild }))
     },
     async allowChild() {
-      const now = state.now()
-      if (now.show !== 'writing' || now.sending || now.forChild === null) return
-      const said = await sayYesTo(call, now.forChild, now.notAllowed)
-      if (said?.ok) await send()
-      else if (said) change(() => ({ trouble: postTrouble(said.error) }))
+      const now = writing()
+      if (!now?.forChild) return
+      const { forChild, notAllowed } = now
+      await asChosen.after(() => sayYesTo(call, forChild, notAllowed))
     },
     happenedIn(happened) {
-      change(() => ({ happened }))
+      changeIt(() => ({ happened }))
     },
     when(when) {
-      change((before) => oneIfRead({ ...before, when, trouble: null }))
+      pickAnew(() => ({ when }))
     },
     read(what) {
       wanted = what
@@ -280,15 +285,12 @@ export function createPosting({ call, put, listen, sound, start = {} }: PostingN
       else change(() => ({ trouble: postTrouble(said.error) }))
     },
     send,
-    async agree() {
-      const agreed = await call('agree', {})
-      if (agreed.ok) await send()
-      else change(() => ({ trouble: postTrouble(agreed.error) }))
-    },
+    agree: () => asChosen.after(() => call('agree', {})),
+    signedIn: asChosen.signedIn,
   }
 
   async function begin(): Promise<void> {
-    const now = state.now()
-    if (now.show === 'writing') await reading.begin(toRead(now, wanted), mayUseAi)
+    const now = writing()
+    if (now && !now.sending) await reading.begin(toRead(now, wanted), mayUseAi)
   }
 }
