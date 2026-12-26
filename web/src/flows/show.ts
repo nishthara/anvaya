@@ -74,6 +74,12 @@ export function createShow({ call, turnId, as }: { call: Call; turnId: TurnId; a
     return done.ok
   }
 
+  /** By position, as the person looking sees them now. */
+  function keptNow(): number[] {
+    const seen = state.now()
+    return seen.show === 'ready' ? seen.data.scenes.flatMap(({ kept }, n) => (kept ? [n] : [])) : []
+  }
+
   return {
     ...{ now: state.now, watch: state.watch, open: page.open, close: page.close, kept: page.kept },
     turn(position) {
@@ -84,11 +90,9 @@ export function createShow({ call, turnId, as }: { call: Call; turnId: TurnId; a
     async approve() {
       const seen = state.now()
       if (seen.show !== 'ready' || !seen.data.mayChoose || !seen.data.mayApprove) return false
-      return direct(
-        'approved',
-        seen.data.scenes.flatMap(({ kept }, n) => (kept ? [n] : [])),
-      )
+      return direct('approved', keptNow())
     },
-    turnOff: () => direct('off', []),
+    // Whoever asked finds them as they were when they show them again. The teller sees too few to say which.
+    turnOff: () => direct('off', as === 'asker' ? keptNow() : []),
   }
 }

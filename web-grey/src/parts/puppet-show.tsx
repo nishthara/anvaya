@@ -35,22 +35,34 @@ export function PuppetShow({ storyId, as, name, sound }: PuppetShowProps) {
       )}
       {page.mayChoose && <ChooseShow page={page} flow={flow} name={name} />}
       {page.mayEnd && (
-        <Sure
-          {...words.end}
-          lang={undefined}
-          isWorking={page.isBusy}
-          act={() => void flow.turnOff()}
-          steps={{ open: 'puppets.end', yes: 'puppets.yes-end' }}
-        />
+        <>
+          <Sure
+            {...words.end}
+            lang={undefined}
+            isWorking={page.isBusy}
+            act={() => void flow.turnOff()}
+            steps={{ open: 'puppets.end', yes: 'puppets.yes-end' }}
+          />
+          <Trouble page={page} />
+        </>
       )}
     </>
+  )
+}
+
+function Trouble({ page: { trouble } }: Pick<Props, 'page'>) {
+  const { puppets: words } = useWords()
+  return (
+    <p role="alert" data-step="puppets.trouble">
+      {trouble && words.trouble[trouble]}
+    </p>
   )
 }
 
 /** Every scene with the words it stands for. */
 export function ChooseShow({ page, flow, name }: Props & { name?: string }) {
   const { puppets: words } = useWords()
-  const { is, scenes, mayApprove, isBusy, trouble } = page
+  const { is, scenes, mayApprove, isBusy } = page
   return (
     <details className="help">
       <summary data-step="puppets.open">{is === 'off' ? words.again : words.title}</summary>
@@ -82,7 +94,7 @@ export function ChooseShow({ page, flow, name }: Props & { name?: string }) {
             </li>
           ))}
         </ol>
-        <p role="alert">{trouble && words.trouble[trouble]}</p>
+        <Trouble page={page} />
         <button
           className="big"
           disabled={isBusy || !mayApprove}

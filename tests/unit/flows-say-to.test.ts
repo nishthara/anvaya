@@ -101,6 +101,21 @@ describe('a word only to one person', () => {
     expect(backend.times('reply')).toBe(1)
   })
 
+  it('goes again only once somebody could look whether it is there', async () => {
+    const { flow, backend } = await opened({ reply: no('offline') })
+    flow.write('Thank you, Appa')
+    await flow.send()
+    backend.answers.reply = yes(mine)
+    backend.answers.seeThread = no('offline')
+    await flow.send()
+    expect(flow.now()).toMatchObject({ show: 'writing', sending: false, trouble: 'offline' })
+    expect(backend.times('reply')).toBe(1)
+    backend.answers.seeThread = yes(THREAD)
+    await flow.send()
+    expect(flow.now()).toMatchObject({ show: 'sent' })
+    expect(backend.times('reply')).toBe(2)
+  })
+
   it('that says the same as one from before is a new one', async () => {
     const thread = { ...THREAD, turns: [question, story, mine] }
     const { flow, backend } = await opened({ reply: no('offline') }, { thread })

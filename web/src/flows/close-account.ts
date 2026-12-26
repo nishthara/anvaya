@@ -10,7 +10,13 @@ import { together } from './together'
 
 export type CloseAccountTrouble =
   /** The password or passkey didn't show that it's them. */
-  'wrong' | 'no_passkey' | 'nobody_else_runs' | 'too_many_tries' | PageTrouble
+  | 'wrong'
+  | 'no_passkey'
+  | 'nobody_else_runs'
+  | 'too_many_tries'
+  /** The answer got lost, so it may be closed. Trying again tells. */
+  | 'not_known'
+  | PageTrouble
 
 export interface CloseAccountPage {
   /** For `password`, ask for it. For `passkey` there is nothing to type: the phone asks them. */
@@ -58,6 +64,8 @@ export function createCloseAccount(call: Call, passkeys: Passkeys): CloseAccount
     const seen = page.now()
     return seen.show === 'ready' ? { show: 'ready', data: { ...seen.data, ...now } } : seen
   })
+  /** It was sent, and nothing has come back since. */
+  let wasLost = false
   const refused = (trouble: CloseAccountTrouble) => {
     did.set({ isWorking: false, trouble, isClosed: false })
   }
@@ -78,12 +86,16 @@ export function createCloseAccount(call: Call, passkeys: Passkeys): CloseAccount
       const byPassword = seen.data.provesBy === 'password'
       const proof = await prove({ call, passkeys }, 'close_account', byPassword ? password : null)
       const done = proof.ok ? await call('closeAccount', { proof: proof.data }) : proof
-      if (done.ok) {
+      // They were signed in when it was sent, and closing signs everybody out.
+      const hadArrived = wasLost && !done.ok && done.error === 'sign_in_required'
+      if (done.ok || hadArrived) {
         page.close()
         did.set({ isWorking: false, trouble: null, isClosed: true })
         return
       }
-      refused(whyNot(done.error))
+      const isOffline = done.error === 'offline'
+      wasLost = isOffline && (wasLost || proof.ok)
+      refused(wasLost ? 'not_known' : whyNot(done.error))
       // Somebody else may have stopped running one meanwhile.
       if (done.error === 'last_core_member') await page.open()
     },
