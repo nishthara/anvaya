@@ -6,7 +6,7 @@ import type { RequestTrouble } from '../parent-requests'
 import { byPeople, say } from '../say'
 
 const COMMON = {
-  offline: 'No connection. Nothing has changed.',
+  offline: 'No connection. Please try again once you are online.',
   signed_out: 'You were signed out. Please load this page again.',
   not_found: "That isn't possible here any more.",
   failed: "That didn't work. Please try again in a moment.",
