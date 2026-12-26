@@ -5,8 +5,8 @@ import { opens, seeMedia, sends } from '../support/media'
 import { createMemory, put, seeMemory } from '../support/memories'
 import type { TwoCircles } from '../support/parents'
 import { must } from '../support/people'
-import { badPicture } from '../support/safety'
-import { childAtHome, herPicture, takeDown } from '../support/taken-down'
+import { badPicture, decide, twoAdmins } from '../support/safety'
+import { askAdmins, childAtHome, herPicture, letItBack, onlyDown, takeDown } from '../support/taken-down'
 import { seePost, writes } from '../support/timelines'
 
 /** SPEC 30.16: what was taken out of a circle comes back there through no door that a file has. */
@@ -95,3 +95,25 @@ describe.each(Object.entries(DOORS))('%s', (_place, door) => {
     expect([await isThere(), (await seeMedia(appa.call, anew)).ok]).toEqual([false, false])
   })
 })
+
+it.each(['whoever took it out', 'an admin'])(
+  'after a yes from %s, a face comes back only once it is chosen anew',
+  async (who) => {
+    const { world, arjun, meera, circle } = family
+    const post = await herPicture(family)
+    const isShown = await DOORS['person.picture_id']?.(await picture())
+    await settles()
+    must(await takeDown(meera.call, circle, post))
+    expect(await isShown?.()).toBe(false)
+    const { id } = await onlyDown(arjun.call, post)
+    if (who === 'an admin') {
+      const { first } = await twoAdmins(world)
+      must(await askAdmins(arjun.call, id))
+      must(await decide(first.call, id, 'open'))
+    } else must(await letItBack(meera.call, id))
+    expect(await isShown?.()).toBe(false)
+    const isShownAnew = await DOORS['person.picture_id']?.(await picture())
+    await settles()
+    expect(await isShownAnew?.()).toBe(true)
+  },
+)
