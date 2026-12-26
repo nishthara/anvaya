@@ -4,6 +4,7 @@ import { setRole } from '../support/circles'
 import { APPA_LOGIN, appaIn, must } from '../support/people'
 import { linkTokenIn } from '../support/browser'
 import { joins } from '../support/invitations'
+import { DOUBTFUL } from '../support/safety'
 import { arjunAndPaati, fitsLargeLetters } from './support/family'
 import { playsWithTwoPhones } from './support/two-phones'
 
@@ -42,7 +43,9 @@ it('Arjun writes Paati a letter that only Paati reads, and is asked who somebody
   expect(await words()).not.toContain(circle.name)
   await told('Arjun', 'learns that she has it')
   await paati.open(`${origin}/me/timeline`)
-  await expect.poll(() => paati.tab.run('document.body.innerText')).toContain('Happy birthday, Paati')
+  await expect
+    .poll(() => paati.tab.run('document.body.innerText'), { timeout: 15_000 })
+    .toContain('Happy birthday, Paati')
   // Not in the circle, for either of them.
   await arjun.open(`${origin}/circles/${circle.id}`)
   await arjun.sees('post.open')
@@ -55,6 +58,23 @@ it('Arjun writes Paati a letter that only Paati reads, and is asked who somebody
   await arjun.taps('post.send')
   await arjun.sees('calm.opens')
   await told('Arjun', 'can still stop what is for a child')
+
+  // What is held goes nowhere, and says so.
+  await arjun.open(`${origin}/post?circle=${circle.id}&person=${her.id}`)
+  await arjun.taps('post.way-write')
+  await arjun.types('post.words', DOUBTFUL)
+  await arjun.taps('post.when-day')
+  const inThreeDays = new Date(Date.now() + 3 * 86_400_000).toISOString().slice(0, 10)
+  await arjun.tab.run(`(() => {
+    const field = document.querySelector('[data-step="post.day"]')
+    Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, 'value').set.call(field, '${inThreeDays}')
+    field.dispatchEvent(new Event('input', { bubbles: true }))
+  })()`)
+  await arjun.taps('post.send')
+  await arjun.sees('post.done')
+  await expect.poll(words, { timeout: 15_000 }).toContain('This stays with you')
+  for (const wrong of ['On its way', 'It comes on', 'Paati has it']) expect(await words()).not.toContain(wrong)
+  await told('Arjun', 'learns that it is held')
 
   // Paati lets Appa in, to the place that was kept. So Arjun has to say whether it is him.
   must(await setRole(call, circle, her.id, 'core'))
@@ -71,8 +91,14 @@ it('Arjun writes Paati a letter that only Paati reads, and is asked who somebody
   await arjun.types('post.words', 'Welcome, Appa')
   await arjun.taps('post.send')
   await arjun.sees('post.done')
-  expect(await words()).toContain('On its way to Appa')
+  expect(await words()).toContain('For Appa')
+  expect(await words()).not.toContain('On its way')
   await told('Arjun', 'is asked who has joined')
+  // A slip of the finger.
+  await arjun.taps('post.not-them')
+  await arjun.sees('post.not-to-them')
+  expect(await words()).toContain("Appa didn't get it")
+  await told('Arjun', 'said no by mistake')
   await arjun.taps('post.is-them')
   await expect.poll(words, { timeout: 15_000 }).toContain('Appa has it')
 }, 180_000)

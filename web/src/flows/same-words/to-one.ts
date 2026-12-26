@@ -23,6 +23,8 @@ export const toOne = {
     waits: byPeople(say("{name} gets it once you have said that it's really them.")),
     notAnswered: "That didn't work. Please try again in a moment.",
     saidNo: byPeople(say("You said that this isn't {name}, so nothing private can go there.")),
+    /** After that, when they said it just now. */
+    itIs: byPeople(say('Yes, it is {name}')),
     blocked: byPeople(
       say('You have blocked {name}, so nothing goes there. Unblock {name} first if you want to write.'),
     ),
