@@ -8,6 +8,7 @@ import { closeAccount, closeCircle } from '../support/closing'
 import { asks, handOver } from '../support/gatherings'
 import { sendLetter } from '../support/letters'
 import { finishMedia, startMedia } from '../support/media'
+import { letsAllSee } from '../support/parents'
 import { must } from '../support/people'
 import { lendVoice, SAMPLE } from '../support/readings'
 import { changePost, createPost, seePost, writes } from '../support/timelines'
@@ -181,6 +182,7 @@ describe('handing over a question for a child, at the same moment', () => {
       const paati = await newPerson(outside.startServer(), 'Kamala')
       const add = `insert into circle_member (circle_id, person_id, role) values ($1, $2, 'member')`
       await database().pool.query(add, [cousins.id, paati.id])
+      await letsAllSee(meera.call, childId)
       const asked = await asks(meera.call, cousins, arjun, 'Look', { forChildId: childId })
       const { id: threadId } = must(asked).thread
       const answers: Result<unknown>[] = []

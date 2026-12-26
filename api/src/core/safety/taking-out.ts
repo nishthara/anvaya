@@ -8,9 +8,9 @@ import type { Which } from './things'
 
 type Out = 'post' | 'memory' | 'turn'
 
-/** Where each kind is in a circle, and others could see it there. */
+/** Where each kind is in a circle, and whoever asks can see it there. `$3` is they. */
 const IS_THERE: Record<Out, string> = {
-  post: `exists (select 1 from post_circle at where post_id = $1 and circle_id = $2 and ${isPostOpenIn('at')})`,
+  post: `exists (select 1 from post_circle at where post_id = $1 and circle_id = $2 and ${isPostOpenIn('at', '$3')})`,
   memory: `exists (select 1 from memory_circle at where memory_id = $1 and circle_id = $2 and ${isOpenIn('at')})`,
   turn: `exists (select 1 from turn join thread on thread.id = turn.thread_id
     where turn.id = $1 and thread.circle_id = $2 and turn.kind = 'story' and turn.speaker_confirmed_by is not null)`,

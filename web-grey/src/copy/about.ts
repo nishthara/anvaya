@@ -19,6 +19,8 @@ export const about = {
   sayTo: 'For somebody who says something about a story only to the one who told it, or only to the one who asked.',
   comeBack: 'For somebody who has lost their phone and their password, and has a code on paper.',
   closeAccount: 'For somebody who deletes their own account, with all that is theirs.',
+  deleteCircle: 'For whoever runs a circle and deletes it, with all that goes and what comes back.',
+  deletedCircles: 'The circles that somebody ran and deleted, which they can still bring back.',
   deleteMine: 'For somebody who deletes a story, a side, a reply or a memory of their own.',
   circle: 'A circle is a family or a few people who belong together. This is its page, with all that was shared.',
   circles: 'The list of the circles somebody is in. To pin one means that it stays at the top.',

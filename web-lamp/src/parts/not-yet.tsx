@@ -16,25 +16,39 @@ export function NotYet({ children, forChild, notAllowed, circleName, callOf, sen
   const [{ words: copy, langs }] = useLanguage()
   const child = children.find(({ id }) => id === forChild)
   if (!child || notAllowed.length === 0) return null
-  const { mine, other, instead, yes } = copy.notYet
+  const { instead, yes } = copy.notYet
   return (
     <div className="plainly" lang={langs.notYet.instead}>
-      {notAllowed.map(({ circleId, needsMyYes, waitsFor }) => {
-        const circle = circleName(circleId) ?? ''
-        const who = waitsFor.map((one) => callOf(one) ?? copy.somebody)
-        return (
-          <div key={circleId} className="stack tight">
-            {needsMyYes && <p>{mine({ name: child.name, circle })}</p>}
-            {who.length > 0 && <p>{other({ circle, who })}</p>}
-          </div>
-        )
-      })}
+      {notAllowed.map((one) => (
+        <Missing key={one.circleId} one={one} child={child.name} circleName={circleName} callOf={callOf} />
+      ))}
       <p className="small soft">{instead}</p>
       {notAllowed.some(({ needsMyYes }) => needsMyYes) && (
         <button className="press" disabled={sending} onClick={() => void allow()} data-step={step}>
           {yes}
         </button>
       )}
+    </div>
+  )
+}
+
+interface MissingProps extends Pick<NotYetProps, 'circleName' | 'callOf'> {
+  one: ForOne['notAllowed'][number]
+  child: string
+}
+function Missing({ one: { circleId, needsMyYes, waitsFor, isNew }, child: name, circleName, callOf }: MissingProps) {
+  const [{ words: copy }] = useLanguage()
+  const circle = circleName(circleId) ?? ''
+  const called = (somebody: Named) => callOf(somebody) ?? copy.somebody
+  return (
+    <div className="stack tight">
+      {isNew?.person && <p>{copy.newHere.not({ who: called(isNew.person), name })}</p>}
+      {needsMyYes && (
+        <p>
+          {isNew?.person ? copy.newHere.means({ who: called(isNew.person), name }) : copy.notYet.mine({ name, circle })}
+        </p>
+      )}
+      {waitsFor.length > 0 && <p>{copy.notYet.other({ circle, who: waitsFor.map(called) })}</p>}
     </div>
   )
 }

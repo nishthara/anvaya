@@ -15,6 +15,7 @@ import { relativeIn } from '../support/circles'
 import { asks, seeThread, tells } from '../support/conversations'
 import { minutesPass } from '../support/letter-drafts'
 import { createMemory, put, seeMemory, seeMemorySharing } from '../support/memories'
+import { letsAllSee } from '../support/parents'
 import { appaIn, arjunStartsACircle, ask, must, QUESTION } from '../support/people'
 import { found, holdBack, NOT_FOUND, report } from '../support/safety'
 import { createWorld } from '../support/world'
@@ -206,6 +207,7 @@ it('a memory that holds one is for a child too', async () => {
 it('a circle hears it with its story, and nobody was told before', async () => {
   const { world, arjun, meera, circle } = family
   const kavya = await relativeIn(world, circle, 'Kavya')
+  await letsAllSee(meera.call, family.childId)
   const hears = await watches(kavya.call)
   const thread = await asksForHer()
   await waitIsOver(world)
