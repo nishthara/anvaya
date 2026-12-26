@@ -1,5 +1,7 @@
 import { expect, it } from 'vitest'
-import { must } from '../support/people'
+import { linkTokenIn } from '../support/browser'
+import { accepts } from '../support/invitations'
+import { ARJUN, must, PAATI, PAATI_LOGIN } from '../support/people'
 import { arjunAndPaati, fitsLargeLetters } from './support/family'
 import { playsWithTwoPhones } from './support/two-phones'
 
@@ -55,3 +57,26 @@ it('Arjun takes an invitation back and lets Paati run the circle too, and she ta
   await told('Arjun', 'sees nothing of the circle any more')
   expect(await call('seeCircle', { circleId: circle.id })).toMatchObject({ ok: false, error: 'not_found' })
 }, 180_000)
+
+it('Paati leaves a circle, after she has read what that means', async () => {
+  const { origin, local, other: paati, told } = played()
+  const [call, paatiCall] = [local.browser(), local.browser()]
+  must(await call('signIn', { email: ARJUN.email, password: ARJUN.password }))
+  must(await paatiCall('signIn', PAATI_LOGIN))
+  const { id: circleId } = must(await call('startCircle', { name: 'Sunday lunch' }))
+  const { linkUrl } = must(await call('invite', { circleId, who: { kind: 'new', ...PAATI } }))
+  must(await accepts(paatiCall, linkTokenIn(linkUrl ?? '')))
+  await paati.open(`${origin}/circles/${circleId}`)
+  await paati.taps('care.open')
+  await paati.taps('care.leave')
+  await paati.sees('care.yes-leave')
+  await told('Kamala', 'reads what it means to leave')
+  // Nothing has happened yet.
+  must(await paatiCall('seeCircle', { circleId }))
+  await paati.taps('care.yes-leave')
+  await paati.sees('care.left')
+  await told('Kamala', 'has left')
+  expect(await paatiCall('seeCircle', { circleId })).toMatchObject({ ok: false, error: 'not_found' })
+  await paati.taps('care.left')
+  await paati.sees('home.ask')
+}, 120_000)

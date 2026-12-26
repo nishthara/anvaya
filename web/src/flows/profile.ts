@@ -38,7 +38,7 @@ export interface ProfileFlow extends Flow<ProfileState> {
   open: () => Promise<void>
   close: () => void
   save: (written: Written) => Promise<void>
-  /** Kept at once. A no deletes what AI made of what they said, so say that before. A yes makes it again. */
+  /** Kept at once, or right after what is on its way. The last word counts. A no deletes what AI made of what they said, so say that before. A yes makes it again. */
   allowAi: (allowed: boolean) => Promise<void>
   signOut: () => Promise<void>
 }
@@ -51,8 +51,10 @@ interface Said {
   hasLeft: boolean
 }
 
+const NOTHING: Said = { doing: 'nothing', trouble: null, hasLeft: false }
+
 export function createProfile(call: Call): ProfileFlow {
-  const said = hold<Said>({ doing: 'nothing', trouble: null, hasLeft: false })
+  const said = hold<Said>(NOTHING)
   const page = createPage(
     async () => {
       const all = await together(call('seeProfile', {}), call('seeConsents', {}))
@@ -76,18 +78,34 @@ export function createProfile(call: Call): ProfileFlow {
     said.set({ doing: 'nothing', trouble, hasLeft: false })
   }
 
-  /** What is shown afterwards is what the backend has. */
-  async function does(what: () => Promise<Result<unknown>>, done: Partial<Said>): Promise<void> {
+  /** What they said about AI while something else was on its way. */
+  let waiting: boolean | null = null
+
+  async function does(what: () => Promise<Result<unknown>>, done: Partial<Said>, before?: Said): Promise<void> {
     if (said.now().doing === 'working') return
-    said.set({ doing: 'working', trouble: null, hasLeft: false })
+    await tries(what, done, before ?? NOTHING)
+    const [granted, seen] = [waiting, page.now()]
+    waiting = null
+    if (granted === null || said.now().hasLeft) return
+    // A no always goes: after a lost answer their yes may have been kept, though it isn't shown.
+    if (!granted || seen.show !== 'ready' || !seen.data.aiAllowed) await answers(granted, before ?? said.now())
+  }
+
+  /** What is shown afterwards is what the backend has. What came of something else `before` still stands there. */
+  async function tries(what: () => Promise<Result<unknown>>, done: Partial<Said>, before: Said): Promise<void> {
+    said.set({ ...before, doing: 'working' })
     const result = await what()
     if (!result.ok) {
       stopWith(troubleWith(result.error))
       return
     }
     if (!done.hasLeft) await page.open()
-    said.set({ doing: 'nothing', trouble: null, hasLeft: false, ...done })
+    said.set({ ...before, ...done })
   }
+
+  /** The next answer makes up for whatever went wrong with this one, so only what came `before` both stays. */
+  const answers = (granted: boolean, before = NOTHING) =>
+    does(() => call('setConsent', { kind: 'ai_processing', granted }), {}, before)
 
   return {
     now: state.now,
@@ -112,7 +130,10 @@ export function createProfile(call: Call): ProfileFlow {
         doing: 'saved',
       })
     },
-    allowAi: (granted) => does(() => call('setConsent', { kind: 'ai_processing', granted }), {}),
+    async allowAi(granted) {
+      if (said.now().doing === 'working') waiting = granted
+      else await answers(granted)
+    },
     signOut: () => does(() => call('signOut', {}), { hasLeft: true }),
   }
 }

@@ -76,7 +76,8 @@ function AboutAi({ state: { aiAllowed, doing }, flow }: { state: Mine; flow: Flo
         allowed={aiAllowed}
         choose={(allowed) => {
           if (aiAllowed === true && !allowed) setIsAsking(true)
-          else if (allowed !== aiAllowed) void flow.allowAi(allowed)
+          // After a lost answer their yes may have been kept, though a no is shown. So every no goes.
+          else if (!allowed || allowed !== aiAllowed || doing === 'working') void flow.allowAi(allowed)
         }}
         part="me"
       />

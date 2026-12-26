@@ -81,6 +81,46 @@ describe('what somebody says about themselves', () => {
     flow.close()
   })
 
+  it.each([
+    ['was kept', yes({ done: true })],
+    ['got lost', no('offline')],
+  ])('sends a no right after a yes that is on its way, also when the answer to the yes %s', async (_what, first) => {
+    const { flow, backend } = await open({ setConsent: first })
+    const saying = flow.allowAi(true)
+    expect(flow.now()).toMatchObject({ doing: 'working' })
+    await flow.allowAi(false)
+    backend.answers.setConsent = yes({ done: true })
+    backend.answers.seeConsents = list([{ kind: 'ai_processing', granted: false }])
+    await saying
+    const answers = backend.asked.filter(({ name }) => name === 'setConsent').map(({ input }) => input)
+    expect(answers).toMatchObject([{ granted: true }, { granted: false }])
+    expect(flow.now()).toMatchObject({ aiAllowed: false, trouble: null, doing: 'nothing' })
+    flow.close()
+  })
+
+  it.each([
+    ['didn’t work', no('internal'), { trouble: 'failed', doing: 'nothing' }],
+    ['worked', yes(ME), { trouble: null, doing: 'saved' }],
+  ])('still says that saving %s, once a no that waited has been sent', async (_what, answer, said) => {
+    const { flow, backend } = await open({ updateProfile: answer, setConsent: yes({ done: true }) })
+    const saving = flow.save({ name: 'Arjun R', language: 'en-IN', cityName: 'Chennai', country: 'IN' })
+    await flow.allowAi(false)
+    await saving
+    expect(backend.times('setConsent')).toBe(1)
+    expect(flow.now()).toMatchObject(said)
+    flow.close()
+  })
+
+  it('sends a yes that is tapped twice only once', async () => {
+    const { flow, backend } = await open({ setConsent: yes({ done: true }) })
+    backend.answers.seeConsents = list([{ kind: 'ai_processing', granted: true }])
+    const saying = flow.allowAi(true)
+    await flow.allowAi(true)
+    await saying
+    expect(backend.times('setConsent')).toBe(1)
+    flow.close()
+  })
+
   it('signs out, and stays when that did not work', async () => {
     const { flow, backend } = await open({ signOut: no('offline') })
     await flow.signOut()
