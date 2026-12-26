@@ -1,4 +1,13 @@
-import type { ChildId, CircleId, MediaId, SafetyThing, ThreadId, TurnId } from '@anvaya/shared'
+import type {
+  CanBeTakenDown,
+  ChildId,
+  CircleId,
+  MediaId,
+  SafetyThing,
+  TakenDownId,
+  ThreadId,
+  TurnId,
+} from '@anvaya/shared'
 import { useEffect, useState, useSyncExternalStore } from 'react'
 import type { Call } from '../api/client'
 import { startRecording } from '../recording/microphone'
@@ -63,6 +72,7 @@ import { createSignUp } from './sign-up'
 import { createSounds } from './sounds'
 import { createStartCircle } from './start-circle'
 import { createTell } from './tell'
+import { createAskingBack, createTakenDown, createTakingDown } from './taking-down'
 import { theirsAlone } from './theirs'
 import type { Screen } from './theirs'
 import { createSuggestedIn } from './suggested-in'
@@ -156,6 +166,12 @@ export const useReport = (what: SafetyThing) => useFlow((call) => createReport(c
 export const useReports = () => useFlow((call) => createReports(call))
 export const useBlocking = () => useFlow((call) => createBlocking(call))
 export const useDispute = (what: SafetyThing) => useFlow((call) => createDispute(call, what))
+/** "My child is in this". `circleIds`: where the page shows it. Give the screen a `key` with the id. */
+export const useTakingDown = (what: CanBeTakenDown, circleIds: readonly CircleId[]) =>
+  useFlow((call) => createTakingDown(call, what, circleIds))
+export const useTakenDown = () => useFlow((call) => createTakenDown(call))
+/** For its author, one line of `takenDown`. Give the screen a `key` with the id. */
+export const useAskingBack = (id: TakenDownId) => useFlow((call) => createAskingBack(call, id))
 export const useStartCircle = () => useFlow((call) => createStartCircle(call))
 export const useInvite = (circleId: CircleId) => useFlow((call) => createInvite({ call, circleId }))
 export const useHome = () => useFlow((call) => createHome(call, NEWS_EVERY_MS))

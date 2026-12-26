@@ -1,0 +1,140 @@
+import type { ChildId, CircleId, PersonId } from '@anvaya/shared'
+import { isAllowedIn } from '../../access/children-here'
+import { whyNotForChild } from '../../access/own-child'
+import { isStillCore } from '../../access/core-member'
+import { tellNew } from '../../access/sight'
+import { isStillIn, mustStillBeHere } from '../../access/still-in'
+import { maySeeMemory } from '../../access/seeing-memories'
+import { isMemoryOpenIn, isPostOpenIn, maySeePost } from '../../access/seeing-posts'
+import { isSameAs } from '../../access/taken-down'
+import type { DatabasePort } from '../../integrations/ports'
+import { childrenOf, parentsOf } from '../admins'
+import { holdCheck } from '../safety'
+import type { CheckHeld } from '../safety'
+import { holdAll, holdCirclesOf, takeAway } from './there'
+import type { What } from './there'
+
+export interface Taking {
+  by: PersonId
+  circleId: CircleId
+  what: What
+}
+
+/** For whoever asks, `$3`. */
+const isOpen = { post: isPostOpenIn('at', '$3'), memory: isMemoryOpenIn('at') }
+const maySee = { post: maySeePost('$3'), memory: maySeeMemory('$3') }
+
+/**
+ * For a parent, because their child is there. `again` when they did it already, as when the answer got lost. Whatever is in
+ * the way is `not_found`.
+ */
+export async function takeDownOnce(
+  tx: DatabasePort,
+  linkSecret: string,
+  taking: Taking,
+): Promise<'taken' | 'again' | 'not_found'> {
+  const { by, circleId, what } = taking
+  // What has the same file goes with it, so its readers have to hear of it too.
+  const others = await holdCirclesOf(tx, circleId, what)
+  if (!(await isThereWithTheirChild(tx, by, circleId))) return 'not_found'
+  await mustStillBeHere(tx, by)
+  await holdAll(tx, [what, ...others])
+  const held = await holdCheck(tx, linkSecret, what)
+  if (!held || held.author === by) return 'not_found'
+  if (await isDownAlready(tx, taking)) return 'again'
+  if (!(await isThere(tx, taking, held)) || !(await isForThem(tx, taking, held))) return 'not_found'
+  await goes(tx, { ...taking, isForChild: true }, held, others)
+  return 'taken'
+}
+
+/** For whoever runs the circle. To its author, it looks the same as a parent's. One that is held is `not_found`. */
+export async function takeOutOnce(
+  tx: DatabasePort,
+  linkSecret: string,
+  taking: Taking,
+): Promise<'taken' | 'not_found'> {
+  const { by, circleId, what } = taking
+  const others = await holdCirclesOf(tx, circleId, what)
+  if (!(await isStillCore(tx, by, circleId))) return 'not_found'
+  await holdAll(tx, [what, ...others])
+  const held = await holdCheck(tx, linkSecret, what)
+  if (!held || !(await isThere(tx, taking, held))) return 'not_found'
+  await goes(tx, { ...taking, isForChild: false }, held, others)
+  return 'taken'
+}
+
+async function goes(
+  tx: DatabasePort,
+  taking: Taking & { isForChild: boolean },
+  held: CheckHeld,
+  others: Awaited<ReturnType<typeof holdCirclesOf>>,
+): Promise<void> {
+  await takeAway(tx, taking.circleId, [taking.what, ...others], () => write(tx, taking, held))
+  if (held.author) await tellNew(tx, [held.author])
+}
+
+/** They are in it now, and so is a child of theirs, who can't be taken out meanwhile. */
+async function isThereWithTheirChild(tx: DatabasePort, parent: PersonId, circleId: CircleId): Promise<boolean> {
+  const [child] = await tx.query<{ id: ChildId }>(
+    `select guardian.child_id as id from guardian join child on child.id = guardian.child_id
+      where guardian.person_id = $1 and guardian.agreed_at is not null and ${isAllowedIn('guardian.child_id', '$2')}
+      order by 1 limit 1`,
+    [parent, circleId],
+  )
+  if (!child) return false
+  if ((await whyNotForChild(tx, parent, { forChildId: child.id, circleIds: [circleId] })) !== null) return false
+  return isStillIn(tx, parent, [circleId])
+}
+
+async function isDownAlready(tx: DatabasePort, { by, circleId, what: { kind, id } }: Taking): Promise<boolean> {
+  const down = await tx.query(
+    `select 1 from taken_down down where circle_id = $1 and by_id = $2 and is_for_child and kind = $4 and thing_id = $3
+        and lifted_at is null and ${isSameAs('down', kind, '$3')}`,
+    [circleId, by, id, kind],
+  )
+  return down.length > 0
+}
+
+/** It is there, and fine, or closed since they reported it themselves. Else it is closed, and nobody may learn of that. */
+async function isThere(tx: DatabasePort, { by, circleId, what: { kind, id } }: Taking, held: CheckHeld) {
+  const there = await tx.query(
+    `select 1 from ${kind}_circle at join safety_check said on said.id = $4
+      where at.${kind}_id = $1 and at.circle_id = $2 and ${isOpen[kind]} and (said.status = 'fine'
+         or (said.status in ('reported', 'for_admin', 'disputed')
+             and exists (select 1 from report where report.check_id = said.id and report.by_id = $3)))`,
+    [id, circleId, by, held.id],
+  )
+  return there.length > 0
+}
+
+/**
+ * They see it, or did until they reported it. What an admin let back stays, for these parents, as long as it says the same.
+ * An answer about what a core member took out says nothing about a child.
+ */
+async function isForThem(tx: DatabasePort, { by, circleId, what: { kind, id } }: Taking, held: CheckHeld) {
+  const theirs = await tx.query(
+    `select 1 from ${kind}
+      where ${kind}.id = $1 and (${maySee[kind]} or exists (select 1 from report where report.check_id = $4 and report.by_id = $3))
+        and not exists (select 1 from taken_down back where back.circle_id = $2 and back.is_for_child and back.admins_said = 'open'
+                           and back.lifted_at is not null and back.content = $5 and $3 = any(back.guardian_ids))`,
+    [id, circleId, by, held.id, held.content],
+  )
+  return theirs.length > 0
+}
+
+/** A core member's own children have nothing to do with it, so the other parent of these can still decide. */
+const write = (
+  tx: DatabasePort,
+  { by, circleId, what: { kind, id }, isForChild }: Taking & { isForChild: boolean },
+  { author, content, thing }: CheckHeld,
+) =>
+  tx.query(
+    `insert into taken_down (circle_id, author_id, by_id, guardian_ids, kind, thing_id, content, paths, prints, is_for_child)
+     select $1, $2, $3, array(select $3::uuid union
+              select other.person_id from was_parent mine join was_parent other on other.child_mark = mine.child_mark
+               where mine.person_id = $3 and $8::boolean
+              union ${parentsOf(childrenOf('$5::uuid'))}),
+            $4, $5, $6, $7::text[],
+            array(select distinct print from media where path = any($7::text[]) and print is not null), $8::boolean`,
+    [circleId, author, by, kind, id, content, thing.files.map(({ path }) => path), isForChild],
+  )

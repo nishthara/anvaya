@@ -15,6 +15,7 @@ export const admin = byPeople({
     child: 'A child may be in it',
     reported: 'Somebody reported it',
     order: 'An authority has ordered it',
+    taken_down: 'Somebody took it out of one circle, and whoever shared it asks for it back. Nobody reported it',
   } satisfies Record<AdminCase['why'], string>,
   door: {
     title: 'Show that it is you',

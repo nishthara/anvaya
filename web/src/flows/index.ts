@@ -47,6 +47,7 @@ export {
   useAloud,
   useAnswer,
   useAsk,
+  useAskingBack,
   useAskToShare,
   useBlocking,
   useChild,
@@ -98,6 +99,8 @@ export {
   useSignUp,
   useSounds,
   useStartCircle,
+  useTakenDown,
+  useTakingDown,
   useTell,
   useTimeline,
   useWaysIn,
@@ -144,6 +147,8 @@ export type { SayToState, SayToTrouble } from './say-to'
 export type { SideState, SideTrouble } from './side'
 export type { ForgottenFlow, ForgottenState, NewPasswordState } from './new-password'
 export type { SignInState, SignInTrouble } from './sign-in'
+export { whatToAsk } from './taking-down'
+export type { AskingBackState, TakenDownPage, TakingDownPage } from './taking-down'
 export type { SignUpState } from './sign-up'
 export type { StartCircleState, StartCircleTrouble } from './start-circle'
 export type { TellState, TellTrouble } from './tell'

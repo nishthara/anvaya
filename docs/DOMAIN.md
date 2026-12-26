@@ -311,6 +311,11 @@ The home screen has no address, because it is a screen: `/me`, `/circles` and `/
 | PUT    | /children/{id}/parents/me                | Their own yes, and to which circles     | `becomeParent`          |
 | DELETE | /children/{id}/parents/me                | A no, or stepping back                  | `stepBack`              |
 | GET    | /me/parent-requests                      |                                         | `seeParentRequests`     |
+| POST   | /circles/{id}/removals                   | `what` in the body                      | `takeDown`              |
+| GET    | /me/removals                             | What they took down or out              | `seeTakenDown`          |
+| DELETE | /me/removals/{id}                        | It may come back                        | `letItBack`             |
+| PUT    | /removals/{id}/question                  | Its author asks whoever did it          | `askForItBack`          |
+| PUT    | /removals/{id}/admins                    | Its author asks the admins, once        | `askAdminsAboutIt`      |
 | GET    | /children/{id}/posts                     | One's own posts for that child          | `seeChildPosts`         |
 | GET    | /children/{id}/stories                   |                                         | `seeShelf`              |
 | PUT    | /children/{id}/stories/{turnId}          |                                         | `putOnShelf`            |

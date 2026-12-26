@@ -37,6 +37,7 @@ import { ReportsScreen } from './screens/reports'
 import { SayToScreen } from './screens/say-to'
 import { SideScreen } from './screens/side'
 import { SignUpScreen } from './screens/sign-up'
+import { TakenOutScreen } from './screens/taken-out'
 import { TellScreen } from './screens/tell'
 import { ThingScreen } from './screens/thing'
 import { TimelineScreen } from './screens/timeline'
@@ -52,6 +53,7 @@ const PLACES = new Map<string, ReactNode>([
   ['/letters', <LettersScreen key="/letters" />],
   ['/me/ways-in', <WaysInScreen key="/me/ways-in" />],
   ['/me/reports', <ReportsScreen key="/me/reports" />],
+  ['/me/taken-out', <TakenOutScreen key="/me/taken-out" />],
   ['/me/blocked', <BlockingScreen key="/me/blocked" />],
   ['/me/deleted-circles', <DeletedCirclesScreen key="/me/deleted-circles" />],
   ['/admin', <AdminScreen key="/admin" />],
@@ -93,8 +95,7 @@ function Place() {
   const { pathname, searchParams } = new URL(address, window.location.origin)
   const list = useWasOpened(pathname)
   if (list !== null) {
-    const opened =
-      list === pathname ? null : { from: list, it: <OneOf pathname={pathname} added={searchParams.get('added')} /> }
+    const opened = list === pathname ? null : { from: list, it: <OneOf pathname={pathname} asked={searchParams} /> }
     return <List path={list} opened={opened} />
   }
   const place = PLACES.get(pathname)
@@ -114,7 +115,7 @@ function Place() {
     return <PostScreen key={address} {...from} />
   }
   if (pathname === '/report') return <ReportScreen key={address} asked={searchParams} />
-  return <OneOf pathname={pathname} added={searchParams.get('added')} />
+  return <OneOf pathname={pathname} asked={searchParams} />
 }
 
 type Opened = NonNullable<Parameters<typeof TimelineScreen>[0]['opened']>
@@ -132,6 +133,8 @@ interface More {
   then: string | undefined
   which: string | undefined
   isNew: boolean
+  /** `?in=`, where the page they come from shows it. */
+  circleIds: CircleId[]
 }
 type Show = (id: string, more: More) => ReactNode
 
@@ -153,9 +156,17 @@ const ONE = new Map<string, Show>([
       return <GatheringScreen key={id} threadId={id} isNew={isNew} />
     }),
   ],
-  ['posts', withId(PostId, (id) => <ThingScreen key={id} which={{ kind: 'post', id }} />)],
+  [
+    'posts',
+    withId(PostId, (id, { circleIds }) => <ThingScreen key={id} which={{ kind: 'post', id }} circleIds={circleIds} />),
+  ],
   ['letters', withId(LetterId, (id) => <ThingScreen key={id} which={{ kind: 'letter', id }} />)],
-  ['memories', withId(MemoryId, (id) => <ThingScreen key={id} which={{ kind: 'memory', id }} />)],
+  [
+    'memories',
+    withId(MemoryId, (id, { circleIds }) => (
+      <ThingScreen key={id} which={{ kind: 'memory', id }} circleIds={circleIds} />
+    )),
+  ],
   [
     'children',
     withId(ChildId, (id, { then, which }) => {
@@ -177,7 +188,8 @@ function withId<T>(kind: Reads<T>, show: (id: T, more: More) => ReactNode): Show
   }
 }
 
-function OneOf({ pathname, added }: { pathname: string; added: string | null }) {
+function OneOf({ pathname, asked }: { pathname: string; asked: URLSearchParams }) {
   const [, place = '', id = '', then, which] = pathname.split('/')
-  return ONE.get(place)?.(id, { then, which, isNew: added !== null }) ?? <NothingHere />
+  const circleIds = asked.getAll('in').flatMap((given) => CircleId.safeParse(given).data ?? [])
+  return ONE.get(place)?.(id, { then, which, isNew: asked.has('added'), circleIds }) ?? <NothingHere />
 }

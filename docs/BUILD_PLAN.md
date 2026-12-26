@@ -48,6 +48,7 @@ Each pull request builds on the one before it. From PR 3, each delivers one comp
 | 60   | Calm sharing: a wait before private things and things for children open, and taking back everywhere at once                                      | 27.1 to 27.15                  |
 | 61   | The live line, so that open screens hear within two seconds                                                                                      | 28.1 to 28.10                  |
 | 62   | Who am I here: tags, and children circle by circle                                                                                               | 30.1 to 30.13                  |
+| 64   | My child is in this: a parent takes something down in one circle                                                                                 | 30.14 to 30.19                 |
 | Last | Interface                                                                                                                                        | Finishes 3.3, 6.5, 8.1 and 8.2 |
 
 ## Carried forward

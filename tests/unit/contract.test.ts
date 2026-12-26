@@ -196,6 +196,7 @@ describe('the contract', () => {
       'takeBackAsking.personId',
       'takeBackInvitation.invitationId',
       'takeBackReport.reportId',
+      'takeDown.what',
       'takeOffShelf.turnId',
       'takeOutMemory.memoryId',
       'takeOutPost.postId',

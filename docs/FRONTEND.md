@@ -366,25 +366,33 @@ Children, at `/children`, and one of them at `/children/:childId`:
 
 Saying that something is wrong, on anything that somebody else shared. What they reported is at `/me/reports`, and whom they blocked at `/me/blocked`:
 
-| Step                                              | On what                                                                              |
-| ------------------------------------------------- | ------------------------------------------------------------------------------------ |
-| `report.open`                                     | "Something is wrong here", or `openQuestion` and `openStory` where both are          |
-| `circle.person`                                   | Somebody else on the page of a circle. A tap shows what can be done about them       |
-| `report.person`, `report.circle`, `report.thread` | "Something is wrong with this name", of somebody, of a circle and of a story's title |
-| `report.kind`                                     | Each kind of harm to choose                                                          |
-| `report.only-an-admin`                            | Seen for `child_sexual` before they send it: only an admin can open it again         |
-| `report.send`, `report.done`                      | Sending it, and seen once it arrived                                                 |
-| `report.take-back`, `report.taken-back`           | Right afterwards or in the list, and seen once it was done                           |
-| `reports.open`, `reports.report`                  | From their own page to the list, and each of them                                    |
-| `blocking.open`                                   | From their own page to whom they blocked                                             |
-| `blocking.who`                                    | Each person who can be blocked                                                       |
-| `blocking.means`, `blocking.yes`, `blocking.keep` | After what it does was said: blocking them, or not                                   |
-| `blocking.blocked`, `blocking.unblock`            | Each person they blocked, and the button in it                                       |
-| `blocking.done`                                   | Seen once either was done                                                            |
-| `dispute.open`                                    | "Ask somebody to look", on what is held                                              |
-| `dispute.yes`, `dispute.no`                       | After what an admin sees was said                                                    |
-| `dispute.waits`, `dispute.answered`               | Seen while they wait, and once an admin looked and it stays closed                   |
-| `dispute.changing`                                | "If you change it, we look again", under whatever is held and can be changed         |
+| Step                                                      | On what                                                                                            |
+| --------------------------------------------------------- | -------------------------------------------------------------------------------------------------- |
+| `report.open`                                             | "Something is wrong here", or `openQuestion` and `openStory` where both are                        |
+| `circle.person`                                           | Somebody else on the page of a circle. A tap shows what can be done about them                     |
+| `report.person`, `report.circle`, `report.thread`         | "Something is wrong with this name", of somebody, of a circle and of a story's title               |
+| `report.kind`                                             | Each kind of harm to choose                                                                        |
+| `report.only-an-admin`                                    | Seen for `child_sexual` before they send it: only an admin can open it again                       |
+| `report.send`, `report.done`                              | Sending it, and seen once it arrived                                                               |
+| `report.take-back`, `report.taken-back`                   | Right afterwards or in the list, and seen once it was done                                         |
+| `reports.open`, `reports.report`                          | From their own page to the list, and each of them                                                  |
+| `taking.child`, `taking.runs`                             | "My child is in this", and "Take it out of this circle", on somebody else's post or memory         |
+| `taking.sure`, `taking.circle`, `taking.yes`, `taking.no` | What it does, each circle to choose when there are several, and the two answers                    |
+| `taking.done`                                             | On from there, once it is out                                                                      |
+| `taken.open`, `taken.thing`, `taken.asked`, `taken.allow` | From their own page to what they took out, each of them, that its author asks, and letting it back |
+| `taken.trouble`                                           | Why letting it back did not work                                                                   |
+| `out.line`, `out.may-return`                              | For its author, one for each circle, and that they can share it there again                        |
+| `out.ask`, `out.asked`                                    | Asking whoever took it out, and seen once they have                                                |
+| `out.ask-admins`, `out.yes-ask-admins`, `out.admins`      | Asking an admin, the yes to them seeing it, and how that stands                                    |
+| `blocking.open`                                           | From their own page to whom they blocked                                                           |
+| `blocking.who`                                            | Each person who can be blocked                                                                     |
+| `blocking.means`, `blocking.yes`, `blocking.keep`         | After what it does was said: blocking them, or not                                                 |
+| `blocking.blocked`, `blocking.unblock`                    | Each person they blocked, and the button in it                                                     |
+| `blocking.done`                                           | Seen once either was done                                                                          |
+| `dispute.open`                                            | "Ask somebody to look", on what is held                                                            |
+| `dispute.yes`, `dispute.no`                               | After what an admin sees was said                                                                  |
+| `dispute.waits`, `dispute.answered`                       | Seen while they wait, and once an admin looked and it stays closed                                 |
+| `dispute.changing`                                        | "If you change it, we look again", under whatever is held and can be changed                       |
 
 The pages of the two admins, at `/admin`. Nothing in the app leads there:
 
@@ -727,7 +735,7 @@ They have to be in sight before he can record. The question and the big button c
 - A person or a circle may be called "?" until a first name was checked.
 - `report` hides something at once. `seeReports` and `takeBackReport` bring it back, but nothing that anybody reported as `child_sexual`: say before that only an admin can open it again. `too_many_tries` is after 10 in a day.
 - `block` and `unblock`. Say before: "They won't be told. You still share a circle, and won't see their picture or what they share there." Sending to somebody you blocked is `you_blocked_them`.
-- A core member can use `takeOutPost`, `takeOutMemory` and `takeOutStory`. The author keeps it. Sharing it there again is `taken_out`.
+- A core member can use `takeOutPost`, `takeOutMemory` and `takeOutStory`. The author keeps it. Sharing a post or memory there again is `taken_out`, but its author can ask for it back, and whoever took it out, or an admin, can allow that: see `takenDown` in [the part about children](#children).
 
 ### Reporting, blocking, and asking a person
 
@@ -901,6 +909,11 @@ A child has no account. A core member keeps a profile for their own child, choos
   - `usePosting` and `useAsk` say `child_not_allowed`, with `notAllowed`: for each circle whether `needsMyYes`, and who else it `waitsFor`. `allowChild()` is their yes, and then it goes. When whoever is asked came after the yes, `isNew` is them: then say "Suresh can't see Kuttima here yet.", and `allowChild()` lets this one person see the child. Without `needsMyYes` there is nothing to press, but they can choose another circle, or nobody.
   - `useMyTag(circleId)` is who they are in one circle. `agree()` is yes to what was suggested. A child in `children` that isn't `isKnownHere` can't be named there: the server says `child_not_allowed_here` until every parent has said yes. For one of theirs offer `allowChild(id)` first, and say that everybody there will read the nickname. At `child_not_allowed` the other parent's yes is still missing. `useInvite` takes a suggestion as a second thing: `invite(who, tag)`.
   - `useCircle` has the `children` of a circle. For a core member, `takeOffTag(personId)` takes off what somebody is called there. Ask once before, and don't offer it to others: they can report it. `tagOff` says how it went, and for whom.
+- **"My child is in this", and "Take it out of this circle".** A parent can take somebody else's post or memory out where their child is allowed, and whoever runs the circle can too. Both are no report. Keep "Something is wrong here" beside them, and never write that anybody did something wrong. The words are in `takenDown`, the same for every design. For people it is always "take out".
+  - `useTakingDown(what, circleIds)` goes on somebody else's post or memory. `circleIds` is where the page shows it: the one circle of a timeline, or `Entry.circles`. Its own page doesn't know, so take them along in the address, as `/posts/:id?in=…` does in grey. Offer it only when `places` isn't empty, ask once, and then `take(circleId)`. `since` says which words to use: `child` for "My child is in this", `runs` for "Take it out of this circle". A story has neither: there, whoever runs the circle uses `takeOutStory`.
+  - The author's own post or memory has `takenDown`, one line for each circle. Show it on the thing: with `mayReturn` they can share it there again, and otherwise the words are `takenDown.mine`: "Somebody here would rather not have this in the circle." Say `againWithout` in place of `again` when there is no picture or film in it. **Never write that a parent or a child is behind it:** they may not know that there is one. It is the same line when whoever runs the circle took it out. Sharing it anyway is `taken_out`. A letter to everyone there with the same picture has the same line for its sender, because nobody can open it.
+  - `whatToAsk(line)` says what to offer them, and `useAskingBack(line.id)` asks. Say before `askAdmins` that a person sees this one thing. Load the thing again afterwards. At the trouble `changed`, it isn't as it was when it was taken out, so an admin wouldn't see what they are asked about.
+  - `useTakenDown` lists the posts and memories they took out, and `letItBack(id)` is their yes. With `isAskedFor` its author asks for it. With `adminsLetItBack` the same button only puts the line away.
 - `previewForChild`, with a title the adult writes, gives the story exactly as the child will get it, and a `mark`. Show it, then send the same title and mark with `putOnShelf`. For `look_again`, something has changed: show it once more. For `not_for_children`, say that only a story told by voice, by someone confirmed, and judged gentle can go there.
 - `seeShelf` is the adult's list. A story whose `isOpen` is false has changed, and the child can't open it. A new name for whoever told it is such a change too, also when the adult only calls them something else. Offer the preview again.
 - `createPost` and `sendLetter` take `forChildId`, for a child too small to use a phone. The adult stays the writer. Say before they share it that everyone who sees it will see the nickname. Show `forChild` as "for Kuttima" beside the writer's name, never in its place. `seeChildPosts` lists the posts for one child.

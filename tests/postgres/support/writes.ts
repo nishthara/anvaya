@@ -24,6 +24,7 @@ import {
 } from '../../support/parents'
 import { askFor, takeVoiceBack } from '../../support/readings'
 import { childs, inviteAs, members, removeMyTag, setMyTag, takeOutTag } from '../../support/tags'
+import { takeDown } from '../../support/taken-down'
 import { changePost, createPost, deletePost, sharePost, unsharePost } from '../../support/timelines'
 import { accepts } from '../../support/invitations'
 import { allFoundFine } from './found-fine'
@@ -247,6 +248,9 @@ export const UNDOINGS: Record<string, Write> = {
   deleteMemory: ({ ravi, memoryId }) => deleteMemory(ravi.call, memoryId),
   deleteTurn: ({ meera, storyId }) => meera.call('deleteTurn', { turnId: storyId }),
   removeMyTag: ({ ravi, circle }) => removeMyTag(ravi.call, circle),
+  takeDown: ({ ravi, circle, meerasPostId }) => takeDown(ravi.call, circle, { kind: 'post', id: meerasPostId }),
+  takeOutPost: ({ arjun, circle, meerasPostId }) =>
+    arjun.call('takeOutPost', { circleId: circle.id, postId: meerasPostId }),
   takeOutTag: ({ arjun, ravi, circle }) => takeOutTag(arjun.call, circle, ravi.id),
   keepChildOut: ({ ravi, circle, childId }) => keepChildOut(ravi.call, childId, circle),
   keepOutChildren: ({ arjun, circle }) => keepOutChildren(arjun.call, circle),
