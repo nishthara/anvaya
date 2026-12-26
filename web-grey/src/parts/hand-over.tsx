@@ -1,13 +1,13 @@
 import type { Child } from '@anvaya/shared'
 import { useState } from 'react'
-import { useHandOver } from '../../../web/src/flows'
+import { TimeLimit, useHandOver } from '../../../web/src/flows'
 import { useLanguage } from '../copy'
 import { Link } from '../router'
 
 /** Before a parent gives the phone away, they know how they get it back. */
 export function GiveThePhone({ child: { id, name } }: { child: Child }) {
   const [{ words: copy, langs }] = useLanguage()
-  const [{ isBusy, trouble }, flow] = useHandOver(id)
+  const [{ chosen, isBusy, trouble }, flow] = useHandOver(id)
   const [isAsking, setIsAsking] = useState(false)
   const ask = (asks: boolean) => () => {
     setIsAsking(asks)
@@ -24,14 +24,16 @@ export function GiveThePhone({ child: { id, name } }: { child: Child }) {
     <section className="card">
       <h2>{title({ name })}</h2>
       <p lang={langs.view.before.text}>{text({ name })}</p>
+      {trouble !== 'way_in_needed' && <HowLong chosen={chosen} choose={flow.choose} />}
       <p role="alert" lang={trouble ? langs.view.trouble[trouble] : undefined}>
         {trouble && copy.view.trouble[trouble]}
       </p>
-      {trouble === 'way_in_needed' ? (
+      {trouble === 'way_in_needed' && (
         <Link to="/me/ways-in" className="big">
           {ways}
         </Link>
-      ) : (
+      )}
+      {trouble !== 'way_in_needed' && chosen !== null && (
         <button className="big" disabled={isBusy} onClick={() => void flow.give()} data-step="view.open">
           {yes}
         </button>
@@ -40,5 +42,36 @@ export function GiveThePhone({ child: { id, name } }: { child: Child }) {
         {no}
       </button>
     </section>
+  )
+}
+
+/** Nothing is chosen for them the first time. */
+function HowLong({ chosen, choose }: { chosen: TimeLimit | null; choose: (limit: TimeLimit) => void }) {
+  const [{ words, langs }] = useLanguage()
+  const { howLong: copy } = words.view.before
+  const { howLong: lang } = langs.view.before
+  return (
+    <div role="group" aria-label={copy.title} className="col">
+      <h3 lang={lang.title}>{copy.title}</h3>
+      <div className="chips">
+        {TimeLimit.options.map((limit) => (
+          <button
+            key={limit}
+            className="chip"
+            aria-pressed={chosen === limit}
+            onClick={() => {
+              choose(limit)
+            }}
+            lang={lang.limits[limit]}
+            data-step="view.limit"
+          >
+            {copy.limits[limit]}
+          </button>
+        ))}
+      </div>
+      <p className="small soft" lang={lang.means}>
+        {copy.means}
+      </p>
+    </div>
   )
 }
