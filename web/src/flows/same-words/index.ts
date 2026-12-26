@@ -1,6 +1,7 @@
 import { admin } from './admin'
 import { agreeing } from './agreeing'
 import { backAndGone } from './back-and-gone'
+import { care } from './care'
 import { children } from './children'
 import { deleteMine } from './delete-mine'
 import { deleting } from './deleting'
@@ -23,6 +24,7 @@ export const sameWords = { ...safety, ...agreeing, ...children, ...deleting, ...
 /** The same in every design too, but only what is `byPeople` here needs a person to translate it. */
 export const everydayWords = {
   ...backAndGone,
+  ...care,
   ...deleteMine,
   ...ourWords,
   ...privateLink,
