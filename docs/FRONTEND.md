@@ -371,6 +371,7 @@ Saying that something is wrong, on anything that somebody else shared. What they
 | `taking.sure`, `taking.circle`, `taking.yes`, `taking.no` | What it does, each circle to choose when there are several, and the two answers                    |
 | `taking.done`                                             | On from there, once it is out                                                                      |
 | `taken.open`, `taken.thing`, `taken.asked`, `taken.allow` | From their own page to what they took out, each of them, that its author asks, and letting it back |
+| `taken.trouble`                                           | Why letting it back did not work                                                                   |
 | `out.line`, `out.may-return`                              | For its author, one for each circle, and that they can share it there again                        |
 | `out.ask`, `out.asked`                                    | Asking whoever took it out, and seen once they have                                                |
 | `out.ask-admins`, `out.yes-ask-admins`, `out.admins`      | Asking an admin, the yes to them seeing it, and how that stands                                    |

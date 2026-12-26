@@ -4,7 +4,7 @@ import { startAlone } from '../support/circles'
 import { accepts } from '../support/invitations'
 import { must } from '../support/people'
 import { allowChild, BUJJI } from '../support/parents'
-import { askAdmins, askForItBack, onlyDown } from '../support/taken-down'
+import { askAdmins, askForItBack, letItBack, onlyDown } from '../support/taken-down'
 import { writes } from '../support/timelines'
 import { arjunAndPaati, fitsLargeLetters, signsInWith } from './support/family'
 import { playsWithTwoPhones } from './support/two-phones'
@@ -134,6 +134,37 @@ it('whoever’s sign-in ran out finds it there right after they signed in again'
   await arjun.types('sign-in.password', 'murukku-1996')
   await arjun.taps('sign-in.go')
   await arjun.sees('taking.runs')
+}, 120_000)
+
+it('what Paati let back on another phone stays where it was until the list is opened again', async () => {
+  const { origin, other: paati } = played()
+  const { call, paati: paatis, circle } = family
+  const takesOut = async (words: string) => {
+    const id = await writes(call, words, [circle])
+    // As whoever runs the circle, because that may be done as often as it is needed.
+    must(await paatis('takeOutPost', { circleId: circle.id, postId: id }))
+    return id
+  }
+  const below = await takesOut('Her new shoes')
+  const above = await takesOut('Her old shoes')
+  await paati.open(`${origin}/me/taken-out`)
+  await paati.sees('taken.allow')
+  const buttons = `[...document.querySelectorAll('[data-step="taken.allow"]')]`
+  /** Where the first button is on the page, and how many there are. */
+  const places = () =>
+    paati.tab.run(`[Math.round(${buttons}[0].getBoundingClientRect().top + scrollY), ${buttons}.length].join()`)
+  const before = await places()
+  // On another phone of theirs.
+  must(await letItBack(paatis, (await onlyDown(call, { kind: 'post', id: above })).id))
+  // The last one taken out stands first.
+  await paati.taps('taken.allow')
+  await paati.sees('taken.trouble')
+  expect(await places()).toBe(before)
+  expect(await paati.tab.run(`${buttons}.map((one) => one.disabled).slice(0, 2).join()`)).toBe('true,false')
+  expect((await onlyDown(call, { kind: 'post', id: below })).mayReturn).toBe(false)
+  await paati.open(`${origin}/me/taken-out`)
+  await paati.sees('taken.allow')
+  expect(await paati.tab.run(`${buttons}[0].disabled`)).toBe(false)
 }, 120_000)
 
 it('an admin reads what its author asks, without a word of who, and lets it back', async () => {
