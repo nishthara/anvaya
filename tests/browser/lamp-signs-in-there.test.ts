@@ -20,7 +20,7 @@ const isInSight = `(() => {
 })()`
 
 it('Whoever signs in on the page of a circle or a child is asked about somebody new as well', async () => {
-  const { origin, local, arjun, appa: another, told } = played()
+  const { origin, local, arjun, other, told } = played()
   const { arjun: call, circle } = await arjunStartsACircle(local)
   const child = must(await createChild(call, circle))
   const invited = must(
@@ -31,7 +31,7 @@ it('Whoever signs in on the page of a circle or a child is asked about somebody 
 
   for (const [phone, at, step] of [
     [arjun, `/circles/${circle.id}`, 'somebody-new.only_them'],
-    [another, `/children/${child.id}`, 'child.not-shown'],
+    [other, `/children/${child.id}`, 'child.not-shown'],
   ] as const) {
     await phone.open(`${origin}${at}`)
     await phone.types('sign-in.email', ARJUN.email)
