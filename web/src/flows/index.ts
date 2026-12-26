@@ -10,8 +10,10 @@ export type { AskTrouble } from './ask-trouble'
 export type { BlockingFlow, BlockingPage } from './blocking'
 export { lineAt } from './captions'
 export type { Caption } from './captions'
+export type { CircleSettings } from './circle-settings'
 export type { CloseAccountPage, CloseAccountTrouble } from './close-account'
 export type { RecoveryState, RecoveryTrouble } from './recovery'
+export type { CareDoing, CarePage, CarePerson, CareTrouble } from './care'
 export type { ChildCirclesPage, ChildCirclesState, ChildCirclesTrouble, ChildPlace, PlaceIs } from './child-circles'
 export { newChildFrom } from './children'
 export type { AboutChild, ChildPage, ChildrenPage, ChildState, ChildTrouble, NewChild } from './children'
@@ -41,6 +43,8 @@ export {
   useChildPosts,
   useChildView,
   useChildsPhone,
+  useCare,
+  useCircleSettings,
   useCloseAccount,
   useChildren,
   useCircle,

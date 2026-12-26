@@ -14,6 +14,8 @@ import { watchFront } from '../changes/true-page'
 import type { Joining } from '../changes/true-page'
 import { backend, call, childsPhone, keptTyping, truePage } from './backend'
 import { createBlocking } from './blocking'
+import { createCare } from './care'
+import { createCircleSettings } from './circle-settings'
 import { createCloseAccount } from './close-account'
 import { createChildPosts } from './child-posts'
 import { createChildView, createHandOver } from './child-view'
@@ -116,6 +118,8 @@ export const useSignUp = () => useFlow(() => createSignUp(call, browserPasskeys)
 export const useForgotten = () => useFlow(() => createForgotten(call))
 /** "I have a recovery code", for whoever is signed out. */
 export const useRecovery = () => useFlow(() => createRecovery(call, browserPasskeys))
+/** Only for somebody who runs it. */
+export const useCircleSettings = (circleId: CircleId) => useFlow(() => createCircleSettings({ call, circleId }))
 export const useCloseAccount = () => useFlow(() => createCloseAccount(call, browserPasskeys))
 /** With `useSecret()`. Give the screen the secret as its `key`. */
 export const useNewPassword = (secret: string | null) => useFlow(() => createNewPassword(call, secret))
@@ -131,6 +135,8 @@ export const useStartCircle = () => useFlow(() => createStartCircle(call))
 export const useInvite = (circleId: CircleId) => useFlow(() => createInvite({ call, circleId }))
 export const useHome = () => useFlow(() => createHome(call, NEWS_EVERY_MS))
 export const useCircle = (circleId: CircleId) => useFlow(() => createCircle({ call, circleId, everyMs: NEWS_EVERY_MS }))
+/** Who is in a circle, who runs it, and leaving it. */
+export const useCare = (circleId: CircleId) => useFlow(() => createCare({ call, circleId }))
 /** The children they look after, and making a profile. Nobody else sees them. */
 export const useChildren = () => useFlow(() => createChildren(call))
 export const useChild = (childId: ChildId) => useFlow(() => createChild(call, childId))

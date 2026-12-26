@@ -97,6 +97,9 @@ function People({ circle: { id: circleId, members }, me, tagOff, takeOffTag }: P
       <Link to={`/circles/${circleId}/who`} className="plain" data-step="tag.open">
         {copy.tag.open}
       </Link>
+      <Link to={`/circles/${circleId}/care`} className="plain" data-step="care.open">
+        {copy.care.title}
+      </Link>
     </section>
   )
 }
