@@ -163,7 +163,10 @@ async function shutCircles(tx: DatabasePort, { circleIds }: Case): Promise<void>
   )
 }
 
-/** Whoever left before, or has closed their account since, stays out. */
+/**
+ * Whoever left before, or has closed their account since, stays out. One that the family has closed as well stays closed,
+ * and all its days to bring it back begin again.
+ */
 async function openCircles(tx: DatabasePort, { circleIds }: Case): Promise<void> {
   const opened = `circle.id = any($1::uuid[]) and not exists (
     select 1 from admin_closure join admin_case on admin_case.id = case_id
@@ -175,7 +178,16 @@ async function openCircles(tx: DatabasePort, { circleIds }: Case): Promise<void>
       returning person_id as id`,
     [circleIds],
   )
-  await tx.query(`update circle set shut_at = null where ${opened}`, [circleIds])
+  await tx.query(
+    `update circle_member set removed_at = now() from circle
+      where circle.id = circle_id and removed_at = circle.closed_at and shut_at is not null and ${opened}`,
+    [circleIds],
+  )
+  await tx.query(
+    `update circle set closed_at = case when closed_at is not null then now() end, shut_at = null
+      where shut_at is not null and ${opened}`,
+    [circleIds],
+  )
   await tellNew(
     tx,
     back.map(({ id }) => id),

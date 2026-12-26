@@ -4,6 +4,7 @@ import { changes } from './contract/changes'
 import { admin } from './contract/admin'
 import { children } from './contract/children'
 import { circles } from './contract/circles'
+import { closing } from './contract/closing'
 import { gatherings } from './contract/gatherings'
 import { helper } from './contract/helper'
 import { letters } from './contract/letters'
@@ -26,6 +27,7 @@ export const contract = {
   ...children,
   ...parents,
   ...circles,
+  ...closing,
   ...tags,
   ...takenDown,
   ...gatherings,

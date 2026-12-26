@@ -18,6 +18,13 @@ export type { ChildViewState, LeaveTrouble } from './child-view'
 export type { ChildPosts } from './child-posts'
 export type { ForOne, NotAllowedIn } from './for-child'
 export type { CirclePage } from './circle'
+export type {
+  BringBackTrouble,
+  DeleteCircleState,
+  DeleteCircleTrouble,
+  DeletedCirclesPage,
+  DeletedCirclesState,
+} from './delete-circle'
 export { mayAskSomebody } from './dispute'
 export type { EntryTrouble } from './entering'
 export type { Home, HomePage, Pinning } from './home'
@@ -46,6 +53,8 @@ export {
   useChildsPhone,
   useChildren,
   useCircle,
+  useDeleteCircle,
+  useDeletedCircles,
   useDispute,
   useFile,
   useHome,
@@ -60,6 +69,7 @@ export {
   useMyVoice,
   useMyTag,
   useNewMemory,
+  useNewHere,
   useNewPassword,
   useParentRequests,
   usePosting,
@@ -93,6 +103,7 @@ export { isReadyToLend } from './my-voice'
 export type { MyVoice, MyVoiceState, VoiceTrouble } from './my-voice'
 export { isReadyToKeep } from './new-memory'
 export type { NewMemoryState, WritingMemory } from './new-memory'
+export type { NewHerePage, NewHereTrouble } from './new-here'
 export type { Newcomer, NewcomerTrouble } from './newcomer'
 export type { More, TimelineItem, TimelineShown } from './older'
 export type { PageState, PageTrouble } from './page'

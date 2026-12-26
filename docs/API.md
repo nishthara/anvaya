@@ -88,7 +88,7 @@ The checks run in this order, and the first that fails is the answer:
 A passkey takes two requests. The first gives `{ options }`, in the JSON that browsers and phone apps already read (`PublicKeyCredential.parseCreationOptionsFromJSON`). The phone's answer goes back as `passkey` in the second, in the JSON it already writes (`toJSON()`).
 
 - What is in `options` works once, for 5 minutes, and only for the same address without `/options`.
-- A change to a way in carries `proof`: `{ password }` or `{ passkey }`. So do `POST /me/closure` and `POST /circles/:circleId/closure`. For a passkey, first `POST /me/proofs` with `{ "for": "add_passkey" }`, or `remove_passkey`, `add_password`, `new_recovery_code`, `close_account` or `close_circle`.
+- A change to a way in carries `proof`: `{ password }` or `{ passkey }`. So do `POST /me/closure` and `POST /circles/:circleId/closure`, but for a circle with nothing in it that they know of. For a passkey, first `POST /me/proofs` with `{ "for": "add_passkey" }`, or `remove_passkey`, `add_password`, `new_recovery_code`, `close_account` or `close_circle`.
 - `PUT /me/password` adds the first password, and then needs an `email`, or replaces the one there is. A different email than theirs is `invalid_request`. Only here `proof` can also be `{ recoveryCode }`, which uses the code up. Replacing it signs out every other phone, as `DELETE /sessions` does by itself, ends the recovery code, and ends every link for a new password that was sent before. The answer is `{ recoveryCode }`: a new one if there was one before, or null. It is never shown again.
 - A password can have at most 72 bytes in UTF-8. A longer one is `400 password_too_long` wherever it is chosen. Where it is only typed to come in, it is simply wrong.
 - `POST /password-resets/completion` ends every session, every passkey and the recovery code.
@@ -115,6 +115,8 @@ After somebody came in with a password, the phone gets a second cookie, `__Host-
 What follows `#` in a private link or an invitation is its secret. It is sent as a header, `x-anvaya-link` for a question and `x-anvaya-invitation` for an invitation, so that it never ends up in an address or a log. `createClient` takes them as `linkToken` and `invitationToken`.
 
 One person can invite 30 times a day, and make 10 private links with `POST /circles/:circleId/threads`. After that it is `too_many_tries`. Once everything that came through their links is as much as one person may keep, a new link is `storage_full`. A question with `withoutJoining: false` is never refused for either. New names of people and circles can't hold `://`, `www.` or a line break.
+
+A closed circle can be brought back for 30 days, which is a setting. `GET /circles/:circleId/closure` says what closing it `needs`: only a `yes`, and then send neither, or its `name` and a `proof`, both together. It goes by what this person can see there themselves, so it is the same whether something is hidden from them or not. If something came into it meanwhile, the answer is `409 circle_not_empty`, and nothing was closed. `GET /me/closed-circles` lists those that somebody can bring back, with `goneForGoodAt`, or null where they are never deleted by themselves. If an admin has closed it meanwhile, that day is counted anew from when the admin opens it. `DELETE /circles/:circleId/closure` brings one back. It answers `too_many_circles` like starting one.
 
 One person can be in up to 30 circles, which is a setting. After that, `POST /circles` and `POST /invitation/membership` answer `409 too_many_circles`. The invitation isn't used up, and works once they have left a circle.
 
@@ -260,6 +262,8 @@ An adult can post, or send a letter, for a child whose profile they keep: `POST 
 - Whoever may see the post, the letter or its envelope gets `forChild: { name }`. Only that adult also gets `childId`. Without a child, there is no `forChild`.
 - `PATCH /posts/:postId` with `forChildId` changes which child it is for, and null takes the child off. Neither counts as `changed`.
 - `GET /children/:childId/posts` lists the adult's own posts for that child, the private ones too. Letters aren't in it.
+- Whoever came into the circle after a parent's yes, or came back since, gets `not_found` for all of this, and no list, count or news has it, until every parent in that circle has said yes with `PUT /children/:childId/newcomers/:newcomerId`. `GET /me/newcomers` lists them for the parents. A `newcomerId` is for one time that somebody came: after they have left, it is `not_found`. In a list `person` is null for a parent who isn't in that circle, and then only those in `waitsFor` can answer.
+- A question or a letter to one person who can't see the child there yet is `child_not_allowed_here` as well. Otherwise it would lie hidden from them, and nobody would know.
 - A child that isn't theirs is `not_found`, exactly like one that never was, and nothing is made.
 - When the profile goes, posts and letters stay the adult's own, without `forChild`. That includes a letter on its way.
 - Turning a child's recording or page into text sends it to Sarvam, as any draft does, and only when the adult asks with `POST /letter-drafts`. Posting the recording itself sends it nowhere.

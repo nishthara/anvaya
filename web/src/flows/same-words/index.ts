@@ -1,6 +1,7 @@
 import { admin } from './admin'
 import { agreeing } from './agreeing'
 import { children } from './children'
+import { deleting } from './deleting'
 import { help } from './help'
 import { safety } from './safety'
 import { takenDown } from './taken-down'
@@ -10,7 +11,7 @@ import { voice } from './voice'
  * What every design says in the same words: help, consent, privacy, children, reporting, and what the two admins read.
  * So a person has to check a translation of it only once.
  */
-export const sameWords = { ...safety, ...agreeing, ...children, ...takenDown, ...voice, admin, help }
+export const sameWords = { ...safety, ...agreeing, ...children, ...deleting, ...takenDown, ...voice, admin, help }
 
 const isPart = (one: unknown): one is Record<string, unknown> =>
   typeof one === 'object' && one !== null && !Array.isArray(one) && !('$say' in one) && !('$byPeople' in one)

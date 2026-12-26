@@ -29,6 +29,7 @@ import { createChildView } from './child-view'
 import { createChildCircles } from './child-circles'
 import { createChild, createChildren } from './children'
 import { createCircle } from './circle'
+import { createDeleteCircle, createDeletedCircles } from './delete-circle'
 import { createDispute } from './dispute'
 import { createFile } from './file'
 import { createGathering } from './gathering'
@@ -48,6 +49,7 @@ import { browserPasskeys } from './passkeys'
 import type { Sound } from './player'
 import { takeSecret } from './private-link'
 import { createMyTag } from './my-tag'
+import { createNewHere } from './new-here'
 import { createParentRequests } from './parent-requests'
 import { createPosting } from './posting'
 import type { PostingNeeds } from './posting'
@@ -141,12 +143,18 @@ export const useStartCircle = () => useFlow(() => createStartCircle(call))
 export const useInvite = (circleId: CircleId) => useFlow(() => createInvite({ call, circleId }))
 export const useHome = () => useFlow(() => createHome(call, NEWS_EVERY_MS))
 export const useCircle = (circleId: CircleId) => useFlow(() => createCircle({ call, circleId, everyMs: NEWS_EVERY_MS }))
+export const useDeleteCircle = (circleId: CircleId) =>
+  useFlow(() => createDeleteCircle(call, browserPasskeys, circleId))
+/** Those they ran, and can still bring back. */
+export const useDeletedCircles = () => useFlow(() => createDeletedCircles(call))
 /** The children they look after, and making a profile. Nobody else sees them. */
 export const useChildren = () => useFlow(() => createChildren(call))
 export const useChild = (childId: ChildId) => useFlow(() => createChild(call, childId))
 /** What they shared for one child. */
 /** Where a child is allowed, and the other parent. */
 export const useChildCircles = (childId: ChildId) => useFlow(() => createChildCircles(call, childId, NEWS_EVERY_MS))
+/** Who is new in a circle where a child of theirs is allowed. For their home, or for one child. */
+export const useNewHere = (childId?: ChildId) => useFlow(() => createNewHere(call, childId))
 export const useParentRequests = () => useFlow(() => createParentRequests(call))
 /** Who they are in one circle. */
 export const useMyTag = (circleId: CircleId) => useFlow(() => createMyTag(call, circleId))

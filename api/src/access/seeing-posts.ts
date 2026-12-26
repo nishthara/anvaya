@@ -1,4 +1,4 @@
-import { isUnanswered } from './children-here'
+import { isHiddenFrom, wasKeptFrom } from './children-here'
 import { isSafeFor } from './safe'
 import { isDownIn } from './taken-down'
 import type { Viewer } from './viewer'
@@ -16,10 +16,14 @@ export const isOpenIn = (shared: string, by: Clock = 'now()') => `${shared}.shar
 export type Clock = 'now()' | typeof SOON
 export const SOON = `statement_timestamp() + interval '5 seconds'`
 
-/** The same for a post, over a row of `post_circle`. One for a child waits for the yes of every parent as well. */
-export const isPostOpenIn = (shared: string, by?: Clock) => `(${isOpenIn(shared, by)} and not exists (
-  select 1 from post made where made.id = ${shared}.post_id and ${isUnanswered('made.child_id', `${shared}.circle_id`)})
-  and not ${isDownIn(shared, 'post')})`
+/** Whether a post is hidden from this viewer there as something for a child, or was, over a row of `post_circle`. */
+export const isForAHiddenChildIn = (shared: string, viewer: Viewer) => `(exists (
+  select 1 from post made where made.id = ${shared}.post_id and ${isHiddenFrom('made.child_id', `${shared}.circle_id`, viewer)})
+  or ${wasKeptFrom('post', `${shared}.post_id`, `${shared}.circle_id`, viewer)})`
+
+/** The same as `isOpenIn` for a post and one viewer, over a row of `post_circle`. One for a child may be hidden from them. */
+export const isPostOpenIn = (shared: string, viewer: Viewer, by?: Clock) =>
+  `(${isOpenIn(shared, by)} and not ${isForAHiddenChildIn(shared, viewer)} and not ${isDownIn(shared, 'post')})`
 
 /** The same for a memory, over a row of `memory_circle`. */
 export const isMemoryOpenIn = (shared: string, by?: Clock) =>
@@ -35,6 +39,6 @@ export function maySeePost(viewer: Viewer, by?: Clock): string {
     union all
     select shared.post_id from post_circle shared
       join circle_member viewer on viewer.circle_id = shared.circle_id
-     where viewer.person_id = ${viewer} and viewer.removed_at is null and ${isPostOpenIn('shared', by)}
+     where viewer.person_id = ${viewer} and viewer.removed_at is null and ${isPostOpenIn('shared', viewer, by)}
   ) and ${isSafeFor({ kind: 'post', id: 'post.id', author: 'post.author_id' }, viewer)})`
 }
