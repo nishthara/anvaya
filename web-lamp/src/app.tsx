@@ -16,6 +16,8 @@ import { ChildScreen } from './screens/child'
 import { ChildrenScreen } from './screens/children'
 import { CircleScreen } from './screens/circle'
 import { ForTheShelfScreen } from './screens/for-the-shelf'
+import { DeleteCircleScreen } from './screens/delete-circle'
+import { DeletedCirclesScreen } from './screens/deleted-circles'
 import { GatheringScreen } from './screens/gathering'
 import { CirclesScreen } from './screens/circles'
 import { HomeScreen } from './screens/home'
@@ -47,6 +49,7 @@ const PLACES = new Map<string, ReactNode>([
   ['/me/ways-in', <WaysInScreen key="/me/ways-in" />],
   ['/me/reports', <ReportsScreen key="/me/reports" />],
   ['/me/blocked', <BlockingScreen key="/me/blocked" />],
+  ['/me/deleted-circles', <DeletedCirclesScreen key="/me/deleted-circles" />],
   ['/admin', <AdminScreen key="/admin" />],
   ['/answer', <AnswerScreen key="/answer" />],
   ['/join', <JoinScreen key="/join" />],
@@ -58,6 +61,7 @@ const OF_A_CIRCLE = new Map<string | undefined, typeof InviteScreen>([
   ['invite', InviteScreen],
   ['aloud', AloudScreen],
   ['who', MyTagScreen],
+  ['delete', DeleteCircleScreen],
 ])
 
 export function App() {
