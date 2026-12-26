@@ -197,8 +197,10 @@ export function createGathering({ call, threadId, sound }: GatheringNeeds): Gath
     doing.set({ is: 'working' })
     const done = await what()
     // At `not_found` it may be gone, and then the page says so.
-    const isOver = done.ok && after.is === 'deleted' && after.isAll
-    if (!isClosed && !isOver && (done.ok || done.error === 'not_found')) await page.open()
+    const wasAll = after.is === 'deleted' && after.isAll
+    // Nothing asks for this page any more, so nothing else would stop a voice that has gone.
+    if (done.ok && wasAll) player.forget()
+    else if (!isClosed && (done.ok || wasAll || done.error === 'not_found')) await page.open()
     doing.set(done.ok ? after : { is: 'refused', why: troubleWith(done.error) })
   }
 
@@ -231,7 +233,8 @@ export function createGathering({ call, threadId, sound }: GatheringNeeds): Gath
       // Looking again would say that it is not found.
       if (isAll) page.close()
       const done = await stopTurn(call, question)
-      if (!isClosed && !(isAll && done.is === 'stopped')) await page.open()
+      if (isAll && done.is === 'stopped') player.forget()
+      else if (!isClosed) await page.open()
       doing.set(done)
     },
     async deleteTurn(turnId) {

@@ -1,4 +1,5 @@
-import type { Check, Member, Named, PersonId, Thread, ThreadId, TurnId } from '@anvaya/shared'
+import type { Check, Member, Named, PersonId, Thread, ThreadId, Turn, TurnId } from '@anvaya/shared'
+import type { Result } from '../api/client'
 import { hold, madeOf } from './held'
 import type { Flow } from './held'
 import { troubleWith } from './page'
@@ -80,6 +81,8 @@ export function whomToTell({ askedBy, teller, turns }: Pick<Thread, 'askedBy' | 
   return askedBy.personId === me && story.speakerConfirmed ? teller : null
 }
 
+const NOTHING_YET = { ok: true, data: null } as const
+
 type Held = Exclude<SayToState, { show: 'writing' }> | (About & Sending & { show: 'writing' })
 
 /** Something for one person about a story. Never mistake it for a side, which everybody in the circle hears. */
@@ -128,14 +131,14 @@ export function createSayTo(needs: SayingNeeds): SayToFlow {
   }
 
   /** What is typed has no number of its own, so after a lost answer we look first whether it is there. */
-  async function hasArrived(words: string): Promise<{ check: Check | null } | null> {
+  async function whatArrived(words: string): Promise<Result<Turn | null>> {
     const seen = await call('seeThread', { threadId })
-    if (!seen.ok) return null
+    if (!seen.ok) return seen
     const mine = seen.data.turns.find(
       ({ id, kind, author, text }) =>
         kind === 'reply' && !before.has(id) && author.personId === me && text === words.trim(),
     )
-    return mine ? { check: mine.check ?? null } : null
+    return { ok: true, data: mine ?? null }
   }
 
   function showSent(check: Check | null): void {
@@ -151,12 +154,15 @@ export function createSayTo(needs: SayingNeeds): SayToFlow {
     if (now.show !== 'writing' || now.sending || !isReadyToAdd(now)) return
     saying.acts.quiet()
     change({ sending: true, trouble: null })
-    const arrived = wasLost && now.recorder.is !== 'recorded' ? await hasArrived(now.words) : null
-    if (arrived) {
-      showSent(arrived.check)
+    const arrived = wasLost && now.recorder.is !== 'recorded' ? await whatArrived(now.words) : NOTHING_YET
+    // As long as nobody could look, sending it again might say it twice.
+    if (!arrived.ok) {
+      change({ sending: false, trouble: TROUBLE[arrived.error] ?? 'failed' })
       return
     }
-    const said = await saying.deliver((what) => call('reply', { threadId, said: what }))
+    const said = arrived.data
+      ? { ok: true as const, data: arrived.data }
+      : await saying.deliver((what) => call('reply', { threadId, said: what }))
     if (said.ok) {
       showSent(said.data.check ?? null)
       return

@@ -18,6 +18,8 @@ export const backAndGone = {
     notHere: "This phone can't keep a passkey, so the code doesn't work here. Please try another phone.",
     trouble: {
       wrong: "That code isn't right. Please look at it once more.",
+      maybe_back:
+        "The connection was lost, and your code may have worked already. Try to sign in with the passkey on this phone, and then get a new code. If that doesn't work, type this one again.",
       no_passkey: `${NO_PASSKEY} Your code still works.`,
       too_many_tries: TOO_MANY,
       offline: OFFLINE,
@@ -27,7 +29,7 @@ export const backAndGone = {
   closeAccount: {
     open: 'Close my account',
     title: 'Close your account for good?',
-    text: "Everything you told, shared and recorded goes, for everybody. A circle with nobody else in it goes too. This can't be undone.",
+    text: "Everything you told, shared and recorded goes. Only a question that somebody has answered stays with their answer, also when you asked it aloud, but without your name. A circle with nobody else in it goes too. This can't be undone.",
     child: byPeople('The page of a child whom only you look after goes too.'),
     yes: 'Yes, close it for good',
     no: 'No, keep it',
@@ -39,6 +41,8 @@ export const backAndGone = {
       no_passkey: "Your phone didn't show that it is you. Nothing has been closed.",
       nobody_else_runs: 'There is a circle that nobody else runs. Let somebody else run it first, or delete it.',
       too_many_tries: TOO_MANY,
+      not_known:
+        "The connection was lost, so it isn't known yet whether your account is closed. Please tap again once you are online, and we look.",
       offline: 'No connection. Nothing has been closed.',
       signed_out: 'You were signed out. Please load this page again.',
       not_found: FAILED,
