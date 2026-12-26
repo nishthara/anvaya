@@ -14,6 +14,8 @@ export interface Reader {
   may: 'yes' | 'ask' | 'no' | 'blocked' | 'not_joined'
   /** For whoever runs the circle, at `not_joined`: `link` asks them something, until their first story. Null: say neither. */
   instead: 'link' | 'invite' | null
+  /** At `no`, when they said it on this page just now. Only then offer a yes once more, as after a slip. */
+  wasNoHere: boolean
 }
 
 export interface ToWhom {
@@ -40,11 +42,18 @@ export function createWhom(call: Call) {
   /** Who told a story already. A private link is only for the first. */
   const hasTold = new Map<PersonId, boolean>()
   const blocked = new Set<PersonId>()
+  const noHere = new Set<PersonId>()
 
   function readerOf({ id, name, callName, joined, confirmed }: Member, isCore: boolean): Reader {
     const told = hasTold.get(id)
     const instead = !isCore || joined || told === undefined ? null : told ? 'invite' : 'link'
-    return { personId: id, name: callName ?? name, may: mayRead(id, joined, confirmed), instead }
+    return {
+      personId: id,
+      name: callName ?? name,
+      may: mayRead(id, joined, confirmed),
+      instead,
+      wasNoHere: noHere.has(id),
+    }
   }
 
   function mayRead(id: PersonId, joined: boolean, confirmed: Member['confirmed']): Reader['may'] {
@@ -53,17 +62,19 @@ export function createWhom(call: Call) {
     return confirmed === 'waiting' ? 'ask' : confirmed === 'no' ? 'no' : 'yes'
   }
 
-  /** The backend can't be asked for it, so we look at what they may hear. The page for asking says it too, if we are wrong. */
-  async function didTell(circle: Circle, personId: PersonId): Promise<boolean> {
+  /**
+   * Which of these told a story. The backend can't be asked for it, so we look at what they may hear. The page for asking
+   * says it too, if we are wrong. Null when we couldn't look.
+   */
+  async function whoTold(circle: Circle, people: PersonId[]): Promise<Set<PersonId> | null> {
     const seen = await call('seeThreads', { circleId: circle.id, limit: MOST_THREADS })
-    const answered = seen.ok ? seen.data.items.filter((one) => one.teller.personId === personId && !one.waiting) : []
-    // Somebody else may have been asked instead.
-    for (const { id: threadId } of answered) {
-      const thread = await call('seeThread', { threadId })
-      if (!thread.ok) continue
-      if (thread.data.turns.some(({ kind, author }) => kind === 'story' && author.personId === personId)) return true
-    }
-    return false
+    if (!seen.ok) return null
+    // Somebody else may have been asked instead, so what answers it is looked at.
+    const answered = seen.data.items.filter(({ teller, waiting }) => !waiting && people.includes(teller.personId))
+    const threads = await Promise.all(answered.map(({ id: threadId }) => call('seeThread', { threadId })))
+    if (threads.some(({ ok }) => !ok)) return null
+    const stories = threads.flatMap((thread) => (thread.ok ? thread.data.turns : []))
+    return new Set(stories.filter(({ kind }) => kind === 'story').map(({ author }) => author.personId))
   }
 
   function readerIn(
@@ -91,7 +102,10 @@ export function createWhom(call: Call) {
     /** Null when it didn't arrive. */
     async say(circleId: CircleId, { personId }: Reader, isThem: boolean): Promise<Said | null> {
       const said = await call('changeRelationship', { circleId, personId, isThem })
-      return said.ok ? said.data : null
+      if (!said.ok) return null
+      if (isThem) noHere.delete(personId)
+      else noHere.add(personId)
+      return said.data
     },
     answered(now: Asking, circleId: CircleId, said: Said | null): Asking {
       const circles = said ? withAnswer(now.circles, circleId, said) : now.circles
@@ -115,9 +129,11 @@ export function createWhom(call: Call) {
     async lookInstead({ to, circles, chosen, me }: Writing, changed: () => void): Promise<void> {
       const circle = circles.find(({ id }) => to === 'one' && id === chosen[0])
       if (!circle || !runs(circle, me.id)) return
-      const unknown = circle.members.filter(({ id, joined }) => !joined && !hasTold.has(id))
-      await Promise.all(unknown.map(async ({ id }) => hasTold.set(id, await didTell(circle, id))))
-      if (unknown.length > 0) changed()
+      const unknown = circle.members.filter(({ id, joined }) => !joined && !hasTold.has(id)).map(({ id }) => id)
+      const told = unknown.length > 0 ? await whoTold(circle, unknown) : null
+      if (!told) return
+      for (const id of unknown) hasTold.set(id, told.has(id))
+      changed()
     },
   }
 }

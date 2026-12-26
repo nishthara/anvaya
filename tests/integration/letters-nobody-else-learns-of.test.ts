@@ -3,6 +3,7 @@ import { afterEach, beforeEach, expect, it, vi } from 'vitest'
 import { createPosting } from '../../web/src/flows/posting'
 import type { When } from '../../web/src/flows/sharing'
 import type { PutFile } from '../../web/src/recording/outbox'
+import { NOTHING, waitIsOver } from '../support/calm'
 import { createChild } from '../support/children'
 import { relativeIn } from '../support/circles'
 import type { Someone } from '../support/circles'
@@ -104,7 +105,16 @@ it('tells somebody else in the circle nothing: no list, no count and no time cha
   expect(await allThatShows(kavya)).toEqual(before)
 
   // An open screen isn't even told that something is new.
-  expect(must(await kavya.call('seeChanges', { since }))).toMatchObject({ startAnew: false, gone: [], hasNew: false })
+  expect(must(await kavya.call('seeChanges', { since }))).toMatchObject(NOTHING)
+
+  // Nor once the one for a child has opened.
+  await waitIsOver(world)
+  await world.settle()
+  // Time passes here by moving what is saved back, and so this one too.
+  before['/me/agreement'] = expect.stringMatching(/^200 /u) as string
+  expect((await has(meera.call)).letters).toContain('A drawing for you')
+  expect(await allThatShows(kavya)).toEqual(before)
+  expect(must(await kavya.call('seeChanges', { since }))).toMatchObject(NOTHING)
 
   world.clock.pass({ days: 7 })
   await world.settle()
