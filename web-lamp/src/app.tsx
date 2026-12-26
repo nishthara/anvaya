@@ -27,6 +27,7 @@ import { MeScreen } from './screens/me'
 import { MyTagScreen } from './screens/my-tag'
 import { MyVoiceScreen } from './screens/my-voice'
 import { NewMemoryScreen } from './screens/new-memory'
+import { NewPasswordScreen } from './screens/new-password'
 import { PostScreen } from './screens/post'
 import { ReportScreen } from './screens/report'
 import { ReportsScreen } from './screens/reports'
@@ -52,6 +53,7 @@ const PLACES = new Map<string, ReactNode>([
   ['/answer', <AnswerScreen key="/answer" />],
   ['/come-back', <ComeBackScreen key="/come-back" />],
   ['/join', <JoinScreen key="/join" />],
+  ['/reset-password', <NewPasswordScreen key="/reset-password" />],
   ['/sign-up', <SignUpScreen key="/sign-up" />],
 ])
 

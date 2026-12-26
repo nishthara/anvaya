@@ -1,9 +1,10 @@
 import { spawn } from 'node:child_process'
-import { mkdtemp, readFile, rm } from 'node:fs/promises'
+import { mkdtemp, readFile } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import process from 'node:process'
 import { setTimeout as sleep } from 'node:timers/promises'
+import { clearAway, endsWholly } from './afterwards.js'
 
 /** @typedef {(method: string, params?: object) => Promise<any>} Ask */
 /** @typedef {{ ask: Ask, on: (method: string, listen: (params: any) => void) => void, close: () => Promise<void> }} Tab */
@@ -40,13 +41,12 @@ export async function openBrowser(voice, more = []) {
       ...more,
       'about:blank',
     ],
-    { stdio: 'ignore' },
+    { stdio: ['ignore', 'ignore', 'pipe'] },
   )
-  const ended = new Promise((resolve) => chrome.once('exit', resolve).once('error', resolve))
+  const end = endsWholly(chrome)
   const close = async () => {
-    chrome.kill()
-    await ended
-    await rm(folder, { recursive: true, force: true, maxRetries: 5 })
+    await end()
+    await clearAway(folder)
   }
   try {
     const { ask, tabOf } = await connect(await addressIn(folder))
