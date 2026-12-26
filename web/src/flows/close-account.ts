@@ -70,6 +70,17 @@ export function createCloseAccount(call: Call, passkeys: Passkeys): CloseAccount
     did.set({ isWorking: false, trouble, isClosed: false })
   }
 
+  /** Null once it is closed. */
+  async function asks(password: string | null): Promise<CloseAccountTrouble | null> {
+    const proof = await prove({ call, passkeys }, 'close_account', password)
+    const done = proof.ok ? await call('closeAccount', { proof: proof.data }) : proof
+    if (done.ok) return null
+    // They were signed in when it was sent, and closing signs everybody out.
+    if (wasLost && done.error === 'sign_in_required') return null
+    wasLost = done.error === 'offline' && (wasLost || proof.ok)
+    return wasLost ? 'not_known' : whyNot(done.error)
+  }
+
   return {
     ...{ now: state.now, watch: state.watch, close: page.close },
     async open() {
@@ -83,21 +94,15 @@ export function createCloseAccount(call: Call, passkeys: Passkeys): CloseAccount
         return
       }
       did.set({ isWorking: true, trouble: null, isClosed: false })
-      const byPassword = seen.data.provesBy === 'password'
-      const proof = await prove({ call, passkeys }, 'close_account', byPassword ? password : null)
-      const done = proof.ok ? await call('closeAccount', { proof: proof.data }) : proof
-      // They were signed in when it was sent, and closing signs everybody out.
-      const hadArrived = wasLost && !done.ok && done.error === 'sign_in_required'
-      if (done.ok || hadArrived) {
+      const why = await asks(seen.data.provesBy === 'password' ? password : null)
+      if (why === null) {
         page.close()
         did.set({ isWorking: false, trouble: null, isClosed: true })
         return
       }
-      const isOffline = done.error === 'offline'
-      wasLost = isOffline && (wasLost || proof.ok)
-      refused(wasLost ? 'not_known' : whyNot(done.error))
+      refused(why)
       // Somebody else may have stopped running one meanwhile.
-      if (done.error === 'last_core_member') await page.open()
+      if (why === 'nobody_else_runs') await page.open()
     },
   }
 }

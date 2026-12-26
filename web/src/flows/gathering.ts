@@ -192,16 +192,19 @@ export function createGathering({ call, threadId, sound }: GatheringNeeds): Gath
   const state = madeOf([page, player, doing], now)
   quietWithout(page, player, ({ parts }, what) => partWith(parts, what) !== undefined)
 
-  async function does(what: () => Promise<Result<unknown>>, after: Doing = { is: 'nothing' }): Promise<void> {
+  /** Once all of this page has gone, nothing asks for it any more, so nothing else would stop its voice. */
+  async function lookAgain(isAllGone: boolean): Promise<void> {
+    if (isAllGone) player.forget()
+    else if (!isClosed) await page.open()
+  }
+
+  async function does(what: () => Promise<Result<unknown>>): Promise<void> {
     if (doing.now().is === 'working') return
     doing.set({ is: 'working' })
     const done = await what()
     // At `not_found` it may be gone, and then the page says so.
-    const wasAll = after.is === 'deleted' && after.isAll
-    // Nothing asks for this page any more, so nothing else would stop a voice that has gone.
-    if (done.ok && wasAll) player.forget()
-    else if (!isClosed && (done.ok || wasAll || done.error === 'not_found')) await page.open()
-    doing.set(done.ok ? after : { is: 'refused', why: troubleWith(done.error) })
+    if (done.ok || done.error === 'not_found') await lookAgain(false)
+    doing.set(done.ok ? { is: 'nothing' } : { is: 'refused', why: troubleWith(done.error) })
   }
 
   return {
@@ -233,8 +236,7 @@ export function createGathering({ call, threadId, sound }: GatheringNeeds): Gath
       // Looking again would say that it is not found.
       if (isAll) page.close()
       const done = await stopTurn(call, question)
-      if (isAll && done.is === 'stopped') player.forget()
-      else if (!isClosed) await page.open()
+      await lookAgain(isAll && done.is === 'stopped')
       doing.set(done)
     },
     async deleteTurn(turnId) {
@@ -243,8 +245,11 @@ export function createGathering({ call, threadId, sound }: GatheringNeeds): Gath
       if (!part || doing.now().is === 'working') return
       // Nobody asked for a side, so nothing of it stays, and looking again would say that it is not found.
       const isAll = part.thread.id === threadId && !part.question && part.story?.id === turnId
+      doing.set({ is: 'working' })
       if (isAll) page.close()
-      await does(() => call('deleteTurn', { turnId }), { is: 'deleted', isAll })
+      const done = await call('deleteTurn', { turnId })
+      await lookAgain(isAll && done.ok)
+      doing.set(done.ok ? { is: 'deleted', isAll } : { is: 'refused', why: troubleWith(done.error) })
     },
     leave: (side) => does(() => call('leaveGathering', { threadId: side })),
   }
