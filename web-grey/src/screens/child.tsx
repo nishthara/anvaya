@@ -1,7 +1,7 @@
 import type { ChildId } from '@anvaya/shared'
 import { useState } from 'react'
-import { useChild, useChildCircles, useChildPhones, useChildPosts, useNewHere, useShelf } from '../../../web/src/flows'
-import type { ChildCirclesState, ChildPage } from '../../../web/src/flows'
+import { partsOfChild, useChild, useChildCircles, useChildPhones, useNewHere } from '../../../web/src/flows'
+import type { ChildPage } from '../../../web/src/flows'
 import { useLanguage, useWords } from '../copy'
 import { ChildFields, ChildTroubleNote } from '../parts/child-fields'
 import { ForThisChild } from '../parts/child-posts'
@@ -9,6 +9,7 @@ import { ChildsPhones } from '../parts/childs-phones'
 import { ChildsPlaces } from '../parts/childs-places'
 import { GiveThePhone } from '../parts/hand-over'
 import { NotShownYet } from '../parts/not-shown-yet'
+import { PartNotNow } from '../parts/opens'
 import { OtherParent } from '../parts/other-parent'
 import { NotNow, Page } from '../parts/page'
 import { ShelfOf } from '../parts/shelf'
@@ -20,49 +21,38 @@ interface Props {
   flow: Flow
 }
 
-/** Then nobody can remove the profile alone, only step back. */
-const isShared = (places: ChildCirclesState) => places.show === 'ready' && places.data.other?.hasAgreed === true
-
-/** One child, for the adult who looks after them. */
+/** The one page about a child, for whoever looks after them. Each part that doesn't come leaves the others there. */
 export function ChildScreen({ childId }: { childId: ChildId }) {
   const [state, flow] = useChild(childId)
-  const shelf = useShelf(childId)
-  const posts = useChildPosts(childId)
-  const newHere = useNewHere(childId)
   const phones = useChildPhones(childId)
+  const newHere = useNewHere(childId)
   const [places, placesFlow] = useChildCircles(childId)
+  // Whoever has just signed in here needs all of it.
+  const again = () => {
+    for (const one of [flow, phones[1], newHere[1], placesFlow]) void one.open()
+  }
   if (places.show === 'stepped_back') return <SteppedBack name={places.name} />
   if (state.show === 'removed') return <Removed name={state.name} />
-  // Each of them was refused while they were signed out.
-  const again = () =>
-    void Promise.all([
-      flow.open(),
-      shelf[1].open(),
-      posts[1].open(),
-      newHere[1].open(),
-      phones[1].open(),
-      placesFlow.open(),
-    ])
   if (state.show !== 'ready') return <NotNow show={state.show} again={again} />
-  // All at once, or a button moves away from under a finger.
-  if ([shelf[0], posts[0], newHere[0], phones[0], places].some(({ show }) => show === 'loading'))
-    return <NotNow show="loading" again={() => undefined} />
+  const parts = partsOfChild({ places, newHere: newHere[0], phones: phones[0] })
+  if (parts.is !== 'there') return <NotNow show={parts.is} again={again} />
   const { child } = state.data
   return (
     <Page title={child.name} back="/children" bar>
+      <Profile page={state.data} flow={flow} />
       <ChildsPhones child={child} phones={phones} />
       <GiveThePhone child={child} />
-      <ShelfOf child={child} shelf={shelf} />
-      <ForThisChild child={child} posts={posts} />
+      {parts.missing && <PartNotNow show={parts.missing} again={again} />}
       {places.show === 'ready' && (
         <>
           <ChildsPlaces page={places.data} flow={placesFlow} />
           <NotShownYet child={child} people={newHere} />
-          <OtherParent page={places.data} flow={placesFlow} />
         </>
       )}
-      <Profile page={state.data} flow={flow} />
-      {!isShared(places) && <Remove page={state.data} flow={flow} />}
+      <ShelfOf child={child} />
+      <ForThisChild child={child} />
+      {places.show === 'ready' && parts.otherParent && <OtherParent page={places.data} flow={placesFlow} />}
+      {parts.end === 'remove' && <Remove page={state.data} flow={flow} />}
     </Page>
   )
 }
@@ -82,7 +72,7 @@ function Profile({ page, flow }: Props) {
       <p className="soft">{copy.children.ages[child.ageBand]}</p>
       <p role="status">{doing === 'saved' && <span data-step="child.saved">{copy.children.saved}</span>}</p>
       <button
-        className="big quiet"
+        className="plain"
         onClick={() => {
           setIsChanging(true)
         }}

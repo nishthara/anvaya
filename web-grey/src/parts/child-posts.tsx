@@ -1,13 +1,12 @@
-import type { Child, Post } from '@anvaya/shared'
-import type { useChildPosts } from '../../../web/src/flows'
+import type { Child, ChildId, Post } from '@anvaya/shared'
+import { useChildPosts } from '../../../web/src/flows'
 import { useLanguage, useWords } from '../copy'
 import { Link } from '../router'
+import { Opens, PartNotNow } from './opens'
 import { aboutPost } from './timeline'
 
-type PostsOf = ReturnType<typeof useChildPosts>
-
 /** What they shared for this child, and sharing or asking something new. */
-export function ForThisChild({ child: { id, name }, posts }: { child: Child; posts: PostsOf }) {
+export function ForThisChild({ child: { id, name } }: { child: Child }) {
   const copy = useWords()
   return (
     <>
@@ -17,19 +16,21 @@ export function ForThisChild({ child: { id, name }, posts }: { child: Child; pos
       <Link to={`/ask?child=${id}`} className="big quiet" data-step="child.ask">
         {copy.children.ask({ name })}
       </Link>
-      <Posts posts={posts} />
+      <Opens title={copy.children.shared} step="child.shared">
+        <Posts childId={id} />
+      </Opens>
     </>
   )
 }
 
-function Posts({ posts: [state, flow] }: { posts: PostsOf }) {
+function Posts({ childId }: { childId: ChildId }) {
   const copy = useWords()
-  if (state.show !== 'ready') return null
+  const [state, flow] = useChildPosts(childId)
+  if (state.show !== 'ready') return <PartNotNow show={state.show} again={() => void flow.open()} />
   const { posts, more } = state.data
-  if (posts.length === 0) return null
+  if (posts.length === 0) return <p className="soft">{copy.time.none}</p>
   return (
-    <section className="col">
-      <h2>{copy.children.shared}</h2>
+    <>
       {posts.map((post) => (
         <Link key={post.id} to={`/posts/${post.id}`} className="card" data-step="child.post">
           {post.text !== null && <span className="quote short">{post.text}</span>}
@@ -42,7 +43,7 @@ function Posts({ posts: [state, flow] }: { posts: PostsOf }) {
           {more === 'loading' ? copy.circle.loadingOlder : copy.circle.older}
         </button>
       )}
-    </section>
+    </>
   )
 }
 

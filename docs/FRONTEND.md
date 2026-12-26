@@ -336,6 +336,8 @@ Sharing something, at `/post?circle=...`, and what its writer can do with it aft
 
 Children, at `/children`, and one of them at `/children/:childId`:
 
+The page of one child has everything about them, in this order: nickname and age, a phone that they have now, giving them the phone, each circle and whose yes is missing, the shelf, sharing and asking something for them, what was shared, the other parent, and last removing them. `partsOfChild` says which of these there are. Two columns may stand side by side where there is room.
+
 | Step                                                                                                 | On what                                                                                                                             |
 | ---------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------- |
 | `children.open`                                                                                      | From one's own page to them                                                                                                         |
@@ -347,6 +349,8 @@ Children, at `/children`, and one of them at `/children/:childId`:
 | `child.make`                                                                                         | Making the profile                                                                                                                  |
 | `child.change`, `child.save`, `child.saved`                                                          | Changing it, keeping that, and seen once it is kept                                                                                 |
 | `child.share`, `child.ask`                                                                           | From a child's page to sharing or asking something for them                                                                         |
+| `child.again`                                                                                        | On a child's page: trying again, where a part of it didn't come. The other parts stay                                               |
+| `child.shelf`, `child.shared`                                                                        | On a child's page: opening the shelf, and what they shared for the child. Only then the page asks for them                          |
 | `child.post`                                                                                         | Each thing that they shared for the child, on the child's page                                                                      |
 | `post.child`, `ask.child`                                                                            | Each child, when something is shared or asked. Only for whoever looks after one                                                     |
 | `shelf.choose`, `shelf.child`                                                                        | On a story, for whoever looks after a child: choose it for them. The second only with several children                              |

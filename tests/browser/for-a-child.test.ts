@@ -14,7 +14,7 @@ const SLOW_SHELF = `(() => {
   const real = window.fetch
   window.fetch = async (...what) => {
     const url = what[0] instanceof Request ? what[0].url : String(what[0])
-    if (/children\\/[^/]+\\/(stories|posts)/.test(url)) await new Promise((resolve) => setTimeout(resolve, 1500))
+    if (/children\\/[^/]+\\/(stories|posts|shelf)/.test(url)) await new Promise((resolve) => setTimeout(resolve, 1500))
     return real(...what)
   }
 })()`
@@ -49,6 +49,7 @@ it('Arjun shares and asks something for his child, and finds it on the child’s
   if (await arjun.isThere('post.agree')) await arjun.taps('post.agree')
   await arjun.sees('calm.opens')
   await arjun.taps('post.back')
+  await arjun.taps('child.shared')
   await arjun.sees('child.post')
   expect(await arjun.says('child.post')).toContain('Her first tooth')
   await told('Arjun', 'finds it on the child’s page')
