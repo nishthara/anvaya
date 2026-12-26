@@ -88,7 +88,7 @@ const CHANGES: [string, Whom, (one: Sharing) => unknown][] = (['one', 'everybody
     'the day it happened',
     whom,
     does(({ flow }) => {
-      flow.happenedIn({ year: 1984 } as never)
+      flow.happenedIn({ year: 1984 })
     }),
   ],
   [
