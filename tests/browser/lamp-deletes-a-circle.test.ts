@@ -14,8 +14,7 @@ const played = playsWithTwoPhones('deleting')
 it('Arjun deletes a circle after typing its name and his password, and brings it back', async () => {
   const { origin, local, arjun, told } = played()
   const { arjun: call, circle } = await arjunStartsACircle(local)
-  const asked = { circleId: circle.id, recipientId: appaIn(circle), content: QUESTION, withoutJoining: false }
-  must(await ask(call, asked as never))
+  must(await ask(call, { circleId: circle.id, tellerId: appaIn(circle), question: QUESTION, withoutJoining: false }))
   const text = async () => String(await arjun.tab.run('document.querySelector("main").innerText'))
   const fits = async () => {
     await arjun.holds(360, 640)
