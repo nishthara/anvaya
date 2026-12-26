@@ -4,7 +4,7 @@ import { useLanguage, useWords } from '../copy'
 
 interface Props {
   child: { name: string }
-  /** The page asks for them, and waits: a yes here works with one tap, so it must never push in under a finger. */
+  /** A yes here works with one tap, so it must never push in under a finger. It rests a moment when they come back. */
   people: ReturnType<typeof useNewHere>
 }
 

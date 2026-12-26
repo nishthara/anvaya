@@ -7,6 +7,7 @@ import {
   useNewHere,
   usePartsOfChild,
   useShelf,
+  workTogether,
 } from '../../../web/src/flows'
 import type { ChildPage } from '../../../web/src/flows'
 import { useLanguage, useWords } from '../copy'
@@ -32,14 +33,15 @@ interface Props {
 export function ChildScreen({ childId }: { childId: ChildId }) {
   const [state, flow] = useChild(childId)
   const phones = useChildPhones(childId)
-  const newHere = useNewHere(childId)
+  const [seenNew, newFlow] = useNewHere(childId)
   const shelf = useShelf(childId)
-  const [places, placesFlow] = useChildCircles(childId)
+  const [seenPlaces, placesFlow] = useChildCircles(childId)
+  const [places, newHere] = workTogether(seenPlaces, seenNew)
   // Whoever has just signed in here needs all of it.
   const again = () => {
-    for (const one of [flow, phones[1], newHere[1], shelf[1], placesFlow]) void one.open()
+    for (const one of [flow, phones[1], newFlow, shelf[1], placesFlow]) void one.open()
   }
-  const seen = { places, newHere: newHere[0], phones: phones[0], shelf: shelf[0] }
+  const seen = { places, newHere, phones: phones[0], shelf: shelf[0] }
   const parts = usePartsOfChild(state.show === 'ready', seen)
   if (places.show === 'stepped_back') return <SteppedBack name={places.name} />
   if (state.show === 'removed') return <Removed name={state.name} />
@@ -55,7 +57,7 @@ export function ChildScreen({ childId }: { childId: ChildId }) {
       {places.show === 'ready' && (
         <>
           <ChildsPlaces page={places.data} flow={placesFlow} />
-          <NotShownYet child={child} people={newHere} />
+          <NotShownYet child={child} people={[newHere, newFlow]} />
         </>
       )}
       <ForThisChild child={child} />

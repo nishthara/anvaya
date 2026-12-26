@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import type { ChildCirclesPage, ChildCirclesState } from '../../web/src/flows'
-import { partsOfChild } from '../../web/src/flows/childs-page'
+import { partsOfChild, workTogether } from '../../web/src/flows/childs-page'
 
 const ready = { show: 'ready' } as const
 const places = (more: Partial<ChildCirclesPage> = {}): ChildCirclesState => ({
@@ -69,5 +69,28 @@ describe('a part that does not come', () => {
     expect(of({ show: 'not_found' })).toEqual({ is: 'not_found' })
     expect(of(places(), { phones: { show: 'gone' }, newHere: { show: 'loading' } })).toEqual({ is: 'gone' })
     expect(of(places(), { shelf: { show: 'gone' } })).toEqual({ is: 'gone' })
+  })
+})
+
+describe('the circles and whoever is new there', () => {
+  const newHere = (isWorking: boolean) => ({
+    show: 'ready' as const,
+    data: { asks: [], others: [], did: null, trouble: null, isWorking },
+  })
+
+  it('take no tap while the other one moves, because each pushes the other', () => {
+    for (const [hers, theirs] of [
+      [true, false],
+      [false, true],
+    ] as const)
+      expect(workTogether(places({ isWorking: hers }), newHere(theirs))).toMatchObject([
+        { data: { isWorking: true } },
+        { data: { isWorking: true } },
+      ])
+    expect(workTogether(places(), newHere(false))).toMatchObject([
+      { data: { isWorking: false } },
+      { data: { isWorking: false } },
+    ])
+    expect(workTogether({ show: 'loading' }, newHere(false))).toEqual([{ show: 'loading' }, newHere(false)])
   })
 })

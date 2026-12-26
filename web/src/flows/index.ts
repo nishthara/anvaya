@@ -21,6 +21,7 @@ export type { AboutChild, ChildPage, ChildrenPage, ChildState, ChildTrouble, New
 export type { ChildPhonesPage } from './child-phones'
 export type { ChildViewState, LeaveTrouble } from './child-view'
 export type { ChildPosts } from './child-posts'
+export { workTogether } from './childs-page'
 export type { PartsOfChild } from './childs-page'
 export type { ForOne, NotAllowedIn } from './for-child'
 export type { CirclePage } from './circle'

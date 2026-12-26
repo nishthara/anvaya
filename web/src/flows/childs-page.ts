@@ -1,4 +1,5 @@
 import type { ChildCirclesState } from './child-circles'
+import type { NewHerePage } from './new-here'
 import type { PageState, PageTrouble } from './page'
 
 interface Loaded {
@@ -49,4 +50,20 @@ function missingOf(shown: string[]) {
   if (shown.includes('loading')) return 'loading'
   if (shown.includes('offline')) return 'offline'
   return shown.every((show) => show === 'ready') ? null : 'failed'
+}
+
+interface Working {
+  show: string
+  data?: { isWorking: boolean }
+}
+const isWorking = (seen: Working) => seen.data?.isWorking === true
+const working = <S extends Working>(seen: S): S =>
+  seen.data ? { ...seen, data: { ...seen.data, isWorking: true } } : seen
+
+/** Each stands beside the other, and pushes it when it comes. So while one of them takes no tap, neither does. */
+export function workTogether(
+  places: ChildCirclesState,
+  newHere: PageState<NewHerePage>,
+): [ChildCirclesState, PageState<NewHerePage>] {
+  return isWorking(places) || isWorking(newHere) ? [working(places), working(newHere)] : [places, newHere]
 }
