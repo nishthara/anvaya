@@ -425,6 +425,7 @@ The name of a field may be on the field itself, or on what is around it.
 - **Without a story,** at `no_story_yet`, no `listen.*` step has to be there. They come with `story`.
 - **`ask.who` may be missing** once somebody is chosen, because there is nothing left to tap. The people may stay on the screen, to choose somebody else.
 - **A thing without a name in the tables,** such as "Say it again", "Share" or "Try again", needs none. Don't make one up.
+- **While it is `sending`, nothing that goes can change** in `useAsk`, `useSayTo`, `useSide` and `useTell`, also while it waits for `agree()` or `allowChild()`. So disable what chooses it. At `signed_out`, call `signedIn()` once they are in again, never `send()`: it goes only when nothing was changed since, and otherwise they press "Send" once more.
 - **Where a flow gives a promise,** write `void flow.send()`. These give none, so leave `void` out: `close`, `quiet`, `choose`, `write`, `playBack`, `allowAi`, and `recordAgain` in `useAsk`.
 - **Look at `check.help` before `check.status`.** When it is true, show where to find help, also at `fine`. It is easy to forget, and it matters most. [Where to find help](#where-to-find-help) has the numbers and the words.
 - `shareLink(url, text)` needs both, and says what came of it.
