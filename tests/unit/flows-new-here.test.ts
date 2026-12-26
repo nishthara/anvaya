@@ -78,3 +78,23 @@ describe('who is new in a circle of a child', () => {
     expect(flow.now()).toMatchObject({ data: { asks: [], trouble: 'look_again', did: null } })
   })
 })
+
+describe('newcomers who come back onto a page that is there already', () => {
+  it.each(['offline', 'covered'])(
+    'can be let in only after a moment, so no tap meant for something else does it: %s',
+    async (why) => {
+      const { flow, answers, times } = await looks(why === 'offline' ? { seeNewcomers: no('offline') } : {})
+      answers.letNewcomerSee = done
+      answers.seeNewcomers = list(...ALL)
+      if (why === 'covered') flow.kept.cover()
+      expect(flow.now().show).not.toBe('ready')
+      if (why === 'covered') flow.kept.uncover()
+      await flow.open()
+      expect(flow.now()).toMatchObject({ show: 'ready', data: { isWorking: true } })
+      expect(await flow.letSee('one' as never)).toBe(false)
+      expect(times('letNewcomerSee')).toBe(0)
+      await expect.poll(flow.now).toMatchObject({ data: { isWorking: false } })
+      expect(await flow.letSee('one' as never)).toBe(true)
+    },
+  )
+})

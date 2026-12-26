@@ -197,3 +197,23 @@ describe('being asked to look after a child', () => {
     expect(flow.now()).toMatchObject({ data: { trouble, isWorking: false, did: null } })
   })
 })
+
+describe('circles that come back onto a page that is there already', () => {
+  it.each(['offline', 'covered'])(
+    'take a yes only after a moment, so no tap meant for something else gives it: %s',
+    async (why) => {
+      const { flow, answers, times } = await looksAt(why === 'offline' ? { seeChildCircles: no('offline') } : {})
+      answers.allowChild = done
+      answers.seeChildCircles = list()
+      if (why === 'covered') flow.kept.cover()
+      expect(flow.now().show).not.toBe('ready')
+      if (why === 'covered') flow.kept.uncover()
+      await flow.open()
+      expect(flow.now()).toMatchObject({ show: 'ready', data: { isWorking: true } })
+      expect(await flow.allow('family' as never)).toBe(false)
+      expect(times('allowChild')).toBe(0)
+      await expect.poll(flow.now).toMatchObject({ data: { isWorking: false } })
+      expect(await flow.allow('family' as never)).toBe(true)
+    },
+  )
+})

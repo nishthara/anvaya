@@ -4,7 +4,7 @@ import { hold, madeOf } from './held'
 import { nameIn } from './home'
 import { createPage, troubleWith } from './page'
 import type { KeptPage, PageState, PageTrouble, Refused } from './page'
-import { noSecondTap } from './second-tap'
+import { noSecondTap, restsWhenBack } from './second-tap'
 
 /** `look_again`: they have left, or came back since, or can see the child by now. What is shown now is how it is. */
 export type NewHereTrouble = 'look_again' | PageTrouble
@@ -62,12 +62,14 @@ export function createNewHere(call: Call, childId?: ChildId): NewHereFlow {
     const all = await loadNewcomers(call)
     return all.ok ? { ok: true, data: { ...all.data, look } } : all
   })
-  const state = madeOf([page, said], (): PageState<NewHerePage> => {
+  const rests = restsWhenBack(page)
+  const isWorking = () => said.now().isWorking || rests.now()
+  const state = madeOf([rests, page, said], (): PageState<NewHerePage> => {
     const seen = page.now()
     if (seen.show !== 'ready') return seen
     const all = seen.data.items.filter(({ child }) => childId === undefined || child.id === childId)
     const others = all.filter((one) => !isToAsk(one))
-    return { show: 'ready', data: { asks: all.filter(isToAsk), others, ...said.now() } }
+    return { show: 'ready', data: { asks: all.filter(isToAsk), others, ...said.now(), isWorking: isWorking() } }
   })
 
   const find = (id: NewcomerId): Newcomer | undefined => {
@@ -90,7 +92,7 @@ export function createNewHere(call: Call, childId?: ChildId): NewHereFlow {
 
   async function answer(id: NewcomerId, is: 'yes' | 'later'): Promise<boolean> {
     const one = find(id)
-    if (!one?.person || said.now().isWorking) return false
+    if (!one?.person || isWorking()) return false
     said.set({ isWorking: true, trouble: null, did: null })
     const which = { childId: one.child.id, newcomerId: id }
     const done = await (is === 'yes' ? call('letNewcomerSee', which) : call('keepFromNewcomer', which))
