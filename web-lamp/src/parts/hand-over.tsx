@@ -1,13 +1,13 @@
 import type { Child } from '@anvaya/shared'
 import { useState } from 'react'
-import { useHandOver } from '../../../web/src/flows'
+import { TimeLimit, useHandOver } from '../../../web/src/flows'
 import { useLanguage } from '../copy'
 import { Link } from '../../../web-grey/src/router'
 
 /** Before a parent gives the phone away, they know how they get it back. */
 export function GiveThePhone({ child: { id, name } }: { child: Child }) {
   const [{ words: copy, langs }] = useLanguage()
-  const [{ isBusy, trouble }, flow] = useHandOver(id)
+  const [{ chosen, isBusy, trouble }, flow] = useHandOver(id)
   const [isAsking, setIsAsking] = useState(false)
   const ask = (asks: boolean) => () => {
     setIsAsking(asks)
@@ -24,6 +24,7 @@ export function GiveThePhone({ child: { id, name } }: { child: Child }) {
     <section className="plainly">
       <h2>{title({ name })}</h2>
       <p lang={langs.view.before.text}>{text({ name })}</p>
+      <HowLong chosen={chosen} choose={flow.choose} />
       <p role="alert" lang={trouble ? langs.view.trouble[trouble] : undefined}>
         {trouble && copy.view.trouble[trouble]}
       </p>
@@ -32,7 +33,12 @@ export function GiveThePhone({ child: { id, name } }: { child: Child }) {
           {ways}
         </Link>
       ) : (
-        <button className="press" disabled={isBusy} onClick={() => void flow.give()} data-step="view.open">
+        <button
+          className="press"
+          disabled={isBusy || chosen === null}
+          onClick={() => void flow.give()}
+          data-step="view.open"
+        >
           {yes}
         </button>
       )}
@@ -40,5 +46,36 @@ export function GiveThePhone({ child: { id, name } }: { child: Child }) {
         {no}
       </button>
     </section>
+  )
+}
+
+/** The first time nothing is chosen for them. */
+function HowLong({ chosen, choose }: { chosen: TimeLimit | null; choose: (limit: TimeLimit) => void }) {
+  const [{ words, langs }] = useLanguage()
+  const { title, limits, means } = words.view.before.howLong
+  const lang = langs.view.before.howLong
+  return (
+    <div role="group" aria-labelledby="how-long" className="stack">
+      <h3 id="how-long" lang={lang.title}>
+        {title}
+      </h3>
+      <div className="choices">
+        {TimeLimit.options.map((limit) => (
+          <button
+            key={limit}
+            className="choice"
+            aria-pressed={limit === chosen}
+            onClick={() => {
+              choose(limit)
+            }}
+            lang={lang.limits[limit]}
+            data-step="view.limit"
+          >
+            {limits[limit]}
+          </button>
+        ))}
+      </div>
+      <p lang={lang.means}>{means}</p>
+    </div>
   )
 }

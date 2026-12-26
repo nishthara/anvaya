@@ -1,12 +1,13 @@
 import type { ChildId } from '@anvaya/shared'
 import { useState } from 'react'
-import { useChild, useChildCircles, useChildPosts, useShelf } from '../../../web/src/flows'
+import { useChild, useChildCircles, useChildPhones, useChildPosts, useShelf } from '../../../web/src/flows'
 import type { ChildCirclesState, ChildPage } from '../../../web/src/flows'
 import { useLanguage, useWords } from '../copy'
 import { ChildFields, ChildTroubleNote } from '../parts/child-fields'
 import { ForThisChild } from '../parts/child-posts'
 import { ChildsPlaces } from '../parts/childs-places'
 import { GiveThePhone } from '../parts/hand-over'
+import { OpenPhones } from '../parts/open-phones'
 import { OtherParent } from '../parts/other-parent'
 import { NotNow, Page } from '../parts/page'
 import { ShelfOf } from '../parts/shelf'
@@ -26,17 +27,19 @@ export function ChildScreen({ childId }: { childId: ChildId }) {
   const [state, flow] = useChild(childId)
   const shelf = useShelf(childId)
   const posts = useChildPosts(childId)
+  const phones = useChildPhones(childId)
   const [places, placesFlow] = useChildCircles(childId)
   if (places.show === 'stepped_back') return <SteppedBack name={places.name} />
   if (state.show === 'removed') return <Removed name={state.name} />
   if (state.show !== 'ready') return <NotNow show={state.show} again={() => void flow.open()} />
   // All at once, or a button moves away from under a finger.
-  if ([shelf[0], posts[0], places].some(({ show }) => show === 'loading'))
+  if ([shelf[0], posts[0], phones[0], places].some(({ show }) => show === 'loading'))
     return <NotNow show="loading" again={() => undefined} />
   const { child } = state.data
   return (
     <Page title={child.name} back="/children" who="child">
       <div className="stack roomy">
+        <OpenPhones name={child.name} phones={phones} />
         <GiveThePhone child={child} />
         <ShelfOf child={child} shelf={shelf} />
         <ForThisChild child={child} posts={posts} />
