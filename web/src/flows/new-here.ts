@@ -28,7 +28,7 @@ export interface NewHereFlow extends KeptPage<NewHerePage> {
   notNow: (id: NewcomerId) => Promise<boolean>
 }
 
-export const isToAsk = ({ person, saidYes, isLater, isUnconfirmed }: Newcomer) =>
+const isToAsk = ({ person, saidYes, isLater, isUnconfirmed }: Newcomer) =>
   person !== null && !saidYes && !isLater && !isUnconfirmed
 
 const whyNot = (error: Refused): NewHereTrouble => (error === 'not_found' ? 'look_again' : troubleWith(error))

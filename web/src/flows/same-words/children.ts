@@ -167,6 +167,16 @@ export const children = {
     isThemOnly: say('Yes, but not {name} yet'),
     done: say('{who} sees {name} now.'),
     waits: say('It still waits for a yes from {others}.'),
+    /** They took a place that was kept, so it could be anybody. */
+    kept: say(
+      "Somebody has joined in the place that was kept for {who}. If you aren't sure, call {who} first. If you say yes, what is private between you two opens to them. Nobody is told what you say.",
+    ),
+    is: say("Yes, that's {who}"),
+    isNot: say("No, that isn't {who}"),
+    thanks: 'Thank you.',
+    closed: 'What is private between you stays closed. Whoever runs this circle can take them out.',
+    /** Under three cards on the home. It shows the others. */
+    more: 'More people are new',
     /** On the child's page, with everybody who is new in that circle. */
     list: say('Not shown {name} yet: {who}'),
     notMine: say(

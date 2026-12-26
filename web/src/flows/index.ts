@@ -66,6 +66,7 @@ export {
   useReports,
   useShelf,
   useSide,
+  useSomebodyNew,
   useSignIn,
   useSignUp,
   useSounds,
@@ -125,3 +126,4 @@ export type { TranslationState } from './translation'
 export type { Stopped, Stopping, StopTrouble } from './waiting'
 export type { Did, WaysInState, WaysInTrouble } from './ways-in'
 export { thingAt } from './thing-at'
+export type { NewPerson, NewPersonAnswer, SomebodyNewPage } from './somebody-new'

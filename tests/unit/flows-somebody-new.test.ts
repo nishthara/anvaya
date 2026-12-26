@@ -11,7 +11,12 @@ const member = (id: string, name: string, confirmed: How = null, callName: strin
 })
 const FAMILY = { id: 'family', name: 'The family' }
 const isNew = (person: string | null, more: object = {}, child = { id: 'k', name: 'Kuttima' }) => ({
-  ...{ id: `${person ?? 'x'} ${child.id}`, child, circle: FAMILY, person: person && { personId: person, name: person } },
+  ...{
+    id: `${person ?? 'x'} ${child.id}`,
+    child,
+    circle: FAMILY,
+    person: person && { personId: person, name: person },
+  },
   ...{ saidYes: false, isLater: false, isUnconfirmed: false, waitsFor: [], ...more },
 })
 const BUJJI = { id: 'b', name: 'Bujji' }

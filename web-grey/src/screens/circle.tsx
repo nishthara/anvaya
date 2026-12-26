@@ -11,6 +11,7 @@ import { NotNow, Page } from '../parts/page'
 import { WrongName } from '../parts/something-wrong'
 import { tagOf } from '../parts/tag'
 import { SomebodysTag } from '../parts/somebodys-tag'
+import { SomebodyNew } from '../parts/somebody-new'
 import { TimelineCard } from '../parts/timeline'
 import { Link } from '../router'
 
@@ -22,6 +23,7 @@ export function CircleScreen({ circleId }: { circleId: CircleId }) {
   return (
     <Page title={circle.name} back="/" bar>
       <CheckNote check={circle.check} what={{ kind: 'circle', id: circle.id }} again={() => void flow.open()} />
+      <SomebodyNew circleId={circle.id} />
       <People circle={circle} me={me.id} tagOff={tagOff} takeOffTag={(id) => void flow.takeOffTag(id)} />
       <CirclesChildren circle={circle} items={children} me={me.id} />
       <section className="col">

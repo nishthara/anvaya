@@ -1,0 +1,112 @@
+import type { CircleId } from '@anvaya/shared'
+import { useState } from 'react'
+import { useSomebodyNew } from '../../../web/src/flows'
+import type { NewPerson, NewPersonAnswer, SomebodyNewPage } from '../../../web/src/flows'
+import { useLanguage, useWords } from '../copy'
+
+interface Props {
+  circleId?: CircleId
+  /** What the page around it knows already, so nothing moves away from under a finger. */
+  first?: NewPerson[]
+  /** The others come with one more tap. */
+  most?: number
+}
+
+/** One card for each new person, with everything that is asked about them. */
+export function SomebodyNew({ circleId, first = [], most = Infinity }: Props) {
+  const [{ words: copy, langs }] = useLanguage()
+  const [state, flow] = useSomebodyNew(circleId)
+  const [showsAll, setShowsAll] = useState(false)
+  const page = state.show === 'ready' ? state.data : null
+  const cards = page?.cards ?? (state.show === 'loading' ? first : [])
+  const shown = showsAll ? cards : cards.slice(0, most)
+  return (
+    <>
+      {shown.map((card) => (
+        <Card
+          key={card.key}
+          card={card}
+          isWorking={page?.isWorking !== false}
+          answer={(what) => void flow.answer(card.key, what)}
+        />
+      ))}
+      {shown.length < cards.length && (
+        <button
+          className="plain"
+          onClick={() => {
+            setShowsAll(true)
+          }}
+          lang={langs.newHere.more}
+          data-step="somebody-new.more"
+        >
+          {copy.newHere.more}
+        </button>
+      )}
+      <p role="alert" lang={page?.trouble ? langs.newHere.trouble[page.trouble] : undefined}>
+        {page?.trouble && copy.newHere.trouble[page.trouble]}
+      </p>
+      <p role="status" lang={langs.newHere.thanks}>
+        {page?.did && <Said did={page.did} />}
+      </p>
+    </>
+  )
+}
+
+interface CardProps {
+  card: NewPerson
+  isWorking: boolean
+  answer: (what: NewPersonAnswer) => void
+}
+function Card({ card: { name: who, circle, isKept, children }, isWorking, answer }: CardProps) {
+  const [{ words: copy, langs }] = useLanguage()
+  const words = copy.newHere
+  const name = children.map((child) => child.name)
+  const says = saysOf(isKept, name.length > 0)
+  const text: Record<NewPersonAnswer, string> = {
+    yes: isKept ? (name.length > 0 ? words.isThem({ who, name }) : words.is({ who })) : words.yes({ who, name }),
+    only_them: words.isThemOnly({ name }),
+    not_them: words.isNot({ who }),
+    not_now: words.no,
+  }
+  return (
+    <section className="card outlined" lang={langs.newHere.title} data-step="somebody-new.card">
+      <h2>{words.title({ who, circle: circle.name })}</h2>
+      {isKept && <p>{words.kept({ who })}</p>}
+      {name.length > 0 && (
+        <>
+          <p>{words.not({ who, name })}</p>
+          <p className="small soft">{words.means({ who, name })}</p>
+        </>
+      )}
+      {says.map((what) => (
+        <button
+          key={what}
+          className="big quiet"
+          disabled={isWorking}
+          onClick={() => {
+            answer(what)
+          }}
+          data-step={`somebody-new.${what}`}
+        >
+          {text[what]}
+        </button>
+      ))}
+    </section>
+  )
+}
+
+/** All look the same, because none of them is recommended. */
+function saysOf(isKept: boolean, hasChildren: boolean): NewPersonAnswer[] {
+  if (!isKept) return ['yes', 'not_now']
+  return hasChildren ? ['yes', 'only_them', 'not_them'] : ['yes', 'not_them']
+}
+
+function Said({ did: { is, name: who, children: name, waitsFor } }: { did: NonNullable<SomebodyNewPage['did']> }) {
+  const copy = useWords()
+  const words = copy.newHere
+  if (is === 'not_them') return words.closed
+  if (is !== 'yes' || name.length === 0) return words.thanks
+  return waitsFor.length > 0
+    ? words.waits({ others: waitsFor.map((one) => one ?? copy.somebody) })
+    : words.done({ who, name })
+}

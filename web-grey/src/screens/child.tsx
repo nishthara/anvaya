@@ -7,6 +7,7 @@ import { ChildFields, ChildTroubleNote } from '../parts/child-fields'
 import { ForThisChild } from '../parts/child-posts'
 import { ChildsPlaces } from '../parts/childs-places'
 import { GiveThePhone } from '../parts/hand-over'
+import { NotShownYet } from '../parts/not-shown-yet'
 import { OtherParent } from '../parts/other-parent'
 import { NotNow, Page } from '../parts/page'
 import { ShelfOf } from '../parts/shelf'
@@ -42,6 +43,7 @@ export function ChildScreen({ childId }: { childId: ChildId }) {
       {places.show === 'ready' && (
         <>
           <ChildsPlaces page={places.data} flow={placesFlow} />
+          <NotShownYet child={child} />
           <OtherParent page={places.data} flow={placesFlow} />
         </>
       )}
