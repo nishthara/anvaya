@@ -48,6 +48,8 @@ export const takenDown = {
       title: say('It is not in {circle} any more'),
       text: `${RATHER_NOT} You did nothing wrong, and it stays yours.`,
       again: 'You can share it there without the picture, or once they have said yes.',
+      /** Instead of `again`, when there is no picture or film in it. */
+      againWithout: 'You can share it there once they have said yes.',
       mayReturn: say('You can share it in {circle} again.'),
       ask: 'Ask them',
       asked: 'They can read that you asked.',

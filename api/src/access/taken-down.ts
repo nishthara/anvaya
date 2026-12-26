@@ -34,10 +34,14 @@ export const bringsItBack = (letter: string) => `exists (
   select 1 from letter brought join taken_down down on down.circle_id = brought.circle_id and down.author_id = brought.from_id
    where brought.id = ${letter} and brought.to_everyone and down.lifted_at is null and ${isSameAs('down', 'letter', letter)})`
 
-/** The same for the picture somebody has beside their name in a circle, as SQL over their row of `person`. */
+/**
+ * The same for the picture somebody has beside their name in a circle, as SQL over their row of `person`. After a yes it
+ * stays hidden there until they choose one anew: nothing comes back by itself.
+ */
 export const isFaceDownIn = (person: string, circle: string) => `exists (
   select 1 from taken_down down join media face on face.id = ${person}.picture_id
-   where down.circle_id = ${circle} and down.lifted_at is null and down.author_id = ${person}.id and ${isOneOfIts('face', 'down')})`
+   where down.circle_id = ${circle} and (down.lifted_at is null or face.created_at < down.lifted_at)
+     and down.author_id = ${person}.id and ${isOneOfIts('face', 'down')})`
 
 /** In any of these circles. The thing must be held. */
 export async function isTakenDown(
