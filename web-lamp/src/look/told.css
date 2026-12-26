@@ -18,6 +18,23 @@
   box-decoration-break: clone;
   -webkit-box-decoration-break: clone;
 }
+/* A word of a story, which can be tapped. */
+.spoken {
+  display: inline;
+  padding: 4px 0;
+}
+.spoken.suggested {
+  text-decoration: underline dotted;
+  text-underline-offset: 0.3em;
+}
+.told .plainly {
+  margin-top: var(--apart);
+}
+.spoken[aria-expanded='true'] {
+  border-radius: 4px;
+  background: var(--night);
+  color: var(--paper);
+}
 .scene {
   position: relative;
   display: grid;

@@ -76,6 +76,9 @@ export function CircleScreen({ circleId, opened }: CircleProps) {
         <Link to={`/circles/${circleId}/aloud`} className="word" data-step="aloud.open">
           {copy.aloud.open}
         </Link>
+        <Link to={`/circles/${circleId}/words`} className="word" data-step="words.open">
+          {copy.ourWords.title}
+        </Link>
         <Link to={`/circles/${circleId}/who`} className="word" data-step="tag.open">
           {copy.tag.open}
         </Link>
