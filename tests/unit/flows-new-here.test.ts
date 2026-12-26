@@ -40,6 +40,12 @@ describe('who is new in a circle of a child', () => {
     expect(flow.now()).toMatchObject({ data: { asks: [{ id: 'other' }], others: [] } })
   })
 
+  it('calls each as the parent calls them in that circle', async () => {
+    const members = [{ id: 'ravi', name: 'Ravi', callName: 'Appa' }]
+    const { flow } = await looks({ seeCircles: list({ id: 'family', members }, { id: 'other', members: [] }) }, 'b')
+    expect(flow.now()).toMatchObject({ data: { asks: [{ id: 'other', person: { personId: 'ravi', name: 'Appa' } }] } })
+  })
+
   it('takes one yes, and one "not now"', async () => {
     const { flow, asked, answers } = await looks({ letNewcomerSee: done, keepFromNewcomer: done })
     answers.seeNewcomers = list(isNew('one', { isLater: true }))

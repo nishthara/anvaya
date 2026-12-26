@@ -1,21 +1,20 @@
-import type { CircleId } from '@anvaya/shared'
 import { useState } from 'react'
-import { useSomebodyNew } from '../../../web/src/flows'
+import type { useSomebodyNew } from '../../../web/src/flows'
 import type { NewPerson, NewPersonAnswer, SomebodyNewPage } from '../../../web/src/flows'
 import { useLanguage, useWords } from '../copy'
 
 interface Props {
-  circleId?: CircleId
-  /** What the page around it knows already, so nothing moves away from under a finger. */
+  /** The page around it asks for them, and waits, so that no card pushes in where another button just was. */
+  people: ReturnType<typeof useSomebodyNew>
+  /** What the page knows already, when it doesn't wait. */
   first?: NewPerson[]
   /** The others come with one more tap. */
   most?: number
 }
 
 /** One card for each new person, with everything that is asked about them. */
-export function SomebodyNew({ circleId, first = [], most = Infinity }: Props) {
+export function SomebodyNew({ people: [state, flow], first = [], most = Infinity }: Props) {
   const [{ words: copy, langs }] = useLanguage()
-  const [state, flow] = useSomebodyNew(circleId)
   const [showsAll, setShowsAll] = useState(false)
   const cards = state.show === 'ready' ? state.data.cards : state.show === 'loading' ? first : []
   const shown = showsAll ? cards : cards.slice(0, most)
