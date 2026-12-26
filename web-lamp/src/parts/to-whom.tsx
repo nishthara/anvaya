@@ -92,15 +92,19 @@ function Instead({ one: { personId, name, instead }, circleId }: { one: Reader; 
 /** Before it goes: who will know of it, or why it can't go. */
 function About({ state, isThem }: { state: Writing; isThem: PostingFlow['isThem'] }) {
   const [{ words: copy, langs }] = useLanguage()
-  const { reader } = state
+  const { reader, notAllowed } = state
   if (!reader) return null
   const { name, may } = reader
+  // With their yes to a child, everybody in the circle sees the nickname.
+  const asksForYes = notAllowed.some(({ needsMyYes }) => needsMyYes)
   if (may === 'no' || may === 'blocked') return <NotToThem state={state} isThem={isThem} />
   return (
     <>
-      <p lang={langs.toOne.only} data-step="post.only">
-        {copy.toOne.only({ name })}
-      </p>
+      {!asksForYes && (
+        <p lang={langs.toOne.only} data-step="post.only">
+          {copy.toOne.only({ name })}
+        </p>
+      )}
       <WhoIsIt state={state} isThem={isThem} />
     </>
   )
