@@ -17,18 +17,13 @@ export function SomebodyNew({ circleId, first = [], most = Infinity }: Props) {
   const [{ words: copy, langs }] = useLanguage()
   const [state, flow] = useSomebodyNew(circleId)
   const [showsAll, setShowsAll] = useState(false)
-  const page = state.show === 'ready' ? state.data : null
-  const cards = page?.cards ?? (state.show === 'loading' ? first : [])
+  const cards = state.show === 'ready' ? state.data.cards : state.show === 'loading' ? first : []
   const shown = showsAll ? cards : cards.slice(0, most)
+  const isWorking = state.show !== 'ready' || state.data.isWorking
   return (
     <>
       {shown.map((card) => (
-        <Card
-          key={card.key}
-          card={card}
-          isWorking={page?.isWorking !== false}
-          answer={(what) => void flow.answer(card.key, what)}
-        />
+        <Card key={card.key} card={card} isWorking={isWorking} answer={(what) => void flow.answer(card.key, what)} />
       ))}
       {shown.length < cards.length && (
         <button
@@ -42,11 +37,20 @@ export function SomebodyNew({ circleId, first = [], most = Infinity }: Props) {
           {copy.newHere.more}
         </button>
       )}
-      <p role="alert" lang={page?.trouble ? langs.newHere.trouble[page.trouble] : undefined}>
-        {page?.trouble && copy.newHere.trouble[page.trouble]}
+      {state.show === 'ready' && <HowItWent {...state.data} />}
+    </>
+  )
+}
+
+function HowItWent({ trouble, did }: Pick<SomebodyNewPage, 'trouble' | 'did'>) {
+  const [{ words: copy, langs }] = useLanguage()
+  return (
+    <>
+      <p role="alert" lang={trouble ? langs.newHere.trouble[trouble] : undefined}>
+        {trouble && copy.newHere.trouble[trouble]}
       </p>
       <p role="status" lang={langs.newHere.thanks}>
-        {page?.did && <Said did={page.did} />}
+        {did && <Said did={did} />}
       </p>
     </>
   )

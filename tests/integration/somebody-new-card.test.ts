@@ -46,7 +46,7 @@ it('asks everything on one card, and "not yet" never shows the child, not even f
     return done
   }) as Call
   const { flow, cards, key } = await meerasCard(watched)
-  expect(cards()).toMatchObject([{ name: 'Paati', isKept: true, children: [{ name: 'Kuttima' }] }])
+  expect(cards()).toMatchObject([{ name: 'Paati', isKept: true, children: [{ name: 'Bujji' }] }])
   expect(await flow.answer(key, 'only_them')).toBe(true)
   expect(cards()).toEqual([])
   expect(seen.length).toBeGreaterThan(3)
