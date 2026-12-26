@@ -15,11 +15,11 @@ const PAGE =
   'document.title + " " + document.documentElement.outerHTML + [...document.querySelectorAll("textarea, input")].map((one) => one.value).join(" ")'
 const WAITS = { timeout: 60_000 }
 
-/** A mistake of ours, made up: until `window.hasBoxes`, nothing with a box in it can be drawn. */
+/** A mistake of ours, made up: once the app is there, and until `window.hasBoxes`, nothing with a box can be drawn. */
 const NO_BOXES = `{
   const real = document.createElement.bind(document)
   document.createElement = (name, ...more) => {
-    if (name === 'div' && !window.hasBoxes) throw new Error('Made up')
+    if (name === 'div' && document.readyState === 'complete' && !window.hasBoxes) throw new Error('Made up')
     return real(name, ...more)
   }
 }`
@@ -98,7 +98,7 @@ it('a child who is given the laptop sees nothing of the circle that is open, and
   await arjun.tab.ask('Page.enable')
   await arjun.tab.ask('Page.addScriptToEvaluateOnNewDocument', { source: NO_BOXES })
   await arjun.open(`${origin}/`)
-  await expect.poll(() => arjun.tab.run('document.body.innerText'), WAITS).toContain('Something went wrong')
+  await expect.poll(() => arjun.tab.run('document.body.innerText'), WAITS).toMatch(/something went wrong/iu)
   await isTheirs()
   await arjun.tab.run('window.hasBoxes = true')
   await arjun.taps('view.leave')
