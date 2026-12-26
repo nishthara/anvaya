@@ -158,15 +158,20 @@ export const children = {
   /** Somebody came into a circle after a parent's yes. They themselves are never told that there is anything to see. */
   newHere: byPeople({
     title: say('{who} is new in {circle}'),
-    asks: say('May they see {name} there?'),
-    until: say('Until you say yes, they see nothing of {name} there, and nobody tells them.'),
-    yes: say('Yes, they may see {name}'),
+    not: say("{who} can't see {name} here yet."),
+    yes: say('Let {who} see {name}'),
     no: 'Not now',
-    /** On the child's page, after a "not now". */
-    later: say("{who} doesn't see {name} in {circle}."),
-    waits: say('You have said yes. {who} sees {name} in {circle} once {others} says yes too.'),
-    unconfirmed: say('Say first whether this is really {who}.'),
-    notMine: say('Somebody new is in {circle}. {others} decides whether they see {name}, because you are not there.'),
+    means: say('{who} then sees the nickname, and what is shared here for {name}.'),
+    /** Together with "Is it really them?": the answer about the child goes first, then the one about the person. */
+    isThem: say('Yes, and {who} may see {name}'),
+    isThemOnly: say('Yes, but not {name} yet'),
+    done: say('{who} sees {name} now.'),
+    waits: say('It still waits for a yes from {others}.'),
+    /** On the child's page, with everybody who is new in that circle. */
+    list: say('Not shown {name} yet: {who}'),
+    notMine: say(
+      'Somebody new is in {circle}. {others} decides whether they see {name}. You can stop showing {name} there at any time.',
+    ),
     trouble: {
       ...COMMON,
       look_again: 'Something has changed. Please look once more.',

@@ -29,14 +29,19 @@ export const isUnanswered = (child: string, circle: string) => `exists (
 
 /**
  * As SQL: somebody came into this circle, or came back, and not every parent has said yes to showing them the child.
- * Parents themselves are never new. Nor is whoever was never there, who sees nothing of the circle anyway.
+ * Parents themselves are never new. A parent who hasn't answered for the circle makes nobody new: that is `isUnanswered`,
+ * and whoever was there keeps the letters in their hand meanwhile. Nor is whoever was never there, who sees nothing of the circle anyway.
  */
 export const isNewTo = (child: string, circle: string, viewer: string) => `(exists (
   select 1 from circle_member newcomer join guardian shows on shows.child_id = ${child} and shows.agreed_at is not null
    where newcomer.circle_id = ${circle} and newcomer.person_id = ${viewer} and not exists (
      select 1 from child_shown shown
       where shown.child_id = shows.child_id and shown.circle_id = newcomer.circle_id and shown.parent_id = shows.person_id
-        and shown.person_id = newcomer.person_id and shown.coming_id = newcomer.coming_id and shown.is_yes))
+        and shown.person_id = newcomer.person_id and shown.coming_id = newcomer.coming_id and shown.is_yes)
+     and not exists (
+     select 1 from child_circle unsaid
+      where unsaid.child_id = shows.child_id and unsaid.person_id = shows.person_id
+        and unsaid.circle_id = newcomer.circle_id and not unsaid.has_answered))
   and not ${isParent(child, viewer)})`
 
 /** As SQL: a reason that lies with this viewer, or with the child. Whatever else hides a child from somebody is added here. */
@@ -109,6 +114,20 @@ export async function isAllowedInAll(db: DatabasePort, childId: ChildId, circleI
     [childId, circleIds],
   )
   return refused.length === 0
+}
+
+/** Whether this person sees the child in all of these. */
+export async function isShownTo(
+  db: DatabasePort,
+  childId: ChildId,
+  circleIds: CircleId[],
+  person: PersonId,
+): Promise<boolean> {
+  const hidden = await db.query(
+    `select 1 from unnest($2::uuid[]) as wanted (id) where ${isHiddenFrom('$1::uuid', 'wanted.id', '$3::uuid')} limit 1`,
+    [childId, circleIds, person],
+  )
+  return hidden.length === 0
 }
 
 export async function isWithoutChildren(db: DatabasePort, circleId: CircleId): Promise<boolean> {
