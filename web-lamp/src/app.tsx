@@ -31,6 +31,7 @@ import { NewPasswordScreen } from './screens/new-password'
 import { PostScreen } from './screens/post'
 import { ReportScreen } from './screens/report'
 import { ReportsScreen } from './screens/reports'
+import { SayToScreen } from './screens/say-to'
 import { SideScreen } from './screens/side'
 import { SignUpScreen } from './screens/sign-up'
 import { TellScreen } from './screens/tell'
@@ -129,6 +130,7 @@ const ONE = new Map<string, Show>([
     withId(ThreadId, (id, { then, isNew }) => {
       if (then === 'tell') return <TellScreen key={id} threadId={id} />
       if (then === 'side') return <SideScreen key={id} threadId={id} />
+      if (then === 'say') return <SayToScreen key={id} threadId={id} />
       return <GatheringScreen key={id} threadId={id} isNew={isNew} />
     }),
   ],

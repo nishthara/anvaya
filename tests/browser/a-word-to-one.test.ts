@@ -36,6 +36,7 @@ it('Arjun says something only to Paati about her story, and she deletes it for e
   await arjun.taps('say-to.back')
   await expect.poll(() => arjun.tab.run('document.body.innerText')).toContain('Thank you, Paati')
   await paati.open(`${origin}/threads/${threadId}`)
+  await paati.sees('mine.delete')
   await expect.poll(() => paati.tab.run('document.body.innerText')).toContain('Thank you, Paati')
   await paati.taps('mine.delete')
   await told('Kamala', 'is asked whether to delete it for everybody')

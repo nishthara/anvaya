@@ -1,4 +1,5 @@
 import type { Turn } from '@anvaya/shared'
+import { Link } from '../../../web-grey/src/router'
 import { lineAt, nameIn } from '../../../web/src/flows'
 import type { GatheringPage, Part, useGathering, Words } from '../../../web/src/flows'
 import { useLanguage, useWords } from '../copy'
@@ -7,6 +8,7 @@ import { figureFrom } from '../puppets/who'
 import { Opens } from './calm'
 import { CheckNote } from './check-note'
 import { DeleteMine } from './delete-mine'
+import { PuppetShow } from './puppet-show'
 import { OntoAShelf } from './shelf'
 import { SomethingWrong } from './something-wrong'
 import { PlayButton, SoundTrouble } from './sound'
@@ -111,7 +113,7 @@ const playsAt = (sound: GatheringPage['sound'], { id }: Turn) =>
 type ToldProps = Props & { story: Turn }
 
 function Told(props: ToldProps) {
-  const [{ words: copy, langs }] = useLanguage()
+  const copy = useWords()
   const { story, part, page, flow, isMain } = props
   const name = nameIn(page.members, part.thread.teller) ?? copy.somebody
   const what = { kind: 'turn', id: story.id } as const
@@ -126,6 +128,9 @@ function Told(props: ToldProps) {
           <p className="large">{story.text}</p>
         )}
       </section>
+      {story.hasAudio && isHeard(story) && (
+        <PuppetShow key={story.id} story={story} part={part} page={page} name={name} />
+      )}
       <CheckNote
         check={story.check}
         about="story"
@@ -134,11 +139,32 @@ function Told(props: ToldProps) {
         again={() => void flow.open()}
       />
       {part.mayConfirm && <Confirm story={story} name={name} page={page} flow={flow} />}
-      {isMain && isHeard(story) && <p lang={langs.listen.confirm.done}>{copy.listen.confirm.done}</p>}
-      {story.hasAudio && isHeard(story) && <OntoAShelf storyId={story.id} />}
+      {isHeard(story) && <Confirmed story={story} isMain={isMain} />}
+      <SayTo part={part} page={page} />
       <SomethingWrong what={what} by={story.author} me={page.me} says="openStory" />
       {part.mine.includes(story.id) && <DeleteMine id={story.id} isStory={isMain} page={page} flow={flow} />}
     </>
+  )
+}
+
+function Confirmed({ story, isMain }: Pick<ToldProps, 'story' | 'isMain'>) {
+  const [{ words: copy, langs }] = useLanguage()
+  return (
+    <>
+      {isMain && <p lang={langs.listen.confirm.done}>{copy.listen.confirm.done}</p>}
+      {story.hasAudio && <OntoAShelf storyId={story.id} />}
+    </>
+  )
+}
+
+/** Away from "Add your side", which everybody hears. */
+function SayTo({ part: { thread, maySayTo }, page: { members } }: Pick<Props, 'part' | 'page'>) {
+  const copy = useWords()
+  if (!maySayTo) return null
+  return (
+    <Link to={`/threads/${thread.id}/say`} className="word" data-step="say-to.open">
+      {copy.sayTo.open({ name: nameIn(members, maySayTo) ?? copy.somebody })}
+    </Link>
   )
 }
 
