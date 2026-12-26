@@ -80,3 +80,14 @@ export async function mustStillBeHere(tx: DatabasePort, personId: PersonId): Pro
   const here = await tx.query('select 1 from person where id = $1 and name is not null for key share', [personId])
   if (here.length === 0) throw new AccountClosed()
 }
+
+/** Both are in it now. Nobody shares one with themselves. */
+export async function shareACircle(db: DatabasePort, one: PersonId, other: string): Promise<boolean> {
+  const shared = await db.query(
+    `select 1 from circle_member mine join circle_member theirs on theirs.circle_id = mine.circle_id
+      where mine.person_id = $1 and theirs.person_id = $2 and mine.person_id <> theirs.person_id
+        and mine.removed_at is null and theirs.removed_at is null limit 1`,
+    [one, other],
+  )
+  return shared.length > 0
+}

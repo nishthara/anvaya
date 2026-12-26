@@ -1,6 +1,8 @@
+import { shareACircle } from '../../access/still-in'
 import type { Input, Output, PersonId, Report, SafetyCategory, SafetyThing } from '@anvaya/shared'
 import type { Can } from '../../access/can'
 import type { Counting } from '../../access/counting'
+import { tookItDown } from '../../access/taken-down'
 import { startAnew } from '../../access/sight'
 import { readsWords } from '../../access/seeing-tags'
 import { titleFor } from '../../access/title'
@@ -48,7 +50,11 @@ const AT = microseconds('report.reported_at')
 /** Nobody is told who reported something, and its author not even that anybody did. */
 export function createReports(needs: ReportsNeeds) {
   const { db, linkSecret, counting, can, open, tellAdmins, wake, look, settleEverywhere, now } = needs
-  async function mayReport(personId: PersonId, { kind, id }: SafetyThing): Promise<boolean> {
+  async function mayReport(personId: PersonId, what: SafetyThing): Promise<boolean> {
+    return (await reaches(personId, what)) || tookItDown(db, personId, what.id)
+  }
+
+  async function reaches(personId: PersonId, { kind, id }: SafetyThing): Promise<boolean> {
     const caller = { kind: 'member', personId } as const
     if (kind === 'post') return can(caller, 'see_post', { kind, id })
     if (kind === 'letter') return can(caller, 'see_letter', { kind, id })
@@ -283,14 +289,3 @@ const readsTitle = async (db: DatabasePort, personId: PersonId, threadId: string
       personId,
     ])
   ).length > 0
-
-/** Both are in it now. Nobody shares one with themselves. */
-export async function shareACircle(db: DatabasePort, one: PersonId, other: string): Promise<boolean> {
-  const shared = await db.query(
-    `select 1 from circle_member mine join circle_member theirs on theirs.circle_id = mine.circle_id
-      where mine.person_id = $1 and theirs.person_id = $2 and mine.person_id <> theirs.person_id
-        and mine.removed_at is null and theirs.removed_at is null limit 1`,
-    [one, other],
-  )
-  return shared.length > 0
-}

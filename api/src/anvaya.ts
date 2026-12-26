@@ -32,6 +32,7 @@ import { createSafety } from './core/safety'
 import { createStories } from './core/stories'
 import { createSharing, createWaiting } from './core/sharing'
 import { createShelf } from './core/tales'
+import { createTakenDown } from './core/taken-down'
 import { createTags } from './core/tags'
 import { createTheatre } from './core/theatre'
 import { createTimelines } from './core/timelines'
@@ -74,7 +75,8 @@ export function createAnvaya(outside: Ports, settings: Settings): Anvaya {
   const phones = createKnownPhones({ ...settings, db: database })
   const { messages, noteForEmail, noteLeft } = createTelling(ports, settings)
   const can = createCan(database, now)
-  const tellAdmins = createTellAdmins((tx, caseId) => noteForEmail(tx, 'case_waits', caseId))
+  const noteWaiting: Parameters<typeof createTellAdmins>[0] = (tx, id) => noteForEmail(tx, 'case_waits', id)
+  const tellAdmins = createTellAdmins(noteWaiting)
   const safety = createSafety({
     ...withSafetyLimits(settings),
     ...forSafety,
@@ -219,6 +221,7 @@ export function createAnvaya(outside: Ports, settings: Settings): Anvaya {
   const posts = createPosts({ db: database, media, safety, waiting, contentsOf: letters.contentsOf })
   const memories = createMemories({ db: database, media, now, safety, waiting })
   const sharing = createSharing({ ...settings, ...forWaiting, db: database, safety })
+  const takenDown = createTakenDown({ ...common, trash, counting, noteWaiting, wake })
   const tags = createTags({ db: database, safety })
   const words = createWords(database, jobs)
   const theatre = createTheatre(database, jobs)
@@ -255,6 +258,7 @@ export function createAnvaya(outside: Ports, settings: Settings): Anvaya {
       sharing,
       stories,
       tags,
+      takenDown,
       words,
       theatre,
       voices,

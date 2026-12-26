@@ -2,7 +2,7 @@ import { isHiddenFrom } from './children-here'
 import { isHeldFrom, isSafeFor, wasOpened } from './safe'
 import { isAboutAHiddenChild, isTalking, mayHear } from './hearing'
 import { isNewIn, maySeeLetter, waitsForItsSender } from './seeing-letters'
-import { isForAHiddenChildIn, isOpenIn, maySeePost } from './seeing-posts'
+import { isForAHiddenChildIn, isMemoryOpenIn, isOpenIn, maySeePost } from './seeing-posts'
 import type { Clock } from './seeing-posts'
 import type { Param, Viewer } from './viewer'
 
@@ -17,7 +17,7 @@ export function maySeeMemory(viewer: Viewer, by?: Clock): string {
     union all
     select shared.memory_id from memory_circle shared
       join circle_member viewer on viewer.circle_id = shared.circle_id
-     where viewer.person_id = ${viewer} and viewer.removed_at is null and ${isOpenIn('shared', by)}
+     where viewer.person_id = ${viewer} and viewer.removed_at is null and ${isMemoryOpenIn('shared', by)}
   ) and ${isSafeFor({ kind: 'memory', id: 'memory.id', author: 'memory.owner_id' }, viewer)})`
 }
 

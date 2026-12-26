@@ -3,6 +3,7 @@ import { isNotShownTo, wasKeptFrom } from '../../access/children-here'
 import { isFine, nameFor } from '../../access/safe'
 import { maySeeThing } from '../../access/seeing-memories'
 import { isOpenIn } from '../../access/seeing-posts'
+import { isDownIn } from '../../access/taken-down'
 import type { DatabasePort } from '../../integrations/ports'
 import { isoTime } from '../time'
 import { AFTER_THE_WAIT } from './waiting'
@@ -26,7 +27,13 @@ export async function readBefore(on: DatabasePort, { kind, id, circleId }: Share
 /** Until when it can still be stopped, and where, as SQL. Null for anybody but its author, and when it waits nowhere. */
 export const waitsOf = (kind: Shared['kind'], isTheirs: string) => `(
   select json_agg(json_build_object('circleId', circle_id, 'opensAt', ${isoTime('shared_at')}) order by shared_at, circle_id)
-    from ${kind}_circle waiting where ${kind}_id = ${kind}.id and not ${isOpenIn('waiting')} and ${isTheirs})`
+    from ${kind}_circle waiting where ${kind}_id = ${kind}.id and not ${isOpenIn('waiting')} and ${isTheirs}
+     and not ${isDownIn('waiting', kind)})`
+
+/** The circles that it is shared with, as SQL, without those where a parent took it down. Only for its author. */
+export const circlesWith = (kind: Shared['kind']) => `(
+  select coalesce(json_agg(circle_id order by shared_at, circle_id), '[]')
+    from ${kind}_circle at where ${kind}_id = ${kind}.id and not ${isDownIn('at', kind)})`
 
 /** What its owner put in a memory and can't see any more is there for nobody, so it doesn't count. */
 const FOR_CHILD = `exists (

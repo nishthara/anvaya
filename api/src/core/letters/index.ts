@@ -23,6 +23,7 @@ import type { Correspondent, Landing, Landings, LetterTimes } from './when'
 export { forgetDraftsOf, forgetOldDrafts, oldDraft, orUnusable } from './drafts'
 export type { Contents } from './drafts'
 export {
+  deleteNobodys,
   forgetLettersIn,
   forgetLettersOf,
   handOverLetters,
