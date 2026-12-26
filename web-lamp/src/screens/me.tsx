@@ -56,6 +56,9 @@ export function MeScreen() {
           <Link to="/me/reports" className="word" lang={langs.reports.title} data-step="reports.open">
             {copy.reports.title}
           </Link>
+          <Link to="/me/taken-out" className="word" lang={langs.takenDown.list.title} data-step="taken.open">
+            {copy.takenDown.list.title}
+          </Link>
           <Link to="/me/blocked" className="word" lang={langs.blocking.title} data-step="blocking.open">
             {copy.blocking.title}
           </Link>
