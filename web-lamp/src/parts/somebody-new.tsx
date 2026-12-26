@@ -1,21 +1,20 @@
-import type { CircleId } from '@anvaya/shared'
 import { useState } from 'react'
 import { useSomebodyNew } from '../../../web/src/flows'
 import type { NewPerson, NewPersonAnswer, SomebodyNewPage } from '../../../web/src/flows'
 import { useLanguage, useWords } from '../copy'
 
 interface Props {
-  circleId?: CircleId
-  /** What the page around it knows already, so nothing moves away from under a finger. */
+  /** From the page around it, which waits for the first answer, so that nothing moves away from under a finger. */
+  newPeople: ReturnType<typeof useSomebodyNew>
+  /** What stands there until then. */
   first?: NewPerson[]
   /** The others come with one more tap. */
   most?: number
 }
 
 /** One card for each new person, with everything that is asked about them. */
-export function SomebodyNew({ circleId, first = [], most = Infinity }: Props) {
+export function SomebodyNew({ newPeople: [state, flow], first = [], most = Infinity }: Props) {
   const [{ words: copy, langs }] = useLanguage()
-  const [state, flow] = useSomebodyNew(circleId)
   const [showsAll, setShowsAll] = useState(false)
   const cards = state.show === 'ready' ? state.data.cards : state.show === 'loading' ? first : []
   const shown = showsAll ? cards : cards.slice(0, most)
@@ -45,14 +44,18 @@ export function SomebodyNew({ circleId, first = [], most = Infinity }: Props) {
 /** The others are one tap away. */
 const CARDS = 3
 
-/** On home. It stays after the last answer, which is thanked for in the same place. */
+/** On home, where the paper is only there with something on it. */
 export function NewPeople({ first }: { first: NewPerson[] }) {
-  const [isAsking, setIsAsking] = useState(false)
-  if (first.length > 0 && !isAsking) setIsAsking(true)
-  if (!isAsking) return null
+  const newPeople = useSomebodyNew()
+  const [state] = newPeople
+  const isEmpty =
+    state.show === 'ready'
+      ? state.data.cards.length === 0 && !state.data.did && !state.data.trouble
+      : state.show !== 'loading' || first.length === 0
+  if (isEmpty) return null
   return (
     <div className="on-paper">
-      <SomebodyNew first={first} most={CARDS} />
+      <SomebodyNew newPeople={newPeople} first={first} most={CARDS} />
     </div>
   )
 }

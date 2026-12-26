@@ -1,7 +1,7 @@
 import type { CircleId, Member, PersonId } from '@anvaya/shared'
 import { useState } from 'react'
 import type { ReactNode } from 'react'
-import { useCircle } from '../../../web/src/flows'
+import { useCircle, useSomebodyNew } from '../../../web/src/flows'
 import type { CirclePage } from '../../../web/src/flows'
 import { Link } from '../../../web-grey/src/router'
 import { useWords } from '../copy'
@@ -27,8 +27,10 @@ interface CircleProps {
 export function CircleScreen({ circleId, opened }: CircleProps) {
   const copy = useWords()
   const [state, flow] = useCircle(circleId)
-  if (state.show !== 'ready') {
-    const isNot = { show: state.show, again: () => void flow.open() }
+  const newPeople = useSomebodyNew(circleId)
+  // All at once, or a yes comes to lie under a finger.
+  if (state.show !== 'ready' || newPeople[0].show === 'loading') {
+    const isNot = { show: state.show === 'ready' ? 'loading' : state.show, again: () => void flow.open() }
     if (!opened) return <NotNow {...isNot} />
     // The same page as below, so what was opened beside the list goes on.
     return (
@@ -54,7 +56,7 @@ export function CircleScreen({ circleId, opened }: CircleProps) {
       opened={opened}
     >
       <CheckNote check={circle.check} what={{ kind: 'circle', id: circle.id }} again={() => void flow.open()} />
-      <SomebodyNew circleId={circleId} />
+      <SomebodyNew newPeople={newPeople} />
       <Link to={`/post?circle=${circleId}`} className="press other" data-step="post.open">
         <Icon name="plus" />
         {copy.post.open}

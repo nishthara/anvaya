@@ -1,6 +1,5 @@
 import type { ReactNode } from 'react'
-import { useNewHere } from '../../../web/src/flows'
-import type { ChildCirclesPage, ChildPlace, useChildCircles } from '../../../web/src/flows'
+import type { ChildCirclesPage, ChildPlace, useChildCircles, useNewHere } from '../../../web/src/flows'
 import { useLanguage } from '../copy'
 import type { Said } from '../copy'
 import { MayNowSee, NotShownYet } from './not-shown-yet'
@@ -10,12 +9,14 @@ interface Props {
   page: ChildCirclesPage
   flow: ReturnType<typeof useChildCircles>[1]
 }
+interface PlacesProps extends Props {
+  newHere: ReturnType<typeof useNewHere>
+}
 
 /** Each circle, and whether this child may be seen there. */
-export function ChildsPlaces({ page, flow }: Props) {
+export function ChildsPlaces({ page, flow, newHere }: PlacesProps) {
   const [{ words: copy, langs }] = useLanguage()
   const { child, places, trouble } = page
-  const newHere = useNewHere(child.id)
   return (
     <section className="stack">
       <h2 lang={langs.places.title}>{copy.places.title({ name: child.name })}</h2>

@@ -1,4 +1,5 @@
 import type { CircleId, Named, Newcomer } from '@anvaya/shared'
+import { Fragment } from 'react'
 import type { useNewHere } from '../../../web/src/flows'
 import { useLanguage } from '../copy'
 
@@ -29,15 +30,17 @@ export function NotShownYet({ child: name, circleId, newHere: [state, flow] }: P
           : words.notMine({ circle: first.circle.name, others: first.waitsFor.map(called), name })}
       </p>
       {there.filter(mayBeLetIn).map(({ id, person }) => (
-        <button
-          key={id}
-          className="press other"
-          disabled={isWorking}
-          onClick={() => void flow.letSee(id)}
-          data-step="child.let-see"
-        >
-          {words.yes({ who: called(person), name })}
-        </button>
+        <Fragment key={id}>
+          <p className="small soft">{words.means({ who: called(person), name })}</p>
+          <button
+            className="press other"
+            disabled={isWorking}
+            onClick={() => void flow.letSee(id)}
+            data-step="child.let-see"
+          >
+            {words.yes({ who: called(person), name })}
+          </button>
+        </Fragment>
       ))}
     </div>
   )
