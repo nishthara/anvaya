@@ -90,6 +90,9 @@ svg {
 .night :focus-visible {
   outline-color: var(--paper);
 }
+.night .on-paper :focus-visible {
+  outline-color: var(--berry);
+}
 
 .stack {
   display: grid;
