@@ -2,9 +2,10 @@ import { SafetyCategory } from '@anvaya/shared'
 import type { CopiesPort } from '../copies-port'
 import { AiFailed } from '../ports'
 import type { FilesPort } from '../ports'
-import type { Chances, Part, SafetyPort, SafetyPrices } from '../safety-port'
+import type { Chances, Part, SafetyPort } from '../safety-port'
+import type { SecondLookPort } from '../second-look-port'
 
-type Pass = 'listen' | 'look'
+type Pass = 'listen' | 'look' | 'judge' | 'challenge'
 
 export interface Asked {
   pass: Pass
@@ -13,21 +14,24 @@ export interface Asked {
   content: string
 }
 
-export interface FakeSafety extends SafetyPort {
-  prices: SafetyPrices
+export interface FakeSafety extends Omit<SafetyPort, 'prices'>, Omit<SecondLookPort, 'prices'> {
+  prices: SafetyPort['prices'] & SecondLookPort['prices']
   /** Every paid look, in order. */
   asked: Asked[]
   /** The passes that are down. */
   broken: Set<Pass>
   /** Waits for this before a look answers. */
   before: () => Promise<void>
+  /** What the second look answers instead, however wrong. */
+  answers: Partial<Record<'judge' | 'challenge', unknown>>
   /** What is said in every recording. */
   hears: string
 }
 
 /**
  * Sees only marks that were planted, in words or among the bytes of a picture, so nothing indecent is ever needed:
- * `[[violence:0.5]]`. Without a mark, everything is fine.
+ * `[[violence:0.5]]` for the first look, `[[judge:hold]]` and `[[challenge:against]]` for the second. Without a mark,
+ * everything is fine and everybody agrees.
  */
 export function createFakeSafety(): FakeSafety {
   const isUp = (pass: Pass) => {
@@ -40,10 +44,14 @@ export function createFakeSafety(): FakeSafety {
     isUp(pass)
     return answer(content)
   }
+  /** Whatever a model might say, however wrong. */
+  const answerOf = <T>(pass: 'judge' | 'challenge', answer: T) =>
+    (pass in fake.answers ? fake.answers[pass] : answer) as T
   const fake: FakeSafety = {
-    prices: { listenPerMinute: 50, lookAtWords: 1, lookAtPicture: 5 },
+    prices: { listenPerMinute: 50, lookAtWords: 1, lookAtPicture: 5, judge: 10, challenge: 10 },
     asked: [],
     broken: new Set(),
+    answers: {},
     before: () => Promise.resolve(),
     hears: 'A tree grew where we buried your tooth.',
     listen: ({ path }) => {
@@ -52,6 +60,20 @@ export function createFakeSafety(): FakeSafety {
       return Promise.resolve({ text: fake.hears, seconds: 20 })
     },
     look: (part) => ask('look', part, chancesIn),
+    judge: (part, [about = 'other']) =>
+      ask('judge', part, (content) =>
+        answerOf(
+          'judge',
+          content.includes('[[judge:hold]]')
+            ? { verdict: 'hold', about, reasons: ['meant_to_harm'] }
+            : { verdict: 'fine', about: null, reasons: ['family_life'] },
+        ),
+      ),
+    challenge: (part) =>
+      ask('challenge', part, (content) => {
+        const agrees = !content.includes('[[challenge:against]]')
+        return answerOf('challenge', { agrees, reasons: [agrees ? 'family_life' : 'cannot_tell'] })
+      }),
   }
   return fake
 }

@@ -1,6 +1,9 @@
 /** What each job may ask Sarvam for, so nothing dearer is bought by mistake. The other jobs are older and freer. */
 const ALLOWED: Record<string, RegExp> = {
   judging: /^\/v2\/systemone$/u,
+  safety: /^\/v2\/(systemone|chat\/completions)$/u,
+  'safety-doubts': /^\/v2\/chat\/completions$/u,
+  'safety-pictures': /^\/v2\/(systemone|chat\/completions)$/u,
   dictation: /^\/(text-to-speech|v2\/dictate\/jobs(\/[^/]+)?)$/u,
   pages: /^\/doc-ai\/v1\/job\/(parse|[^/]+\/(status|results))$/u,
   helper: /^\/v2\/chat\/completions$/u,

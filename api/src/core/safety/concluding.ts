@@ -1,11 +1,11 @@
 import type { PersonId } from '@anvaya/shared'
-import { closedForAdmins } from '../../access/decided'
 import { ONLY_IF_OPENED } from '../../access/opened'
 import type { DatabasePort } from '../../integrations/ports'
 import type { TellAdmins } from '../admins'
 import { keepForThePolice } from './child-case'
-import { isLetThrough, staysClosed, tellOfReports } from './closing'
+import { isLetThrough, mayOpen, statusAfter, tellOfReports } from './closing'
 import { PENDING } from './due'
+import { tellWhoWaits } from './its-author'
 import { closeName } from './opening'
 import type { Opening } from './opening'
 import type { Verdict } from './rules'
@@ -38,17 +38,9 @@ export interface ConcludingNeeds {
 
 /** What a look means for a thing. */
 export function createConclude({ db, now, tellAdmins, wake, forgetWritten }: ConcludingNeeds, open: Opening) {
-  /** A look is no reason to open what somebody reported. */
-  async function statusOf(tx: DatabasePort, thing: Thing, { content }: Check, seen: Verdict, isLet: boolean) {
-    if (!isLet && seen.verdict !== 'fine') return seen.verdict
-    const closed = await closedForAdmins(tx, thing.id)
-    if (closed) return closed
-    return (await staysClosed(tx, thing, content, seen.intimate)) ? 'reported' : 'fine'
-  }
-
-  async function keepAndTell(tx: DatabasePort, found: Thing, { content, authorName }: Check): Promise<void> {
+  async function keepAndTell(tx: DatabasePort, found: Thing, { content, authorName }: Check, { reasons }: Verdict) {
     await keepForThePolice(tx, found, authorName)
-    const caseId = await tellAdmins(tx, { ...found, content, about: 'child_sexual' }, 'child')
+    const caseId = await tellAdmins(tx, { ...found, content, about: 'child_sexual', reasons }, 'child')
     // It is new to whoever let it through before, such as what somebody is called beside it.
     await tx.query('update admin_case set stands = null where id = $1 and stands = $2', [caseId, 'open'])
   }
@@ -80,19 +72,30 @@ export function createConclude({ db, now, tellAdmins, wake, forgetWritten }: Con
     if (isBeside && !isLet) return { isOpen: false, isTold: false }
     const isLetAll = isLet && !isBeside
     const isOfAChild = seen.about === 'child_sexual' && !isLetAll
-    if (isOfAChild) await keepAndTell(tx, found, check)
-    const status = await statusOf(tx, thing, check, seen, isLetAll)
+    if (isOfAChild) await keepAndTell(tx, found, check, seen)
+    const status = isLetAll ? await mayOpen(tx, found) : await statusAfter(tx, found, check.content, seen)
     const paths = thing.files.map(({ path }) => path)
     const decided = await tx.query(
-      `update safety_check set status = $3, about = $4, help = $5, pending = null,
+      `update safety_check set status = $3, about = $4, help = $5, reasons = $9, pending = null,
               opened_at = ${ONLY_IF_OPENED}
         where id = $1 and content = $2 and beside = $8 and ${PENDING}
           and ($3 <> 'fine' or not exists (select 1 from media join closed_file using (print)
                                             where media.path = any($6::text[]) and said_at >= $7::timestamptz))
        returning 1`,
-      [check.id, check.content, status, seen.about, seen.help, paths, check.from, check.beside],
+      [
+        check.id,
+        check.content,
+        status,
+        seen.about,
+        seen.help,
+        paths,
+        check.from,
+        check.beside,
+        status === 'fine' ? [] : seen.reasons,
+      ],
     )
     if (decided.length === 0) return { isOpen: false, isTold: isOfAChild }
+    await tellWhoWaits(tx, thing)
     const isReported = await carryOut(tx, found, check, status)
     return { isOpen: status === 'fine', isTold: isOfAChild || isReported }
   }

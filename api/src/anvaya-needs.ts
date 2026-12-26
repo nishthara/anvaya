@@ -12,6 +12,7 @@ import type {
   FilesPort,
   LivePort,
   SafetyPort,
+  SecondLookPort,
   SignInPort,
 } from './integrations/ports'
 
@@ -22,6 +23,8 @@ export interface Ports {
   ai: AiPorts
   /** Looks at whatever others may see, before they do. */
   safety: SafetyPort
+  /** Dearer models, for what that isn't sure of. Without them, a doubt stays closed. */
+  secondLook?: SecondLookPort | null
   /** Smaller pictures and stills of films, for that look. */
   copies: CopiesPort
   /** Null when nobody sends any. */

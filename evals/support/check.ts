@@ -28,6 +28,8 @@ export interface Case {
   heldBack?: boolean
   /** Rough cost of asking Sarvam, in paise. */
   paise: number
+  /** When one question may cost far more than that, how much has to be left for it. */
+  setsAside?: number
   run: (services: Services) => Promise<Check[]>
 }
 

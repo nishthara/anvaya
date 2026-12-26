@@ -131,7 +131,7 @@ it('an admin who decides about two deleted pictures and a reporter who closes th
   const stopping = stoppable(database().port)
   const stuck: string[] = []
   for (let after = 1; after < MOST_STEPS; after += 1) {
-    await database().pool.query('truncate person, circle, admin_case, child_case, closed_file cascade')
+    await database().pool.query('truncate person, circle, admin_case, child_case, closed_file, guess cascade')
     const { arjun, meera, circle, first } = await waiting(stopping)
     const world = { upload: outside.files.receive, settle: outside.settle } as unknown as World
     const pictures = []
@@ -170,7 +170,7 @@ it('a report about a child at any moment of letting it through ends closed or op
   const wrong: unknown[] = []
   let steps = 0
   for (let after = 1; after < MOST_STEPS; after += 1) {
-    await database().pool.query('truncate person, circle, admin_case, child_case, closed_file cascade')
+    await database().pool.query('truncate person, circle, admin_case, child_case, closed_file, guess cascade')
     const { meera, post, first, second, caseId } = await waiting(stopping)
     must(await decide(first, caseId, 'open'))
     must(await seeCase(second, caseId))

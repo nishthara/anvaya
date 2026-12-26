@@ -9,6 +9,7 @@ import { letters } from './letters'
 import { oldMistakes } from './old-mistakes'
 import { pages } from './pages'
 import { readingAloud } from './reading-aloud'
+import { safety, safetyDoubts, safetyPictures } from './safety'
 import { spelling } from './spelling'
 import { suggestions } from './suggestions'
 import { transcription } from './transcription'
@@ -26,5 +27,8 @@ export const JOBS: Job[] = [
   letters,
   copiedVoice,
   helper,
+  safety,
+  safetyDoubts,
+  safetyPictures,
 ]
 export { oldMistakes }

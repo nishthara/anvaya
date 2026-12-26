@@ -1,10 +1,10 @@
 import { expect, it, vi } from 'vitest'
 import { newPerson } from '../support/circles'
 import { sends } from '../support/media'
+import { changeMemory, createMemory, put } from '../support/memories'
 import { must } from '../support/people'
 import { badPicture, CHILD, decide, safeFamily, seeCase, startAdmin } from '../support/safety'
 import { strangersTo } from '../support/strangers'
-import { changePost, writes } from '../support/timelines'
 
 /** SPEC 22.13: a yes to a case that was asked about before a no ends nothing of it, also not for a copy of the picture. */
 vi.setConfig({ testTimeout: 90_000, hookTimeout: 60_000 })
@@ -44,11 +44,13 @@ it.each(['the same upload', 'another upload of it'] as const)(
     const first = await picture()
     const second = which === 'the same upload' ? first : await picture()
     const copy = await (await strangersTo({ world })).share('flowers')
-    const id = await writes(arjun.call, `One ${CHILD}`, [circle], { mediaIds: [first] })
+    const memoryOf = (text: string, one: string) => ({ title: 'Us', text, things: [put('media', one)] })
+    const memory = { ...memoryOf(`One ${CHILD}`, first), circleIds: [circle.id] }
+    const { id } = must(await createMemory(arjun.call, memory))
     await settles()
     const one = await lastCase(id)
     await answers(one, 'open')
-    must(await changePost(arjun.call, id, { text: `Two ${CHILD}`, mediaIds: [second] }))
+    must(await changeMemory(arjun.call, id, memoryOf(`Two ${CHILD}`, second)))
     await settles()
     const two = await lastCase(id)
     expect(two).not.toBe(one)

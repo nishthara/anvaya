@@ -21,9 +21,7 @@ export async function askSarvam(options: Options): Promise<boolean> {
     .filter(({ job, one }) => !flags.has('--most-important') || MOST_IMPORTANT.has(`${job}/${one.id}`))
     .filter(({ one }) => one.heldBack === undefined || one.heldBack === flags.has('--held-back'))
   // Asking again and keeping the better answer would be cheating, and costs twice.
-  const chosen = (await ask(wanted)).filter(
-    ({ missing }) => missing === 'not recorded yet' || missing === 'out of date',
-  )
+  const chosen = (await ask(wanted)).filter(({ missing }) => missing !== undefined && missing !== 'not judged yet')
   preview(chosen, wanted, flags)
   if (!flags.has('--yes') || mostRupees === null) {
     print('Nothing was asked and nothing was spent. Add --yes and a limit in rupees, such as --most 7, to spend it.')
@@ -47,6 +45,12 @@ function preview(chosen: Asked[], wanted: Asked[], flags: ReadonlySet<string>): 
     )
   }
   print(`${'Total'.padEnd(16)}${String(chosen.length).padStart(3)} cases  about ${cost(chosen)}`)
+  const setsAside = Math.max(0, ...chosen.map(({ one }) => one.setsAside ?? 0))
+  if (setsAside > 0) {
+    print(
+      `Leave room: up to ${rupees(setsAside)} is set aside before one question, and what it didn't cost is given back.`,
+    )
+  }
   if (spentPaise() > 0) print(`Spent so far, in earlier runs: ${rupees(spentPaise())}`)
 }
 

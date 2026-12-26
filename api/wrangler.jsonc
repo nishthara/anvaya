@@ -59,6 +59,7 @@
     // Low while nobody but us is here. docs/GOING_LIVE.md says what to go back to before families come.
     "DAILY_LIMIT_INR": "10",
     // For looking at what is shared before others see it. SAFETY follows AI, and can't be off.
+    // SAFETY_SECOND_LOOK is off until it is set to sarvam. Until then, whatever is in doubt stays closed.
     "SAFETY_DAILY_LIMIT_INR": "5",
     "SAFETY_PERSON_DAILY_INR": "2",
     // Before others see what was private, or is for a child.

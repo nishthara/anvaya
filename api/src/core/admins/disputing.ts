@@ -65,7 +65,7 @@ async function askOfToday(
   { id, content }: Held,
 ): Promise<string> {
   await keepForThePolice(tx, thing)
-  await tx.query('update safety_check set content = $2, beside = $3 where id = $1', [
+  await tx.query(`update safety_check set content = $2, beside = $3, reasons = '{}' where id = $1`, [
     id,
     content,
     await besideOf(linkSecret, thing),

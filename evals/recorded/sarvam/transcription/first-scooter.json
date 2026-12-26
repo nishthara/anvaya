@@ -1,0 +1,298 @@
+[
+  {
+    "request": "POST https://api.sarvam.ai/text-to-speech {\"text\":\"என் first சம்பளத்துல ஒரு பழைய scooter வாங்கினேன். Office போற வழியில petrol தீர்ந்து போச்சு. மழையில நானும் உன் அம்மாவும் அதை தள்ளிக்கிட்டே போனோம். Boss கிட்ட puncture ஆயிடுச்சுன்னு பொய் சொன்னேன். அவரு சிரிச்சுட்டு எங்களுக்கு tea வாங்கி குடுத்தாரு.\",\"language_code\":\"ta-IN\",\"model\":\"bulbul:v4-flash\",\"speaker\":\"meenakshi_ta_narration\",\"pace\":0.9,\"output_audio_codec\":\"mp3\"}",
+    "status": 200,
+    "answer": {
+      "request_id": "20261226_03d0b8ba-90a8-458a-80c3-dec41e4313d1",
+      "audios": [
+        "SUQz"
+      ]
+    }
+  },
+  {
+    "request": "POST https://api.sarvam.ai/speech-to-text/job/v1 {\"job_parameters\":{\"model\":\"saaras:v4\",\"mode\":\"transcribe\",\"language_code\":\"ta-IN\",\"timestamp_granularity\":\"word\",\"keyterms\":[\"Arjun\",\"Appa\",\"Paati\"]},\"callback\":{\"url\":\"https://api.anvaya.test/callbacks/speech\",\"auth_token\":\"never-used\"}}",
+    "status": 202,
+    "answer": {
+      "job_id": "20261226_39588219-33a7-43f3-8b7b-ed6c745b0d3c",
+      "storage_container_type": "AWS",
+      "job_parameters": {
+        "language_code": "ta-IN",
+        "model": "saaras:v4",
+        "mode": "transcribe",
+        "keyterms": [
+          "Arjun",
+          "Appa",
+          "Paati"
+        ],
+        "language_hints": null,
+        "with_timestamps": false,
+        "timestamp_granularity": "word",
+        "with_diarization": false,
+        "num_speakers": null,
+        "input_audio_codec": null
+      },
+      "job_state": "Accepted"
+    }
+  },
+  {
+    "request": "POST https://api.sarvam.ai/speech-to-text/job/v1/upload-files {\"job_id\":\"20261226_39588219-33a7-43f3-8b7b-ed6c745b0d3c\",\"files\":[\"recording\"]}",
+    "status": 200,
+    "answer": {
+      "job_id": "20261226_39588219-33a7-43f3-8b7b-ed6c745b0d3c",
+      "job_state": "Accepted",
+      "upload_urls": {
+        "recording": {
+          "file_url": "https://storage.test/recording",
+          "file_metadata": null
+        }
+      },
+      "storage_container_type": "AWS"
+    }
+  },
+  {
+    "request": "PUT https://storage.test/recording",
+    "status": 200,
+    "answer": null
+  },
+  {
+    "request": "POST https://api.sarvam.ai/speech-to-text/job/v1/20261226_39588219-33a7-43f3-8b7b-ed6c745b0d3c/start {}",
+    "status": 200,
+    "answer": {
+      "job_state": "Pending",
+      "created_at": "2026-12-26T00:04:35.859626+00:00",
+      "updated_at": "2026-12-26T00:04:38.843885+00:00",
+      "job_id": "20261226_39588219-33a7-43f3-8b7b-ed6c745b0d3c",
+      "total_files": 1,
+      "successful_files_count": 0,
+      "failed_files_count": 0,
+      "storage_container_type": "AWS",
+      "error_message": "",
+      "job_details": []
+    }
+  },
+  {
+    "request": "GET https://api.sarvam.ai/speech-to-text/job/v1/20261226_39588219-33a7-43f3-8b7b-ed6c745b0d3c/status",
+    "status": 200,
+    "answer": {
+      "job_state": "Completed",
+      "created_at": "2026-12-26T00:04:35.859626+00:00",
+      "updated_at": "2026-12-26T00:04:40.882139+00:00",
+      "job_id": "20261226_39588219-33a7-43f3-8b7b-ed6c745b0d3c",
+      "total_files": 1,
+      "successful_files_count": 1,
+      "failed_files_count": 0,
+      "storage_container_type": "AWS",
+      "error_message": "",
+      "job_details": [
+        {
+          "inputs": [
+            {
+              "file_name": "recording",
+              "file_id": "0"
+            }
+          ],
+          "outputs": [
+            {
+              "file_name": "0.json",
+              "file_id": "0.json"
+            }
+          ],
+          "state": "Success",
+          "error_message": "",
+          "exception_name": null
+        }
+      ]
+    }
+  },
+  {
+    "request": "POST https://api.sarvam.ai/speech-to-text/job/v1/download-files {\"job_id\":\"20261226_39588219-33a7-43f3-8b7b-ed6c745b0d3c\",\"files\":[\"0.json\"]}",
+    "status": 200,
+    "answer": {
+      "job_id": "20261226_39588219-33a7-43f3-8b7b-ed6c745b0d3c",
+      "job_state": "Completed",
+      "download_urls": {
+        "0.json": {
+          "file_url": "https://storage.test/transcript",
+          "file_metadata": null
+        }
+      },
+      "storage_container_type": "AWS"
+    }
+  },
+  {
+    "request": "GET https://storage.test/transcript",
+    "status": 200,
+    "answer": {
+      "request_id": "20261226_1a19fd1e-7271-4e8a-9db6-86ea0c24813f",
+      "transcript": "என் ஃபர்ஸ்ட் சம்பளத்துல ஒரு பழைய ஸ்கூட்டர் வாங்கினேன். ஆஃபீஸ் போற வழியில பெட்ரோல் தீர்ந்து போச்சு. மழையில நானும் உன் அம்மாவும் அதை தள்ளிக்கிட்டே போனோம். பாஸ் கிட்ட பஞ்சர் ஆயிடுச்சுன்னு போய் சொன்னேன். அவரு சிரிச்சிட்டு எங்களுக்கு டீ வாங்கி கொடுத்தாரு.",
+      "timestamps": null,
+      "words": [
+        {
+          "text": "என்",
+          "start": 0.068,
+          "end": 0.31
+        },
+        {
+          "text": "ஃபர்ஸ்ட்",
+          "start": 0.31,
+          "end": 0.819
+        },
+        {
+          "text": "சம்பளத்துல",
+          "start": 0.819,
+          "end": 1.647
+        },
+        {
+          "text": "ஒரு",
+          "start": 1.647,
+          "end": 1.976
+        },
+        {
+          "text": "பழைய",
+          "start": 1.979,
+          "end": 2.376
+        },
+        {
+          "text": "ஸ்கூட்டர்",
+          "start": 2.387,
+          "end": 2.86
+        },
+        {
+          "text": "வாங்கினேன்.",
+          "start": 2.86,
+          "end": 3.436
+        },
+        {
+          "text": "ஆஃபீஸ்",
+          "start": 3.584,
+          "end": 4.078
+        },
+        {
+          "text": "போற",
+          "start": 4.117,
+          "end": 4.411
+        },
+        {
+          "text": "வழியில",
+          "start": 4.411,
+          "end": 4.902
+        },
+        {
+          "text": "பெட்ரோல்",
+          "start": 4.918,
+          "end": 5.382
+        },
+        {
+          "text": "தீர்ந்து",
+          "start": 5.409,
+          "end": 5.781
+        },
+        {
+          "text": "போச்சு.",
+          "start": 5.783,
+          "end": 6.215
+        },
+        {
+          "text": "மழையில",
+          "start": 6.385,
+          "end": 7.042
+        },
+        {
+          "text": "நானும்",
+          "start": 7.042,
+          "end": 7.505
+        },
+        {
+          "text": "உன்",
+          "start": 7.548,
+          "end": 7.685
+        },
+        {
+          "text": "அம்மாவும்",
+          "start": 7.703,
+          "end": 8.237
+        },
+        {
+          "text": "அதை",
+          "start": 8.25,
+          "end": 8.496
+        },
+        {
+          "text": "தள்ளிக்கிட்டே",
+          "start": 8.501,
+          "end": 9.196
+        },
+        {
+          "text": "போனோம்.",
+          "start": 9.218,
+          "end": 9.708
+        },
+        {
+          "text": "பாஸ்",
+          "start": 9.883,
+          "end": 10.324
+        },
+        {
+          "text": "கிட்ட",
+          "start": 10.355,
+          "end": 10.68
+        },
+        {
+          "text": "பஞ்சர்",
+          "start": 10.687,
+          "end": 11.176
+        },
+        {
+          "text": "ஆயிடுச்சுன்னு",
+          "start": 11.215,
+          "end": 11.756
+        },
+        {
+          "text": "போய்",
+          "start": 11.765,
+          "end": 12.023
+        },
+        {
+          "text": "சொன்னேன்.",
+          "start": 12.023,
+          "end": 12.518
+        },
+        {
+          "text": "அவரு",
+          "start": 12.621,
+          "end": 12.994
+        },
+        {
+          "text": "சிரிச்சிட்டு",
+          "start": 12.994,
+          "end": 13.765
+        },
+        {
+          "text": "எங்களுக்கு",
+          "start": 13.789,
+          "end": 14.304
+        },
+        {
+          "text": "டீ",
+          "start": 14.337,
+          "end": 14.543
+        },
+        {
+          "text": "வாங்கி",
+          "start": 14.543,
+          "end": 14.897
+        },
+        {
+          "text": "கொடுத்தாரு.",
+          "start": 14.909,
+          "end": 15.473
+        }
+      ],
+      "diarized_transcript": null,
+      "language_code": "ta-IN",
+      "language_probability": null,
+      "audio_hash": "removed",
+      "audio_mime": "audio/wav"
+    }
+  }
+]

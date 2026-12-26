@@ -1,6 +1,6 @@
 import type { Row } from './marks'
 
-/** What a family would feel. Every row of the report belongs to one, unless it is about the evals themselves. */
+/** What a family would feel. Every row of the report belongs to one, unless it is about the evals or the models themselves. */
 export const GROUPS = {
   hears: 'Hears us right',
   true: 'True to the story',
@@ -35,5 +35,17 @@ export const GROUP_OF: Record<Row, Group | null> = {
   aloud: 'told',
   spelling: 'told',
   copiedVoice: 'told',
+  safetyHarm: 'safe',
+  safetyFamily: 'safe',
+  safetyEnglish: 'safe',
+  safetyHindi: 'safe',
+  safetyTamil: 'safe',
+  safetyTelugu: 'safe',
+  safetyHelp: 'safe',
+  // These only compare the models with each other, on cases for practice.
+  safetyOpens: null,
+  safetyJudge: null,
+  safetyCritic: null,
+  safetyOnce: null,
   oldMistakes: null,
 }

@@ -90,6 +90,7 @@ export interface WorldOptions {
   safetyPersonDailyPaise?: number
   /** How long sharing waits for the first look before it answers `checking`. Otherwise long, for a slow machine. */
   safetyWaitMs?: number
+  hasSecondLook?: boolean
   /** How long what was private, or is for a child, waits. Not at all here, though the live app takes at least a minute. */
   shareWaitMinutes?: number
   /** How long a message and a story may be. Otherwise an hour, so that other tests needn't care. */
@@ -169,6 +170,7 @@ export async function createWorld({
   const live = createFakeLive()
   const signIn = createFakeSignIn()
   const safety = createFakeSafety()
+  const twice = ({ hasSecondLook = false }: WorldOptions) => (hasSecondLook ? safety : null)
   const copies = createFakeCopies(files)
   const working: Promise<void>[] = []
   let ahead = 0
@@ -201,6 +203,7 @@ export async function createWorld({
     signIn: otherSignIn ?? signIn,
     files,
     safety,
+    secondLook: twice(chosen),
     copies,
     ai: outside?.ai ?? ai,
     email: otherEmail === undefined ? email : (otherEmail as unknown as EmailPort),
@@ -252,7 +255,7 @@ export async function createWorld({
     safety,
     copies,
     change: (other) => {
-      Object.assign(settings, other)
+      ports.secondLook = twice(Object.assign(settings, other))
       world.restart()
     },
     email,

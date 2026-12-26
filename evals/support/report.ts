@@ -50,12 +50,8 @@ function resultOf(row: Row, answered: Answered[], gate: boolean): Result | null 
   const { title, mark } = MARKS[row]
   const count = `${String(recorded.length)} of ${String(cases.length)}`
   if (recorded.length === 0) {
-    return {
-      row,
-      says: 'not recorded yet',
-      failed: false,
-      line: columns(title, count, '-', percent(mark), 'not recorded yet'),
-    }
+    const says = cases.some(({ missing }) => missing === 'not recorded here') ? 'not recorded here' : 'not recorded yet'
+    return { row, says, failed: false, line: columns(title, count, '-', percent(mark), says) }
   }
   const score = scoreOf(recorded.flatMap((one) => checksFor(one, [row])))
   const verdict = gate ? judged(row, score) : { says: score >= mark ? 'pass' : 'under the mark', failed: false }

@@ -84,7 +84,7 @@ function answerWith({ status, answer }: Pick<Recorded, 'status' | 'answer'>): Re
 
 /** A made voice sounds a little different every time, so only its type counts. A changed picture is a new question. */
 export async function written(body: RequestInit['body']): Promise<string> {
-  if (!(body instanceof FormData)) return typeof body === 'string' ? body : ''
+  if (!(body instanceof FormData)) return typeof body === 'string' ? withoutPictures(body) : ''
   const parts = [...body.entries()].map(async ([name, value]) => {
     if (typeof value === 'string') return [name, value]
     if (value.type.startsWith('audio/')) return [name, value.type]
@@ -98,6 +98,10 @@ export async function written(body: RequestInit['body']): Promise<string> {
   })
   return JSON.stringify(await Promise.all(parts))
 }
+
+const PICTURE = /data:image\/[a-z]+;base64,[\w+/=]+/gu
+const withoutPictures = (body: string) =>
+  body.replace(PICTURE, (picture) => `picture ${createHash('sha256').update(picture).digest('hex')}`)
 
 function withoutSecrets(text: string, realLinks: Map<string, string>): unknown {
   if (text === '') return null

@@ -6,10 +6,12 @@ export const TEXTS = {
   plain: 'The mangoes came',
   other: 'It rained all day',
   /** Fine, until somebody reports it as intimate. Then the look isn't sure enough. */
-  hidden: 'What the aunt told [[intimate:0.1]]',
+  hidden: 'What the aunt told [[intimate:0.1]] [[judge:hold]]',
   /** The first look isn't sure, so it stays closed. */
-  doubted: 'Appa in the war [[violence:0.5]]',
-  /** A look suspects a child. */
+  doubted: 'Appa in the war [[violence:0.5]] [[judge:hold]]',
+  /** Fine, until the judge sees it, and says that it may be about a child. Without a second look nobody does. */
+  forChild: 'By the well [[judge:child]]',
+  /** The first look suspects a child. */
   suspected: `At the river ${CHILD}`,
 } as const
 export type Text = keyof typeof TEXTS
@@ -46,6 +48,10 @@ export class Rules {
   private readonly isAnswerDue = new Set<Text>()
   /** An admin said no to a child case that it was in, so it is closed wherever it is. */
   private isPictureClosed = false
+  /** It holds what was reported, or disputed, and goes on doing so when that is over. */
+  private judged = false
+  /** Its picture was reported beside these words, and only a yes to older ones answered that. An admin has yet to answer these. */
+  private isAskedBeside: Text | null = null
   /** What its author disputed while something else kept it closed too. */
   private isWaitedFor: Text | null = null
   /** What waits for an admin because of a child. The last of them is asked about, and that answer is for all. */
@@ -56,6 +62,7 @@ export class Rules {
   constructor(
     text: Text,
     private readonly hasPicture: boolean,
+    private readonly hasJudge: boolean,
   ) {
     this.says(text)
   }
@@ -65,11 +72,15 @@ export class Rules {
       ({ as, text, isAnswered }) => !isAnswered && (text === this.now || (this.hasPicture && rank(as) >= 0)),
     )
   }
+  private readonly isPictureIntimate = () => this.hasPicture && this.against().some(({ as }) => as === 'intimate')
   private byReports(): string | null {
     const against = this.against()
     if (against.length > 1) return 'two people reported it'
     const isIntimate = against.some(({ as }) => as === 'intimate')
     if (isIntimate && this.hasPicture) return 'its picture was reported as intimate'
+    // Then no other model may see it.
+    const wasOfAChild = [...this.said.values()].some(({ as }) => as === 'child_sexual')
+    if (isIntimate && wasOfAChild) return 'only an admin can say whether it is intimate'
     return isIntimate && this.now === 'hidden' ? 'the look finds a little of what was reported' : null
   }
 
@@ -89,9 +100,11 @@ export class Rules {
     const must = this.mustStayClosed()
     if (must) return must
     if (this.isWaitedFor === this.now) return 'its author waits for an answer'
+    if (this.isAskedBeside === this.now) return 'an admin was asked about its picture beside these words'
     if (this.decided.get(this.now) === 'open') return null
     if (this.disputed.has(this.now)) return 'an admin has yet to answer its author'
     if ([...this.said.values()].some(({ isPerhaps }) => isPerhaps)) return 'its picture was reported'
+    if (this.judged && this.now === 'hidden') return 'the judge holds it'
     return null
   }
 
@@ -104,6 +117,7 @@ export class Rules {
     const isNewOfAChild = as === 'child_sexual' && !(isOpened && this.saidChild.has(key))
     if (isNewOfAChild) this.isOfAChild(key)
     else if (isOpened) this.said.set(who, { as, text: this.now, isAnswered: true })
+    if (as === 'intimate' && !isOpened) this.goesToTheJudge(this.now)
   }
   private isOfAChild(key: string): void {
     this.isForAdmins = true
@@ -123,13 +137,23 @@ export class Rules {
   }
   private readonly askedAt = (text: Text) => this.asked.get(text) ?? 0
   says(text: Text): void {
+    this.isAskedBeside = null
     this.now = text
     this.isLookedAt()
   }
   private isLookedAt(): void {
     if (this.isForAdmins) return
     this.looked = this.now
+    // Its picture was reported as intimate, so the judge sees whatever is beside it.
+    if (this.isPictureIntimate()) this.goesToTheJudge(this.now)
     if (this.now === 'suspected' && !this.decided.has(this.now)) this.waits()
+  }
+  /** Whatever anybody says is about a child goes to no other model, until they take that back. */
+  private goesToTheJudge(text: Text): void {
+    if (!this.hasJudge || [...this.said.values()].some(({ as }) => as === 'child_sexual')) return
+    if (this.children.size > 0) return
+    if (text === 'hidden') this.judged = true
+    if (text === 'forChild' && !this.decided.has(text)) this.waits()
   }
   /** While a no stands: twice for the same words, and not while they wait for an answer. */
   mustHearDispute = (): boolean =>
@@ -148,8 +172,12 @@ export class Rules {
     this.isWaitedFor = this.looked
     if (!this.disputed.has(this.looked)) this.disputed.set(this.looked, this.isOfTheLook() ? 'look' : 'reports')
     // Then it waits for an admin once more.
-    const isOver = this.childCases.has(this.looked) && !this.children.has(this.looked)
-    if (isOver && this.decided.get(this.looked) !== 'open') this.asks(this.looked)
+    if (this.childCases.has(this.looked)) {
+      const isOver = !this.children.has(this.looked)
+      if (isOver && this.decided.get(this.looked) !== 'open') this.asks(this.looked)
+    }
+    // For the reasons that an admin reads.
+    else this.goesToTheJudge(this.looked)
   }
   private readonly isOfTheLook = () => this.looked === 'doubted'
   admin(says: 'open' | 'closed', about: Text): void {
@@ -176,7 +204,9 @@ export class Rules {
   private saysNo(about: Text): void {
     for (const said of this.said.values()) if (said.text === about) said.isAnswered = false
   }
+  private readonly besideWhat = (to: Text[]) => (this.isPictureIntimate() && !to.includes(this.now) ? this.now : null)
   private saysYes(to: Text[]): void {
+    this.isAskedBeside = this.besideWhat(to)
     for (const said of this.said.values()) {
       const isOfThePicture = this.hasPicture && rank(said.as) >= 0
       // The admin saw the picture, but wasn't asked about what was said of it beside other words.

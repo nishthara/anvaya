@@ -1,7 +1,7 @@
 import { afterEach, beforeEach, expect, it } from 'vitest'
 import { newPerson, PASSWORD, startAlone } from '../support/circles'
 import { must } from '../support/people'
-import { DOUBTFUL, report } from '../support/safety'
+import { DOUBTFUL, mark, report } from '../support/safety'
 import { seePost, seesIn, writes } from '../support/timelines'
 import { realDatabase } from './support/database'
 import { createOutside } from './support/servers'
@@ -85,4 +85,25 @@ it('two reports at the same moment count as two', async () => {
   await Promise.all([meera, appa].map(({ call }) => report(call, { kind: 'post', id })))
   await outside.settle()
   expect(must(await seePost(arjun.call, id))).toMatchObject({ check: { status: 'held' } })
+})
+
+it('two workers that look again at the same moment pay each model once, also after a report', async () => {
+  const servers = [1, 2, 3].map(() => outside.startServer({ hasSecondLook: true }))
+  const [first] = servers as [Server]
+  const { arjun, meera, circle } = await threeRelatives(first)
+  await outside.settle()
+  outside.safety.asked = []
+  const [doubted, reported] = [`The parade ${mark('violence', 0.5)}`, 'She stole my ladder']
+  await writes(arjun.call, doubted, [circle])
+  const id = await writes(arjun.call, reported, [circle])
+  await Promise.all(servers.map(({ tick }) => tick()))
+  await outside.settle()
+  must(await report(meera.call, { kind: 'post', id }, 'intimate'))
+  await Promise.all(servers.map(({ tick }) => tick()))
+  await outside.settle()
+  for (const text of [doubted, reported]) {
+    const passes = outside.safety.asked.filter(({ content }) => content === text).map(({ pass }) => pass)
+    expect(passes, text).toEqual(['look', 'judge', 'challenge'])
+  }
+  expect(must(await seePost(arjun.call, id))).not.toHaveProperty('check')
 })

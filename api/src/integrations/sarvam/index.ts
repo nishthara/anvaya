@@ -1,4 +1,6 @@
-import type { AiPorts, Prices } from '../ports'
+import type { AiPorts, FilesPort, Prices } from '../ports'
+import type { SafetyPort } from '../safety-port'
+import type { SecondLookPort } from '../second-look-port'
 import { answerIn, asMessages, createStoryReader } from '../chat'
 export { createAppWords } from './app-words'
 import { createClient } from './client'
@@ -12,9 +14,8 @@ import { createSpeech } from './speech'
 import type { CallbackSettings } from './speech'
 import { createSpelling } from './spelling'
 import { createTranslation } from './translate'
-import type { SafetyPort } from '../safety-port'
-import type { FilesPort } from '../ports'
 import { createSafetyLook } from './safety'
+import { createSecondLook } from './second-look'
 import { createVoice } from './voice'
 
 /** From docs.sarvam.ai on 25 December 2026. The story prices are upper estimates of what the model writes. */
@@ -42,6 +43,14 @@ const SAFETY_PRICES: SafetyPort['prices'] = { listenPerMinute: 50, lookAtWords: 
 export const createSarvamSafety = (needs: SarvamNeeds, files: Pick<FilesPort, 'read'>): SafetyPort => ({
   ...createSafetyLook(createClient(needs), files),
   prices: SAFETY_PRICES,
+})
+
+/** For the dearest case, a picture that glm5.3-flash thinks about for as long as it may. */
+const SECOND_LOOK_PRICES: SecondLookPort['prices'] = { judge: 15, challenge: 10 }
+
+export const createSarvamSecondLook = (needs: SarvamNeeds): SecondLookPort => ({
+  ...createSecondLook(createClient(needs)),
+  prices: SECOND_LOOK_PRICES,
 })
 
 const MOST_WRITING = 16_000
