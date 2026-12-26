@@ -1,0 +1,119 @@
+import type { PersonId } from '@anvaya/shared'
+import { beforeEach, describe, expect, it, vi } from 'vitest'
+import { newPerson, PASSWORD, send } from '../support/circles'
+import type { Someone } from '../support/circles'
+import { linkToPlace, saysIsThem } from '../support/confirming'
+import { asks } from '../support/gatherings'
+import { accepts, joins } from '../support/invitations'
+import {
+  allowChild,
+  askParent,
+  becomeParent,
+  childrenIn,
+  letNewcomerSee,
+  seeNewcomers,
+  twoCircles,
+} from '../support/parents'
+import type { TwoCircles } from '../support/parents'
+import { must } from '../support/people'
+import { seePost, writes } from '../support/timelines'
+
+/** SPEC 30.23: somebody without an account counts from when they were added, and "Yes, that's them" opens nothing more. */
+vi.setConfig({ testTimeout: 90_000, hookTimeout: 60_000 })
+const EMPTY = { items: [], next: null }
+
+let on: TwoCircles
+beforeEach(async () => {
+  on = await twoCircles()
+})
+
+const isAdded = async () => {
+  const { id: circleId } = on.cousins
+  const kamala = { circleId, name: 'Kamala', callName: 'Paati', language: 'ta-IN' }
+  return must(await send<{ id: PersonId }>(on.meera.call, 'addMember', kamala)).id
+}
+const saysYes = async () => must(await allowChild(on.meera.call, on.child.id, on.cousins))
+const posts = () => writes(on.meera.call, 'Her first step', [on.cousins], { forChildId: on.child.id })
+const sees = async ({ call }: Pick<Someone, 'call'>, post: string) => ({
+  child: must(await childrenIn(call, on.cousins)).items.length === 1,
+  post: (await seePost(call, post)).ok,
+})
+const both = (is: boolean) => ({ child: is, post: is })
+
+const withANewAccount = async (place: PersonId): Promise<Someone> => {
+  const call = on.world.browser()
+  const token = await linkToPlace(on.meera.call, on.cousins, place)
+  return { call, id: must(await joins(call, token, { email: 'paati@example.com', password: PASSWORD })).id }
+}
+const withAnOldOne = async (place: PersonId): Promise<Someone> => {
+  const paati = await newPerson(on.world, 'Kamala')
+  must(await accepts(paati.call, await linkToPlace(on.meera.call, on.cousins, place)))
+  return paati
+}
+
+describe.each([
+  ['a new account', withANewAccount],
+  ['an account they had', withAnOldOne],
+])('who joins with %s', (_with, joinsAs) => {
+  it('added before the yes: they see the child once the parent has said that it is them', async () => {
+    const place = await isAdded()
+    await saysYes()
+    const post = await posts()
+    const paati = await joinsAs(place)
+    await on.world.settle()
+    expect(await sees(paati, post)).toEqual(both(false))
+    expect(must(await seeNewcomers(on.meera.call)).items).toMatchObject([{ isUnconfirmed: true }])
+    must(await saysIsThem(on.meera.call, on.cousins, paati.id, true))
+    expect(await sees(paati, post)).toEqual(both(true))
+    expect(must(await seeNewcomers(on.meera.call))).toEqual(EMPTY)
+  })
+
+  it('added after the yes: that it is them opens nothing, and the parent is still asked', async () => {
+    await saysYes()
+    const place = await isAdded()
+    const post = await posts()
+    const paati = await joinsAs(place)
+    await on.world.settle()
+    must(await saysIsThem(on.meera.call, on.cousins, paati.id, true))
+    expect(await sees(paati, post)).toEqual(both(false))
+    const [asked] = must(await seeNewcomers(on.meera.call)).items
+    expect(asked).toMatchObject({ isUnconfirmed: false, person: { personId: paati.id } })
+    must(await letNewcomerSee(on.meera.call, on.child.id, asked?.id ?? ''))
+    expect(await sees(paati, post)).toEqual(both(true))
+  })
+})
+
+it('somebody else’s "Yes, that’s them" opens nothing, and "Not them" from a parent closes it again', async () => {
+  const { meera, arjun, suresh, cousins, child } = on
+  must(await askParent(meera.call, child.id, arjun))
+  must(await becomeParent(arjun.call, child.id))
+  const place = await isAdded()
+  await saysYes()
+  must(await allowChild(arjun.call, child.id, cousins))
+  const post = await posts()
+  const paati = await withANewAccount(place)
+  await on.world.settle()
+  for (const { call } of [suresh, meera]) must(await saysIsThem(call, cousins, paati.id, true))
+  expect(await sees(paati, post)).toEqual(both(false))
+  must(await saysIsThem(arjun.call, cousins, paati.id, true))
+  expect(await sees(paati, post)).toEqual(both(true))
+  for (const isThem of [false, true]) {
+    must(await saysIsThem(meera.call, cousins, paati.id, isThem))
+    expect(await sees(paati, post)).toEqual(both(false))
+  }
+  expect(must(await seeNewcomers(meera.call)).items).toMatchObject([{ isLater: true }])
+})
+
+it('a private link to somebody added after the yes opens nothing of the child until then', async () => {
+  const { meera, cousins, child, world } = on
+  await saysYes()
+  const place = await isAdded()
+  const about = { forChildId: child.id, withoutJoining: true }
+  const { linkUrl } = must(await asks(meera.call, cousins, { id: place }, 'Which song was it?', about))
+  await world.settle()
+  const opens = async () => (await world.browser(linkUrl)('seeQuestion', {})).ok
+  expect(await opens()).toBe(false)
+  const [asked] = must(await seeNewcomers(meera.call)).items
+  must(await letNewcomerSee(meera.call, child.id, asked?.id ?? ''))
+  expect(await opens()).toBe(true)
+})
