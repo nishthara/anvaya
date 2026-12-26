@@ -3,6 +3,7 @@ import type {
   AdminClosure,
   AdminRecord,
   DecisionReason,
+  Doubt,
   Output,
   PersonId,
   SafetyThing,
@@ -26,6 +27,7 @@ export type AdminTrouble =
 
 export type Evidence = Output<'lookAtCase'>
 export type Whose = Output<'askWhoItIs'>['people']
+export type WhoseDoubt = Output<'askWhoseDoubt'>['people']
 export type Because = NonNullable<AdminRecord['because']>
 export type Closable = AdminClosure['of']
 
@@ -49,10 +51,15 @@ export type AdminState =
       show: 'cases'
       /** What may be about a child first, then the last one first. */
       cases: AdminCase[]
+      /**
+       * Somebody said that a child isn't the child of whoever says so. Those that wait come first, and then those that
+       * were decided. Deciding again undoes it.
+       */
+      doubts: Doubt[]
       hasMore: boolean
       isWorking: boolean
       /** What they decided just now. */
-      did: 'open' | 'closed' | null
+      did: 'open' | 'closed' | 'child_shown' | 'child_hidden' | null
       trouble: AdminTrouble | null
     }
   | {
@@ -65,6 +72,14 @@ export type AdminState =
       isWorking: boolean
       /** What they did just now about an account, a circle or an order. */
       did: 'shut' | 'asked_for_good' | 'opened_again' | 'took_order' | null
+      trouble: AdminTrouble | null
+    }
+  | {
+      show: 'doubt'
+      one: Doubt
+      /** Null until they asked. Say that whoever said no is never named to anybody. */
+      whose: WhoseDoubt | null
+      isWorking: boolean
       trouble: AdminTrouble | null
     }
   /** Closing something because an authority has ordered it. */
@@ -91,10 +106,12 @@ export interface AdminFlow extends Flow<AdminState> {
   /** Older ones, of what waits or of what was done. */
   more: () => Promise<void>
   choose: (caseId: AdminCase['id']) => Promise<void>
+  chooseDoubt: (doubtId: Doubt['id']) => void
   /** Back to all that waits. */
   back: () => Promise<void>
   /** Each look is written down. For `why: 'child'`, ask once more before, and say so with `mayShowAChild`. */
   look: (mayShowAChild?: boolean) => Promise<void>
+  /** Of a case or a doubt, whichever is open. So is `decide`. */
   askWhose: (because: Because) => Promise<void>
   /** Letting it be seen needs a look before. A reason is only written down for the two of them. */
   decide: (decision: 'open' | 'closed', reason?: DecisionReason) => Promise<void>
@@ -113,6 +130,7 @@ export interface AdminFlow extends Flow<AdminState> {
 
 export type Cases = Extract<AdminState, { show: 'cases' }>
 export type One = Extract<AdminState, { show: 'case' }>
+export type OneDoubt = Extract<AdminState, { show: 'doubt' }>
 export type Door = Extract<AdminState, { show: 'door' }>
 
 export type Records = Extract<AdminState, { show: 'records' }>

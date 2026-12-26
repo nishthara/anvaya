@@ -4,6 +4,7 @@ import type { NewHereTrouble } from '../new-here'
 import type { PageTrouble } from '../page'
 import type { RequestTrouble } from '../parent-requests'
 import { byPeople, say } from '../say'
+import { whoseThere } from './whose-child'
 
 const COMMON = {
   offline: 'No connection. Nothing has changed.',
@@ -125,6 +126,7 @@ export const children = {
     allow: say('Yes, in {circle}'),
     means:
       'After a yes, everybody who is there now sees the nickname, and who the parents are. Whoever comes later sees it only after your yes to them.',
+    whose: whoseThere,
     /** While the other yes is missing: nobody sees the child there, so nothing has to be asked first. */
     takeBackYes: 'Take my yes back',
     keepOut: say('Stop showing in {circle}'),
@@ -141,6 +143,7 @@ export const children = {
       without_children: 'That is a circle without children now.',
       parents_full: 'Two people look after this child already.',
       last_parent: 'Nobody else looks after this child. You can remove it instead.',
+      asked_enough: 'You have asked enough people in this circle.',
     } satisfies Record<ChildCirclesTrouble, string>,
   }),
   parents: byPeople({
@@ -183,6 +186,17 @@ export const children = {
       look_again: 'Something has changed. Please look once more.',
     } satisfies Record<RequestTrouble, string>,
   }),
+  /** For somebody who is asked whose child it is. A yes and a no are thanked for in the same words. */
+  whose: byPeople({
+    title: say('Is {who} a parent or guardian of {name}?'),
+    text: say('With your yes, others in {circle} may see the nickname {name}.'),
+    no: "If you say no or aren't sure, we look at it. We don't tell anybody in your family what you said.",
+    once: "You can't change your answer later.",
+    yes: say('Yes, {who} is'),
+    not: "No, or I don't know",
+    thanks: 'Thank you for telling us.',
+    trouble: { ...COMMON, not_found: 'This question is gone.' } satisfies Record<PageTrouble, string>,
+  }),
   /** Somebody came into a circle after a parent's yes. They themselves are never told that there is anything to see. */
   newHere: byPeople({
     title: say('{who} is new in {circle}'),
@@ -194,6 +208,8 @@ export const children = {
     isThem: say('Yes, and {who} may see {name}'),
     isThemOnly: say('Yes, but not {name} yet'),
     done: say('{who} sees {name} now.'),
+    /** Instead of `done`, without `isChildKnown`. */
+    doneOnceKnown: say('{who} sees {name} once somebody here has said whose child this is.'),
     waits: say('It still waits for a yes from {others}.'),
     /** They took a place that was kept, so it could be anybody. */
     kept: say(
@@ -221,6 +237,8 @@ export const children = {
     other: say('In {circle} it waits for a yes from {who}.'),
     instead: 'You can choose another circle, or share it without the child.',
     yes: 'I say yes. Share it',
+    /** With `isUnconfirmed`, beneath `places.whose.first.why`. */
+    toChild: say("Go to {name}'s page"),
   }),
   tag: {
     reads: byPeople(

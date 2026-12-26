@@ -1,12 +1,12 @@
 import type { Admins } from '../core/admins'
 import type { Passkeys } from '../core/passkeys'
 import { AppError } from './app-error'
-import { allow, DONE, orInvalid, orMissing, orRefused } from './results'
+import { allow, DONE, orInvalid, orMissing, orRefused, whole } from './results'
 import type { Handlers } from './types'
 
 /** Disputing, and what the two admins do about it. */
 export function createAdminHandlers(
-  { sessions, reading, closures, records, ...deciding }: Admins,
+  { sessions, reading, closures, records, doubts, ...deciding }: Admins,
   waysIn: Pick<Passkeys['waysIn'], 'proveToBeAdmin'>,
 ) {
   return {
@@ -50,6 +50,12 @@ export function createAdminHandlers(
     },
     openAgain: async (input, { caller }) => {
       allow(await closures.openAgain(caller.adminId, input), 'open')
+      return DONE
+    },
+    seeDoubts: async (_input, { caller }) => whole(await doubts.all(caller.adminId)),
+    askWhoseDoubt: async (input, { caller }) => orMissing(await doubts.whoItIs(caller.adminId, input)),
+    decideDoubt: async (input, { caller }) => {
+      allow(await doubts.decide(caller.adminId, input), 'decided')
       return DONE
     },
     seeRecords: async (paging, { caller }) => orInvalid(await records(caller.adminId, paging)),

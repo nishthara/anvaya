@@ -1,6 +1,6 @@
 /** Everything a design needs to begin a family, ask, answer and listen, without any looks or words. See docs/FRONTEND.md. */
 export { closableFor } from './admin-acting'
-export type { AdminFlow, AdminState, AdminTrouble, Because, Closable, Evidence, Whose } from './admin-state'
+export type { AdminFlow, AdminState, AdminTrouble, Because, Closable, Evidence, Whose, WhoseDoubt } from './admin-state'
 export type { AloudDoing, AloudItem, AloudPage, Wanted } from './aloud'
 export type { AnswerState, Question } from './answer'
 export { isReady } from './ask'
@@ -82,6 +82,7 @@ export {
   useOurWords,
   usePrivateLink,
   useParentRequests,
+  useWhoseChild,
   usePosting,
   usePreview,
   useSecret,
@@ -122,6 +123,7 @@ export type { NewHerePage, NewHereTrouble } from './new-here'
 export type { Newcomer, NewcomerTrouble } from './newcomer'
 export type { More, TimelineItem, TimelineShown } from './older'
 export type { PageState, PageTrouble } from './page'
+export type { WhoseChildPage } from './whose-child'
 export type { ParentRequestsPage, RequestTrouble } from './parent-requests'
 export { PAGE_WORDS } from './page-aloud'
 export type { PagePart, PageToHear } from './page-aloud'

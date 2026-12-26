@@ -18,7 +18,7 @@ afterEach(() => {
   vi.useRealTimers()
 })
 async function open(answers = {}) {
-  const backend = scripted({ seeCases: page([ONE]), seeCase: yes(ONE), ...answers })
+  const backend = scripted({ seeCases: page([ONE]), seeDoubts: page([]), seeCase: yes(ONE), ...answers })
   const flow = createAdmin(backend.call, NO_PASSKEYS)
   await flow.open()
   const input = (name: string) => backend.asked.findLast((one) => one.name === name)?.input

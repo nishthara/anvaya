@@ -6,9 +6,20 @@ import { must } from '../support/people'
 import { answerTo, everythingIn, expectNowhere, isForAdmins, REQUESTS } from '../support/requests'
 import { admin, onlyCase, postOf, report, safeFamily, startAdmin } from '../support/safety'
 import { writes } from '../support/timelines'
+import type { World } from '../support/world'
 
 vi.setConfig({ testTimeout: 60_000 })
 const OURS = Object.keys(REQUESTS).filter(isForAdmins)
+
+async function aDoubt({ db }: World, circleId: string): Promise<string> {
+  const [made] = await db
+    .query<{ id: string }>(
+      `insert into child_doubt (circle_id, child_mark, hides, is_told) values ($1, gen_random_uuid(), true, true) returning id`,
+      [circleId],
+    )
+    .then(({ rows }) => rows)
+  return made?.id ?? ''
+}
 
 /** The phone of an admin who is in. Each request is one that would work, so only the child's hand stands in its way. */
 it('a phone in a child’s hand finds nothing where admins go, also an admin’s own, and nothing happens there', async () => {
@@ -21,27 +32,37 @@ it('a phone in a child’s hand finds nothing where admins go, also an admin’s
   await world.settle()
   const { id: caseId, version } = await onlyCase(call)
   const proof = { password: PASSWORD }
+  const doubtId = await aDoubt(world, circle.id)
   const said: Record<string, object> = {
     startAdmin: { proof },
     takeOrder: { order: postOf(other) },
     lookAtCase: { mayShowAChild: true },
     askWhoItIs: { because: 'police_report' },
     decideCase: { decision: 'open', version },
+    askWhoseDoubt: { doubtId, because: 'child_in_danger' },
+    decideDoubt: { doubtId, decision: 'open', version: 1 },
     shutDown: { of: 'account', for: 'now' },
     openAgain: { of: 'account' },
   }
   await world.settle()
   const adminsHave = async () => {
     const all = await everything(world)
-    return ['admin_session', 'admin_case', 'admin_closure', 'admin_record', 'safety_check', 'person', 'files'].map(
-      (name) => [name, all[name]],
-    )
+    return [
+      'admin_session',
+      'admin_case',
+      'admin_closure',
+      'admin_record',
+      'child_doubt',
+      'safety_check',
+      'person',
+      'files',
+    ].map((name) => [name, all[name]])
   }
   const before = await adminsHave()
   const wasOpen = world.cookiesOf(call)
   expect(wasOpen).toContain('__Host-admin=')
   must(await openView(call, child.id))
-  expect(OURS).toHaveLength(11)
+  expect(OURS).toHaveLength(14)
   const opened = wasOpen.split('; ').find((one) => one.startsWith('__Host-admin=')) ?? ''
   const cookies = [world.cookiesOf(call), wasOpen, opened, `${world.cookieOf(call)}; ${opened}`]
   for (const cookie of cookies) {
