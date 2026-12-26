@@ -88,7 +88,6 @@ export {
   useOurWords,
   usePrivateLink,
   useParentRequests,
-  usePartsOfChild,
   usePosting,
   usePreview,
   useSecret,
@@ -114,6 +113,7 @@ export {
   useSuggestedIn,
   useThing,
 } from './hooks'
+export { usePartsOfChild } from './childs-page-hook'
 export type { InviteState, NotJoined } from './invite'
 export type { JoinState } from './join'
 export type { LanguageFlow, LanguageState, LanguageTrouble } from './language'

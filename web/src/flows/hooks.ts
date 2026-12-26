@@ -32,8 +32,6 @@ import { createChildPhones } from './child-phones'
 import { createChildView } from './child-view'
 import { createChildCircles } from './child-circles'
 import { createChild, createChildren } from './children'
-import { partsOfChild } from './childs-page'
-import type { SeenOfChild } from './childs-page'
 import { createCircle } from './circle'
 import { createDeleteCircle, createDeletedCircles } from './delete-circle'
 import { createDispute } from './dispute'
@@ -192,14 +190,6 @@ export const useDeletedCircles = () => useFlow((call) => createDeletedCircles(ca
 /** The children they look after, and making a profile. Nobody else sees them. */
 export const useChildren = () => useFlow((call) => createChildren(call))
 export const useChild = (childId: ChildId) => useFlow((call) => createChild(call, childId))
-/** What there is on the page of a child. Once it was there, a part that loads again leaves the others in their place. */
-export function usePartsOfChild(isReady: boolean, seen: Omit<SeenOfChild, 'wasThere'>) {
-  const [wasThere, setWasThere] = useState(false)
-  const parts = partsOfChild({ ...seen, wasThere })
-  const isThere = isReady && parts.is === 'there'
-  if (isThere !== wasThere) setWasThere(isThere)
-  return parts
-}
 /** Where a child is allowed, and the other parent. */
 export const useChildCircles = (childId: ChildId) => useFlow((call) => createChildCircles(call, childId, NEWS_EVERY_MS))
 /** Who is new in a circle where a child of theirs is allowed. For their home, or for one child. */
