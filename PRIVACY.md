@@ -24,7 +24,7 @@
 - Names, email addresses, and who is in which family circle.
 - Recordings and written questions, and what is made from them, such as captions.
 - Posts, letters and memories, with the pictures, videos and recordings in them, and who may see each.
-- For a child: a nickname, an age group, and the stories their adult chose. All of it is deleted at once when the adult removes the profile, leaves the circle, stops running it, or closes their account. With two parents it stays with the other, and only what the one who goes chose is deleted. When somebody closes the circle, nobody there sees the child from that moment, every parent's yes to it ends, and so does what was shared there for the child. The rest is deleted with the circle.
+- For a child: a nickname, an age group, and the stories their adult chose. The page belongs to the parents. It is deleted at once when they remove it, or when the last parent closes their account. When a parent leaves a circle, or it is deleted, the child is no longer shown there. With two parents each can go, and only what the one who goes chose is deleted.
 - A circle that somebody closed, with all that is in it, for 30 days. Nobody sees it, and whoever ran it can bring it back. Then it is deleted for good. A lent voice, private links and letters on their way end at once.
 - Who the parents of a child are, and to which circles and to whom there each has said yes. What each person says they are in a circle, in their words or as "whose" and "what", until they leave it.
 - Of the check: how it went, what it was about, and a scrambled form of what was looked at, so that the same thing isn't checked twice. Never the words.

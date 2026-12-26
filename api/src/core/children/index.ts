@@ -14,7 +14,7 @@ import { createChildPhones } from './view-time'
 export { endAllIn, holdChildrenOf } from './ending'
 export { handOverShown, hearsWhoItIs } from './showing'
 export { endViewsOf, VIEW_IS_OVER } from './view-time'
-export { forgetChildrenIn, forgetChildrenOf, forgetEveryChildOf, takeChildrenAlong } from './forgetting'
+export { emptyShelves, forgetEveryChildOf, takeChildrenAlong } from './forgetting'
 
 export type ChildrenNeeds = ChildStoriesNeeds &
   Pick<ShelfNeeds, 'jobs' | 'stories' | 'linkSecret'> &

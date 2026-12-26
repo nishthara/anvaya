@@ -53,7 +53,7 @@ it('whatever parents do one after another, a child is where every parent says ye
     const rules = new Rules()
     const steps = stepsOf(on, rules, count)
     const done: string[] = []
-    while (done.length < 30 && !rules.isGone) {
+    while (done.length < 30) {
       const step = steps[Math.floor(next() * steps.length)]
       await on.world.db.query('delete from guess')
       if (!step || !(await step[1]())) continue

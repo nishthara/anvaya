@@ -14,17 +14,27 @@ import {
 import { asks, seeThread, tells } from '../support/conversations'
 import { seeCircles, seeNews } from '../support/home'
 import { seeChildren, seeStories, seeStory, seeView, shelves, TITLE, VIEW_OPEN, withAChild } from '../support/children'
-import { endViews, openView, seePhones, tellsAStory } from '../support/children'
-import { membersOf, PASSWORD, relativeIn, send } from '../support/circles'
+import { endViews, openView, seePhones, seeShelf, tellsAStory } from '../support/children'
+import {
+  leaveCircle,
+  membersOf,
+  PASSWORD,
+  relativeIn,
+  removeMember,
+  send,
+  setRole,
+  startAlone,
+} from '../support/circles'
+import { bringBack, closeAccount, closeCircle, goesForGood } from '../support/closing'
 import { everything } from '../support/housekeeping'
 import { seeLetter, sendLetter } from '../support/letters'
 import { wav } from '../support/made/wav'
 import { minutesPass } from '../support/letter-drafts'
 import { sends } from '../support/media'
-import { letsAllSee } from '../support/parents'
+import { keepOutChildren, letsAllSee } from '../support/parents'
 import { ask, must, QUESTION } from '../support/people'
 import { lendVoice } from '../support/readings'
-import { changePost, createPost, seeChildPosts, seePost, seeTimeline, writes } from '../support/timelines'
+import { changePost, createPost, joins, seeChildPosts, seePost, seeTimeline, writes } from '../support/timelines'
 import { createWorld } from '../support/world'
 import type { World } from '../support/world'
 import { WEBM } from '../support/made/voices'
@@ -205,5 +215,51 @@ describe('17. Children', () => {
     expect(must(await seePhones(herOther, child.id)).openOn).toEqual([])
     expect(await seeStory(phone, storyId)).toEqual(NOT_FOUND)
     expect(await seeCircles(phone)).toEqual(VIEW_OPEN)
+  })
+
+  it('17.14 The profile belongs to its parents and never to a circle. It stays with them when they leave one, are taken out, stop running it, or it is deleted, and goes only when a lone parent removes it or the last one closes their account.', async () => {
+    const { arjun, meera, circle, child } = await withAChild(world)
+    const isTheirs = async () => {
+      expect(must(await seeChildren(meera.call)).items).toMatchObject([{ id: child.id, name: KAVYA.name }])
+    }
+    must(await setRole(arjun.call, circle, meera.id, 'member'))
+    await isTheirs()
+    must(await leaveCircle(meera.call, circle))
+    await isTheirs()
+    await joins(world, circle, meera)
+    must(await removeMember(arjun.call, circle, meera.id))
+    await isTheirs()
+    must(await closeCircle(arjun.call, circle, circle.name, { password: PASSWORD }))
+    await goesForGood(world)
+    await isTheirs()
+    must(await closeAccount(meera.call, { password: PASSWORD }))
+    expect(JSON.stringify(await everything(world))).not.toContain(child.id)
+  })
+
+  it("17.15 The shelf takes stories from any circle in which that adult can hear them and children are welcome. When either ends, they go from the shelf at once, and don't come back by themselves, except when a closed circle is brought back.", async () => {
+    const family = await withAChild(world)
+    const { arjun, meera, child } = family
+    const onIt = async () => must(await seeShelf(meera.call, child.id)).items.length
+    const cousins = must(await startAlone(arjun.call, 'Cousins'))
+    await joins(world, cousins, meera)
+    const { storyId } = await tellsAStory(world, { ...family, circle: cousins })
+    const puts = async () => {
+      await shelves(meera.call, child.id, storyId)
+      expect(await onIt()).toBe(1)
+    }
+    await puts()
+    must(await closeCircle(arjun.call, cousins, cousins.name, { password: PASSWORD }))
+    expect(await previewFor(meera.call, child.id, storyId)).toEqual(NOT_FOUND)
+    must(await bringBack(arjun.call, cousins))
+    expect(must(await seeShelf(meera.call, child.id)).items).toMatchObject([{ turnId: storyId, isOpen: true }])
+    must(await removeMember(arjun.call, cousins, meera.id))
+    await joins(world, cousins, meera)
+    expect(await onIt()).toBe(0)
+    await puts()
+    must(await keepOutChildren(arjun.call, cousins))
+    expect(await onIt()).toBe(0)
+    expect(await previewFor(meera.call, child.id, storyId)).toEqual(NOT_FOUND)
+    must(await keepOutChildren(arjun.call, cousins, false))
+    expect(await onIt()).toBe(0)
   })
 })

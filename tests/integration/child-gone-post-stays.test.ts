@@ -44,13 +44,8 @@ const childLeft = async () => {
   return rows.filter((row) => row.includes(family.child.id) || row.includes(KAVYA.name))
 }
 
-it.each<[string, () => Promise<unknown>]>([
-  ['removes the profile', () => removeChild(family.meera.call, family.child.id)],
-  ['leaves the circle', () => leaveCircle(family.meera.call, family.circle)],
-  ['is taken out', () => removeMember(family.arjun.call, family.circle, family.meera.id)],
-  ['stops being a core member', () => setRole(family.arjun.call, family.circle, family.meera.id, 'member')],
-])('when the adult %s, what they posted stays theirs, and no copy of the nickname is left', async (_how, goes) => {
-  expect(await goes()).toMatchObject({ ok: true })
+it('when the adult removes the profile, what they posted stays theirs, and no copy of the nickname is left', async () => {
+  must(await removeChild(family.meera.call, family.child.id))
   await world.settle()
   for (const { call } of [family.meera, kavya]) {
     const [post, letter] = [must(await seePost(call, postId)), must(await seeLetter(call, letterId))]
@@ -67,6 +62,28 @@ it.each<[string, () => Promise<unknown>]>([
   expect(await childLeft()).toEqual([])
   expect(await seeChildPosts(family.meera.call, family.child.id)).toEqual({ ok: false, error: 'not_found' })
   expect(world.problems).toEqual([])
+})
+
+it.each<[string, () => Promise<unknown>]>([
+  ['leaves the circle', () => leaveCircle(family.meera.call, family.circle)],
+  ['is taken out', () => removeMember(family.arjun.call, family.circle, family.meera.id)],
+])('when the only parent %s, what is for the child goes from there, and from nowhere else', async (_how, goes) => {
+  const { arjun, meera, child } = family
+  expect(await goes()).toMatchObject({ ok: true })
+  await world.settle()
+  expect(await seePost(arjun.call, postId)).toEqual({ ok: false, error: 'not_found' })
+  for (const seen of [await seePost(kavya.call, postId), await seeLetter(kavya.call, letterId)])
+    expect(must<object>(seen)).toMatchObject({ forChild: { name: KAVYA.name } })
+  expect(must(await seeChildPosts(meera.call, child.id)).items.map(({ id }) => id)).toEqual([postId])
+  expect(world.problems).toEqual([])
+})
+
+it('when the only parent no longer runs the circle, nothing of the child’s goes', async () => {
+  const { arjun, meera, circle } = family
+  must(await setRole(arjun.call, circle, meera.id, 'member'))
+  await world.settle()
+  for (const { call } of [arjun, kavya])
+    expect(must(await seePost(call, postId))).toMatchObject({ forChild: { name: KAVYA.name } })
 })
 
 it('when the circle closes that the profile was made in, the cousins still see for which child it is', async () => {
