@@ -224,7 +224,7 @@ Both are `ai_not_allowed` when the writer hasn't said yes to AI. For a translati
 
 ## Memories
 
-- A memory gathers posts, stories, letters and files under one title. Putting something in it never shows it to anybody new: each person sees only what they could open by itself. `someForOthers` says that something is hidden, though not what.
+- A memory gathers posts, stories, letters and files under one title. Putting something in it never shows it to anybody new: each person sees only what they could open by itself. `someForOthers` says that something is hidden, though not what. It never counts what was made for a child.
 - What waits for "Yes, that's them" is not even hinted at to the person it waits for.
 - `PUT /memories/:memoryId` takes everything at once. What is left out is taken out of the memory, and a file that is left out is deleted. So it needs the `changedAt` that `seeMemory` gave. When it has changed since, on another phone, the answer is `409 look_again` and nothing changes: get it again, show it, and let them decide.
 

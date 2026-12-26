@@ -28,6 +28,8 @@ export interface Played {
   local: Awaited<ReturnType<ReturnType<typeof startsLocally>>>
   arjun: Phone
   other: Phone
+  /** Since somebody was asked whose child it is. Then the admins hear of it. */
+  aWeekGoesBy: () => Promise<void>
   /** Everything printed so far, as emails are. */
   printed: () => string
   /** With PHOTOS=folder, a picture of each step goes there. */
@@ -50,7 +52,10 @@ export function playsWithTwoPhones(name: string, { admin }: { admin?: NewAccount
     const kept = admin ? 'folder' : 'memory'
     const local = await start({ DATABASE: kept, FILES: kept, WEB_ORIGIN: origin })
     // The settings name them by an id, which they have only once they signed up.
-    if (admin) await local.restart({ ADMINS: must(await local.browser()('signUp', admin)).id })
+    const admins = admin ? { ADMINS: must(await local.browser()('signUp', admin)).id } : {}
+    if (admin) await local.restart(admins)
+    const aWeekGoesBy = () =>
+      local.restartsAfter("update child_asked set asked_at = asked_at - interval '7 days'", admins)
     await startDesign(DESIGN, port, local.url())
     const phone = async (): Promise<Phone> => {
       const tab = await startChrome(...FAKE_MICROPHONE)
@@ -68,7 +73,7 @@ export function playsWithTwoPhones(name: string, { admin }: { admin?: NewAccount
       const file = `${name} ${String(n).padStart(2, '0')} ${who} ${what}.png`.replaceAll(/[ ,]+/g, '-')
       if (PHOTOS) await (who === 'Arjun' ? arjun : other).photo(join(PHOTOS, file))
     }
-    played = { printed, origin, local, arjun, other, told }
+    played = { aWeekGoesBy, printed, origin, local, arjun, other, told }
   }, 90_000)
 
   return () => {

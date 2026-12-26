@@ -1,5 +1,5 @@
 import type { CircleId, Input, Newcomer, PersonId } from '@anvaya/shared'
-import { isAllowedIn, isHiddenFrom, isNewTo, isParentOf } from '../../access/children-here'
+import { isAllowedIn, isHiddenFrom, isKnownIn, isNewTo, isParentOf } from '../../access/children-here'
 import { nameFor } from '../../access/safe'
 import { tellNew } from '../../access/sight'
 import type { DatabasePort } from '../../integrations/ports'
@@ -57,6 +57,7 @@ export function createNewcomers(db: DatabasePort) {
                 json_build_object('id', circle.id, 'name', ${nameFor('circle', '$1')}) as circle,
                 case when ${isThere('$1')} then
                   json_build_object('personId', person.id, 'name', ${nameFor('person', '$1')}) end as person,
+                ${isKnownIn('child.id', 'circle.id')} as "isChildKnown",
                 coalesce(${said('$1')}, false) as "saidYes", not coalesce(${said('$1')}, (select is_them from member_confirmation no where no.circle_id = place.circle_id
                   and no.person_id = place.person_id and no.said_by = $1 and no.said_themselves), true) as "isLater",
                 ${isThere('$1')} and place.was_here_before and person.login_id is not null and not exists (

@@ -225,7 +225,8 @@ export function createAnvaya(outside: Ports, settings: Settings): Anvaya {
   const tags = createTags({ db: database, safety })
   const words = createWords(database, jobs)
   const theatre = createTheatre(database, jobs)
-  const children = createChildren({ ...common, now, jobs, theatre, stories, waysIn: passkeys.waysIn })
+  const forChildren = { ...common, now, wake, tellDoubt: noteWaiting }
+  const children = createChildren({ ...forChildren, jobs, theatre, stories, waysIn: passkeys.waysIn })
   const voices = createVoices({ ...settings, db: database, media, trash })
   const readings = createReadings({ ...settings, db: database, playLink, shelf, trash, wake })
   const consent = createConsent({ ...settings, db: database, jobs, trash, wake })
@@ -276,6 +277,7 @@ export function createAnvaya(outside: Ports, settings: Settings): Anvaya {
   )
   addCallbacks(app, ai.speech, jobs)
   const tick = async () => {
+    await children.whose.askAdmins().catch(settings.report)
     await work(everyMinute)
     await media.clearLateUploads().catch(settings.report)
     await helper.clearEnded().catch(settings.report)

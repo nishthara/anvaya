@@ -22,9 +22,20 @@ export interface ChildPlace {
   waitsFor: Named[]
   /** False when only the other parent is in it. Then its name is all there is to see, and it leads nowhere. */
   amIn: boolean
+  /** The other parent, who has said yes to being one, is in it. */
+  isOtherThere: boolean
+  /** Why others there don't see the child yet, or `known`. For `asked`, say only that it waits: we never say that somebody said no. */
+  parentIs: ChildCircle['parentIs']
+  /** Whom the parents have asked there. */
+  asked: Named[]
+  /**
+   * Who can say there that this is their parent. Empty where nobody has to, and where they aren't themselves. Whoever
+   * can't see the child there yet can't be asked either.
+   */
+  mayBeAsked: { personId: PersonId; name: string }[]
 }
 
-export type ChildCirclesTrouble = 'without_children' | 'parents_full' | 'last_parent' | PageTrouble
+export type ChildCirclesTrouble = 'without_children' | 'parents_full' | 'last_parent' | 'asked_enough' | PageTrouble
 interface Did {
   isWorking: boolean
   trouble: ChildCirclesTrouble | null
@@ -47,6 +58,11 @@ export interface ChildCirclesFlow extends Flow<ChildCirclesState> {
   allow: (circleId: CircleId) => Promise<boolean>
   /** Say before that people there no longer see the nickname or what was posted for the child, and what stays. */
   keepOut: (circleId: CircleId) => Promise<boolean>
+  /**
+   * Asks somebody there to say that this is their parent. Without an `other` parent, ask first who looks after the child.
+   * What they choose is kept nowhere: it leads to `askParent` or to this. Say before that they will read the nickname.
+   */
+  askWhoseChild: (circleId: CircleId, personId: PersonId) => Promise<boolean>
   /** Say before that they can then decide as much as this one, and that nobody can put them out again. */
   askParent: (personId: PersonId) => Promise<boolean>
   /** Until they have answered. */
@@ -59,14 +75,23 @@ const TROUBLE: Partial<Record<Refused, ChildCirclesTrouble>> = {
   circle_without_children: 'without_children',
   parents_full: 'parents_full',
   last_parent: 'last_parent',
+  too_many_tries: 'asked_enough',
 }
 const whyNot = (error: Refused): ChildCirclesTrouble => TROUBLE[error] ?? troubleWith(error)
 
-function placeOf(me: PersonId, mine: Set<CircleId>, { circleId, name, waitsFor, ...yes }: ChildCircle): ChildPlace {
+const NOBODY_ASKED = { parentIs: null, asked: [], mayBeAsked: [], isOtherThere: false }
+const CAN_BE_ASKED: ChildCircle['parentIs'][] = ['to_ask', 'asked', 'from_before']
+
+function placeOf(
+  me: PersonId,
+  mine: Set<CircleId>,
+  { circleId, name, waitsFor, parentIs, asked, ...yes }: ChildCircle,
+): ChildPlace {
   const waits = yes.saidYes ? 'waits_for_other' : 'waits_for_me'
   return {
     ...{ circleId, name, is: yes.isAllowed ? 'allowed' : waits, amIn: mine.has(circleId) },
     waitsFor: waitsFor.filter(({ personId }) => personId !== me),
+    ...{ parentIs, asked, mayBeAsked: [], isOtherThere: false },
   }
 }
 
@@ -77,7 +102,14 @@ function placesOf(me: PersonId, circles: Circle[], said: ChildCircle[]): ChildPl
   return [
     ...said.map((one) => placeOf(me, new Set(circles.map(({ id }) => id)), one)),
     ...others.map(({ id, name, withoutChildren }): ChildPlace => {
-      return { circleId: id, name, is: withoutChildren ? 'without_children' : 'out', waitsFor: [], amIn: true }
+      return {
+        circleId: id,
+        name,
+        is: withoutChildren ? 'without_children' : 'out',
+        waitsFor: [],
+        amIn: true,
+        ...NOBODY_ASKED,
+      }
     }),
   ]
 }
@@ -94,16 +126,37 @@ export function createChildCircles(call: Call, childId: ChildId, everyMs?: numbe
   const did = hold<Did>({ isWorking: false, trouble: null })
   const steppedBack = hold<string | null>(null)
   const page = createPage(async () => {
+    const arriving = call('seeNewcomers', {})
     const all = await together(
       ...[call('seeProfile', {}), call('seeCircles', {}), call('seeChild', { childId })],
       ...[call('seeChildCircles', { childId }), call('seeParents', { childId })],
     )
     if (!all.ok) return all
+    const newcomers = await arriving
+    const isNewIn = (circleId: CircleId, id: PersonId) =>
+      newcomers.ok &&
+      newcomers.data.items.some(
+        ({ child: one, circle, person }) => one.id === childId && circle.id === circleId && person?.personId === id,
+      )
     const [me, { items: circles }, child, { items: said }, { items: parents }] = all.data
     const members = membersOf(circles)
     const called = <T extends Named>(one: T): T => ({ ...one, name: nameIn(members, one) })
     const other = parents.map(called).find(({ personId }) => personId !== me.id) ?? null
-    const places = placesOf(me.id, circles, said).map((one) => ({ ...one, waitsFor: one.waitsFor.map(called) }))
+    const isOtherThere = ({ circleId }: ChildPlace) =>
+      other?.hasAgreed === true &&
+      circles.some(({ id, members: there }) => id === circleId && there.some((one) => one.id === other.personId))
+    const mayBeAsked = ({ circleId, parentIs, asked }: ChildPlace) => {
+      if (!CAN_BE_ASKED.includes(parentIs)) return []
+      const there = circles.find(({ id }) => id === circleId)?.members ?? []
+      const known = [...asked, ...parents].map(({ personId }) => personId)
+      return whoMayBeAsked(me.id, there).filter(
+        ({ personId }) => !known.includes(personId) && !isNewIn(circleId, personId),
+      )
+    }
+    const places = placesOf(me.id, circles, said).map((one) => ({
+      ...{ ...one, waitsFor: one.waitsFor.map(called), asked: one.asked.map(called), mayBeAsked: mayBeAsked(one) },
+      isOtherThere: isOtherThere(one),
+    }))
     return { ok: true, data: { me, child, places, other, mayAsk: other ? [] : whoMayBeAsked(me.id, members) } }
   }, everyMs)
   const state = madeOf([page, did, steppedBack], (): ChildCirclesState => {
@@ -137,6 +190,7 @@ export function createChildCircles(call: Call, childId: ChildId, everyMs?: numbe
     kept: page.kept,
     allow: (circleId) => does(() => call('allowChild', { childId, circleId })),
     keepOut: (circleId) => does(() => call('keepChildOut', { childId, circleId })),
+    askWhoseChild: (circleId, personId) => does(() => call('askWhoseChild', { childId, circleId, personId })),
     askParent: (personId) => does(() => call('askParent', { childId, personId })),
     async takeBackAsking() {
       const seen = page.now()
