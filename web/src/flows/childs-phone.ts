@@ -44,8 +44,8 @@ export function createChildsPhone(kept: Kept): ChildsPhone {
   return {
     now: state.now,
     watch: state.watch,
-    listenIn: (call) => async (name, input) => {
-      const result = await call(name, input)
+    listenIn: (call) => async (name, input, as) => {
+      const result = await call(name, input, as)
       if (result.ok) {
         if (name === 'openChildView') set(true)
         if (name === 'leaveChildView') set(false)

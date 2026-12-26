@@ -99,13 +99,13 @@ function Write({ state, flow, back }: Props & { back: string }) {
         <ToWhom state={state} flow={flow} />
         <WhichChild {...state} choose={flow.chooseChild} step="post.child" />
         <When state={state} choose={flow.when} />
+        {isPost(state) && (
+          <details className="help">
+            <summary data-step="post.happened">{copy.post.addDate}</summary>
+            <WhenHappened was={state.happened} change={flow.happenedIn} />
+          </details>
+        )}
       </fieldset>
-      {isPost(state) && (
-        <details className="help">
-          <summary data-step="post.happened">{copy.post.addDate}</summary>
-          <WhenHappened was={state.happened} change={flow.happenedIn} />
-        </details>
-      )}
       <Send state={state} flow={flow} />
     </Page>
   )
@@ -138,7 +138,7 @@ function Panel({ way, state, flow }: Props & { way: Way }) {
   )
 }
 
-function Words({ way, state: { words }, flow }: Props & { way: Way }) {
+function Words({ way, state: { words, sending }, flow }: Props & { way: Way }) {
   const copy = useWords()
   return (
     <label className="col tight">
@@ -147,6 +147,7 @@ function Words({ way, state: { words }, flow }: Props & { way: Way }) {
         className="field"
         placeholder={way === 'write' ? copy.post.placeholder : ''}
         value={words}
+        readOnly={sending}
         onChange={({ target }) => {
           flow.write(target.value)
         }}

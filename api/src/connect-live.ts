@@ -17,10 +17,11 @@ import type { OpenDatabase } from './integrations/supabase'
 /** The real services. Every setting is checked here, before anything is asked of anybody. */
 
 /** Changes no tables. Only `npm run migrate` does that. */
-export function connectDatabase(settings: Settings): OpenDatabase {
+export function connectDatabase(settings: Settings, hear?: (notice: string) => void): OpenDatabase {
   return createSupabaseDatabase({
     url: neededAddress(settings, 'DATABASE_URL', 'postgresql'),
     certificate: settingOr(settings, 'DATABASE_CA', ''),
+    hear,
   })
 }
 

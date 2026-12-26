@@ -1,11 +1,12 @@
 import type { CircleId, Output, PersonId, RequestInput, ThreadId } from '@anvaya/shared'
 import { createAfterAsking } from './after-asking'
+import { createAsChosen } from './as-chosen'
 import { belongsTo, placesFor } from './ask-start'
 import type { AskFlow, AskNeeds, AskState } from './ask-state'
 import { askTrouble, troubleThere, uploadTrouble } from './ask-trouble'
 import { askable, firstOf } from './askable'
 import type { Askable } from './askable'
-import { asForChild, childrenFor, sayYesTo, whereNotAllowed } from './for-child'
+import { asForChild, childrenFor, sayYesTo, whyNotAsked } from './for-child'
 import { hold } from './held'
 import { newcomerTrouble, readNewcomer } from './newcomer'
 import type { Newcomer } from './newcomer'
@@ -34,6 +35,14 @@ export function createAsk({ call, put, listen, sound, start = {} }: AskNeeds): A
   const change = (more: Partial<Asking>) => {
     const before = state.now()
     if (before.show === 'question') state.set({ ...before, ...more })
+  }
+  const isSending = () => {
+    const now = state.now()
+    return now.show === 'question' && now.sending
+  }
+  /** Nothing of it changes while it goes. */
+  const changeIt = (more: Partial<Asking>) => {
+    if (!isSending()) change(more)
   }
   const changeSent = (more: Partial<Sent>) => {
     const before = state.now()
@@ -114,7 +123,7 @@ export function createAsk({ call, put, listen, sound, start = {} }: AskNeeds): A
         ? await uploads.use(heard.recording, (audioId) => send({ kind: 'audio', audioId }))
         : await send({ kind: 'text', text: words.trim() })
     if (!asked.ok && asked.error === 'child_not_allowed_here' && forChild !== null && myId !== null)
-      change({ notAllowed: await whereNotAllowed(call, { childId: forChild, me: myId }, [circleId]) })
+      change({ notAllowed: await whyNotAsked(call, { childId: forChild, me: myId }, who) })
     if (asked.ok) showSent(who, asked.data)
     else change({ sending: false, trouble: (asked.uploading ? uploadTrouble : troubleOf(byLink))(asked.error) })
   }
@@ -162,18 +171,29 @@ export function createAsk({ call, put, listen, sound, start = {} }: AskNeeds): A
     const added = await call('addMember', { circleId, ...newcomer })
     if (added.ok) {
       const who = askable(place, added.data, true)
-      change({ people: [...before.people, who], who, trouble: null, adding: { is: 'no' } })
+      change({ people: [...before.people, who], adding: { is: 'no' } })
+      changeIt({ who, trouble: null })
     } else change({ adding: { is: 'refused', trouble: newcomerTrouble(added.error) } })
   }
 
   async function send(): Promise<void> {
     const asking = state.now()
     if (asking.show !== 'question' || asking.sending || !asking.who || !isReady(asking)) return
+    asChosen.press()
     player.stop()
     change({ sending: true, trouble: null, notAllowed: [] })
     if (asking.instead) await handOver(asking.who)
     else await ask(asking, asking.who)
   }
+
+  const asChosen = createAsChosen({
+    ...{ isSending, send, change, troubleOf: askTrouble },
+    chosen() {
+      const now = state.now()
+      if (now.show !== 'question' || !isReady(now)) return null
+      return [now.who, now.forChild, now.words, now.recorder.is === 'recorded' ? now.recorder : null]
+    },
+  })
 
   return {
     now: state.now,
@@ -186,25 +206,25 @@ export function createAsk({ call, put, listen, sound, start = {} }: AskNeeds): A
       for (const leave of watching.splice(0)) leave()
     },
     choose(who) {
-      change({ who, trouble: null, notAllowed: [] })
+      changeIt({ who, trouble: null, notAllowed: [] })
     },
     add,
     chooseChild(forChild) {
-      change({ forChild, trouble: null, notAllowed: [] })
+      changeIt({ forChild, trouble: null, notAllowed: [] })
     },
     async allowChild() {
       const now = state.now()
-      if (now.show !== 'question' || now.sending || now.forChild === null) return
-      const said = await sayYesTo(call, now.forChild, now.notAllowed)
-      if (said?.ok) await send()
-      else if (said) change({ trouble: askTrouble(said.error) })
+      if (now.show !== 'question' || now.forChild === null) return
+      const { forChild, notAllowed } = now
+      await asChosen.after(() => sayYesTo(call, forChild, notAllowed))
     },
     write(words) {
-      change({ words })
+      changeIt({ words })
     },
-    record() {
+    async record() {
+      if (isSending()) return
       player.stop()
-      return recorder.start()
+      await recorder.start()
     },
     stop: recorder.stop,
     playBack() {
@@ -213,17 +233,15 @@ export function createAsk({ call, put, listen, sound, start = {} }: AskNeeds): A
     },
     quiet: player.stop,
     recordAgain() {
+      if (isSending()) return
       player.stop()
       uploads.forget()
       recorder.put(null)
     },
     send,
     stopQuestion: after.stop,
-    async agree() {
-      const agreed = await call('agree', {})
-      if (agreed.ok) await send()
-      else change({ trouble: askTrouble(agreed.error) })
-    },
+    agree: () => asChosen.after(() => call('agree', {})),
+    signedIn: asChosen.signedIn,
     async invite() {
       const sent = state.now()
       if (sent.show !== 'sent' || sent.invitation.is === 'making') return

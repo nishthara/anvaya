@@ -114,6 +114,20 @@ describe('npm run migrate', () => {
     SLOW,
   )
 
+  it(
+    'passes on what a migration says, and not what Postgres says about a table that is there already',
+    async () => {
+      const says = `do $$ begin raise notice 'Somebody has to look at this'; end $$;`
+      await put('0001_table.sql', `create table seen (what text); create table if not exists seen (what text); ${says}`)
+      const { code, output } = await mine()
+      expect(code).toBe(0)
+      expect(output).toContain('Somebody has to look at this')
+      expect(output).not.toContain('skipping')
+      expect((await mine()).output).not.toContain('skipping')
+    },
+    SLOW,
+  )
+
   it.each(['changed', 'renamed', 'numbered twice'])(
     'refuses before it does anything when a file was %s',
     async (what) => {

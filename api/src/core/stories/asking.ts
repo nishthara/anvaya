@@ -138,7 +138,7 @@ export function createAsking(needs: AskingNeeds, describe: Describe) {
       const question = { asker, tellerId, circleId, withoutJoining, byLink, childId: forChildId, sending }
       const save = async (tx: DatabasePort) => {
         // Before anything else is held, as wherever something is made for a child.
-        const notForChild = await whyNotForChild(tx, asker, { forChildId, circleIds: [circleId] })
+        const notForChild = await whyNotForChild(tx, asker, { forChildId, circleIds: [circleId], to: tellerId })
         if (notForChild) return notForChild
         if (!(await isStillIn(tx, asker, [circleId]))) return 'not_found'
         if (gatheringId) await holdWholeGathering(tx, gatheringId)
@@ -176,7 +176,7 @@ export function createAsking(needs: AskingNeeds, describe: Describe) {
       const { circleId, childId: forChildId } = before
       const save = async (tx: DatabasePort) => {
         // As when it was asked. Once the profile has gone, it is for nobody in particular.
-        const notForChild = await whyNotForChild(tx, asker, { forChildId, circleIds: [circleId] })
+        const notForChild = await whyNotForChild(tx, asker, { forChildId, circleIds: [circleId], to: tellerId })
         if (notForChild === 'child_not_allowed_here') return notForChild
         const childId = notForChild === null ? forChildId : null
         if (!(await stillMay(tx, asker, 'hand_over', { kind: 'thread', id: threadId }))) return 'not_found'

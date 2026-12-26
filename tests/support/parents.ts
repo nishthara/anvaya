@@ -49,6 +49,28 @@ export const stepBack = (call: Call, childId: string) => send<object>(call, 'ste
 export const keepOutChildren = (call: Call, { id }: Home, withoutChildren = true) =>
   send<Circle>(call, 'changeCircle', { circleId: id, withoutChildren })
 
+/** Somebody who came into a circle after a parent's yes, and can't see the child there yet. */
+export interface Newcomer {
+  id: string
+  child: { id: string; name: string }
+  circle: { id: string; name: string }
+  person: Named | null
+  saidYes: boolean
+  isLater: boolean
+  isUnconfirmed: boolean
+  waitsFor: Named[]
+}
+export const seeNewcomers = (call: Call) => send<List<Newcomer>>(call, 'seeNewcomers', {})
+export const letNewcomerSee = (call: Call, childId: string, newcomerId: string) =>
+  send<object>(call, 'letNewcomerSee', { childId, newcomerId })
+export const keepFromNewcomer = (call: Call, childId: string, newcomerId: string) =>
+  send<object>(call, 'keepFromNewcomer', { childId, newcomerId })
+/** Says yes to everybody who is new to this child, as this parent. */
+export async function letsAllSee(call: Call, childId: string): Promise<void> {
+  for (const { id, child, person } of must(await seeNewcomers(call)).items)
+    if (child.id === childId && person) must(await letNewcomerSee(call, childId, id))
+}
+
 export const BUJJI = { name: 'Bujji', ageBand: AGE_BANDS[1], iAmTheirGuardian: true }
 
 export interface TwoCircles extends SafeFamily {

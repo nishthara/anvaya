@@ -124,6 +124,14 @@ const isSomebodyThere = ({ chosen, to, reader }: Writing) =>
 /** Is there something to send, and somebody to send it to? */
 export function isReadyToPost(now: Writing): boolean {
   const { words, recorder, files, reading } = now
-  if (!isSomebodyThere(now) || recorder.is === 'recording' || reading.is === 'sending') return false
+  // Also while the phone asks whether it may, because a recording can begin at any moment then.
+  const isListening = recorder.is === 'asking' || recorder.is === 'recording'
+  if (!isSomebodyThere(now) || isListening || reading.is === 'sending') return false
   return words.trim() !== '' || recorder.is === 'recorded' || files.length > 0
 }
+
+/** All that somebody who presses "send" sees of it, for `createAsChosen`. */
+export const whatGoes = ({ to, reader, chosen, when, forChild, words, recorder, files, happened }: Writing) => [
+  ...[to, reader?.personId, chosen.join(), JSON.stringify(when), forChild, words, JSON.stringify(happened)],
+  ...[recorder.is === 'recorded' ? recorder.recording : null, files.map(({ key }) => key).join()],
+]
