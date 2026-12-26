@@ -223,7 +223,7 @@ export { handOverStories } from './deleting'
 export { keepBackQuestionsFor } from './keeping-back'
 export { circlesWithNews } from './news'
 export { A_QUESTION_HAS_OPENED } from './opening'
-export { LINKS_DAILY_MAX, stopLinksOf } from './links'
+export { endLinksIn, LINKS_DAILY_MAX, stopLinksOf } from './links'
 export type { LinksMax } from './links'
 
 export type Answered = Refusal | 'saved' | 'recording_missing' | 'link_used'
