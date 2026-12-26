@@ -68,12 +68,44 @@ describe('deleting a circle', () => {
       ['wrong_credentials', 'wrong'],
       ['too_many_tries', 'too_many_tries'],
       ['not_found', 'not_found'],
-      ['offline', 'offline'],
     ] as const) {
       const { flow } = await opened({ closeCircle: no(error) })
       expect(await flow.remove({ name: 'Raman family', password: 'murukku' })).toBe(false)
       expect(flow.now()).toMatchObject({ show: 'ask', trouble, isWorking: false })
     }
+  })
+
+  it.each([true, false])(
+    'says when the answer got lost, and looks first when asked again (deleted: %s)',
+    async (is) => {
+      const { flow, answers, sent } = await opened({ closeCircle: no('offline') })
+      const typed = { name: 'Raman family', password: 'murukku' }
+      expect(await flow.remove(typed)).toBe(false)
+      expect(flow.now()).toMatchObject({ show: 'ask', trouble: 'not_known' })
+      // Still nobody there, so it is as unknown as before, and is not sent again.
+      expect(await flow.remove(typed)).toBe(false)
+      expect(flow.now()).toMatchObject({ show: 'ask', trouble: 'not_known' })
+      answers.seeClosedCircles = is ? list(RAMAN) : list()
+      answers.closeCircle = is ? no('not_found') : done
+      expect(await flow.remove(typed)).toBe(true)
+      expect(flow.now()).toEqual({ show: 'deleted', name: 'Raman family' })
+      expect(sent()).toHaveLength(is ? 1 : 2)
+    },
+  )
+
+  it('finds out by itself, once the page looks again', async () => {
+    const { flow, answers } = await opened({ closeCircle: no('offline') })
+    await flow.remove({ name: 'Raman family', password: 'murukku' })
+    Object.assign(answers, { seeClosedCircles: list(RAMAN), seeCircle: no('not_found') })
+    await flow.open()
+    expect(flow.now()).toEqual({ show: 'deleted', name: 'Raman family' })
+  })
+
+  it('nothing has changed when the proof was never asked for', async () => {
+    const { flow, sent } = await opened({ seeWaysIn: yes({ hasPassword: false }), startProof: no('offline') })
+    expect(await flow.remove({ name: 'Raman family' })).toBe(false)
+    expect(flow.now()).toMatchObject({ trouble: 'offline' })
+    expect(sent()).toEqual([])
   })
 })
 
@@ -99,5 +131,20 @@ describe('deleted circles', () => {
     const { flow } = await page({ bringCircleBack: no('too_many_circles') })
     expect(await flow.bringBack('raman' as never)).toBe(false)
     expect(flow.now()).toMatchObject({ data: { circles: [RAMAN], did: { is: 'too_many_circles' } } })
+  })
+
+  it('say when the answer got lost, and that it is back once it turns out to be', async () => {
+    const { flow, answers } = await page({ bringCircleBack: no('offline') })
+    expect(await flow.bringBack('raman' as never)).toBe(false)
+    expect(flow.now()).toMatchObject({ data: { did: { is: 'not_known' } } })
+    Object.assign(answers, { bringCircleBack: no('not_found'), seeCircle: yes({ id: 'raman' }) })
+    expect(await flow.bringBack('raman' as never)).toBe(true)
+    expect(flow.now()).toMatchObject({ data: { did: { is: 'back' } } })
+  })
+
+  it('that can’t be brought back any more say so', async () => {
+    const { flow } = await page({ bringCircleBack: no('not_found'), seeCircle: yes({ id: 'raman' }) })
+    expect(await flow.bringBack('raman' as never)).toBe(false)
+    expect(flow.now()).toMatchObject({ data: { did: { is: 'not_found' } } })
   })
 })
