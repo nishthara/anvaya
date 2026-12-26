@@ -233,7 +233,7 @@ export function createPosting({ call, put, listen, sound, start = {} }: PostingN
       changeIt(() => ({ words }))
     },
     async record() {
-      if (isSending()) return
+      if (!writing() || isSending()) return
       player.stop()
       await recorder.start()
     },

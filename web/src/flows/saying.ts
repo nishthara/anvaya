@@ -5,7 +5,7 @@ import { hold } from './held'
 import type { Flow } from './held'
 import { createPlayer } from './player'
 import type { PlayerState, Sound } from './player'
-import { createRecorder } from './recorder'
+import { createRecorder, isListening } from './recorder'
 import type { Listen, RecorderState } from './recorder'
 import { createUploads } from './upload'
 
@@ -51,9 +51,6 @@ interface SayingFlow extends Flow<Saying> {
   close: () => void
 }
 
-/** Also while the phone still asks whether it may, because a recording can begin at any moment then. */
-const isListening = ({ is }: RecorderState) => is === 'asking' || is === 'recording'
-
 /** A recording also needs their yes or no to AI. */
 export const isReadyToAdd = ({ recorder, words, aiAllowed }: Pick<Saying, 'recorder' | 'words' | 'aiAllowed'>) =>
   recorder.is === 'recorded' ? aiAllowed !== null : !isListening(recorder) && words.trim() !== ''
@@ -62,8 +59,8 @@ export const isReadyToAdd = ({ recorder, words, aiAllowed }: Pick<Saying, 'recor
 export const whatIsSaid = (now: Saying) =>
   isReadyToAdd(now) ? [now.recorder.is === 'recorded' ? now.recorder : null, now.words, now.aiAllowed] : null
 
-/** While it `isSending`, nothing of what they said changes. */
-export function createSaying({ call, put, listen, sound }: SayingNeeds, isSending: () => boolean): SayingFlow {
+/** Once it `isClosed`, which it also is while it goes, nothing of what they said changes. */
+export function createSaying({ call, put, listen, sound }: SayingNeeds, isClosed: () => boolean): SayingFlow {
   const player = createPlayer(sound)
   const uploads = createUploads(call, put)
   let secondsAllowed = 0
@@ -110,10 +107,10 @@ export function createSaying({ call, put, listen, sound }: SayingNeeds, isSendin
     },
     acts: {
       write(words) {
-        if (!isSending()) change({ words })
+        if (!isClosed()) change({ words })
       },
       async record() {
-        if (isSending()) return
+        if (isClosed()) return
         player.stop()
         await recorder.start()
       },
@@ -124,13 +121,13 @@ export function createSaying({ call, put, listen, sound }: SayingNeeds, isSendin
       },
       quiet: player.stop,
       recordAgain() {
-        if (isSending()) return
+        if (isClosed()) return
         player.stop()
         uploads.forget()
         recorder.put(null)
       },
       allowAi(aiAllowed) {
-        if (!isSending()) change({ aiAllowed })
+        if (!isClosed()) change({ aiAllowed })
       },
     },
   }

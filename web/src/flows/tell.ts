@@ -249,7 +249,7 @@ export function createTell({ call, threadId, drafts, put, listen, sound }: TellN
     },
     quiet: player.stop,
     async record() {
-      if (isSending()) return
+      if (state.now().show !== 'question' || isSending()) return
       player.stop()
       await recorder.start()
     },
