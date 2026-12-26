@@ -4,7 +4,16 @@ import { addressOf } from '../access/network'
 import type { Stories } from '../core/stories'
 import type { Identity } from '../identity'
 import { AppError } from './app-error'
-import { linkTokenFrom, sessionTokenFrom } from './session'
+import { believedHere, linkTokenFrom, sessionTokenFrom } from './session'
+
+const LOOKS = ['GET', 'HEAD']
+
+/** Before anything else happens, so that nothing is read, counted or changed for somebody who didn't begin it. */
+function refuseSomebodyElses(request: Request, caller: Caller): void {
+  const believed = believedHere(request)
+  if (believed === null || LOOKS.includes(request.method) || caller.kind !== 'member') return
+  if (believed !== caller.personId) throw new AppError('somebody_else_here')
+}
 
 export interface IdentifyNeeds {
   identity: Pick<Identity, 'identify'>
@@ -19,6 +28,7 @@ export interface IdentifyNeeds {
 export function createIdentify({ identity, stories, guessing }: IdentifyNeeds) {
   return async (request: Request): Promise<Caller> => {
     const caller = await identity.identify(sessionTokenFrom(request))
+    refuseSomebodyElses(request, caller)
     const linkToken = linkTokenFrom(request)
     if (linkToken === null || caller.kind === 'child') return caller
 
