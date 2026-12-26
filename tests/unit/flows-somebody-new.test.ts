@@ -1,7 +1,15 @@
-import { describe, expect, it } from 'vitest'
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { loadHome } from '../../web/src/flows/home'
 import { createSomebodyNew } from '../../web/src/flows/somebody-new'
 import { no, scripted, yes } from '../support/flows'
+
+/** Waits don't take any time here. */
+beforeEach(() => {
+  vi.useFakeTimers({ shouldAdvanceTime: true, advanceTimeDelta: 200 })
+})
+afterEach(() => {
+  vi.useRealTimers()
+})
 
 const list = (...items: unknown[]) => yes({ items, next: null })
 const done = yes({ done: true })
@@ -120,6 +128,21 @@ describe('one card for somebody new', () => {
     await later.flow.answer(later.first(), 'not_now')
     expect(later.answered()).toEqual([['keepFromNewcomer', about('k')]])
     expect(later.page().did).toMatchObject({ is: 'not_now' })
+  })
+
+  it('takes no second quick tap, meant for the first person, as an answer about the next one', async () => {
+    const both = [member('suresh', 'Suresh'), member('ravi', 'Ravi')]
+    const { flow, page, answers, answered, first } = await looks(both, [isNew('suresh'), isNew('ravi')])
+    answers.seeNewcomers = list(isNew('ravi'))
+    const answering = flow.answer(first(), 'yes')
+    await vi.waitFor(() => {
+      expect(page().cards).toMatchObject([{ personId: 'ravi' }])
+    })
+    expect(page().isWorking).toBe(true)
+    expect(await flow.answer(first(), 'yes')).toBe(false)
+    expect(await answering).toBe(true)
+    expect(page().isWorking).toBe(false)
+    expect(answered()).toEqual([['letNewcomerSee', about('k')]])
   })
 
   it('looks again when they have left meanwhile', async () => {
