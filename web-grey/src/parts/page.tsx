@@ -94,6 +94,21 @@ function Gone() {
   )
 }
 
+function OtherWaysIn() {
+  const copy = useWords()
+  return (
+    <>
+      <Link to="/come-back" className="plain" data-step="come-back.open">
+        {copy.comeBack.open}
+      </Link>
+      <p className="small soft middle">{copy.signIn.newHere}</p>
+      <Link to="/sign-up" className="plain" data-step="sign-up.open">
+        {copy.signUp.open}
+      </Link>
+    </>
+  )
+}
+
 /** While something loads, or when it can't be shown. Whoever is signed out signs in here, and stays where they were going. */
 export function NotNow({ show, again }: { show: 'loading' | 'gone' | PageTrouble; again: () => void }) {
   const copy = useWords()
@@ -108,14 +123,7 @@ export function NotNow({ show, again }: { show: 'loading' | 'gone' | PageTrouble
     return (
       <Page title={copy.signIn.title}>
         <p className="soft">{copy.signIn.text}</p>
-        <SignInForm done={again} />
-        <Link to="/come-back" className="plain" data-step="come-back.open">
-          {copy.comeBack.open}
-        </Link>
-        <p className="small soft middle">{copy.signIn.newHere}</p>
-        <Link to="/sign-up" className="plain" data-step="sign-up.open">
-          {copy.signUp.open}
-        </Link>
+        <SignInForm done={again} below={<OtherWaysIn />} />
       </Page>
     )
   }
