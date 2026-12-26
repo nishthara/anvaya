@@ -56,17 +56,21 @@ function About({ one }: { one: AdminCase }) {
           </>
         )}
       </p>
-      <section className="card outlined">
-        <h2>{reasons}</h2>
-        {one.reasons.length === 0 && <p className="soft">{noReasons}</p>}
-        <ul>
-          {one.reasons.map((why) => (
-            <li key={why}>{reason[why]}</li>
-          ))}
-        </ul>
-        {one.heldBefore > 0 && <p className="small soft">{heldBefore({ count: one.heldBefore })}</p>}
-        {one.inYourCircle && <p className="small soft">{inYourCircle}</p>}
-      </section>
+      {one.why === 'taken_down' ? (
+        one.inYourCircle && <p className="small soft">{inYourCircle}</p>
+      ) : (
+        <section className="card outlined">
+          <h2>{reasons}</h2>
+          {one.reasons.length === 0 && <p className="soft">{noReasons}</p>}
+          <ul>
+            {one.reasons.map((why) => (
+              <li key={why}>{reason[why]}</li>
+            ))}
+          </ul>
+          {one.heldBefore > 0 && <p className="small soft">{heldBefore({ count: one.heldBefore })}</p>}
+          {one.inYourCircle && <p className="small soft">{inYourCircle}</p>}
+        </section>
+      )}
     </>
   )
 }

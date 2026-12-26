@@ -1,6 +1,7 @@
-import type { Check, ForChild, Letter, Media, Memory, Named, Post, SafetyThing } from '@anvaya/shared'
+import type { Check, CircleId, ForChild, Letter, Media, Memory, Named, Post, SafetyThing } from '@anvaya/shared'
+import { useState } from 'react'
 import type { ReactNode } from 'react'
-import { canTakeBack, nameIn, useSounds, useThing } from '../../../web/src/flows'
+import { canTakeBack, nameIn, useSounds, useTakingDown, useThing } from '../../../web/src/flows'
 import type { Stopped, Thing, ThingPage, Which } from '../../../web/src/flows'
 import { useLanguage, useWords } from '../copy'
 import type { Said } from '../copy'
@@ -11,20 +12,50 @@ import { Files } from '../parts/files'
 import type { Sounds } from '../parts/files'
 import { AboutLetter } from '../parts/letter'
 import { MyPost, Trouble } from '../parts/mine'
+import { OutOfCircle } from '../parts/out-of-circle'
 import { NotNow, Page } from '../parts/page'
 import { SomethingWrong } from '../parts/something-wrong'
+import { IsOut, TakingOut } from '../parts/taking-out'
+import type { Taking } from '../parts/taking-out'
 import { WhoSees } from '../parts/who-sees'
 import { Link } from '../router'
 
-type Seen = Pick<ThingPage, 'me' | 'members'> & { sounds: Sounds; again: () => void }
+type Seen = Pick<ThingPage, 'me' | 'members' | 'circles'> & {
+  sounds: Sounds
+  again: () => void
+  /** What they can take out of a circle here. `loading` until that is known, or null when they can't. */
+  taking: Taking | 'loading' | null
+}
+interface ThingProps {
+  which: Which
+  /** Where the page they come from shows it. */
+  circleIds?: CircleId[]
+}
 
 /** A post, a letter or a memory by itself. */
-export function ThingScreen({ which }: { which: Which }) {
+export function ThingScreen({ which, circleIds = [] }: ThingProps) {
+  if (which.kind === 'letter' || circleIds.length === 0) return <OneThing which={which} taking={null} />
+  return <Takeable what={which} circleIds={circleIds} />
+}
+
+/** Above the thing, because that is gone for them once they took it out. */
+function Takeable({ what, circleIds }: { what: Exclude<Which, { kind: 'letter' }>; circleIds: CircleId[] }) {
+  const [state, flow] = useTakingDown(what, circleIds)
+  const [isOut, setIsOut] = useState(false)
+  if (isOut) return <IsOut />
+  const take = (circleId: CircleId) => {
+    void flow.take(circleId).then(setIsOut)
+  }
+  const known = state.show === 'ready' ? { page: state.data, take } : null
+  return <OneThing which={what} taking={state.show === 'loading' ? 'loading' : known} />
+}
+
+function OneThing({ which, taking }: { which: Which; taking: Seen['taking'] }) {
   const [state, flow] = useThing(which)
   const sounds = useSounds()
   if (state.show !== 'ready') return <NotNow show={state.show} again={() => void flow.open()} />
-  const { me, members, thing } = state.data
-  const seen = { me, members, sounds, again: () => void flow.open() }
+  const { me, members, circles, thing } = state.data
+  const seen = { me, members, circles, sounds, taking, again: () => void flow.open() }
   if (state.data.doing.is === 'taken_away') return <Gone thing={thing} how={state.data.doing.how} />
   switch (thing.kind) {
     case 'post':
@@ -95,9 +126,10 @@ function PostPage({ post, seen, children }: { post: Post; seen: Seen; children: 
         {circles?.length === 0 && <span>{copy.thing.private}</span>}
       </About>
       <Checked thing={post} what={{ kind: 'post', id: post.id }} again={seen.again} />
+      <OutOfCircle lines={post.takenDown} media={post.media} {...seen} />
       <Said thing={post} sounds={seen.sounds} />
       {children}
-      <SomethingWrong what={{ kind: 'post', id: post.id }} by={post.author} me={seen.me} />
+      <Beside what={{ kind: 'post', id: post.id }} by={post.author} seen={seen} />
     </Page>
   )
 }
@@ -110,6 +142,7 @@ function LetterPage({ letter, seen, children }: { letter: Letter; seen: Seen; ch
         <span>{toWhom(letter, seen, copy)}</span>
       </About>
       <Checked thing={letter} what={{ kind: 'letter', id: letter.id }} again={seen.again} />
+      <OutOfCircle lines={letter.takenDown} media={letter.media} {...seen} />
       <Said thing={letter} sounds={seen.sounds} />
       {children}
       <SomethingWrong what={{ kind: 'letter', id: letter.id }} by={letter.from} me={seen.me} />
@@ -128,6 +161,7 @@ function MemoryPage({ memory, seen, children }: { memory: Memory; seen: Seen; ch
         {happened && <span>{happenedOn(happened, tag)}</span>}
       </About>
       <Checked thing={memory} what={{ kind: 'memory', id: memory.id }} again={seen.again} />
+      <OutOfCircle lines={memory.takenDown} media={things.flatMap(({ media }) => media ?? [])} {...seen} />
       {text && <p className="quote">{text}</p>}
       {!text && things.length === 0 && !someForOthers && <p className="soft">{copy.thing.empty}</p>}
       {things.map((thing) => (
@@ -135,8 +169,21 @@ function MemoryPage({ memory, seen, children }: { memory: Memory; seen: Seen; ch
       ))}
       {someForOthers && <p className="soft">{copy.thing.more}</p>}
       {children}
-      <SomethingWrong what={{ kind: 'memory', id: memory.id }} by={owner} me={seen.me} />
+      <Beside what={{ kind: 'memory', id: memory.id }} by={owner} seen={seen} />
     </Page>
+  )
+}
+
+/** Below somebody else's. It waits until all of it is known, so that nothing moves under a finger. */
+function Beside({ what, by, seen }: { what: SafetyThing; by: Named; seen: Seen }) {
+  const copy = useWords()
+  const name = whoIs(seen, by, copy)
+  if (name === null || seen.taking === 'loading') return null
+  return (
+    <>
+      {seen.taking && <TakingOut {...seen.taking} name={name} />}
+      <SomethingWrong what={what} by={by} me={seen.me} />
+    </>
   )
 }
 

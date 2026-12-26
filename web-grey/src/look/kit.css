@@ -158,6 +158,11 @@ svg {
   color: var(--ink);
   border: 1.5px solid var(--edge);
 }
+.where-a-button-was {
+  display: grid;
+  align-items: center;
+  min-height: 58px;
+}
 .chip.quiet {
   border-style: dashed;
 }
