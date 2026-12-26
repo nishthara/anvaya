@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import { commentText } from '../../scripts/integrate/comment.js'
+import { familyOf } from '../../scripts/integrate/family.js'
 import { addressesIn, toTry } from '../../scripts/integrate/tour/addresses.js'
 import { pagesFor, share, waysInFirst } from '../../scripts/integrate/tour/find.js'
 import { TAKES_AWAY } from '../../scripts/integrate/tour/guide.js'
@@ -55,6 +56,76 @@ describe('looking for the pages', () => {
     const { pages, isCut } = await pagesFor('http://localhost', all, phone, () => Date.now() > until)
     expect(pages.length).toBeLessThan(4)
     expect(isCut).toBe(true)
+  })
+})
+
+describe('a page about one thing', () => {
+  const [story, circle] = ['11111111-1111-4111-8111-111111111111', '22222222-2222-4222-8222-222222222222']
+  /**
+   * An app that asks for whatever `asks` says, and draws `trouble` when the first of it is refused. The backend has only
+   * that story and that circle, and has never heard of songs.
+   */
+  const phone = (asks: (path: string) => string[]) => () => {
+    let path = ''
+    let hears = (_: object): void => undefined
+    const statusOf = (asked: string) =>
+      [`/v1/threads/${story}`, `/v1/circles/${circle}`, '/v1/me'].includes(asked) ? 200 : 404
+    return Promise.resolve({
+      on: (method: string, listen: (params: object) => void) => {
+        if (method === 'Network.responseReceived') hears = listen
+      },
+      close: () => Promise.resolve(),
+      ask: (method: string, { url = '' }: { url?: string } = {}) => {
+        if (url) {
+          path = new URL(url).pathname
+          for (const one of asks(path)) {
+            hears({ response: { url: `http://localhost/api${one}?limit=20`, status: statusOf(one) } })
+          }
+        }
+        const [first] = asks(path)
+        const isThere = first !== undefined && statusOf(first) === 200
+        const text = first === undefined ? 'Nothing here' : isThere ? `This is ${path}` : 'Something went wrong'
+        return Promise.resolve(method === 'Runtime.evaluate' ? { result: { value: { path, text, links: [] } } } : {})
+      },
+    })
+  }
+  const isKnown = (path: string) => !path.includes('/songs')
+  const looks = async (addresses: string[], asks: (path: string) => string[]) => {
+    const { pages } = await pagesFor('http://localhost', addresses, phone(asks), () => false, isKnown)
+    return pages.map(({ path }) => path)
+  }
+  const both = (begins: string) => [begins + story, begins + circle]
+
+  it('is shown with a thing of its own kind, and not with the trouble of another', async () => {
+    const asks = (path: string) => (/^\/(?:circles|threads)\//.test(path) ? [`/v1${path}`, '/v1/me'] : [])
+    expect(await looks([...both('/circles/'), ...both('/threads/')], asks)).toEqual([
+      `/circles/${circle}`,
+      `/threads/${story}`,
+    ])
+  })
+
+  it('isn’t shown at all when we have nothing of its kind', async () => {
+    const asks = (path: string) => (path.startsWith('/letters/') ? [`/v1${path}`, '/v1/me'] : [])
+    expect(await looks(both('/letters/'), asks)).toEqual([])
+  })
+
+  it('is still shown when only something beside it isn’t there', async () => {
+    const asks = (path: string) => (path.startsWith('/circles/') ? [`/v1${path}`, `/v1${path}/letter`] : [])
+    expect(await looks([`/circles/${circle}`], asks)).toEqual([`/circles/${circle}`])
+  })
+
+  it('is still shown with its trouble when the backend doesn’t know what it asks for', async () => {
+    const asks = (path: string) => (path.startsWith('/songs/') ? [`/v1${path}`] : [])
+    expect(await looks([`/songs/${story}`], asks)).toEqual([`/songs/${story}`])
+  })
+
+  it('can be about the circle, however many stories there are', async () => {
+    const items = Array.from({ length: 9 }, (_, i) => ({ id: `story-${String(i)}` }))
+    const arjun = { call: () => Promise.resolve({ items }) }
+    const family = familyOf({ arjun, circle: { id: 'circle', members: [{ id: 'appa' }] } } as never)
+    const ids = await family.ids()
+    expect(ids[0]).toBe('circle')
+    expect(ids).toContain('story-0')
   })
 })
 
