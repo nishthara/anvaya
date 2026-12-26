@@ -1,5 +1,5 @@
 import type { Circle, NewsItem } from '@anvaya/shared'
-import { nameIn, useHome } from '../../../web/src/flows'
+import { nameIn, useHome, useSomebodyNew } from '../../../web/src/flows'
 import type { Home } from '../../../web/src/flows'
 import { useLanguage, useWords } from '../copy'
 import type { Said } from '../copy'
@@ -16,6 +16,7 @@ import { Link } from '../router'
 export function HomeScreen() {
   const copy = useWords()
   const [state, flow] = useHome()
+  const newPeople = useSomebodyNew()
   if (state.show !== 'ready') return <NotNow show={state.show} again={() => void flow.open()} />
   const { me, circles, news } = state.data
   const first = news.find(({ kind }) => kind === 'story') ?? news.find(({ kind }) => kind === 'question')
@@ -26,7 +27,7 @@ export function HomeScreen() {
       <OpenedAgain at={me.openedAgainAt} />
       {circles.length === 0 && <StartCircle done={() => void flow.open()} />}
       <Requests {...state.data} />
-      <SomebodyNew first={state.data.newPeople} most={3} />
+      <SomebodyNew people={newPeople} first={state.data.newPeople} most={3} />
       {first && <First news={first} />}
       {!first && circles.length > 0 && <NothingNew circles={circles} />}
       {circles.length > 0 && <Ring {...state.data} />}

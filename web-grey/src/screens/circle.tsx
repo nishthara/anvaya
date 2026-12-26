@@ -1,6 +1,6 @@
 import type { CircleId, Member, PersonId } from '@anvaya/shared'
 import { useState } from 'react'
-import { useCircle } from '../../../web/src/flows'
+import { useCircle, useSomebodyNew } from '../../../web/src/flows'
 import type { CirclePage } from '../../../web/src/flows'
 import { useWords } from '../copy'
 import { CheckNote } from '../parts/check-note'
@@ -18,12 +18,15 @@ import { Link } from '../router'
 export function CircleScreen({ circleId }: { circleId: CircleId }) {
   const copy = useWords()
   const [state, flow] = useCircle(circleId)
+  const newPeople = useSomebodyNew(circleId)
   if (state.show !== 'ready') return <NotNow show={state.show} again={() => void flow.open()} />
+  // All at once, or a card pushes in where another button just was.
+  if (newPeople[0].show === 'loading') return <NotNow show="loading" again={() => undefined} />
   const { me, circle, children, timeline, more, tagOff } = state.data
   return (
     <Page title={circle.name} back="/" bar>
       <CheckNote check={circle.check} what={{ kind: 'circle', id: circle.id }} again={() => void flow.open()} />
-      <SomebodyNew circleId={circle.id} />
+      <SomebodyNew people={newPeople} />
       <People circle={circle} me={me.id} tagOff={tagOff} takeOffTag={(id) => void flow.takeOffTag(id)} />
       <CirclesChildren circle={circle} items={children} me={me.id} />
       <section className="col">

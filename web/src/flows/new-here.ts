@@ -1,6 +1,7 @@
-import type { ChildId, Named, Newcomer, NewcomerId } from '@anvaya/shared'
-import type { Call } from '../api/client'
+import type { ChildId, CircleId, Named, Newcomer, NewcomerId } from '@anvaya/shared'
+import type { Call, Result } from '../api/client'
 import { hold, madeOf } from './held'
+import { nameIn } from './home'
 import { createPage, troubleWith } from './page'
 import type { KeptPage, PageState, PageTrouble, Refused } from './page'
 
@@ -33,10 +34,25 @@ const isToAsk = ({ person, saidYes, isLater, isUnconfirmed }: Newcomer) =>
 
 const whyNot = (error: Refused): NewHereTrouble => (error === 'not_found' ? 'look_again' : troubleWith(error))
 
+/** Each as the parent calls them there, such as "Appa". While the circles can't be loaded, by their own names. */
+async function loadNewcomers(call: Call): Promise<Result<{ items: Newcomer[] }>> {
+  const asking = call('seeCircles', {})
+  const found = await call('seeNewcomers', {})
+  const circles = await asking
+  if (!found.ok) return found
+  const membersOf = (id: CircleId) =>
+    circles.ok ? (circles.data.items.find((circle) => circle.id === id)?.members ?? []) : []
+  const items = found.data.items.map((one) => ({
+    ...one,
+    person: one.person && { ...one.person, name: nameIn(membersOf(one.circle.id), one.person) },
+  }))
+  return { ok: true, data: { items } }
+}
+
 /** Who came into a circle after a parent's yes to it. With a child, only about that one. */
 export function createNewHere(call: Call, childId?: ChildId): NewHereFlow {
   const said = hold<Did>({ isWorking: false, trouble: null, did: null })
-  const page = createPage(() => call('seeNewcomers', {}))
+  const page = createPage(() => loadNewcomers(call))
   const state = madeOf([page, said], (): PageState<NewHerePage> => {
     const seen = page.now()
     if (seen.show !== 'ready') return seen

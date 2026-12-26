@@ -1,16 +1,20 @@
-import type { ChildId, Named, Newcomer } from '@anvaya/shared'
-import { useNewHere } from '../../../web/src/flows'
+import type { Named, Newcomer } from '@anvaya/shared'
+import type { useNewHere } from '../../../web/src/flows'
 import { useLanguage } from '../copy'
 
+interface Props {
+  child: { name: string }
+  /** The page asks for them, and waits: a yes here works with one tap, so it must never push in under a finger. */
+  people: ReturnType<typeof useNewHere>
+}
+
 /** On the child's page: who came to a circle later, and doesn't see this child yet. */
-export function NotShownYet({ child }: { child: { id: ChildId; name: string } }) {
+export function NotShownYet({ child: { name }, people: [state, flow] }: Props) {
   const [{ words: copy, langs }] = useLanguage()
-  const [state, flow] = useNewHere(child.id)
   if (state.show !== 'ready') return null
   const { asks, others, isWorking, trouble, did } = state.data
   const all = [...asks, ...others]
   const words = copy.newHere
-  const { name } = child
   const called = (one: Named) => one.name ?? copy.somebody
   return (
     <>
@@ -20,15 +24,17 @@ export function NotShownYet({ child }: { child: { id: ChildId; name: string } })
           {there.length > 0 && <p>{words.list({ name, who: there.map(({ person }) => called(person)) })}</p>}
           {there.length === 0 && <p>{words.notMine({ circle: circle.name, others: waitsFor.map(called), name })}</p>}
           {there.filter(mayBeLetIn).map(({ id, person }) => (
-            <button
-              key={id}
-              className="big quiet"
-              disabled={isWorking}
-              onClick={() => void flow.letSee(id)}
-              data-step="child.let-see"
-            >
-              {words.yes({ who: called(person), name })}
-            </button>
+            <div key={id} className="col tight">
+              <p className="small soft">{words.means({ who: called(person), name })}</p>
+              <button
+                className="big quiet"
+                disabled={isWorking}
+                onClick={() => void flow.letSee(id)}
+                data-step="child.let-see"
+              >
+                {words.yes({ who: called(person), name })}
+              </button>
+            </div>
           ))}
         </section>
       ))}
