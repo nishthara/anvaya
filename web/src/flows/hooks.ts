@@ -1,5 +1,6 @@
 import type { ChildId, CircleId, MediaId, SafetyThing, ThreadId, TurnId } from '@anvaya/shared'
 import { useEffect, useState, useSyncExternalStore } from 'react'
+import type { Call } from '../api/client'
 import { startRecording } from '../recording/microphone'
 import { createPhoneDrafts } from '../recording/phone-drafts'
 import { createPutFile } from '../recording/put-file'
@@ -12,7 +13,7 @@ import { askToShareOf } from './ask-to-share'
 import type { AskNeeds } from './ask-state'
 import { watchFront } from '../changes/true-page'
 import type { Joining } from '../changes/true-page'
-import { backend, call, childsPhone, keptTyping, truePage } from './backend'
+import { backend, call, childsPhone, keptTyping, truePage, whoIsHere } from './backend'
 import { createBlocking } from './blocking'
 import { createChildPosts } from './child-posts'
 import { createChildPhones } from './child-phones'
@@ -54,6 +55,8 @@ import { createSignUp } from './sign-up'
 import { createSounds } from './sounds'
 import { createStartCircle } from './start-circle'
 import { createTell } from './tell'
+import { theirsAlone } from './theirs'
+import type { Screen } from './theirs'
 import { createSuggestedIn } from './suggested-in'
 import { createThing } from './thing'
 import type { ThingFlow, Which } from './thing'
@@ -69,12 +72,17 @@ const phone = {
   sound: (): Sound => new Audio(),
 }
 
-type Screen<S> = Flow<S> & { open?: () => Promise<void>; close?: () => void; kept?: Joining }
-
 let isWatched = false
 /** Only once somebody opens something, because only then there is a page. */
 function keepTrue(kept: Joining | undefined): () => void {
-  if (!isWatched) watchFront(truePage)
+  if (!isWatched) {
+    watchFront(truePage)
+    watchFront({
+      inFront(is) {
+        if (is) whoIsHere.look()
+      },
+    })
+  }
   isWatched = true
   return kept ? truePage.join(kept) : () => undefined
 }
@@ -83,7 +91,7 @@ function keepTrue(kept: Joining | undefined): () => void {
  * Makes a flow once, opens it with the screen, and closes it with the screen. What it was made with never changes, so
  * give the screen a `key` when it shows another thread, circle or link.
  */
-function useFlow<S, F extends Screen<S>>(make: () => F & Flow<S>): [S, F] {
+function useMade<S, F extends Screen<S>>(make: () => F & Flow<S>): [S, F] {
   const [flow] = useState(make)
   const state = useSyncExternalStore(flow.watch, flow.now)
   useEffect(() => {
@@ -96,6 +104,20 @@ function useFlow<S, F extends Screen<S>>(make: () => F & Flow<S>): [S, F] {
   }, [flow])
   return [state, flow]
 }
+
+/** Nearly every flow. When somebody else is here, it begins anew, so what somebody began to say stays theirs alone. */
+const useFlow = <S, F extends Screen<S>>(make: (call: Call) => F & Flow<S>): [S, F] =>
+  useMade<S, F>(() => theirsAlone<S, F>({ call, here: whoIsHere, make }))
+/** Only for coming in, and for whoever has a private link. These may go on when somebody else is here. */
+const useAnybodys = useMade
+
+/**
+ * Changes when somebody else is here. With it as the `key` of a page, what they typed into its fields goes too. Not
+ * for the pages of `isAnybodys`, or somebody would come in there and see the empty page again.
+ */
+export const useWhoIsHere = () => useSyncExternalStore(whoIsHere.watch, whoIsHere.now)
+const ANYBODYS = new Set(['/sign-up', '/join', '/come-back', '/reset-password', '/answer'])
+export const isAnybodys = (pathname: string) => ANYBODYS.has(pathname)
 
 /**
  * `useState` for what somebody types or chooses on a page that others' things are on. Such a page is covered after a
@@ -110,75 +132,76 @@ export function useKept<T>(name: string, start: T): [T, (value: T) => void] {
   return [value, keep]
 }
 
-export const useSignIn = () => useFlow(() => createSignIn(call, browserPasskeys))
-export const useSignUp = () => useFlow(() => createSignUp(call, browserPasskeys))
-export const useForgotten = () => useFlow(() => createForgotten(call))
+export const useSignIn = () => useAnybodys(() => createSignIn(call, browserPasskeys))
+export const useSignUp = () => useAnybodys(() => createSignUp(call, browserPasskeys))
+export const useForgotten = () => useAnybodys(() => createForgotten(call))
 /** With `useSecret()`. Give the screen the secret as its `key`. */
-export const useNewPassword = (secret: string | null) => useFlow(() => createNewPassword(call, secret))
-export const useLettersOut = () => useFlow(() => createLettersOut(call))
-export const useProfile = () => useFlow(() => createProfile(call))
-export const useWaysIn = () => useFlow(() => createWaysIn(call, browserPasskeys))
+export const useNewPassword = (secret: string | null) => useAnybodys(() => createNewPassword(call, secret))
+export const useLettersOut = () => useFlow((call) => createLettersOut(call))
+export const useProfile = () => useFlow((call) => createProfile(call))
+export const useWaysIn = () => useFlow((call) => createWaysIn(call, browserPasskeys))
 /** "Something is wrong here". Give the screen a `key` with the id. */
-export const useReport = (what: SafetyThing) => useFlow(() => createReport(call, what))
-export const useReports = () => useFlow(() => createReports(call))
-export const useBlocking = () => useFlow(() => createBlocking(call))
-export const useDispute = (what: SafetyThing) => useFlow(() => createDispute(call, what))
-export const useStartCircle = () => useFlow(() => createStartCircle(call))
-export const useInvite = (circleId: CircleId) => useFlow(() => createInvite({ call, circleId }))
-export const useHome = () => useFlow(() => createHome(call, NEWS_EVERY_MS))
-export const useCircle = (circleId: CircleId) => useFlow(() => createCircle({ call, circleId, everyMs: NEWS_EVERY_MS }))
+export const useReport = (what: SafetyThing) => useFlow((call) => createReport(call, what))
+export const useReports = () => useFlow((call) => createReports(call))
+export const useBlocking = () => useFlow((call) => createBlocking(call))
+export const useDispute = (what: SafetyThing) => useFlow((call) => createDispute(call, what))
+export const useStartCircle = () => useFlow((call) => createStartCircle(call))
+export const useInvite = (circleId: CircleId) => useFlow((call) => createInvite({ call, circleId }))
+export const useHome = () => useFlow((call) => createHome(call, NEWS_EVERY_MS))
+export const useCircle = (circleId: CircleId) =>
+  useFlow((call) => createCircle({ call, circleId, everyMs: NEWS_EVERY_MS }))
 export const useDeleteCircle = (circleId: CircleId) =>
-  useFlow(() => createDeleteCircle(call, browserPasskeys, circleId))
+  useFlow((call) => createDeleteCircle(call, browserPasskeys, circleId))
 /** Those they ran, and can still bring back. */
-export const useDeletedCircles = () => useFlow(() => createDeletedCircles(call))
+export const useDeletedCircles = () => useFlow((call) => createDeletedCircles(call))
 /** The children they look after, and making a profile. Nobody else sees them. */
-export const useChildren = () => useFlow(() => createChildren(call))
-export const useChild = (childId: ChildId) => useFlow(() => createChild(call, childId))
+export const useChildren = () => useFlow((call) => createChildren(call))
+export const useChild = (childId: ChildId) => useFlow((call) => createChild(call, childId))
 /** What they shared for one child. */
 /** Where a child is allowed, and the other parent. */
-export const useChildCircles = (childId: ChildId) => useFlow(() => createChildCircles(call, childId, NEWS_EVERY_MS))
+export const useChildCircles = (childId: ChildId) => useFlow((call) => createChildCircles(call, childId, NEWS_EVERY_MS))
 /** Who is new in a circle where a child of theirs is allowed. For their home, or for one child. */
-export const useNewHere = (childId?: ChildId) => useFlow(() => createNewHere(call, childId))
-export const useParentRequests = () => useFlow(() => createParentRequests(call))
+export const useNewHere = (childId?: ChildId) => useFlow((call) => createNewHere(call, childId))
+export const useParentRequests = () => useFlow((call) => createParentRequests(call))
 /** Who they are in one circle. */
-export const useMyTag = (circleId: CircleId) => useFlow(() => createMyTag(call, circleId))
+export const useMyTag = (circleId: CircleId) => useFlow((call) => createMyTag(call, circleId))
 /** For right after joining. */
-export const useSuggestedIn = () => useFlow(() => createSuggestedIn(call))
-export const useChildPosts = (childId: ChildId) => useFlow(() => createChildPosts(call, childId))
+export const useSuggestedIn = () => useFlow((call) => createSuggestedIn(call))
+export const useChildPosts = (childId: ChildId) => useFlow((call) => createChildPosts(call, childId))
 /** The stories a child finds, as their adult sees them. */
-export const useShelf = (childId: ChildId) => useFlow(() => createShelf(call, childId))
+export const useShelf = (childId: ChildId) => useFlow((call) => createShelf(call, childId))
 export const usePreview = (childId: ChildId, turnId: TurnId) =>
-  useFlow(() => createPreview({ call, sound: phone.sound, childId, turnId }))
+  useFlow((call) => createPreview({ call, sound: phone.sound, childId, turnId }))
 /** Whether a child holds this phone. Then show only `useChildView`, whatever the address is. */
 export const useChildsPhone = () => useSyncExternalStore(childsPhone.watch, childsPhone.now)
 export const useChildView = () =>
-  useFlow(() => createChildView({ call, sound: phone.sound, passkeys: browserPasskeys }))
-export const useHandOver = (childId: ChildId) => useFlow(() => createHandOver(call, childId))
+  useFlow((call) => createChildView({ call, sound: phone.sound, passkeys: browserPasskeys }))
+export const useHandOver = (childId: ChildId) => useFlow((call) => createHandOver(call, childId))
 /** Which of a parent's own phones are in this child's view, and ending that from here. */
-export const useChildPhones = (childId: ChildId) => useFlow(() => createChildPhones(call, childId, NEWS_EVERY_MS))
-export const useTimeline = () => useFlow(() => createTimeline({ call, everyMs: NEWS_EVERY_MS }))
-export const useNewMemory = () => useFlow(() => createNewMemory({ call, put: phone.put }))
-export const useMyVoice = () => useFlow(() => createMyVoice({ call, ...phone, asSample }))
+export const useChildPhones = (childId: ChildId) => useFlow((call) => createChildPhones(call, childId, NEWS_EVERY_MS))
+export const useTimeline = () => useFlow((call) => createTimeline({ call, everyMs: NEWS_EVERY_MS }))
+export const useNewMemory = () => useFlow((call) => createNewMemory({ call, put: phone.put }))
+export const useMyVoice = () => useFlow((call) => createMyVoice({ call, ...phone, asSample }))
 export const useAloud = (circleId: CircleId) =>
-  useFlow(() => createAloud({ call, circleId, sound: phone.sound, everyMs: NEWS_EVERY_MS }))
-export const useThing = (which: Which) => useFlow(() => createThing(call, which, NEWS_EVERY_MS))
+  useFlow((call) => createAloud({ call, circleId, sound: phone.sound, everyMs: NEWS_EVERY_MS }))
+export const useThing = (which: Which) => useFlow((call) => createThing(call, which, NEWS_EVERY_MS))
 /** What has to be asked before something of their own goes to a circle, or comes back from it. */
 export const useAskToShare = (flow: ThingFlow) => useFlow(() => askToShareOf(flow))
 export const usePosting = (start?: PostingNeeds['start']) =>
-  useFlow(() => createPosting({ call, ...phone, ...(start && { start }) }))
+  useFlow((call) => createPosting({ call, ...phone, ...(start && { start }) }))
 /** A picture or a film. Give what shows it a `key` with its id. */
-export const useFile = (mediaId: MediaId) => useFlow(() => createFile(call, mediaId))
+export const useFile = (mediaId: MediaId) => useFlow((call) => createFile(call, mediaId))
 /** One for each page, so that only one voice plays at a time. */
-export const useSounds = () => useFlow(() => createSounds(call, phone.sound))
+export const useSounds = () => useFlow((call) => createSounds(call, phone.sound))
 export const useAsk = (start?: AskNeeds['start']) =>
-  useFlow(() => createAsk({ call, ...phone, ...(start && { start }) }))
-export const useListen = (threadId: ThreadId) => useFlow(() => createListen({ call, threadId, sound: phone.sound }))
+  useFlow((call) => createAsk({ call, ...phone, ...(start && { start }) }))
+export const useListen = (threadId: ThreadId) => useFlow((call) => createListen({ call, threadId, sound: phone.sound }))
 /** Any thread of a gathering. */
 export const useGathering = (threadId: ThreadId) =>
-  useFlow(() => createGathering({ call, threadId, sound: phone.sound }))
-export const useSide = (threadId: ThreadId) => useFlow(() => createSide({ call, threadId, ...phone }))
+  useFlow((call) => createGathering({ call, threadId, sound: phone.sound }))
+export const useSide = (threadId: ThreadId) => useFlow((call) => createSide({ call, threadId, ...phone }))
 export const useTell = (threadId: ThreadId) =>
-  useFlow(() => createTell({ call, threadId, drafts: createPhoneDrafts(), ...phone }))
+  useFlow((call) => createTell({ call, threadId, drafts: createPhoneDrafts(), ...phone }))
 
 /** The secret of the private link or invitation that opened this page. Null without one. */
 export function useSecret(): string | null {
@@ -197,7 +220,7 @@ export function useSecret(): string | null {
 }
 
 export const useAnswer = (secret: string) =>
-  useFlow(() =>
+  useAnybodys(() =>
     createAnswer({
       call: backend({ linkToken: secret }),
       secret,
@@ -207,10 +230,10 @@ export const useAnswer = (secret: string) =>
     }),
   )
 export const useJoin = (secret: string) =>
-  useFlow(() => createJoin(backend({ invitationToken: secret }), browserPasskeys))
+  useAnybodys(() => createJoin(backend({ invitationToken: secret }), browserPasskeys))
 /** For the two admins. It forgets everything when the browser puts the page away, also when somebody then goes back to it. */
 export function useAdmin() {
-  const [state, flow] = useFlow(() => createAdmin(call, browserPasskeys))
+  const [state, flow] = useFlow((call) => createAdmin(call, browserPasskeys))
   useEffect(() => {
     const comesBack = ({ persisted }: PageTransitionEvent) => {
       if (persisted) void flow.open()
