@@ -56,11 +56,22 @@ describe('the puppets of a story', () => {
   })
 
   it('can be turned off by whoever asked, and on again', async () => {
-    const { backend, flow, seen } = await opened(show('approved'), 'asker', { directShow: show('off') })
-    backend.answers.seeShow = show('off')
+    const chosen = [scene(0, false), scene(2)]
+    const { backend, flow, seen } = await opened(show('approved', chosen), 'asker', { directShow: show('off', chosen) })
+    backend.answers.seeShow = show('off', chosen)
+    await flow.turnOff()
+    // The backend keeps exactly these, so with none everything would be taken out.
+    expect(directed(backend)).toEqual([{ turnId: 's1', status: 'off', keepScenes: [1] }])
+    expect(seen()).toMatchObject({ is: 'off', mayChoose: true, mayApprove: true, playing: [] })
+    await flow.approve()
+    expect(directed(backend).at(-1)).toEqual({ turnId: 's1', status: 'approved', keepScenes: [1] })
+    flow.close()
+  })
+
+  it('whoever told it ends all of them, and names none, because they see only those that are shown', async () => {
+    const { backend, flow } = await opened(show('approved'), 'teller', { directShow: show('off', []) })
     await flow.turnOff()
     expect(directed(backend)).toEqual([{ turnId: 's1', status: 'off', keepScenes: [] }])
-    expect(seen()).toMatchObject({ is: 'off', mayChoose: true, playing: [] })
     flow.close()
   })
 

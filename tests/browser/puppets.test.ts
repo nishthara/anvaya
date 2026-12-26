@@ -43,4 +43,10 @@ it('Arjun looks at the puppets of a story, takes a scene out, and then they stan
   await arjun.taps('puppets.no')
   await expect.poll(async () => (await show()).status).toBe('off')
   await expect.poll(() => arjun.isThere('puppets.stage')).toBe(false)
+
+  // Shown again, they are as they were.
+  await arjun.taps('puppets.yes')
+  await arjun.sees('puppets.stage')
+  await told('Arjun', 'shows them again')
+  expect(await show()).toMatchObject({ status: 'approved', scenes: [{ kept: false }, { kept: true }] })
 }, 180_000)

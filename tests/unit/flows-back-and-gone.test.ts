@@ -60,6 +60,18 @@ describe('coming back with a recovery code', () => {
     expect(flow.now()).toMatchObject({ show: 'form', trouble: 'no_passkey' })
   })
 
+  it('after a lost answer the code may be used up, so it isn’t called wrong', async () => {
+    const { backend, flow } = await open({ finishRecovery: no('offline') })
+    await flow.use('filter-coffee-12')
+    expect(flow.now()).toMatchObject({ show: 'form', sending: false, trouble: 'maybe_back' })
+    backend.answers.startRecovery = no('wrong_credentials')
+    await flow.use('filter-coffee-12')
+    expect(flow.now()).toMatchObject({ trouble: 'maybe_back' })
+    // Another code is simply another one.
+    await flow.use('filter-coffee-13')
+    expect(flow.now()).toMatchObject({ trouble: 'wrong' })
+  })
+
   it('asks for nothing while no code is typed', async () => {
     const { backend, flow } = await open()
     await flow.use('   ')
@@ -116,10 +128,43 @@ describe('closing one’s own account', () => {
     ['wrong_credentials', 'wrong'],
     ['too_many_tries', 'too_many_tries'],
     ['last_core_member', 'nobody_else_runs'],
-    ['offline', 'offline'],
   ])('at %s nothing is closed, and it says %s', async (error, trouble) => {
     const { flow } = await open([], { closeAccount: no(error) })
     await flow.closeAccount('murukku-1996')
     expect(flow.now()).toMatchObject({ show: 'ready', data: { isWorking: false, trouble } })
+  })
+
+  it('without a connection before anything was sent, nothing is closed', async () => {
+    const { flow } = await open([], { startProof: no('offline') }, false)
+    await flow.closeAccount()
+    expect(flow.now()).toMatchObject({ show: 'ready', data: { trouble: 'offline' } })
+  })
+
+  it.each([
+    [true, 'closeAccount'],
+    [false, 'startProof'],
+  ])('after a lost answer it isn’t known, and trying again tells (password: %s)', async (hasPassword, first) => {
+    const { backend, flow } = await open([], { closeAccount: no('offline') }, hasPassword)
+    await flow.closeAccount('murukku-1996')
+    expect(flow.now()).toMatchObject({ show: 'ready', data: { isWorking: false, trouble: 'not_known' } })
+    // Still no connection.
+    backend.answers[first as 'closeAccount'] = no('offline')
+    await flow.closeAccount('murukku-1996')
+    expect(flow.now()).toMatchObject({ data: { trouble: 'not_known' } })
+    // Nobody is signed in any more, so it had arrived.
+    backend.answers[first as 'closeAccount'] = no('sign_in_required')
+    await flow.closeAccount('murukku-1996')
+    expect(flow.now()).toEqual({ show: 'closed' })
+  })
+
+  it('and when it hadn’t arrived, the next answer counts as always', async () => {
+    const { backend, flow } = await open([], { closeAccount: no('offline') })
+    await flow.closeAccount('murukku-1996')
+    backend.answers.closeAccount = no('wrong_credentials')
+    await flow.closeAccount('murukku')
+    expect(flow.now()).toMatchObject({ data: { trouble: 'wrong' } })
+    backend.answers.closeAccount = no('sign_in_required')
+    await flow.closeAccount('murukku-1996')
+    expect(flow.now()).toMatchObject({ show: 'ready', data: { trouble: 'signed_out' } })
   })
 })
