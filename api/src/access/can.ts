@@ -14,6 +14,7 @@ import {
 import type { Action, ActionsOn, PersonId, ThingKind } from '@anvaya/shared'
 import type { DatabasePort } from '../integrations/ports'
 import { isParentOf } from './children-here'
+import { mayBringBack } from './closed-circles'
 import { isKeptFrom, isTalking, isTheirOwn, isWaiting, mayHear } from './hearing'
 import { maySeeLetter } from './seeing-letters'
 import { maySeeMedia } from './seeing-media'
@@ -86,6 +87,7 @@ const RULES: Record<Action, Rule> = {
   correct_member: isCore,
   change_circle: isCore,
   close_circle: isCore,
+  bring_circle_back: ({ db }, personId, id) => mayBringBack(db, personId, id),
   delete: hasTold,
   see_media: maySee,
   change_media: isOwner,

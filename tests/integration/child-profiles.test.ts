@@ -14,6 +14,7 @@ import {
   removeChild,
   seeChildren,
   seeShelf,
+  seeStories,
   seeView,
   shelves,
   tellsAStory,
@@ -22,7 +23,7 @@ import {
 } from '../support/children'
 import type { Household } from '../support/children'
 import { leaveCircle, membersOf, PASSWORD, relativeIn, removeMember, setRole, startAlone } from '../support/circles'
-import { closeAccount, closeCircle } from '../support/closing'
+import { closeAccount, closeCircle, bringBack, goesForGood } from '../support/closing'
 import { asPrinted, daysPass, everything } from '../support/housekeeping'
 import { writeTo } from '../support/letters'
 import { ask, must, QUESTION } from '../support/people'
@@ -170,8 +171,12 @@ describe('when the adult goes, so does everything kept for the child', () => {
     ['stops being a core member', () => setRole(family.arjun.call, family.circle, family.meera.id, 'member')],
     ['closes their account', () => closeAccount(family.meera.call, { password: PASSWORD })],
     [
-      'sees the circle close',
-      () => closeCircle(family.arjun.call, family.circle, family.circle.name, { password: PASSWORD }),
+      'sees the circle deleted',
+      async () => {
+        const closed = await closeCircle(family.arjun.call, family.circle, family.circle.name, { password: PASSWORD })
+        await goesForGood(world)
+        return closed
+      },
     ],
   ])('when the adult %s', async (_how, goes) => {
     const phone = world.browser()
@@ -184,6 +189,21 @@ describe('when the adult goes, so does everything kept for the child', () => {
     expect(await seeView(phone)).toEqual({ ok: false, error: 'sign_in_required' })
     expect(await seeCircles(phone)).toEqual({ ok: false, error: 'sign_in_required' })
     expect(world.problems).toEqual([])
+  })
+
+  it('and while a closed circle can still come back, nothing from there is on the shelf', async () => {
+    const { arjun, circle, child } = family
+    const phone = world.browser()
+    must(await phone('signIn', { email: 'meera@example.com', password: PASSWORD }))
+    must(await openView(phone, child.id))
+    const onIt = async () => must(await seeStories(phone)).items.length
+    expect(await onIt()).toBe(1)
+    must(await closeCircle(arjun.call, circle, circle.name, { password: PASSWORD }))
+    await world.settle()
+    expect(await onIt()).toBe(0)
+    expect((await childrenOf('meera')).map(({ id }) => id)).toEqual([child.id])
+    must(await bringBack(arjun.call, circle))
+    expect(await childrenOf('meera')).toHaveLength(1)
   })
 
   it('and coming back brings nothing back', async () => {

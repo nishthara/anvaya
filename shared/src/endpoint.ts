@@ -13,6 +13,7 @@ export interface ActionsOn {
     | 'correct_member'
     | 'change_circle'
     | 'close_circle'
+    | 'bring_circle_back'
     | 'ask'
     | 'send_letter'
     | 'add_child'

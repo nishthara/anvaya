@@ -24,6 +24,8 @@ export interface Server {
   browser: (linkUrl?: string, address?: string) => Call
   tick: () => Promise<void>
   settle: () => Promise<void>
+  /** As every night. */
+  cleanUp: () => Promise<unknown>
 }
 
 type Limits = { admins?: string[] } & Pick<
@@ -117,7 +119,7 @@ export function createOutside({ port }: Pick<RealDatabase, 'port'>, signIn: Sign
       // Held by a name, so that what isn't used yet still compiles.
       const outward = { email: sendsEmail ? email : null, live: live ?? null }
       const ports = { database: port, signIn, files, ai, safety, copies, ...outward }
-      const { app, tick } = createAnvaya(ports, settings)
+      const { app, tick, cleanUp } = createAnvaya(ports, settings)
       return {
         browser: (linkUrl, address = nextAddress()) => {
           const send = (request: Request) => {
@@ -127,6 +129,7 @@ export function createOutside({ port }: Pick<RealDatabase, 'port'>, signIn: Sign
           return openBrowser({ send, linkUrl }).call
         },
         tick: () => begins(tick()),
+        cleanUp: () => begins(cleanUp({ confirm: true })),
         async settle() {
           while (working.length > 0) await Promise.all(working.splice(0))
         },
