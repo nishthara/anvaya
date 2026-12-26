@@ -159,3 +159,9 @@ export async function kamalaTells({ origin, arjun, kamala, told = () => undefine
   await arjun.sees('home.new-answer')
   await told('Arjun', 'sees that Kamala has answered')
 }
+
+/** A parent has asked to give the phone away. For how long is only asked by a design that has that choice. */
+export async function choosesHowLong(parent: Person): Promise<void> {
+  await parent.seesOneOf('view.limit', 'view.open')
+  if (await parent.isThere('view.limit')) await parent.taps('view.limit')
+}
