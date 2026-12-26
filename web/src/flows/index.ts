@@ -11,6 +11,9 @@ export type { BlockingFlow, BlockingPage } from './blocking'
 export { lineAt } from './captions'
 export type { Caption } from './captions'
 export type { CloseAccountPage, CloseAccountTrouble } from './close-account'
+export { hasPrivateLink } from './stop-link'
+export type { PrivateLinkState } from './stop-link'
+export type { OurWords, SaidWord, StoryWords } from './kept-words'
 export type { RecoveryState, RecoveryTrouble } from './recovery'
 export type { ChildCirclesPage, ChildCirclesState, ChildCirclesTrouble, ChildPlace, PlaceIs } from './child-circles'
 export { newChildFrom } from './children'
@@ -74,6 +77,8 @@ export {
   useMyTag,
   useNewMemory,
   useNewPassword,
+  useOurWords,
+  usePrivateLink,
   useParentRequests,
   usePosting,
   usePreview,
@@ -85,6 +90,7 @@ export {
   useSayTo,
   useShelf,
   useShow,
+  useStoryWords,
   useSide,
   useSignIn,
   useSignUp,
