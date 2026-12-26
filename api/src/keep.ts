@@ -12,6 +12,7 @@ const SETTINGS: Record<Kind, string> = {
   failedWork: 'KEEP_FAILED_WORK',
   records: 'KEEP_RECORDS',
   quietCircles: 'KEEP_QUIET_CIRCLES',
+  closedCircles: 'KEEP_CLOSED_CIRCLES',
 }
 
 /** How long each kind of thing is kept: whole days, or never cleared. What nobody chose is left out. */
