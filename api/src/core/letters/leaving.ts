@@ -43,6 +43,8 @@ export async function stopLettersFor(
 
 /** A circle closes. What was on its way there never lands, and its sender keeps it. The circle is locked already. */
 export async function stopLettersIn(tx: DatabasePort, circleId: CircleId, now: Date): Promise<void> {
+  // Before what is on its way, as everywhere, because a letter for a child is changed as well.
+  await tx.query('select 1 from letter where circle_id = $1 order by id for update', [circleId])
   await stop(tx, 'letter.circle_id = $2', now, [circleId])
   await stopWaiting(tx, 'letter.circle_id = $1', circleId, now)
 }

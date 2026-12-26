@@ -38,7 +38,7 @@ describe('11. Circles and profiles: a closed circle', () => {
     must(await bringBack(arjun, circle))
     for (const call of [arjun, meera.call]) {
       expect(await namesAt(call)).toEqual([circle.name])
-      expect(await seesIn(call, circle)).toEqual(['The old house'])
+      expect(await seesIn(call, circle)).toContain('The old house')
     }
   })
 

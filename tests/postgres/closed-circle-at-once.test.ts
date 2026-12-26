@@ -1,3 +1,4 @@
+import type { CircleId } from '@anvaya/shared'
 import { afterEach, beforeEach, expect, it } from 'vitest'
 import { newPerson, PASSWORD, startAlone } from '../support/circles'
 import type { Someone } from '../support/circles'
@@ -27,8 +28,7 @@ afterEach(async () => {
   await outside.settle()
   expect(outside.problems).toEqual([])
 })
-const isIn = async ({ call }: Someone, circleId: string) =>
-  (await call('seeCircle', { circleId: circleId as never })).ok
+const isIn = async ({ call }: Someone, circleId: CircleId) => (await call('seeCircle', { circleId })).ok
 const both = async (who: Someone = meera) => {
   const circle = must(await startAlone(arjun.call, 'Raman family'))
   await database().pool.query(`insert into circle_member (circle_id, person_id, role) values ($1, $2, 'core')`, [
@@ -38,11 +38,11 @@ const both = async (who: Someone = meera) => {
   return circle
 }
 
-it('a post and a plain yes at once: either the post is there, or the circle is closed', async () => {
+it('a post of theirs and a plain yes from their other phone at once: either the post is there, or the circle is closed', async () => {
   for (let round = 0; round < ROUNDS; round += 1) {
     const circle = await both()
     const [posted, closed] = await Promise.all([
-      createPost(meera.call, { text: 'The old house', circleIds: [circle.id] }),
+      createPost(arjun.call, { text: 'The old house', circleIds: [circle.id] }),
       closePlainly(arjun.call, circle),
     ])
     expect(posted.ok).toBe(!closed.ok)

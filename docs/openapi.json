@@ -17039,8 +17039,12 @@
       "Closure": {
         "type": "object",
         "properties": {
-          "isEmpty": {
-            "type": "boolean"
+          "needs": {
+            "type": "string",
+            "enum": [
+              "yes",
+              "name_and_proof"
+            ]
           },
           "keptForDays": {
             "anyOf": [
@@ -17056,7 +17060,7 @@
           }
         },
         "required": [
-          "isEmpty",
+          "needs",
           "keptForDays"
         ]
       },

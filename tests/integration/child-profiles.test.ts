@@ -14,6 +14,7 @@ import {
   removeChild,
   seeChildren,
   seeShelf,
+  seeStories,
   seeView,
   shelves,
   tellsAStory,
@@ -191,14 +192,15 @@ describe('when the adult goes, so does everything kept for the child', () => {
   })
 
   it('and while a closed circle can still come back, nothing from there is on the shelf', async () => {
-    const { arjun, meera, circle, child } = family
+    const { arjun, circle, child } = family
     const phone = world.browser()
     must(await phone('signIn', { email: 'meera@example.com', password: PASSWORD }))
     must(await openView(phone, child.id))
-    expect(JSON.stringify(must(await seeView(phone)))).toContain(family.storyId)
+    const onIt = async () => must(await seeStories(phone)).items.length
+    expect(await onIt()).toBe(1)
     must(await closeCircle(arjun.call, circle, circle.name, { password: PASSWORD }))
     await world.settle()
-    expect(JSON.stringify(await seeView(phone))).not.toContain(family.storyId)
+    expect(await onIt()).toBe(0)
     expect((await childrenOf('meera')).map(({ id }) => id)).toEqual([child.id])
     must(await bringBack(arjun.call, circle))
     expect(await childrenOf('meera')).toHaveLength(1)

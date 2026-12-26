@@ -26,6 +26,10 @@ export async function goesForGood(world: {
   cleanUp: () => Promise<unknown>
   settle: () => Promise<void>
 }): Promise<void> {
+  await world.db.query(
+    `update circle_member set removed_at = removed_at - interval '31 days' from circle
+      where circle.id = circle_id and removed_at = closed_at`,
+  )
   await world.db.query(`update circle set closed_at = closed_at - interval '31 days' where closed_at is not null`)
   await world.cleanUp()
   await world.settle()

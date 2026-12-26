@@ -8,7 +8,7 @@ import { invite, leaveCircle, PASSWORD, removeMember, send, setRole } from '../.
 import type { Someone } from '../../support/circles'
 import { pinCircles } from '../../support/circles-at-home'
 import { markSeen } from '../../support/seen'
-import { bringBack, closeCircle } from '../../support/closing'
+import { closeCircle } from '../../support/closing'
 import { LINK_SECRET } from '../../support/live'
 import { sendLetter, writeTo } from '../../support/letters'
 import { WEBM } from '../../support/made/voices'

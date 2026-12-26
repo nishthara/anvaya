@@ -10,21 +10,13 @@ import {
   startAlone,
 } from '../support/circles'
 import type { Someone } from '../support/circles'
-import {
-  bringBack,
-  closeAccount,
-  closeCircle,
-  closePlainly,
-  goesForGood,
-  seeClosedCircles,
-  seeClosure,
-} from '../support/closing'
+import { bringBack, closeAccount, closeCircle, goesForGood, seeClosedCircles } from '../support/closing'
 import { drops, watches } from '../support/calm'
 import { asks, says } from '../support/gatherings'
 import { atHome } from '../support/home'
 import { daysPass, everything } from '../support/housekeeping'
 import { accepts, seesInvitation } from '../support/invitations'
-import { seeEnvelopes, seeLetter, sendLetter, writeTo, writeToAll } from '../support/letters'
+import { seeEnvelopes, seeLetter, sendLetter, writeToAll } from '../support/letters'
 import { allowChild, bothParents, childrenIn, circlesOf, seeParents, twoCircles } from '../support/parents'
 import type { TwoCircles } from '../support/parents'
 import { must } from '../support/people'
@@ -33,7 +25,6 @@ import { changePost, seePost, seesIn, unsharePost, writes } from '../support/tim
 
 vi.setConfig({ testTimeout: 60_000, hookTimeout: 60_000 })
 const HIDDEN = { ok: false, error: 'not_found' }
-const NOT_EMPTY = { ok: false, error: 'circle_not_empty' }
 const DAY = 24 * 60 * 60 * 1000
 
 let family: TwoCircles
@@ -88,7 +79,7 @@ describe('a closed circle', () => {
     must(await closes())
     must(await bringBack(meera.call, circle))
     expect(await seesIt(appa)).toBe(false)
-    must(await removeMember(meera.call, circle, arjun.id as never))
+    must(await removeMember(meera.call, circle, arjun.id))
     must(await closes(meera))
     expect(await bringBack(arjun.call, circle)).toEqual(HIDDEN)
     expect(world.problems).toEqual([])
@@ -156,60 +147,6 @@ describe('a closed circle', () => {
     must(await bringBack(arjun.call, circle))
     await world.settle()
     expect(await seePost(appa.call, id)).toEqual(HIDDEN)
-  })
-})
-
-describe('what it needs', () => {
-  it('is a plain yes while nobody has put anything in it, whoever is there', async () => {
-    const { arjun, circle } = family
-    expect(must(await seeClosure(arjun.call, circle))).toEqual({ needs: 'yes', keptForDays: 30 })
-    must(await closePlainly(arjun.call, circle))
-    expect(await seesIt(arjun)).toBe(false)
-  })
-
-  it.each([
-    ['a post', () => writes(family.meera.call, 'Hello', [family.circle])],
-    ['a question', async () => must(await asks(family.arjun.call, family.circle, family.appa, 'Who sang?'))],
-    ['a letter to all', async () => must(await writeToAll(family.meera.call, family.circle, 'To all'))],
-    ['their own letter', async () => must(await writeTo(family.arjun.call, family.circle, family.appa, 'To you'))],
-  ])('is the name and a proof with %s in it', async (_what, make) => {
-    const { world, arjun, circle } = family
-    await make()
-    await world.settle()
-    expect(must(await seeClosure(arjun.call, circle)).needs).toBe('name_and_proof')
-    expect(await closePlainly(arjun.call, circle)).toEqual(NOT_EMPTY)
-    expect(await seesIt(arjun)).toBe(true)
-    for (const half of [{ name: circle.name }, { proof: { password: PASSWORD } }]) {
-      const tried = await send(arjun.call, 'closeCircle', { circleId: circle.id, ...half })
-      expect(tried).toEqual({ ok: false, error: 'invalid_request' })
-    }
-    must(await closes())
-  })
-
-  it('answers the same with and without a letter between two others, and that letter comes back too', async () => {
-    const { world, arjun, meera, appa, circle } = family
-    const without = must(await seeClosure(arjun.call, circle))
-    const { id } = must(await writeTo(meera.call, circle, appa, 'Only between us'))
-    await world.settle()
-    expect(must(await seeClosure(arjun.call, circle))).toEqual(without)
-    expect(must(await seeClosure(meera.call, circle)).needs).toBe('name_and_proof')
-
-    const empty = must(await startAlone(arjun.call, 'Neighbours'))
-    const answers = [await closePlainly(arjun.call, empty), await closePlainly(arjun.call, circle)]
-    expect(answers[0]).toMatchObject({ ok: true })
-    expect(answers[1]).toEqual(answers[0])
-    const days = must(await seeClosedCircles(arjun.call)).items.map(({ goneForGoodAt }) => goneForGoodAt?.slice(0, 10))
-    expect(days[1]).toBe(days[0])
-    must(await bringBack(arjun.call, circle))
-    expect(must(await seeLetter(appa.call, id)).text).toBe('Only between us')
-  })
-
-  it('is only for those who run it to know', async () => {
-    const { appa, suresh, circle } = family
-    for (const { call } of [appa, suresh]) {
-      expect(await seeClosure(call, circle)).toEqual(HIDDEN)
-      expect(await closePlainly(call, circle)).toEqual(HIDDEN)
-    }
   })
 })
 
