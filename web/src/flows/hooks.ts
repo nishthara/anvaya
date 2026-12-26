@@ -43,6 +43,7 @@ import { createPosting } from './posting'
 import type { PostingNeeds } from './posting'
 import { createPreview } from './preview'
 import { createProfile } from './profile'
+import { createPrivateLink } from './stop-link'
 import { createRecovery } from './recovery'
 import { createReport, createReports } from './report'
 import { createSayTo } from './say-to'
@@ -145,6 +146,8 @@ export const useSuggestedIn = () => useFlow(() => createSuggestedIn(call))
 export const useChildPosts = (childId: ChildId) => useFlow(() => createChildPosts(call, childId))
 /** The stories a child finds, as their adult sees them. */
 export const useShelf = (childId: ChildId) => useFlow(() => createShelf(call, childId))
+/** Stopping the link of somebody without an account. Give the screen the id as its `key`. */
+export const usePrivateLink = (threadId: ThreadId) => useFlow(() => createPrivateLink(call, threadId))
 /** The puppets of a story. Give the screen the id as its `key`. */
 export const useShow = (turnId: TurnId, as: Watching) => useFlow(() => createShow({ call, turnId, as }))
 export const usePreview = (childId: ChildId, turnId: TurnId) =>
