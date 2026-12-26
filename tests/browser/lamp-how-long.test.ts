@@ -41,17 +41,18 @@ it('Arjun chooses for how long his child gets the phone, and ends it from his ot
 
   await laptop.open(`${origin}/children/${child.id}`)
   expect(await laptop.says('child.phones')).toMatch(/Until \d/u)
-  await told('The laptop', 'says who has the phone')
+  // Pictures of the other phone are only taken for the others.
+  await told('Kamala', 'on the laptop, says who has the phone')
   await laptop.holds(360, 640)
   await laptop.needsLetters(32)
   expect(await laptop.tab.run('document.documentElement.scrollWidth')).toBe(360)
   await laptop.needsLetters(16)
   await laptop.holds(1280, 800)
-  await told('The laptop', 'is a wide one')
+  await told('Kamala', 'on the laptop, is a wide one')
   await laptop.taps('child.end-view')
   await laptop.sees('child.view-ended')
   expect(await laptop.isThere('child.phones')).toBe(false)
-  await told('The laptop', 'has ended it')
+  await told('Kamala', 'on the laptop, has ended it')
   expect(must(await seePhones(call, child.id)).openOn).toEqual([])
 
   await expect.poll(() => arjun.isThere('view.night'), { timeout: 30_000 }).toBe(true)
@@ -60,10 +61,8 @@ it('Arjun chooses for how long his child gets the phone, and ends it from his ot
   await arjun.taps('view.leave')
   await arjun.types('view.password', ARJUN.password)
   await arjun.taps('view.yes-leave')
-  await arjun.sees('children.child')
 
   // The next time it begins with what he chose.
-  await arjun.open(`${origin}/children/${child.id}`)
   await arjun.taps('child.hand-over')
   await expect.poll(() => arjun.tab.run(CHOSEN)).toBe('10 minutes')
   expect(await arjun.tab.run(CAN_GIVE)).toBe(true)

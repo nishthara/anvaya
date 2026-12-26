@@ -56,7 +56,7 @@ function HowLong({ chosen, choose }: { chosen: TimeLimit | null; choose: (limit:
   const lang = langs.view.before.howLong
   return (
     <div role="group" aria-labelledby="how-long" className="stack">
-      <h3 id="how-long" lang={lang.title}>
+      <h3 id="how-long" className="sign" lang={lang.title}>
         {title}
       </h3>
       <div className="choices">
