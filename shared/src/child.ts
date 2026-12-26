@@ -1,5 +1,5 @@
 import { z } from 'zod'
-import { ChildId, CircleId, TurnId } from './ids'
+import { ChildId, CircleId, NewcomerId, TurnId } from './ids'
 import { Name, Named, Timestamp } from './models'
 import { Scene } from './story'
 
@@ -53,6 +53,27 @@ export const ParentRequest = z.object({
   circles: z.array(z.object({ circleId: CircleId, name: Name.nullable(), isClosed: z.boolean() })),
 })
 export type ParentRequest = z.infer<typeof ParentRequest>
+
+/**
+ * Somebody came into a circle where a child is allowed, or came back, and can't see the child there until every parent in
+ * that circle has said yes. Until then only the parents know that there is anything to see.
+ */
+export const Newcomer = z.object({
+  id: NewcomerId,
+  child: z.object({ id: ChildId, name: Name }),
+  circle: z.object({ id: CircleId, name: Name }),
+  /** Null for a parent who isn't in that circle: the others decide, so say only that somebody new is there. */
+  person: Named.nullable(),
+  /** The one who asks has said yes, and another parent hasn't. */
+  saidYes: z.boolean(),
+  /** They said "not now". Don't ask them again, but let them find it with the child. */
+  isLater: z.boolean(),
+  /** This is somebody who joined as a person who was there before, and they have yet to say whether it is really them. Ask that first. */
+  isUnconfirmed: z.boolean(),
+  /** Other parents in that circle whose yes is missing. Never whether they have seen it, or said "not now". */
+  waitsFor: z.array(Named),
+})
+export type Newcomer = z.infer<typeof Newcomer>
 
 /** For how long a phone is handed to a child. */
 export const TimeLimit = z.enum(['10_minutes', '20_minutes', '30_minutes', 'no_limit'])

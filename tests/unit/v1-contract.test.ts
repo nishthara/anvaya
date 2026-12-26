@@ -129,6 +129,7 @@ describe('every request, now and later', () => {
     'seeChildCircles',
     'seeCircleChildren',
     'seeClosedCircles',
+    'seeNewcomers',
     'seeParentRequests',
     'seeParents',
     'ourWords',
