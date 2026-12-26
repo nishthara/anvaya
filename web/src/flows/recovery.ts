@@ -38,6 +38,11 @@ const TROUBLE: Partial<Record<Refused | 'no_passkey', RecoveryTrouble>> = {
   no_passkey: 'no_passkey',
 }
 
+function whyNot(error: Refused | 'no_passkey', wasLost: boolean): RecoveryTrouble {
+  const trouble = TROUBLE[error] ?? 'failed'
+  return wasLost && (trouble === 'offline' || trouble === 'wrong') ? 'maybe_back' : trouble
+}
+
 /** For somebody who has lost every other way in, but not the code on paper. */
 export function createRecovery(call: Call, passkeys: Passkeys): RecoveryFlow {
   const state = hold<RecoveryState>({ show: 'form', canPasskey: true, sending: false, trouble: null })
@@ -69,11 +74,7 @@ export function createRecovery(call: Call, passkeys: Passkeys): RecoveryFlow {
         },
       )
       if (back.ok) state.set({ show: 'recovery_code', code: back.data.recoveryCode })
-      else {
-        const trouble = TROUBLE[back.error] ?? 'failed'
-        const isUnsure = lost === code && (trouble === 'offline' || trouble === 'wrong')
-        change({ sending: false, trouble: isUnsure ? 'maybe_back' : trouble })
-      }
+      else change({ sending: false, trouble: whyNot(back.error, lost === code) })
     },
     writtenDown() {
       if (state.now().show === 'recovery_code') state.set({ show: 'signed_in' })

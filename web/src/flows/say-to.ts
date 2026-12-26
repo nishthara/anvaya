@@ -81,8 +81,6 @@ export function whomToTell({ askedBy, teller, turns }: Pick<Thread, 'askedBy' | 
   return askedBy.personId === me && story.speakerConfirmed ? teller : null
 }
 
-const NOTHING_YET = { ok: true, data: null } as const
-
 type Held = Exclude<SayToState, { show: 'writing' }> | (About & Sending & { show: 'writing' })
 
 /** Something for one person about a story. Never mistake it for a side, which everybody in the circle hears. */
@@ -148,26 +146,26 @@ export function createSayTo(needs: SayingNeeds): SayToFlow {
     held.set({ show: 'sent', threadId, circleId, to, members, hasJoined, mayInvite, check })
   }
 
+  const deliver = () => saying.deliver((what) => call('reply', { threadId, said: what }))
+  /** As long as nobody could look, sending it again might say it twice. */
+  async function sendOnce(words: string): Promise<Result<Turn>> {
+    const arrived = await whatArrived(words)
+    if (!arrived.ok) return arrived
+    return arrived.data ? { ok: true, data: arrived.data } : deliver()
+  }
+
   let wasLost = false
   async function send(): Promise<void> {
     const now = state.now()
     if (now.show !== 'writing' || now.sending || !isReadyToAdd(now)) return
     saying.acts.quiet()
     change({ sending: true, trouble: null })
-    const arrived = wasLost && now.recorder.is !== 'recorded' ? await whatArrived(now.words) : NOTHING_YET
-    // As long as nobody could look, sending it again might say it twice.
-    if (!arrived.ok) {
-      change({ sending: false, trouble: TROUBLE[arrived.error] ?? 'failed' })
-      return
-    }
-    const said = arrived.data
-      ? { ok: true as const, data: arrived.data }
-      : await saying.deliver((what) => call('reply', { threadId, said: what }))
+    const said = await (wasLost && now.recorder.is !== 'recorded' ? sendOnce(now.words) : deliver())
     if (said.ok) {
       showSent(said.data.check ?? null)
       return
     }
-    wasLost = said.error === 'offline'
+    wasLost ||= said.error === 'offline'
     change({ sending: false, trouble: TROUBLE[said.error] ?? 'failed' })
   }
 
