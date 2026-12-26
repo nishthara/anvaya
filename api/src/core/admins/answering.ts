@@ -26,11 +26,12 @@ const endOlderNoes = (tx: DatabasePort, { id, what }: Case) =>
 
 /**
  * When both are asked about the same words, a yes is first about the child alone. The order holds, and the case goes on
- * as one about that, until an admin decides it once more. Returns the older cases that this answers too.
+ * as one about that, until an admin decides it once more. Like all that is added to it, an answer is a new version, so
+ * that the other admin sees it before they say something else. Returns the older cases that this answers too.
  */
 export async function answer(tx: DatabasePort, held: Case, decision: 'open' | 'closed'): Promise<Older[]> {
   await tx.query(
-    `update admin_case set is_disputed = false,
+    `update admin_case set is_disputed = false, version = version + 1,
             is_ordered = case when why = 'order' then $2 = 'closed' else is_ordered end,
             decision = case when why = 'child' and is_ordered then 'closed' else $2 end,
             stands = case when why = 'child' and is_ordered then 'closed' else $2 end,
