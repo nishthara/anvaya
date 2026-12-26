@@ -30,7 +30,11 @@ export function CircleScreen({ circleId, opened }: CircleProps) {
   const newPeople = useSomebodyNew(circleId)
   // All at once, or a yes comes to lie under a finger.
   if (state.show !== 'ready' || newPeople[0].show === 'loading') {
-    const isNot = { show: state.show === 'ready' ? 'loading' : state.show, again: () => void flow.open() }
+    const again = () => {
+      void flow.open()
+      void newPeople[1].open()
+    }
+    const isNot = { show: state.show === 'ready' ? 'loading' : state.show, again }
     if (!opened) return <NotNow {...isNot} />
     // The same page as below, so what was opened beside the list goes on.
     return (
