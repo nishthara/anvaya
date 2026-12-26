@@ -1,11 +1,12 @@
 import type { Turn } from '@anvaya/shared'
 import { Link } from '../../../web-grey/src/router'
-import { lineAt, nameIn, whoTold } from '../../../web/src/flows'
-import type { GatheringPage, Part, useGathering, Words } from '../../../web/src/flows'
+import { nameIn, whoTold } from '../../../web/src/flows'
+import type { GatheringPage, Part, useGathering } from '../../../web/src/flows'
 import { useLanguage, useWords } from '../copy'
 import { Puppet } from '../puppets/puppet'
 import { figureFrom } from '../puppets/who'
 import { Opens } from './calm'
+import { Captions } from './captions'
 import { CheckNote } from './check-note'
 import { DeleteMine } from './delete-mine'
 import { PuppetShow } from './puppet-show'
@@ -123,7 +124,15 @@ function Told(props: ToldProps) {
         <Teller {...props} name={name} />
         <SoundTrouble sound={page.sound} what={story.id} />
         {story.text === null ? (
-          <Captions words={part.words} atMs={playsAt(page.sound, story)} isMain={isMain} />
+          <Captions
+            key={story.id}
+            story={story}
+            circleId={page.circleId}
+            words={part.words}
+            atMs={playsAt(page.sound, story)}
+            isMain={isMain}
+            quiet={flow.quiet}
+          />
         ) : (
           <p className="large">{story.text}</p>
         )}
@@ -196,45 +205,6 @@ function Teller({ story, part: { thread }, page, flow, isMain, name }: ToldProps
 }
 
 const isHeard = ({ speakerConfirmed, check }: Turn) => speakerConfirmed && (!check || check.status === 'fine')
-
-/** Folded for what was added, so that nobody has to read a whole family to reach the end. */
-function Captions({ isMain, ...rest }: { words: Words; atMs: number | null; isMain: boolean }) {
-  const copy = useWords()
-  if (isMain) return <Lines {...rest} />
-  return (
-    <details className="fold">
-      <summary>{copy.gathering.words}</summary>
-      <Lines {...rest} />
-    </details>
-  )
-}
-
-function Lines({ words, atMs }: { words: Words; atMs: number | null }) {
-  const copy = useWords()
-  if (words.is !== 'ready') {
-    return (
-      <p role="status" data-step="listen.words">
-        {copy.listen.words[words.is]}
-      </p>
-    )
-  }
-  const now = atMs === null ? -1 : lineAt(words.lines, atMs)
-  return (
-    <div className="stack" data-step="listen.words">
-      <ol className="told">
-        {words.lines.map((line, n) => (
-          <li key={line.startMs} aria-current={n === now || undefined}>
-            <p className="said" lang={words.language}>
-              <span>{line.words.map(({ text }) => text).join(' ')}</span>
-            </p>
-            {line.translation && <p className="soft">{line.translation}</p>}
-          </li>
-        ))}
-      </ol>
-      <p className="small soft">{words.lines.length === 0 ? copy.listen.noWords : copy.listen.byAi}</p>
-    </div>
-  )
-}
 
 function Reply({ reply, isMine, page, flow }: { reply: Turn; isMine: boolean } & Pick<Props, 'page' | 'flow'>) {
   const copy = useWords()
