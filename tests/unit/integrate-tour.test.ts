@@ -84,7 +84,12 @@ describe('a page about one thing', () => {
         }
         const [first] = asks(path)
         const isThere = first !== undefined && statusOf(first) === 200
-        const text = first === undefined ? 'Nothing here' : isThere ? `This is ${path}` : 'Something went wrong'
+        const text =
+          first === undefined
+            ? 'Nothing here'
+            : isThere
+              ? `One of our ${path.split('/')[1] ?? ''}`
+              : 'Something went wrong'
         return Promise.resolve(method === 'Runtime.evaluate' ? { result: { value: { path, text, links: [] } } } : {})
       },
     })
