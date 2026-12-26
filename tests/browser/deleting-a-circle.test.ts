@@ -1,5 +1,5 @@
 import { expect, it } from 'vitest'
-import { must } from '../support/people'
+import { ask, must, QUESTION } from '../support/people'
 import { arjunAndPaati, fitsLargeLetters } from './support/family'
 import { playsWithTwoPhones } from './support/two-phones'
 
@@ -8,7 +8,10 @@ const played = playsWithTwoPhones('deleting')
 it('Arjun deletes a circle, it is gone from Paati’s phone at once, and he brings it back', async () => {
   const play = played()
   const { origin, arjun, other: paati, told } = play
-  const { call, circle } = await arjunAndPaati(play)
+  const { call, circle, paati: paatiCall } = await arjunAndPaati(play)
+  // With something in it, a yes alone isn't enough.
+  const { id: tellerId } = must(await paatiCall('seeProfile', {}))
+  must(await ask(call, { circleId: circle.id, tellerId, question: QUESTION, withoutJoining: false }))
   const page = `${origin}/circles/${circle.id}`
   await paati.open(page)
   await paati.sees('circle.person')
