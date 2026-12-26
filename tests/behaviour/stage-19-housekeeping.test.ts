@@ -1,6 +1,6 @@
 import { afterEach, beforeEach, describe, expect, it } from 'vitest'
 import { PASSWORD } from '../support/circles'
-import { closeAccount, closeCircle } from '../support/closing'
+import { closeAccount, closeCircle, goesForGood } from '../support/closing'
 import { aFamily, whatTheySee } from '../support/family'
 import type { Family } from '../support/family'
 import {
@@ -106,7 +106,7 @@ describe('19. Housekeeping', () => {
     // Looking twice at all that three people can see takes most of it. The clean-up takes next to nothing.
   }, 15_000)
 
-  it('19.6 Closing a circle removes everything in it, everywhere. So does closing an account, apart from what belongs to other people.', async () => {
+  it('19.6 Deleting a closed circle removes everything in it, everywhere. So does closing an account, at once, apart from what belongs to other people.', async () => {
     const { arjun, meera, circle, cousins, storyId } = family
     must(await closeAccount(meera.call, { password: PASSWORD }))
     must(await arjun('play', { turnId: storyId }))
@@ -114,7 +114,7 @@ describe('19. Housekeeping', () => {
 
     must(await closeCircle(arjun, circle, circle.name))
     must(await closeCircle(arjun, cousins, cousins.name))
-    await world.settle()
+    await goesForGood(world)
     expect(must(await atHome(arjun)).circles).toEqual([])
     expect(await sees(arjun)).toEqual([])
     expect(world.files.stored.size).toBe(0)

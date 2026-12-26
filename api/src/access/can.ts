@@ -14,6 +14,7 @@ import {
 import type { Action, ActionsOn, PersonId, ThingKind } from '@anvaya/shared'
 import type { DatabasePort } from '../integrations/ports'
 import { isParentOf } from './children-here'
+import { mayBringBack } from './closed-circles'
 import { isKeptFrom, isTalking, isTheirOwn, isWaiting, mayHear } from './hearing'
 import { maySeeLetter } from './seeing-letters'
 import { maySeeMedia } from './seeing-media'
@@ -86,6 +87,7 @@ const RULES: Record<Action, Rule> = {
   correct_member: isCore,
   change_circle: isCore,
   close_circle: isCore,
+  bring_circle_back: ({ db }, personId, id) => mayBringBack(db, personId, id),
   delete: hasTold,
   see_media: maySee,
   change_media: isOwner,
@@ -185,11 +187,8 @@ async function mayTakePart({ db }: Asked, personId: PersonId, threadOrTurnId: st
 
 async function isOwner({ db }: Asked, personId: PersonId, mediaId: string): Promise<boolean> {
   if (!MediaId.safeParse(mediaId).success) return false
-  const rows = await db.query('select 1 from media where id = $1 and owner_id = $2 and deleted_at is null', [
-    mediaId,
-    personId,
-  ])
-  return rows.length > 0
+  const owned = 'select 1 from media where id = $1 and owner_id = $2 and deleted_at is null'
+  return (await db.query(owned, [mediaId, personId])).length > 0
 }
 
 async function maySee({ db, now }: Asked, personId: PersonId, mediaId: string): Promise<boolean> {
