@@ -6187,6 +6187,9 @@
             "schema": {
               "$ref": "#/components/schemas/CircleId"
             }
+          },
+          {
+            "$ref": "#/components/parameters/person"
           }
         ],
         "requestBody": {
@@ -6356,6 +6359,9 @@
             "schema": {
               "$ref": "#/components/schemas/TakenDownId"
             }
+          },
+          {
+            "$ref": "#/components/parameters/person"
           }
         ],
         "responses": {
@@ -6424,6 +6430,9 @@
             "schema": {
               "$ref": "#/components/schemas/TakenDownId"
             }
+          },
+          {
+            "$ref": "#/components/parameters/person"
           }
         ],
         "responses": {
@@ -6492,6 +6501,9 @@
             "schema": {
               "$ref": "#/components/schemas/TakenDownId"
             }
+          },
+          {
+            "$ref": "#/components/parameters/person"
           }
         ],
         "requestBody": {
