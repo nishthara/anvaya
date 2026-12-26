@@ -241,6 +241,9 @@ svg {
   font-weight: 500;
 }
 fieldset {
+  display: flex;
+  flex-direction: column;
+  gap: 22px;
   min-width: 0;
   margin: 0;
   padding: 0;

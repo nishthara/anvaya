@@ -94,7 +94,7 @@ function Write({ state, flow, back }: Props & { back: string }) {
       </div>
       <Panel way={way} state={state} flow={flow} />
       {/* What goes is what they pressed "send" for, so nothing here can be tapped while it does. */}
-      <fieldset className="col" disabled={state.sending}>
+      <fieldset disabled={state.sending}>
         {state.circles.length > 1 && <ForWhom state={state} choose={flow.choose} />}
         <ToWhom state={state} flow={flow} />
         <WhichChild {...state} choose={flow.chooseChild} step="post.child" />
