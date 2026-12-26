@@ -131,6 +131,14 @@ export const en = {
     internal: 'Something went wrong on our end. Please try again.',
   },
 
+  welcome: {
+    tagline: 'Talk to family in your own language.',
+    detail: 'Ask a question in yours. They answer in theirs. Keep the stories you love, together.',
+    pictureAlt: 'A smiling grandmother in a coral sari beside a pallanguzhi board',
+    quote: '“Paati, what did you play when you were my age?”',
+    quoteTa: 'பாட்டி, நீங்கள் என் வயதில் என்ன விளையாடினீர்கள்?',
+  },
+
   auth: {
     signUpHeading: 'Welcome to Anvaya',
     signUpSubheading: 'Start with a passkey — no password to remember.',
@@ -158,6 +166,10 @@ export const en = {
     question: 'asked a question',
     story: 'sent a story',
     reply: 'sent a reply',
+    greeting: 'Every family has a story.',
+    greetingLine: 'Ask for yours.',
+    allCircles: (n: number) => `All ${String(n)}`,
+    overflowMore: (n: number) => `+${String(n)}`,
   },
 
   circle: {
@@ -170,6 +182,9 @@ export const en = {
     inviteLinkBody: 'No email given — share this link yourself:',
     inviteSent: 'Invitation sent.',
     removed: 'Removed from the circle.',
+    manage: 'Manage circle',
+    everybody: 'Everybody',
+    addMember: 'Add',
   },
 
   join: {
@@ -179,5 +194,39 @@ export const en = {
     alreadyMember: 'You already have an Anvaya account',
     nameNeeded: 'What would you like to be called?',
     declined: 'You have declined the invitation.',
+  },
+
+  nav: {
+    home: 'Home',
+    justMe: 'Just me',
+    newCircle: 'New circle',
+    askQuestion: 'Ask a question',
+    addMemory: "Add today's memory",
+  },
+
+  newsKind: {
+    question: 'asked a question',
+    story: 'answered',
+    reply: 'added to a story',
+  },
+
+  circles: {
+    heading: 'Your circles',
+    search: 'Search circles or people',
+    pinHint: 'Pin up to 3 to keep them in the same place at home.',
+    pin: 'Pin',
+    unpin: 'Unpin',
+    people: (n: number) => `${String(n)} ${n === 1 ? 'person' : 'people'}`,
+    newCircleHeading: 'New circle',
+  },
+
+  manageCircle: {
+    heading: 'Manage circle',
+    renameSave: 'Save name',
+    pendingHeading: 'Pending invitations',
+    noPending: 'No pending invitations.',
+    takeBack: 'Take back',
+    makeAdmin: 'Make admin',
+    membersHeading: 'Members',
   },
 }

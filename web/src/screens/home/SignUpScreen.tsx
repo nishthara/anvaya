@@ -1,6 +1,7 @@
 import { useState } from 'react'
 import type { Language } from '@anvaya/shared'
 import { PageFrame } from '../../components/layout/PageFrame'
+import { WelcomePicture } from '../../components/layout/WelcomePicture'
 import { Button } from '../../components/ui/Button'
 import { Field } from '../../components/ui/Field'
 import { Select } from '../../components/ui/Select'
@@ -83,7 +84,7 @@ export function SignUpScreen({ navigate }: SignUpScreenProps) {
 
   if (mode === 'recovery') {
     return (
-      <PageFrame>
+      <PageFrame picture={<WelcomePicture />}>
         <div className="screen">
           <h2 className="screen-heading">{en.auth.recoveryCodeHeading}</h2>
           <p className="screen-subheading">{en.auth.recoveryCodeBody}</p>
@@ -104,9 +105,14 @@ export function SignUpScreen({ navigate }: SignUpScreenProps) {
   }
 
   return (
-    <PageFrame>
+    <PageFrame picture={<WelcomePicture />}>
       <div className="screen">
-        <h2 className="screen-heading">{en.auth.signUpHeading}</h2>
+        <h2 className="screen-heading">{en.welcome.tagline}</h2>
+        <p className="screen-subheading">{en.welcome.detail}</p>
+
+        <h3 className="screen-heading" style={{ fontSize: '1.25rem' }}>
+          {en.auth.signUpHeading}
+        </h3>
         {mode === 'passkey' && <p className="screen-subheading">{en.auth.signUpSubheading}</p>}
 
         {error !== null && (

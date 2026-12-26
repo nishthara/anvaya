@@ -9,6 +9,8 @@ import type { Page } from './navigation/open-page'
 import { AnswerScreen } from './screens/answer/AnswerScreen'
 import { AskScreen } from './screens/ask/AskScreen'
 import { CircleScreen } from './screens/circle/CircleScreen'
+import { ManageCircleScreen } from './screens/circle/ManageCircleScreen'
+import { CirclesScreen } from './screens/circles/CirclesScreen'
 import { HomeScreen } from './screens/home/HomeScreen'
 import { ResetPasswordScreen } from './screens/home/ResetPasswordScreen'
 import { SignInScreen } from './screens/home/SignInScreen'
@@ -29,16 +31,24 @@ interface NavProps {
   reload: () => void
 }
 
-function renderSecondaryPage(page: Page, { navigate, reload }: NavProps) {
+function renderCirclePage(page: Page, { navigate, reload }: NavProps) {
+  if (page.show === 'circles') return <CirclesScreen navigate={navigate} reload={reload} />
+  if (page.show === 'circle') return <CircleScreen circleId={page.circleId} navigate={navigate} reload={reload} />
+  if (page.show === 'manage_circle') return <ManageCircleScreen circleId={page.circleId} navigate={navigate} />
+  return null
+}
+
+function renderSecondaryPage(page: Page, props: NavProps) {
   if (page.show === 'answer') return <AnswerScreen token={page.token} />
   if (page.show === 'thread') return <ListenScreen thread={page.thread} />
-  if (page.show === 'circle') return <CircleScreen navigate={navigate} reload={reload} />
+  const circlePage = renderCirclePage(page, props)
+  if (circlePage !== null) return circlePage
   if (page.show === 'ask') return <AskScreen />
   if (page.show === 'timeline') return <TimelineScreen />
   if (page.show === 'cocoon') return <CocoonScreen />
   if (page.show === 'show') return <TheatreScreen />
   if (page.show === 'nothing_here') return <NothingHere />
-  return <TryAgain onRetry={reload} />
+  return <TryAgain onRetry={props.reload} />
 }
 
 function renderPage(page: Page, props: NavProps) {
