@@ -9,7 +9,7 @@ const hasOpened = (id: string, by: Clock = 'now()') =>
   `exists (select 1 from letter opened where opened.id = ${id} and opened.opens_at <= ${by})`
 
 /** One for a child whom its reader is new to there, or was when it stopped being that, as SQL over a letter under this name. */
-const isNewIn = (letter: string, reader: string) =>
+export const isNewIn = (letter: string, reader: string) =>
   `(not ${letter}.is_nameless and ${isNotShownTo(`${letter}.child_id`, `${letter}.circle_id`, reader)}
     or ${wasKeptFrom('letter', `${letter}.id`, `${letter}.circle_id`, reader)})`
 

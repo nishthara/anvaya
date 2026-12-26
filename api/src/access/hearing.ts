@@ -58,7 +58,7 @@ export const hasOpenStory = `exists (
  * As SQL over `thread`: something there was asked for a child whom this viewer is new to. An answer often says the child's
  * name, so all of it is hidden from them, also what was told under it, but for what is said between the two talking.
  */
-const isAboutAHiddenChild = (viewer: Viewer) => `exists (
+export const isAboutAHiddenChild = (viewer: Viewer) => `exists (
   select 1 from (select near.id from thread near where near.gathering_id = thread.gathering_id
                  union all select thread.told_under) about
    where ${wasKeptFrom('thread', 'about.id', 'thread.circle_id', viewer)} or exists (

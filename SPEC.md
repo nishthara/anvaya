@@ -586,7 +586,7 @@ At the school Arjun is "Meera's dad", and in the family he is "Chotu". His daugh
 - **30.11** A child is in a circle only while every parent says yes to it. One no is enough, and the other sees only whose yes is missing.
 - **30.12** When a yes is taken back, all that was made for the child goes from that circle at once, also from open screens. It stays its author’s own, and other circles keep theirs.
 - **30.13** A circle can be without children, from the start or later. Then no child can be allowed or named in it, and what was there for one goes.
-- **30.20** Whoever comes into a circle after a parent's yes finds nothing of the child there: not the nickname, nor what was shared for them, nor their name in a tag. Nor can they tell that there is anything.
+- **30.20** Whoever comes into a circle after a parent's yes finds nothing of the child there: not the nickname, nor what was shared for them, nor their name in a tag. Nor can they tell that there is anything, also not by a memory that says there is more in it.
 - **30.21** Every parent in that circle is asked about each of them, and only their yes opens it. Who said "not now" is told to nobody.
 - **30.22** Coming back is coming anew. Somebody without an account counts from when they were added, and "Yes, that's them" opens no more than a parent had already allowed. An earlier yes stays good for whoever was there.
 
