@@ -1,5 +1,5 @@
 import type { Turn } from '@anvaya/shared'
-import { lineAt, nameIn } from '../../../web/src/flows'
+import { lineAt, nameIn, whoTold } from '../../../web/src/flows'
 import type { GatheringPage, Part, useGathering, Words } from '../../../web/src/flows'
 import { useLanguage, useWords } from '../copy'
 import { Opens } from './calm'
@@ -197,7 +197,8 @@ interface ConfirmProps extends Pick<Props, 'page' | 'flow'> {
 }
 function Confirm({ story, name, page: { doing }, flow }: ConfirmProps) {
   const [{ words: copy, langs }] = useLanguage()
-  const { title, text, yes, saving } = copy.listen.confirm
+  const { text, saving } = copy.listen.confirm
+  const { title, yes } = whoTold(copy.listen.confirm, story)
   const isSaving = doing.is === 'working'
   return (
     <section className="card outlined" lang={langs.listen.confirm.text}>
