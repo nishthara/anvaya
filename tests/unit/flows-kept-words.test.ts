@@ -35,8 +35,9 @@ async function openStory(answers: object = {}) {
 
 describe('a word in a story', () => {
   it('plays exactly that word when it is tapped, and opens it', async () => {
-    const { sound, flow, seen } = await openStory()
-    expect(seen().tapped).toBeNull()
+    const { backend, sound, flow, seen } = await openStory()
+    // A page may have many stories, so nothing is asked before the first tap.
+    expect(backend.asked).toEqual([])
     void flow.tap(said)
     await vi.advanceTimersByTimeAsync(0)
     expect(seen()).toMatchObject({ circle: 'Raman family', tapped: { ...said, kept: null } })
@@ -67,6 +68,7 @@ describe('a word in a story', () => {
   it('without a connection it isn’t called kept', async () => {
     const { flow, seen } = await openStory({ keepWord: no('offline') })
     void flow.tap(said)
+    await vi.advanceTimersByTimeAsync(0)
     await flow.keep()
     expect(seen()).toMatchObject({ tapped: { kept: null }, doing: { is: 'refused', why: 'offline' } })
     flow.leave()
@@ -76,6 +78,18 @@ describe('a word in a story', () => {
 })
 
 describe('what goes wrong with a word', () => {
+  it('without a connection it doesn’t open, and the next tap tries again', async () => {
+    const { backend, flow, seen } = await openStory({ ourWords: no('offline') })
+    void flow.tap(said)
+    await vi.advanceTimersByTimeAsync(0)
+    expect(flow.now()).toEqual({ show: 'offline' })
+    backend.answers.ourWords = words([])
+    void flow.tap(said)
+    await vi.advanceTimersByTimeAsync(0)
+    expect(seen()).toMatchObject({ tapped: said })
+    flow.close()
+  })
+
   it('a refusal stays with its own word, also when it comes late', async () => {
     let answers: (result: unknown) => void = () => undefined
     const late = new Promise((resolve) => {
@@ -83,6 +97,7 @@ describe('what goes wrong with a word', () => {
     })
     const { flow, seen } = await openStory({ keepWord: late })
     void flow.tap(said)
+    await vi.advanceTimersByTimeAsync(0)
     const keeping = flow.keep()
     void flow.tap({ ...said, at: 2, text: 'patti' })
     answers(no('offline'))

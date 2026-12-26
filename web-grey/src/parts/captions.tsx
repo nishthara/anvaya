@@ -1,4 +1,5 @@
 import type { CircleId, Turn } from '@anvaya/shared'
+import { useState } from 'react'
 import { lineAt, useStoryWords } from '../../../web/src/flows'
 import type { StoryWords, Words } from '../../../web/src/flows'
 import { useWords } from '../copy'
@@ -52,6 +53,11 @@ type Ready = Extract<Words, { is: 'ready' }>
 function Written({ story, circleId, words: { lines, language }, atMs, quiet }: LinesProps & { words: Ready }) {
   const [state, flow] = useStoryWords(story.id, circleId)
   const page = state.show === 'ready' ? state.data : null
+  const [tappedAt, setTappedAt] = useState<number | null>(null)
+  const leave = () => {
+    setTappedAt(null)
+    flow.leave()
+  }
   const meanings = new Map(story.understanding?.wordsWorthKeeping.map(({ word, meaning }) => [word, meaning]))
   const now = atMs === null ? -1 : lineAt(lines, atMs)
   // The lines have every word once, in the order they were said.
@@ -60,7 +66,7 @@ function Written({ story, circleId, words: { lines, language }, atMs, quiet }: L
     <ol className="col captions">
       {lines.map((line, n) => {
         const from = starts[n] ?? 0
-        const isOpen = page?.tapped && page.tapped.at >= from && page.tapped.at < from + line.words.length
+        const isHere = (at: number | null) => at !== null && at >= from && at < from + line.words.length
         return (
           <li key={from} aria-current={n === now || undefined}>
             <p className="said" lang={language}>
@@ -72,19 +78,44 @@ function Written({ story, circleId, words: { lines, language }, atMs, quiet }: L
                   isOpen={page?.tapped?.at === from + inLine}
                   tap={() => {
                     quiet()
+                    setTappedAt(from + inLine)
                     void flow.tap({ at: from + inLine, ...word })
                   }}
                 />
               ))}
             </p>
             {line.translation && <p className="soft">{line.translation}</p>}
-            {isOpen && page.tapped && (
-              <WordCard page={page} meaning={meanings.get(page.tapped.at) ?? null} language={language} flow={flow} />
+            {!page && isHere(tappedAt) && <NoCard show={state.show} />}
+            {page?.tapped && isHere(page.tapped.at) && (
+              <WordCard
+                page={page}
+                meaning={meanings.get(page.tapped.at) ?? null}
+                language={language}
+                flow={{ ...flow, leave }}
+              />
             )}
           </li>
         )
       })}
     </ol>
+  )
+}
+
+/** After a tap, until the word opens, or when it can't. */
+function NoCard({ show }: { show: ReturnType<typeof useStoryWords>[0]['show'] }) {
+  const { loading, ourWords: copy } = useWords()
+  if (show === 'ready') return null
+  if (show === 'loading') {
+    return (
+      <p role="status" className="small soft">
+        {loading}
+      </p>
+    )
+  }
+  return (
+    <p role="alert" data-step="words.no-card">
+      {copy.trouble[show === 'gone' ? 'not_found' : show]}
+    </p>
   )
 }
 

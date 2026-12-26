@@ -11,7 +11,7 @@ export const privateLink = {
     no: 'No, leave it',
     done: 'Done. The link no longer works.',
     trouble: {
-      offline: 'No connection. The link still works.',
+      offline: 'No connection. Please try again once you are online.',
       signed_out: 'You were signed out. Please load this page again.',
       not_found: "That isn't possible here any more.",
       failed: "That didn't work. Please try again in a moment.",

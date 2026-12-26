@@ -24,7 +24,7 @@ export const puppets = {
       no: 'No, leave them',
     },
     trouble: {
-      offline: 'No connection. Nothing has changed.',
+      offline: 'No connection. Please try again once you are online.',
       signed_out: 'You were signed out. Please load this page again.',
       not_found: "That isn't possible here any more.",
       failed: "That didn't work. Please try again in a moment.",

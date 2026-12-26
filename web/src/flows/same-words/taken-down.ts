@@ -2,7 +2,7 @@ import type { SafetyTrouble } from '../report'
 import { byPeople, say } from '../say'
 
 const TROUBLE = {
-  offline: 'No connection. Nothing has changed.',
+  offline: 'No connection. Please try again once you are online.',
   signed_out: 'You were signed out. Please load this page again.',
   not_found: "It isn't there any more.",
   too_many_tries: 'That is as much as one can do in a day. Please try again tomorrow.',
