@@ -1,104 +1,94 @@
 # Prompts for building the screens
 
-For Claude Code, opened in the `anvaya` repository. Each one is a single pull request, in this order. They follow `AGENTS.md` and `docs/WORKFLOW.md`.
-
-## Adding this folder
-
-Copy `docs/design` into the repository and add the line `docs/design/prototype/` to `.prettierignore`, so the formatter leaves the prototype alone. Open that as its own pull request.
+For Claude Code, opened in this repository. Each one is one pull request, in this order.
 
 ## Before you start
 
-Install [Node](https://nodejs.org) 22 or newer, then:
+You need [Node](https://nodejs.org), the version in `.nvmrc`. Then run `npm install`.
 
-```sh
-git clone https://github.com/nishthara/anvaya.git
-cd anvaya
-npm install
-```
-
-Use two terminal windows: `npm run dev:api` in one and `npm run dev:web` in the other. Then open http://localhost:5173. It needs no keys and costs nothing, because the AI answers are made up.
+Use two terminal windows: `npm run dev:api` in one, and `npm run dev:web` in the other. Open http://localhost:5173. It needs no keys and costs nothing, because the AI answers are made up.
 
 ## For every prompt
 
-1. Start from the latest `main`. Type `/clear` in Claude Code, and switch on plan mode.
-2. Paste the prompt. Read the plan and correct it before saying yes.
-3. Do the check yourself, on a phone where it says so.
-4. Ask Claude Code to run `npm run verify`, then open the pull request.
+1. Start from the latest `main`, on a new branch such as `web-s1-frame`. Type `/clear`, and switch on plan mode.
+2. Paste the prompt. Read the plan, and correct it before saying yes.
+3. Do the check yourself.
+4. Ask for `npm run verify`, then a pull request that uses the template.
 
-The engineering lead reviews and merges. If Claude Code wants to change `api/`, `db/` or `shared/`, stop and ask them first.
+If Claude Code wants to change `api/`, `db/` or `shared/`, stop. Ask it to open an issue that starts with "API:" instead.
+
+Every prompt begins with this line:
+
+> Read AGENTS.md, web/AGENTS.md, docs/FRONTEND.md and docs/design/SCREENS.md. Look at docs/design/prototype/index.html in a browser. Work only in web/ and tests/. Commit failing tests first. Then:
 
 ---
 
-## Screens
+## The story a judge must see
 
 ### S1. The frame
 
-> Read AGENTS.md, SPEC.md, docs/API.md, docs/WORKFLOW.md and docs/design/SCREENS.md. Open docs/design/prototype/index.html and click through it. Then build the frame for the web app, in web/ only: colours and type from SCREENS.md as CSS variables, the page layout, buttons, form fields, and one component for each shared state (loading, empty, offline, not found, try again). Add addresses for every page in SCREENS.md, extending web/src/navigation/open-page.ts. Use the client in web/src/api/client.ts with /api as its base address. Use only React and what is already installed. All words go in web/src/copy/en.ts. Leave ta.ts empty: it takes only words a fluent speaker has checked. Commit failing tests first, as AGENTS.md says.
+> Build the frame of the website. Put the colours, type and spacing from SCREENS.md into CSS variables. Make the header, the bar at the bottom, buttons, form fields, cards, a dialog, and one component for each shared state: loading, empty, offline, not found, waiting for AI, and failed. Give every address in FRONTEND.md and every screen in SCREENS.md a page, extending web/src/navigation/open-page.ts. All words go in web/src/copy/en.ts, with plain words for every error code. Leave ta.ts alone.
 
-**Check:** The frame looks like the prototype on a phone and a laptop.
+**Check:** the frame looks like the prototype at the width of a phone and of a laptop, and works with only the keyboard.
 
-### S2. Sign in, home and family
+### S2. Ways in, circles and home
 
-> Build sign up, sign in, sign out, forgotten password, Google sign-in, home, starting a circle, the family list, inviting, and joining from an invitation, as in docs/design/SCREENS.md. Use passwords and Google, not the email code shown in the prototype. Someone who opens a link while signed out must land on that page after signing in (spec 8.2). Turn every error code these requests can give into plain words. Never show the code itself.
+> Build opening an account, signing in and signing out, with a passkey first and an email and password for those who can't use one. Show the recovery code once. Then build the home page's ring: your face in the middle, circles round it, "New circle", and the row of circles that stays when a phone is scrolled. Build Your circles, with its search and pins kept on this device, and the page of a circle with its faces. Leave out the family tree, "Here you are" and Change. Build Manage circle: rename, invite, see and take back invitations, choose another admin, and remove somebody. Build joining from an invitation, for someone new and for someone with an account. Someone can be an admin in one circle and a user in another, so take the role from the circle and never from the person. Under a face, show only what this person calls them, because the backend has no relationships yet.
 
-**Check:** Sign up, start a circle, and invite someone. Open the invitation link, which is printed in the API window, in a private browser window, and join.
+**Check:** start two circles, invite somebody to one, and join as them in a private window. Make them an admin there. In the other circle nothing has changed. With seven circles, the ring shows five and "+2, All 7". A pinned circle keeps its place.
 
-### S3. Ask a question
+### S3. Ask
 
-> Build asking, as in docs/design/SCREENS.md: choose a person, record or type, listen back, send, then share the link. Use web/src/recording/microphone.ts. Use the phone's share sheet when there is one, and a Copy button when there isn't. Let a core member choose whether the person can answer without joining, and explain that choice in one short sentence. Handle a refused or missing microphone, and an upload that fails.
+> Build asking, as in SCREENS.md: choose a person under a circle, choose a suggested question or record or type one, listen back, send, and share the link. Use the phone's share sheet, with Copy when there is none. Only an admin may let somebody answer without joining, so explain that choice in one short sentence. Build "Who is asking?" for someone with a child's profile. For a child, never open the microphone: the adult types or chooses the question, and the nickname goes in its words.
 
-**Check:** Ask a question by voice and copy the link.
+**Check:** ask once as yourself by voice, and once for a child. Both links open.
 
 ### S4. Appa answers
 
-> Build the answer page exactly as described under "Answer, in detail" in docs/design/SCREENS.md. It opens from a private link without signing in. Use web/src/recording/outbox.ts and phone-drafts.ts so a recording is never lost, and finish spec check 3.3. Neither answer to the consent question may be chosen for him. Every instruction must be readable at arm's length and clear without help. Support an expired link, a used link, a refused microphone and a lost connection.
+> Build the answer page exactly as described under "Appa answers" in SCREENS.md. It opens from a private link, without signing in. Use web/src/recording/microphone.ts, outbox.ts and phone-drafts.ts, so that a recording is never lost. Neither answer about AI may be chosen for him. Support a link that has ended or was used, a refused or missing microphone, a lost connection, and sending again. Then offer to join, as API.md describes.
 
-**Check, on a real iPhone and a real Android phone:** record and send. Then try once with the connection switched off halfway. Nothing is lost.
+**Check:** answer from a link in a private window. Turn off the connection before sending: nothing is lost, and it goes once the connection is back. Repeat on real phones as soon as the site is live.
 
-### S5. Listen and reply
+### S5. Listen, name it, save it
 
-> Build the conversation page from docs/design/SCREENS.md: play the original, confirm who is speaking, read it in your own language, see the original words, tap a word to hear it, keep a word, and reply. Before confirming, say clearly who will be able to hear it afterwards. Ask again every few seconds while the words are being made, and stop when they are ready or have failed. The original must play in every case (spec 4.1).
+> Build the conversation page from SCREENS.md: play the original, say "Yes, that's them" after reading who will hear it, read the translation, see the original words, tap a word to hear it, and reply. Ask again every few seconds while the AI is working, and stop when it is ready or has failed. Build the title with its pencil, and "Save to Shared Memories", as described under "How the title works". Give the memory the full date of the story. Show the pencil only to those who can use it. Build "Add to this story": Voice as a reply, and Photos and Video in the memory for its owner only. Say who will hear or see it before anything is sent.
 
-**Check:** The whole journey, from asking to replying, on two phones.
-
-### S6. The family timeline
-
-> Build the family timeline from docs/design/SCREENS.md: grouped by day, a page at a time, with a clear end. Show questions, stories, replies and posts. Opening one goes to its page. Show letters as a simple card for now.
-
-**Check:** Add 25 items. None is missing or shown twice.
-
-### S7. My Cocoon
-
-> Build My Cocoon from docs/design/SCREENS.md using only what the backend can do today: write about your day, add pictures or a voice recording, keep it private, see your entries by day, share one with a circle, stop sharing it, and delete it. Make it obvious on every entry whether it is private or shared, and with whom. Don't build anything listed as needing backend work.
-
-**Check:** Write an entry, then sign in as someone else in the family. It appears nowhere. Share it, and it does.
-
-### S8. The shadow show (only if the whole journey works)
-
-> Build watching, previewing and removing scenes for the shadow show, from SPEC.md stage 6 and docs/design/SCREENS.md. Draw the puppets in shared/src/puppets.ts as simple SVG shadows. Move them in time with the original recording. If anything fails, the recording still plays (spec 6.5). Respect reduced motion.
-
-**Check:** The swallowed tooth story plays from start to end.
+**Check:** the whole journey, from asking to replying. Change the title to "Paati's pallanguzhi story", save it, and find it under that name as somebody else in the circle.
 
 ---
 
-## Suggestions for the backend
+## After that works
 
-For the engineering lead to change, reorder or refuse. The design needs them, and `SPEC.md` should change first.
+### S6. Calendar, timeline and Shared Memories
 
-### B1. Go live first
+> Build the rest of the home page from SCREENS.md: the one dark card, the memories by date, and the Calendar button with its month and coloured dots. Show the same list on the page of a circle. Put the calendar's logic in a plain file and test it: which entries belong to which day, months that begin on different weekdays, a leap year, an entry with only a year, several pages of entries, and time zones. Never decide by colour alone: each entry also says My Cocoon or the circle's name.
 
-Pull request 33 in the build plan. Phones only allow the microphone on a secure address, so nothing can be tried on a real phone until this is done.
+**Check:** make memories on three different days. Each is on the right day, and tapping a day shows only that day.
 
-### B2. A child asks, and a parent decides
+### S7. My Cocoon
 
-> Read SPEC.md stage 17, docs/design/SCREENS.md and the prototype as Meera and as Diya. Propose changes to SPEC.md, with numbered checks, for the smallest version of this: a core member adds a child with no sign-in; opens the child's view; in it, the child can ask a question by voice; the answer waits until a parent or guardian ticks it; a crossed answer stays hidden from the child and visible to the parent. Say how this fits with can() and mayHear, how the server knows that a request comes from a child's view, and what an adult's sign-in on the same phone means for safety. Don't write code until I approve the wording.
+> Build My Cocoon from SCREENS.md: speak or type about the day, check the words, add pictures, keep it, share it with a circle, stop sharing, correct and delete. Make it obvious on every entry whether it is private, and who else can see it.
 
-### B3. Save a story
+**Check:** write an entry, then sign in as somebody else in the circle. It appears nowhere. Share it, and it does.
 
-> Propose the smallest version of stage 15 that lets a person save a story they can already hear to their own private collection, with one tap, and remove it again. Nobody is asked or told. It disappears if they can no longer hear the story, or if it is deleted. Propose the SPEC.md checks and the contract first.
+### S8. A child's stories
 
-### B4. Small additions for the screens
+> Build the children part of SCREENS.md and FRONTEND.md: a profile with a nickname and an age group, "Show this to Diya?" on a story with its preview, the shelf, handing the phone over, the child's view, and leaving it with a password or passkey. child_view_open can come on any page and always means: show the child's view.
 
-- Each member's relationship, in `seeCircle` and `invite`.
-- Private entries only, as an option on `seeTimeline`.
-- Turning a spoken Cocoon entry into words. Dictate is already connected.
+**Check:** put a story on the shelf and hand over the phone. Reload, and type other addresses. You stay in the child's view until you give your password or passkey.
+
+---
+
+## Issues to open for the backend
+
+Copy each into its own issue. None of them holds up S1 to S5. The first matters most.
+
+**API: Photos, videos and more people in a story.** Under any story, the two people can add voice, photos and video, and so can anyone either of them asks to join in. Today a turn is only words or a recording, a reply stays between the two, and nobody else can take part. It needs: (1) `mediaIds` on a reply, as posts and letters have; (2) asking somebody in the same circle to add their side to one story, which shows them only that story; (3) who sees each addition. In the design the whole circle sees them once the story is in Shared Memories, and people are told so before they add. Somebody who added something before that should be asked first. A story on a child's shelf should close until the adult has looked again.
+
+**API: Pinned circles.** Up to 3 circles for each person, in order, that keep the same place on the home page on every device.
+
+**API: How people in a circle are related.** The home page shows a circle as a family tree. It needs to know, for each member, how they fit in: for example "mother of Meera" or "daughter of Meera and Arjun". An admin would say it when inviting somebody, and could correct it later. Until then the page shows faces without lines.
+
+**API: Everything on a calendar for one month.** The home page shows a month with a dot for each memory and private post. It needs what one person can see between two dates, without loading every page before it, and what kind each one is.
+
+**API: Everyone hears a question from a child.** An adult can ask for a child now by putting the nickname in the question. It would be clearer to say who it is for, as `createPost` does with `forChildId`, so the page can show "Diya asks".
