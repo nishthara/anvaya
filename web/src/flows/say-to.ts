@@ -1,17 +1,18 @@
 import type { Check, Member, Named, PersonId, Thread, ThreadId, Turn, TurnId } from '@anvaya/shared'
 import type { Result } from '../api/client'
+import { createAsChosen } from './as-chosen'
 import { hold, madeOf } from './held'
 import type { Flow } from './held'
 import { troubleWith } from './page'
 import type { PageTrouble, Refused } from './page'
-import { createSaying, isReadyToAdd } from './saying'
+import { createSaying, isReadyToAdd, whatIsSaid } from './saying'
 import type { Saying, SayingActs, SayingNeeds } from './saying'
 import { together } from './together'
 
 /** Why it hasn't gone. What they recorded or typed is still there. */
 export type SayToTrouble =
   | 'offline'
-  /** Let them sign in on top of this page, then `send` again. */
+  /** Let them sign in on top of this page, then `signedIn`. */
   | 'signed_out'
   /** They haven't agreed yet that what they share is checked first. Say it, then `agree`. */
   | 'check_needed'
@@ -69,6 +70,8 @@ export interface SayToFlow extends Flow<SayToState>, SayingActs {
   close: () => void
   send: () => Promise<void>
   agree: () => Promise<void>
+  /** At `signed_out`, once they are in again. It goes only when nothing was changed since. */
+  signedIn: () => Promise<void>
 }
 
 /**
@@ -88,7 +91,11 @@ type Held = Exclude<SayToState, { show: 'writing' }> | (About & Sending & { show
 export function createSayTo(needs: SayingNeeds): SayToFlow {
   const { call, threadId } = needs
   const held = hold<Held>({ show: 'loading' })
-  const saying = createSaying(needs)
+  const isSending = () => {
+    const now = held.now()
+    return now.show === 'writing' && now.sending
+  }
+  const saying = createSaying(needs, isSending)
   const state = madeOf([held, saying], (): SayToState => {
     const now = held.now()
     return now.show === 'writing' ? { ...saying.now(), ...now } : now
@@ -159,6 +166,7 @@ export function createSayTo(needs: SayingNeeds): SayToFlow {
   async function send(): Promise<void> {
     const now = state.now()
     if (now.show !== 'writing' || now.sending || !isReadyToAdd(now)) return
+    asChosen.press()
     saying.acts.quiet()
     change({ sending: true, trouble: null })
     const said = await (wasLost && now.recorder.is !== 'recorded' ? sendOnce(now.words) : deliver())
@@ -170,6 +178,11 @@ export function createSayTo(needs: SayingNeeds): SayToFlow {
     change({ sending: false, trouble: TROUBLE[said.error] ?? 'failed' })
   }
 
+  const asChosen = createAsChosen({
+    ...{ isSending, send, change, troubleOf: (error: Refused) => TROUBLE[error] ?? 'failed' },
+    chosen: () => whatIsSaid(saying.now()),
+  })
+
   return {
     ...{ now: state.now, watch: state.watch, close: saying.close, ...saying.acts },
     async open() {
@@ -177,10 +190,7 @@ export function createSayTo(needs: SayingNeeds): SayToFlow {
       if (show !== 'writing' && show !== 'sent') await (loading ??= load().finally(() => (loading = null)))
     },
     send,
-    async agree() {
-      const agreed = await call('agree', {})
-      if (agreed.ok) await send()
-      else change({ trouble: TROUBLE[agreed.error] ?? 'failed' })
-    },
+    agree: () => asChosen.after(() => call('agree', {})),
+    signedIn: asChosen.signedIn,
   }
 }
