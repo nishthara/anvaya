@@ -63,6 +63,9 @@ export function MeScreen() {
           <button className="word" disabled={isBusy} onClick={() => void flow.signOut()} data-step="me.sign-out">
             {copy.me.signOut}
           </button>
+          <Link to="/me/close" className="word" data-step="account.close">
+            {copy.closeAccount.open}
+          </Link>
         </div>
       </div>
       <div className="stack roomy aside">

@@ -6,6 +6,7 @@ import { Puppet } from '../puppets/puppet'
 import { figureFrom } from '../puppets/who'
 import { Opens } from './calm'
 import { CheckNote } from './check-note'
+import { DeleteMine } from './delete-mine'
 import { OntoAShelf } from './shelf'
 import { SomethingWrong } from './something-wrong'
 import { PlayButton, SoundTrouble } from './sound'
@@ -33,7 +34,7 @@ export function Story(props: Props) {
         <section className="stack">
           <h2>{copy.listen.replies}</h2>
           {part.replies.map((reply) => (
-            <Reply key={reply.id} reply={reply} page={page} flow={flow} />
+            <Reply key={reply.id} reply={reply} isMine={part.mine.includes(reply.id)} page={page} flow={flow} />
           ))}
         </section>
       )}
@@ -136,6 +137,7 @@ function Told(props: ToldProps) {
       {isMain && isHeard(story) && <p lang={langs.listen.confirm.done}>{copy.listen.confirm.done}</p>}
       {story.hasAudio && isHeard(story) && <OntoAShelf storyId={story.id} />}
       <SomethingWrong what={what} by={story.author} me={page.me} says="openStory" />
+      {part.mine.includes(story.id) && <DeleteMine id={story.id} isStory={isMain} page={page} flow={flow} />}
     </>
   )
 }
@@ -208,8 +210,9 @@ function Lines({ words, atMs }: { words: Words; atMs: number | null }) {
   )
 }
 
-function Reply({ reply, page: { me, sound, members }, flow }: { reply: Turn } & Pick<Props, 'page' | 'flow'>) {
+function Reply({ reply, isMine, page, flow }: { reply: Turn; isMine: boolean } & Pick<Props, 'page' | 'flow'>) {
   const copy = useWords()
+  const { me, sound, members } = page
   const name = nameIn(members, reply.author) ?? copy.somebody
   const what = { kind: 'turn', id: reply.id } as const
   return (
@@ -233,6 +236,7 @@ function Reply({ reply, page: { me, sound, members }, flow }: { reply: Turn } & 
       <SoundTrouble sound={sound} what={reply.id} />
       <SomethingWrong what={what} by={reply.author} me={me} />
       <CheckNote check={reply.check} what={what} again={() => void flow.open()} />
+      {isMine && <DeleteMine id={reply.id} isStory={false} page={page} flow={flow} />}
     </div>
   )
 }

@@ -14,6 +14,8 @@ import { ChildViewScreen } from './screens/child-view'
 import { ChildScreen } from './screens/child'
 import { ChildrenScreen } from './screens/children'
 import { CircleScreen } from './screens/circle'
+import { CloseAccountScreen } from './screens/close-account'
+import { ComeBackScreen } from './screens/come-back'
 import { ForTheShelfScreen } from './screens/for-the-shelf'
 import { GatheringScreen } from './screens/gathering'
 import { CirclesScreen } from './screens/circles'
@@ -39,6 +41,7 @@ const PLACES = new Map<string, ReactNode>([
   ['/', <HomeScreen key="/" />],
   ['/circles', <CirclesScreen key="/circles" />],
   ['/me', <MeScreen key="/me" />],
+  ['/me/close', <CloseAccountScreen key="/me/close" />],
   ['/me/memory', <NewMemoryScreen key="/me/memory" />],
   ['/me/voice', <MyVoiceScreen key="/me/voice" />],
   ['/letters', <LettersScreen key="/letters" />],
@@ -47,6 +50,7 @@ const PLACES = new Map<string, ReactNode>([
   ['/me/blocked', <BlockingScreen key="/me/blocked" />],
   ['/admin', <AdminScreen key="/admin" />],
   ['/answer', <AnswerScreen key="/answer" />],
+  ['/come-back', <ComeBackScreen key="/come-back" />],
   ['/join', <JoinScreen key="/join" />],
   ['/sign-up', <SignUpScreen key="/sign-up" />],
 ])

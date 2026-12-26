@@ -178,6 +178,9 @@ export function NotNow({ show, again }: NotNowProps) {
       <Page title={copy.signIn.title}>
         <p>{copy.signIn.text}</p>
         <SignInForm done={isBackIn} />
+        <Link to="/come-back" className="word" data-step="come-back.open">
+          {copy.comeBack.open}
+        </Link>
         <p className="soft">{copy.signIn.newHere}</p>
         <Link to="/sign-up" className="press other" data-step="sign-up.open">
           {copy.signUp.open}
