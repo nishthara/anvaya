@@ -3,6 +3,7 @@ import { linkTokenIn } from '../support/browser'
 import { createChild } from '../support/children'
 import { joins } from '../support/invitations'
 import { appaIn, ARJUN, arjunStartsACircle, must } from '../support/people'
+import { signsIn } from './support/play'
 import { playsWithTwoPhones } from './support/two-phones'
 
 vi.hoisted(() => {
@@ -19,7 +20,15 @@ const isInSight = `(() => {
   return [2, height - 2].every((down) => name.contains(document.elementFromPoint(left + 8, top + down)))
 })()`
 
-it('Whoever signs in on the page of a circle or a child is asked about somebody new as well', async () => {
+/** How the first answer is marked for a keyboard, and what it lies on. */
+const lineOfTheFirst = `(() => {
+  const button = document.querySelector('[data-step="somebody-new.card"] button')
+  button.focus({ focusVisible: true })
+  const { outlineStyle, outlineColor } = getComputedStyle(button)
+  return [outlineStyle, outlineColor, getComputedStyle(button.closest('.on-paper')).backgroundColor]
+})()`
+
+it('Whoever’s sign-in ran out is asked about somebody new once they signed in again on that page', async () => {
   const { origin, local, arjun, other, told } = played()
   const { arjun: call, circle } = await arjunStartsACircle(local)
   const child = must(await createChild(call, circle))
@@ -33,7 +42,11 @@ it('Whoever signs in on the page of a circle or a child is asked about somebody 
     [arjun, `/circles/${circle.id}`, 'somebody-new.only_them'],
     [other, `/children/${child.id}`, 'child.not-shown'],
   ] as const) {
-    await phone.open(`${origin}${at}`)
+    await signsIn({ origin, arjun: phone })
+    await phone.tab.ask('Network.clearBrowserCookies')
+    // Inside the app, because with the page loaded anew everything begins anew anyway.
+    const address = JSON.stringify(at)
+    await phone.tab.run(`history.pushState(null, '', ${address}); dispatchEvent(new PopStateEvent('popstate'))`)
     await phone.types('sign-in.email', ARJUN.email)
     await phone.types('sign-in.password', ARJUN.password)
     await phone.taps('sign-in.go')
@@ -44,5 +57,9 @@ it('Whoever signs in on the page of a circle or a child is asked about somebody 
   await arjun.open(`${origin}/`)
   await arjun.sees('somebody-new.card')
   await expect.poll(() => arjun.tab.run(isInSight)).toBe(true)
+  // With a keyboard they see where they are, also where the page is light.
+  const [style, line, paper] = (await arjun.tab.run(lineOfTheFirst)) as [string, string, string]
+  expect(style).toBe('solid')
+  expect(line).not.toBe(paper)
   await told('Arjun', 'is asked at home, and sees the name of the circle')
-})
+}, 120_000)
