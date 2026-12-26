@@ -8,17 +8,30 @@ export function Forgotten() {
   const copy = useWords()
   const [state, flow] = useForgotten()
   const [email, setEmail] = useState('')
+  const [wasSent, setWasSent] = useState(false)
   if (state.show === 'not_offered') return null
   if (state.show === 'sent') {
     return (
-      <p role="status" className="card" data-step="forgotten.sent">
-        {copy.forgotten.sent}
-      </p>
+      <div className="card">
+        <p role="status" data-step="forgotten.sent">
+          {copy.forgotten.sent}
+        </p>
+        <button
+          className="plain"
+          onClick={() => {
+            setWasSent(true)
+            flow.again()
+          }}
+          data-step="forgotten.again"
+        >
+          {copy.forgotten.again}
+        </button>
+      </div>
     )
   }
   const { sending, trouble } = state
   return (
-    <details>
+    <details open={wasSent}>
       <summary data-step="sign-in.forgotten">{copy.forgotten.open}</summary>
       <form
         className="col"

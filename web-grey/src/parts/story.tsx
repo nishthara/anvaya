@@ -1,10 +1,13 @@
-import type { Turn } from '@anvaya/shared'
+import type { PersonId, Turn } from '@anvaya/shared'
 import { lineAt, nameIn } from '../../../web/src/flows'
-import type { GatheringPage, Part, useGathering, Words } from '../../../web/src/flows'
+import type { GatheringPage, Part, useGathering, Watching, Words } from '../../../web/src/flows'
 import { useLanguage, useWords } from '../copy'
+import { Link } from '../router'
 import { Opens } from './calm'
 import { CheckNote } from './check-note'
+import { DeleteMine } from './delete-mine'
 import { Face } from './face'
+import { PuppetShow } from './puppet-show'
 import { OntoAShelf } from './shelf'
 import { SomethingWrong } from './something-wrong'
 import { PlayButton, SoundTrouble } from './sound'
@@ -32,7 +35,7 @@ export function Story(props: Props) {
         <section className="col">
           <h2>{copy.listen.replies}</h2>
           {part.replies.map((reply) => (
-            <Reply key={reply.id} reply={reply} page={page} flow={flow} />
+            <Reply key={reply.id} reply={reply} isMine={part.mine.includes(reply.id)} page={page} flow={flow} />
           ))}
         </section>
       )}
@@ -90,7 +93,7 @@ const playsAt = (sound: GatheringPage['sound'], { id }: Turn) =>
 type ToldProps = Props & { story: Turn }
 
 function Told(props: ToldProps) {
-  const [{ words: copy, langs }] = useLanguage()
+  const copy = useWords()
   const { story, part, page, flow, isMain } = props
   const name = nameIn(page.members, part.thread.teller) ?? copy.somebody
   return (
@@ -104,6 +107,7 @@ function Told(props: ToldProps) {
           <p className="quote">{story.text}</p>
         )}
       </section>
+      <Show story={story} part={part} page={page} name={name} />
       <SomethingWrong what={{ kind: 'turn', id: story.id }} by={story.author} me={page.me} says="openStory" />
       <CheckNote
         check={story.check}
@@ -113,14 +117,40 @@ function Told(props: ToldProps) {
         again={() => void flow.open()}
       />
       {part.mayConfirm && <Confirm story={story} name={name} page={page} flow={flow} />}
-      {isMain && isHeard(story) && (
+      {isHeard(story) && <Confirmed story={story} isMain={isMain} />}
+      <SayTo part={part} page={page} />
+      {part.mine.includes(story.id) && <DeleteMine id={story.id} isStory={isMain} page={page} flow={flow} />}
+    </>
+  )
+}
+
+function Confirmed({ story, isMain }: Pick<ToldProps, 'story' | 'isMain'>) {
+  const [{ words: copy, langs }] = useLanguage()
+  return (
+    <>
+      {isMain && (
         <p className="small soft" lang={langs.listen.confirm.done}>
           {copy.listen.confirm.done}
         </p>
       )}
-      {story.hasAudio && isHeard(story) && <OntoAShelf storyId={story.id} />}
+      {story.hasAudio && <OntoAShelf storyId={story.id} />}
     </>
   )
+}
+
+function Show({
+  story,
+  part,
+  page: { me, sound },
+  name,
+}: Pick<ToldProps, 'story' | 'part' | 'page'> & { name: string }) {
+  if (!story.hasAudio || !isHeard(story)) return null
+  return <PuppetShow key={story.id} storyId={story.id} as={watchingAs(part, me.id)} name={name} sound={sound} />
+}
+
+function watchingAs({ thread: { askedBy, teller } }: Part, me: PersonId): Watching {
+  if (askedBy.personId === me) return 'asker'
+  return teller.personId === me ? 'teller' : 'other'
 }
 
 function Teller({ story, part: { thread }, page: { sound, me }, flow, isMain, name }: ToldProps & { name: string }) {
@@ -191,6 +221,17 @@ function Lines({ words, atMs }: { words: Words; atMs: number | null }) {
   )
 }
 
+/** Away from "Add your side", which everybody hears. */
+function SayTo({ part: { thread, maySayTo }, page: { members } }: Pick<Props, 'part' | 'page'>) {
+  const copy = useWords()
+  if (!maySayTo) return null
+  return (
+    <Link to={`/threads/${thread.id}/say`} className="plain" data-step="say-to.open">
+      {copy.sayTo.open({ name: nameIn(members, maySayTo) ?? copy.somebody })}
+    </Link>
+  )
+}
+
 interface ConfirmProps extends Pick<Props, 'page' | 'flow'> {
   story: Turn
   name: string
@@ -215,8 +256,9 @@ function Confirm({ story, name, page: { doing }, flow }: ConfirmProps) {
   )
 }
 
-function Reply({ reply, page: { me, sound, members }, flow }: { reply: Turn } & Pick<Props, 'page' | 'flow'>) {
+function Reply({ reply, isMine, page, flow }: { reply: Turn; isMine: boolean } & Pick<Props, 'page' | 'flow'>) {
   const copy = useWords()
+  const { me, sound, members } = page
   const name = nameIn(members, reply.author) ?? copy.somebody
   const what = { kind: 'turn', id: reply.id } as const
   return (
@@ -240,6 +282,7 @@ function Reply({ reply, page: { me, sound, members }, flow }: { reply: Turn } & 
       <SoundTrouble sound={sound} what={reply.id} />
       <SomethingWrong what={what} by={reply.author} me={me} />
       <CheckNote check={reply.check} what={what} again={() => void flow.open()} />
+      {isMine && <DeleteMine id={reply.id} isStory={false} page={page} flow={flow} />}
     </div>
   )
 }

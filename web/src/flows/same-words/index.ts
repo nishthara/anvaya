@@ -1,8 +1,12 @@
 import { admin } from './admin'
 import { agreeing } from './agreeing'
 import { children } from './children'
+import { backAndGone } from './back-and-gone'
+import { deleteMine } from './delete-mine'
 import { help } from './help'
+import { puppets } from './puppets'
 import { safety } from './safety'
+import { saying } from './saying'
 import { voice } from './voice'
 
 /**
@@ -10,6 +14,9 @@ import { voice } from './voice'
  * So a person has to check a translation of it only once.
  */
 export const sameWords = { ...safety, ...agreeing, ...children, ...voice, admin, help }
+
+/** The same in every design too, but only what is `byPeople` here needs a person to translate it. */
+export const everydayWords = { ...backAndGone, ...deleteMine, ...puppets, ...saying }
 
 const isPart = (one: unknown): one is Record<string, unknown> =>
   typeof one === 'object' && one !== null && !Array.isArray(one) && !('$say' in one) && !('$byPeople' in one)
@@ -28,4 +35,6 @@ function put(own: Record<string, unknown>, same: Record<string, unknown>, path: 
 
 /** The words of one design, with those that are the same everywhere in their places. It can't replace any of them. */
 export const withSameWords = <Own extends object>(own: Own) =>
-  put(own as Record<string, unknown>, sameWords, '') as Own & typeof sameWords
+  put(own as Record<string, unknown>, { ...sameWords, ...everydayWords }, '') as Own &
+    typeof sameWords &
+    typeof everydayWords

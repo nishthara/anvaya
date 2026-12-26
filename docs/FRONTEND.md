@@ -57,6 +57,11 @@ For a circle's page:
 
 - `useCircle` gives `timeline`, the last to arrive first. A question with all that belongs to it is one card, with `entry.gathering`: [A question gathers the family](#a-question-gathers-the-family). Show nothing for an `entry.kind` you don't know. Rather than numbered pages there is `more()`, while `more` isn't `none`.
 - `isNew` stays until something was opened, or heard. `useThing` and `useGathering` say that by themselves, and an open timeline, circle or first page then looks again. Never show or hint to anybody that it was seen.
+- `useSayTo(threadId)` is for a word about a story that only one person hears: whoever told it, or whoever asked. `maySayTo` of each part says whom, or null. Name that person on the way in and on the button, and keep it away from adding a side, which everybody hears. While `hasJoined` is false, say before and after that they can hear it once they have joined, and with `mayInvite` offer to invite them.
+- `useShow(turnId, as)` has the puppets of a story. While `is` is `none`, say nothing about any. Whoever asked for the story chooses the scenes with `turn(n)` and then says yes with `approve()`, and nobody else can tell before that there are any. `playing` stands beside the story, with `sceneAt` for the one of the moment: say that AI made it, and that it is an early version. Offer `turnOff()` to whoever told the story while `mayEnd`, and say before that it is for good. On the page for a shelf, `to_look_at` means that nobody has looked at them yet.
+- `useRecovery()` is for "I have a recovery code", with the words of `comeBack`. While `canPasskey` is false, say that the code doesn't work on this phone, and ask for nothing. At `recovery_code`, show the next code: that is the only time.
+- `useCloseAccount()` closes the account of whoever is signed in. While `nobodyElseRuns` has names, say `closeAccount.nobodyElseRuns` with them and ask for nothing. Otherwise say all of `closeAccount.text` and `closeAccount.child`, ask for the password if they prove it by `password`, and call `closeAccount(password)`.
+- What somebody told is in `mine` of each part of `useGathering`. Offer `deleteTurn(id)` there, and ask before with `deleteMine`. At `deleted` with `isAll`, nothing else is left on this page.
 - `useGathering(threadId)` opens a question with its story, the sides and what was asked further, from any of its threads. `useListen` is the same for one thread alone. Both say by themselves what was heard: something typed once it is shown, and something spoken once it has played to its end. A question to the person looking stays new until they have answered it.
 - `useThing({ kind, id })` opens a post, letter or memory. `useFile(mediaId)` shows a picture or film: give it a `key`, and call `broken()` on `onError`, because its address lasts only for minutes. `useSounds()` plays the voices, and one is enough for a whole page.
 
@@ -164,26 +169,26 @@ A step is `data-step="..."` on the element itself. The names are the same in eve
 
 The next flow, "A family begins", opens an account, starts a circle, and invites somebody who joins. An optional one may be missing.
 
-| Step                                                                   | On what                                                                                    |
-| ---------------------------------------------------------------------- | ------------------------------------------------------------------------------------------ |
-| `sign-in.with-password`, `sign-up.with-password`, `join.with-password` | Optional. Choosing the password, where a passkey is offered first                          |
-| `sign-in.forgotten`                                                    | Opens the form for a forgotten password. It is there only while `useForgotten` offers it   |
-| `forgotten.email`, `forgotten.send`, `forgotten.sent`                  | The field, the button, and that an email comes if there is an account                      |
-| `new-password.words`, `new-password.save`                              | At `/reset-password`                                                                       |
-| `new-password.done`, `new-password.unusable`                           | Leads to signing in, once it is chosen, or when the link is no good                        |
-| `sign-up.open`                                                         | Optional. What opens the form for a new account, on `/`                                    |
-| `sign-up.name`, `sign-up.email`, `sign-up.password`                    | The fields                                                                                 |
-| `sign-up.go`                                                           | The button. Afterwards `/` shows home                                                      |
-| `circle.name`, `circle.start`                                          | The field and the button, on a home without a circle                                       |
-| `circle.open`                                                          | Optional. What opens the circle's page, when inviting is there and not on home             |
-| `invite.open`                                                          | Optional. What opens inviting                                                              |
-| `invite.name`, `invite.go`                                             | The field and the button. No email is given, so a link comes back                          |
-| `invite.link`                                                          | The address to pass on, as for `ask.link`                                                  |
-| `ask.add`, `ask.add-name`, `ask.add-go`                                | Optional. Opening the form for somebody who isn't in the circle, its field, and its button |
-| `sign-up.with-passkey`, `join.with-passkey`, `sign-in.with-passkey`    | Optional. Seen only where the phone can keep a passkey                                     |
-| `recovery.code`, `recovery.written-down`                               | After a new passkey: the code, and "I have written it down"                                |
-| `join.email`                                                           | Optional. Only when the invitation needs one                                               |
-| `join.password`, `join.go`                                             | The field and the button. Afterwards `home.ask` is there for whoever joined                |
+| Step                                                                     | On what                                                                                     |
+| ------------------------------------------------------------------------ | ------------------------------------------------------------------------------------------- |
+| `sign-in.with-password`, `sign-up.with-password`, `join.with-password`   | Optional. Choosing the password, where a passkey is offered first                           |
+| `sign-in.forgotten`                                                      | Opens the form for a forgotten password. It is there only while `useForgotten` offers it    |
+| `forgotten.email`, `forgotten.send`, `forgotten.sent`, `forgotten.again` | The field, the button, that an email comes if there is an account, and trying another email |
+| `new-password.words`, `new-password.save`                                | At `/reset-password`                                                                        |
+| `new-password.done`, `new-password.unusable`                             | Leads to signing in, once it is chosen, or when the link is no good                         |
+| `sign-up.open`                                                           | Optional. What opens the form for a new account, on `/`                                     |
+| `sign-up.name`, `sign-up.email`, `sign-up.password`                      | The fields                                                                                  |
+| `sign-up.go`                                                             | The button. Afterwards `/` shows home                                                       |
+| `circle.name`, `circle.start`                                            | The field and the button, on a home without a circle                                        |
+| `circle.open`                                                            | Optional. What opens the circle's page, when inviting is there and not on home              |
+| `invite.open`                                                            | Optional. What opens inviting                                                               |
+| `invite.name`, `invite.go`                                               | The field and the button. No email is given, so a link comes back                           |
+| `invite.link`                                                            | The address to pass on, as for `ask.link`                                                   |
+| `ask.add`, `ask.add-name`, `ask.add-go`                                  | Optional. Opening the form for somebody who isn't in the circle, its field, and its button  |
+| `sign-up.with-passkey`, `join.with-passkey`, `sign-in.with-passkey`      | Optional. Seen only where the phone can keep a passkey                                      |
+| `recovery.code`, `recovery.written-down`                                 | After a new passkey: the code, and "I have written it down"                                 |
+| `join.email`                                                             | Optional. Only when the invitation needs one                                                |
+| `join.password`, `join.go`                                               | The field and the button. Afterwards `home.ask` is there for whoever joined                 |
 
 The page of a circle, at `/circles/:circleId`, and what is on it, at `/posts/:postId`, `/letters/:letterId`, `/memories/:memoryId` and `/threads/:threadId`:
 
@@ -197,23 +202,31 @@ The page of a circle, at `/circles/:circleId`, and what is on it, at `/posts/:po
 
 A question that gathers the family, at `/threads/:threadId`, for each of its threads. The `listen.*` steps are on it too, `listen.play` first on the story itself, and `listen.ask-next` is asking one more thing, or a new story for whoever didn't ask:
 
-| Step                                                       | On what                                                                         |
-| ---------------------------------------------------------- | ------------------------------------------------------------------------------- |
-| `gathering.waits`                                          | "Paati is waiting for you", above everything else. `listen.tell` is in it       |
-| `gathering.waiting-for`                                    | Whom whoever asked waits for, on each                                           |
-| `gathering.somebody-else`                                  | Asking somebody else the same, beside it. Then come `ask.who` and `ask.send`    |
-| `gathering.kept-back`                                      | A question that was kept back because of its child: nobody else can be asked it |
-| `gathering.add-side`                                       | "Add your side"                                                                 |
-| `side.words`, `side.record`, `side.stop`, `side.play-back` | As for asking                                                                   |
-| `side.write`                                               | Optional. Going from saying it to writing it                                    |
-| `side.ai-yes`, `side.ai-no`                                | Only for a recording, and only when they weren't asked before                   |
-| `side.send`                                                | Adding it                                                                       |
-| `side.here`, `side.its-own`                                | After the hint: both ways, as equals                                            |
-| `side.done`                                                | Seen once it has arrived                                                        |
-| `gathering.side`                                           | Each side                                                                       |
-| `gathering.leave`                                          | Making a side a story of its own                                                |
-| `gathering.new-story`                                      | "Start a new story"                                                             |
-| `gathering.link`                                           | What it started from, and what it led to, on each                               |
+| Step                                                                                                                                         | On what                                                                         |
+| -------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------- |
+| `gathering.waits`                                                                                                                            | "Paati is waiting for you", above everything else. `listen.tell` is in it       |
+| `gathering.waiting-for`                                                                                                                      | Whom whoever asked waits for, on each                                           |
+| `gathering.somebody-else`                                                                                                                    | Asking somebody else the same, beside it. Then come `ask.who` and `ask.send`    |
+| `gathering.kept-back`                                                                                                                        | A question that was kept back because of its child: nobody else can be asked it |
+| `gathering.add-side`                                                                                                                         | "Add your side"                                                                 |
+| `side.words`, `side.record`, `side.stop`, `side.play-back`                                                                                   | As for asking                                                                   |
+| `side.write`                                                                                                                                 | Optional. Going from saying it to writing it                                    |
+| `side.ai-yes`, `side.ai-no`                                                                                                                  | Only for a recording, and only when they weren't asked before                   |
+| `side.send`                                                                                                                                  | Adding it                                                                       |
+| `side.here`, `side.its-own`                                                                                                                  | After the hint: both ways, as equals                                            |
+| `side.done`                                                                                                                                  | Seen once it has arrived                                                        |
+| `gathering.side`                                                                                                                             | Each side                                                                       |
+| `gathering.leave`                                                                                                                            | Making a side a story of its own                                                |
+| `mine.delete`, `mine.yes-delete`, `mine.deleted`                                                                                             | Deleting one's own story, side or reply, its yes, and that it is deleted        |
+| `say-to.open`, `say-to.record`, `say-to.stop`, `say-to.write`, `say-to.words`, `say-to.ai-yes`, `say-to.ai-no`, `say-to.send`, `say-to.sent` | Saying something about a story only to one person                               |
+| `puppets.stage`, `puppets.open`                                                                                                              | The puppets beside a story, and what opens all the scenes for whoever asked     |
+| `puppets.take-out`, `puppets.put-back`, `puppets.yes`, `puppets.no`, `puppets.shown`                                                         | Choosing them                                                                   |
+| `puppets.first`                                                                                                                              | On the page for a shelf: there is a show that nobody has looked at yet          |
+| `puppets.end`, `puppets.yes-end`                                                                                                             | Ending them for good, for whoever told the story                                |
+| `come-back.open`, `come-back.code`, `come-back.go`, `come-back.trouble`, `come-back.not-here`                                                | Coming back with a recovery code                                                |
+| `account.close`, `account.password`, `account.yes-close`, `account.trouble`, `account.nobody-else`, `account.closed`                         | Closing one's own account                                                       |
+| `gathering.new-story`                                                                                                                        | "Start a new story"                                                             |
+| `gathering.link`                                                                                                                             | What it started from, and what it led to, on each                               |
 
 Somebody's own page, at `/me`, and how they sign in, at `/me/ways-in`:
 

@@ -1,0 +1,91 @@
+import type { CircleAtHome, PersonId } from '@anvaya/shared'
+import type { Call } from '../api/client'
+import { hold, madeOf } from './held'
+import type { Flow } from './held'
+import { createPage, troubleWith } from './page'
+import type { PageState, PageTrouble, Refused } from './page'
+import type { Passkeys } from './passkeys'
+import { prove } from './proof'
+import { together } from './together'
+
+export type CloseAccountTrouble =
+  /** The password or passkey didn't show that it's them. */
+  'wrong' | 'no_passkey' | 'nobody_else_runs' | 'too_many_tries' | PageTrouble
+
+export interface CloseAccountPage {
+  /** For `password`, ask for it. For `passkey` there is nothing to type: the phone asks them. */
+  provesBy: 'password' | 'passkey'
+  /** Circles with others in them that nobody would run any more. While there are any, name them and ask for nothing. */
+  nobodyElseRuns: string[]
+  isWorking: boolean
+  trouble: CloseAccountTrouble | null
+}
+/** `closed`: nobody is signed in any more. */
+export type CloseAccountState = PageState<CloseAccountPage> | { show: 'closed' }
+
+export interface CloseAccountFlow extends Flow<CloseAccountState> {
+  open: () => Promise<void>
+  close: () => void
+  /** For good. Say all of `closeAccount` before. */
+  closeAccount: (password?: string) => Promise<void>
+}
+
+const TROUBLE: Partial<Record<Refused | 'no_passkey', CloseAccountTrouble>> = {
+  wrong_credentials: 'wrong',
+  no_passkey: 'no_passkey',
+  last_core_member: 'nobody_else_runs',
+  too_many_tries: 'too_many_tries',
+}
+const whyNot = (error: Refused | 'no_passkey'): CloseAccountTrouble =>
+  TROUBLE[error] ?? (error === 'no_passkey' ? 'failed' : troubleWith(error))
+
+/** One that they are alone in goes with the account. */
+const wouldBeLeft = (me: PersonId, { members }: CircleAtHome): boolean =>
+  members.length > 1 && members.every(({ id, role }) => (role === 'core') === (id === me))
+
+export function createCloseAccount(call: Call, passkeys: Passkeys): CloseAccountFlow {
+  const page = createPage(async () => {
+    const all = await together(call('seeProfile', {}), call('seeCircles', {}), call('seeWaysIn', {}))
+    if (!all.ok) return all
+    const [{ id }, { items }, { hasPassword }] = all.data
+    const nobodyElseRuns = items.filter((circle) => wouldBeLeft(id, circle)).map(({ name }) => name)
+    return { ok: true, data: { provesBy: hasPassword ? 'password' : 'passkey', nobodyElseRuns } as const }
+  })
+  const did = hold({ isWorking: false, trouble: null as CloseAccountTrouble | null, isClosed: false })
+  const state = madeOf([page, did], (): CloseAccountState => {
+    const { isClosed, ...now } = did.now()
+    if (isClosed) return { show: 'closed' }
+    const seen = page.now()
+    return seen.show === 'ready' ? { show: 'ready', data: { ...seen.data, ...now } } : seen
+  })
+  const refused = (trouble: CloseAccountTrouble) => {
+    did.set({ isWorking: false, trouble, isClosed: false })
+  }
+
+  return {
+    ...{ now: state.now, watch: state.watch, close: page.close },
+    async open() {
+      if (!did.now().isClosed) await page.open()
+    },
+    async closeAccount(password = '') {
+      const seen = page.now()
+      if (seen.show !== 'ready' || did.now().isWorking) return
+      if (seen.data.nobodyElseRuns.length > 0) {
+        refused('nobody_else_runs')
+        return
+      }
+      did.set({ isWorking: true, trouble: null, isClosed: false })
+      const byPassword = seen.data.provesBy === 'password'
+      const proof = await prove({ call, passkeys }, 'close_account', byPassword ? password : null)
+      const done = proof.ok ? await call('closeAccount', { proof: proof.data }) : proof
+      if (done.ok) {
+        page.close()
+        did.set({ isWorking: false, trouble: null, isClosed: true })
+        return
+      }
+      refused(whyNot(done.error))
+      // Somebody else may have stopped running one meanwhile.
+      if (done.error === 'last_core_member') await page.open()
+    },
+  }
+}

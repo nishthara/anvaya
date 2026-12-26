@@ -14,6 +14,7 @@ import { watchFront } from '../changes/true-page'
 import type { Joining } from '../changes/true-page'
 import { backend, call, childsPhone, keptTyping, truePage } from './backend'
 import { createBlocking } from './blocking'
+import { createCloseAccount } from './close-account'
 import { createChildPosts } from './child-posts'
 import { createChildView, createHandOver } from './child-view'
 import { createChildCircles } from './child-circles'
@@ -42,8 +43,12 @@ import { createPosting } from './posting'
 import type { PostingNeeds } from './posting'
 import { createPreview } from './preview'
 import { createProfile } from './profile'
+import { createRecovery } from './recovery'
 import { createReport, createReports } from './report'
+import { createSayTo } from './say-to'
 import { createShelf } from './shelf'
+import { createShow } from './show'
+import type { Watching } from './show'
 import { createSide } from './side'
 import { createSignIn } from './sign-in'
 import { createSignUp } from './sign-up'
@@ -109,6 +114,9 @@ export function useKept<T>(name: string, start: T): [T, (value: T) => void] {
 export const useSignIn = () => useFlow(() => createSignIn(call, browserPasskeys))
 export const useSignUp = () => useFlow(() => createSignUp(call, browserPasskeys))
 export const useForgotten = () => useFlow(() => createForgotten(call))
+/** "I have a recovery code", for whoever is signed out. */
+export const useRecovery = () => useFlow(() => createRecovery(call, browserPasskeys))
+export const useCloseAccount = () => useFlow(() => createCloseAccount(call, browserPasskeys))
 /** With `useSecret()`. Give the screen the secret as its `key`. */
 export const useNewPassword = (secret: string | null) => useFlow(() => createNewPassword(call, secret))
 export const useLettersOut = () => useFlow(() => createLettersOut(call))
@@ -137,6 +145,8 @@ export const useSuggestedIn = () => useFlow(() => createSuggestedIn(call))
 export const useChildPosts = (childId: ChildId) => useFlow(() => createChildPosts(call, childId))
 /** The stories a child finds, as their adult sees them. */
 export const useShelf = (childId: ChildId) => useFlow(() => createShelf(call, childId))
+/** The puppets of a story. Give the screen the id as its `key`. */
+export const useShow = (turnId: TurnId, as: Watching) => useFlow(() => createShow({ call, turnId, as }))
 export const usePreview = (childId: ChildId, turnId: TurnId) =>
   useFlow(() => createPreview({ call, sound: phone.sound, childId, turnId }))
 /** Whether a child holds this phone. Then show only `useChildView`, whatever the address is. */
@@ -165,6 +175,8 @@ export const useListen = (threadId: ThreadId) => useFlow(() => createListen({ ca
 export const useGathering = (threadId: ThreadId) =>
   useFlow(() => createGathering({ call, threadId, sound: phone.sound }))
 export const useSide = (threadId: ThreadId) => useFlow(() => createSide({ call, threadId, ...phone }))
+/** Something only for whoever told a story, or for whoever asked for it. */
+export const useSayTo = (threadId: ThreadId) => useFlow(() => createSayTo({ call, threadId, ...phone }))
 export const useTell = (threadId: ThreadId) =>
   useFlow(() => createTell({ call, threadId, drafts: createPhoneDrafts(), ...phone }))
 

@@ -1,4 +1,14 @@
-import type { Gathering, GatheringId, Member, PersonId, Profile, Thread, ThreadCard, ThreadId } from '@anvaya/shared'
+import type {
+  Gathering,
+  GatheringId,
+  Member,
+  Named,
+  PersonId,
+  Profile,
+  Thread,
+  ThreadCard,
+  ThreadId,
+} from '@anvaya/shared'
 import type { Turn, TurnId, WaitingFor } from '@anvaya/shared'
 import type { Call, Result } from '../api/client'
 import { createHeard } from './heard'
@@ -12,6 +22,7 @@ import type { PageState } from './page'
 import { createPlayer, voiceOf } from './player'
 import type { PlayerState, Sound } from './player'
 import { together } from './together'
+import { whomToTell } from './say-to'
 import { stopTurn } from './waiting'
 import type { Stopped, StopTrouble } from './waiting'
 
@@ -33,6 +44,10 @@ export interface Part {
   mayHandOver: boolean
   /** A side can become a story of its own, for whoever told it and whoever asked. */
   mayLeave: boolean
+  /** What they told themselves, a story or a reply. They may delete it: `deleteTurn`. */
+  mine: TurnId[]
+  /** The one person whom they can say something about it: `useSayTo(thread.id)`. Name them, and keep it away from adding a side. */
+  maySayTo: Named | null
 }
 
 type Doing =
@@ -40,6 +55,8 @@ type Doing =
   | { is: 'refused'; why: StopTrouble }
   /** A question that was stopped before it opened. When it was the one of this page, nothing else is left here. */
   | { is: 'stopped'; how: Stopped }
+  /** Something of their own. With `isAll`, it was all of this page: show nothing else, and lead them away. */
+  | { is: 'deleted'; isAll: boolean }
 
 export interface GatheringPage {
   me: Profile
@@ -71,6 +88,8 @@ export interface GatheringFlow extends Flow<PageState<GatheringPage>> {
   leave: (threadId: ThreadId) => Promise<void>
   /** Their own question, while it has an `opensAt`: before anybody else learns of it. */
   stopQuestion: (turnId: TurnId) => Promise<void>
+  /** One of `mine`, for everybody. Ask before, with `deleteMine`. */
+  deleteTurn: (turnId: TurnId) => Promise<void>
   kept: Kept
 }
 
@@ -101,9 +120,10 @@ function partsOf({ threads, waitingFor }: Gathering, me: PersonId): Part[] {
     const isWaiting = waitingFor.some(({ threadId }) => threadId === id)
     const question = turns.find(({ kind }) => kind === 'question') ?? null
     return {
-      ...{ thread, story, isWaiting, question },
+      ...{ thread, story, isWaiting, question, maySayTo: whomToTell(thread, me) },
       replies: turns.filter(({ kind }) => kind === 'reply'),
       words: story ? wordsOf(story) : { is: 'not_allowed' },
+      mine: turns.filter(({ kind, author }) => kind !== 'question' && author.personId === me).map((one) => one.id),
       ...rightsIn(thread, story, isWaiting, { me, began }),
       ...(question && !isKnown(question) && { mayHandOver: false }),
     }
@@ -172,13 +192,14 @@ export function createGathering({ call, threadId, sound }: GatheringNeeds): Gath
   const state = madeOf([page, player, doing], now)
   quietWithout(page, player, ({ parts }, what) => partWith(parts, what) !== undefined)
 
-  async function does(what: () => Promise<Result<unknown>>): Promise<void> {
+  async function does(what: () => Promise<Result<unknown>>, after: Doing = { is: 'nothing' }): Promise<void> {
     if (doing.now().is === 'working') return
     doing.set({ is: 'working' })
     const done = await what()
     // At `not_found` it may be gone, and then the page says so.
-    if (!isClosed && (done.ok || done.error === 'not_found')) await page.open()
-    doing.set(done.ok ? { is: 'nothing' } : { is: 'refused', why: troubleWith(done.error) })
+    const isOver = done.ok && after.is === 'deleted' && after.isAll
+    if (!isClosed && !isOver && (done.ok || done.error === 'not_found')) await page.open()
+    doing.set(done.ok ? after : { is: 'refused', why: troubleWith(done.error) })
   }
 
   return {
@@ -212,6 +233,15 @@ export function createGathering({ call, threadId, sound }: GatheringNeeds): Gath
       const done = await stopTurn(call, question)
       if (!isClosed && !(isAll && done.is === 'stopped')) await page.open()
       doing.set(done)
+    },
+    async deleteTurn(turnId) {
+      const seen = page.now()
+      const part = seen.show === 'ready' ? seen.data.parts.find(({ mine }) => mine.includes(turnId)) : undefined
+      if (!part || doing.now().is === 'working') return
+      // Nobody asked for a side, so nothing of it stays, and looking again would say that it is not found.
+      const isAll = part.thread.id === threadId && !part.question && part.story?.id === turnId
+      if (isAll) page.close()
+      await does(() => call('deleteTurn', { turnId }), { is: 'deleted', isAll })
     },
     leave: (side) => does(() => call('leaveGathering', { threadId: side })),
   }

@@ -104,6 +104,7 @@ const WHO: { [K in EndpointName]?: (data: Output<K>) => Whose } = {
   join: (me) => person(me, true),
   finishPasskeyAccount: (made) => person(made.person, true),
   finishPasskeyJoin: (made) => person(made.person, true),
+  finishRecovery: (back) => person(back.person, true),
   seeQuestion: ({ language }) => ({ who: 'link', language }),
   signOut: () => ({ who: 'nobody' }),
   closeAccount: () => ({ who: 'nobody' }),
