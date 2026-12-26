@@ -11,6 +11,7 @@ import { AnswerScreen } from './screens/answer'
 import { AskScreen } from './screens/ask'
 import { BlockingScreen } from './screens/blocking'
 import { ChildViewScreen } from './screens/child-view'
+import { CareScreen } from './screens/care'
 import { ChildScreen } from './screens/child'
 import { ChildrenScreen } from './screens/children'
 import { CloseAccountScreen } from './screens/close-account'
@@ -66,6 +67,7 @@ const PLACES = new Map<string, ReactNode>([
 ])
 
 const OF_A_CIRCLE = new Map<string | undefined, typeof CircleScreen>([
+  ['care', CareScreen],
   ['invite', InviteScreen],
   ['words', OurWordsScreen],
   ['delete', DeleteCircleScreen],

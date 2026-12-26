@@ -24,14 +24,14 @@ import { watchFront } from '../changes/true-page'
 import type { Joining } from '../changes/true-page'
 import { backend, call, childsPhone, keptTyping, truePage, whoIsHere } from './backend'
 import { createBlocking } from './blocking'
+import { createCare } from './care'
+import { createCircleSettings } from './circle-settings'
 import { createCloseAccount } from './close-account'
 import { createChildPosts } from './child-posts'
 import { createChildPhones } from './child-phones'
 import { createChildView } from './child-view'
 import { createChildCircles } from './child-circles'
 import { createChild, createChildren } from './children'
-import { partsOfChild } from './childs-page'
-import type { SeenOfChild } from './childs-page'
 import { createCircle } from './circle'
 import { createDeleteCircle, createDeletedCircles } from './delete-circle'
 import { createDispute } from './dispute'
@@ -181,19 +181,15 @@ export const useCircle = (circleId: CircleId) =>
   useFlow((call) => createCircle({ call, circleId, everyMs: NEWS_EVERY_MS }))
 export const useDeleteCircle = (circleId: CircleId) =>
   useFlow((call) => createDeleteCircle(call, browserPasskeys, circleId))
+/** Who is in a circle, who runs it, and leaving it. */
+export const useCare = (circleId: CircleId) => useFlow((call) => createCare({ call, circleId }))
+/** Only for somebody who runs it. */
+export const useCircleSettings = (circleId: CircleId) => useFlow((call) => createCircleSettings({ call, circleId }))
 /** Those they ran, and can still bring back. */
 export const useDeletedCircles = () => useFlow((call) => createDeletedCircles(call))
 /** The children they look after, and making a profile. Nobody else sees them. */
 export const useChildren = () => useFlow((call) => createChildren(call))
 export const useChild = (childId: ChildId) => useFlow((call) => createChild(call, childId))
-/** What there is on the page of a child. Once it was there, a part that loads again leaves the others in their place. */
-export function usePartsOfChild(isReady: boolean, seen: Omit<SeenOfChild, 'wasThere'>) {
-  const [wasThere, setWasThere] = useState(false)
-  const parts = partsOfChild({ ...seen, wasThere })
-  const isThere = isReady && parts.is === 'there'
-  if (isThere !== wasThere) setWasThere(isThere)
-  return parts
-}
 /** Where a child is allowed, and the other parent. */
 export const useChildCircles = (childId: ChildId) => useFlow((call) => createChildCircles(call, childId, NEWS_EVERY_MS))
 /** Who is new in a circle where a child of theirs is allowed. For their home, or for one child. */
