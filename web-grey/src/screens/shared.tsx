@@ -74,11 +74,11 @@ function titleOf(
       : { title: titles[0].held, lang: titles[1].held }
   }
   if (things.some(({ waits }) => waits.length > 0)) return { title: copy.calm.title, lang: langs.calm.title }
-  const isOut = things.some(({ check }) => check === null || check.status === 'fine')
+  const isAnyOut = things.some(isOut)
   const [first] = things
-  const one = isOut && first ? toOne(first, copy, reader) : null
+  const one = isAnyOut && first ? toOne(first, copy, reader) : null
   if (one !== null) return { title: one, lang: undefined }
-  const which = isOut ? (isLetter ? 'letter' : 'post') : 'held'
+  const which = isAnyOut ? (isLetter ? 'letter' : 'post') : 'held'
   return { title: titles[0][which], lang: titles[1][which] }
 }
 
@@ -88,15 +88,20 @@ const isWaiting = (thing: SharedThing) =>
 /** Not once it is there, nor while it waits for their yes. */
 const hasADay = ({ only }: Letter) => only === null || only.status === 'on_its_way'
 
+const isOut = ({ check }: SharedThing) => check === null || check.status === 'fine'
+
 /** How far a letter to one person is. It names them, and never the circle. Null for all else. */
 function toOne(thing: SharedThing, copy: Said, reader: Shared['reader']): string | null {
   if (thing.kind !== 'letter' || !thing.only) return null
-  const name = reader?.name ?? thing.only.person.name ?? copy.somebody
-  const isRefused = isWaiting(thing) && reader?.may === 'no'
-  if (isRefused || thing.only.status === 'not_delivered') return copy.mine.status.not_delivered({ name })
-  const isThere = thing.only.status === 'landed' && (thing.check === null || thing.check.status === 'fine')
-  return isThere ? copy.toOne.has({ name }) : copy.toOne.onItsWay({ name })
+  const { person, status } = thing.only
+  const name = reader?.name ?? person.name ?? copy.somebody
+  if (isRefused(thing, reader)) return copy.mine.status.not_delivered({ name })
+  return status === 'landed' && isOut(thing) ? copy.toOne.has({ name }) : copy.toOne.onItsWay({ name })
 }
+
+/** Not theirs any more, or whoever wrote it said that this isn't them. */
+const isRefused = (thing: Letter, reader: Shared['reader']) =>
+  thing.only?.status === 'not_delivered' || (isWaiting(thing) && reader?.may === 'no')
 
 /** A post that was stopped is still their own, and a letter is not. */
 const isStillThere = ({ kind, stopping }: SharedThing) => kind === 'post' || stopping.is !== 'stopped'

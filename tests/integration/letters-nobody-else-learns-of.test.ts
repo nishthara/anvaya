@@ -103,15 +103,15 @@ it('tells somebody else in the circle nothing: no list, no count and no time cha
   expect(await has(meera.call)).toMatchObject({ letters: ['Happy birthday now'] })
   expect(await allThatShows(kavya)).toEqual(before)
 
+  // An open screen isn't even told that something is new.
+  expect(must(await kavya.call('seeChanges', { since }))).toMatchObject({ startAnew: false, gone: [], hasNew: false })
+
   world.clock.pass({ days: 7 })
   await world.settle()
   expect((await has(meera.call)).letters).toEqual(
     expect.arrayContaining(['Happy birthday by post', 'Happy birthday on the day']),
   )
   expect(await allThatShows(kavya)).toEqual(before)
-
-  // An open screen isn't even told that something is new.
-  expect(must(await kavya.call('seeChanges', { since }))).toMatchObject({ startAnew: false, gone: [], hasNew: false })
 
   for (const id of ids) {
     const { media } = must(await seeLetter(arjun.call, id))
