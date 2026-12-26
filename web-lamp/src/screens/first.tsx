@@ -5,6 +5,7 @@ import { Forgotten } from '../parts/forgotten'
 import { NeedHelp } from '../parts/help'
 import { Lit } from '../parts/lit'
 import { Top, useTitle } from '../parts/page'
+import { WithTheCode } from '../parts/passkey'
 import { SignInForm } from '../parts/sign-in-form'
 import { OnStage } from '../puppets/puppet'
 
@@ -57,6 +58,7 @@ export function FirstScreen({ done }: { done: () => void }) {
               {copy.signIn.title}
             </h2>
             <SignInForm done={done} />
+            <WithTheCode />
             <Forgotten />
           </section>
           <NeedHelp />

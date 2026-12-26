@@ -7,11 +7,15 @@ import { given, shapes } from './values'
 /** Supabase's free plan shares its connections between everything we run. */
 const MOST_CONNECTIONS = 5
 const LONGEST_WAIT_MS = 20_000
+/** How the codes begin with which Postgres says that `if not exists` had nothing to do. */
+const THERE_ALREADY = '42'
 
 export interface SupabaseDatabaseNeeds {
   url: string
   /** What vouches for the server, if it isn't one every computer already trusts. */
   certificate?: string
+  /** Hears what our own SQL says with `raise notice`. */
+  hear?: (notice: string) => void
 }
 
 export interface OpenDatabase {
@@ -20,9 +24,9 @@ export interface OpenDatabase {
 }
 
 /** Connects only when first asked. Always encrypted, and only to a server that proves who it is. */
-export function createSupabaseDatabase({ url, certificate }: SupabaseDatabaseNeeds): OpenDatabase {
+export function createSupabaseDatabase({ url, certificate, hear }: SupabaseDatabaseNeeds): OpenDatabase {
   const ssl = { rejectUnauthorized: true, ...(certificate ? { ca: certificate } : {}) }
-  return overNetwork(url, { ssl, keepAlive: true })
+  return overNetwork(url, { ssl, keepAlive: true }, hear)
 }
 
 /** Hyperdrive is inside Cloudflare, so there is nothing to encrypt. It checks who the real server is, and we can't. */
@@ -32,7 +36,11 @@ export const createHyperdriveDatabase = (url: string): OpenDatabase => overNetwo
  * Nothing here may outlive a transaction: a pooler hands the connection to somebody else after each. So no statement
  * gets a name, and nothing is set.
  */
-function overNetwork(url: string, options: Pick<PoolConfig, 'ssl' | 'keepAlive'>): OpenDatabase {
+function overNetwork(
+  url: string,
+  options: Pick<PoolConfig, 'ssl' | 'keepAlive'>,
+  hear: (notice: string) => void = () => undefined,
+): OpenDatabase {
   const pool = new Pool({
     ...partsOf(url),
     ...options,
@@ -42,7 +50,11 @@ function overNetwork(url: string, options: Pick<PoolConfig, 'ssl' | 'keepAlive'>
   })
   // A connection can drop at any moment. Without somebody listening, that ends the whole program.
   const listen = () => undefined
-  pool.on('error', listen).on('connect', (client) => client.on('error', listen))
+  pool.on('error', listen).on('connect', (client) => {
+    client.on('error', listen).on('notice', ({ code, message }) => {
+      if (message !== undefined && !code?.startsWith(THERE_ALREADY)) hear(message)
+    })
+  })
 
   const database: DatabasePort = {
     query: (sql, params) => ask(pool, sql, params),

@@ -3,7 +3,7 @@ import { join } from 'node:path'
 import { beforeAll, expect, it } from 'vitest'
 import { copyRepository, runsScripts } from '../support/terminal'
 import { temporaryFolders } from '../support/temporary'
-import { oneAtATime, realDatabase } from './support/database'
+import { APP_ROLE, oneAtATime, realDatabase } from './support/database'
 import { encrypted } from './support/encrypted'
 
 const SLOW = 90_000
@@ -38,7 +38,7 @@ it(
 )
 
 it(
-  'the real migrations run on a real Postgres',
+  "the real migrations run on a real Postgres, and later ones stop where the app's login has lost a setting",
   async () => {
     const { url, certificate } = server()
     const { pool } = real()
@@ -48,10 +48,25 @@ it(
         where nspname not like 'pg\\_%' and nspname not in ('information_schema', 'public')`,
     )
     for (const { name } of schemas) await pool.query(`drop schema ${name} cascade`)
+    const migrate = async () => {
+      const command = run(house, 'migrate', { DATABASE: 'supabase', DATABASE_URL: url, DATABASE_CA: certificate })
+      return { code: await command.ended, output: command.output() }
+    }
     // Also these change the login that all databases here have in common.
     await oneAtATime(async () => {
-      const command = run(house, 'migrate', { DATABASE: 'supabase', DATABASE_URL: url, DATABASE_CA: certificate })
-      expect(await command.ended, command.output()).toBe(0)
+      const first = await migrate()
+      expect(first.code, first.output).toBe(0)
+      const byHand = `alter role ${APP_ROLE} set jit = off`
+      try {
+        await pool.query(`alter role ${APP_ROLE} reset jit`)
+        const without = await migrate()
+        expect(without.code, without.output).toBe(1)
+        expect(without.output).toContain(`${byHand};`)
+        expect(without.output).not.toContain('up to date')
+      } finally {
+        await pool.query(byHand)
+      }
+      expect((await migrate()).code).toBe(0)
     })
     const { rows } = await pool.query(`select 1 from pg_tables where schemaname = 'public' and tablename = 'person'`)
     expect(rows).toHaveLength(1)

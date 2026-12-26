@@ -45,6 +45,7 @@ function Add({ state, flow }: { state: Writing; flow: Flow }) {
             maxLength={1000}
             placeholder={copy.side.placeholder}
             value={words}
+            readOnly={state.sending}
             onChange={({ target }) => {
               flow.write(target.value)
             }}
@@ -92,11 +93,17 @@ function Send({ state, flow }: { state: Writing; flow: Flow }) {
   return (
     <div className="stack act">
       <p role="alert">{trouble && copy.side.trouble[trouble]}</p>
-      {trouble === 'signed_out' && <SignInForm done={() => void flow.send()} />}
+      {trouble === 'signed_out' && <SignInForm done={() => void flow.signedIn()} />}
       {trouble === 'check_needed' && (
         <>
           <p lang={langs.ask.checkFirst}>{copy.ask.checkFirst}</p>
-          <button className="press" lang={langs.ask.agree} onClick={() => void flow.agree()} data-step="side.agree">
+          <button
+            className="press"
+            lang={langs.ask.agree}
+            disabled={sending}
+            onClick={() => void flow.agree()}
+            data-step="side.agree"
+          >
             {copy.ask.agree}
           </button>
         </>
