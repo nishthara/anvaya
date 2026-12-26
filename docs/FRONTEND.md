@@ -91,7 +91,7 @@ For somebody's own timeline:
 
 For a story in somebody's voice:
 
-- `useMyVoice` lends one's own. Show every one of `VOICE_PROMISES` before `agree(true)`, and choose nothing for them, neither the yes nor a circle. It wants a recording made for this, of 3 to 14 seconds. `isReadyToLend(state)` is for the button. Once it is `lent`, other circles need no new recording, but a new yes. Before `takeBack()`, say what it deletes.
+- `useMyVoice` lends one's own. Show every one of `VOICE_PROMISES` before `agree(true)`, and choose nothing for them, neither the yes nor a circle. It wants a recording made for this, of 3 to 14 seconds. `isReadyToLend(state)` is for the button. Once it is `lent`, other circles need no new recording, but a new yes. Before `takeBack()`, say what it deletes. While it `isVoiceBusy(state)`, nothing of it can change, so disable the circles and the yes. At `signed_out`, call `signedIn()` once they are in again: it goes on with what they pressed, lending or taking back, only when nothing was changed since.
 - `useAloud(circleId)` has the `tales` on our shelf, the `voices` lent there, and the `readings`. `ask({ taleId, language, voiceOf })` has one read. With `inStandard`, say that it comes in the standard voice. `play`, `quiet` and `remove` are for each reading, and `remove` only while `mayDelete`.
 - **On each reading, also while it plays, say that AI made it, whose voice it copies, and that it is no recording of them.** It never looks like a story that they told.
 - At `toConfirm`, which has only those whom this reader invited and who have no card, ask "Is this really Paati?", and give the answer to `isThem`. Only after a yes can her voice be in `voices`. Don't say that she has lent it.
@@ -99,9 +99,11 @@ For a story in somebody's voice:
 For sharing something, `usePosting({ circleId })`, where a circle is only what they came from:
 
 - One screen can have it all: words, a recording, up to nine pictures or films with `add(files, 'picture')`, and paper with `add(files, 'page')`. They go together. Show what is in it, also what isn't on the part they look at. `FILE_TYPES` is for `accept`.
-- `when` is `now`, a `day`, or `slow_post`. Now makes one post for all `chosen` circles. The other two make a letter for each circle, which its people see as an envelope until it lands. `happened` counts only for a post.
+- `when` is `now`, a `day`, or `slow_post`. Now makes one post for all `chosen` circles. The other two make a letter for each circle, which its people see as an envelope until it lands. `happened` counts only for a post, so ask for it only when `isPost(state)`.
+- `sendTo('one')` and `chooseReader(personId)` send it to one person in one circle, always as a letter, also when it goes now. Coming from somebody, start with `usePosting({ circleId, personId })`. `readers` are all the others there. Those who are `not_joined` stand there too but can't be chosen, and `instead` says what works. The button names `reader`, never the circle, and so does the page afterwards: each thing then has `only`, which says how far it is.
+- When `reader.may` is `ask`, it can go, and it waits. Ask there whether it is them, before and after, and give the answer to `isThem`. At `no` and `blocked` it can't be sent: say why. While `wasNoHere`, offer a small yes, because it may have been a slip.
 - `read('voice')` and `read('page')` have AI write down the recording or type out the paper, only when they ask. At `may_we`, ask for their yes and call `allowAi()`. The words come into `words`: ask them to check, show what is `doubtful`, and keep the paper beside it.
-- `isReadyToPost(state)` is for the button. Every trouble leaves everything as it was. At `check_needed`, say what is checked and call `agree()`. At `city_needed`, name those in `cityNeeded`. Those in `sentTo` have their letter already, and `send()` goes on with the others.
+- `isReadyToPost(state)` is for the button. Every trouble leaves everything as it was. While it is `sending`, nothing that goes can change, so disable what chooses it. What AI writes meanwhile comes into `words` afterwards, and then they press "Send" once more. At `signed_out`, call `signedIn()` once they are in again, never `send()`. At `check_needed`, say what is checked and call `agree()`. At `city_needed`, name those in `cityNeeded`. Those in `sentTo` have their letter already, and `send()` goes on with the others.
 - At `shared`, look at each `check`, first at its `help`. While it is `checking`, `waiting`, `held` or `too_long`, nobody else sees the thing, so don't say that it is shared.
 - What goes to a circle goes through `web/src/flows/sharing.ts` and nowhere else.
 
@@ -308,6 +310,11 @@ Sharing something, at `/post?circle=...`, and what its writer can do with it aft
 | `post.file`                                                           | Each file that was chosen                                                                      |
 | `post.read`, `post.allow-ai`                                          | Having AI write it down or type it out, and saying yes to AI                                   |
 | `post.circle`                                                         | Each circle, when there are several                                                            |
+| `post.open-to-one`                                                    | On the card of a person in a circle: to this page, with that person chosen                     |
+| `post.to-everybody`, `post.to-one`                                    | Whom it is for, once a circle with somebody else in it is chosen                               |
+| `post.reader`, `post.instead`                                         | Each person there. For somebody who hasn't joined, what works instead                          |
+| `post.only`, `post.not-to-them`                                       | That nobody else learns of it (not beside `post.allow-child`), or why it can't go to them      |
+| `post.is-them`, `post.not-them`                                       | Whether it is really them, before it goes and afterwards while it waits                        |
 | `post.when-now`, `post.when-slow`, `post.when-day`, `post.day`        | When, and the field for the day                                                                |
 | `post.happened`, `post.year`                                          | Optional. Opening the date when it happened, and its year                                      |
 | `post.send`, `post.agree`                                             | Sharing it, and agreeing to the check first                                                    |
@@ -421,10 +428,12 @@ The name of a field may be on the field itself, or on what is around it.
 - **From screen to screen** is the design's own choice. Only `/` and the [addresses below](#addresses-the-backend-already-links-to) are fixed. Whoever goes on to asking takes the person along: `useAsk({ personId, circleId, words })`. From listening, these are `thread.teller.personId`, `thread.circleId` and, for the idea from AI, `nextQuestion`.
 - **One hook can be several screens.** `useAsk` covers asking and what comes after sending, at `state.show === 'sent'`.
 - **Signed out in the middle:** show your own sign-in form, made with `useSignIn`, on the same page. Its button does `await signIn.signIn(email, password)`, and when `signIn.now().show` is `signed_in` then, it calls `flow.open()` for the whole page, or `flow.send()` when only sending was refused. That needs no effect. What they wrote or recorded is still there. Don't go to another address for it.
+- **Nothing slips away from under a finger:** a passkey button and “Forgotten your password?” may appear a moment after the form. What stands below them keeps its place, but can’t be seen or tapped until `isKnown` is true in `useSignIn` and in `useForgotten`. Show it after two seconds in any case. “Sign in” itself is there at once, and nothing that appears later may move it.
 - **Every page trouble except `signed_out` and `not_found` has a "Try again"** that calls `flow.open()`.
 - **Without a story,** at `no_story_yet`, no `listen.*` step has to be there. They come with `story`.
 - **`ask.who` may be missing** once somebody is chosen, because there is nothing left to tap. The people may stay on the screen, to choose somebody else.
 - **A thing without a name in the tables,** such as "Say it again", "Share" or "Try again", needs none. Don't make one up.
+- **While it is `sending`, nothing that goes can change** in `useAsk`, `useSayTo`, `useSide` and `useTell`, also while it waits for `agree()` or `allowChild()`. So disable what chooses it. At `signed_out`, call `signedIn()` once they are in again, never `send()`: it goes only when nothing was changed since, and otherwise they press "Send" once more.
 - **Where a flow gives a promise,** write `void flow.send()`. These give none, so leave `void` out: `close`, `quiet`, `choose`, `write`, `playBack`, `allowAi`, and `recordAgain` in `useAsk`.
 - **Look at `check.help` before `check.status`.** When it is true, show where to find help, also at `fine`. It is easy to forget, and it matters most. [Where to find help](#where-to-find-help) has the numbers and the words.
 - `shareLink(url, text)` needs both, and says what came of it.

@@ -29,21 +29,26 @@ interface ReadingNeeds {
   /** Where the files go when they are sent, so they don't go up twice. */
   into: () => string
   read: (text: string) => void
+  /** While something is sent, what AI wrote waits for `letIn()`. So nothing goes that nobody has read. */
+  isSending: () => boolean
 }
 
 export interface Reading extends Flow<ReadingState> {
   begin: (files: FileToSend[], mayUseAi: boolean) => Promise<void>
   /** Null when AI has nothing to do with it. */
   draft: () => { id: LetterDraftId; from: 'speech' | 'pages' } | null
+  /** What came while something was sent. */
+  letIn: () => void
   forget: () => void
   close: () => void
 }
 
-export function createReading({ call, files, into, read }: ReadingNeeds): Reading {
+export function createReading({ call, files, into, read, isSending }: ReadingNeeds): Reading {
   const state = hold<ReadingState>({ is: 'none' })
   let made: ReturnType<Reading['draft']> = null
   let timer: ReturnType<typeof setTimeout> | undefined
   let latest = 0
+  let outside: (() => void) | null = null
 
   const failed = (why: Refused | LetterDraft['status']) => {
     state.set({ is: 'failed', why: WHY[why] ?? 'failed' })
@@ -65,9 +70,13 @@ export function createReading({ call, files, into, read }: ReadingNeeds): Readin
     timer = setTimeout(() => {
       void call('seeLetterDraft', { draftId: id }).then((seen) => {
         if (mine !== latest) return
-        if (seen.ok) show(seen.data, from)
-        else if (seen.error === 'offline') lookAgain(id, from)
-        else failed(seen.error)
+        const comesIn = () => {
+          if (seen.ok) show(seen.data, from)
+          else if (seen.error === 'offline') lookAgain(id, from)
+          else failed(seen.error)
+        }
+        if (isSending()) outside = comesIn
+        else comesIn()
       })
     }, LOOK_AGAIN_MS)
   }
@@ -76,6 +85,7 @@ export function createReading({ call, files, into, read }: ReadingNeeds): Readin
     latest += 1
     clearTimeout(timer)
     made = null
+    outside = null
     state.set({ is: 'none' })
   }
 
@@ -101,6 +111,11 @@ export function createReading({ call, files, into, read }: ReadingNeeds): Readin
       else state.set({ is: 'may_we' })
     },
     draft: () => made,
+    letIn() {
+      const comesIn = outside
+      outside = null
+      comesIn?.()
+    },
     forget,
     close() {
       latest += 1
