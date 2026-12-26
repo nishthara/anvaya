@@ -20,6 +20,7 @@ import { everything } from '../support/housekeeping'
 import { seeLetter, sendLetter } from '../support/letters'
 import { wav } from '../support/made/wav'
 import { sends } from '../support/media'
+import { letsAllSee } from '../support/parents'
 import { ask, must, QUESTION } from '../support/people'
 import { lendVoice } from '../support/readings'
 import { changePost, createPost, seeChildPosts, seePost, seeTimeline, writes } from '../support/timelines'
@@ -150,6 +151,7 @@ describe('17. Children', () => {
   it('17.11 An adult can ask something for their own child. Whoever is asked, and the circle, see that it is for that child, with the adult named as the one who asks.', async () => {
     const { arjun, meera, circle, child } = await withAChild(world)
     const kavya = await relativeIn(world, circle, 'Kavya')
+    await letsAllSee(meera.call, child.id)
     const { id } = await asks(meera, circle, arjun, 'Why is the sea salty?', child.id)
     await world.settle()
     const askedBy = async ({ call }: typeof meera) => {

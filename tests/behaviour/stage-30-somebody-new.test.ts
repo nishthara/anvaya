@@ -4,7 +4,7 @@ import { drops, watches } from '../support/calm'
 import { PASSWORD, relativeIn, send } from '../support/circles'
 import type { Someone } from '../support/circles'
 import { linkToPlace, saysIsThem } from '../support/confirming'
-import { joins } from '../support/invitations'
+import { accepts, joins } from '../support/invitations'
 import {
   allowChild,
   bothParents,
@@ -94,7 +94,9 @@ it('30.22 Coming back is coming anew. Somebody without an account counts from wh
   const hears = await watches(suresh.call)
   must(await send(meera.call, 'removeMember', { circleId: cousins.id, personId: suresh.id }))
   expect(drops(await hears(), cousins.id)).toBe(true)
-  must(await send(suresh.call, 'acceptInvitation', { token: await linkToPlace(meera.call, cousins, suresh.id) }))
+  const who = { kind: 'new', name: 'Suresh', callName: 'Suresh', language: 'ta-IN' }
+  const again = must(await send<{ linkUrl: string }>(meera.call, 'invite', { circleId: cousins.id, who }))
+  must(await accepts(suresh.call, again.linkUrl.split('#')[1] ?? ''))
   expect(await knows(suresh)).toBe(false)
   await letsAllSee(meera.call, child.id)
   expect(await knows(suresh)).toBe(true)

@@ -3,8 +3,9 @@ import { beforeEach, describe, expect, it, vi } from 'vitest'
 import { newPerson, PASSWORD, send } from '../support/circles'
 import type { Someone } from '../support/circles'
 import { linkToPlace, saysIsThem } from '../support/confirming'
-import { asks } from '../support/gatherings'
+import { asks, handOver } from '../support/gatherings'
 import { accepts, joins } from '../support/invitations'
+import { sendLetter } from '../support/letters'
 import {
   allowChild,
   askParent,
@@ -118,16 +119,23 @@ it('somebody else’s "Yes, that’s them" opens nothing, and "Not them" from a 
   expect(must(await seeNewcomers(meera.call)).items).toMatchObject([{ isLater: true }])
 })
 
-it('a private link to somebody added after the yes opens nothing of the child until then', async () => {
+it('nothing for the child goes to somebody added after the yes until then, also not by a private link', async () => {
   const { meera, cousins, child, world } = on
   await saysYes()
   const place = await isAdded()
   const about = { forChildId: child.id, withoutJoining: true }
-  const { linkUrl } = must(await asks(meera.call, cousins, { id: place }, 'Which song was it?', about))
-  await world.settle()
-  const opens = async () => (await world.browser(linkUrl)('seeQuestion', {})).ok
-  expect(await opens()).toBe(false)
+  const asksPaati = () => asks(meera.call, cousins, { id: place }, 'Which song was it?', about)
+  const writesTo = () =>
+    sendLetter(meera.call, cousins, { to: { personId: place }, text: 'From her', forChildId: child.id })
+  const NOT_YET = { ok: false, error: 'child_not_allowed_here' }
+  expect(await asksPaati()).toEqual(NOT_YET)
+  expect(await writesTo()).toEqual(NOT_YET)
+  const { thread } = must(await asks(meera.call, cousins, on.suresh, 'Which game was it?', { forChildId: child.id }))
+  expect(await handOver(meera.call, thread.id, { id: place })).toEqual(NOT_YET)
   const [asked] = must(await seeNewcomers(meera.call)).items
   must(await letNewcomerSee(meera.call, child.id, asked?.id ?? ''))
-  expect(await opens()).toBe(true)
+  must(await writesTo())
+  const { linkUrl } = must(await asksPaati())
+  await world.settle()
+  expect((await world.browser(linkUrl)('seeQuestion', {})).ok).toBe(true)
 })

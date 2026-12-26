@@ -46,11 +46,18 @@ describe('who is new in a circle of a child', () => {
     answers.seeNewcomers = list(isNew('one', { isLater: true }))
     expect(await flow.notNow('one' as never)).toBe(true)
     expect(asked).toContainEqual({ name: 'keepFromNewcomer', input: { childId: 'k', newcomerId: 'one' } })
-    expect(flow.now()).toMatchObject({ data: { asks: [], others: [{ id: 'one' }], did: 'later' } })
+    expect(flow.now()).toMatchObject({
+      data: { asks: [], others: [{ id: 'one' }], did: { is: 'later', about: { person: RAVI } } },
+    })
+    answers.seeNewcomers = list(isNew('one', { saidYes: true, waitsFor: [MEERA] }))
+    expect(await flow.letSee('one' as never)).toBe(true)
+    expect(flow.now()).toMatchObject({ data: { did: { is: 'yes', waitsFor: [MEERA] } } })
     answers.seeNewcomers = list()
     expect(await flow.letSee('one' as never)).toBe(true)
     expect(asked).toContainEqual({ name: 'letNewcomerSee', input: { childId: 'k', newcomerId: 'one' } })
-    expect(flow.now()).toMatchObject({ data: { asks: [], others: [], did: 'yes', trouble: null } })
+    expect(flow.now()).toMatchObject({
+      data: { asks: [], others: [], did: { is: 'yes', waitsFor: [] }, trouble: null },
+    })
   })
 
   it('sends nothing for somebody whom the other parent decides about', async () => {
