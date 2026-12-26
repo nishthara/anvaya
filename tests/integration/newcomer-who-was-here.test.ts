@@ -1,6 +1,6 @@
 import type { PersonId } from '@anvaya/shared'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
-import { newPerson, PASSWORD, send } from '../support/circles'
+import { leaveCircle, newPerson, PASSWORD, send } from '../support/circles'
 import type { Someone } from '../support/circles'
 import { linkToPlace, saysIsThem } from '../support/confirming'
 import { asks, handOver } from '../support/gatherings'
@@ -117,6 +117,33 @@ it('somebody else’s "Yes, that’s them" opens nothing, and "Not them" from a 
     expect(await sees(paati, post)).toEqual(both(false))
   }
   expect(must(await seeNewcomers(meera.call)).items).toMatchObject([{ isLater: true }])
+})
+
+it('"Not them" isn’t lifted by the parent who said it going away, only by a yes to exactly this time that they came', async () => {
+  const { meera, arjun, cousins, child } = on
+  must(await askParent(meera.call, child.id, arjun))
+  must(await becomeParent(arjun.call, child.id))
+  const place = await isAdded()
+  await saysYes()
+  must(await allowChild(arjun.call, child.id, cousins))
+  const paati = await withANewAccount(place)
+  const listed = async () => (await sees(paati, crypto.randomUUID())).child
+  must(await saysIsThem(arjun.call, cousins, paati.id, false))
+  expect(must(await seeNewcomers(arjun.call)).items).toMatchObject([{ isLater: true }])
+  must(await leaveCircle(arjun.call, cousins))
+  must(await allowChild(arjun.call, child.id, cousins))
+  expect(await listed()).toBe(false)
+  const [asked] = must(await seeNewcomers(meera.call)).items
+  expect(asked).toMatchObject({ saidYes: false, isUnconfirmed: true })
+  must(await letNewcomerSee(meera.call, child.id, asked?.id ?? ''))
+  expect(await listed()).toBe(true)
+})
+
+it('"Not them" about somebody added after the yes is an answer too, so nobody asks again', async () => {
+  await saysYes()
+  const paati = await withANewAccount(await isAdded())
+  must(await saysIsThem(on.meera.call, on.cousins, paati.id, false))
+  expect(must(await seeNewcomers(on.meera.call)).items).toMatchObject([{ saidYes: false, isLater: true }])
 })
 
 it('nothing for the child goes to somebody added after the yes until then, also not by a private link', async () => {

@@ -57,7 +57,8 @@ export function createNewcomers(db: DatabasePort) {
                 json_build_object('id', circle.id, 'name', ${nameFor('circle', '$1')}) as circle,
                 case when ${isThere('$1')} then
                   json_build_object('personId', person.id, 'name', ${nameFor('person', '$1')}) end as person,
-                coalesce(${said('$1')}, false) as "saidYes", not coalesce(${said('$1')}, true) as "isLater",
+                coalesce(${said('$1')}, false) as "saidYes", not coalesce(${said('$1')}, (select is_them from member_confirmation no where no.circle_id = place.circle_id
+                  and no.person_id = place.person_id and no.said_by = $1 and no.said_themselves), true) as "isLater",
                 ${isThere('$1')} and place.was_here_before and person.login_id is not null and not exists (
                   select 1 from member_confirmation known where known.circle_id = place.circle_id
                      and known.person_id = place.person_id and known.said_by = $1 and known.said_themselves) as "isUnconfirmed",
