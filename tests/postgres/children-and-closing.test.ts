@@ -1,11 +1,14 @@
+import type { Circle } from '@anvaya/shared'
 import { afterEach, beforeEach, expect, it } from 'vitest'
-import { createChild, openView, previewFor, putOnShelf } from '../support/children'
-import { newPerson, PASSWORD, startAlone } from '../support/circles'
+import type { Call, Result } from '../../web/src/api/client'
+import { createChild, openView, previewFor, putOnShelf, removeChild } from '../support/children'
+import { leaveCircle, newPerson, PASSWORD, startAlone } from '../support/circles'
 import { closeAccount, closeCircle, goesForGood } from '../support/closing'
+import { keepOutChildren } from '../support/parents'
 import { must } from '../support/people'
 import { realDatabase } from './support/database'
 import { allFoundFine } from './support/found-fine'
-import { whileClosing } from './support/in-line'
+import { inLine, whileClosing } from './support/in-line'
 import { createOutside } from './support/servers'
 import type { Outside } from './support/servers'
 
@@ -93,6 +96,30 @@ it('putting a story on the shelf and closing the circle never wait for each othe
     ])
     must(closed)
     await goesForGood({ ...server, db: database().pool })
-    expect(await left()).toEqual([])
+    // The profile is its parent's, and the story was the circle's.
+    expect(await left()).toEqual([child.id])
+    must(await removeChild(call, child.id))
   }
 }, 60_000)
+
+const ENDS: Record<string, (call: Call, circle: Circle) => Promise<Result<unknown>>> = {
+  'its parent leaves': leaveCircle,
+  'the circle becomes one without children': (call, circle) => keepOutChildren(call, circle),
+}
+const ends = Object.keys(ENDS).flatMap((how) => [true, false].map((isFirst) => ({ how, isFirst })))
+it.each(ends)('a story put on the shelf as $how (first: $isFirst) is never left there', async ({ how, isFirst }) => {
+  const server = outside.startServer()
+  const [meera, arjun] = [await newPerson(server, 'Meera'), await newPerson(server, 'Arjun')]
+  const circle = must(await startAlone(meera.call, 'Raman family'))
+  const add = `insert into circle_member (circle_id, person_id, role) values ($1, $2, 'core')`
+  await database().pool.query(add, [circle.id, arjun.id])
+  const child = must(await createChild(meera.call, circle))
+  const storyId = await gentleStoryIn(circle.id, meera.id)
+  const { mark } = must(await previewFor(meera.call, child.id, storyId))
+  const answers: boolean[] = []
+  const puts = async () => answers.push((await putOnShelf(meera.call, child.id, storyId, mark)).ok)
+  const goes = async () => must((await ENDS[how]?.(meera.call, circle)) ?? { ok: false, error: 'offline' })
+  await inLine(database(), { table: 'circle', id: circle.id }, ...(isFirst ? [puts, goes] : [goes, puts]))
+  expect(answers).toEqual([isFirst])
+  expect(await left()).toEqual([child.id])
+})

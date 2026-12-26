@@ -105,8 +105,6 @@ export function stepsOf(on: Walked, rules: Rules, count: { of: number }): Step[]
             rules.change(() => {
               rules.inside.delete(key)
               for (const post of rules.posts) if (post.by === one) post.in.delete(where)
-              if (where === 'circle') rules.core.delete(one)
-              rules.losesHome(one, where)
               rules.yes.delete(key)
             })
             return true
@@ -118,7 +116,6 @@ export function stepsOf(on: Walked, rules: Rules, count: { of: number }): Step[]
             if (rules.inside.has(key)) return false
             await joins(world, homeOf(where), on[one])
             rules.inside.add(key)
-            if (where === 'circle') rules.core.add(one)
             return true
           },
         ],
@@ -174,13 +171,8 @@ export function stepsOf(on: Walked, rules: Rules, count: { of: number }): Step[]
       ],
       [
         `${other} makes ${one} a member`,
-        async () => {
-          if (!(await setRole(on[other].call, on.circle, on[one].id, 'member')).ok) return false
-          rules.change(() => {
-            if (rules.core.delete(one)) rules.losesHome(one, 'circle')
-          })
-          return true
-        },
+        // It changes nothing for the child.
+        async () => (await setRole(on[other].call, on.circle, on[one].id, 'member')).ok,
       ],
     )
   }

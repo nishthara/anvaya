@@ -80,6 +80,8 @@ export function holdChildrenOf(tx: DatabasePort, circleId: CircleId): Promise<{ 
                    union select child_id from post join post_circle on post_id = post.id where circle_id = $1
                    union select child_id from letter where circle_id = $1
                    union select child_id from turn join thread on thread.id = thread_id where circle_id = $1
+                   union select child_shelf.child_id from child_shelf join turn on turn.id = turn_id
+                          join thread on thread.id = thread_id where circle_id = $1
                    union select of_child_id from tag where circle_id = $1
                    union select tag_of_child_id from invitation where circle_id = $1)
       order by id for update`,

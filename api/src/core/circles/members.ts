@@ -4,7 +4,7 @@ import { endLinksTo, peopleIn, startAnew, tellNew, whileWatched } from '../../ac
 import type { Seen } from '../../access/sight'
 import type { DatabasePort } from '../../integrations/ports'
 import { isStillIn } from '../../access/still-in'
-import { forgetChildrenOf, hearsWhoItIs, takeChildrenAlong } from '../children'
+import { hearsWhoItIs, takeChildrenAlong } from '../children'
 import { stopLetters } from '../letters'
 import type { Checking, Which } from '../safety'
 import { forgetWaitingOf } from '../sharing'
@@ -74,7 +74,7 @@ export function createMembers({ db, limits, trash, now, safety, background }: Me
         if (refused) return refused
         if (!(await saveAbout(tx, personId, asked))) return 'invalid_request'
         if (isRead) await safety.mark(tx, which, actor)
-        if (role) await saveRole(tx, { circleId, personId, role, now: now() })
+        if (role) await saveRole(tx, { circleId, personId, role })
         return (await seeMember(tx, actor, { circleId, personId })) ?? 'not_found'
       })
       if (typeof changed === 'string' || !isRead) return changed
@@ -209,7 +209,7 @@ function questionsStillOpen(
 
 async function saveRole(
   tx: DatabasePort,
-  { circleId, personId, role, now }: { circleId: CircleId; personId: PersonId; role: Role; now: Date },
+  { circleId, personId, role }: { circleId: CircleId; personId: PersonId; role: Role },
 ): Promise<void> {
   await tx.query('update circle_member set role = $3 where circle_id = $1 and person_id = $2', [
     circleId,
@@ -220,7 +220,6 @@ async function saveRole(
   await tellNew(tx, [personId])
   if (role === 'core') return
   await endInvitations(tx, circleId, personId)
-  await forgetChildrenOf(tx, circleId, { person: personId, now })
   await stopLinksOf(tx, personId, circleId)
 }
 

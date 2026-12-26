@@ -3,7 +3,7 @@ import { isStillCore } from '../../access/core-member'
 import { forgetSentOnce } from '../../access/sent-once'
 import { forgetScreensOf, peopleIn, peopleWhoSee, startAnew } from '../../access/sight'
 import type { DatabasePort } from '../../integrations/ports'
-import { forgetChildrenIn, forgetEveryChildOf } from '../children'
+import { forgetEveryChildOf } from '../children'
 import { forgetConsentOf } from '../consent'
 import { forgetConversationsOf, forgetShareOf } from '../helper'
 import { forgetDraftsOf, forgetLettersIn, forgetLettersOf } from '../letters'
@@ -163,7 +163,7 @@ export type Closing = ReturnType<typeof createClosing>
 
 /**
  * For good. The circle must be locked `for update` by now. Posts stay with their authors, and only stop being shared here.
- * Members, their children, what they call each other and invitations go with the circle itself.
+ * Members, each yes to a child, what they call each other and invitations go with the circle itself.
  */
 export async function closeCircle(tx: DatabasePort, circleId: CircleId, needs: CircleNeeds): Promise<void> {
   const withoutLogin = await tx.query<{ id: PersonId }>(
@@ -176,7 +176,6 @@ export async function closeCircle(tx: DatabasePort, circleId: CircleId, needs: C
   await forgetStoriesIn(tx, circleId, needs)
   const readers = await forgetLettersIn(tx, needs.trash, circleId, needs.now())
   await forgetSeenIn(tx, circleId, null)
-  await forgetChildrenIn(tx, circleId, needs.now())
   await forgetWaitingIn(tx, circleId)
   await tx.query('delete from circle where id = $1', [circleId])
   await forgetUnneeded(tx, needs.trash, [...withoutLogin.map(({ id }) => id), ...readers])
