@@ -8,6 +8,7 @@ import { takeBackYes } from './ending'
 import { forgetChildren, stepBackFrom } from './forgetting'
 import { changeChild } from './holding'
 import { hasRoom } from './profiles'
+import { showToAll } from './showing'
 
 /** With whoever was asked. */
 const MOST = 2
@@ -103,6 +104,9 @@ export function createParents(db: DatabasePort, now: () => Date) {
              select $1, id, $3, not id = any($4::uuid[]) from unnest($2::uuid[]) as home (id)`,
             [childId, allowed, person, waiting],
           )
+          for (const circleId of allowed.filter((id) => !waiting.includes(id))) {
+            await showToAll(tx, { childId, circleId, parent: person })
+          }
           // One that is closed for now ends nothing: what is there waits for their answer.
           for (const circleId of others.filter((id) => !waiting.includes(id))) {
             await takeBackYes(tx, { childId, circleId, now: now() }, person)

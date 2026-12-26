@@ -15,7 +15,7 @@ const RAVI = id(3)
 const HOME = id(4)
 const KAVYA = id(5)
 
-/** SPEC 30.24 */
+/** SPEC 30.22 */
 it('a yes from before is good for whoever is there, and for nobody who comes after', async () => {
   const names = (await readdir(MIGRATIONS)).filter((name) => name.endsWith('.sql')).toSorted()
   const ours = names.filter((name) => name.startsWith(OURS))
@@ -26,12 +26,12 @@ it('a yes from before is good for whoever is there, and for nobody who comes aft
   await db.exec(`
     insert into person (id, name, language) values ('${MEERA}', 'Meera', 'en-IN'), ('${ARJUN}', 'Arjun', 'en-IN'), ('${RAVI}', 'Ravi', 'en-IN');
     insert into circle (id, name) values ('${HOME}', 'Family');
-    insert into circle_member (circle_id, person_id) values ('${HOME}', '${MEERA}'), ('${HOME}', '${ARJUN}');
+    insert into circle_member (circle_id, person_id, role) values ('${HOME}', '${MEERA}', 'core'), ('${HOME}', '${ARJUN}', 'member');
     insert into child (id, circle_id, name, age_band) values ('${KAVYA}', '${HOME}', 'Kavya', '4-6');
     insert into guardian (child_id, person_id, agreed_at) values ('${KAVYA}', '${MEERA}', now());
     insert into child_circle (child_id, circle_id, person_id) values ('${KAVYA}', '${HOME}', '${MEERA}');`)
   for (const name of ours) await db.exec(await readFile(join(MIGRATIONS, name), 'utf8'))
-  await db.exec(`insert into circle_member (circle_id, person_id) values ('${HOME}', '${RAVI}')`)
+  await db.exec(`insert into circle_member (circle_id, person_id, role) values ('${HOME}', '${RAVI}', 'member')`)
   const { rows } = await db.query(
     `select person_id from child_shown join circle_member using (circle_id, person_id, coming_id) where is_yes order by 1`,
   )

@@ -4,7 +4,7 @@ import { endLinksTo, peopleIn, startAnew, tellNew, whileWatched } from '../../ac
 import type { Seen } from '../../access/sight'
 import type { DatabasePort } from '../../integrations/ports'
 import { isStillIn } from '../../access/still-in'
-import { forgetChildrenOf, takeChildrenAlong } from '../children'
+import { forgetChildrenOf, hearsWhoItIs, takeChildrenAlong } from '../children'
 import { stopLetters } from '../letters'
 import type { Checking, Which } from '../safety'
 import { forgetWaitingOf } from '../sharing'
@@ -96,6 +96,7 @@ export function createMembers({ db, limits, trash, now, safety, background }: Me
           await whileWatched(tx, await whatIsBetween(tx, { circleId, viewer, personId, now: now() }), () =>
             saveConfirmation(tx, { circleId, personId, saidBy: viewer, isThem }),
           )
+          await hearsWhoItIs(tx, { circleId, personId, parent: viewer, isThem })
         }
         if (callName !== undefined) await saveCallName(tx, { circleId, callerId: viewer, personId, name: callName })
         if (callName !== undefined) greeted = await questionsStillOpen(tx, { circleId, viewer, personId })

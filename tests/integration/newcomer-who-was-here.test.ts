@@ -18,7 +18,7 @@ import type { TwoCircles } from '../support/parents'
 import { must } from '../support/people'
 import { seePost, writes } from '../support/timelines'
 
-/** SPEC 30.23: somebody without an account counts from when they were added, and "Yes, that's them" opens nothing more. */
+/** SPEC 30.22: somebody without an account counts from when they were added, and "Yes, that's them" opens nothing more. */
 vi.setConfig({ testTimeout: 90_000, hookTimeout: 60_000 })
 const EMPTY = { items: [], next: null }
 

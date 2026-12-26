@@ -1,5 +1,6 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 import { NOTHING, watches } from '../support/calm'
+import { removeChild } from '../support/children'
 import { leaveCircle, relativeIn, send } from '../support/circles'
 import type { Someone } from '../support/circles'
 import { asks, says } from '../support/gatherings'
@@ -17,6 +18,7 @@ import {
   letNewcomerSee,
   letsAllSee,
   seeNewcomers,
+  stepBack,
   twoCircles,
 } from '../support/parents'
 import type { TwoCircles } from '../support/parents'
@@ -215,6 +217,42 @@ describe('30.21 the parents', () => {
   })
 })
 
+describe('30.21 what was hidden from a newcomer stays hidden from them', () => {
+  const ENDS: Record<string, () => Promise<unknown>> = {
+    'when a parent says no to the circle': async () => must(await keepChildOut(on.meera.call, on.child.id, on.cousins)),
+    'when the profile is removed': async () => must(await removeChild(on.meera.call, on.child.id)),
+    'when whoever made it steps back': async () => must(await stepBack(on.meera.call, on.child.id)),
+  }
+  it.each(Object.keys(ENDS))('%s', async (how) => {
+    const { world, meera, arjun, suresh, cousins, child } = on
+    if (how.endsWith('steps back')) {
+      must(await askParent(meera.call, child.id, arjun))
+      must(await becomeParent(arjun.call, child.id, [cousins]))
+    }
+    const ravi = await comes('Ravi')
+    const hears = await watches(ravi.call)
+    await ENDS[how]?.()
+    await world.settle()
+    await world.tick()
+    expect(await finds(ravi)).toEqual(all(false))
+    const theirs = await found(ravi.call, cousins)
+    for (const what of [...words, made.post, made.question]) expect(theirs).not.toContain(what)
+    expect(await hears()).toMatchObject(NOTHING)
+    // For whoever was there it goes on as ever.
+    expect(await finds(suresh)).toMatchObject({ question: true, letter: true })
+  })
+})
+
+it('whoever was there keeps a letter that has landed, after a no and also when the profile goes later', async () => {
+  const { world, meera, suresh, cousins, child } = on
+  await comes('Ravi')
+  must(await keepChildOut(meera.call, child.id, cousins))
+  expect((await seeLetter(suresh.call, made.letter)).ok).toBe(true)
+  must(await removeChild(meera.call, child.id))
+  await world.settle()
+  expect((await seeLetter(suresh.call, made.letter)).ok).toBe(true)
+})
+
 describe('30.22 whoever comes back', () => {
   it('is new again, and an answer about the last time opens nothing', async () => {
     const { world, meera, suresh, cousins, child } = on
@@ -232,7 +270,9 @@ describe('30.22 whoever comes back', () => {
     const theirs = await found(suresh.call, cousins)
     for (const what of ['first step', 'Which swing', child.id]) expect(theirs).not.toContain(what)
     // What they said themselves stays theirs.
-    expect(theirs).toContain('red one')
+    const thread = JSON.stringify(must(await send(suresh.call, 'seeThread', { threadId: made.question })))
+    expect(thread).toContain('red one')
+    expect(thread).not.toContain('Which swing')
     const old =
       must(await seeNewcomers(meera.call)).items.find(({ person }) => person?.personId === suresh.id)?.id ?? ''
     must(await leaveCircle(suresh.call, cousins))

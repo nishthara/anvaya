@@ -1,11 +1,12 @@
 import type { ChildId, CircleId, PersonId } from '@anvaya/shared'
-import { isAllowedInAll, isUnanswered, KEEPS_PLACE } from '../../access/children-here'
-import { peopleIn, startAnew } from '../../access/sight'
+import { isAllowedInAll, isUnanswered, KEEPS_PLACE, whoKnows } from '../../access/children-here'
+import { startAnew } from '../../access/sight'
 import type { DatabasePort } from '../../integrations/ports'
 import { stopLettersFor } from '../letters'
 import { unshareWhatIsFor } from '../sharing'
 import { keepBackQuestionsFor } from '../stories'
 import { nameNoChild } from '../tags'
+import { keepFromWhoIsNew } from './showing'
 
 interface Ending {
   childIds: ChildId[]
@@ -21,7 +22,8 @@ interface Ending {
  */
 export async function endIn(tx: DatabasePort, { childIds, circleId, now, wasHere }: Ending) {
   // The nickname and the parents stand in lists, which nobody can be told to drop by name.
-  if (wasHere) await startAnew(tx, await peopleIn(tx, [circleId]))
+  if (wasHere) await startAnew(tx, await whoKnows(tx, childIds, circleId))
+  await keepFromWhoIsNew(tx, childIds, { circleId })
   await unshareWhatIsFor(tx, childIds, circleId)
   const readers = await stopLettersFor(tx, { childIds, circleId, now })
   if (wasHere) await startAnew(tx, readers)
@@ -38,17 +40,19 @@ export async function takeBackYes(
   const wasAllowed = await isAllowedInAll(tx, childId, [circleId])
   const waited = await tx.query(`select 1 where ${isUnanswered('$1', '$2')}`, [childId, circleId])
   const whose = of === 'all' ? null : of
-  await tx.query(
-    'delete from child_circle where child_id = $1 and circle_id = $2 and has_answered and ($3::uuid is null or person_id = $3)',
-    [childId, circleId, whose],
-  )
-  if (!(wasAllowed || waited.length > 0) || (await isAllowedInAll(tx, childId, [circleId]))) return
-  await endIn(tx, { childIds: [childId], circleId, now, wasHere: wasAllowed })
-  // Nobody has to answer any more: a no is enough. Only now, or what was hidden would count as seen until this moment.
-  await tx.query('delete from child_circle where child_id = $1 and circle_id = $2 and not has_answered', [
-    childId,
-    circleId,
-  ])
+  const which = 'child_id = $1 and circle_id = $2 and has_answered and ($3::uuid is null or person_id = $3)'
+  const theirs = await tx.query(`select 1 from child_circle where ${which}`, [childId, circleId, whose])
+  const ends = wasAllowed ? theirs.length > 0 : waited.length > 0
+  // Before the yes goes, or nobody would count as somebody who could see it.
+  if (ends) await endIn(tx, { childIds: [childId], circleId, now, wasHere: wasAllowed })
+  await tx.query(`delete from child_circle where ${which}`, [childId, circleId, whose])
+  // Nobody has to answer any more: a no is enough.
+  if (ends) {
+    await tx.query('delete from child_circle where child_id = $1 and circle_id = $2 and not has_answered', [
+      childId,
+      circleId,
+    ])
+  }
 }
 
 /** Once a parent has gone from somewhere: a child is in no circle without any of them. One that is closed for now waits. */
