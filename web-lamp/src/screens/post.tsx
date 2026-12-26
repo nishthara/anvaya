@@ -103,13 +103,13 @@ function Write({ state, flow, back }: Props & { back: string }) {
       <div className="stack roomy aside">
         <fieldset disabled={state.sending}>
           <When state={state} choose={flow.when} />
+          {isPost(state) && (
+            <details className="fold">
+              <summary data-step="post.happened">{copy.post.addDate}</summary>
+              <WhenHappened was={state.happened} change={flow.happenedIn} />
+            </details>
+          )}
         </fieldset>
-        {isPost(state) && (
-          <details className="fold">
-            <summary data-step="post.happened">{copy.post.addDate}</summary>
-            <WhenHappened was={state.happened} change={flow.happenedIn} />
-          </details>
-        )}
         <Send state={state} flow={flow} />
       </div>
     </Page>
@@ -132,18 +132,20 @@ function Panel({ way, state, flow }: Props & { way: Way }) {
   const hasWords = way === 'picture' ? files.length > 0 : state.reading.is === 'ready'
   return (
     <>
-      {way === 'say' ? (
-        <Talk {...state} part="post" idle={copy.post.idle} flow={flow} />
-      ) : (
-        <Picker kind={way} files={files} add={flow.add} remove={flow.remove} />
-      )}
-      {way !== 'picture' && isInIt(way, state) && <ReadForMe reading={state.reading} way={way} flow={flow} />}
+      <fieldset disabled={state.sending}>
+        {way === 'say' ? (
+          <Talk {...state} part="post" idle={copy.post.idle} flow={flow} />
+        ) : (
+          <Picker kind={way} files={files} add={flow.add} remove={flow.remove} />
+        )}
+        {way !== 'picture' && isInIt(way, state) && <ReadForMe reading={state.reading} way={way} flow={flow} />}
+      </fieldset>
       {hasWords && <Words way={way} state={state} flow={flow} />}
     </>
   )
 }
 
-function Words({ way, state: { words }, flow }: Props & { way: Way }) {
+function Words({ way, state: { words, sending }, flow }: Props & { way: Way }) {
   const copy = useWords()
   return (
     <label className="asked">
@@ -152,6 +154,7 @@ function Words({ way, state: { words }, flow }: Props & { way: Way }) {
         className="field"
         placeholder={way === 'write' ? copy.post.placeholder : ''}
         value={words}
+        readOnly={sending}
         onChange={({ target }) => {
           flow.write(target.value)
         }}

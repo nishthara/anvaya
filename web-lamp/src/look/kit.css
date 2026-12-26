@@ -83,7 +83,7 @@ button {
 fieldset {
   display: contents;
 }
-fieldset > * {
+fieldset > :not(.press, .word, .light, .choice) {
   width: 100%;
 }
 svg {
