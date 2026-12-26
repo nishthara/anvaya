@@ -1,5 +1,6 @@
 import { rm } from 'node:fs/promises'
 import process from 'node:process'
+import { clearTimeout, setTimeout } from 'node:timers'
 
 /** Together with clearing away, this has to fit into the ten seconds that Vitest gives to what happens after tests. */
 const ENDS_WITHIN_MS = 4000
