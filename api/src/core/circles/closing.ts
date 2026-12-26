@@ -3,7 +3,7 @@ import { isStillCore } from '../../access/core-member'
 import { forgetSentOnce } from '../../access/sent-once'
 import { forgetScreensOf, peopleIn, peopleWhoSee, startAnew } from '../../access/sight'
 import type { DatabasePort } from '../../integrations/ports'
-import { forgetChildrenIn, forgetEveryChildOf, holdChildrenOf } from '../children'
+import { forgetChildrenIn, forgetEveryChildOf } from '../children'
 import { forgetConsentOf } from '../consent'
 import { forgetConversationsOf, forgetShareOf } from '../helper'
 import { forgetDraftsOf, forgetLettersIn, forgetLettersOf } from '../letters'
@@ -166,7 +166,6 @@ export type Closing = ReturnType<typeof createClosing>
  * Members, their children, what they call each other and invitations go with the circle itself.
  */
 export async function closeCircle(tx: DatabasePort, circleId: CircleId, needs: CircleNeeds): Promise<void> {
-  await holdChildrenOf(tx, circleId)
   const withoutLogin = await tx.query<{ id: PersonId }>(
     `select person.id from circle_member join person on person.id = circle_member.person_id
       where circle_id = $1 and login_id is null`,

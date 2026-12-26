@@ -1,6 +1,7 @@
 import { useRef } from 'react'
 import { Link } from '../../../web-grey/src/router'
 import { useLanguage } from '../copy'
+import { Forgotten } from '../parts/forgotten'
 import { NeedHelp } from '../parts/help'
 import { Lit } from '../parts/lit'
 import { Top, useTitle } from '../parts/page'
@@ -56,6 +57,7 @@ export function FirstScreen({ done }: { done: () => void }) {
               {copy.signIn.title}
             </h2>
             <SignInForm done={done} />
+            <Forgotten />
           </section>
           <NeedHelp />
         </div>
