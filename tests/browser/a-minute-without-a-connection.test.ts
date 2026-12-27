@@ -42,8 +42,8 @@ it('nothing that somebody types or records goes while there is no connection for
   const { thread } = must(await asks(call, circle, kamala, 'Where did you two meet?'))
   const post = await writes(call, 'The mango tree', [circle])
 
-  // He looks for a year on his timeline, and she is telling her story.
-  await arjun.open(`${origin}/me/timeline`)
+  // He looks for a year in Just me, and she is telling her story.
+  await arjun.open(`${origin}/just-me`)
   await arjun.taps('timeline.find')
   await arjun.types('timeline.year', '1974')
   await paati.open(`${origin}/threads/${thread.id}/tell`)

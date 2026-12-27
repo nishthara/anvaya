@@ -2145,6 +2145,106 @@
         "to": "இது வேலை செய்யவில்லை. தயவுசெய்து சிறிது நேரம் கழித்து மீண்டும் முயற்சிக்கவும்.",
         "unread": true
       },
+      "everythingNew.open": {
+        "en": "See everything new",
+        "to": "புதியவற்றை எல்லாம் பாருங்கள்",
+        "unread": true
+      },
+      "everythingNew.title": {
+        "en": "Everything new",
+        "to": "புதியவை எல்லாம்",
+        "unread": true
+      },
+      "toOne.onlyFor": {
+        "en": "Only for {name}",
+        "to": "{name} அவர்களுக்கு மட்டும்",
+        "unread": true
+      },
+      "toOne.title": {
+        "en": "Who gets it?",
+        "to": "யாருக்கு இது செல்ல வேண்டும்?",
+        "unread": true
+      },
+      "toOne.everybody": {
+        "en": "Everybody",
+        "to": "எல்லோருக்கும்",
+        "unread": true
+      },
+      "toOne.one": {
+        "en": "One person",
+        "to": "ஒரு நபருக்கு மட்டும்",
+        "unread": true
+      },
+      "toOne.whom": {
+        "en": "Choose who",
+        "to": "யாரென்று தேர்வு செய்யுங்கள்",
+        "unread": true
+      },
+      "toOne.notJoined": {
+        "en": "{name} hasn't joined yet, and can't open letters.",
+        "to": "{name} இன்னும் இணையவில்லை, அதனால் கடிதங்களைத் திறக்க முடியாது.",
+        "unread": true
+      },
+      "toOne.askInstead": {
+        "en": "{name} hasn't joined yet, and can't open letters. You can ask {name} something with a private link.",
+        "to": "{name} இன்னும் இணையவில்லை, அதனால் கடிதங்களைத் திறக்க முடியாது. ஒரு ரகசிய லிங்க் மூலம் நீங்கள் {name} அவர்களிடம் எதையாவது கேட்கலாம்.",
+        "unread": true
+      },
+      "toOne.inviteFirst": {
+        "en": "{name} hasn't joined yet, and can't open letters. Invite {name} first.",
+        "to": "{name} இன்னும் இணையவில்லை, அதனால் கடிதங்களைத் திறக்க முடியாது. முதலில் {name} அவர்களை அழையுங்கள்.",
+        "unread": true
+      },
+      "toOne.ask": {
+        "en": "Ask {name} something",
+        "to": "{name} அவர்களிடம் எதையாவது கேளுங்கள்",
+        "unread": true
+      },
+      "toOne.invite": {
+        "en": "Invite {name}",
+        "to": "{name} அவர்களை அழையுங்கள்",
+        "unread": true
+      },
+      "toOne.nobodyYet.one": {
+        "en": "Nobody else is in this circle yet, so there is nobody to send it to. You can share it now, or invite somebody first.",
+        "to": "இந்தக் குழுவில் இன்னும் வேறு யாரும் இல்லை, அதனால் அனுப்புவதற்கு யாரும் இல்லை. நீங்கள் இப்போது இதைப் பகிரலாம், அல்லது முதலில் யாரையாவது அழைக்கலாம்.",
+        "unread": true
+      },
+      "toOne.nobodyYet.more": {
+        "en": "Nobody else is in these circles yet, so there is nobody to send it to. You can share it now, or invite somebody first.",
+        "to": "இந்தக் குழுக்களில் இன்னும் வேறு யாரும் இல்லை, அதனால் அனுப்புவதற்கு யாரும் இல்லை. நீங்கள் இப்போது இதைப் பகிரலாம், அல்லது முதலில் யாரையாவது அழைக்கலாம்.",
+        "unread": true
+      },
+      "toOne.notThereYet": {
+        "en": "Nobody else is in {names} yet, so it doesn't go there.",
+        "to": "{names} என்பதில் இன்னும் வேறு யாரும் இல்லை, அதனால் அங்கு இது செல்லாது.",
+        "unread": true
+      },
+      "toOne.write": {
+        "en": "Write a letter to {name}",
+        "to": "{name} அவர்களுக்கு ஒரு கடிதம் எழுதுங்கள்",
+        "unread": true
+      },
+      "toOne.send": {
+        "en": "Send it to {name}",
+        "to": "{name} அவர்களுக்கு அனுப்புங்கள்",
+        "unread": true
+      },
+      "toOne.onItsWay": {
+        "en": "On its way to {name}",
+        "to": "{name} அவர்களுக்கு அனுப்பப்பட்டுக்கொண்டிருக்கிறது",
+        "unread": true
+      },
+      "toOne.has": {
+        "en": "{name} has it",
+        "to": "{name} அவர்களிடம் இது இருக்கிறது",
+        "unread": true
+      },
+      "toOne.notAnswered": {
+        "en": "That didn't work. Please try again in a moment.",
+        "to": "இது வேலை செய்யவில்லை. தயவுசெய்து சிறிது நேரம் கழித்து மீண்டும் முயற்சிக்கவும்.",
+        "unread": true
+      },
       "post.open": {
         "en": "Share something",
         "to": "ஏதாவது ஒன்றை பகிருங்கள்",
@@ -3270,21 +3370,6 @@
         "to": "என்னால் இப்போது கேட்க முடியாது. Anvaya-வில் மற்ற அனைத்தும் வேலை செய்கின்றன.",
         "unread": true
       },
-      "time.open": {
-        "en": "Your timeline",
-        "to": "உங்கள் காலக்கோடு",
-        "unread": true
-      },
-      "time.title": {
-        "en": "Your timeline",
-        "to": "உங்கள் காலக்கோடு",
-        "unread": true
-      },
-      "time.text": {
-        "en": "Everything from all your circles, and what you keep for yourself.",
-        "to": "உங்கள் அனைத்து வட்டங்களிலிருந்தும் வந்தவை மற்றும் உங்களுக்காக நீங்கள் வைத்திருப்பவை அனைத்தும் இங்கே இருக்கும்.",
-        "unread": true
-      },
       "time.none": {
         "en": "Nothing is here yet.",
         "to": "இங்கே இன்னும் எதுவும் இல்லை.",
@@ -3913,11 +3998,6 @@
       "home.showIt": {
         "en": "Show it",
         "to": "அதைக் காட்டுங்கள்",
-        "unread": true
-      },
-      "home.more": {
-        "en": "See everything on your timeline",
-        "to": "உங்கள் காலவரிசையில் அனைத்தையும் பாருங்கள்",
         "unread": true
       },
       "home.shared": {
@@ -5262,91 +5342,6 @@
         "to": "இது வேலை செய்யவில்லை. தயவுசெய்து சிறிது நேரம் கழித்து மீண்டும் முயற்சிக்கவும்.",
         "unread": true
       },
-      "toOne.title": {
-        "en": "Who gets it?",
-        "to": "யாருக்கு இது செல்ல வேண்டும்?",
-        "unread": true
-      },
-      "toOne.everybody": {
-        "en": "Everybody",
-        "to": "எல்லோருக்கும்",
-        "unread": true
-      },
-      "toOne.one": {
-        "en": "One person",
-        "to": "ஒரு நபருக்கு மட்டும்",
-        "unread": true
-      },
-      "toOne.whom": {
-        "en": "Choose who",
-        "to": "யாரென்று தேர்வு செய்யுங்கள்",
-        "unread": true
-      },
-      "toOne.notJoined": {
-        "en": "{name} hasn't joined yet, and can't open letters.",
-        "to": "{name} இன்னும் இணையவில்லை, அதனால் கடிதங்களைத் திறக்க முடியாது.",
-        "unread": true
-      },
-      "toOne.askInstead": {
-        "en": "{name} hasn't joined yet, and can't open letters. You can ask {name} something with a private link.",
-        "to": "{name} இன்னும் இணையவில்லை, அதனால் கடிதங்களைத் திறக்க முடியாது. ஒரு ரகசிய லிங்க் மூலம் நீங்கள் {name} அவர்களிடம் எதையாவது கேட்கலாம்.",
-        "unread": true
-      },
-      "toOne.inviteFirst": {
-        "en": "{name} hasn't joined yet, and can't open letters. Invite {name} first.",
-        "to": "{name} இன்னும் இணையவில்லை, அதனால் கடிதங்களைத் திறக்க முடியாது. முதலில் {name} அவர்களை அழையுங்கள்.",
-        "unread": true
-      },
-      "toOne.ask": {
-        "en": "Ask {name} something",
-        "to": "{name} அவர்களிடம் எதையாவது கேளுங்கள்",
-        "unread": true
-      },
-      "toOne.invite": {
-        "en": "Invite {name}",
-        "to": "{name} அவர்களை அழையுங்கள்",
-        "unread": true
-      },
-      "toOne.nobodyYet.one": {
-        "en": "Nobody else is in this circle yet, so there is nobody to send it to. You can share it now, or invite somebody first.",
-        "to": "இந்தக் குழுவில் இன்னும் வேறு யாரும் இல்லை, அதனால் அனுப்புவதற்கு யாரும் இல்லை. நீங்கள் இப்போது இதைப் பகிரலாம், அல்லது முதலில் யாரையாவது அழைக்கலாம்.",
-        "unread": true
-      },
-      "toOne.nobodyYet.more": {
-        "en": "Nobody else is in these circles yet, so there is nobody to send it to. You can share it now, or invite somebody first.",
-        "to": "இந்தக் குழுக்களில் இன்னும் வேறு யாரும் இல்லை, அதனால் அனுப்புவதற்கு யாரும் இல்லை. நீங்கள் இப்போது இதைப் பகிரலாம், அல்லது முதலில் யாரையாவது அழைக்கலாம்.",
-        "unread": true
-      },
-      "toOne.notThereYet": {
-        "en": "Nobody else is in {names} yet, so it doesn't go there.",
-        "to": "{names} என்பதில் இன்னும் வேறு யாரும் இல்லை, அதனால் அங்கு இது செல்லாது.",
-        "unread": true
-      },
-      "toOne.write": {
-        "en": "Write a letter to {name}",
-        "to": "{name} அவர்களுக்கு ஒரு கடிதம் எழுதுங்கள்",
-        "unread": true
-      },
-      "toOne.send": {
-        "en": "Send it to {name}",
-        "to": "{name} அவர்களுக்கு அனுப்புங்கள்",
-        "unread": true
-      },
-      "toOne.onItsWay": {
-        "en": "On its way to {name}",
-        "to": "{name} அவர்களுக்கு அனுப்பப்பட்டுக்கொண்டிருக்கிறது",
-        "unread": true
-      },
-      "toOne.has": {
-        "en": "{name} has it",
-        "to": "{name} அவர்களிடம் இது இருக்கிறது",
-        "unread": true
-      },
-      "toOne.notAnswered": {
-        "en": "That didn't work. Please try again in a moment.",
-        "to": "இது வேலை செய்யவில்லை. தயவுசெய்து சிறிது நேரம் கழித்து மீண்டும் முயற்சிக்கவும்.",
-        "unread": true
-      },
       "justMe.title": {
         "en": "Just me",
         "to": "எனக்கு மட்டும்",
@@ -5812,6 +5807,26 @@
       },
       "myPicture.note": {
         "en": "Whoever is in a circle with you sees it beside your name. You can take it away at any time. Only a small square from the middle of the photo leaves your phone.",
+        "to": null
+      },
+      "toOne.only": {
+        "en": "Only {name} can open it. Nobody else learns of it.",
+        "to": null
+      },
+      "toOne.waits": {
+        "en": "{name} gets it once you have said that it's really them.",
+        "to": null
+      },
+      "toOne.saidNo": {
+        "en": "You said that this isn't {name}, so nothing private can go there.",
+        "to": null
+      },
+      "toOne.itIs": {
+        "en": "Yes, it is {name}",
+        "to": null
+      },
+      "toOne.blocked": {
+        "en": "You have blocked {name}, so nothing goes there. Unblock {name} first if you want to write.",
         "to": null
       },
       "post.now.note": {
@@ -8184,26 +8199,6 @@
       },
       "titling.check.too_long": {
         "en": "That is too long to show.",
-        "to": null
-      },
-      "toOne.only": {
-        "en": "Only {name} can open it. Nobody else learns of it.",
-        "to": null
-      },
-      "toOne.waits": {
-        "en": "{name} gets it once you have said that it's really them.",
-        "to": null
-      },
-      "toOne.saidNo": {
-        "en": "You said that this isn't {name}, so nothing private can go there.",
-        "to": null
-      },
-      "toOne.itIs": {
-        "en": "Yes, it is {name}",
-        "to": null
-      },
-      "toOne.blocked": {
-        "en": "You have blocked {name}, so nothing goes there. Unblock {name} first if you want to write.",
         "to": null
       },
       "justMe.onlyYou": {

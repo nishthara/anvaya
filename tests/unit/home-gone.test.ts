@@ -8,7 +8,11 @@ const post = { id: 'post', isNew: true, post: {}, letter: null, memory: null, ar
 const older = { ...post, id: 'older', arrivedAt: '2026-12-01T00:00:00.000Z' }
 const shown = (news: unknown[], timeline: unknown): AtHome =>
   ({
-    home: { circles: [], envelopes: [], whatsNew: whatsNew({ me: 'me', circles: [], news, timeline } as never) },
+    home: {
+      circles: [],
+      envelopes: [],
+      whatsNew: whatsNew({ circles: [], news: { items: news, next: null }, timeline } as never),
+    },
     people: [],
   }) as never
 const list = (items: unknown[], next: string | null) => ({ ok: true, data: { items, next } })

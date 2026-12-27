@@ -1,5 +1,6 @@
 import { contract } from '@anvaya/shared'
 import { afterEach, beforeEach, describe, expect, it } from 'vitest'
+import type { Call } from '../../web/src/api/client'
 import { newPerson, relativeIn, startAlone } from '../support/circles'
 import { hoursPass } from '../support/events'
 import {
@@ -69,17 +70,20 @@ describe('sending a letter at once', () => {
     expect(must(await seeLetters(meera.call))).toEqual({ items: [received], next: null })
     expect(must(await seeEnvelopes(meera.call)).items).toEqual([])
     const { items } = await timelineOf(meera.call)
-    expect(items).toMatchObject([{ id: sent.id, kind: 'letter', arrivedAt: sentAt, from, circles: [] }])
+    expect(items).toMatchObject([
+      { id: sent.id, kind: 'letter', arrivedAt: sentAt, from, circles: [{ id: circle.id }] },
+    ])
     expect(items[0]?.letter).toEqual(received)
   })
 
-  it('is on the timelines of those two only, never on that of the circle, and nobody else can open it', async () => {
+  it('is on the timeline of its circle for those two only, and nobody else can open it', async () => {
     const { arjun, meera, circle } = family
     const kavya = await relativeIn(world, circle, 'Kavya')
     const { id } = must(await writeTo(arjun.call, circle, meera, MANGOES))
-    for (const { call } of [arjun, meera]) expect((await timelineOf(call)).items.map((one) => one.id)).toEqual([id])
-    for (const { call } of [arjun, meera, kavya]) expect((await circleTimelineOf(call, circle)).items).toEqual([])
-    expect((await timelineOf(kavya.call)).items).toEqual([])
+    const both = (call: Call) => Promise.all([timelineOf(call), circleTimelineOf(call, circle)])
+    for (const { call } of [arjun, meera])
+      expect((await both(call)).map(({ items }) => items.map((one) => one.id))).toEqual([[id], [id]])
+    expect((await both(kavya.call)).flatMap(({ items }) => items)).toEqual([])
     expect(await has(kavya.call)).toEqual({ letters: [], coming: 0 })
     for (const attempt of [seeLetter, takeBack, removeLetter]) expect(await attempt(kavya.call, id)).toEqual(HIDDEN)
     expect(await has(meera.call)).toEqual({ letters: [MANGOES], coming: 0 })

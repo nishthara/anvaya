@@ -40,10 +40,10 @@ function lineOfShared(entry: Entry, { me, members }: Looking, copy: Said): NewLi
   const { post, letter, circles } = entry
   const name = nameIn(members, entry.from) ?? copy.somebody
   const forChild = (post ?? letter)?.forChild
-  const names = isOnlyFor(me, entry) ? [copy.home.onlyForYou] : circles.map((circle) => circle.name)
+  const names = [...circles.map((circle) => circle.name), forChild && copy.forChild({ name: forChild.name })]
   return {
     ...whatCame(entry, name, copy),
-    where: together(...names, forChild && copy.forChild({ name: forChild.name })),
+    where: isOnlyFor(me, entry) ? copy.home.onlyForYou : together(...names),
     open: copy.home.open,
   }
 }

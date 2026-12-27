@@ -122,8 +122,10 @@ export function createOlder<T extends { id: string }>(
     ...{ watch: more.watch, begin },
     now() {
       const waiting = more.now()
-      const left = next === null ? 'none' : 'there'
-      return { items, more: waiting === 'idle' ? left : waiting }
+      if (waiting === 'loading') return { items, more: waiting }
+      // Once all of it is here, nothing is left to try again.
+      if (next === null) return { items, more: 'none' }
+      return { items, more: waiting === 'idle' ? 'there' : waiting }
     },
     async more() {
       if (next === null || more.now() === 'loading') return

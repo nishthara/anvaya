@@ -59,7 +59,7 @@ describe('adding something to Just me', () => {
 it('the page asks only for what is theirs, also for certain days and further back', async () => {
   const { call, asked } = scripted({ seeProfile: meera, seeCircles: list(), seeTimeline: list() })
   const inputs = (name: string) => asked.filter((one) => one.name === name).map(({ input }) => input)
-  const flow = createTimeline({ call, everyMs: 0, justMe: true })
+  const flow = createTimeline({ call, everyMs: 0 })
   await flow.open()
   await flow.find({ by: 'happened', on: { year: 1974 } })
   flow.close()
@@ -77,6 +77,7 @@ it.each([
   ['arjun', { private: false, circles: [] }, 'in_none'],
   ['arjun', { private: false, circles: [], letter: { to: { personId: 'meera' } } }, 'between_two'],
   ['meera', { private: false, circles: [], letter: { to: { personId: 'arjun' } } }, 'between_two'],
+  ['arjun', { private: false, circles: [{ name: 'Home' }], letter: { to: { personId: 'meera' } } }, 'between_two'],
   ['arjun', { private: false, circles: [{ name: 'Home' }], letter: { to: null } }, 'from'],
 ])('says where a card of %s comes from, with %j', (from, some, is) => {
   const entry = { from: { personId: from }, post: null, letter: null, memory: null, ...some } as unknown as Entry

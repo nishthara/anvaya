@@ -49,10 +49,10 @@ describe("one's own timeline", () => {
     await flow.open()
     expect(seen()).toMatchObject({ me: ARJUN, members: [{ id: 'raman' }], more: 'there', looking: 'nothing' })
     expect(seen()?.search).toEqual({ by: 'arrived', on: null })
-    expect(last()).toEqual({ order: 'arrived' })
+    expect(last()).toEqual({ justMe: true, order: 'arrived' })
     backend.answers.seeTimeline = list([post('a')])
     await flow.more()
-    expect(last()).toEqual({ order: 'arrived', before: 'before b' })
+    expect(last()).toEqual({ justMe: true, order: 'arrived', before: 'before b' })
     expect([ids(), seen()?.more]).toEqual([['b', 'a'], 'none'])
     flow.close()
   })
@@ -64,7 +64,7 @@ describe("one's own timeline", () => {
     const finding = flow.find({ by: 'happened', on: JUNE })
     expect([ids(), seen()?.looking]).toEqual([[], 'looking'])
     await finding
-    const june = { order: 'happened', from: '1974-06-01', to: '1974-06-30' }
+    const june = { justMe: true, order: 'happened', from: '1974-06-01', to: '1974-06-30' }
     expect([ids(), seen()?.looking, last()]).toEqual([['mango'], 'nothing', june])
     await flow.more()
     expect(last()).toEqual({ ...june, before: 'x' })

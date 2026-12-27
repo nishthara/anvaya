@@ -48,6 +48,7 @@ export type { HandOver } from './hand-over'
 export { countriesIn } from './countries'
 export type { Country } from './countries'
 export { pictureIn } from './faces'
+export type { EverythingNew } from './everything-new'
 export type { FileState } from './file'
 export { offWhile } from './off'
 export { noSecondTap } from './second-tap'
@@ -127,7 +128,7 @@ export {
   useTakenDown,
   useTakingDown,
   useTell,
-  useTimeline,
+  useEverythingNew,
   useWaysIn,
   useSuggestedIn,
   useThing,

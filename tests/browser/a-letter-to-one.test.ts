@@ -43,17 +43,23 @@ it('Arjun writes Paati a letter that only Paati reads, and is asked who somebody
   await expect.poll(words, { timeout: 15_000 }).toContain('Paati has it')
   expect(await words()).not.toContain(circle.name)
   await told('Arjun', 'learns that she has it')
-  // As she finds it herself, from home.
+  // As she finds it herself, in the circle. Whoever looks on reads only who it is from.
   await paati.open(`${origin}/`)
-  await paati.taps('me.open')
-  await paati.taps('timeline.open')
-  await expect
-    .poll(() => paati.tab.run('document.body.innerText'), { timeout: 15_000 })
-    .toContain('Happy birthday, Paati')
-  // Not in the circle, for either of them.
+  await paati.taps('circle.open')
+  expect(await paati.says('circle.card')).toMatch(/A letter from Arjun[^]*Only for you/u)
+  const hers = () => paati.tab.run('document.body.innerText')
+  expect(await hers()).not.toContain('Happy birthday')
+  await told('Kamala', 'finds a letter only for her in the circle')
+  await fitsLargeLetters(paati)
+  await paati.taps('circle.card')
+  await expect.poll(hers, { timeout: 15_000 }).toContain('Happy birthday, Paati')
+  await paati.taps('go.back')
+  await paati.sees('circle.card')
+  expect(await paati.tab.run('location.pathname')).toBe(`/circles/${circle.id}`)
   await arjun.open(`${origin}/circles/${circle.id}`)
-  await arjun.sees('post.open')
+  expect(await arjun.says('circle.card')).toMatch(/Your letter[^]*Only for Paati/u)
   expect(await words()).not.toContain('Happy birthday')
+  await told('Arjun', 'has it there too')
 
   // For a child it goes once Paati has said whose child it is.
   await arjun.open(`${origin}/post?circle=${circle.id}&person=${her.id}&child=${child.id}`)

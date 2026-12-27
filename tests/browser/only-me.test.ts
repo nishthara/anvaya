@@ -79,7 +79,7 @@ it('Arjun says something about his child only for himself, and shares it days la
     expect(JSON.stringify(must(await seeTimeline(hers)))).not.toContain(postId)
   }
   await nothingForMeera()
-  await meera.open(`${origin}/me/timeline`)
+  await meera.open(`${origin}/just-me`)
   await meera.sees('timeline.find')
   expect(await meera.isThere('circle.card')).toBe(false)
   await meera.open(`${origin}/circles/${circle.id}`)
@@ -88,7 +88,7 @@ it('Arjun says something about his child only for himself, and shares it days la
   await told('Meera', 'sees nothing')
 
   await local.restartsAfter("update post set created_at = created_at - interval '3 days'")
-  await arjun.open(`${origin}/me/timeline`)
+  await arjun.open(`${origin}/just-me`)
   await arjun.taps('circle.card')
   await arjun.taps('thing.circle')
   await arjun.sees('calm.warning')

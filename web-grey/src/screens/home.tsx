@@ -9,6 +9,8 @@ import { Face, initialOf, Picture } from '../parts/face'
 import { CameLater } from '../parts/came-later'
 import { HasCome } from '../parts/has-come'
 import { useAsOpened } from '../parts/keeps-shape'
+import { MoreNew, NewLines } from '../parts/new-lines'
+import type { LineProps } from '../parts/new-lines'
 import { NotNow, Page } from '../parts/page'
 import { SomebodyNew } from '../parts/somebody-new'
 import { ParentRequestsOf, useRequests } from '../parts/parent-requests'
@@ -20,7 +22,6 @@ import type { Whose } from '../parts/whose-question'
 import { onRing, placeOn } from '../ring'
 import { Link } from '../router'
 import { newLine } from '../whats-new'
-import type { NewLine } from '../whats-new'
 
 export function HomeScreen() {
   const [state, flow] = useHome()
@@ -102,38 +103,14 @@ function New({ me, circles, whatsNew, gone, hasCome }: Home & { gone: Gone; hasC
   )
 }
 
-interface LineProps extends NewLine {
-  isGone: boolean
-}
-function AlsoNew({ lines }: { lines: (LineProps & { key: string })[] }) {
+function AlsoNew({ lines }: { lines: LineProps[] }) {
   const copy = useWords()
   if (lines.length === 0) return null
   return (
     <section className="col">
       <h2>{copy.home.alsoNew}</h2>
-      <ul className="lines">
-        {lines.map(({ key, to, step, title, where, isGone }) => (
-          <li key={key}>
-            <Link to={to} className={`row${itsPlace(isGone)}`} data-step={isGone ? undefined : step}>
-              <span className="grow">
-                <b>{title}</b>
-                <br />
-                <span className="small soft">{where}</span>
-              </span>
-            </Link>
-          </li>
-        ))}
-      </ul>
+      <NewLines lines={lines} />
     </section>
-  )
-}
-
-function MoreNew() {
-  const copy = useWords()
-  return (
-    <Link to="/me/timeline" className="plain" data-step="home.more">
-      {copy.home.more}
-    </Link>
   )
 }
 

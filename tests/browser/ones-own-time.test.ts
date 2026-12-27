@@ -12,7 +12,7 @@ const chooses = (step: string, value: string) => `(() => {
   field.dispatchEvent(new Event('change', { bubbles: true }))
 })()`
 
-it('Arjun sees his own time, keeps a memory from June 1974 for himself, and finds it again', async () => {
+it('Arjun sees in Just me what only he has, keeps a memory from June 1974 for himself, and finds it again', async () => {
   const { origin, local, arjun, told } = played()
   const { arjun: call, circle } = await arjunStartsACircle(local)
   await writes(call, 'The mango tree is in flower', [circle])
@@ -22,17 +22,17 @@ it('Arjun sees his own time, keeps a memory from June 1974 for himself, and find
   const text = async () => String(await arjun.tab.run('document.querySelector("main").innerText'))
   const whose = async () =>
     (await arjun.tab.run(
-      `[...document.querySelectorAll('[data-step="timeline.who"]')].map((one) => one.innerText.trim())`,
+      `[...document.querySelectorAll('[data-step="just-me.from"]')].map((one) => one.innerText.trim())`,
     )) as string[]
 
   await signsIn({ origin, arjun })
   await arjun.taps('me.open')
-  await arjun.taps('timeline.open')
+  await arjun.taps('just-me.open')
   await arjun.sees('circle.card')
-  expect(await arjun.tab.run('location.pathname')).toBe('/me/timeline')
-  // The last one first. Only the words say which is which, never a colour alone.
-  expect(await whose()).toEqual(['Only you have this', 'In Raman family', 'In Raman family'])
-  await told('Arjun', 'sees his own time, private and shared')
+  expect(await arjun.tab.run('location.pathname')).toBe('/just-me')
+  // Nothing from the circle comes here by itself. It says so in words, never only by a colour.
+  expect(await whose()).toEqual(['Only you have this'])
+  await told('Arjun', 'sees what only he has')
 
   await arjun.taps('memory.open')
   await arjun.types('memory.title', 'The mango summer')
@@ -50,7 +50,9 @@ it('Arjun sees his own time, keeps a memory from June 1974 for himself, and find
   const kept = must(await call('seeMemories', { private: true })).items
   expect(kept).toMatchObject([{ title: 'The mango summer', happened: { year: 1974, month: 6 }, circles: [] }])
 
+  // The address from before leads here too.
   await arjun.open(`${origin}/me/timeline`)
+  await expect.poll(() => arjun.tab.run('location.pathname')).toBe('/just-me')
   await arjun.taps('timeline.find')
   await arjun.types('timeline.year', '1974')
   await told('Arjun', 'looks for a year')
@@ -67,7 +69,7 @@ it('Arjun sees his own time, keeps a memory from June 1974 for himself, and find
   await expect.poll(text, { timeout: 10_000 }).toContain('Nothing has a date in it')
   await told('Arjun', 'finds nothing in July')
   await arjun.taps('timeline.all')
-  await expect.poll(async () => (await whose()).length, { timeout: 10_000 }).toBe(4)
+  await expect.poll(async () => (await whose()).length, { timeout: 10_000 }).toBe(2)
 
   await arjun.holds(360, 640)
   await arjun.needsLetters(24)
@@ -75,6 +77,6 @@ it('Arjun sees his own time, keeps a memory from June 1974 for himself, and find
   await arjun.sees('timeline.year')
   expect(await arjun.tab.run('document.documentElement.scrollWidth')).toBe(360)
   await told('Arjun', 'needs large letters')
-  await arjun.sees('timeline.who')
+  await arjun.sees('just-me.from')
   await told('Arjun', 'reads a card in large letters')
 }, 120_000)

@@ -34,7 +34,7 @@ export const about = {
   children: 'For a parent who keeps a small profile of their child: a nickname and an age, and nothing else.',
   shelf: 'A parent hears a story to its end before their child can, and puts it on the shelf of the child.',
   view: 'A parent gives their phone to their child. The child reads the few words on it, so they are short and simple.',
-  time: "One's own timeline, with everything that reached them. They can look for a day, often from long ago.",
+  time: 'Looking for a day in Just me or in a circle, often from long ago.',
   justMe:
     'The page that nobody else sees: a journal, and what somebody adds there from their circles, only for themselves.',
   memory: 'Writing down something from long ago, for oneself.',

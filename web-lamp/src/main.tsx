@@ -18,6 +18,7 @@ import './look/kit.css'
 import './look/night.css'
 import './look/home.css'
 import './look/pages-6-8.css'
+import './look/everything-new.css'
 import './look/just-me.css'
 import './look/show.css'
 

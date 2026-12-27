@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { asOpened, goneFrom, hasCome } from '../../web-grey/src/as-opened'
+import { asOpened, goneFrom, hasCome, inPlace } from '../../web-grey/src/as-opened'
 import type { AtHome } from '../../web-grey/src/as-opened'
 
 const thing = (key: string, about = 'Arjun') => ({ is: 'shared', key, entry: { from: { name: about } } })
@@ -74,5 +74,25 @@ describe('home while it is open', () => {
     expect(goneFrom(opened).thing(post)).toBe(false)
     expect(goneFrom(atHome({ circles: [] })).other('family')).toBe(true)
     expect(goneFrom(opened).other('family')).toBe(false)
+  })
+})
+
+describe('everything new while it is open', () => {
+  type Things = Parameters<typeof inPlace>[0]
+  const at = (...hours: number[]) =>
+    hours.map((hour) => ({ ...thing(String(hour)), at: `2026-12-26T0${String(hour)}:00:00.000Z` })) as unknown as Things
+  const keys = ({ shown }: ReturnType<typeof inPlace>) => shown.map(({ key }) => key)
+
+  it('keeps what comes meanwhile back, on top or in between', () => {
+    for (const now of [at(9, 7, 5), at(7, 6, 5)]) {
+      const found = inPlace(at(7, 5), now)
+      expect([keys(found), found.hasCome]).toEqual([['7', '5'], true])
+    }
+    expect(inPlace([], at(9))).toEqual({ shown: [], hasCome: true })
+  })
+
+  it('puts older ones below, and keeps the place of what has gone', () => {
+    const found = inPlace(at(7, 5), at(7, 4, 3))
+    expect([keys(found), found.hasCome]).toEqual([['7', '5', '4', '3'], false])
   })
 })

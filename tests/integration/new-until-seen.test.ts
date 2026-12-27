@@ -86,11 +86,13 @@ it('something older is new when it is shared for the first time', async () => {
   expect(await hasNew(meera.call, family)).toBe(false)
 })
 
-it('a letter to one person is new on their own timeline, and says nothing at the circle', async () => {
+it('a letter to one person lights up its circle until they have opened it, and only for them', async () => {
+  const kamala = await relativeIn(world, family, 'Kamala')
   const { id } = must(await writeTo(arjun.call, family, meera, 'Only for you'))
-  expect([await isNew(meera.call, id), await hasNew(meera.call, family)]).toEqual([true, false])
+  expect([await isNew(meera.call, id), await hasNew(meera.call, family)]).toEqual([true, true])
+  expect(await hasNew(kamala.call, family)).toBe(false)
   must(await markSeen(meera.call, 'letter', id))
-  expect(await isNew(meera.call, id)).toBe(false)
+  expect([await isNew(meera.call, id), await hasNew(meera.call, family)]).toEqual([false, false])
   must(await writeToAll(arjun.call, family, 'For all'))
   expect(await hasNew(meera.call, family)).toBe(true)
 })
@@ -186,6 +188,8 @@ it('what waits for somebody alone is new however long ago it was, also when they
   expect(must(await seeNews(meera.call)).items).toMatchObject([{ kind: 'question', threadId }])
   expect(await hasNew(meera.call, family)).toBe(true)
   await hearsThread(meera.call, threadId)
+  expect(await hasNew(meera.call, family), 'the letter').toBe(true)
+  must(await markSeen(meera.call, 'letter', letter))
   expect(await hasNew(meera.call, family)).toBe(false)
 })
 

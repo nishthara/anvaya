@@ -7,7 +7,7 @@ const who = (id: string) => yes({ id, name: id, language: 'en-IN' })
 
 /** Arjun has typed a day to look for, on his timeline. */
 async function typed() {
-  let address = '/me/timeline'
+  let address = '/just-me'
   const backend = scripted({ seeProfile: who('arjun'), signOut: yes({ done: true }) })
   const overheard = createOverheard()
   const kept = createKeptTyping({ address: () => address, overheard })
@@ -32,7 +32,7 @@ it('forgets it once they go somewhere else', async () => {
   const { kept, goes } = await typed()
   goes('/me')
   expect(kept.of('year', '')).toBe('')
-  goes('/me/timeline')
+  goes('/just-me')
   expect(kept.of('year', '')).toBe('')
 })
 

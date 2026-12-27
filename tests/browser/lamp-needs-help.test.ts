@@ -40,7 +40,7 @@ it('"Need help?" is on every page, and nobody has to have an account', async () 
   const circles = `/circles/${circle.id}`
   for (const page of [
     ...['/', '/ask', '/post', '/circles', '/letters', '/children', `/children/${child.id}`, `/posts/${post}`],
-    ...['/me', '/me/memory', '/me/voice', '/me/ways-in', '/me/reports', '/me/blocked', '/me/timeline'],
+    ...['/me', '/me/memory', '/me/voice', '/me/ways-in', '/me/reports', '/me/blocked', '/just-me', '/new'],
     ...[circles, `${circles}/invite`, `${circles}/aloud`, `${circles}/who`],
   ]) {
     await arjun.open(origin + page)

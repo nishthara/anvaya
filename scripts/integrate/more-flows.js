@@ -90,7 +90,7 @@ export const MORE = [
     on: 'Arjun’s phone',
     steps: [
       { name: 'me.open', does: 'tap', says: 'Something came back to Arjun today' },
-      { name: 'timeline.open', does: 'tap', says: 'He opens his own time' },
+      { name: 'just-me.open', does: 'tap', says: 'He opens the page that only he sees' },
       { name: 'memory.open', does: 'tap', says: 'Here he can keep it, just for himself' },
       { name: 'memory.title', does: 'write', words: 'The mango summer', says: 'He gives it a name' },
       {

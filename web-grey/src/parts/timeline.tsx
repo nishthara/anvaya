@@ -1,8 +1,8 @@
-import type { Circle, Entry, GatheringCard, Letter, Media, Named, PersonId, Post } from '@anvaya/shared'
+import type { Circle, Entry, ForChild, GatheringCard, Letter, Media, Named, PersonId, Post } from '@anvaya/shared'
 import type { ReactNode } from 'react'
 import { nameIn, pictureIn } from '../../../web/src/flows'
 import type { TimelineItem } from '../../../web/src/flows'
-import { useLanguage } from '../copy'
+import { useLanguage, useWords } from '../copy'
 import type { Said } from '../copy'
 import { arrived, happenedOn } from '../dates'
 import { Link } from '../router'
@@ -17,6 +17,8 @@ interface Card {
   from: string
   text: string | null
   note: string
+  /** A letter for one person, for whoever looks or from them. Others may look on, so it shows nothing of what is in it, nor of its check. */
+  toOne?: 'mine' | 'theirs'
 }
 interface Seen {
   item: TimelineItem
@@ -29,7 +31,7 @@ interface CardProps extends Seen {
   list: string
   /** Beside it, when that isn't the day it arrived. */
   when?: string
-  /** Who has it, on somebody's own timeline. */
+  /** Where it is from, in Just me. */
   who?: ReactNode
   /** Nobody else has it. */
   isPrivate?: boolean
@@ -38,7 +40,7 @@ interface CardProps extends Seen {
 /** One card, beside the day when it arrived. */
 export function TimelineCard({ list, when, who, isPrivate = false, ...seen }: CardProps) {
   const [{ words: copy, tag }] = useLanguage()
-  const { entry, isNew } = seen.item
+  const { entry } = seen.item
   const card = cardOf(seen, copy, tag)
   if (!card) return null
   const { check, forChild } = checkOf(entry)
@@ -48,37 +50,61 @@ export function TimelineCard({ list, when, who, isPrivate = false, ...seen }: Ca
       <div className="col">
         <Link
           to={cameFrom(card.to, `${list}?at=${entry.id}`)}
-          className={isPrivate ? 'card outlined' : 'card'}
+          className={['card', isPrivate && 'outlined', card.toOne && 'sealed'].filter(Boolean).join(' ')}
           data-step="circle.card"
         >
-          <span className="row">
-            <Face
-              who={whoJoined(seen.circle.members, entry.from.personId)}
-              name={entry.from.name ?? '?'}
-              picture={pictureIn(seen.circle.members, entry.from.personId)}
-              size="small-face"
-            />
-            <span className="grow small soft">
-              {card.from}
-              {forChild && ` · ${copy.forChild({ name: forChild.name })}`}
-            </span>
-            {isNew && <b className="small">{copy.circle.new}</b>}
-          </span>
+          <From {...seen} from={card.from} forChild={card.toOne ? undefined : forChild} />
           {card.text && <span className="quote short">{card.text}</span>}
-          <CardPicture entry={entry} />
-          {card.note && <span className="small soft">{card.note}</span>}
+          {!card.toOne && <CardPicture entry={entry} />}
+          <Note {...card} />
           {who}
         </Link>
-        <CheckNote check={check} forChild={forChild !== undefined} />
+        {/* Whoever wrote to one person reads it on the page after sending, and on the letter's own. */}
+        {!card.toOne && <CheckNote check={check} forChild={forChild !== undefined} />}
       </div>
     </li>
+  )
+}
+
+function Note({ note, toOne }: Pick<Card, 'note' | 'toOne'>) {
+  const [{ langs }] = useLanguage()
+  if (!note) return null
+  return (
+    <span className="small soft" lang={toOne === 'theirs' ? langs.toOne.onlyFor : undefined}>
+      {note}
+    </span>
+  )
+}
+
+function From({ item, circle: { members }, from, forChild }: Seen & { from: string; forChild: ForChild | undefined }) {
+  const copy = useWords()
+  const { personId, name } = item.entry.from
+  return (
+    <span className="row">
+      <Face
+        who={whoJoined(members, personId)}
+        name={name ?? '?'}
+        picture={pictureIn(members, personId)}
+        size="small-face"
+      />
+      <span className="grow small soft">
+        {from}
+        {forChild && ` · ${copy.forChild({ name: forChild.name })}`}
+      </span>
+      {item.isNew && <b className="small">{copy.circle.new}</b>}
+    </span>
   )
 }
 
 const checkOf = ({ post, letter, memory, gathering }: Entry) =>
   post ?? letter ?? { check: memory?.check, forChild: gathering?.forChild }
 
-function cardOf({ item: { entry }, circle: { members }, me }: Seen, copy: Said, tag: string): Card | null {
+function cardOf(seenBy: Seen, copy: Said, tag: string): Card | null {
+  const {
+    item: { entry },
+    circle: { members },
+    me,
+  } = seenBy
   const isMine = entry.from.personId === me
   const from = isMine ? null : (nameIn(members, entry.from) ?? copy.somebody)
   const { post, letter, memory, turn, gathering } = entry
@@ -90,17 +116,21 @@ function cardOf({ item: { entry }, circle: { members }, me }: Seen, copy: Said, 
       text: post.text,
       note: aboutPost(post, copy, tag),
     }
-  if (letter) return { to: `/letters/${letter.id}`, ...aboutLetter(letter, from, copy) }
+  if (letter) return { to: `/letters/${letter.id}`, ...aboutLetter(letter, from, seenBy, copy) }
   if (memory) return { to: `/memories/${memory.id}${within}`, ...aboutMemory(memory, from, copy, tag) }
   if (turn && gathering) return { to: `/threads/${turn.threadId}`, ...aboutGathering(gathering, members, me, copy) }
   return null
 }
 
-const aboutLetter = ({ text, media }: Letter, from: string | null, { thing }: Said) => ({
-  from: from === null ? thing.yourLetter : thing.letterFrom({ name: from }),
-  text,
-  note: filesOf(media, thing),
-})
+function aboutLetter({ text, media, to }: Letter, from: string | null, { circle, me }: Seen, copy: Said) {
+  const { thing, home, toOne } = copy
+  const letter = { from: from === null ? thing.yourLetter : thing.letterFrom({ name: from }) }
+  if (to === null) return { ...letter, text, note: filesOf(media, thing) }
+  const name = nameIn(circle.members, to) ?? copy.somebody
+  return to.personId === me
+    ? { ...letter, text: null, note: home.onlyForYou, toOne: 'mine' as const }
+    : { ...letter, text: null, note: toOne.onlyFor({ name }), toOne: 'theirs' as const }
+}
 
 type MemoryCard = NonNullable<Entry['memory']>
 const aboutMemory = ({ title, happened }: MemoryCard, from: string | null, { thing }: Said, tag: string) => ({

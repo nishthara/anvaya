@@ -28,6 +28,7 @@ import { createCircle } from './circle'
 import { createDeleteCircle, createDeletedCircles } from './delete-circle'
 import { createDispute } from './dispute'
 import { createFaces } from './faces'
+import { createEverythingNew } from './everything-new'
 import { createFile } from './file'
 import { createGathering } from './gathering'
 import { createHandOver } from './hand-over'
@@ -76,7 +77,6 @@ import { createStoriesAloud } from './story-aloud'
 import { createSuggestedIn } from './suggested-in'
 import { createThing } from './thing'
 import type { ThingFlow, Which } from './thing'
-import { createTimeline } from './timeline'
 import { createWaysIn } from './ways-in'
 
 /** An answer from Appa shows by itself, without a notification. */
@@ -199,7 +199,8 @@ export const useWhoseChild = () => useFlow((call) => createWhoseChild(call))
 /** Who is new in a circle where a child of theirs is allowed. For their home, or for one child. */
 export const useNewHere = (childId?: ChildId) => useFlow((call) => createNewHere(call, childId))
 /** One card for each new person, everywhere or in one circle. */
-export const useSomebodyNew = (circleId?: CircleId) => useFlow((call) => createSomebodyNew(call, circleId))
+export const useSomebodyNew = (circleId?: CircleId) =>
+  useFlow((call) => createSomebodyNew(call, circleId, NEWS_EVERY_MS))
 export const useParentRequests = () => useFlow((call) => createParentRequests(call))
 /** Who they are in one circle. */
 export const useMyTag = (circleId: CircleId) => useFlow((call) => createMyTag(call, circleId))
@@ -227,7 +228,7 @@ export const useChildView = () =>
 export const useHandOver = (childId: ChildId) => useFlow((call) => createHandOver(call, childId))
 /** Which of a parent's own phones are in this child's view, and ending that from here. */
 export const useChildPhones = (childId: ChildId) => useFlow((call) => createChildPhones(call, childId, NEWS_EVERY_MS))
-export const useTimeline = () => useFlow((call) => createTimeline({ call, everyMs: NEWS_EVERY_MS }))
+export const useEverythingNew = () => useFlow((call) => createEverythingNew({ call, everyMs: NEWS_EVERY_MS }))
 export const useNewMemory = () => useFlow((call) => createNewMemory({ call, put: phone.put }))
 export const useChangingMemory = (memoryId: MemoryId) =>
   useFlow((call) => createChangingMemory({ call, put: phone.put, memoryId }))

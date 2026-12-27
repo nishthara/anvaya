@@ -37,7 +37,7 @@ const answersOf = (members: object[], newcomers: object[], more: object = {}) =>
 })
 const looks = async (members: object[], newcomers: object[], more: object = {}, circleId?: string) => {
   const backend = scripted(answersOf(members, newcomers, more))
-  const flow = createSomebodyNew(backend.call, circleId as never)
+  const flow = createSomebodyNew(backend.call, circleId as never, 10_000)
   await flow.open()
   const page = () => {
     const seen = flow.now()
@@ -87,6 +87,62 @@ describe('one card for somebody new', () => {
     expect(page()).toMatchObject({
       cards: [],
       did: { is: 'yes', name: 'Suresh', children: ['Kuttima', 'Bujji'], waitsFor: ['Arjun'] },
+    })
+  })
+
+  describe('while another parent’s yes is missing', () => {
+    const missing = (...names: string[]) => ({
+      saidYes: true,
+      waitsFor: names.map((name) => ({ personId: name, name })),
+    })
+    const waits = async () => {
+      const there = await looks([member('suresh', 'Suresh')], [isNew('suresh', { isChildKnown: true })])
+      there.answers.seeNewcomers = list(isNew('suresh', missing('Arjun', 'Kavya')))
+      expect(await there.flow.answer(there.first(), 'yes')).toBe(true)
+      expect(there.page().did).toMatchObject({ is: 'yes', waitsFor: ['Arjun', 'Kavya'] })
+      return there
+    }
+
+    it('says whom it still waits for, and that it is done once both have said yes', async () => {
+      const { flow, page, answers } = await waits()
+      answers.seeNewcomers = list(isNew('suresh', missing('Kavya')))
+      await vi.advanceTimersByTimeAsync(10_000)
+      expect(page().did).toMatchObject({ is: 'yes', waitsFor: ['Kavya'], waited: ['Arjun', 'Kavya'] })
+      answers.seeNewcomers = list()
+      answers.seeCircleChildren = list({ id: 'k', name: 'Kuttima', parents: [] })
+      await vi.advanceTimersByTimeAsync(10_000)
+      expect(page().did).toMatchObject({ is: 'yes', name: 'Suresh', children: ['Kuttima'], waitsFor: [] })
+      flow.close()
+    })
+
+    it.each([
+      ['they have left', { seeCircles: list({ ...FAMILY, members: [ME] }) }],
+      ['the child isn’t allowed there any more', { seeCircleChildren: list() }],
+      ['they left and came back, and are new again', { seeNewcomers: list(isNew('suresh')) }],
+      ['nobody could say', { seeCircleChildren: no('internal') }],
+    ])('says only thanks when %s', async (_why, more) => {
+      const { flow, page, answers } = await waits()
+      Object.assign(answers, {
+        seeNewcomers: list(),
+        seeCircleChildren: list({ id: 'k', name: 'Kuttima', parents: [] }),
+      })
+      Object.assign(answers, more)
+      await vi.advanceTimersByTimeAsync(10_000)
+      expect(page().did).toMatchObject({ is: 'sent', waitsFor: [] })
+      flow.close()
+    })
+
+    it('asks by itself only that long', async () => {
+      const { flow, answers, times } = await waits()
+      Object.assign(answers, {
+        seeNewcomers: list(),
+        seeCircleChildren: list({ id: 'k', name: 'Kuttima', parents: [] }),
+      })
+      await vi.advanceTimersByTimeAsync(10_000)
+      const before = times('seeNewcomers')
+      await vi.advanceTimersByTimeAsync(60_000)
+      expect(times('seeNewcomers')).toBe(before)
+      flow.close()
     })
   })
 

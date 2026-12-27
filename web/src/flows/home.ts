@@ -46,7 +46,7 @@ export async function loadHome(call: Call, unopened = () => seeUnopened(call)): 
     ok: true,
     data: {
       ...{ me, circles: circles.items, news: news.items },
-      whatsNew: whatsNew({ me: me.id, circles: circles.items, news: news.items, timeline }),
+      whatsNew: whatsNew({ circles: circles.items, news, timeline }),
       envelopes: envelopes.ok ? envelopes.data.items : [],
       sentOnTheWay: envelopes.ok ? (envelopes.data.sentOnTheWay ?? 0) : 0,
       parentRequests: requests.ok ? requests.data.items : [],

@@ -65,7 +65,8 @@ it('with large letters, no page is wider than a narrow phone in Tamil', async ()
     ['/', 'home.ask'],
     [`/circles/${circle}`, 'circle.person'],
     ['/me', 'picture'],
-    ['/me/timeline', 'help.need'],
+    ['/just-me', 'help.need'],
+    ['/new', 'help.need'],
     ['/children', 'help.need'],
     ['/sign-up', 'help.need'],
   ] as const) {

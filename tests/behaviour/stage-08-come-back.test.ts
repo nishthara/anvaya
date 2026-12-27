@@ -1,5 +1,7 @@
 import { afterEach, beforeEach, describe, expect, it } from 'vitest'
+import type { PersonId } from '@anvaya/shared'
 import { openPage } from '../../web/src/navigation/open-page'
+import { createEverythingNew } from '../../web/src/flows/everything-new'
 import { createNewMemory } from '../../web/src/flows/new-memory'
 import { createOverheard } from '../../web/src/flows/overheard'
 import { theirsAlone } from '../../web/src/flows/theirs'
@@ -10,6 +12,7 @@ import type { Asked } from '../support/people'
 import { addPhone, newRecoveryCode, passkeyPerson, signInWith, startRecovery, WRONG } from '../support/passkeys'
 import { allThatIsShownTo } from '../support/confirming'
 import { writeTo, writeToAll } from '../support/letters'
+import { asks } from '../support/conversations'
 import { createMemory } from '../support/memories'
 import { BAD } from '../support/safety'
 import { hasNew, isNew, markSeen } from '../support/seen'
@@ -199,6 +202,31 @@ describe('8. Come back', () => {
     expect(await isNew(meera.call, id)).toBeUndefined()
     await world.db.query(`update letter_delivery set lands_at = now()`)
     expect(await isNew(meera.call, id)).toBe(true)
+  })
+
+  it('8.15 Everything new is one list, by when it came, with the newest first. A question stays in it until it is heard, however much has come since.', async () => {
+    const { arjun, circle } = asked
+    const meera = await relativeIn(world, circle, 'Meera')
+    const { id: threadId } = await asks({ call: arjun, id: '' as PersonId }, circle, meera)
+    const letter = must(await writeTo(arjun, circle, meera, 'Only for you')).id
+    const posts: string[] = []
+    for (let n = 0; n < 21; n += 1) posts.unshift(await writes(arjun, `Day ${String(n)}`, [circle]))
+    const flow = createEverythingNew({ call: meera.call, everyMs: 60_000 })
+    await flow.open()
+    const seen = () => {
+      const state = flow.now()
+      return state.show === 'ready' ? state.data : null
+    }
+    const keys = () => seen()?.things.map((one) => (one.is === 'said' ? one.said.threadId : one.key))
+    expect([keys(), seen()?.more]).toEqual([posts.slice(0, 20), 'there'])
+    await flow.more()
+    expect([keys(), seen()?.more]).toEqual([[...posts, letter, threadId], 'none'])
+
+    must(await markSeen(meera.call, 'letter', letter))
+    must(await markHeard(meera.call, threadId, must(await meera.call('seeNews', {})).items[0]?.turnId ?? ''))
+    await flow.open()
+    expect(keys()).toEqual(posts)
+    flow.close()
   })
 
   it('8.13 What somebody began to say, type or record and hasn’t sent belongs to them alone. If they are signed out on that page, it is still there when they sign in again there. If somebody else signs in, it is gone before anything is shown.', async () => {

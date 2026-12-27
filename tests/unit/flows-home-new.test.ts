@@ -38,26 +38,38 @@ async function homeWith({ news = [], timeline = [], next = null, circle = {}, mo
 }
 
 describe('what is new on home', () => {
-  it('has one thing first: an answer, a question, a letter only for them, and then what came last', async () => {
+  it('is the newest first, whatever it is, and at most three more', async () => {
     const timeline = [came('post', 9), came('memory', 8), onlyForHer(5)]
     const news = [said('reply', 7), said('question', 4), said('story', 3)]
     const all = await homeWith({ news, timeline })
-    expect(all).toMatchObject({ first: 'story-3', others: ['question-4', 'letter-5', 'post-9'], isMore: true })
-    expect(await homeWith({ news: news.slice(0, 2), timeline })).toMatchObject({ first: 'question-4' })
-    expect(await homeWith({ news: news.slice(0, 1), timeline })).toMatchObject({ first: 'letter-5' })
-    const rest = await homeWith({ news: news.slice(0, 1), timeline: timeline.slice(0, 2) })
-    expect(rest).toEqual({ first: 'post-9', others: ['memory-8', 'reply-7'], isMore: false, isNothing: false })
+    expect(all).toEqual({
+      first: 'post-9',
+      others: ['memory-8', 'reply-7', 'letter-5'],
+      isMore: true,
+      isNothing: false,
+    })
+    const less = await homeWith({ news: news.slice(1), timeline: timeline.slice(2) })
+    expect(less).toEqual({ first: 'letter-5', others: ['question-4', 'story-3'], isMore: false, isNothing: false })
+  })
+
+  it('leads on to everything new when a question has slipped off, and when there is more news', async () => {
+    const timeline = [9, 8, 7, 6].map((hour) => came('post', hour))
+    const all = await homeWith({ news: [said('question', 5)], timeline })
+    expect([all.first, ...all.others]).not.toContain('question-5')
+    expect(all.isMore).toBe(true)
+    const more = await homeWith({ news: [said('story', 5)], more: { seeNews: yes({ items: [], next: 'older' }) } })
+    expect(more).toMatchObject({ isMore: true, isNothing: false })
   })
 
   it('leaves out what they have opened, and what was said, which the news has already', async () => {
     const timeline = [came('post', 9, { isNew: false }), came('post', 8), { ...came('post', 7), post: null, turn: {} }]
     expect(await homeWith({ news: [said('story', 7)], timeline })).toMatchObject({
-      first: 'story-7',
-      others: ['post-8'],
+      first: 'post-8',
+      others: ['story-7'],
     })
   })
 
-  it('leads to the timeline whenever not everything new is surely here', async () => {
+  it('leads to everything new whenever not everything new is surely here', async () => {
     const isMore = async (there: There) => (await homeWith(there)).isMore
     const [timeline, news] = [[came('post', 9)], [said('story', 7)]]
     expect(await isMore({ timeline, news, circle: { hasNew: true } })).toBe(false)

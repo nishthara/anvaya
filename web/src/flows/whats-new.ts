@@ -6,11 +6,11 @@ export type NewThing =
   { is: 'said'; key: string; at: string; said: NewsItem } | { is: 'shared'; key: string; at: string; entry: Entry }
 
 export interface WhatsNew {
-  /** The one thing to show large: an answer, else a question, else a letter only for them, else what came last. */
+  /** The one thing to show large: what came last, whatever it is. */
   first: NewThing | null
   /** The next few. */
   others: NewThing[]
-  /** There is more on their own timeline, or there may be. */
+  /** There is more in everything new, or there may be. A question that has slipped off waits there until it is heard. */
   isMore: boolean
   /** Everything new, for a page that keeps its shape while it is open. */
   all: NewThing[]
@@ -23,19 +23,15 @@ const MOST_OTHERS = 3
 
 type Timeline = Result<Output<'seeTimeline'>>
 interface Seen {
-  me: PersonId
   circles: Pick<CircleAtHome, 'hasNew'>[]
-  news: NewsItem[]
+  news: Output<'seeNews'>
   timeline: Timeline
 }
 
-export function whatsNew({ me, circles, news, timeline }: Seen): WhatsNew {
-  const said = news.map((one): NewThing => ({ is: 'said', key: one.turnId, at: one.arrivedAt, said: one }))
-  const all = [...said, ...sharedIn(timeline)].sort(
-    (one, other) => rankOf(one, me) - rankOf(other, me) || other.at.localeCompare(one.at),
-  )
+export function whatsNew({ circles, news, timeline }: Seen): WhatsNew {
+  const all = newestFirst([...news.items.map(asSaid), ...sharedIn(timeline.ok ? timeline.data.items : [])])
   const [first = null, ...rest] = all
-  const isAll = timeline.ok && timeline.data.next === null
+  const isAll = timeline.ok && timeline.data.next === null && news.next === null
   // A circle says that something is new, and it isn't here.
   const isMissing = first === null && circles.some(({ hasNew }) => hasNew)
   return {
@@ -69,15 +65,15 @@ export function keepUnopened(call: Call) {
   }
 }
 
+export const newestFirst = (things: NewThing[]): NewThing[] =>
+  [...things].sort((one, other) => other.at.localeCompare(one.at))
+
+export const asSaid = (said: NewsItem): NewThing => ({ is: 'said', key: said.turnId, at: said.arrivedAt, said })
+
 /** What was said is in the news already. */
-const sharedIn = (timeline: Timeline): NewThing[] =>
-  (timeline.ok ? timeline.data.items : [])
+export const sharedIn = (timeline: Entry[]): NewThing[] =>
+  timeline
     .filter(({ isNew, post, letter, memory }) => isNew && (post ?? letter ?? memory) !== null)
     .map((entry) => ({ is: 'shared', key: entry.id, at: entry.arrivedAt, entry }))
 
 export const isOnlyFor = (me: PersonId, { letter }: Pick<Entry, 'letter'>) => letter?.to?.personId === me
-
-function rankOf(one: NewThing, me: PersonId): number {
-  if (one.is === 'shared') return isOnlyFor(me, one.entry) ? 2 : 3
-  return { story: 0, question: 1, reply: 3 }[one.said.kind]
-}

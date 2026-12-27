@@ -7,6 +7,8 @@ import { onDay } from '../../../web-grey/src/dates'
 import { CameLater } from '../../../web-grey/src/parts/came-later'
 import { HasCome } from '../../../web-grey/src/parts/has-come'
 import { useAsOpened } from '../../../web-grey/src/parts/keeps-shape'
+import { MoreNew, NewLines } from '../../../web-grey/src/parts/new-lines'
+import type { LineProps } from '../../../web-grey/src/parts/new-lines'
 import { NotNow } from '../../../web-grey/src/parts/page'
 import { ParentRequestsOf, useRequests } from '../../../web-grey/src/parts/parent-requests'
 import type { Requests } from '../../../web-grey/src/parts/parent-requests'
@@ -17,7 +19,6 @@ import { useWhose, WhoseQuestions } from '../../../web-grey/src/parts/whose-ques
 import type { Whose } from '../../../web-grey/src/parts/whose-question'
 import { Link } from '../../../web-grey/src/router'
 import { newLine } from '../../../web-grey/src/whats-new'
-import type { NewLine } from '../../../web-grey/src/whats-new'
 import { Face } from '../parts/face'
 import { Hills } from '../parts/hills'
 import { QuietNight } from '../parts/lit'
@@ -106,38 +107,14 @@ function New({ me, circles, whatsNew, gone, hasCome }: Home & { gone: Gone; hasC
   )
 }
 
-interface LineProps extends NewLine {
-  isGone: boolean
-}
-function AlsoNew({ lines }: { lines: (LineProps & { key: string })[] }) {
+function AlsoNew({ lines }: { lines: LineProps[] }) {
   const copy = useWords()
   if (lines.length === 0) return null
   return (
     <section className="col">
       <h2>{copy.home.alsoNew}</h2>
-      <ul className="lines">
-        {lines.map(({ key, to, step, title, where, isGone }) => (
-          <li key={key}>
-            <Link to={to} className={`row${itsPlace(isGone)}`} data-step={isGone ? undefined : step}>
-              <span className="grow">
-                <b>{title}</b>
-                <br />
-                <span className="small soft">{where}</span>
-              </span>
-            </Link>
-          </li>
-        ))}
-      </ul>
+      <NewLines lines={lines} />
     </section>
-  )
-}
-
-function MoreNew() {
-  const copy = useWords()
-  return (
-    <Link to="/me/timeline" className="plain" data-step="home.more">
-      {copy.home.more}
-    </Link>
   )
 }
 

@@ -46,7 +46,7 @@ export const isNewEntry = (row: string, viewer: Param) => `case ${row}.kind
   ${KINDS.map((kind) => `when '${kind}' then exists (select 1 from ${kind} where ${kind}.id = ${row}.id and ${isNew(kind, viewer)})`).join('\n  ')}
   else false end`
 
-/** The circles that have such a thing on their timeline. */
+/** The circles that have such a thing on their timeline, also a letter that is only for them. */
 export async function circlesWithNewThings(db: DatabasePort, viewer: PersonId, now: Date): Promise<CircleId[]> {
   const shared = (kind: 'post' | 'memory') => `
     select at.circle_id from ${kind} join ${kind}_circle at on at.${kind}_id = ${kind}.id
@@ -55,7 +55,7 @@ export async function circlesWithNewThings(db: DatabasePort, viewer: PersonId, n
     `select distinct circle_id as id from (
        ${shared('post')} union all ${shared('memory')} union all
        select letter.circle_id from letter
-        where letter.to_everyone and ${isNew('letter', '$1')} and ${maySee('letter', '$1', '$2')}) things`,
+        where ${isNew('letter', '$1')} and ${maySee('letter', '$1', '$2')}) things`,
     [viewer, now.toISOString()],
   )
   return found.map(({ id }) => id)

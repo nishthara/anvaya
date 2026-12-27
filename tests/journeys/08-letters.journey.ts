@@ -47,6 +47,32 @@ journey('A letter that arrives at once, to one person and to everyone', { rules:
   await arjun.cannot('takeBackLetter', { letterId: letter.id }, 'letter_landed')
 })
 
+journey('A letter only for Meera stands in the circle, and only for the two', { rules: ['11.20'] }, async (all) => {
+  const { say } = all
+  const { arjun, meera, ravi, nila, circle } = await theRamans(all)
+  const lettersIn = async (person: Person) =>
+    (await person.does('seeCircleTimeline', { circleId: circle.id })).items.filter(({ kind }) => kind === 'letter')
+  const isLit = async (person: Person) =>
+    (await person.does('seeCircles')).items.find(({ id }) => id === circle.id)?.hasNew
+
+  say('Arjun writes to Meera from the family’s circle. There it lights up for her, and for nobody else.')
+  const { id } = await writes(arjun, circle, meera, { text: 'The jackfruit is ripe' })
+  expect(await lettersIn(meera)).toMatchObject([{ id, isNew: true }])
+  expect(await isLit(meera)).toBe(true)
+  expect(await lettersIn(arjun)).toMatchObject([{ id, isNew: false }])
+
+  say('Ravi is in the circle too. He finds nothing there, and nothing is new for him.')
+  expect(await lettersIn(ravi)).toEqual([])
+  expect(await isLit(ravi)).toBe(false)
+  await ravi.cannot('seeLetter', { letterId: id })
+  await nila.cannot('seeCircleTimeline', { circleId: circle.id })
+
+  say('Once she has opened it, it isn’t new any more, and still stands there.')
+  await meera.does('markSeen', { what: { kind: 'letter', id } })
+  expect(await isLit(meera)).toBe(false)
+  expect(await lettersIn(meera)).toMatchObject([{ id, isNew: false }])
+})
+
 journey('Letters by post, and one taken back on its way', { rules: ['14.2', '14.3'] }, async (all) => {
   const { say, onlyTheseSee } = all
   const family = await theRamans(all)

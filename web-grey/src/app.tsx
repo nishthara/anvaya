@@ -1,12 +1,12 @@
 import { ChildId, CircleId, LetterId, MemoryId, PostId, ThreadId, TurnId } from '@anvaya/shared'
-import { Fragment } from 'react'
+import { Fragment, useEffect } from 'react'
 import type { ReactNode } from 'react'
 import { isAnybodys, useChildsPhone, useWhoIsHere } from '../../web/src/flows'
 import type { CanBePutIn } from '../../web/src/flows'
 import { useLanguage } from './copy'
 import { NeedHelp } from './parts/help'
 import { NothingHere } from './parts/nothing-here'
-import { useAddress } from './router'
+import { goTo, useAddress } from './router'
 import { AdminScreen } from './screens/admin'
 import { AloudScreen } from './screens/aloud'
 import { AnswerScreen } from './screens/answer'
@@ -20,6 +20,7 @@ import { ChildrenScreen } from './screens/children'
 import { CloseAccountScreen } from './screens/close-account'
 import { ComeBackScreen } from './screens/come-back'
 import { CircleScreen } from './screens/circle'
+import { EverythingNewScreen } from './screens/everything-new'
 import { ForTheShelfScreen } from './screens/for-the-shelf'
 import { DeleteCircleScreen } from './screens/delete-circle'
 import { DeletedCirclesScreen } from './screens/deleted-circles'
@@ -47,15 +48,15 @@ import { TakenOutScreen } from './screens/taken-out'
 import { TalkingScreen } from './screens/talking'
 import { TellScreen } from './screens/tell'
 import { ThingScreen } from './screens/thing'
-import { TimelineScreen } from './screens/timeline'
 import { WaysInScreen } from './screens/ways-in'
 
 const PLACES = new Map<string, ReactNode>([
   ['/', <HomeScreen key="/" />],
   ['/just-me', <JustMeScreen key="/just-me" />],
   ['/circles', <CirclesScreen key="/circles" />],
+  ['/new', <EverythingNewScreen key="/new" />],
   ['/me', <MeScreen key="/me" />],
-  ['/me/timeline', <TimelineScreen key="/me/timeline" />],
+  ['/me/timeline', <NowJustMe key="/me/timeline" />],
   ['/me/memory', <NewMemoryScreen key="/me/memory" />],
   ['/me/voice', <MyVoiceScreen key="/me/voice" />],
   ['/talk', <TalkingScreen key="/talk" />],
@@ -82,6 +83,14 @@ const OF_A_CIRCLE = new Map<string | undefined, typeof CircleScreen>([
   ['aloud', AloudScreen],
   ['who', MyTagScreen],
 ])
+
+/** Whoever kept the address of the page that was there before. */
+function NowJustMe() {
+  useEffect(() => {
+    goTo('/just-me', { instead: true })
+  }, [])
+  return null
+}
 
 export function App() {
   const [{ isReady }] = useLanguage()

@@ -25,6 +25,7 @@ import { first } from './first'
 import { gathering } from './gathering'
 import { lent } from './lent'
 import { me } from './me'
+import { news } from './news'
 import { post } from './post'
 import { shelf } from './shelf'
 import { view } from './view'
@@ -46,6 +47,7 @@ export const en = withSameWords({
   ...gathering,
   ...lent,
   ...me,
+  ...news,
   ...post,
   ...shelf,
   ...view,
@@ -122,8 +124,6 @@ export const en = withSameWords({
     /** While home is open. The two stand on one button, and a tap brings it in. */
     hasCome: 'Something new has come.',
     showIt: 'Show it',
-    /** To their own timeline, when home doesn't show everything. */
-    more: 'See everything on your timeline',
     shared: say('{name} shared something'),
     /** Beside a letter that nobody else can open. */
     onlyForYou: 'Only for you',

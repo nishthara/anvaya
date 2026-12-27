@@ -80,7 +80,7 @@ it('a child who is given the laptop sees nothing of the circle that is open, and
   await arjun.tab.run('history.back()')
   await new Promise((resolve) => setTimeout(resolve, 1500))
   await isTheirs()
-  for (const address of [`/circles/${circle.id}`, '/me/timeline', '/admin', '/join#made-up', '/answer#made-up']) {
+  for (const address of [`/circles/${circle.id}`, '/just-me', '/new', '/admin', '/join#made-up', '/answer#made-up']) {
     await arjun.open(origin + address)
     await isTheirs()
   }
