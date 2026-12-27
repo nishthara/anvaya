@@ -1,13 +1,14 @@
 import { FLOWS } from '../flows.js'
 import { readResult } from '../untrusted.js'
 
-const LINES = 60
+const LINES = 1000
 const LINE = 400
 const FILE_MAX = 500_000
 
 /**
+ * `isChecked` is false when nobody knows what the types and the rules for code say.
  * @typedef {{ name: string, ok: boolean, stopped?: string | undefined }} Played one that isn't `ok` and never `stopped` was not played
- * @typedef {{ ok: boolean, played: number, flows: Played[], problems: string[] }} Tried
+ * @typedef {{ ok: boolean, isChecked: boolean, played: number, flows: Played[], problems: string[] }} Tried
  */
 
 /**
@@ -50,6 +51,7 @@ export function readTried({ design, code, result, errors, checked }) {
   if (flows.length === 0) stops.push('No flow could be played: the page did not start.')
   return {
     ok: stops.length === 0 && missing.length === 0 && wrong !== null && wrong.length === 0,
+    isChecked: wrong !== null,
     played: flows.reduce((sum, { done }) => sum + done, 0),
     flows: [
       ...flows.map(({ name, ok, stopped }) => ({ name, ok, stopped: ok ? undefined : stopped })),

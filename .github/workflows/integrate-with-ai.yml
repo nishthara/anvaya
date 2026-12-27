@@ -48,6 +48,7 @@ jobs:
       main: ${{ steps.begin.outputs.main }}
       design: ${{ steps.begin.outputs.design }}
       backend: ${{ steps.begin.outputs.backend }}
+      earlier: ${{ steps.begin.outputs.earlier }}
     steps:
       - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6.1.0
         with:
@@ -106,7 +107,6 @@ jobs:
         if: steps.still.outputs.go == 'yes'
         run: node scripts/integrate/ai/remark.js
         env:
-          TOKEN_FACTORY_KEY: ${{ secrets.TOKEN_FACTORY_KEY }}
           OLLAMA_API_KEY: ${{ secrets.OLLAMA_API_KEY }}
           SPENT: ${{ steps.still.outputs.spent }}
           HEAD: ${{ needs.may.outputs.head }}
@@ -124,7 +124,7 @@ jobs:
     needs: [may]
     if: needs.may.outputs.connect == 'yes'
     runs-on: ubuntu-latest
-    timeout-minutes: 20
+    timeout-minutes: 45
     concurrency:
       group: ask-a-model
       queue: max
@@ -156,10 +156,10 @@ jobs:
         if: steps.still.outputs.go == 'yes'
         run: node scripts/integrate/ai/ask.js
         env:
-          TOKEN_FACTORY_KEY: ${{ secrets.TOKEN_FACTORY_KEY }}
           OLLAMA_API_KEY: ${{ secrets.OLLAMA_API_KEY }}
           SPENT: ${{ steps.still.outputs.spent }}
           ROUND: '1'
+          EARLIER: ${{ needs.may.outputs.earlier }}
           NUMBER: ${{ needs.may.outputs.number }}
           HEAD: ${{ needs.may.outputs.head }}
           MAIN: ${{ needs.may.outputs.main }}
@@ -240,7 +240,7 @@ jobs:
     needs: [may, ask-1, play-1, check-1]
     if: ${{ !cancelled() && needs.ask-1.outputs.asked == 'yes' }}
     runs-on: ubuntu-latest
-    timeout-minutes: 20
+    timeout-minutes: 45
     concurrency:
       group: ask-a-model
       queue: max
@@ -289,7 +289,6 @@ jobs:
         if: steps.still.outputs.go == 'yes'
         run: node scripts/integrate/ai/ask.js
         env:
-          TOKEN_FACTORY_KEY: ${{ secrets.TOKEN_FACTORY_KEY }}
           OLLAMA_API_KEY: ${{ secrets.OLLAMA_API_KEY }}
           SPENT: ${{ steps.still.outputs.spent }}
           ROUND: '2'
@@ -374,7 +373,7 @@ jobs:
     needs: [may, ask-2, play-2, check-2]
     if: ${{ !cancelled() && needs.ask-2.outputs.asked == 'yes' }}
     runs-on: ubuntu-latest
-    timeout-minutes: 20
+    timeout-minutes: 45
     concurrency:
       group: ask-a-model
       queue: max
@@ -423,7 +422,6 @@ jobs:
         if: steps.still.outputs.go == 'yes'
         run: node scripts/integrate/ai/ask.js
         env:
-          TOKEN_FACTORY_KEY: ${{ secrets.TOKEN_FACTORY_KEY }}
           OLLAMA_API_KEY: ${{ secrets.OLLAMA_API_KEY }}
           SPENT: ${{ steps.still.outputs.spent }}
           ROUND: '3'
