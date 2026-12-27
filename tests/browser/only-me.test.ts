@@ -14,7 +14,9 @@ vi.hoisted(() => {
   globalThis.process.env.DESIGN = 'web-grey'
 })
 
-const played = playsWithTwoPhones('only-me')
+const LAKSHMI = { name: 'Lakshmi', email: 'lakshmi@example.com', password: 'jasmine-1996', language: 'en-IN' } as const
+// With an admin, the database outlives the days that pass.
+const played = playsWithTwoPhones('only-me', { admin: LAKSHMI })
 const MEERA = { email: 'meera@example.com', password: 'jasmine-1996' }
 const SOON = { timeout: 10_000 }
 const ONLY_ME = 'Only you have this'
