@@ -648,7 +648,7 @@ Before anything that can't be undone, and before a change to a way in, ask for a
 
 ### Home
 
-No single request gives the whole screen. `openPage` asks for `seeProfile`, `seeCircles` and `seeNews` together, and `useHome` for `seeTimeline` too: a letter to them alone is new only there, and `seeNews` has only what was said. News comes a page at a time, the last to reach them first. `markHeard` takes the `turnId` of the last turn the screen showed them, so a reply that comes while they listen is still new. `seeEnvelopes` has the letters on their way.
+No single request gives the whole screen. `openPage` asks for `seeProfile`, `seeCircles` and `seeNews` together, and `useHome` for `seeTimeline` with `unopened` too: every post, letter and memory that they haven't opened, however old. `seeNews` has only what was said. It asks for that only when home opens and when a change rings, not each time the page looks again. News comes a page at a time, the last to reach them first. `markHeard` takes the `turnId` of the last turn the screen showed them, so a reply that comes while they listen is still new. `seeEnvelopes` has the letters on their way.
 
 For the ring of circles, each one from `seeCircles` has:
 

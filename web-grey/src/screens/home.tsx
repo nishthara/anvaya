@@ -7,7 +7,7 @@ import { Ball } from '../parts/ball'
 import { Face, initialOf, Picture } from '../parts/face'
 import { NotNow, Page } from '../parts/page'
 import { SomebodyNew } from '../parts/somebody-new'
-import { ParentRequests } from '../parts/parent-requests'
+import { ParentRequestsOf, useRequests } from '../parts/parent-requests'
 import { StartCircle } from '../parts/start-circle'
 import { WhoseQuestions } from '../parts/whose-question'
 import { onRing, placeOn } from '../ring'
@@ -20,24 +20,26 @@ export function HomeScreen() {
   const [state, flow] = useHome()
   const newPeople = useSomebodyNew()
   const whose = useWhoseChild()
+  const requests = useRequests()
   // Whoever was signed out is asked about them only now.
-  const again = () => void Promise.all([flow.open(), newPeople[1].open(), whose[1].open()])
+  const again = () => void Promise.all([flow, newPeople[1], whose[1], requests.asked[1]].map((one) => one.open()))
   if (state.show !== 'ready') return <NotNow show={state.show} again={again} />
   // Or it would push everything down under a finger, and an answer can't be changed.
-  if (whose[0].show === 'loading') return <NotNow show="loading" again={again} />
+  if (whose[0].show === 'loading' || requests.isLoading) return <NotNow show="loading" again={again} />
   const { me, circles } = state.data
 
   return (
     <Page title={copy.home.hello({ name: me.name })} corner={<ToMe me={me} />} bar>
       <OpenedAgain at={me.openedAgainAt} />
       {circles.length === 0 && <StartCircle done={() => void flow.open()} />}
-      <Requests {...state.data} />
+      <ParentRequestsOf requests={requests} came="first" />
       <SomebodyNew people={newPeople} first={state.data.newPeople} most={3} />
       <WhoseQuestions whose={whose} />
       <New {...state.data} />
       {circles.length > 0 && <Ring {...state.data} />}
       <Envelopes envelopes={state.data.envelopes} circles={circles} />
       {state.data.sentOnTheWay > 0 && <ToLetters />}
+      <ParentRequestsOf requests={requests} came="later" />
     </Page>
   )
 }
@@ -88,8 +90,6 @@ function MoreNew() {
     </Link>
   )
 }
-
-const Requests = ({ parentRequests }: Home) => parentRequests.length > 0 && <ParentRequests />
 
 /** Somebody else may have been in their account, and may have added a way in. */
 function OpenedAgain({ at }: { at: string | undefined }) {
