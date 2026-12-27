@@ -38,7 +38,7 @@ export function SharedScreen({ state, flow, back }: Props) {
           {isStillThere(thing) && (
             <Link to={thing.kind === 'post' ? `/posts/${thing.id}` : `/letters/${thing.id}`} className="plainly">
               <b>
-                {thing.stopping.is === 'stopped'
+                {thing.stopping.is === 'stopped' || isOnlyMine(thing)
                   ? copy.thing.private
                   : (toOne(thing, copy, reader) ?? copy.post.shared.with({ names: namesOf(thing) }))}
               </b>
@@ -52,7 +52,7 @@ export function SharedScreen({ state, flow, back }: Props) {
           )}
         </section>
       ))}
-      <Link to={back} className="press" data-step="post.back">
+      <Link to={things.every(isOnlyMine) ? '/me/timeline' : back} className="press" data-step="post.back">
         {copy.post.shared.done}
       </Link>
     </Page>
@@ -62,7 +62,8 @@ export function SharedScreen({ state, flow, back }: Props) {
 /** Only then is it a good moment. */
 const isShared = (things: SharedThing[], reader: Shared['reader']) =>
   things.every((thing) => isGoingOn(thing) && !isWaiting(thing) && !isRefused(thing, reader)) && things.some(isOut)
-const isGoingOn = ({ waits, stopping }: SharedThing) => waits.length === 0 && stopping.is !== 'stopped'
+const isGoingOn = ({ circleIds, waits, stopping }: SharedThing) =>
+  circleIds.length > 0 && waits.length === 0 && stopping.is !== 'stopped'
 
 const isOut = ({ check }: SharedThing) => check === null || check.status === 'fine'
 
@@ -72,6 +73,7 @@ function titleOf(
   { words: copy, langs }: ReturnType<typeof useLanguage>[0],
   reader: Shared['reader'],
 ): { title: string; lang: string | undefined } {
+  if (things.every(isOnlyMine)) return { title: copy.time.who.only_me, lang: langs.time.who.only_me }
   const titles = [copy.post.shared.title, langs.post.shared.title] as const
   const isLetter = things.some(({ kind }) => kind === 'letter')
   if (things.every(({ stopping }) => stopping.is === 'stopped')) {
@@ -87,6 +89,9 @@ function titleOf(
   const which = isAnyOut ? (isLetter ? 'letter' : 'post') : 'held'
   return { title: titles[0][which], lang: titles[1][which] }
 }
+
+/** They kept it for themselves, so it is not shared, and waits for nothing. */
+const isOnlyMine = ({ circleIds }: SharedThing) => circleIds.length === 0
 
 type Letter = Extract<SharedThing, { kind: 'letter' }>
 const isWaiting = (thing: SharedThing) =>
