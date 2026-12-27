@@ -13,7 +13,7 @@ const CALLED: [Known, string][] = [
 ]
 const FIGURES = new Map(CALLED.flatMap(([figure, words]) => words.split(' ').map((word) => [word, figure] as const)))
 
-const HEADS = ['curls', 'parted', 'bob', 'cap', 'ringlets', 'topknot'] as const
+const HEADS = ['curls', 'parted', 'bob', 'cap', 'ringlets', 'topknot', 'short', 'hat', 'headphones', 'plait'] as const
 const BODIES = ['bag', 'shawl', 'book', 'jacket', 'cup', 'umbrella'] as const
 /** The light behind them, and the light along one side. */
 const LIGHTS = ['moonlight', 'lamplight', 'pink-light'] as const
