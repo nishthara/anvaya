@@ -48,11 +48,11 @@ export function StartCircle({ done, seeCircles }: Props) {
       <p role="alert">{trouble && copy.start.trouble[trouble]}</p>
       {trouble === 'already_sent' &&
         (seeCircles ? (
-          <button type="button" className="big quiet" onClick={seeCircles}>
+          <button type="button" className="big quiet" onClick={seeCircles} data-step="circle.see-circles">
             {copy.start.seeCircles}
           </button>
         ) : (
-          <Link to="/circles" className="big">
+          <Link to="/circles" className="big" data-step="circle.see-circles">
             {copy.start.seeCircles}
           </Link>
         ))}

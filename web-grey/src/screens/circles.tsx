@@ -1,6 +1,5 @@
-import type { CircleAtHome, PersonId } from '@anvaya/shared'
-import { useState } from 'react'
-import { circlesInOrder, useHome } from '../../../web/src/flows'
+import type { CircleAtHome, CircleId, PersonId } from '@anvaya/shared'
+import { circlesInOrder, useHome, useKept } from '../../../web/src/flows'
 import { useWords } from '../copy'
 import { Ball } from '../parts/ball'
 import { NotNow, Page } from '../parts/page'
@@ -12,49 +11,43 @@ type Flow = ReturnType<typeof useHome>[1]
 export function CirclesScreen() {
   const copy = useWords()
   const [state, flow] = useHome()
+  // The circles that were there when the form was opened. One that comes later would push it down under a finger.
+  const [before, setBefore] = useKept<CircleId[] | null>('circles.before', null)
   if (state.show !== 'ready') return <NotNow show={state.show} again={() => void flow.open()} />
   const { me, circles, pinning } = state.data
+  const shown = before ? circles.filter(({ id }) => before.includes(id)) : circles
   return (
     <Page title={copy.circles.title} back="/" bar>
       <p className="soft">{circles.length === 0 ? copy.home.noCircles : copy.circles.order}</p>
       <p role="alert">{pinning.is === 'refused' && copy.circles.trouble[pinning.why]}</p>
       <ul className="lines">
-        {circlesInOrder(circles).map((circle) => (
+        {circlesInOrder(shown).map((circle) => (
           <OneCircle key={circle.id} circle={circle} me={me.id} flow={flow} isBusy={pinning.is === 'working'} />
         ))}
       </ul>
-      <Another again={() => void flow.open()} />
+      {before ? (
+        <StartCircle
+          done={({ id }) => {
+            setBefore(null)
+            goTo(`/circles/${id}`)
+          }}
+          seeCircles={() => {
+            setBefore(null)
+            void flow.open()
+          }}
+        />
+      ) : (
+        <button
+          className="big quiet"
+          onClick={() => {
+            setBefore(circles.map(({ id }) => id))
+          }}
+          data-step="circles.start-another"
+        >
+          {circles.length === 0 ? copy.start.title : copy.circles.another}
+        </button>
+      )}
     </Page>
-  )
-}
-
-/** Home starts only the first one. */
-function Another({ again }: { again: () => void }) {
-  const copy = useWords()
-  const [isOpen, setIsOpen] = useState(false)
-  if (!isOpen) {
-    return (
-      <button
-        className="big quiet"
-        onClick={() => {
-          setIsOpen(true)
-        }}
-        data-step="circles.start-another"
-      >
-        {copy.circles.another}
-      </button>
-    )
-  }
-  return (
-    <StartCircle
-      done={({ id }) => {
-        goTo(`/circles/${id}`)
-      }}
-      seeCircles={() => {
-        setIsOpen(false)
-        again()
-      }}
-    />
   )
 }
 

@@ -150,7 +150,7 @@ For the way in:
 
 A step is `data-step="..."` on the element itself. The names are the same in every design, so one test and one film can play them all. Home is at `/`, and what comes back from `ask` is at `/answer#token`.
 
-Every page has a way on, so that nobody is stuck and a test can tap its way anywhere: `go.home`, `go.circles` and `go.back`, wherever a design has them.
+Every page has a way on, so that nobody is stuck and a test can tap its way anywhere: `go.home`, `go.circles` and `go.back`. No design may leave these out. A page needs only the ones that fit it, but from every page they lead home, except where a child holds the phone.
 
 | Step                                                                    | On what                                                                                                         |
 | ----------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------- |
@@ -378,6 +378,7 @@ Sharing something, at `/post?circle=...`, and what its writer can do with it aft
 | `calm.gone`                                                           | Instead of a page whose thing was taken away while somebody looked at it                                      |
 | `circles.circle`                                                      | That circle, in the list of circles                                                                           |
 | `circles.start-another`                                               | Below that list. It opens the form with `circle.name` and `circle.start`, and then the page of the new circle |
+| `circle.see-circles`                                                  | Beside "it was started already": back to the list, or to it from home                                         |
 | `circle.pin`                                                          | Pins that circle, or takes the pin away. In the list of circles, on each                                      |
 | `home.envelope`                                                       | Each letter on its way to them                                                                                |
 
@@ -1091,6 +1092,6 @@ These differ from the first design, because they changed while it was being made
 
 Tests come first here too. Put the logic in plain files and test it in `tests/unit/`. What needs the real backend goes in `tests/integration/` or `tests/behaviour/`, with the real router: `tests/behaviour/stage-08-come-back.test.ts` shows how. What only a real browser can show goes in `tests/browser/`, which `npm run test:browser` runs. It isn't part of `npm run verify`.
 
-`tests/browser/family-week-*.test.ts` are a family’s week, in chapters: several phones, one backend, and days that go by. Everybody opens Anvaya once, or taps a link that somebody sent them, and then only taps. No page is opened by its address and nothing is asked of the backend, so it fails when nothing leads to a page. Every design has to pass exactly the same chapters: `DESIGN=web-lamp npm run test:browser -- family-week`. With `PHOTOS=folder` it keeps how each phone looks at the end of each chapter.
+`tests/browser/family-week-*.test.ts` are a family’s week, in chapters: several phones, one backend, and days that go by. Everybody opens Anvaya once, or taps a link that somebody sent them, and then only taps. Only the admin opens `/admin` by its address, because nothing leads there on purpose. Nothing is asked of the backend, but for the id of that admin, which the settings need. So a chapter fails when nothing leads to a page. Every design has to pass exactly the same chapters: `DESIGN=web-lamp npm run test:browser -- family-week`. So what they tap isn’t optional, whatever the tables above say. `web-lamp` can’t pass yet, because it has no `go.home`, `go.circles` or `circles.start-another`. With `PHOTOS=folder` it keeps how each phone looks at the end of each chapter.
 
 Then try it on a real iPhone and a real Android phone. Phones allow the microphone and passkeys only on a secure address, so that part waits until the site is live.

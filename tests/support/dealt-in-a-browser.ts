@@ -4,9 +4,15 @@ import { longestFirst, partsOf } from './parts'
 
 /** Seconds on GitHub of the browser tests that take longest, on 27 December 2026. */
 const LONG: Record<string, number> = {
+  'family-week-safety.test.ts': 166,
   'a-minute-without-a-connection.test.ts': 155,
   'integrate-tour.test.ts': 148,
+  'family-week-circles.test.ts': 144,
+  'family-week-stories.test.ts': 137,
+  'family-week-then-and-now.test.ts': 131,
   'integrate-play.test.ts': 130,
+  'another-circle.test.ts': 110, // From here, not yet measured there.
+  'family-week-own-time.test.ts': 82,
   'lamp-beside.test.ts': 76, // Here, two beside each other.
   'goes-online.test.ts': 58, // Here, two beside each other.
   'in-a-childs-hand.test.ts': 44,
