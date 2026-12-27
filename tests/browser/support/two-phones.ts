@@ -5,6 +5,7 @@ import type { RequestInput } from '@anvaya/shared'
 import { must } from '../../support/people'
 import { pictureName } from '../../support/picture-name'
 import { startsLocally, watchTerminal } from '../../support/local'
+import type { Settings } from '../../support/providers'
 import { startsChrome } from './chrome'
 import type { Tab } from './chrome'
 import { freePort, startDesign } from './design'
@@ -37,11 +38,16 @@ export interface Played {
   told: Told
 }
 
+interface More {
+  admin?: NewAccount
+  settings?: Settings
+}
+
 /**
  * One design with its own API and an empty database, and two people with a phone each. Ask for it inside a test. With
- * `admin`, somebody with that account is there already, and the settings name them.
+ * `admin`, somebody with that account is there already, and the settings name them. `settings` are more for the API.
  */
-export function playsWithTwoPhones(name: string, { admin }: { admin?: NewAccount } = {}): () => Played {
+export function playsWithTwoPhones(name: string, { admin, settings }: More = {}): () => Played {
   const start = startsLocally()
   const startChrome = startsChrome()
   let played: Played | null = null
@@ -51,7 +57,7 @@ export function playsWithTwoPhones(name: string, { admin }: { admin?: NewAccount
     const port = await freePort()
     const origin = `http://localhost:${String(port)}`
     const kept = admin ? 'folder' : 'memory'
-    const local = await start({ DATABASE: kept, FILES: kept, WEB_ORIGIN: origin })
+    const local = await start({ ...settings, DATABASE: kept, FILES: kept, WEB_ORIGIN: origin })
     // The settings name them by an id, which they have only once they signed up.
     const admins = admin ? { ADMINS: must(await local.browser()('signUp', admin)).id } : {}
     if (admin) await local.restart(admins)
