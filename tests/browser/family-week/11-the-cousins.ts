@@ -18,6 +18,7 @@ export const theCousins: Chapter = {
     await arjun.taps('whose.who', 'Suresh')
     await arjun.taps('whose.yes-ask')
     await arjun.sees('whose.asked')
+    await nila.goesToCircle('Cousins')
     await nila.findsNothingOf('Kuttima')
     tells('Suresh says yes. Now Nila sees her too.')
     await suresh.goesHome()

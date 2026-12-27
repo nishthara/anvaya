@@ -1,4 +1,5 @@
 import type { Chapter } from '../support/family-week'
+import { ARJUN } from './pictures'
 import { comesIn, emailOf, invites, startsAnotherCircle } from './together'
 
 export const theFamilyComesIn: Chapter = {
@@ -28,7 +29,13 @@ export const theFamilyComesIn: Chapter = {
     await arjun.goesToCircle('Raman family')
     await arjun.finds('Suresh')
     await arjun.findsNothingOf('first tea')
+    tells('He puts a picture beside his name, so that everybody knows him at once.')
+    await arjun.goesHome()
+    await arjun.taps('me.open')
+    await arjun.choosesPicture('picture.choose', ARJUN)
+    await arjun.sees('picture.kept')
     await paati.goesToCircle('Raman family')
+    await paati.sees('face.picture')
     await paati.findsNothingOf('first tea')
   },
 }

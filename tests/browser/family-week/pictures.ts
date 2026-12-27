@@ -27,6 +27,14 @@ const leaves = (x: number) =>
     )
     .join('')
 
+/** Beside his name. */
+export const ARJUN = picture(
+  '#cfe0ea',
+  '#9fbfd1',
+  `<path d="M300 900C310 640 890 640 900 900Z" fill="#33566b"/>
+  <path d="M555 600h90v110h-90z" fill="#a96b45"/>${face(600, 420, 1.9, '')}`,
+)
+
 /** On the balcony, with tea. */
 export const MEERA = picture(
   '#f7d9a8',
