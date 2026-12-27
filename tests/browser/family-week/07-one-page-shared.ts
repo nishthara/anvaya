@@ -20,6 +20,7 @@ export const onePageShared: Chapter = {
     await meera.goesToCircle('The three of us')
     await meera.findsNothingOf('fell asleep')
     await timeGoesBy({ minutes: 11 })
+    await arjun.losesSightOf('Opens at')
     tells('Now Meera has it too, and the rest of his journal stays his.')
     await meera.taps('circle.card', 'fell asleep')
     await meera.finds('for the first time')
