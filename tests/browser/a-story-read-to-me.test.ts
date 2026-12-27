@@ -15,6 +15,11 @@ const SLOW = `{
     const { pathname } = new URL(asked[0].url ?? asked[0], location.href)
     if (window.isCutOff && pathname.includes('/readings')) throw new TypeError('No connection')
     if (pathname.endsWith('/readings')) await new Promise((resolve) => setTimeout(resolve, 1500))
+    // Whoever looks has lent their voice too. That gives them no say over somebody else's story.
+    if (window.lentTo && pathname.endsWith('/me/voice')) {
+      const voice = { mediaId: crypto.randomUUID(), circles: [window.lentTo], agreedAt: new Date().toISOString() }
+      return Response.json({ voice })
+    }
     const answer = await real(...asked)
     if (pathname.endsWith('/readings')) window.isKnown = true
     return answer
@@ -32,6 +37,15 @@ it('Arjun has a story read aloud, and only Paati, who told it, can have it in he
   await says(paatis, thread.id, STORY)
   const labels = (phone: typeof arjun) =>
     phone.tab.run(`[...document.querySelectorAll('[data-step="aloud.made-voice"]')].map((one) => one.innerText).join()`)
+  /** On a small phone with large letters. */
+  const heightOfButton = async () => {
+    await arjun.holds(360, 640)
+    await arjun.needsLetters(24)
+    const height = await arjun.tab.run(`document.querySelector('[data-step="story.read"]').offsetHeight`)
+    await arjun.needsLetters(16)
+    await arjun.holds(390, 844)
+    return height
+  }
   const playing = () => arjun.tab.run(`document.querySelector('[data-step="aloud.play"]').ariaLabel`)
 
   /** Where the first button below it stands, before and after everything is known. */
@@ -56,13 +70,20 @@ it('Arjun has a story read aloud, and only Paati, who told it, can have it in he
   await arjun.taps('home.new-answer')
   await staysPut(arjun, 'listen.yes-its-them')
   // The connection breaks just as the page opens.
-  const cutOff = await arjun.tab.ask('Page.addScriptToEvaluateOnNewDocument', { source: 'window.isCutOff = true' })
+  const cutOff = await arjun.tab.ask('Page.addScriptToEvaluateOnNewDocument', {
+    source: `window.isCutOff = true; window.lentTo = ${JSON.stringify({ id: circle.id, name: circle.name })}`,
+  })
   await arjun.open(`${origin}/threads/${thread.id}`)
   await expect.poll(() => arjun.says('story.read')).toContain('Try again')
+  const whileCutOff = await heightOfButton()
   await arjun.tab.run('window.isCutOff = false')
   await arjun.taps('story.read')
   await arjun.sees('story.read-standard')
+  // It isn't theirs, so nothing says that there is another way.
+  expect(await arjun.isThere('story.read-own')).toBe(false)
   expect(await arjun.says('story.read')).toBe('Read it to me')
+  // The longer words need a second line there, and its place is kept.
+  expect(await heightOfButton()).toBe(whileCutOff)
   expect(await readingsIn(call, circle)).toEqual([])
   await arjun.tab.ask('Page.removeScriptToEvaluateOnNewDocument', cutOff)
 
@@ -70,8 +91,6 @@ it('Arjun has a story read aloud, and only Paati, who told it, can have it in he
   await arjun.sees('story.read')
   await expect.poll(() => arjun.tab.run('window.isKnown === true'), { timeout: 10_000 }).toBe(true)
   await arjun.sees('story.read')
-  // It isn't theirs, so nothing says that there is another way.
-  expect(await arjun.isThere('story.read-own')).toBe(false)
   expect(await readingsIn(call, circle)).toEqual([])
   await told('Arjun', 'can have the story read')
   await arjun.taps('story.read')
@@ -90,6 +109,17 @@ it('Arjun has a story read aloud, and only Paati, who told it, can have it in he
   await arjun.sees('story.trouble')
   expect(await arjun.says('story.trouble')).toContain('No connection')
   await arjun.tab.run('window.isCutOff = false')
+
+  // Once it is deleted, a new one costs money again. So the next tap shows the choice, and asks for nothing by itself.
+  await arjun.taps('aloud.delete')
+  await arjun.sees('story.read-standard')
+  await arjun.taps('story.read')
+  await expect.poll(() => arjun.isThere('story.read-standard'), { timeout: 10_000 }).toBe(false)
+  await arjun.taps('story.read')
+  await arjun.sees('story.read-standard')
+  expect(await readingsIn(call, circle)).toEqual([])
+  await arjun.taps('story.read-standard')
+  await arjun.sees('aloud.play')
 
   // Before the voice is lent, nothing offers it. What Arjun had read is there without paying again.
   await paati.open(`${origin}/`)
