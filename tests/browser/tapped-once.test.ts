@@ -4,7 +4,7 @@ import { createChild, seeChildren } from '../support/children'
 import { joins } from '../support/invitations'
 import { askParent } from '../support/parents'
 import { appaIn, must, PAATI_LOGIN } from '../support/people'
-import { arjunAndPaati, signsInWith } from './support/family'
+import { arjunAndPaati, empties, signsInWith } from './support/family'
 import { playsWithTwoPhones } from './support/two-phones'
 
 const played = playsWithTwoPhones('tapped-once')
@@ -21,7 +21,7 @@ it('Arjun renames his circle, lets children in again, and lets Paati run it and 
   await arjun.taps('circle.open')
   await arjun.taps('care.open')
   await arjun.sees('care.name')
-  await arjun.tab.run(`document.querySelector('[data-step="care.name"]').select()`)
+  await empties(arjun, 'care.name')
   await arjun.types('care.name', 'Everybody at the banyan tree')
   await arjun.taps('care.save-name')
   await arjun.sees('care.renamed')

@@ -1,5 +1,5 @@
 import { expect, it } from 'vitest'
-import { arjunAndPaati, fitsLargeLetters } from './support/family'
+import { arjunAndPaati, empties, fitsLargeLetters } from './support/family'
 import { must } from '../support/people'
 import { playsWithTwoPhones } from './support/two-phones'
 
@@ -16,7 +16,6 @@ it('Arjun says what he calls Paati, which only he sees, and corrects who Appa is
     await expect.poll(() => arjun.tab.run(`${face(name)} !== undefined`), { timeout: 10_000 }).toBe(true)
     await arjun.tab.run(`${face(name)}.click()`)
   }
-  const empties = (step: string) => arjun.tab.run(`document.querySelector('[data-step="${step}"]').select()`)
 
   await arjun.taps('circle.open')
   await taps('Paati')
@@ -24,19 +23,20 @@ it('Arjun says what he calls Paati, which only he sees, and corrects who Appa is
   // She has joined, so who she is is hers to say.
   expect(await arjun.isThere('circle.about')).toBe(false)
   expect(await arjun.reads('circle.call-name')).toBe('Paati')
-  await empties('circle.call-name')
+  await empties(arjun, 'circle.call-name')
   await arjun.types('circle.call-name', 'Ammamma')
   await told('Arjun', 'writes what he calls her')
   await fitsLargeLetters(arjun)
   await arjun.taps('circle.call-save')
   await arjun.sees('circle.call-saved')
   await expect.poll(() => arjun.tab.run(`${face('Ammamma')} !== undefined`)).toBe(true)
+  expect(await arjun.tab.run(`${face('Paati')} === undefined`)).toBe(true)
 
   await taps('Appa')
   await arjun.taps('circle.about')
   expect(await arjun.reads('circle.their-name')).toBe('Raman')
   expect(await arjun.reads('circle.their-language')).toBe('ta-IN')
-  await empties('circle.their-name')
+  await empties(arjun, 'circle.their-name')
   await arjun.types('circle.their-name', 'Raman Iyer')
   await told('Arjun', 'corrects who Appa is')
   await fitsLargeLetters(arjun)

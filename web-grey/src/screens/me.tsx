@@ -67,7 +67,7 @@ export function MeScreen() {
 }
 
 /** A no after a yes deletes something, so it is asked once more. */
-function AboutAi({ state: { aiAllowed, aiAnsweredAt, doing }, flow }: { state: Mine; flow: Flow }) {
+function AboutAi({ state: { aiAllowed, aiAnsweredAt, doing, isLeaving }, flow }: { state: Mine; flow: Flow }) {
   const [{ words: copy, langs }] = useLanguage()
   const [isAsking, setIsAsking] = useState(false)
   if (!isAsking || aiAllowed !== true) {
@@ -81,6 +81,7 @@ function AboutAi({ state: { aiAllowed, aiAnsweredAt, doing }, flow }: { state: M
         }}
         part="me"
         since={aiAnsweredAt}
+        isOff={isLeaving}
       />
     )
   }

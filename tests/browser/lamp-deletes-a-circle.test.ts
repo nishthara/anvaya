@@ -26,6 +26,7 @@ it('Arjun deletes a circle after typing its name and his password, and brings it
   await signsIn({ origin, arjun })
 
   await arjun.open(`${origin}/circles/${circle.id}`)
+  await arjun.taps('care.open')
   await arjun.taps('circle.delete')
   await arjun.sees('delete.name')
   const before = await text()
@@ -51,7 +52,7 @@ it('Arjun deletes a circle after typing its name and his password, and brings it
   await arjun.taps('delete.yes')
   await expect.poll(text).toContain("That didn't show that it is you.")
   expect(must(await seeClosedCircles(call)).items).toEqual([])
-  await arjun.open(`${origin}/circles/${circle.id}`)
+  await arjun.open(`${origin}/circles/${circle.id}/care`)
   await arjun.sees('circle.delete')
 
   // He begins again, because nothing that he typed is kept.
@@ -72,6 +73,7 @@ it('Arjun deletes a circle after typing its name and his password, and brings it
   await arjun.sees('deleted.back')
   await told('Arjun', 'has it back')
   await arjun.taps('deleted.back')
+  await arjun.taps('care.open')
   await arjun.sees('circle.delete')
   expect(must(await seeClosedCircles(call)).items).toEqual([])
 

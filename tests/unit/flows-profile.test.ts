@@ -130,8 +130,10 @@ describe('what somebody says about themselves', () => {
 
   it('signs out, and stays when that did not work', async () => {
     const { flow, backend } = await open({ signOut: no('offline') })
-    await flow.signOut()
-    expect(flow.now()).toMatchObject({ show: 'profile', trouble: 'offline' })
+    const leaving = flow.signOut()
+    expect(flow.now()).toMatchObject({ isLeaving: true, doing: 'working' })
+    await leaving
+    expect(flow.now()).toMatchObject({ show: 'profile', trouble: 'offline', isLeaving: false })
     backend.answers.signOut = yes({ done: true })
     await flow.signOut()
     expect(flow.now()).toEqual({ show: 'left' })

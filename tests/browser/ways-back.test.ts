@@ -5,6 +5,7 @@ import { linkTokenIn } from '../support/browser'
 import { createChild } from '../support/children'
 import { joins } from '../support/invitations'
 import { createMemory } from '../support/memories'
+import { confirms } from '../support/parents'
 import { appaIn, arjunStartsACircle, ask, must, PAATI, PAATI_LOGIN, QUESTION } from '../support/people'
 import { createPost } from '../support/timelines'
 import { fitsLargeLetters, signsInWith } from './support/family'
@@ -91,9 +92,11 @@ it('Arjun gives his phone to Kuttima in three taps, and Paati has no way to her 
   const call = local.browser()
   must(await call('signUp', { name: 'Arjun', email: 'dad@example.com', password: 'murukku-1996', language: 'en-IN' }))
   const circle = must(await call('startCircle', { name: 'Raman family' }))
-  const child = must(await createChild(call, circle))
   const { linkUrl } = must(await call('invite', { circleId: circle.id, who: { kind: 'new', ...PAATI } }))
-  must(await joins(local.browser(), linkTokenIn(linkUrl ?? ''), PAATI_LOGIN))
+  const paati = local.browser()
+  must(await joins(paati, linkTokenIn(linkUrl ?? ''), PAATI_LOGIN))
+  const child = must(await createChild(call, circle))
+  await confirms(call, child.id, circle, paati)
   await arjun.tab.ask('Network.clearBrowserCookies')
   await signsInWith(arjun, origin, 'dad@example.com', 'murukku-1996')
   await signsInWith(other, origin, PAATI_LOGIN.email, PAATI_LOGIN.password)

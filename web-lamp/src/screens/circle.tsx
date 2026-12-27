@@ -25,7 +25,7 @@ interface CircleProps {
 }
 
 export function CircleScreen({ circleId, opened }: CircleProps) {
-  const [{ words: copy, langs }] = useLanguage()
+  const [{ words: copy }] = useLanguage()
   const [state, flow] = useCircle(circleId)
   const newPeople = useSomebodyNew(circleId)
   // All at once, or a yes comes to lie under a finger.
@@ -43,7 +43,7 @@ export function CircleScreen({ circleId, opened }: CircleProps) {
       </Page>
     )
   }
-  const { me, circle, children, timeline, more, tagOff, mayDelete } = state.data
+  const { me, circle, children, timeline, more, tagOff } = state.data
   const foot = circle.members.length > 1 && (
     <Link to={`/ask?circle=${circleId}`} className="foot">
       <Icon name="lamp" />
@@ -86,16 +86,6 @@ export function CircleScreen({ circleId, opened }: CircleProps) {
           {copy.care.title}
         </Link>
         <WrongName kind="circle" id={circle.id} />
-        {mayDelete && (
-          <Link
-            to={`/circles/${circleId}/delete`}
-            className="word"
-            lang={langs.deleteCircle.open}
-            data-step="circle.delete"
-          >
-            {copy.deleteCircle.open}
-          </Link>
-        )}
       </div>
     </Page>
   )

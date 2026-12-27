@@ -69,6 +69,11 @@ export const answerWhoseChild = (call: Call, questionId: string, isTheirs: boole
 export async function saysOfAll(call: Call, isTheirs: boolean): Promise<void> {
   for (const { id } of must(await seeWhoseChild(call)).items) must(await answerWhoseChild(call, id, isTheirs))
 }
+/** The parent asks this person in the circle whose child it is, and they say that it is the parent's. Others see it then. */
+export async function confirms(parent: Call, childId: string, circle: Home, asked: Call): Promise<void> {
+  must(await askWhoseChild(parent, childId, circle, must(await send<Pick<Someone, 'id'>>(asked, 'seeProfile', {}))))
+  await saysOfAll(asked, true)
+}
 /** Since somebody was asked. After that an admin looks, whether they said no or nothing. */
 export async function aWeekGoesBy(world: Pick<World, 'db' | 'tick'>): Promise<void> {
   await world.db.query(`update child_asked set asked_at = asked_at - interval '7 days'`)

@@ -18,7 +18,7 @@ import { TimelineCard } from '../parts/timeline'
 import { Link } from '../router'
 
 export function CircleScreen({ circleId }: { circleId: CircleId }) {
-  const [{ words: copy, langs }] = useLanguage()
+  const [{ words: copy }] = useLanguage()
   const [state, flow] = useCircle(circleId)
   const newPeople = useSomebodyNew(circleId)
   // Whoever was signed out is asked about them only now.
@@ -26,7 +26,7 @@ export function CircleScreen({ circleId }: { circleId: CircleId }) {
   if (state.show !== 'ready') return <NotNow show={state.show} again={again} />
   // All at once, or a card pushes in where another button just was.
   if (newPeople[0].show === 'loading') return <NotNow show="loading" again={() => undefined} />
-  const { me, circle, children, timeline, more, mayDelete } = state.data
+  const { me, circle, children, timeline, more } = state.data
   return (
     <Page title={circle.name} back="/" bar>
       <CheckNote check={circle.check} what={{ kind: 'circle', id: circle.id }} again={() => void flow.open()} />
@@ -45,16 +45,6 @@ export function CircleScreen({ circleId }: { circleId: CircleId }) {
         <CameBack more={more} show={() => void flow.more()} />
       </section>
       <WrongName kind="circle" id={circle.id} />
-      {mayDelete && (
-        <Link
-          to={`/circles/${circle.id}/delete`}
-          className="plain"
-          lang={langs.deleteCircle.open}
-          data-step="circle.delete"
-        >
-          {copy.deleteCircle.open}
-        </Link>
-      )}
     </Page>
   )
 }

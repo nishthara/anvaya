@@ -7,10 +7,11 @@ interface MayAiProps {
   part?: 'answer' | 'side' | 'say-to' | 'me'
   /** When they answered. */
   since?: string | null
+  isOff?: boolean
 }
 
 /** Neither is chosen for them. */
-export function MayAi({ allowed, choose, part = 'answer', since = null }: MayAiProps) {
+export function MayAi({ allowed, choose, part = 'answer', since = null, isOff = false }: MayAiProps) {
   const [{ words: copy, langs }] = useLanguage()
   const { ai, aiNote } = part === 'me' ? copy.me : copy.answer
   const inEnglish = part === 'me' ? langs.me : langs.answer
@@ -27,6 +28,7 @@ export function MayAi({ allowed, choose, part = 'answer', since = null }: MayAiP
           <button
             key={String(answer)}
             aria-pressed={allowed === answer}
+            disabled={isOff}
             className="chip"
             onClick={() => {
               choose(answer)

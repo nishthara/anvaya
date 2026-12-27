@@ -60,7 +60,7 @@ export async function whereNotAllowed(
   })
 }
 
-/** What is missing before this one person can be asked something for the child: a yes to the circle, or to them. */
+/** What is missing before this one person can get something for the child: a yes to the circle, or to them. */
 export async function whyNotAsked(
   call: Call,
   { childId, me }: { childId: ChildId; me: PersonId },
@@ -75,6 +75,17 @@ export async function whyNotAsked(
   if (isNew) return [{ circleId, needsMyYes: !isNew.saidYes, waitsFor: isNew.waitsFor, isNew }]
   const isHidden = await isUnconfirmedIn(call, childId, circleId)
   return isHidden ? [{ circleId, needsMyYes: false, waitsFor: [], isUnconfirmed: true }] : []
+}
+
+/** The same for a post, or a letter: `personId` when it is for one person there. */
+export const whyNotSent = (
+  call: Call,
+  who: { childId: ChildId; me: PersonId },
+  circleIds: CircleId[],
+  personId: PersonId | undefined,
+): Promise<NotAllowedIn[]> => {
+  const [circleId] = circleIds
+  return personId && circleId ? whyNotAsked(call, who, { circleId, personId }) : whereNotAllowed(call, who, circleIds)
 }
 
 async function isUnconfirmedIn(call: Call, childId: ChildId, circleId: CircleId): Promise<boolean> {
