@@ -142,8 +142,10 @@ describe('telling a story from an account', () => {
     expect(sound.src).toBe('https://files.test/read')
   })
 
+  const justAsked = () => ({ ...question, readAloud: null, createdAt: new Date().toISOString() })
+
   it('offers his language when it comes a moment later, and then asks no more', async () => {
-    const seeThread = threadOf({ ...question, readAloud: null })
+    const seeThread = threadOf(justAsked())
     const { backend, flow } = await opened({ seeThread })
     await vi.advanceTimersByTimeAsync(4000)
     expect(flow.now()).toMatchObject({ question: { readAloud: null }, late: null })
@@ -158,7 +160,7 @@ describe('telling a story from an account', () => {
   })
 
   it('gives up after 2 minutes, stops when he leaves, and offers nothing in the language it was asked in', async () => {
-    const seeThread = threadOf({ ...question, readAloud: null })
+    const seeThread = threadOf(justAsked())
     const waits = await opened({ seeThread })
     await vi.advanceTimersByTimeAsync(300_000)
     expect(waits.backend.times('seeThread')).toBeLessThanOrEqual(61)
@@ -173,6 +175,14 @@ describe('telling a story from an account', () => {
     same.backend.answers.seeThread = threadOf({ ...question, readAloud: { ...question.readAloud, text: 'Why?' } })
     await vi.advanceTimersByTimeAsync(2000)
     expect(same.flow.now()).toMatchObject({ late: null })
+  })
+
+  it('looks for no translation of a question from long ago, because none comes any more', async () => {
+    const createdAt = new Date(Date.now() - 6 * 60_000).toISOString()
+    const { backend, flow } = await opened({ seeThread: threadOf({ ...justAsked(), createdAt }) })
+    await vi.advanceTimersByTimeAsync(60_000)
+    expect(flow.now()).toMatchObject({ show: 'question', late: null })
+    expect(backend.times('seeThread')).toBe(1)
   })
 
   it.each([
