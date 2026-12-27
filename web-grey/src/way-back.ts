@@ -13,7 +13,8 @@ export const cameFrom = (to: string, from: string) =>
 
 /** Where "back" leads on the page at this address. */
 export function wayBack(address: string, usual: string): string {
-  const from = new URL(address, 'http://here').searchParams.get('from')
+  const [, asked] = /^[^?#]*\?([^#]*)/u.exec(address) ?? []
+  const from = new URLSearchParams(asked).get('from')
   return from !== null && OURS.test(from) ? from : usual
 }
 
