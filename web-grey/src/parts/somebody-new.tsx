@@ -8,21 +8,35 @@ interface Props {
   people: ReturnType<typeof useSomebodyNew>
   /** What the page knows already, when it doesn't wait. */
   first?: NewPerson[]
+  /** Only these, each in its place until it is answered here. Others wait until the page asks for them. */
+  only?: NewPerson[]
   /** The others come with one more tap. */
   most?: number
 }
 
 /** One card for each new person, with everything that is asked about them. */
-export function SomebodyNew({ people: [state, flow], first = [], most = Infinity }: Props) {
+export function SomebodyNew({ people: [state, flow], first = [], only, most = Infinity }: Props) {
   const [{ words: copy, langs }] = useLanguage()
   const [showsAll, setShowsAll] = useState(false)
-  const cards = state.show === 'ready' ? state.data.cards : state.show === 'loading' ? first : []
+  const [answered, setAnswered] = useState<string[]>([])
+  const there = state.show === 'ready' ? state.data.cards : state.show === 'loading' ? first : []
+  const cards = only ? inPlace(only, there, answered) : there
+  const isGone = (key: string) => state.show === 'ready' && !there.some((card) => card.key === key)
   const shown = showsAll ? cards : cards.slice(0, most)
   const isWorking = state.show !== 'ready' || state.data.isWorking
   return (
     <>
       {shown.map((card) => (
-        <Card key={card.key} card={card} isWorking={isWorking} answer={(what) => void flow.answer(card.key, what)} />
+        <Card
+          key={card.key}
+          card={card}
+          isGone={isGone(card.key)}
+          isWorking={isWorking}
+          answer={(what) => {
+            setAnswered([...answered, card.key])
+            void flow.answer(card.key, what)
+          }}
+        />
       ))}
       {shown.length < cards.length && (
         <button
@@ -41,6 +55,13 @@ export function SomebodyNew({ people: [state, flow], first = [], most = Infinity
   )
 }
 
+/** As they are now. One that somebody else has answered leaves its place, and one that was answered here goes. */
+const inPlace = (only: NewPerson[], there: NewPerson[], answered: string[]) =>
+  only.flatMap((one) => {
+    const now = there.find(({ key }) => key === one.key)
+    return now ?? (answered.includes(one.key) ? [] : one)
+  })
+
 function HowItWent({ trouble, did }: Pick<SomebodyNewPage, 'trouble' | 'did'>) {
   const [{ words: copy, langs }] = useLanguage()
   return (
@@ -57,10 +78,11 @@ function HowItWent({ trouble, did }: Pick<SomebodyNewPage, 'trouble' | 'did'>) {
 
 interface CardProps {
   card: NewPerson
+  isGone: boolean
   isWorking: boolean
   answer: (what: NewPersonAnswer) => void
 }
-function Card({ card: { name: who, circle, isKept, children }, isWorking, answer }: CardProps) {
+function Card({ card: { name: who, circle, isKept, children }, isGone, isWorking, answer }: CardProps) {
   const [{ words: copy, langs }] = useLanguage()
   const words = copy.newHere
   const name = children.map((child) => child.name)
@@ -72,7 +94,11 @@ function Card({ card: { name: who, circle, isKept, children }, isWorking, answer
     not_now: words.no,
   }
   return (
-    <section className="card outlined" lang={langs.newHere.title} data-step="somebody-new.card">
+    <section
+      className={`card outlined${isGone ? ' its-place' : ''}`}
+      lang={langs.newHere.title}
+      data-step={isGone ? undefined : 'somebody-new.card'}
+    >
       <h2>{words.title({ who, circle: circle.name })}</h2>
       {isKept && <p>{words.kept({ who })}</p>}
       {name.length > 0 && (

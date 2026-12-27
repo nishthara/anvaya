@@ -119,6 +119,9 @@ export const en = withSameWords({
     hasNews: 'something new',
     noCircles: "You aren't in a circle yet.",
     alsoNew: 'Also new',
+    /** While home is open. The two stand on one button, and a tap brings it in. */
+    hasCome: 'Something new has come.',
+    showIt: 'Show it',
     /** To their own timeline, when home doesn't show everything. */
     more: 'See everything on your timeline',
     shared: say('{name} shared something'),
