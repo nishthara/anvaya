@@ -1,4 +1,5 @@
 import type { CircleId, PersonId, Sharing } from '@anvaya/shared'
+import { holdWhereItIsAlone } from '../../access/in-line'
 import { noteWhenItOpens } from '../../access/opened'
 import { isSignedWith, signedWith } from '../../access/secret-token'
 import { whileWatched } from '../../access/sight'
@@ -84,6 +85,7 @@ export function createSharing(needs: SharingNeeds) {
     /** Also from a circle its author has left. */
     unshare: ({ circleId, ...thing }: InCircle): Promise<void> =>
       db.transaction(async (tx) => {
+        await holdWhereItIsAlone(tx, thing.kind, thing.id)
         await hold(tx, thing)
         await whileWatched(tx, [thing], () =>
           tx.query(`delete from ${thing.kind}_circle where ${thing.kind}_id = $1 and circle_id = $2`, [
