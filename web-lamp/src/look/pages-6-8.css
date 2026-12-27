@@ -1,0 +1,24 @@
+/* ASK AND SHARE. Words that are longer in another language, or in large letters, get a line of their own. */
+.ways {
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 7.4rem), 1fr));
+}
+.ways button {
+  padding: 8px 4px;
+  overflow-wrap: anywhere;
+}
+html:not(:lang(en)) .ways {
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 11.5rem), 1fr));
+}
+html:not(:lang(en)) .ways.four {
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 8.6rem), 1fr));
+}
+
+/* LISTS. With large letters what stands beside a name goes below it, and the name keeps its words whole. */
+.lines > li > a.row {
+  flex-wrap: wrap;
+  column-gap: 12px;
+  row-gap: 0;
+}
+.lines .row > .grow {
+  flex: 1 1 7.5rem;
+}
