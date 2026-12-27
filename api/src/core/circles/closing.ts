@@ -1,4 +1,5 @@
 import type { CircleId, Input, LetterId, PersonId } from '@anvaya/shared'
+import { holdAlone, holding } from '../../access/in-line'
 import { isStillCore } from '../../access/core-member'
 import { forgetSentOnce } from '../../access/sent-once'
 import { forgetScreensOf, peopleIn, peopleWhoSee, startAnew } from '../../access/sight'
@@ -57,8 +58,9 @@ export function createClosing(needs: CloseNeeds) {
       { circleId, name, isProven }: NewClosing,
     ): Promise<'closed' | 'not_found' | 'invalid_request' | 'circle_not_empty'> {
       const outcome = await db.transaction(async (tx) => {
+        await holdAlone(tx, [circleId], 'update')
         const [circle] = await tx.query<{ names: (string | null)[] }>(
-          'select array[name, wanted_name] as names from circle where id = $1 for update',
+          'select array[name, wanted_name] as names from circle where id = $1',
           [circleId],
         )
         if (!circle || !(await isStillCore(tx, actor, circleId))) return 'not_found'
@@ -200,8 +202,7 @@ async function whoKnows(tx: DatabasePort, person: PersonId, circleIds: CircleId[
 /** Also those they have left, because their stories are still there. */
 async function lockCirclesOf(tx: DatabasePort, person: PersonId): Promise<CircleId[]> {
   const locked = await tx.query<{ id: CircleId }>(
-    `select id from circle where id in (select circle_id from circle_member where person_id = $1)
-      order by id for update`,
+    holding('circle', 'id in (select circle_id from circle_member where person_id = $1)', 'update', 'alone'),
     [person],
   )
   return locked.map(({ id }) => id)

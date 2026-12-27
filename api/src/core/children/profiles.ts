@@ -1,5 +1,6 @@
 import { NOWHERE } from '@anvaya/shared'
 import type { Child, ChildId, Input, PersonId } from '@anvaya/shared'
+import { holdChildren } from '../../access/in-line'
 import { isStillCore } from '../../access/core-member'
 import { tellNew } from '../../access/sight'
 import { isAllowedIn, isParent, isParentOf } from '../../access/children-here'
@@ -63,7 +64,8 @@ export function createChildProfiles(db: DatabasePort) {
 
     async update(parent: PersonId, { childId, name, ageBand }: Input<'updateChild'>): Promise<Child | null> {
       return db.transaction(async (tx) => {
-        const [before] = await tx.query<{ name: string }>('select name from child where id = $1 for update', [childId])
+        await holdChildren(tx, 'id = $1', [childId])
+        const [before] = await tx.query<{ name: string }>('select name from child where id = $1', [childId])
         if (!(await isParentOf(tx, parent, childId))) return null
         await tx.query('update child set name = $2, age_band = $3 where id = $1', [childId, name, ageBand])
         if (before && before.name !== name) await tellNew(tx, await whoHearsOfName(tx, childId, parent))

@@ -1,5 +1,6 @@
 import type { CircleId, MemoryId, PersonId, PostId } from '@anvaya/shared'
 import type { DatabasePort } from '../integrations/ports'
+import { holdBeside } from './in-line'
 
 /** Their account closed while they were asking for something. They are signed out by now, and nothing went wrong. */
 export class AccountClosed extends Error {
@@ -14,7 +15,7 @@ export class AccountClosed extends Error {
  * is closing it is waited for.
  */
 export async function holdCircles(tx: DatabasePort, circleIds: CircleId[]): Promise<void> {
-  await tx.query('select 1 from circle where id = any($1::uuid[]) order by id for key share', [circleIds])
+  await holdBeside(tx, circleIds, 'key share')
 }
 
 /** Until the transaction ends, nobody leaves these circles or is taken out. The circles must be held. */

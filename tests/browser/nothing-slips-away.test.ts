@@ -5,19 +5,23 @@ const played = playsWithTwoPhones('slips')
 
 /**
  * A phone that can use a passkey, and takes a moment to say so. In every frame it writes down where each thing to tap
- * can be seen.
+ * can be seen. `note` does it at once, because a button is there a moment before the next frame.
  */
 const WATCHES = `
   window.places = {}
   const wait = () => new Promise((resolve) => setTimeout(() => resolve(true), 900))
   PublicKeyCredential.isUserVerifyingPlatformAuthenticatorAvailable = wait
-  const look = () => {
+  window.note = () => {
     for (const one of document.querySelectorAll('[data-step]')) {
       if (!one.checkVisibility({ visibilityProperty: true })) continue
       const places = (window.places[one.dataset.step] ??= [])
       const top = Math.round(one.getBoundingClientRect().top + window.scrollY)
       if (!places.includes(top)) places.push(top)
     }
+    return window.places
+  }
+  const look = () => {
+    window.note()
     requestAnimationFrame(look)
   }
   look()`
@@ -35,7 +39,7 @@ it.each(['/', '/me'])(
 
     await arjun.open(origin + path)
     for (const step of TAPPED) await arjun.sees(step)
-    const places = (await arjun.tab.run('window.places')) as Record<string, number[]>
+    const places = (await arjun.tab.run('window.note()')) as Record<string, number[]>
     for (const step of TAPPED) expect(places[step], step).toHaveLength(1)
   },
   60_000,

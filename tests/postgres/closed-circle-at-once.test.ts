@@ -80,7 +80,7 @@ function lateServer() {
   const waits = () => (isLate = true)
   return { late, waits, hasBegun, goOn }
 }
-const HOLDS_A_CIRCLE = 'from circle where id = $1 for'
+const HOLDS_A_CIRCLE = 'select id from circle where ('
 
 it.each(['with an account', 'with a new account'])(
   'joining %s, begun before the closing and going on after it: nobody comes in',

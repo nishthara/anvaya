@@ -1,4 +1,5 @@
 import type { ChildId, CircleId, PersonId } from '@anvaya/shared'
+import { holdBeside } from '../../access/in-line'
 import { isAllowedInAll } from '../../access/children-here'
 import { homesOf, whyNotForChild } from '../../access/own-child'
 import type { NotForChild } from '../../access/own-child'
@@ -19,7 +20,7 @@ async function childOf(tx: DatabasePort, { kind, id }: Shared): Promise<ChildId 
 export async function holdWithItsHome(tx: DatabasePort, thing: Shared, circleId: CircleId): Promise<void> {
   const childId = await childOf(tx, thing)
   const circles = [circleId, ...(childId === null ? [] : await homesOf(tx, [childId]))]
-  await tx.query('select 1 from circle where id = any($1::uuid[]) order by id for share', [circles])
+  await holdBeside(tx, circles, 'share')
 }
 
 /** Comes before the post is held, as when it is written. Then `isStillFor` says whether that was the right child. */
