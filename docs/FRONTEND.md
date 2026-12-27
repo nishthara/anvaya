@@ -170,6 +170,8 @@ Every page has a way on, so that nobody is stuck and a test can tap its way anyw
 | `answer.what-is-checked`                                                | The words about the check, in sight before he can record                                                        |
 | `answer.hear-page`                                                      | Optional. "Hear this page", only where `pageToHear` gives something                                             |
 | `answer.question`                                                       | The question, seen while it plays                                                                               |
+| `theirs.show`                                                           | Optional. The question came in their language while it was open, and a tap shows it                             |
+| `theirs.by-ai`, `theirs.original`                                       | There and at `/threads/:threadId`: that AI translated it, and what was typed                                    |
 | `answer.record`, `answer.stop`, `answer.play-back`                      | As for asking                                                                                                   |
 | `answer.ai-yes`, `answer.ai-no`                                         | "May Anvaya write this down and translate it?" Neither is chosen for him, and he can't send before              |
 | `answer.send`                                                           | Sending his story                                                                                               |

@@ -12,7 +12,9 @@ import { createPlayer, voiceOf, whyNoSound } from './player'
 import type { PlayerState, Sound } from './player'
 import { createRecorder } from './recorder'
 import type { Listen, RecorderState } from './recorder'
+import { asRead } from './their-words'
 import { together } from './together'
+import { untilReady } from './until-ready'
 import { createUploads } from './upload'
 
 /** Why a story hasn't arrived. The recording is still there, also after a reload. */
@@ -53,6 +55,8 @@ export type TellState =
       show: 'question'
       thread: Thread
       question: Turn
+      /** The same with its words in their language, which came since. Offer `showTheirWords`, below all else. */
+      late: Turn | null
       /** For `nameIn`. Empty when they couldn't be asked for. */
       members: Member[]
       recorder: RecorderState
@@ -77,6 +81,7 @@ export interface TellFlow extends Flow<TellState> {
   /** Made by AI: say so. */
   playReadAloud: () => Promise<void>
   playMine: () => Promise<void>
+  showTheirWords: () => void
   quiet: () => void
   record: () => Promise<void>
   stop: () => Promise<void>
@@ -98,6 +103,7 @@ export interface TellNeeds {
 }
 
 type Telling = Extract<TellState, { show: 'question' }>
+const questionIn = ({ turns }: Thread) => turns.find(({ kind }) => kind === 'question')
 
 /** For somebody who was asked and has an account. Whoever holds a private link has `createAnswer`. */
 export function createTell({ call, threadId, drafts, put, listen, sound }: TellNeeds): TellFlow {
@@ -145,6 +151,23 @@ export function createTell({ call, threadId, drafts, put, listen, sound }: TellN
     }
     const { show } = state.now()
     if (show !== 'question' && show !== 'sent') await (loading ??= load().finally(() => (loading = null)))
+    void lookForTheirWords()
+  }
+
+  let isLooking = false
+  /** They are made a moment after it was asked. Nobody can say whether they will be, so this gives up after a while. */
+  async function lookForTheirWords(): Promise<void> {
+    const goesOn = () => watching.length > 0 && state.now().show === 'question'
+    const now = state.now()
+    if (isLooking || now.show !== 'question' || now.question.readAloud || now.late) return
+    isLooking = true
+    const seen = await untilReady(() => call('seeThread', { threadId }), {
+      ...{ goesOn, notYet: () => undefined },
+      isNotYet: (answer) => !answer.ok || !questionIn(answer.data)?.readAloud,
+    })
+    isLooking = false
+    const late = seen?.ok ? questionIn(seen.data) : undefined
+    if (late && asRead(late).isByAi) change({ late })
   }
 
   async function load(): Promise<void> {
@@ -158,7 +181,7 @@ export function createTell({ call, threadId, drafts, put, listen, sound }: TellN
       return
     }
     const [me, thread, limits, consents] = all.data
-    const question = thread.turns.find(({ kind }) => kind === 'question')
+    const question = questionIn(thread)
     const isTold = thread.turns.some(({ kind }) => kind === 'story')
     if (!question || isTold || thread.teller.personId !== me.id) {
       state.set({ show: 'nothing_to_tell' })
@@ -171,7 +194,7 @@ export function createTell({ call, threadId, drafts, put, listen, sound }: TellN
     if (draft) recorder.put((kept = { audio: draft.recording, contentType: draft.contentType }))
     const answered = consents.items.find(({ kind }) => kind === 'ai_processing')
     state.set({
-      ...{ show: 'question', thread, question, members: circle.ok ? circle.data.members : [] },
+      ...{ show: 'question', thread, question, late: null, members: circle.ok ? circle.data.members : [] },
       ...{ recorder: recorder.now(), secondsAllowed, sound: player.now(), sending: false, trouble: null },
       ...{ aiAllowed: answered?.granted ?? null, mayAskAi: !answered },
     })
@@ -209,7 +232,7 @@ export function createTell({ call, threadId, drafts, put, listen, sound }: TellN
       // Its address lasts for minutes, and the reading may have come meanwhile.
       const seen = await call('seeThread', { threadId })
       if (!seen.ok) return { why: whyNoSound(seen.error) }
-      const url = seen.data.turns.find(({ kind }) => kind === 'question')?.readAloud?.url
+      const url = questionIn(seen.data)?.readAloud?.url
       return url ? { url } : { why: 'still_working' }
     })
   }
@@ -246,6 +269,10 @@ export function createTell({ call, threadId, drafts, put, listen, sound }: TellN
     async playMine() {
       const now = recorder.now()
       if (now.is === 'recorded') await player.play('mine', now.recording.audio)
+    },
+    showTheirWords() {
+      const now = state.now()
+      if (now.show === 'question' && now.late) change({ question: now.late, late: null })
     },
     quiet: player.stop,
     async record() {

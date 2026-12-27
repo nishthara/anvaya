@@ -9,6 +9,7 @@ import { NotNow, Page } from '../parts/page'
 import { SignInForm } from '../parts/sign-in-form'
 import { PlayButton, SoundTrouble } from '../parts/sound'
 import { Talk } from '../parts/talk'
+import { Original } from '../parts/their-words'
 import { Link } from '../router'
 import { GatheringScreen } from './gathering'
 
@@ -68,6 +69,18 @@ function Tell({ state, flow }: { state: Telling; flow: Flow }) {
           )}
         </>
       )}
+      <div role="status">
+        {state.late && (
+          <button
+            className="big quiet"
+            lang={langs.theirWords.hasCome}
+            onClick={flow.showTheirWords}
+            data-step="theirs.show"
+          >
+            {copy.theirWords.hasCome}
+          </button>
+        )}
+      </div>
     </Page>
   )
 }
@@ -84,6 +97,7 @@ function TheQuestion({ state, flow }: { state: Telling; flow: Flow }) {
       </div>
       {forChild && <p className="small soft">{copy.forChild({ name: forChild.name })}</p>}
       {readAloud && <ByAi hasOriginal={hasAudio} flow={flow} />}
+      <Original turn={state.question} />
       <SoundTrouble sound={state.sound} what={hasAudio ? 'question' : 'read_aloud'} />
     </div>
   )
@@ -106,7 +120,9 @@ function ByAi({ hasOriginal, flow }: { hasOriginal: boolean; flow: Flow }) {
   const copy = useWords()
   return (
     <>
-      <p className="small soft">{copy.answer.byAi}</p>
+      <p className="small soft" data-step="theirs.by-ai">
+        {copy.answer.byAi}
+      </p>
       {hasOriginal && (
         <button className="plain" onClick={() => void flow.playReadAloud()}>
           {copy.answer.readAloud}

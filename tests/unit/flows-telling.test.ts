@@ -142,6 +142,39 @@ describe('telling a story from an account', () => {
     expect(sound.src).toBe('https://files.test/read')
   })
 
+  it('offers his language when it comes a moment later, and then asks no more', async () => {
+    const seeThread = threadOf({ ...question, readAloud: null })
+    const { backend, flow } = await opened({ seeThread })
+    await vi.advanceTimersByTimeAsync(4000)
+    expect(flow.now()).toMatchObject({ question: { readAloud: null }, late: null })
+    backend.answers.seeThread = threadOf(question)
+    await vi.advanceTimersByTimeAsync(2000)
+    expect(flow.now()).toMatchObject({ question: { readAloud: null }, late: question })
+    const asked = backend.times('seeThread')
+    await vi.advanceTimersByTimeAsync(60_000)
+    expect(backend.times('seeThread')).toBe(asked)
+    flow.showTheirWords()
+    expect(flow.now()).toMatchObject({ question, late: null })
+  })
+
+  it('gives up after 2 minutes, stops when he leaves, and offers nothing in the language it was asked in', async () => {
+    const seeThread = threadOf({ ...question, readAloud: null })
+    const waits = await opened({ seeThread })
+    await vi.advanceTimersByTimeAsync(300_000)
+    expect(waits.backend.times('seeThread')).toBeLessThanOrEqual(61)
+
+    const leaves = await opened({ seeThread })
+    leaves.flow.close()
+    const asked = leaves.backend.times('seeThread')
+    await vi.advanceTimersByTimeAsync(60_000)
+    expect(leaves.backend.times('seeThread')).toBe(asked)
+
+    const same = await opened({ seeThread })
+    same.backend.answers.seeThread = threadOf({ ...question, readAloud: { ...question.readAloud, text: 'Why?' } })
+    await vi.advanceTimersByTimeAsync(2000)
+    expect(same.flow.now()).toMatchObject({ late: null })
+  })
+
   it.each([
     ['somebody else was asked', { seeProfile: yes({ ...RAMAN, id: 'meera' }) }],
     ['it is told already', { seeThread: threadOf(question, story) }],

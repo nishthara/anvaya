@@ -13,6 +13,7 @@ import { puppets } from './puppets'
 import { safety } from './safety'
 import { saying } from './saying'
 import { takenDown } from './taken-down'
+import { theirWords } from './their-words'
 import { titling } from './titling'
 import { toOne } from './to-one'
 import { voice } from './voice'
@@ -33,6 +34,7 @@ export const everydayWords = {
   ...privateLink,
   ...puppets,
   ...saying,
+  ...theirWords,
   ...titling,
   ...toOne,
 }
