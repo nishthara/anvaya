@@ -34,6 +34,11 @@ it('Arjun corrects a memory that Paati has, adds a picture and takes a post out 
   // Shared from the start, so that it needn't wait before others see it.
   const about = { title: 'The beech', text: 'We swam', things: [put('post', post)], circleIds: [circle.id] }
   const { id } = must(await createMemory(call, about))
+  const writesYear = async (year: string) => {
+    await arjun.taps('memory.year')
+    await arjun.tab.run(`document.querySelector('[data-step="memory.year"]').select()`)
+    await arjun.tab.ask('Input.insertText', { text: year })
+  }
   const all = (phone: typeof arjun) => phone.tab.run('document.body.innerText')
 
   await paati.open(`${origin}/memories/${id}`)
@@ -47,6 +52,12 @@ it('Arjun corrects a memory that Paati has, adds a picture and takes a post out 
   expect(await arjun.says('memory.who')).toContain(circle.name)
   await told('Arjun', 'changes a memory, and reads who has it')
   await arjun.types('memory.words', ' until noon')
+  await writesYear('2062')
+  expect(await all(arjun)).toContain('That is still to come.')
+  expect(await arjun.tab.run(`document.querySelector('[data-step="memory.save"]').disabled`)).toBe(true)
+  await told('Arjun', 'reads that this year is still to come')
+  await writesYear('1962')
+  expect(await all(arjun)).not.toContain('That is still to come.')
   await arjun.tab.run(CHOOSES)
   await arjun.sees('post.file')
   await arjun.taps('memory.take-out')

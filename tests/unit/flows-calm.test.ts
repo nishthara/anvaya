@@ -1,6 +1,8 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { createAsk } from '../../web/src/flows/ask'
+import { askToShareOf } from '../../web/src/flows/ask-to-share'
 import { createGathering } from '../../web/src/flows/gathering'
+import { nameIn } from '../../web/src/flows/home'
 import { createListen } from '../../web/src/flows/listen'
 import { createPosting } from '../../web/src/flows/posting'
 import { createThing } from '../../web/src/flows/thing'
@@ -183,6 +185,32 @@ describe('sharing something of their own', () => {
     await flow.share('home' as never, null)
     expect(backend.asked).toContainEqual({ name: 'unshareMemory', input })
     expect(flow.now()).toMatchObject({ data: { doing: { is: 'stopped', circleId: 'home', how: 'unseen' } } })
+    flow.close()
+  })
+
+  it('names whoever has just joined as they call them, and not only once the page looks again', async () => {
+    const { backend, flow } = await thing({ kind: 'post', id: 'p' }, { seePost: yes({ id: 'p', circles: [] }) })
+    const asks = askToShareOf(flow)
+    const called = () => {
+      const [state, asking] = [flow.now(), asks.now()]
+      if (state.show !== 'ready' || asking?.is !== 'share') throw new Error('Nobody is asked')
+      return asking.sharing.people.map((one) => nameIn(state.data.members, one))
+    }
+    const raman = { personId: 'raman', name: 'Raman' }
+    backend.answers.seePostSharing = yes({ ...sharing, people: [raman] })
+    await asks.look('home' as never)
+    expect(called()).toEqual(['Appa'])
+    expect(backend.times('seeCircles')).toBe(1)
+
+    const lakshmi = { id: 'lakshmi', name: 'Lakshmi', callName: 'Amma', role: 'relative', joined: true }
+    Object.assign(backend.answers, {
+      seeCircles: list({ ...HOME, members: [...HOME.members, lakshmi] }),
+      seePostSharing: yes({ ...sharing, people: [raman, { personId: 'lakshmi', name: 'Lakshmi' }], mark: 'new' }),
+      sharePost: no('look_again'),
+    })
+    await asks.yes()
+    expect(asks.now()).toMatchObject({ sharing: { mark: 'new' } })
+    expect(called()).toEqual(['Appa', 'Amma'])
     flow.close()
   })
 

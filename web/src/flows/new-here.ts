@@ -4,7 +4,7 @@ import { hold, madeOf } from './held'
 import { nameIn } from './home'
 import { createPage, troubleWith } from './page'
 import type { KeptPage, PageState, PageTrouble, Refused } from './page'
-import { noSecondTap, restsWhenBack } from './second-tap'
+import { noSecondTap, restsWhenMoved } from './second-tap'
 
 /** `look_again`: they have left, or came back since, or can see the child by now. What is shown now is how it is. */
 export type NewHereTrouble = 'look_again' | PageTrouble
@@ -62,7 +62,7 @@ export function createNewHere(call: Call, childId?: ChildId): NewHereFlow {
     const all = await loadNewcomers(call)
     return all.ok ? { ok: true, data: { ...all.data, look } } : all
   })
-  const rests = restsWhenBack(page)
+  const rests = restsWhenMoved(page, ({ items }) => items.map(({ id }) => id))
   const isWorking = () => said.now().isWorking || rests.now()
   const state = madeOf([rests, page, said], (): PageState<NewHerePage> => {
     const seen = page.now()

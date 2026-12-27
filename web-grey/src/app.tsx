@@ -34,6 +34,7 @@ import { MyTagScreen } from './screens/my-tag'
 import { MyVoiceScreen } from './screens/my-voice'
 import { NewMemoryScreen } from './screens/new-memory'
 import { NewPasswordScreen } from './screens/new-password'
+import { OnlyMineScreen } from './screens/only-mine'
 import { OurWordsScreen } from './screens/our-words'
 import { PostScreen } from './screens/post'
 import { PutInMemoryScreen } from './screens/put-in-memory'
@@ -53,6 +54,7 @@ const PLACES = new Map<string, ReactNode>([
   ['/circles', <CirclesScreen key="/circles" />],
   ['/me', <MeScreen key="/me" />],
   ['/me/timeline', <TimelineScreen key="/me/timeline" />],
+  ['/me/only-mine', <OnlyMineScreen key="/me/only-mine" />],
   ['/me/memory', <NewMemoryScreen key="/me/memory" />],
   ['/me/voice', <MyVoiceScreen key="/me/voice" />],
   ['/letters', <LettersScreen key="/letters" />],

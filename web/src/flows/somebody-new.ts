@@ -4,7 +4,7 @@ import { hold, madeOf } from './held'
 import type { Flow } from './held'
 import { createPage, troubleWith } from './page'
 import type { KeptPage, PageState, PageTrouble, Refused } from './page'
-import { noSecondTap } from './second-tap'
+import { noSecondTap, restsWhenMoved } from './second-tap'
 import { together } from './together'
 
 /** Everything that is asked about one new person in one circle. One answer, and nobody asks again. */
@@ -94,9 +94,13 @@ export function createSomebodyNew(call: Call, circleId?: CircleId): SomebodyNewF
     const here = circles.filter(({ id }) => circleId === undefined || id === circleId)
     return { ok: true, data: { cards: newPeopleIn(here, newcomers), newcomers, look } }
   })
-  const state = madeOf([page, said], (): PageState<SomebodyNewPage> => {
+  const rests = restsWhenMoved(page, ({ cards }) => cards.map(({ key }) => key))
+  const isWorking = () => said.now().isWorking || rests.now()
+  const state = madeOf([rests, page, said], (): PageState<SomebodyNewPage> => {
     const seen = page.now()
-    return seen.show === 'ready' ? { show: 'ready', data: { cards: seen.data.cards, ...said.now() } } : seen
+    return seen.show === 'ready'
+      ? { show: 'ready', data: { cards: seen.data.cards, ...said.now(), isWorking: isWorking() } }
+      : seen
   })
   const seen = () => {
     const now = page.now()
@@ -161,7 +165,7 @@ export function createSomebodyNew(call: Call, circleId?: CircleId): SomebodyNewF
     kept: page.kept,
     async answer(key, what) {
       const card = seen().cards.find((one) => one.key === key)
-      if (!card || said.now().isWorking) return false
+      if (!card || isWorking()) return false
       said.set({ isWorking: true, trouble: null, did: null })
       const done = await each(asksFor(card, what))
       const before = looks

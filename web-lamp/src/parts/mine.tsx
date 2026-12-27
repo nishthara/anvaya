@@ -1,6 +1,6 @@
 import type { Post } from '@anvaya/shared'
 import { useState } from 'react'
-import { useChildren } from '../../../web/src/flows'
+import { hasBeen, useChildren } from '../../../web/src/flows'
 import type { ChangeDraft, ThingPage, useThing } from '../../../web/src/flows'
 import { useLanguage, useWords } from '../copy'
 import { SignInForm } from './sign-in-form'
@@ -70,7 +70,7 @@ function Change({ post, draft, page, flow }: Props & { post: Post; draft: Change
       <Trouble page={page} flow={flow} />
       <button
         className="press"
-        disabled={isWorking || isEmpty}
+        disabled={isWorking || isEmpty || !hasBeen(draft.happened)}
         onClick={() => void flow.saveChange()}
         data-step="thing.save"
       >

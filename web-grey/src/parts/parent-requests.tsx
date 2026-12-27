@@ -3,45 +3,30 @@ import { useState } from 'react'
 import { useParentRequests } from '../../../web/src/flows'
 import { useLanguage } from '../copy'
 import { goTo } from '../router'
+import { cameThen, useAtFirst } from './at-first'
+import type { AtFirst, Came } from './at-first'
 
 type Asked = ReturnType<typeof useParentRequests>
 type Flow = Asked[1]
 
 /** What a page has to know to show them where nothing moves under a finger. */
-export interface Requests {
+export interface Requests extends AtFirst<ChildId> {
   asked: Asked
-  /** Until then the page can't know what stands above everything else. Not any more when nobody could say. */
-  isLoading: boolean
-  /** The children whose requests were there when the page first showed. Later ones have their place at its end. */
-  atFirst: ChildId[]
 }
 
 export function useRequests(): Requests {
   const asked = useParentRequests()
-  const [state] = asked
-  const [atFirst, setAtFirst] = useState<ChildId[] | null>(null)
-  const isLoading = state.show === 'loading'
-  // Whoever is signed out sees another page first.
-  if (atFirst === null && !isLoading && state.show !== 'signed_out')
-    setAtFirst(state.show === 'ready' ? state.data.requests.map(({ childId }) => childId) : [])
-  return { asked, isLoading, atFirst: atFirst ?? [] }
+  return { asked, ...useAtFirst(asked[0], ({ requests }) => requests.map(({ childId }) => childId)) }
 }
 
-/** `first` belongs above everything else, and `later` at the end of the page, where it pushes nothing down. */
-export function ParentRequestsOf({
-  requests: { asked, atFirst },
-  came,
-}: {
-  requests: Requests
-  came: 'first' | 'later'
-}) {
+export function ParentRequestsOf({ requests: { asked, atFirst }, came }: { requests: Requests; came: Came }) {
   const [{ words: copy, langs }] = useLanguage()
   const [state, flow] = asked
   /** What became of an answer is said where it was given. */
   const [isAnswered, setIsAnswered] = useState(false)
   if (state.show !== 'ready') return null
   const { requests, did, trouble, isWorking } = state.data
-  const shown = requests.filter(({ childId }) => atFirst.includes(childId) === (came === 'first'))
+  const shown = requests.filter(({ childId }) => cameThen(atFirst, childId) === came)
   if (shown.length === 0 && !isAnswered) return null
   return (
     <>

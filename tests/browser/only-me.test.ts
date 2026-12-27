@@ -117,3 +117,27 @@ it('a few lines at night take two taps, and need no title', async () => {
   await expect.poll(() => arjun.tab.run('document.body.innerText'), SOON).toContain('nobody minded')
   await told('Arjun', 'finds the few lines')
 }, 60_000)
+
+it('a day still to come stays in sight until it is put right', async () => {
+  const { origin, arjun, told } = played()
+  const words = () => arjun.tab.run('document.body.innerText')
+  const isOff = () => arjun.tab.run(`document.querySelector('[data-step="post.send"]').disabled`)
+  const writesYear = async (year: string) => {
+    await arjun.taps('post.year')
+    await arjun.tab.run(`document.querySelector('[data-step="post.year"]').select()`)
+    await arjun.tab.ask('Input.insertText', { text: year })
+  }
+  await arjun.open(`${origin}/post?only=me`)
+  await arjun.types('post.words', 'The first rain')
+  await arjun.taps('post.happened')
+  await writesYear('2062')
+  await expect.poll(isOff, SOON).toBe(true)
+  await arjun.taps('post.happened')
+  expect(await words()).toContain('That is still to come. Please look at the date once more.')
+  await told('Arjun', 'still reads why it can’t be kept')
+  await writesYear('1962')
+  await expect.poll(isOff, SOON).toBe(false)
+  expect(await arjun.isThere('post.year')).toBe(true)
+  await arjun.taps('post.happened')
+  expect(await arjun.isThere('post.year')).toBe(false)
+}, 60_000)

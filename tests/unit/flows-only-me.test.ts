@@ -107,3 +107,21 @@ it('some circle has it as a letter already, so it can’t be only for themselves
   flow.keepForMe()
   expect(now()).toMatchObject({ onlyMe: false, chosen: [HOME, COUSINS] })
 })
+
+it('waits for the year to be put right when that is still to come', async () => {
+  const { flow, now, backend } = await posting(kept)
+  flow.write('The rain')
+  expect(isReadyToPost(now())).toBe(true)
+  flow.happenedIn({ year: 9999 })
+  expect(isReadyToPost(now())).toBe(false)
+  await flow.send()
+  expect(written(backend)).toEqual([])
+  // A letter doesn't say when it happened.
+  flow.when({ is: 'slow_post' })
+  expect(isReadyToPost(now())).toBe(true)
+  flow.when({ is: 'now' })
+  flow.happenedIn({ year: 1962 })
+  await flow.send()
+  expect(written(backend)).toMatchObject([{ happened: { year: 1962 } }])
+  flow.close()
+})
