@@ -27,7 +27,10 @@ async function runs(steps: Settings[], { inputs = {}, npm = 0, sudo = [] as numb
     await writeFile(join(folder, name), `#!/bin/bash\n${text}\n`)
     await chmod(join(folder, name), 0o755)
   }
-  await write('npm', `printf '%s\\n' "$@" >> npm.txt\necho "This is wrong" >&2\nexit ${String(npm)}`)
+  await write(
+    'npm',
+    `printf '%s\\n' "$@" >> npm.txt\necho "$DESIGN" > design.txt\necho "This is wrong" >&2\nexit ${String(npm)}`,
+  )
   await write(
     'sudo',
     `echo "$@" | tr '\\n' ' ' >> sudo.txt\necho >> sudo.txt\ncodes=(${sudo.join(' ')})\nexit "\${codes[$(wc -l < sudo.txt) - 1]:-0}"`,
@@ -39,20 +42,33 @@ async function runs(steps: Settings[], { inputs = {}, npm = 0, sudo = [] as numb
   return {
     ...ran,
     npm: (await read('npm.txt')).split('\n').slice(0, -1),
+    design: (await read('design.txt')).trim(),
     sudo: (await read('sudo.txt')).split('\n').slice(0, -1),
     log: await read('left/log.txt'),
   }
 }
 
-it('a pull request plays only grey, and the full regression every file', async () => {
+it('a pull request plays grey, and the full regression every file, once in grey and once in the lamp', async () => {
   const play = stepIn(await jobIn('browser.yml', 'parts'), plays)
   const all = ['run', 'test:browser', '--', '--shard=2/4']
-  expect((await runs([play])).npm).toEqual([...all, '--exclude', 'tests/browser/{lamp-*,goes-online}.test.ts'])
-  expect((await runs([play], { inputs: { every: 'true' } })).npm).toEqual(all)
+  const grey = await runs([play])
+  expect(grey.npm).toEqual([...all, '--exclude', 'tests/browser/{lamp-*,goes-online}.test.ts'])
+  const every = await runs([play], { inputs: { every: 'true' } })
+  expect(every.npm).toEqual([...all, '--exclude', 'tests/browser/lamp-*.test.ts'])
+  const lamp = await runs([play], { inputs: { every: 'true', design: 'web-lamp' } })
+  expect(lamp.npm.slice(0, 5)).toEqual([...all, '--exclude'])
+  expect([grey.design, every.design, lamp.design]).toEqual(['web-grey', 'web-grey', 'web-lamp'])
 })
 
-it('a red part is red, and its log says why', async () => {
-  const play = stepIn(await jobIn('browser.yml', 'parts'), plays)
+it('beside it a pull request plays the lamp’s own pages, in the lamp', async () => {
+  const play = stepIn(await jobIn('browser.yml', 'lamp'), plays)
+  const { npm, design } = await runs([play])
+  expect([design, npm.slice(0, 3)]).toEqual(['web-lamp', ['run', 'test:browser', '--']])
+  expect(npm.slice(3)).toEqual(expect.arrayContaining(['tests/browser/lamp-', 'tests/browser/home-']))
+})
+
+it.each(['parts', 'lamp'])('a red part is red, and its log says why: %s', async (name) => {
+  const play = stepIn(await jobIn('browser.yml', name), plays)
   const { code, log } = await runs([play], { npm: 1 })
   expect([code === 0, log]).toEqual([false, 'This is wrong\n'])
 })

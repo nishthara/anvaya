@@ -67,6 +67,7 @@ describe('the full regression, when it runs', () => {
     },
     checks: { result: 'success' },
     browser: { result: 'success' },
+    lamp: { result: 'success' },
   }
 
   it('tells Release the sum of all parts, from the job it always asked', async () => {
@@ -74,7 +75,9 @@ describe('the full regression, when it runs', () => {
     const told = inside(inside(inside(inside(on).workflow_call).outputs).tests)
     expect(told.value).toBe('${{ jobs.regression.outputs.tests }}')
     const { ran, code, outputs } = await runs('regression', { needs: WELL })
-    expect([ran, code, outputs]).toEqual([true, 0, { tests: '7702' }])
+    expect([ran, code, outputs]).toEqual([true, 0, { tests: '7702', lamp: 'success' }])
+    const lamp = inside(inside(inside(inside(on).workflow_call).outputs).lamp)
+    expect(lamp.value).toBe('${{ jobs.regression.outputs.lamp }}')
   })
 
   it.each<[string, Record<string, Went>]>([
@@ -92,17 +95,17 @@ describe('the full regression, when it runs', () => {
     ),
   ])('is red, and tells no number, when something is missing: %s', async (_what, needs) => {
     const { ran, code, outputs } = await runs('regression', { needs })
-    expect([ran, code === 0, outputs]).toEqual([true, false, { tests: '' }])
+    expect([ran, code === 0, outputs]).toEqual([true, false, { tests: '', lamp: needs.lamp?.result }])
   })
 
   it('waits for everything it answers for, however that went', async () => {
-    const { regression, tests, checks, browser } = await jobs()
-    expect(listIn(inside(regression).needs)).toEqual(['tests', 'checks', 'browser'])
+    const { regression, tests, checks, browser, lamp } = await jobs()
+    expect(listIn(inside(regression).needs)).toEqual(['tests', 'checks', 'browser', 'lamp'])
     expect(inside(regression).if).toBe('always()')
     // One part that fails must not stop the others, or nobody learns what else is wrong.
     expect(inside(inside(tests).strategy)['fail-fast']).toBe('false')
     // The browser's parts have theirs in browser.yml.
-    expect(inside(browser).uses).toBe('./.github/workflows/browser.yml')
+    for (const one of [browser, lamp]) expect(inside(one).uses).toBe('./.github/workflows/browser.yml')
     for (const job of [tests, checks]) expect(Number(inside(job)['timeout-minutes'])).toBe(15)
   })
 })
