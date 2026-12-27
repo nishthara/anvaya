@@ -1,3 +1,12 @@
+/* A word that is longer than a line goes on in the next one. */
+.page {
+  overflow-wrap: break-word;
+}
+.big,
+.option {
+  overflow-wrap: anywhere;
+}
+
 /* ASK AND SHARE. Words that are longer in another language, or in large letters, get a line of their own. */
 .ways {
   grid-template-columns: repeat(auto-fit, minmax(min(100%, 7.4rem), 1fr));
