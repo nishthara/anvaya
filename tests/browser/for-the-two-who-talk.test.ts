@@ -7,6 +7,7 @@ import { playsWithTwoPhones } from './support/two-phones'
 
 const played = playsWithTwoPhones('title')
 const SOON = { timeout: 20_000 }
+const isOffline = (offline: boolean) => ({ offline, latency: 0, downloadThroughput: -1, uploadThroughput: -1 })
 
 it('Arjun and Paati give their conversation a title, and take it away', async () => {
   const play = played()
@@ -36,16 +37,22 @@ it('Arjun and Paati give their conversation a title, and take it away', async ()
   await findsIt(paati)
   expect(await heading(paati)()).toBe('The well')
 
-  // While she types, he changes it. She is told, and what she wrote stays.
+  // While she types and has no connection, he changes it. She is told, and what she wrote stays.
   await paati.taps('title.open')
   await empties(paati, 'title.words')
   await paati.types('title.words', 'My fall')
+  await paati.tab.ask('Network.enable')
+  await paati.tab.ask('Network.emulateNetworkConditions', isOffline(true))
+  await paati.taps('title.save')
+  await expect.poll(() => paati.tab.run('document.body.innerText'), SOON).toContain('No connection')
   await arjun.taps('title.open')
   await arjun.types('title.words', ' of the house')
   await arjun.taps('title.save')
   await arjun.sees('title.saved')
+  await paati.tab.ask('Network.emulateNetworkConditions', isOffline(false))
+  await expect.poll(heading(paati), { timeout: 30_000 }).toBe('The well of the house')
   await paati.taps('title.save')
-  await expect.poll(() => paati.tab.run('document.body.innerText'), SOON).toContain('of the house')
+  await expect.poll(() => paati.tab.run('document.body.innerText'), SOON).toContain('It has another title since')
   expect(await paati.reads('title.words')).toBe('My fall')
   expect(await paati.isThere('title.saved')).toBe(false)
   await told('Kamala', 'is told that it has another title since')

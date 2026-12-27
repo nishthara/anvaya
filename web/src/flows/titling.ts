@@ -13,8 +13,11 @@ export interface Titled {
   is: 'working' | 'saved' | TitleTrouble
 }
 export interface Titling extends Flow<Titled | null> {
-  /** For the two who talk, so only where a thread has `changedAt`. An empty one takes the title away. */
-  entitle: (thread: { id: ThreadId; changedAt?: string | undefined }, typed: string) => Promise<boolean>
+  /** For the two who talk, so only where a thread has `changedAt`. An empty one takes the title away. Null when it did nothing. */
+  entitle: (
+    thread: { id: ThreadId; changedAt?: string | undefined },
+    typed: string,
+  ) => Promise<'saved' | TitleTrouble | null>
 }
 
 const whyNot = (error: Refused): TitleTrouble => (error === 'look_again' ? error : troubleWith(error))
@@ -26,18 +29,18 @@ export function createTitling(call: Call, again: () => Promise<void>): Titling {
     now: state.now,
     watch: state.watch,
     async entitle({ id: threadId, changedAt }, typed) {
-      if (state.now()?.is === 'working' || changedAt === undefined) return false
+      if (state.now()?.is === 'working' || changedAt === undefined) return null
       const title = Title.nullable().safeParse(typed.trim() === '' ? null : typed)
       if (!title.success) {
         state.set({ threadId, is: 'title' })
-        return false
+        return 'title'
       }
       state.set({ threadId, is: 'working' })
       const done = await call('renameThread', { threadId, title: title.data, changedAt })
       const why = done.ok ? 'saved' : whyNot(done.error)
       if (['saved', 'look_again', 'not_found'].includes(why)) await again()
       state.set({ threadId, is: why })
-      return done.ok
+      return why
     },
   }
 }

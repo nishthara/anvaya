@@ -16,9 +16,9 @@ function open(answer: unknown) {
 
 it('gives a title, and takes it away with an empty one', async () => {
   const { flow, asked, looked } = open(yes({}))
-  expect(await flow.entitle(thread, '  The well ')).toBe(true)
+  expect(await flow.entitle(thread, '  The well ')).toBe('saved')
   expect(flow.now()).toEqual({ threadId: 't1', is: 'saved' })
-  expect(await flow.entitle(thread, '   ')).toBe(true)
+  expect(await flow.entitle(thread, '   ')).toBe('saved')
   expect(asked()).toEqual([
     { threadId: 't1', title: 'The well', changedAt: 'then' },
     { threadId: 't1', title: null, changedAt: 'then' },
@@ -28,15 +28,15 @@ it('gives a title, and takes it away with an empty one', async () => {
 
 it('looks again when it has another title since, and never writes over it', async () => {
   const { flow, looked } = open(no('look_again'))
-  expect(await flow.entitle(thread, 'The well')).toBe(false)
+  expect(await flow.entitle(thread, 'The well')).toBe('look_again')
   expect([flow.now()?.is, looked()]).toEqual(['look_again', 1])
 })
 
 it('asks nothing for somebody who only listens, or for what is no title', async () => {
   const { flow, asked } = open(yes({}))
-  expect(await flow.entitle({ id: thread.id }, 'Mine')).toBe(false)
+  expect(await flow.entitle({ id: thread.id }, 'Mine')).toBeNull()
   expect(flow.now()).toBeNull()
-  expect(await flow.entitle(thread, 'a'.repeat(1000))).toBe(false)
+  expect(await flow.entitle(thread, 'a'.repeat(1000))).toBe('title')
   expect(flow.now()?.is).toBe('title')
   expect(asked()).toEqual([])
 })
@@ -44,5 +44,5 @@ it('asks nothing for somebody who only listens, or for what is no title', async 
 it('says when there is no connection, and asks once for two taps', async () => {
   const { flow, asked } = open(no('offline'))
   const both = await Promise.all([flow.entitle(thread, 'The well'), flow.entitle(thread, 'The well')])
-  expect([both, flow.now()?.is, asked().length]).toEqual([[false, false], 'offline', 1])
+  expect([both, flow.now()?.is, asked().length]).toEqual([['offline', null], 'offline', 1])
 })

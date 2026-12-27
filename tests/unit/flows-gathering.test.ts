@@ -71,6 +71,22 @@ describe('a question that gathers the family', () => {
     his.flow.close()
   })
 
+  it('asks nothing more once it is closed, also when a title is saved only then', async () => {
+    const seeGathering = gathering([{ ...first, changedAt: 'then' }])
+    let answers: (given: unknown) => void = () => undefined
+    const renameThread = new Promise((done) => {
+      answers = done
+    })
+    const { backend, flow } = open({ seeGathering, renameThread })
+    await flow.open()
+    const saved = flow.entitle({ id: 't1' as never, changedAt: 'then' }, 'The well')
+    flow.close()
+    answers(yes({}))
+    await saved
+    await vi.advanceTimersByTimeAsync(60_000)
+    expect(backend.times('seeGathering')).toBe(1)
+  })
+
   it('says that the circle hears a story only to those who can know it', async () => {
     const isHeardFor = async (me: string, more: object = {}) => {
       const story = turn('s1', 'story', { ...told, ...more })

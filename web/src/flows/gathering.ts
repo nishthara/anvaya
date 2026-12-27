@@ -201,7 +201,7 @@ export function createGathering({ call, threadId, sound }: GatheringNeeds): Gath
     ({ parts }) => (parts.some(({ words }) => words.is === 'waiting') ? WORDS_EVERY_MS : LOOK_EVERY_MS),
   )
 
-  const titling = createTitling(call, page.open)
+  const titling = createTitling(call, () => lookAgain(false))
 
   function now(): PageState<GatheringPage> {
     const state = page.now()

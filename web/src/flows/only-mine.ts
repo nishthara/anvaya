@@ -81,7 +81,7 @@ export function createOnlyMine(call: Call, everyMs: number): OnlyMineFlow {
     ...{ now: state.now, watch: state.watch, open: page.open, close: page.close },
     async more() {
       // The one that holds the others up.
-      const [first] = lists.toSorted((a, b) => reach(b.now()).localeCompare(reach(a.now())))
+      const [first] = [...lists].sort((a, b) => reach(b.now()).localeCompare(reach(a.now())))
       await first?.more()
     },
     kept: { look: page.kept.look },

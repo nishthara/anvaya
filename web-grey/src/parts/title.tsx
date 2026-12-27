@@ -14,6 +14,7 @@ interface TitleProps extends Pick<Part, 'thread'> {
 /** What the conversation is called. The two who talk can say it, and everybody else reads it once there is one. */
 export function Title({ thread, titled, flow }: TitleProps) {
   const { id, title, changedAt } = thread
+  if (title === undefined && changedAt === undefined && !thread.check) return null
   return (
     <section className="col tight">
       {title !== undefined && <h2 data-step="listen.title">{title}</h2>}
@@ -74,10 +75,10 @@ function Giving({ thread, titled, flow }: TitleProps) {
       className="col"
       onSubmit={(event) => {
         event.preventDefault()
-        void flow.entitle({ id: thread.id, changedAt: seen ?? thread.changedAt }, typed).then((isSaved) => {
-          if (isSaved) setIsOpen(false)
-          // They were told, and what stands there now is what they see.
-          else setSeen(null)
+        void flow.entitle({ id: thread.id, changedAt: seen ?? thread.changedAt }, typed).then((became) => {
+          if (became === 'saved') setIsOpen(false)
+          // They were told, and what stands there now is what they see. After anything else they weren't.
+          if (became === 'look_again') setSeen(null)
         })
       }}
     >
