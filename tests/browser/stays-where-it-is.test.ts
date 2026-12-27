@@ -148,6 +148,48 @@ it('nothing on the page of a circle moves when Paati comes back to a card, nor w
   await paati.holds(390, 844)
 }, 120_000)
 
+it("nothing on somebody's open card moves when Paati may run the circle meanwhile, nor when she may not any more", async () => {
+  const { other: paati } = played()
+  const { call, circle, paati: paatiCall } = family
+  const appa = circle.members.find(({ joined }) => !joined)?.id ?? ''
+  const calledNow = (name: string) => call('changeMember', { circleId: circle.id, personId: appa, name })
+  const runs = async (role: 'core' | 'member') =>
+    must(await setRole(call, circle, must(await paatiCall('seeProfile', {})).id, role))
+  const card = `[...document.querySelectorAll('[data-step="circle.person"]')].find((one) => one.innerText.includes('Raman')).click()`
+  const isAbove = `document.querySelector('[data-step="invite.open"]').compareDocumentPosition(document.querySelector('[data-step="tag.open"]')) === 4`
+  /** What she sees once the page has asked again: only the name says that it has. */
+  const asksAgain = async (name: string) => {
+    must(await calledNow(name))
+    await expect.poll(says, WAITS).toContain(name)
+  }
+  must(await calledNow('Raman'))
+  await opens(`/circles/${circle.id}`)
+  await paati.sees('circle.person')
+  await paati.tab.run(card)
+  await paati.sees('report.person')
+  await runs('core')
+  await expect
+    .poll(() => paati.tab.run(`document.querySelector('[data-step="invite.open"]') !== null`), WAITS)
+    .toBe(true)
+  expect(await moved()).toEqual([])
+  expect(await paati.tab.run(isAbove)).toBe(false)
+
+  await paati.tab.run(card)
+  await paati.tab.run(card)
+  await paati.sees('circle.about')
+  await opens(`/circles/${circle.id}`)
+  await paati.sees('circle.person')
+  expect(await paati.tab.run(isAbove)).toBe(true)
+  await paati.tab.run(card)
+  await paati.sees('circle.about')
+  await runs('member')
+  await asksAgain('Ramana')
+  expect(await moved()).toEqual([])
+  await opens(`/circles/${circle.id}`)
+  await paati.sees('circle.person')
+  expect(await paati.isThere('invite.open')).toBe(false)
+}, 120_000)
+
 it('"Leave this circle" stays where it is when Paati may run the circle meanwhile', async () => {
   const { other: paati, told } = played()
   const { call, circle, paati: paatiCall } = family

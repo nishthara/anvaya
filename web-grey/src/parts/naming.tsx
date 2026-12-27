@@ -2,7 +2,7 @@ import type { Member } from '@anvaya/shared'
 import { useState } from 'react'
 import type { ReactNode } from 'react'
 import type { CirclePage, useCircle } from '../../../web/src/flows'
-import { useLanguage } from '../copy'
+import { useLanguage, useWords } from '../copy'
 import { Field, LanguageChoice } from './fields'
 
 interface NamingProps {
@@ -11,12 +11,15 @@ interface NamingProps {
   flow: Pick<ReturnType<typeof useCircle>[1], 'callThem' | 'correct'>
 }
 
-/** What I call somebody, and for whoever runs the circle, who somebody is that can't say it themselves yet. */
-export function NamingThem({ isCore, ...seen }: NamingProps & { isCore: boolean }) {
+/**
+ * What I call somebody. `mayCorrect`: who somebody is that can't say it themselves yet, for whoever runs the circle.
+ * `isCore` is whether they do so now. Where that has changed since the card was opened, it says so.
+ */
+export function NamingThem({ mayCorrect, isCore, ...seen }: NamingProps & { mayCorrect: boolean; isCore: boolean }) {
   return (
     <>
       <CallThem {...seen} />
-      {isCore && !seen.one.joined && <Correct {...seen} />}
+      {mayCorrect && <Correct {...seen} isCore={isCore} />}
     </>
   )
 }
@@ -43,18 +46,27 @@ function CallThem({ one, named, flow }: NamingProps) {
   )
 }
 
-function Correct({ one, named, flow }: NamingProps) {
+/** Why the backend won't have it any more, in plain words. */
+function useWhyNotNow({ joined }: Member, isCore: boolean): Why | null {
+  const [{ words, langs }] = useLanguage()
+  if (!isCore) return { text: words.newcomer.trouble.not_allowed, lang: langs.newcomer.trouble.not_allowed }
+  return joined ? { text: words.naming.about.hasJoined, lang: langs.naming.about.hasJoined } : null
+}
+
+function Correct({ one, named, flow, isCore }: NamingProps & { isCore: boolean }) {
   const [{ words: copy, langs }] = useLanguage()
   const [name, setName] = useState(one.name)
   const [language, setLanguage] = useState(one.language)
   // What stood there when they began, since the page looks again by itself.
   const [was, setWas] = useState({ name, language })
   const { open, hint } = copy.naming.about
+  const whyNot = useWhyNotNow(one, isCore)
   return (
     <Changing
       open={open({ name: one.callName ?? one.name })}
       step="about"
       is={howIs(named, one, 'about')}
+      whyNot={whyNot}
       save={async () => {
         const about = { ...(name !== was.name && { name }), ...(language !== was.language && { language }) }
         const isSaved = await flow.correct(one.id, about)
@@ -83,15 +95,34 @@ function Correct({ one, named, flow }: NamingProps) {
   )
 }
 
+interface Why {
+  text: string
+  lang: string | undefined
+}
 interface ChangingProps {
   open: string
   step: 'call' | 'about'
   is: NonNullable<CirclePage['named']>['is'] | null
+  /** Instead of what went wrong, once it did. */
+  whyNot?: Why | null
   save: () => Promise<boolean>
   children: ReactNode
 }
+/** Nothing did when it isn't theirs to change any more: then only that is said. */
+function WhatWentWrong({ is, whyNot }: Pick<ChangingProps, 'is'> & { whyNot: Why | null }) {
+  const { is: words } = useWords().naming
+  if (is === null || is === 'saved' || is === 'working') return <p role="alert" />
+  // No connection, or being signed out, is still what it is.
+  const why = is === 'not_found' || is === 'failed' ? whyNot : null
+  return (
+    <p role="alert" lang={why?.lang}>
+      {why?.text ?? words[is]}
+    </p>
+  )
+}
+
 /** Closed until it is wanted, and closed again once it is saved. */
-function Changing({ open, step, is, save, children }: ChangingProps) {
+function Changing({ open, step, is, whyNot = null, save, children }: ChangingProps) {
   const [{ words: copy }] = useLanguage()
   const [isOpen, setIsOpen] = useState(false)
   const { naming: words } = copy
@@ -121,7 +152,7 @@ function Changing({ open, step, is, save, children }: ChangingProps) {
       }}
     >
       {children}
-      <p role="alert">{is !== null && is !== 'saved' && is !== 'working' && words.is[is]}</p>
+      <WhatWentWrong is={is} whyNot={whyNot} />
       <button className="big" type="submit" disabled={is === 'working'} data-step={`circle.${step}-save`}>
         {is === 'working' ? words.is.working : words.save}
       </button>
