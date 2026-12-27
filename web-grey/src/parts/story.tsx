@@ -246,9 +246,8 @@ interface ConfirmProps extends Pick<Props, 'page' | 'flow'> {
   name: string
 }
 function Confirm({ story, name, page: { doing }, flow }: ConfirmProps) {
-  const [{ words: copy, langs }] = useLanguage()
-  const { text, saving } = copy.listen.confirm
-  const { title, yes } = whoTold(copy.listen.confirm, story)
+  const [{ words: copy, langs, tag }] = useLanguage()
+  const { text, saving, title, yes } = { ...copy.listen.confirm, ...whoTold(copy.listen.confirm, story) }
   const isSaving = doing.is === 'working'
   return (
     <section className="card outlined" lang={langs.listen.confirm.text}>
@@ -258,6 +257,7 @@ function Confirm({ story, name, page: { doing }, flow }: ConfirmProps) {
         className="big"
         disabled={isSaving}
         onClick={() => void flow.confirm(story.id)}
+        lang={isSaving ? (langs.listen.confirm.saving ?? tag) : undefined}
         data-step="listen.yes-its-them"
       >
         {isSaving ? saving : yes({ name })}

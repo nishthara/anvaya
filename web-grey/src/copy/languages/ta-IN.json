@@ -331,7 +331,7 @@
       },
       "forgotten.ends": {
         "en": "You are then signed out on every phone. Your passkeys and your recovery code stop working too.",
-        "to": "பிறகு நீங்கள் அனைத்து போன்களிலும் வெளியேற்றப்படுவீர்கள். உங்கள் பாஸ்கீகள் மற்றும் மீட்பு குறியீடும் வேலை செய்யாது.",
+        "to": "பிறகு நீங்கள் எல்லா போன்களிலும் கணக்கிலிருந்து வெளியேறிவிடுவீர்கள். உங்கள் பாஸ்கீகள் மற்றும் மீட்பு குறியீடும் வேலை செய்யாது.",
         "unread": true
       },
       "forgotten.choose": {
@@ -436,7 +436,7 @@
       },
       "start.trouble.signed_out": {
         "en": "You were signed out. Please load this page again.",
-        "to": "நீங்கள் வெளியேற்றப்பட்டீர்கள். தயவுசெய்து இந்தப் பக்கத்தை மீண்டும் ஏற்றவும்.",
+        "to": "நீங்கள் கணக்கிலிருந்து வெளியேறிவிட்டீர்கள். தயவுசெய்து இந்தப் பக்கத்தை மீண்டும் ஏற்றவும்.",
         "unread": true
       },
       "start.trouble.not_found": {
@@ -461,7 +461,7 @@
       },
       "start.onlyYou": {
         "en": "{circle} has only you in it so far.",
-        "to": "{circle} குழுவில் இதுவரை நீங்கள் மட்டும் தான் இருக்கிறீர்கள்.",
+        "to": "{circle} வட்டத்தில் இதுவரை நீங்கள் மட்டும் தான் இருக்கிறீர்கள்.",
         "unread": true
       },
       "newcomer.name": {
@@ -481,7 +481,7 @@
       },
       "newcomer.circle": {
         "en": "In which circle?",
-        "to": "எந்தக் குழுவில்?",
+        "to": "எந்த வட்டத்தில்?",
         "unread": true
       },
       "newcomer.trouble.name": {
@@ -501,17 +501,17 @@
       },
       "newcomer.trouble.signed_out": {
         "en": "You were signed out. Sign in, and then try again.",
-        "to": "நீங்கள் வெளியேற்றப்பட்டீர்கள். உள்நுழைந்து, பிறகு மீண்டும் முயற்சிக்கவும்.",
+        "to": "நீங்கள் கணக்கிலிருந்து வெளியேறிவிட்டீர்கள். உள்நுழைந்து, பிறகு மீண்டும் முயற்சிக்கவும்.",
         "unread": true
       },
       "newcomer.trouble.not_allowed": {
         "en": "Only somebody who runs the circle can do this.",
-        "to": "குழுவை நடத்துபவர் மட்டுமே இதைச் செய்ய முடியும்.",
+        "to": "வட்டத்தை நடத்துபவர் மட்டுமே இதைச் செய்ய முடியும்.",
         "unread": true
       },
       "newcomer.trouble.circle_full": {
         "en": "This circle is full.",
-        "to": "இந்தக் குழு நிரம்பிவிட்டது.",
+        "to": "இந்த வட்டம் நிரம்பிவிட்டது.",
         "unread": true
       },
       "newcomer.trouble.too_many_today": {
@@ -536,7 +536,7 @@
       },
       "invite.into": {
         "en": "To {circle}",
-        "to": "{circle} குழுவிற்கு",
+        "to": "{circle} வட்டத்திற்கு",
         "unread": true
       },
       "invite.here": {
@@ -616,7 +616,7 @@
       },
       "invite.takeBack.trouble.not_found": {
         "en": "This invitation is closed already. Perhaps you took it back before, or somebody has joined with it. Please look at who is in the circle now.",
-        "to": "இந்த அழைப்பு ஏற்கனவே மூடப்பட்டுவிட்டது. ஒருவேளை நீங்கள் இதை முன்பே திரும்பப் பெற்றிருக்கலாம், அல்லது யாராவது இதன் மூலம் இணைந்து இருக்கலாம். இப்போது குழுவில் யார் இருக்கிறார்கள் என்று பாருங்கள்.",
+        "to": "இந்த அழைப்பு ஏற்கனவே மூடப்பட்டுவிட்டது. ஒருவேளை நீங்கள் இதை முன்பே திரும்பப் பெற்றிருக்கலாம், அல்லது யாராவது இதன் மூலம் இணைந்து இருக்கலாம். இப்போது வட்டத்தில் யார் இருக்கிறார்கள் என்று பாருங்கள்.",
         "unread": true
       },
       "invite.takeBack.trouble.offline": {
@@ -626,7 +626,7 @@
       },
       "invite.takeBack.trouble.signed_out": {
         "en": "You were signed out, and the invitation still works. Sign in, and then take it back.",
-        "to": "நீங்கள் வெளியேற்றப்பட்டீர்கள், ஆனால் அழைப்பு இன்னும் வேலை செய்கிறது. உள்நுழைந்து, பிறகு அதைத் திரும்பப் பெறுங்கள்.",
+        "to": "நீங்கள் கணக்கிலிருந்து வெளியேறிவிட்டீர்கள், ஆனால் அழைப்பு இன்னும் வேலை செய்கிறது. உள்நுழைந்து, பிறகு அதைத் திரும்பப் பெறுங்கள்.",
         "unread": true
       },
       "invite.takeBack.trouble.failed": {
@@ -651,7 +651,7 @@
       },
       "join.text": {
         "en": "To {circle}. You are {name} there.",
-        "to": "{circle} குழுவிற்கு. அங்கு நீங்கள் {name} என்று இருப்பீர்கள்.",
+        "to": "{circle} வட்டத்திற்கு. அங்கு நீங்கள் {name} என்று இருப்பீர்கள்.",
         "unread": true
       },
       "join.go": {
@@ -801,7 +801,7 @@
       },
       "tell.trouble.signed_out": {
         "en": "You were signed out. Sign in, and then send it. Your story is safe on this phone.",
-        "to": "நீங்கள் வெளியேற்றப்பட்டீர்கள். உள்நுழைந்து, பிறகு இதை அனுப்புங்கள். உங்கள் கதை இந்தப் போனில் பாதுகாப்பாக உள்ளது.",
+        "to": "நீங்கள் கணக்கிலிருந்து வெளியேறிவிட்டீர்கள். உள்நுழைந்து, பிறகு இதை அனுப்புங்கள். உங்கள் கதை இந்தப் போனில் பாதுகாப்பாக உள்ளது.",
         "unread": true
       },
       "tell.trouble.check_needed": {
@@ -857,6 +857,11 @@
       "children.name": {
         "en": "Nickname",
         "to": "செல்லப் பெயர்",
+        "unread": true
+      },
+      "children.age": {
+        "en": "How old are they?",
+        "to": "அவர்களுக்கு வயது என்ன?",
         "unread": true
       },
       "children.ages.0-3": {
@@ -931,7 +936,7 @@
       },
       "children.trouble.signed_out": {
         "en": "You were signed out. Please load this page again.",
-        "to": "நீங்கள் வெளியேற்றப்பட்டீர்கள். தயவுசெய்து இந்தப் பக்கத்தை மீண்டும் ஏற்றவும்.",
+        "to": "நீங்கள் கணக்கிலிருந்து வெளியேறிவிட்டீர்கள். தயவுசெய்து இந்தப் பக்கத்தை மீண்டும் ஏற்றவும்.",
         "unread": true
       },
       "children.trouble.not_found": {
@@ -942,6 +947,31 @@
       "children.trouble.failed": {
         "en": "That didn't work. Please try again in a moment.",
         "to": "இது வேலை செய்யவில்லை. தயவுசெய்து சிறிது நேரம் கழித்து மீண்டும் முயற்சிக்கவும்.",
+        "unread": true
+      },
+      "children.open": {
+        "en": "Your children",
+        "to": "உங்கள் குழந்தைகள்",
+        "unread": true
+      },
+      "children.title": {
+        "en": "Your children",
+        "to": "உங்கள் குழந்தைகள்",
+        "unread": true
+      },
+      "children.none": {
+        "en": "You have added no child yet.",
+        "to": "நீங்கள் இன்னும் குழந்தைகளைச் சேர்க்கவில்லை.",
+        "unread": true
+      },
+      "children.add": {
+        "en": "Add a child",
+        "to": "ஒரு குழந்தையைச் சேர்க்கவும்",
+        "unread": true
+      },
+      "children.isFor": {
+        "en": "Is it for a child?",
+        "to": "இது ஒரு குழந்தைக்கா?",
         "unread": true
       },
       "circle.people": {
@@ -956,7 +986,7 @@
       },
       "circle.notJoined": {
         "en": "Not joined",
-        "to": "இணையவில்லை",
+        "to": "சேரவில்லை",
         "unread": true
       },
       "circle.childWith": {
@@ -986,7 +1016,7 @@
       },
       "circle.ask": {
         "en": "Ask in this circle",
-        "to": "இந்தக் குழுவில் கேளுங்கள்",
+        "to": "இந்த வட்டத்தில் கேளுங்கள்",
         "unread": true
       },
       "circle.new": {
@@ -1007,6 +1037,11 @@
       "circle.olderFailed": {
         "en": "What came before didn't load. Try again.",
         "to": "முன்பு வந்தவை வரவில்லை. மீண்டும் முயற்சி செய்யுங்கள்.",
+        "unread": true
+      },
+      "circle.children": {
+        "en": "Children",
+        "to": "குழந்தைகள்",
         "unread": true
       },
       "thing.you": {
@@ -1046,7 +1081,7 @@
       },
       "thing.toAll": {
         "en": "To everybody in the circle",
-        "to": "இந்தக் குழுவில் உள்ள அனைவருக்கும்",
+        "to": "இந்த வட்டத்தில் உள்ள அனைவருக்கும்",
         "unread": true
       },
       "thing.to": {
@@ -1177,6 +1212,11 @@
       "thing.file.failed": {
         "en": "It can't be shown right now.",
         "to": "இதை இப்போது காட்ட முடியவில்லை.",
+        "unread": true
+      },
+      "thing.nothingForYou": {
+        "en": "There is nothing here for you to open yet.",
+        "to": "நீங்கள் திறப்பதற்கு இங்கே இன்னும் எதுவும் இல்லை.",
         "unread": true
       },
       "dates.today": {
@@ -1332,7 +1372,7 @@
       },
       "gathering.trouble.signed_out": {
         "en": "You were signed out. Sign in, and try again.",
-        "to": "நீங்கள் வெளியேற்றப்பட்டீர்கள். மீண்டும் உள்நுழைந்து முயற்சிக்கவும்.",
+        "to": "நீங்கள் கணக்கிலிருந்து வெளியேறிவிட்டீர்கள். மீண்டும் உள்நுழைந்து முயற்சிக்கவும்.",
         "unread": true
       },
       "gathering.trouble.not_found": {
@@ -1407,7 +1447,7 @@
       },
       "side.trouble.signed_out": {
         "en": "You were signed out. Sign in, and it is added. What you said is still here.",
-        "to": "நீங்கள் வெளியேற்றப்பட்டீர்கள். உள்நுழையுங்கள், அது சேர்க்கப்படும். நீங்கள் சொன்னது இன்னும் இங்கே உள்ளது.",
+        "to": "நீங்கள் கணக்கிலிருந்து வெளியேறிவிட்டீர்கள். உள்நுழையுங்கள், அது சேர்க்கப்படும். நீங்கள் சொன்னது இன்னும் இங்கே உள்ளது.",
         "unread": true
       },
       "side.trouble.check_needed": {
@@ -1687,7 +1727,7 @@
       },
       "aloud.here.trouble.signed_out": {
         "en": "You were signed out. Please load this page again.",
-        "to": "நீங்கள் வெளியேற்றப்பட்டீர்கள். தயவுசெய்து இந்தப் பக்கத்தை மீண்டும் ஏற்றவும்.",
+        "to": "நீங்கள் கணக்கிலிருந்து வெளியேறிவிட்டீர்கள். தயவுசெய்து இந்தப் பக்கத்தை மீண்டும் ஏற்றவும்.",
         "unread": true
       },
       "aloud.here.trouble.not_found": {
@@ -1707,7 +1747,7 @@
       },
       "aloud.trouble.signed_out": {
         "en": "You were signed out. Please load this page again.",
-        "to": "நீங்கள் வெளியேற்றப்பட்டீர்கள். தயவுசெய்து இந்தப் பக்கத்தை மீண்டும் ஏற்றவும்.",
+        "to": "நீங்கள் கணக்கிலிருந்து வெளியேறிவிட்டீர்கள். தயவுசெய்து இந்தப் பக்கத்தை மீண்டும் ஏற்றவும்.",
         "unread": true
       },
       "aloud.trouble.not_found": {
@@ -1802,7 +1842,7 @@
       },
       "me.trouble.signed_out": {
         "en": "You were signed out. Please load this page again.",
-        "to": "நீங்கள் வெளியேற்றப்பட்டீர்கள். தயவுசெய்து இந்தப் பக்கத்தை மீண்டும் ஏற்றவும்.",
+        "to": "நீங்கள் கணக்கிலிருந்து வெளியேறிவிட்டீர்கள். தயவுசெய்து இந்தப் பக்கத்தை மீண்டும் ஏற்றவும்.",
         "unread": true
       },
       "me.trouble.not_found": {
@@ -1813,6 +1853,11 @@
       "me.trouble.failed": {
         "en": "That didn't work. Please try again in a moment.",
         "to": "இது வேலை செய்யவில்லை. தயவுசெய்து சிறிது நேரம் கழித்து மீண்டும் முயற்சிக்கவும்.",
+        "unread": true
+      },
+      "me.check.too_long": {
+        "en": "That is too long to show.",
+        "to": "காட்டுவதற்கு இது மிக நீளமாக உள்ளது.",
         "unread": true
       },
       "myPicture.title": {
@@ -1877,7 +1922,7 @@
       },
       "myPicture.trouble.signed_out": {
         "en": "You were signed out. Please load this page again.",
-        "to": "நீங்கள் வெளியேற்றப்பட்டீர்கள். தயவுசெய்து இந்தப் பக்கத்தை மீண்டும் ஏற்றவும்.",
+        "to": "நீங்கள் கணக்கிலிருந்து வெளியேறிவிட்டீர்கள். தயவுசெய்து இந்தப் பக்கத்தை மீண்டும் ஏற்றவும்.",
         "unread": true
       },
       "myPicture.trouble.not_found": {
@@ -1982,7 +2027,7 @@
       },
       "waysIn.changeText": {
         "en": "Every other phone is signed out.",
-        "to": "மற்ற எல்லா போன்களிலும் கணக்கு வெளியேற்றப்பட்டது.",
+        "to": "மற்ற எல்லா போன்களும் கணக்கிலிருந்து வெளியேறிவிட்டன.",
         "unread": true
       },
       "waysIn.addPassword": {
@@ -2047,7 +2092,7 @@
       },
       "waysIn.others": {
         "en": "Sign out on my other phones",
-        "to": "எனது மற்ற போன்களில் கணக்கை வெளியேற்றுங்கள்",
+        "to": "எனது மற்ற போன்களில் கணக்கிலிருந்து வெளியேறுங்கள்",
         "unread": true
       },
       "waysIn.going": {
@@ -2077,7 +2122,7 @@
       },
       "waysIn.did.signed_out_others": {
         "en": "Every other phone is signed out.",
-        "to": "மற்ற எல்லா போன்களிலும் கணக்கு வெளியேற்றப்பட்டது.",
+        "to": "மற்ற எல்லா போன்களும் கணக்கிலிருந்து வெளியேறிவிட்டன.",
         "unread": true
       },
       "waysIn.trouble.wrong": {
@@ -2132,7 +2177,7 @@
       },
       "waysIn.trouble.signed_out": {
         "en": "You were signed out. Please load this page again.",
-        "to": "நீங்கள் வெளியேற்றப்பட்டீர்கள். தயவுசெய்து இந்தப் பக்கத்தை மீண்டும் ஏற்றவும்.",
+        "to": "நீங்கள் கணக்கிலிருந்து வெளியேறிவிட்டீர்கள். தயவுசெய்து இந்தப் பக்கத்தை மீண்டும் ஏற்றவும்.",
         "unread": true
       },
       "waysIn.trouble.not_found": {
@@ -2207,12 +2252,12 @@
       },
       "toOne.nobodyYet.one": {
         "en": "Nobody else is in this circle yet, so there is nobody to send it to. You can share it now, or invite somebody first.",
-        "to": "இந்தக் குழுவில் இன்னும் வேறு யாரும் இல்லை, அதனால் அனுப்புவதற்கு யாரும் இல்லை. நீங்கள் இப்போது இதைப் பகிரலாம், அல்லது முதலில் யாரையாவது அழைக்கலாம்.",
+        "to": "இந்த வட்டத்தில் இன்னும் வேறு யாரும் இல்லை, அதனால் அனுப்புவதற்கு யாரும் இல்லை. நீங்கள் இப்போது இதைப் பகிரலாம், அல்லது முதலில் யாரையாவது அழைக்கலாம்.",
         "unread": true
       },
       "toOne.nobodyYet.more": {
         "en": "Nobody else is in these circles yet, so there is nobody to send it to. You can share it now, or invite somebody first.",
-        "to": "இந்தக் குழுக்களில் இன்னும் வேறு யாரும் இல்லை, அதனால் அனுப்புவதற்கு யாரும் இல்லை. நீங்கள் இப்போது இதைப் பகிரலாம், அல்லது முதலில் யாரையாவது அழைக்கலாம்.",
+        "to": "இந்த வட்டங்களில் இன்னும் வேறு யாரும் இல்லை, அதனால் அனுப்புவதற்கு யாரும் இல்லை. நீங்கள் இப்போது இதைப் பகிரலாம், அல்லது முதலில் யாரையாவது அழைக்கலாம்.",
         "unread": true
       },
       "toOne.notThereYet": {
@@ -2432,7 +2477,7 @@
       },
       "post.notRead.signed_out": {
         "en": "You were signed out. Sign in below, and try again.",
-        "to": "நீங்கள் வெளியேறிவிட்டீர்கள். கீழே உள்ள பகுதியில் உள்நுழைந்து, மீண்டும் முயற்சி செய்யுங்கள்.",
+        "to": "நீங்கள் கணக்கிலிருந்து வெளியேறிவிட்டீர்கள். கீழே உள்ள பகுதியில் உள்நுழைந்து, மீண்டும் முயற்சி செய்யுங்கள்.",
         "unread": true
       },
       "post.notRead.daily_limit": {
@@ -2557,7 +2602,7 @@
       },
       "post.sendTo": {
         "en": "Share with {circle}",
-        "to": "{circle} குழுவுடன் பகிர்ந்து கொள்ளுங்கள்",
+        "to": "{circle} வட்டத்துடன் பகிர்ந்து கொள்ளுங்கள்",
         "unread": true
       },
       "post.sendToMore": {
@@ -2565,8 +2610,8 @@
           "other": "Share with {count} circles"
         },
         "to": {
-          "one": "{count} குழுவுடன் பகிர்ந்து கொள்ளுங்கள்",
-          "other": "{count} குழுக்களுடன் பகிர்ந்து கொள்ளுங்கள்"
+          "one": "{count} வட்டத்துடன் பகிர்ந்து கொள்ளுங்கள்",
+          "other": "{count} வட்டங்களுடன் பகிர்ந்து கொள்ளுங்கள்"
         },
         "unread": true
       },
@@ -2612,7 +2657,7 @@
       },
       "post.trouble.signed_out": {
         "en": "You were signed out. Sign in, and it is shared. Everything is still here.",
-        "to": "நீங்கள் வெளியேற்றப்பட்டீர்கள். உள்நுழையுங்கள், பிறகு இது பகிரப்படும். அனைத்தும் இங்கேயே உள்ளன.",
+        "to": "நீங்கள் கணக்கிலிருந்து வெளியேறிவிட்டீர்கள். உள்நுழையுங்கள், பிறகு இது பகிரப்படும். அனைத்தும் இங்கேயே உள்ளன.",
         "unread": true
       },
       "post.trouble.check_needed": {
@@ -2670,6 +2715,11 @@
         "to": "இது வேலை செய்யவில்லை. தயவுசெய்து சிறிது நேரம் கழித்து மீண்டும் முயற்சி செய்யுங்கள். அனைத்தும் இங்கேயே உள்ளன.",
         "unread": true
       },
+      "post.trouble.without_children": {
+        "en": "One of these is a circle without children.",
+        "to": "இவற்றில் ஒன்று குழந்தைகள் இல்லாத வட்டம்.",
+        "unread": true
+      },
       "post.shared.title.post": {
         "en": "Shared",
         "to": "பகிரப்பட்டது",
@@ -2705,6 +2755,16 @@
         "to": "முடிந்தது",
         "unread": true
       },
+      "post.nowForChild": {
+        "en": "It opens in ten minutes.",
+        "to": "இது பத்து நிமிடங்களில் திறக்கும்.",
+        "unread": true
+      },
+      "post.onlyMe.open": {
+        "en": "Keep something for myself",
+        "to": "எனக்காக ஒன்றை வைக்கிறேன்",
+        "unread": true
+      },
       "mine.change": {
         "en": "Change it",
         "to": "மாற்றுங்கள்",
@@ -2737,7 +2797,7 @@
       },
       "mine.left": {
         "en": "Take it out of the circles I have left",
-        "to": "நான் விட்டு வந்த குழுக்களிலிருந்து இதை நீக்குங்கள்",
+        "to": "நான் விட்டு வந்த வட்டங்களிலிருந்து இதை நீக்குங்கள்",
         "unread": true
       },
       "mine.delete": {
@@ -2757,7 +2817,7 @@
       },
       "mine.sure.delete": {
         "en": "It goes from every circle, for good.",
-        "to": "இது எல்லாக் குழுக்களிலிருந்தும் நிரந்தரமாக நீக்கப்படும்.",
+        "to": "இது எல்லா வட்டங்களிலிருந்தும் நிரந்தரமாக நீக்கப்படும்.",
         "unread": true
       },
       "mine.sure.takeBack": {
@@ -2812,7 +2872,7 @@
       },
       "mine.trouble.signed_out": {
         "en": "You were signed out. Sign in, and try again.",
-        "to": "நீங்கள் வெளியேற்றப்பட்டீர்கள். மீண்டும் உள்நுழைந்து முயற்சிக்கவும்.",
+        "to": "நீங்கள் கணக்கிலிருந்து வெளியேறிவிட்டீர்கள். மீண்டும் உள்நுழைந்து முயற்சிக்கவும்.",
         "unread": true
       },
       "mine.trouble.landed": {
@@ -2822,12 +2882,12 @@
       },
       "mine.trouble.left_circle": {
         "en": "It is still in a circle that you have left. Take it out of there first.",
-        "to": "நீங்கள் விட்டு வந்த ஒரு குழுவில் இது இன்னும் இருக்கிறது. முதலில் அங்கிருந்து இதை நீக்குங்கள்.",
+        "to": "நீங்கள் விட்டு வந்த ஒரு வட்டத்தில் இது இன்னும் இருக்கிறது. முதலில் அங்கிருந்து இதை நீக்குங்கள்.",
         "unread": true
       },
       "mine.trouble.taken_out": {
         "en": "It was taken out of that circle, so it can’t go back there.",
-        "to": "இது அந்தக் குழுவிலிருந்து நீக்கப்பட்டது, அதனால் மீண்டும் அங்கு செல்ல முடியாது.",
+        "to": "இது அந்த வட்டத்திலிருந்து நீக்கப்பட்டது, அதனால் மீண்டும் அங்கு செல்ல முடியாது.",
         "unread": true
       },
       "mine.trouble.too_long": {
@@ -2838,6 +2898,11 @@
       "mine.trouble.failed": {
         "en": "That didn't work. Please try again in a moment. Nothing has changed.",
         "to": "அது வேலை செய்யவில்லை. தயவுசெய்து சிறிது நேரம் கழித்து மீண்டும் முயற்சிக்கவும். எதுவும் மாறவில்லை.",
+        "unread": true
+      },
+      "mine.trouble.look_again": {
+        "en": "Something has changed. Please look once more.",
+        "to": "ஏதோ ஒன்று மாறியுள்ளது. தயவுசெய்து மீண்டும் ஒருமுறை பாருங்கள்.",
         "unread": true
       },
       "mine.status.on_its_way": {
@@ -3037,7 +3102,7 @@
       },
       "shelf.trouble.signed_out": {
         "en": "You were signed out. Please load this page again.",
-        "to": "நீங்கள் வெளியேற்றப்பட்டீர்கள். தயவுசெய்து இந்தப் பக்கத்தை மீண்டும் ஏற்றவும்.",
+        "to": "நீங்கள் கணக்கிலிருந்து வெளியேறிவிட்டீர்கள். தயவுசெய்து இந்தப் பக்கத்தை மீண்டும் ஏற்றவும்.",
         "unread": true
       },
       "shelf.trouble.not_found": {
@@ -3048,6 +3113,16 @@
       "shelf.trouble.failed": {
         "en": "That didn't work. Please try again in a moment.",
         "to": "இது வேலை செய்யவில்லை. தயவுசெய்து சிறிது நேரம் கழித்து மீண்டும் முயற்சிக்கவும்.",
+        "unread": true
+      },
+      "shelf.trouble.look_again": {
+        "en": "It has just changed. Please listen to it again.",
+        "to": "இது இப்போதுதான் மாறியுள்ளது. தயவுசெய்து மீண்டும் ஒருமுறை கேளுங்கள்.",
+        "unread": true
+      },
+      "shelf.chooseOne": {
+        "en": "Put it on a child's shelf",
+        "to": "ஒரு குழந்தையின் ஷெல்ஃபில் வைக்கவும்",
         "unread": true
       },
       "view.give": {
@@ -3075,6 +3150,31 @@
         "to": "கடவுச்சொல் அல்லது பாஸ்கீயைச் சேர்க்கவும்.",
         "unread": true
       },
+      "view.before.howLong.title": {
+        "en": "For how long?",
+        "to": "எவ்வளவு நேரம்?",
+        "unread": true
+      },
+      "view.before.howLong.limits.10_minutes": {
+        "en": "10 minutes",
+        "to": "10 நிமிடங்கள்",
+        "unread": true
+      },
+      "view.before.howLong.limits.20_minutes": {
+        "en": "20 minutes",
+        "to": "20 நிமிடங்கள்",
+        "unread": true
+      },
+      "view.before.howLong.limits.30_minutes": {
+        "en": "30 minutes",
+        "to": "30 நிமிடங்கள்",
+        "unread": true
+      },
+      "view.before.howLong.limits.no_limit": {
+        "en": "No limit",
+        "to": "நேரக் கட்டுப்பாடு இல்லை",
+        "unread": true
+      },
       "view.trouble.offline": {
         "en": "No connection. Please try again.",
         "to": "இணைய இணைப்பு இல்லை. தயவுசெய்து மீண்டும் முயற்சிக்கவும்.",
@@ -3082,7 +3182,7 @@
       },
       "view.trouble.signed_out": {
         "en": "You were signed out. Please load this page again.",
-        "to": "நீங்கள் வெளியேற்றப்பட்டீர்கள். தயவுசெய்து இந்தப் பக்கத்தை மீண்டும் ஏற்றவும்.",
+        "to": "நீங்கள் கணக்கிலிருந்து வெளியேறிவிட்டீர்கள். தயவுசெய்து இந்தப் பக்கத்தை மீண்டும் ஏற்றவும்.",
         "unread": true
       },
       "view.trouble.not_found": {
@@ -3172,7 +3272,7 @@
       },
       "view.leaveTrouble.signed_out": {
         "en": "You were signed out. Please load this page again.",
-        "to": "நீங்கள் வெளியேற்றப்பட்டீர்கள். தயவுசெய்து இந்தப் பக்கத்தை மீண்டும் ஏற்றவும்.",
+        "to": "நீங்கள் கணக்கிலிருந்து வெளியேறிவிட்டீர்கள். தயவுசெய்து இந்தப் பக்கத்தை மீண்டும் ஏற்றவும்.",
         "unread": true
       },
       "view.leaveTrouble.not_found": {
@@ -3612,7 +3712,7 @@
       },
       "tag.go": {
         "en": "Go to the circle",
-        "to": "குழுவிற்குச் செல்லுங்கள்",
+        "to": "வட்டத்திற்குச் செல்லுங்கள்",
         "unread": true
       },
       "tag.of": {
@@ -3712,7 +3812,7 @@
       },
       "tag.trouble.signed_out": {
         "en": "You were signed out. Please load this page again.",
-        "to": "நீங்கள் வெளியேற்றப்பட்டீர்கள். தயவுசெய்து இந்தப் பக்கத்தை மீண்டும் ஏற்றவும்.",
+        "to": "நீங்கள் கணக்கிலிருந்து வெளியேறிவிட்டீர்கள். தயவுசெய்து இந்தப் பக்கத்தை மீண்டும் ஏற்றவும்.",
         "unread": true
       },
       "tag.trouble.not_found": {
@@ -3728,6 +3828,36 @@
       "tag.trouble.words": {
         "en": "Please write a few words, at most 40 letters, without a web address.",
         "to": "தயவுசெய்து சில வார்த்தைகளை எழுதுங்கள், அதிகபட்சம் 40 எழுத்துக்கள் இருக்கட்டும், இணையதள முகவரிகள் வேண்டாம்.",
+        "unread": true
+      },
+      "tag.trouble.without_children": {
+        "en": "This is a circle without children.",
+        "to": "இது குழந்தைகள் இல்லாத ஒரு வட்டம்.",
+        "unread": true
+      },
+      "tag.takeOff.done": {
+        "en": "It is taken off.",
+        "to": "இது நீக்கப்பட்டுவிட்டது.",
+        "unread": true
+      },
+      "tag.takeOff.trouble.offline": {
+        "en": "No connection. Please try again once you are online.",
+        "to": "இணைய இணைப்பு இல்லை. தயவுசெய்து ஆன்லைனில் வந்த பிறகு மீண்டும் முயற்சிக்கவும்.",
+        "unread": true
+      },
+      "tag.takeOff.trouble.signed_out": {
+        "en": "You were signed out. Please load this page again.",
+        "to": "நீங்கள் கணக்கிலிருந்து வெளியேறிவிட்டீர்கள். தயவுசெய்து இந்தப் பக்கத்தை மீண்டும் ஏற்றவும்.",
+        "unread": true
+      },
+      "tag.takeOff.trouble.not_found": {
+        "en": "It isn't there any more.",
+        "to": "அது இனி இங்கே இல்லை.",
+        "unread": true
+      },
+      "tag.takeOff.trouble.failed": {
+        "en": "That didn't work. Please try again in a moment.",
+        "to": "இது வேலை செய்யவில்லை. தயவுசெய்து சிறிது நேரம் கழித்து மீண்டும் முயற்சிக்கவும்.",
         "unread": true
       },
       "language.choose": {
@@ -3982,7 +4112,7 @@
       },
       "home.noCircles": {
         "en": "You aren't in a circle yet.",
-        "to": "நீங்கள் இன்னும் எந்தக் குழுவிலும் இல்லை.",
+        "to": "நீங்கள் இன்னும் எந்த வட்டத்திலும் இல்லை.",
         "unread": true
       },
       "home.alsoNew": {
@@ -4032,7 +4162,7 @@
       },
       "circles.title": {
         "en": "Your circles",
-        "to": "உங்கள் குழுக்கள்",
+        "to": "உங்கள் வட்டங்கள்",
         "unread": true
       },
       "circles.order": {
@@ -4072,7 +4202,7 @@
       },
       "circles.trouble.signed_out": {
         "en": "You were signed out. Please load this page again.",
-        "to": "நீங்கள் வெளியேற்றப்பட்டீர்கள். தயவுசெய்து இந்தப் பக்கத்தை மீண்டும் ஏற்றவும்.",
+        "to": "நீங்கள் கணக்கிலிருந்து வெளியேறிவிட்டீர்கள். தயவுசெய்து இந்தப் பக்கத்தை மீண்டும் ஏற்றவும்.",
         "unread": true
       },
       "circles.trouble.not_found": {
@@ -4254,7 +4384,7 @@
       },
       "ask.nobody.text": {
         "en": "You can ask somebody once they are in one of your circles.",
-        "to": "யாராவது உங்கள் குழுவில் சேர்ந்த பிறகு, நீங்கள் அவர்களிடம் கேட்கலாம்.",
+        "to": "யாராவது உங்கள் வட்டத்தில் சேர்ந்த பிறகு, நீங்கள் அவர்களிடம் கேட்கலாம்.",
         "unread": true
       },
       "ask.trouble.offline": {
@@ -4264,7 +4394,7 @@
       },
       "ask.trouble.signed_out": {
         "en": "You were signed out. Sign in, and then send it. Your question is still here.",
-        "to": "நீங்கள் வெளியேறிவிட்டீர்கள். உள்நுழையுங்கள், பிறகு அனுப்புங்கள். உங்கள் கேள்வி இங்கேயே உள்ளது.",
+        "to": "நீங்கள் கணக்கிலிருந்து வெளியேறிவிட்டீர்கள். உள்நுழையுங்கள், பிறகு அனுப்புங்கள். உங்கள் கேள்வி இங்கேயே உள்ளது.",
         "unread": true
       },
       "ask.trouble.check_needed": {
@@ -4319,7 +4449,7 @@
       },
       "ask.trouble.not_found": {
         "en": "They aren't in this circle any more, or you can't ask them here.",
-        "to": "அவர்கள் இனி இந்தக் குழுவில் இல்லை, அல்லது உங்களால் இங்கே அவர்களிடம் கேட்க முடியாது.",
+        "to": "அவர்கள் இனி இந்த வட்டத்தில் இல்லை, அல்லது உங்களால் இங்கே அவர்களிடம் கேட்க முடியாது.",
         "unread": true
       },
       "ask.trouble.already_sent": {
@@ -4330,6 +4460,11 @@
       "ask.trouble.failed": {
         "en": "That didn't work. Please try again in a moment. Your question is still here.",
         "to": "அது வேலை செய்யவில்லை. தயவுசெய்து சிறிது நேரம் கழித்து மீண்டும் முயற்சிக்கவும். உங்கள் கேள்வி இன்னும் இங்கே உள்ளது.",
+        "unread": true
+      },
+      "ask.trouble.without_children": {
+        "en": "This is a circle without children.",
+        "to": "இது குழந்தைகள் இல்லாத ஒரு வட்டம்.",
         "unread": true
       },
       "sent.title.link": {
@@ -4419,7 +4554,7 @@
       },
       "sent.mustJoin.failed": {
         "en": "We couldn't make an invitation. Only somebody who runs the circle can.",
-        "to": "எங்களால் அழைப்பை உருவாக்க முடியவில்லை. இந்தக் குழுவை நடத்துபவரால் மட்டுமே இதைச் செய்ய முடியும்.",
+        "to": "எங்களால் அழைப்பை உருவாக்க முடியவில்லை. இந்த வட்டத்தை நடத்துபவரால் மட்டுமே இதைச் செய்ய முடியும்.",
         "unread": true
       },
       "sent.mustJoin.emailed": {
@@ -4430,6 +4565,11 @@
       "sent.mustJoin.shareText": {
         "en": "{name}, come and join us on Anvaya:",
         "to": "{name}, Anvaya-வில் எங்களுடன் இணைய வாருங்கள்:",
+        "unread": true
+      },
+      "sent.check.too_long": {
+        "en": "It is kept, but too long to share.",
+        "to": "இது சேமிக்கப்பட்டுள்ளது, ஆனால் பகிர்வதற்கு மிக நீளமாக உள்ளது.",
         "unread": true
       },
       "listen.youAsked": {
@@ -4522,6 +4662,536 @@
         "to": "{name} அவர்களின் பதிலைக் கேளுங்கள்",
         "unread": true
       },
+      "listen.confirm.saving": {
+        "en": "One moment…",
+        "to": "ஒரு நிமிடம் காத்திருங்கள்…",
+        "unread": true
+      },
+      "check.too_long": {
+        "en": "It is kept, but too long to share for now.",
+        "to": "இது சேமிக்கப்பட்டுள்ளது, ஆனால் இப்போது பகிர்வதற்கு மிக நீளமாக உள்ளது.",
+        "unread": true
+      },
+      "safety.things.post": {
+        "en": "Something that was shared",
+        "to": "பகிரப்பட்ட ஒன்று",
+        "unread": true
+      },
+      "safety.things.letter": {
+        "en": "A letter",
+        "to": "ஒரு கடிதம்",
+        "unread": true
+      },
+      "safety.things.memory": {
+        "en": "A memory",
+        "to": "ஒரு நினைவு",
+        "unread": true
+      },
+      "safety.things.turn": {
+        "en": "A question, a story or a reply",
+        "to": "ஒரு கேள்வி, ஒரு கதை அல்லது ஒரு பதில்",
+        "unread": true
+      },
+      "safety.things.person": {
+        "en": "A name or a picture of somebody",
+        "to": "ஒருவரின் பெயர் அல்லது புகைப்படம்",
+        "unread": true
+      },
+      "safety.things.circle": {
+        "en": "The name of a circle",
+        "to": "ஒரு வட்டத்தின் பெயர்",
+        "unread": true
+      },
+      "safety.things.thread": {
+        "en": "A title",
+        "to": "தலைப்பு",
+        "unread": true
+      },
+      "safety.things.tag": {
+        "en": "What somebody is called in a circle",
+        "to": "வட்டத்தில் ஒருவர் எப்படி அழைக்கப்படுகிறார்",
+        "unread": true
+      },
+      "safety.trouble.too_many_tries": {
+        "en": "That is all for today. Please come back tomorrow.",
+        "to": "இன்றைக்கு இவ்வளவுதான். தயவுசெய்து நாளைக்கு வாருங்கள்.",
+        "unread": true
+      },
+      "safety.trouble.offline": {
+        "en": "No connection. Please try again.",
+        "to": "இணைய இணைப்பு இல்லை. தயவுசெய்து மீண்டும் முயற்சிக்கவும்.",
+        "unread": true
+      },
+      "safety.trouble.signed_out": {
+        "en": "You were signed out. Sign in below, and try again.",
+        "to": "நீங்கள் கணக்கிலிருந்து வெளியேறிவிட்டீர்கள். கீழே உள்ள பகுதியில் உள்நுழைந்து, மீண்டும் முயற்சி செய்யுங்கள்.",
+        "unread": true
+      },
+      "safety.trouble.not_found": {
+        "en": "It isn't here any more.",
+        "to": "இது இனி இங்கே இல்லை.",
+        "unread": true
+      },
+      "safety.trouble.failed": {
+        "en": "That didn't work. Please try again in a moment.",
+        "to": "இது வேலை செய்யவில்லை. தயவுசெய்து சிறிது நேரம் கழித்து மீண்டும் முயற்சிக்கவும்.",
+        "unread": true
+      },
+      "report.open": {
+        "en": "Something is wrong here",
+        "to": "இங்கே ஏதோ தவறு உள்ளது",
+        "unread": true
+      },
+      "reports.title": {
+        "en": "What you reported",
+        "to": "நீங்கள் புகாரளித்தவை",
+        "unread": true
+      },
+      "reports.none": {
+        "en": "You have reported nothing.",
+        "to": "நீங்கள் எதற்கும் புகார் அளிக்கவில்லை.",
+        "unread": true
+      },
+      "blocking.title": {
+        "en": "People you blocked",
+        "to": "நீங்கள் தடுத்தவர்கள்",
+        "unread": true
+      },
+      "blocking.none": {
+        "en": "You have blocked nobody.",
+        "to": "நீங்கள் யாரையும் தடுக்கவில்லை.",
+        "unread": true
+      },
+      "blocking.did.blocked": {
+        "en": "Blocked.",
+        "to": "தடுக்கப்பட்டது.",
+        "unread": true
+      },
+      "blocking.did.unblocked": {
+        "en": "Unblocked.",
+        "to": "தடை நீக்கப்பட்டது.",
+        "unread": true
+      },
+      "calm.title": {
+        "en": "It opens soon",
+        "to": "விரைவில் திறக்கும்",
+        "unread": true
+      },
+      "calm.opens": {
+        "en": "Opens at {time}",
+        "to": "{time} மணிக்குத் திறக்கும்",
+        "unread": true
+      },
+      "calm.opensIn": {
+        "en": "Opens at {time} in {circle}",
+        "to": "{circle} வட்டத்தில் {time} மணிக்குத் திறக்கும்",
+        "unread": true
+      },
+      "calm.stopping": {
+        "en": "One moment…",
+        "to": "ஒரு நிமிடம் காத்திருங்கள்…",
+        "unread": true
+      },
+      "calm.stopped.gone": {
+        "en": "It isn't here any more.",
+        "to": "இது இனி இங்கே இல்லை.",
+        "unread": true
+      },
+      "calm.link": {
+        "en": "It opens at {time}. Send the link after that.",
+        "to": "இது {time} மணிக்குத் திறக்கும். அதற்குப் பிறகு லிங்கை அனுப்புங்கள்.",
+        "unread": true
+      },
+      "calm.gone.title": {
+        "en": "This isn't here any more",
+        "to": "இது இனி இங்கே இல்லை",
+        "unread": true
+      },
+      "calm.gone.text": {
+        "en": "That can happen. There is nothing you need to do.",
+        "to": "இது நடக்கலாம். நீங்கள் எதுவும் செய்யத் தேவையில்லை.",
+        "unread": true
+      },
+      "night.title": {
+        "en": "Good night, {name}",
+        "to": "இனிய இரவு, {name}",
+        "unread": true
+      },
+      "night.text": {
+        "en": "The stories are sleeping now.",
+        "to": "கதைகள் இப்போது தூங்கிக் கொண்டிருக்கின்றன.",
+        "unread": true
+      },
+      "night.adult": {
+        "en": "For a grown-up",
+        "to": "பெரியவர்களுக்காக",
+        "unread": true
+      },
+      "phones.title": {
+        "en": "{name} has your phone now",
+        "to": "{name} இப்போது உங்கள் போனை வைத்திருக்கிறார்",
+        "unread": true
+      },
+      "phones.until": {
+        "en": "Until {time}",
+        "to": "{time} வரை",
+        "unread": true
+      },
+      "phones.noLimit": {
+        "en": "Without a time limit",
+        "to": "நேரக் கட்டுப்பாடு இல்லாமல்",
+        "unread": true
+      },
+      "phones.end": {
+        "en": "End it now",
+        "to": "இப்போதே முடித்துவிடுங்கள்",
+        "unread": true
+      },
+      "phones.trouble.offline": {
+        "en": "No connection. Please try again once you are online.",
+        "to": "இணைய இணைப்பு இல்லை. தயவுசெய்து ஆன்லைனில் வந்த பிறகு மீண்டும் முயற்சிக்கவும்.",
+        "unread": true
+      },
+      "phones.trouble.signed_out": {
+        "en": "You were signed out. Please load this page again.",
+        "to": "நீங்கள் கணக்கிலிருந்து வெளியேறிவிட்டீர்கள். தயவுசெய்து இந்தப் பக்கத்தை மீண்டும் ஏற்றவும்.",
+        "unread": true
+      },
+      "phones.trouble.not_found": {
+        "en": "That isn't possible here any more.",
+        "to": "இங்கே இது இனி சாத்தியமில்லை.",
+        "unread": true
+      },
+      "phones.trouble.failed": {
+        "en": "That didn't work. Please try again in a moment.",
+        "to": "இது வேலை செய்யவில்லை. தயவுசெய்து சிறிது நேரம் கழித்து மீண்டும் முயற்சிக்கவும்.",
+        "unread": true
+      },
+      "places.is.without_children": {
+        "en": "This is a circle without children.",
+        "to": "இது குழந்தைகள் இல்லாத ஒரு வட்டம்.",
+        "unread": true
+      },
+      "places.notMine": {
+        "en": "You are not in this circle yourself.",
+        "to": "நீங்கள் இந்த வட்டத்தில் இல்லை.",
+        "unread": true
+      },
+      "places.whose.invite": {
+        "en": "Invite somebody",
+        "to": "ஒருவரை அழையுங்கள்",
+        "unread": true
+      },
+      "places.trouble.offline": {
+        "en": "No connection. Please try again once you are online.",
+        "to": "இணைய இணைப்பு இல்லை. தயவுசெய்து ஆன்லைனில் வந்த பிறகு மீண்டும் முயற்சிக்கவும்.",
+        "unread": true
+      },
+      "places.trouble.signed_out": {
+        "en": "You were signed out. Please load this page again.",
+        "to": "நீங்கள் கணக்கிலிருந்து வெளியேறிவிட்டீர்கள். தயவுசெய்து இந்தப் பக்கத்தை மீண்டும் ஏற்றவும்.",
+        "unread": true
+      },
+      "places.trouble.not_found": {
+        "en": "That isn't possible here any more.",
+        "to": "இங்கே இது இனி சாத்தியமில்லை.",
+        "unread": true
+      },
+      "places.trouble.failed": {
+        "en": "That didn't work. Please try again in a moment.",
+        "to": "இது வேலை செய்யவில்லை. தயவுசெய்து சிறிது நேரம் கழித்து மீண்டும் முயற்சிக்கவும்.",
+        "unread": true
+      },
+      "places.trouble.without_children": {
+        "en": "That is a circle without children now.",
+        "to": "இது இப்போது குழந்தைகள் இல்லாத வட்டம்.",
+        "unread": true
+      },
+      "places.trouble.asked_enough": {
+        "en": "You have asked enough people in this circle.",
+        "to": "இந்த வட்டத்தில் நீங்கள் போதுமான நபர்களிடம் கேட்டுவிட்டீர்கள்.",
+        "unread": true
+      },
+      "parents.title": {
+        "en": "Who looks after them",
+        "to": "அவர்களைப் பராமரிப்பவர் யார்",
+        "unread": true
+      },
+      "parents.asked": {
+        "en": "{who} has been asked.",
+        "to": "{who} அவர்களிடம் கேட்கப்பட்டது.",
+        "unread": true
+      },
+      "request.closed": {
+        "en": "A circle that is closed for now",
+        "to": "தற்காலிகமாக மூடப்பட்டிருக்கும் வட்டம்",
+        "unread": true
+      },
+      "request.refused": {
+        "en": "That is answered.",
+        "to": "அதற்குப் பதில் சொல்லப்பட்டுவிட்டது.",
+        "unread": true
+      },
+      "request.trouble.offline": {
+        "en": "No connection. Please try again once you are online.",
+        "to": "இணைய இணைப்பு இல்லை. தயவுசெய்து ஆன்லைனில் வந்த பிறகு மீண்டும் முயற்சிக்கவும்.",
+        "unread": true
+      },
+      "request.trouble.signed_out": {
+        "en": "You were signed out. Please load this page again.",
+        "to": "நீங்கள் கணக்கிலிருந்து வெளியேறிவிட்டீர்கள். தயவுசெய்து இந்தப் பக்கத்தை மீண்டும் ஏற்றவும்.",
+        "unread": true
+      },
+      "request.trouble.not_found": {
+        "en": "That isn't possible here any more.",
+        "to": "இங்கே இது இனி சாத்தியமில்லை.",
+        "unread": true
+      },
+      "request.trouble.failed": {
+        "en": "That didn't work. Please try again in a moment.",
+        "to": "இது வேலை செய்யவில்லை. தயவுசெய்து சிறிது நேரம் கழித்து மீண்டும் முயற்சிக்கவும்.",
+        "unread": true
+      },
+      "request.trouble.look_again": {
+        "en": "Something has changed. Please look once more.",
+        "to": "ஏதோ ஒன்று மாறியுள்ளது. தயவுசெய்து மீண்டும் ஒருமுறை பாருங்கள்.",
+        "unread": true
+      },
+      "whose.thanks": {
+        "en": "Thank you for telling us.",
+        "to": "எங்களுக்குச் சொன்னதற்கு நன்றி.",
+        "unread": true
+      },
+      "whose.trouble.offline": {
+        "en": "No connection. Please try again once you are online.",
+        "to": "இணைய இணைப்பு இல்லை. தயவுசெய்து ஆன்லைனில் வந்த பிறகு மீண்டும் முயற்சிக்கவும்.",
+        "unread": true
+      },
+      "whose.trouble.signed_out": {
+        "en": "You were signed out. Please load this page again.",
+        "to": "நீங்கள் கணக்கிலிருந்து வெளியேறிவிட்டீர்கள். தயவுசெய்து இந்தப் பக்கத்தை மீண்டும் ஏற்றவும்.",
+        "unread": true
+      },
+      "whose.trouble.not_found": {
+        "en": "This question is gone.",
+        "to": "இந்தக் கேள்வி இப்போது இல்லை.",
+        "unread": true
+      },
+      "whose.trouble.failed": {
+        "en": "That didn't work. Please try again in a moment.",
+        "to": "இது வேலை செய்யவில்லை. தயவுசெய்து சிறிது நேரம் கழித்து மீண்டும் முயற்சிக்கவும்.",
+        "unread": true
+      },
+      "newHere.title": {
+        "en": "{who} is new in {circle}",
+        "to": "{who} என்பவர் {circle} வட்டத்தில் புதியவர்",
+        "unread": true
+      },
+      "newHere.thanks": {
+        "en": "Thank you.",
+        "to": "நன்றி.",
+        "unread": true
+      },
+      "newHere.more": {
+        "en": "More people are new",
+        "to": "மேலும் புதியவர்கள்",
+        "unread": true
+      },
+      "newHere.trouble.offline": {
+        "en": "No connection. Please try again once you are online.",
+        "to": "இணைய இணைப்பு இல்லை. தயவுசெய்து ஆன்லைனில் வந்த பிறகு மீண்டும் முயற்சிக்கவும்.",
+        "unread": true
+      },
+      "newHere.trouble.signed_out": {
+        "en": "You were signed out. Please load this page again.",
+        "to": "நீங்கள் கணக்கிலிருந்து வெளியேறிவிட்டீர்கள். தயவுசெய்து இந்தப் பக்கத்தை மீண்டும் ஏற்றவும்.",
+        "unread": true
+      },
+      "newHere.trouble.not_found": {
+        "en": "That isn't possible here any more.",
+        "to": "இங்கே இது இனி சாத்தியமில்லை.",
+        "unread": true
+      },
+      "newHere.trouble.failed": {
+        "en": "That didn't work. Please try again in a moment.",
+        "to": "இது வேலை செய்யவில்லை. தயவுசெய்து சிறிது நேரம் கழித்து மீண்டும் முயற்சிக்கவும்.",
+        "unread": true
+      },
+      "newHere.trouble.look_again": {
+        "en": "Something has changed. Please look once more.",
+        "to": "ஏதோ ஒன்று மாறியுள்ளது. தயவுசெய்து மீண்டும் ஒருமுறை பாருங்கள்.",
+        "unread": true
+      },
+      "notYet.toChild": {
+        "en": "Go to {name}'s page",
+        "to": "{name} அவர்களின் பக்கத்திற்குச் செல்லுங்கள்",
+        "unread": true
+      },
+      "deletedCircles.title": {
+        "en": "Deleted circles",
+        "to": "நீக்கப்பட்ட வட்டங்கள்",
+        "unread": true
+      },
+      "deletedCircles.none": {
+        "en": "There is no deleted circle that you can bring back.",
+        "to": "நீங்கள் மீண்டும் கொண்டுவரக்கூடிய நீக்கப்பட்ட வட்டம் எதுவும் இல்லை.",
+        "unread": true
+      },
+      "deletedCircles.done": {
+        "en": "{circle} is back",
+        "to": "{circle} மீண்டும் வந்துவிட்டது",
+        "unread": true
+      },
+      "deletedCircles.trouble.too_many_circles": {
+        "en": "You are in as many circles as one person can be. Leave one, and then bring this one back.",
+        "to": "ஒருவர் இருக்கக்கூடிய அதிகபட்ச வட்டங்களில் நீங்கள் ஏற்கனவே இருக்கிறீர்கள். ஒரு வட்டத்தை விட்டு வெளியேறுங்கள், பிறகு இதை மீண்டும் கொண்டு வாருங்கள்.",
+        "unread": true
+      },
+      "deletedCircles.trouble.signed_out": {
+        "en": "You were signed out. Please load this page again.",
+        "to": "நீங்கள் கணக்கிலிருந்து வெளியேறிவிட்டீர்கள். தயவுசெய்து இந்தப் பக்கத்தை மீண்டும் ஏற்றவும்.",
+        "unread": true
+      },
+      "deletedCircles.trouble.failed": {
+        "en": "That didn't work. Please try again in a moment.",
+        "to": "இது வேலை செய்யவில்லை. தயவுசெய்து சிறிது நேரம் கழித்து மீண்டும் முயற்சிக்கவும்.",
+        "unread": true
+      },
+      "takenDown.take.trouble.offline": {
+        "en": "No connection. Please try again once you are online.",
+        "to": "இணைய இணைப்பு இல்லை. தயவுசெய்து ஆன்லைனில் வந்த பிறகு மீண்டும் முயற்சிக்கவும்.",
+        "unread": true
+      },
+      "takenDown.take.trouble.signed_out": {
+        "en": "You were signed out. Please load this page again.",
+        "to": "நீங்கள் கணக்கிலிருந்து வெளியேறிவிட்டீர்கள். தயவுசெய்து இந்தப் பக்கத்தை மீண்டும் ஏற்றவும்.",
+        "unread": true
+      },
+      "takenDown.take.trouble.not_found": {
+        "en": "It isn't there any more.",
+        "to": "அது இனி இங்கே இல்லை.",
+        "unread": true
+      },
+      "takenDown.take.trouble.too_many_tries": {
+        "en": "That is as much as one can do in a day. Please try again tomorrow.",
+        "to": "ஒரு நாளில் செய்யக்கூடிய அளவு முடிந்துவிட்டது. தயவுசெய்து நாளை மீண்டும் முயற்சிக்கவும்.",
+        "unread": true
+      },
+      "takenDown.take.trouble.failed": {
+        "en": "That didn't work. Please try again in a moment.",
+        "to": "இது வேலை செய்யவில்லை. தயவுசெய்து சிறிது நேரம் கழித்து மீண்டும் முயற்சிக்கவும்.",
+        "unread": true
+      },
+      "takenDown.story.title": {
+        "en": "Stories hidden here",
+        "to": "இங்கே மறைக்கப்பட்ட கதைகள்",
+        "unread": true
+      },
+      "takenDown.story.from": {
+        "en": "A story from {name}",
+        "to": "{name} அவர்களிடமிருந்து ஒரு கதை",
+        "unread": true
+      },
+      "takenDown.story.trouble.offline": {
+        "en": "No connection. Please try again once you are online.",
+        "to": "இணைய இணைப்பு இல்லை. தயவுசெய்து ஆன்லைனில் வந்த பிறகு மீண்டும் முயற்சிக்கவும்.",
+        "unread": true
+      },
+      "takenDown.story.trouble.signed_out": {
+        "en": "You were signed out. Please load this page again.",
+        "to": "நீங்கள் கணக்கிலிருந்து வெளியேறிவிட்டீர்கள். தயவுசெய்து இந்தப் பக்கத்தை மீண்டும் ஏற்றவும்.",
+        "unread": true
+      },
+      "takenDown.story.trouble.not_found": {
+        "en": "It isn't there any more.",
+        "to": "அது இனி இங்கே இல்லை.",
+        "unread": true
+      },
+      "takenDown.story.trouble.too_many_tries": {
+        "en": "That is as much as one can do in a day. Please try again tomorrow.",
+        "to": "ஒரு நாளில் செய்யக்கூடிய அளவு முடிந்துவிட்டது. தயவுசெய்து நாளை மீண்டும் முயற்சிக்கவும்.",
+        "unread": true
+      },
+      "takenDown.story.trouble.failed": {
+        "en": "That didn't work. Please try again in a moment.",
+        "to": "இது வேலை செய்யவில்லை. தயவுசெய்து சிறிது நேரம் கழித்து மீண்டும் முயற்சிக்கவும்.",
+        "unread": true
+      },
+      "takenDown.list.title": {
+        "en": "What you took out",
+        "to": "நீங்கள் வட்டத்திலிருந்து எடுத்தவை",
+        "unread": true
+      },
+      "takenDown.list.none": {
+        "en": "You have taken nothing out.",
+        "to": "நீங்கள் எதையும் எடுக்கவில்லை.",
+        "unread": true
+      },
+      "takenDown.list.post": {
+        "en": "A post from {name}",
+        "to": "{name} அவர்களிடமிருந்து ஒரு பதிவு",
+        "unread": true
+      },
+      "takenDown.list.memory": {
+        "en": "A memory from {name}",
+        "to": "{name} அவர்களிடமிருந்து ஒரு நினைவு",
+        "unread": true
+      },
+      "takenDown.list.put": {
+        "en": "All right",
+        "to": "சரி",
+        "unread": true
+      },
+      "takenDown.list.trouble.offline": {
+        "en": "No connection. Please try again once you are online.",
+        "to": "இணைய இணைப்பு இல்லை. தயவுசெய்து ஆன்லைனில் வந்த பிறகு மீண்டும் முயற்சிக்கவும்.",
+        "unread": true
+      },
+      "takenDown.list.trouble.signed_out": {
+        "en": "You were signed out. Please load this page again.",
+        "to": "நீங்கள் கணக்கிலிருந்து வெளியேறிவிட்டீர்கள். தயவுசெய்து இந்தப் பக்கத்தை மீண்டும் ஏற்றவும்.",
+        "unread": true
+      },
+      "takenDown.list.trouble.not_found": {
+        "en": "It isn't there any more.",
+        "to": "அது இனி இங்கே இல்லை.",
+        "unread": true
+      },
+      "takenDown.list.trouble.too_many_tries": {
+        "en": "That is as much as one can do in a day. Please try again tomorrow.",
+        "to": "ஒரு நாளில் செய்யக்கூடிய அளவு முடிந்துவிட்டது. தயவுசெய்து நாளை மீண்டும் முயற்சிக்கவும்.",
+        "unread": true
+      },
+      "takenDown.list.trouble.failed": {
+        "en": "That didn't work. Please try again in a moment.",
+        "to": "இது வேலை செய்யவில்லை. தயவுசெய்து சிறிது நேரம் கழித்து மீண்டும் முயற்சிக்கவும்.",
+        "unread": true
+      },
+      "takenDown.mine.trouble.offline": {
+        "en": "No connection. Please try again once you are online.",
+        "to": "இணைய இணைப்பு இல்லை. தயவுசெய்து ஆன்லைனில் வந்த பிறகு மீண்டும் முயற்சிக்கவும்.",
+        "unread": true
+      },
+      "takenDown.mine.trouble.signed_out": {
+        "en": "You were signed out. Please load this page again.",
+        "to": "நீங்கள் கணக்கிலிருந்து வெளியேறிவிட்டீர்கள். தயவுசெய்து இந்தப் பக்கத்தை மீண்டும் ஏற்றவும்.",
+        "unread": true
+      },
+      "takenDown.mine.trouble.not_found": {
+        "en": "It isn't there any more.",
+        "to": "அது இனி இங்கே இல்லை.",
+        "unread": true
+      },
+      "takenDown.mine.trouble.too_many_tries": {
+        "en": "That is as much as one can do in a day. Please try again tomorrow.",
+        "to": "ஒரு நாளில் செய்யக்கூடிய அளவு முடிந்துவிட்டது. தயவுசெய்து நாளை மீண்டும் முயற்சிக்கவும்.",
+        "unread": true
+      },
+      "takenDown.mine.trouble.failed": {
+        "en": "That didn't work. Please try again in a moment.",
+        "to": "இது வேலை செய்யவில்லை. தயவுசெய்து சிறிது நேரம் கழித்து மீண்டும் முயற்சிக்கவும்.",
+        "unread": true
+      },
       "comeBack.open": {
         "en": "I have a recovery code",
         "to": "என்னிடம் மீட்பு குறியீடு உள்ளது",
@@ -4534,7 +5204,7 @@
       },
       "comeBack.hint": {
         "en": "This phone then opens your account, and every other phone is signed out.",
-        "to": "இந்த போன் உங்கள் கணக்கைத் திறக்கும், மற்ற எல்லா போன்களும் வெளியேற்றப்படும்.",
+        "to": "இந்தப் போன் உங்கள் கணக்கைத் திறக்கும், மற்ற எல்லா போன்களும் கணக்கிலிருந்து வெளியேறிவிடும்.",
         "unread": true
       },
       "comeBack.go": {
@@ -4649,7 +5319,7 @@
       },
       "closeAccount.trouble.signed_out": {
         "en": "You were signed out. Please load this page again.",
-        "to": "நீங்கள் வெளியேற்றப்பட்டீர்கள். தயவுசெய்து இந்தப் பக்கத்தை மீண்டும் ஏற்றவும்.",
+        "to": "நீங்கள் கணக்கிலிருந்து வெளியேறிவிட்டீர்கள். தயவுசெய்து இந்தப் பக்கத்தை மீண்டும் ஏற்றவும்.",
         "unread": true
       },
       "closeAccount.trouble.not_found": {
@@ -4674,7 +5344,7 @@
       },
       "care.runs": {
         "en": "Runs this circle",
-        "to": "இந்தக் குழுவை நிர்வகிக்கிறீர்கள்",
+        "to": "இந்த வட்டத்தை நிர்வகிக்கிறார்கள்",
         "unread": true
       },
       "care.notJoined": {
@@ -4694,7 +5364,7 @@
       },
       "care.letRun.text": {
         "en": "{name} can then invite people, take people out and delete this circle, just as you can.",
-        "to": "உங்களைப் போலவே {name} அவர்களாலும் ஆட்களை அழைக்கவும், நீக்கவும் மற்றும் இந்தக் குழுவை அழிக்கவும் முடியும்.",
+        "to": "உங்களைப் போலவே {name} அவர்களாலும் ஆட்களை அழைக்கவும், நீக்கவும் மற்றும் இந்த வட்டத்தை அழிக்கவும் முடியும்.",
         "unread": true
       },
       "care.letRun.yes": {
@@ -4719,7 +5389,7 @@
       },
       "care.stopRunning.text": {
         "en": "{name} stays in the circle. Invitations and private links from {name} stop working.",
-        "to": "{name} அவர்கள் குழுவில் இருப்பார்கள். ஆனால் {name} அவர்கள் அனுப்பிய அழைப்புகளும் பிரைவேட் லிங்க்குகளும் இனி வேலை செய்யாது.",
+        "to": "{name} அவர்கள் வட்டத்தில் இருப்பார்கள். ஆனால் {name} அவர்கள் அனுப்பிய அழைப்புகளும் பிரைவேட் லிங்க்குகளும் இனி வேலை செய்யாது.",
         "unread": true
       },
       "care.stopRunning.yes": {
@@ -4739,7 +5409,7 @@
       },
       "care.takeOut.title": {
         "en": "Take {name} out of {circle}?",
-        "to": "{name} அவர்களை {circle} குழுவிலிருந்து நீக்க வேண்டுமா?",
+        "to": "{name} அவர்களை {circle} வட்டத்திலிருந்து நீக்க வேண்டுமா?",
         "unread": true
       },
       "care.takeOut.text": {
@@ -4759,12 +5429,12 @@
       },
       "care.leave.open": {
         "en": "Leave this circle",
-        "to": "இந்தக் குழுவிலிருந்து வெளியேறுங்கள்",
+        "to": "இந்த வட்டத்திலிருந்து வெளியேறுங்கள்",
         "unread": true
       },
       "care.leave.title": {
         "en": "Leave {circle}?",
-        "to": "{circle} குழுவிலிருந்து வெளியேற வேண்டுமா?",
+        "to": "{circle} வட்டத்திலிருந்து வெளியேற வேண்டுமா?",
         "unread": true
       },
       "care.leave.text": {
@@ -4784,7 +5454,7 @@
       },
       "care.leave.left": {
         "en": "You have left {circle}.",
-        "to": "நீங்கள் {circle} குழுவிலிருந்து வெளியேறிவிட்டீர்கள்.",
+        "to": "நீங்கள் {circle} வட்டத்திலிருந்து வெளியேறிவிட்டீர்கள்.",
         "unread": true
       },
       "care.invited.title": {
@@ -4809,7 +5479,7 @@
       },
       "care.name.label": {
         "en": "Name of this circle",
-        "to": "இந்தக் குழுவின் பெயர்",
+        "to": "இந்த வட்டத்தின் பெயர்",
         "unread": true
       },
       "care.name.save": {
@@ -4829,17 +5499,17 @@
       },
       "care.trouble.nobody_else_runs": {
         "en": "Nobody else runs this circle. Let somebody else run it first, or delete it.",
-        "to": "இந்தக் குழுவை நிர்வகிக்க வேறு யாரும் இல்லை. முதலில் வேறொருவரை நிர்வகிக்க அனுமதியுங்கள், அல்லது இதை அழித்துவிடுங்கள்.",
+        "to": "இந்த வட்டத்தை நிர்வகிக்க வேறு யாரும் இல்லை. முதலில் வேறொருவரை நிர்வகிக்க அனுமதியுங்கள், அல்லது இதை அழித்துவிடுங்கள்.",
         "unread": true
       },
       "care.trouble.five_run_it": {
         "en": "Five people run this circle already. There can't be more.",
-        "to": "ஐந்து பேர் ஏற்கனவே இந்தக் குழுவை நிர்வகிக்கிறார்கள். அதற்கு மேல் முடியாது.",
+        "to": "ஐந்து பேர் ஏற்கனவே இந்த வட்டத்தை நிர்வகிக்கிறார்கள். அதற்கு மேல் முடியாது.",
         "unread": true
       },
       "care.trouble.not_joined": {
         "en": "Only somebody who has joined can run a circle.",
-        "to": "குழுவில் சேர்ந்தவர்கள் மட்டுமே அதை நிர்வகிக்க முடியும்.",
+        "to": "வட்டத்தில் சேர்ந்தவர்கள் மட்டுமே அதை நிர்வகிக்க முடியும்.",
         "unread": true
       },
       "care.trouble.offline": {
@@ -4849,7 +5519,7 @@
       },
       "care.trouble.signed_out": {
         "en": "You were signed out. Please load this page again.",
-        "to": "நீங்கள் வெளியேற்றப்பட்டீர்கள். தயவுசெய்து இந்தப் பக்கத்தை மீண்டும் ஏற்றவும்.",
+        "to": "நீங்கள் கணக்கிலிருந்து வெளியேறிவிட்டீர்கள். தயவுசெய்து இந்தப் பக்கத்தை மீண்டும் ஏற்றவும்.",
         "unread": true
       },
       "care.trouble.not_found": {
@@ -4895,6 +5565,76 @@
       "deleteMine.done": {
         "en": "It is deleted.",
         "to": "இது நீக்கப்பட்டது.",
+        "unread": true
+      },
+      "justMe.title": {
+        "en": "Just me",
+        "to": "எனக்கு மட்டும்",
+        "unread": true
+      },
+      "justMe.you": {
+        "en": "You",
+        "to": "நீங்கள்",
+        "unread": true
+      },
+      "justMe.text": {
+        "en": "Your journal, your memories, and what you added from your circles.",
+        "to": "உங்கள் நாட்குறிப்பு, உங்கள் நினைவுகள், உங்கள் வட்டங்களிலிருந்து நீங்கள் சேர்த்தவை.",
+        "unread": true
+      },
+      "justMe.none": {
+        "en": "Nothing is here yet.",
+        "to": "இங்கே இன்னும் எதுவும் இல்லை.",
+        "unread": true
+      },
+      "justMe.add": {
+        "en": "Add to Just me",
+        "to": "‘எனக்கு மட்டும்’ பக்கத்தில் சேருங்கள்",
+        "unread": true
+      },
+      "justMe.adding": {
+        "en": "One moment…",
+        "to": "ஒரு நிமிடம் காத்திருங்கள்…",
+        "unread": true
+      },
+      "justMe.takeOut": {
+        "en": "Take it out of Just me",
+        "to": "‘எனக்கு மட்டும்’ பக்கத்திலிருந்து எடுங்கள்",
+        "unread": true
+      },
+      "justMe.from": {
+        "en": "From {circles}",
+        "to": "{circles} வட்டத்திலிருந்து",
+        "unread": true
+      },
+      "justMe.alsoIn": {
+        "en": "Also in {circles}",
+        "to": "{circles} வட்டத்திலும் இருக்கிறது",
+        "unread": true
+      },
+      "justMe.inNone": {
+        "en": "In none of your circles now",
+        "to": "இப்போது உங்கள் வட்டங்கள் எதிலும் இல்லை",
+        "unread": true
+      },
+      "justMe.trouble.offline": {
+        "en": "No connection. Please try again.",
+        "to": "இணைய இணைப்பு இல்லை. தயவுசெய்து மீண்டும் முயற்சிக்கவும்.",
+        "unread": true
+      },
+      "justMe.trouble.signed_out": {
+        "en": "You were signed out. Please load this page again.",
+        "to": "நீங்கள் கணக்கிலிருந்து வெளியேறிவிட்டீர்கள். தயவுசெய்து இந்தப் பக்கத்தை மீண்டும் ஏற்றவும்.",
+        "unread": true
+      },
+      "justMe.trouble.not_found": {
+        "en": "It isn't here any more.",
+        "to": "இது இப்போது இங்கே இல்லை.",
+        "unread": true
+      },
+      "justMe.trouble.failed": {
+        "en": "That didn't work. Please try again in a moment.",
+        "to": "இது வேலை செய்யவில்லை. தயவுசெய்து சிறிது நேரம் கழித்து மீண்டும் முயற்சிக்கவும்.",
         "unread": true
       },
       "naming.call.open": {
@@ -4944,7 +5684,7 @@
       },
       "naming.is.signed_out": {
         "en": "You were signed out. Please load this page again.",
-        "to": "நீங்கள் வெளியேற்றப்பட்டீர்கள். தயவுசெய்து இந்தப் பக்கத்தை மீண்டும் ஏற்றவும்.",
+        "to": "நீங்கள் கணக்கிலிருந்து வெளியேறிவிட்டீர்கள். தயவுசெய்து இந்தப் பக்கத்தை மீண்டும் ஏற்றவும்.",
         "unread": true
       },
       "naming.is.not_found": {
@@ -5024,7 +5764,7 @@
       },
       "ourWords.trouble.signed_out": {
         "en": "You were signed out. Please load this page again.",
-        "to": "நீங்கள் வெளியேற்றப்பட்டீர்கள். தயவுசெய்து இந்தப் பக்கத்தை மீண்டும் ஏற்றவும்.",
+        "to": "நீங்கள் கணக்கிலிருந்து வெளியேறிவிட்டீர்கள். தயவுசெய்து இந்தப் பக்கத்தை மீண்டும் ஏற்றவும்.",
         "unread": true
       },
       "ourWords.trouble.not_found": {
@@ -5074,7 +5814,7 @@
       },
       "privateLink.trouble.signed_out": {
         "en": "You were signed out. Please load this page again.",
-        "to": "நீங்கள் வெளியேற்றப்பட்டீர்கள். தயவுசெய்து இந்தப் பக்கத்தை மீண்டும் ஏற்றவும்.",
+        "to": "நீங்கள் கணக்கிலிருந்து வெளியேறிவிட்டீர்கள். தயவுசெய்து இந்தப் பக்கத்தை மீண்டும் ஏற்றவும்.",
         "unread": true
       },
       "privateLink.trouble.not_found": {
@@ -5164,7 +5904,7 @@
       },
       "puppets.trouble.signed_out": {
         "en": "You were signed out. Please load this page again.",
-        "to": "நீங்கள் வெளியேற்றப்பட்டீர்கள். தயவுசெய்து இந்தப் பக்கத்தை மீண்டும் ஏற்றவும்.",
+        "to": "நீங்கள் கணக்கிலிருந்து வெளியேறிவிட்டீர்கள். தயவுசெய்து இந்தப் பக்கத்தை மீண்டும் ஏற்றவும்.",
         "unread": true
       },
       "puppets.trouble.not_found": {
@@ -5224,7 +5964,7 @@
       },
       "sayTo.trouble.signed_out": {
         "en": "You were signed out. Sign in, and it goes. What you said is still here.",
-        "to": "நீங்கள் வெளியேற்றப்பட்டீர்கள். உள்நுழையுங்கள், பிறகு இது செல்லும். நீங்கள் சொன்னது இன்னும் இங்கே இருக்கிறது.",
+        "to": "நீங்கள் கணக்கிலிருந்து வெளியேறிவிட்டீர்கள். உள்நுழையுங்கள், பிறகு இது செல்லும். நீங்கள் சொன்னது இன்னும் இங்கே இருக்கிறது.",
         "unread": true
       },
       "sayTo.trouble.check_needed": {
@@ -5302,6 +6042,11 @@
         "to": "இப்போது வேண்டாம்",
         "unread": true
       },
+      "titling.check.too_long": {
+        "en": "That is too long to show.",
+        "to": "காட்டுவதற்கு இது மிக நீளமாக உள்ளது.",
+        "unread": true
+      },
       "titling.is.working": {
         "en": "Saving…",
         "to": "சேமிக்கப்படுகிறது…",
@@ -5329,7 +6074,7 @@
       },
       "titling.is.signed_out": {
         "en": "You were signed out. Please load this page again.",
-        "to": "நீங்கள் வெளியேற்றப்பட்டீர்கள். தயவுசெய்து இந்தப் பக்கத்தை மீண்டும் ஏற்றவும்.",
+        "to": "நீங்கள் கணக்கிலிருந்து வெளியேறிவிட்டீர்கள். தயவுசெய்து இந்தப் பக்கத்தை மீண்டும் ஏற்றவும்.",
         "unread": true
       },
       "titling.is.not_found": {
@@ -5338,76 +6083,6 @@
         "unread": true
       },
       "titling.is.failed": {
-        "en": "That didn't work. Please try again in a moment.",
-        "to": "இது வேலை செய்யவில்லை. தயவுசெய்து சிறிது நேரம் கழித்து மீண்டும் முயற்சிக்கவும்.",
-        "unread": true
-      },
-      "justMe.title": {
-        "en": "Just me",
-        "to": "எனக்கு மட்டும்",
-        "unread": true
-      },
-      "justMe.you": {
-        "en": "You",
-        "to": "நீங்கள்",
-        "unread": true
-      },
-      "justMe.text": {
-        "en": "Your journal, your memories, and what you added from your circles.",
-        "to": "உங்கள் நாட்குறிப்பு, உங்கள் நினைவுகள், உங்கள் வட்டங்களிலிருந்து நீங்கள் சேர்த்தவை.",
-        "unread": true
-      },
-      "justMe.none": {
-        "en": "Nothing is here yet.",
-        "to": "இங்கே இன்னும் எதுவும் இல்லை.",
-        "unread": true
-      },
-      "justMe.add": {
-        "en": "Add to Just me",
-        "to": "‘எனக்கு மட்டும்’ பக்கத்தில் சேருங்கள்",
-        "unread": true
-      },
-      "justMe.adding": {
-        "en": "One moment…",
-        "to": "ஒரு நிமிடம் காத்திருங்கள்…",
-        "unread": true
-      },
-      "justMe.takeOut": {
-        "en": "Take it out of Just me",
-        "to": "‘எனக்கு மட்டும்’ பக்கத்திலிருந்து எடுங்கள்",
-        "unread": true
-      },
-      "justMe.from": {
-        "en": "From {circles}",
-        "to": "{circles} வட்டத்திலிருந்து",
-        "unread": true
-      },
-      "justMe.alsoIn": {
-        "en": "Also in {circles}",
-        "to": "{circles} வட்டத்திலும் இருக்கிறது",
-        "unread": true
-      },
-      "justMe.inNone": {
-        "en": "In none of your circles now",
-        "to": "இப்போது உங்கள் வட்டங்கள் எதிலும் இல்லை",
-        "unread": true
-      },
-      "justMe.trouble.offline": {
-        "en": "No connection. Please try again.",
-        "to": "இணைய இணைப்பு இல்லை. தயவுசெய்து மீண்டும் முயற்சிக்கவும்.",
-        "unread": true
-      },
-      "justMe.trouble.signed_out": {
-        "en": "You were signed out. Please load this page again.",
-        "to": "நீங்கள் வெளியேற்றப்பட்டீர்கள். தயவுசெய்து இந்தப் பக்கத்தை மீண்டும் ஏற்றவும்.",
-        "unread": true
-      },
-      "justMe.trouble.not_found": {
-        "en": "It isn't here any more.",
-        "to": "இது இப்போது இங்கே இல்லை.",
-        "unread": true
-      },
-      "justMe.trouble.failed": {
         "en": "That didn't work. Please try again in a moment.",
         "to": "இது வேலை செய்யவில்லை. தயவுசெய்து சிறிது நேரம் கழித்து மீண்டும் முயற்சிக்கவும்.",
         "unread": true
@@ -5497,10 +6172,6 @@
         "en": "Your story is safe with us. It is longer than we can share for now, so your family can't hear it yet.",
         "to": null
       },
-      "children.age": {
-        "en": "How old are they?",
-        "to": null
-      },
       "children.trouble.guardian": {
         "en": "Say first that you are the parent or guardian.",
         "to": null
@@ -5517,24 +6188,8 @@
         "en": "You have added as many children as one can. Remove one first.",
         "to": null
       },
-      "children.open": {
-        "en": "Your children",
-        "to": null
-      },
-      "children.title": {
-        "en": "Your children",
-        "to": null
-      },
       "children.text": {
         "en": "Only you see this page.",
-        "to": null
-      },
-      "children.none": {
-        "en": "You have added no child yet.",
-        "to": null
-      },
-      "children.add": {
-        "en": "Add a child",
         "to": null
       },
       "children.noHome": {
@@ -5597,20 +6252,8 @@
         "en": "The nickname, the age and the stories you chose for them are gone. What you shared for them stays yours, without their nickname.",
         "to": null
       },
-      "children.isFor": {
-        "en": "Is it for a child?",
-        "to": null
-      },
       "children.reads": {
         "en": "Whoever gets it reads the nickname {name}. It waits ten minutes before it opens, and you can stop it.",
-        "to": null
-      },
-      "circle.children": {
-        "en": "Children",
-        "to": null
-      },
-      "thing.nothingForYou": {
-        "en": "There is nothing here for you to open yet.",
         "to": null
       },
       "gathering.addSideText": {
@@ -5765,10 +6408,6 @@
         "en": "A person will look at the new ones. Until then, others see the ones from before.",
         "to": null
       },
-      "me.check.too_long": {
-        "en": "That is too long to show.",
-        "to": null
-      },
       "me.ai": {
         "en": "May AI write down and translate what you say?",
         "to": null
@@ -5837,10 +6476,6 @@
         "en": "Not everybody who decides for this child has said yes yet.",
         "to": null
       },
-      "post.trouble.without_children": {
-        "en": "One of these is a circle without children.",
-        "to": null
-      },
       "post.shared.title.held": {
         "en": "Only you see it for now",
         "to": null
@@ -5853,16 +6488,8 @@
         "en": "Yes, it may",
         "to": null
       },
-      "post.nowForChild": {
-        "en": "It opens in ten minutes.",
-        "to": null
-      },
       "post.agree": {
         "en": "I agree. Share it",
-        "to": null
-      },
-      "post.onlyMe.open": {
-        "en": "Keep something for myself",
         "to": null
       },
       "post.onlyMe.signed_out": {
@@ -5871,10 +6498,6 @@
       },
       "post.onlyMe.not_found": {
         "en": "This can't be kept as it is. It may have been kept before and deleted since. Everything is still here.",
-        "to": null
-      },
-      "mine.trouble.look_again": {
-        "en": "Something has changed. Please look once more.",
         "to": null
       },
       "mine.trouble.check_needed": {
@@ -5893,14 +6516,6 @@
         "en": "This story can't go to a child. It has to be told aloud, you have to know the voice, and it has to be gentle.",
         "to": null
       },
-      "shelf.trouble.look_again": {
-        "en": "It has just changed. Please listen to it again.",
-        "to": null
-      },
-      "shelf.chooseOne": {
-        "en": "Put it on a child's shelf",
-        "to": null
-      },
       "shelf.exactly": {
         "en": "This is exactly what {name} gets. Please listen to all of it first. Then you can put it on the shelf.",
         "to": null
@@ -5911,26 +6526,6 @@
       },
       "view.before.text": {
         "en": "{name} sees only the shelf, and can do nothing else here. You need your password or passkey to come back.",
-        "to": null
-      },
-      "view.before.howLong.title": {
-        "en": "For how long?",
-        "to": null
-      },
-      "view.before.howLong.limits.10_minutes": {
-        "en": "10 minutes",
-        "to": null
-      },
-      "view.before.howLong.limits.20_minutes": {
-        "en": "20 minutes",
-        "to": null
-      },
-      "view.before.howLong.limits.30_minutes": {
-        "en": "30 minutes",
-        "to": null
-      },
-      "view.before.howLong.limits.no_limit": {
-        "en": "No limit",
         "to": null
       },
       "view.before.howLong.means": {
@@ -5981,10 +6576,6 @@
         "en": "Only they see it, and they decide whether it stays.",
         "to": null
       },
-      "tag.trouble.without_children": {
-        "en": "This is a circle without children.",
-        "to": null
-      },
       "tag.trouble.child_not_allowed": {
         "en": "That child may not be seen in this circle yet. It needs a yes from everybody who looks after them.",
         "to": null
@@ -6021,36 +6612,12 @@
         "en": "No, leave it",
         "to": null
       },
-      "tag.takeOff.done": {
-        "en": "It is taken off.",
-        "to": null
-      },
-      "tag.takeOff.trouble.offline": {
-        "en": "No connection. Please try again once you are online.",
-        "to": null
-      },
-      "tag.takeOff.trouble.signed_out": {
-        "en": "You were signed out. Please load this page again.",
-        "to": null
-      },
-      "tag.takeOff.trouble.not_found": {
-        "en": "It isn't there any more.",
-        "to": null
-      },
-      "tag.takeOff.trouble.failed": {
-        "en": "That didn't work. Please try again in a moment.",
-        "to": null
-      },
       "ask.trouble.kept_back": {
         "en": "Your child is no longer shown in that circle, so this question stays yours alone. Please ask it anew.",
         "to": null
       },
       "ask.trouble.child_not_allowed": {
         "en": "Not everybody who decides for this child has said yes yet.",
-        "to": null
-      },
-      "ask.trouble.without_children": {
-        "en": "This is a circle without children.",
         "to": null
       },
       "ask.agree": {
@@ -6081,10 +6648,6 @@
         "en": "A person will look at it. Until then the link won't work.",
         "to": null
       },
-      "sent.check.too_long": {
-        "en": "It is kept, but too long to share.",
-        "to": null
-      },
       "listen.confirm.title": {
         "en": "Is this really {name}?",
         "to": null
@@ -6105,10 +6668,6 @@
         "en": "Yes, {name} wrote this",
         "to": null
       },
-      "listen.confirm.saving": {
-        "en": "One moment…",
-        "to": null
-      },
       "listen.confirm.done": {
         "en": "Everybody in the circle can hear this story.",
         "to": null
@@ -6127,10 +6686,6 @@
       },
       "check.disputed": {
         "en": "A person will look at it. Until then it stays with you.",
-        "to": null
-      },
-      "check.too_long": {
-        "en": "It is kept, but too long to share for now.",
         "to": null
       },
       "safety.harm.sexual": {
@@ -6163,62 +6718,6 @@
       },
       "safety.harm.other": {
         "en": "Something else",
-        "to": null
-      },
-      "safety.things.post": {
-        "en": "Something that was shared",
-        "to": null
-      },
-      "safety.things.letter": {
-        "en": "A letter",
-        "to": null
-      },
-      "safety.things.memory": {
-        "en": "A memory",
-        "to": null
-      },
-      "safety.things.turn": {
-        "en": "A question, a story or a reply",
-        "to": null
-      },
-      "safety.things.person": {
-        "en": "A name or a picture of somebody",
-        "to": null
-      },
-      "safety.things.circle": {
-        "en": "The name of a circle",
-        "to": null
-      },
-      "safety.things.thread": {
-        "en": "A title",
-        "to": null
-      },
-      "safety.things.tag": {
-        "en": "What somebody is called in a circle",
-        "to": null
-      },
-      "safety.trouble.too_many_tries": {
-        "en": "That is all for today. Please come back tomorrow.",
-        "to": null
-      },
-      "safety.trouble.offline": {
-        "en": "No connection. Please try again.",
-        "to": null
-      },
-      "safety.trouble.signed_out": {
-        "en": "You were signed out. Sign in below, and try again.",
-        "to": null
-      },
-      "safety.trouble.not_found": {
-        "en": "It isn't here any more.",
-        "to": null
-      },
-      "safety.trouble.failed": {
-        "en": "That didn't work. Please try again in a moment.",
-        "to": null
-      },
-      "report.open": {
-        "en": "Something is wrong here",
         "to": null
       },
       "report.openQuestion": {
@@ -6293,32 +6792,16 @@
         "en": "It stays closed until one of the people who look after Anvaya has decided.",
         "to": null
       },
-      "reports.title": {
-        "en": "What you reported",
-        "to": null
-      },
       "reports.text": {
         "en": "Only you see this list. What was in it stays hidden from you until you take it back.",
-        "to": null
-      },
-      "reports.none": {
-        "en": "You have reported nothing.",
         "to": null
       },
       "reports.done": {
         "en": "Taken back.",
         "to": null
       },
-      "blocking.title": {
-        "en": "People you blocked",
-        "to": null
-      },
       "blocking.text": {
         "en": "Only you see this list.",
-        "to": null
-      },
-      "blocking.none": {
-        "en": "You have blocked nobody.",
         "to": null
       },
       "blocking.who": {
@@ -6347,14 +6830,6 @@
       },
       "blocking.unblockThem": {
         "en": "Unblock {name}",
-        "to": null
-      },
-      "blocking.did.blocked": {
-        "en": "Blocked.",
-        "to": null
-      },
-      "blocking.did.unblocked": {
-        "en": "Unblocked.",
         "to": null
       },
       "openedAgain.title": {
@@ -6425,18 +6900,6 @@
         "en": "No, leave it",
         "to": null
       },
-      "calm.title": {
-        "en": "It opens soon",
-        "to": null
-      },
-      "calm.opens": {
-        "en": "Opens at {time}",
-        "to": null
-      },
-      "calm.opensIn": {
-        "en": "Opens at {time} in {circle}",
-        "to": null
-      },
       "calm.until": {
         "en": "Nobody else sees it before then.",
         "to": null
@@ -6445,24 +6908,12 @@
         "en": "Stop it",
         "to": null
       },
-      "calm.stopping": {
-        "en": "One moment…",
-        "to": null
-      },
-      "calm.tooLate": {
-        "en": "It has opened already.",
-        "to": null
-      },
       "calm.stopped.unseen": {
         "en": "Stopped. Nobody saw it.",
         "to": null
       },
       "calm.stopped.taken_back": {
         "en": "Taken back.",
-        "to": null
-      },
-      "calm.stopped.gone": {
-        "en": "It isn't here any more.",
         "to": null
       },
       "calm.stoppedIn.unseen": {
@@ -6475,10 +6926,6 @@
       },
       "calm.stoppedIn.gone": {
         "en": "It is gone for everybody in {circle}.",
-        "to": null
-      },
-      "calm.link": {
-        "en": "It opens at {time}. Send the link after that.",
         "to": null
       },
       "calm.anew": {
@@ -6541,64 +6988,12 @@
         "en": "No, leave it",
         "to": null
       },
-      "calm.gone.title": {
-        "en": "This isn't here any more",
-        "to": null
-      },
-      "calm.gone.text": {
-        "en": "That can happen. There is nothing you need to do.",
-        "to": null
-      },
-      "night.title": {
-        "en": "Good night, {name}",
-        "to": null
-      },
-      "night.text": {
-        "en": "The stories are sleeping now.",
-        "to": null
-      },
-      "night.adult": {
-        "en": "For a grown-up",
-        "to": null
-      },
-      "phones.title": {
-        "en": "{name} has your phone now",
-        "to": null
-      },
-      "phones.until": {
-        "en": "Until {time}",
-        "to": null
-      },
-      "phones.noLimit": {
-        "en": "Without a time limit",
-        "to": null
-      },
-      "phones.end": {
-        "en": "End it now",
-        "to": null
-      },
       "phones.means": {
         "en": "If that phone has a connection, it says good night within about 10 seconds. It stops a story too.",
         "to": null
       },
       "phones.ended": {
         "en": "It has ended. That phone stays locked until you give your password or passkey there.",
-        "to": null
-      },
-      "phones.trouble.offline": {
-        "en": "No connection. Please try again once you are online.",
-        "to": null
-      },
-      "phones.trouble.signed_out": {
-        "en": "You were signed out. Please load this page again.",
-        "to": null
-      },
-      "phones.trouble.not_found": {
-        "en": "That isn't possible here any more.",
-        "to": null
-      },
-      "phones.trouble.failed": {
-        "en": "That didn't work. Please try again in a moment.",
         "to": null
       },
       "places.title": {
@@ -6623,14 +7018,6 @@
       },
       "places.is.out": {
         "en": "Nobody there sees {name}.",
-        "to": null
-      },
-      "places.is.without_children": {
-        "en": "This is a circle without children.",
-        "to": null
-      },
-      "places.notMine": {
-        "en": "You are not in this circle yourself.",
         "to": null
       },
       "places.allow": {
@@ -6713,10 +7100,6 @@
         "en": "Nobody in {circle} can confirm it yet, so others there don't see {name}. You can invite somebody who knows you both.",
         "to": null
       },
-      "places.whose.invite": {
-        "en": "Invite somebody",
-        "to": null
-      },
       "places.whose.from_before": {
         "en": "Everybody there sees {name} already. If you like, somebody there can say that you are the parent.",
         "to": null
@@ -6745,40 +7128,12 @@
         "en": "No, keep showing",
         "to": null
       },
-      "places.trouble.offline": {
-        "en": "No connection. Please try again once you are online.",
-        "to": null
-      },
-      "places.trouble.signed_out": {
-        "en": "You were signed out. Please load this page again.",
-        "to": null
-      },
-      "places.trouble.not_found": {
-        "en": "That isn't possible here any more.",
-        "to": null
-      },
-      "places.trouble.failed": {
-        "en": "That didn't work. Please try again in a moment.",
-        "to": null
-      },
-      "places.trouble.without_children": {
-        "en": "That is a circle without children now.",
-        "to": null
-      },
       "places.trouble.parents_full": {
         "en": "Two people look after this child already.",
         "to": null
       },
       "places.trouble.last_parent": {
         "en": "Nobody else looks after this child. You can remove it instead.",
-        "to": null
-      },
-      "places.trouble.asked_enough": {
-        "en": "You have asked enough people in this circle.",
-        "to": null
-      },
-      "parents.title": {
-        "en": "Who looks after them",
         "to": null
       },
       "parents.alone": {
@@ -6807,10 +7162,6 @@
       },
       "parents.sure.no": {
         "en": "No, not now",
-        "to": null
-      },
-      "parents.asked": {
-        "en": "{who} has been asked.",
         "to": null
       },
       "parents.takeBack": {
@@ -6865,10 +7216,6 @@
         "en": "In every circle that you leave out, {name} is no longer shown.",
         "to": null
       },
-      "request.closed": {
-        "en": "A circle that is closed for now",
-        "to": null
-      },
       "request.waits": {
         "en": "Nothing changes in a closed circle until it opens again.",
         "to": null
@@ -6881,36 +7228,12 @@
         "en": "No",
         "to": null
       },
-      "request.refused": {
-        "en": "That is answered.",
-        "to": null
-      },
-      "request.trouble.offline": {
-        "en": "No connection. Please try again once you are online.",
-        "to": null
-      },
-      "request.trouble.signed_out": {
-        "en": "You were signed out. Please load this page again.",
-        "to": null
-      },
-      "request.trouble.not_found": {
-        "en": "That isn't possible here any more.",
-        "to": null
-      },
-      "request.trouble.failed": {
-        "en": "That didn't work. Please try again in a moment.",
-        "to": null
-      },
       "request.trouble.guardian": {
         "en": "Say first that you are the parent or guardian.",
         "to": null
       },
       "request.trouble.full": {
         "en": "You look after as many children as one can. Remove one first.",
-        "to": null
-      },
-      "request.trouble.look_again": {
-        "en": "Something has changed. Please look once more.",
         "to": null
       },
       "whose.title": {
@@ -6935,30 +7258,6 @@
       },
       "whose.not": {
         "en": "No, or I don't know",
-        "to": null
-      },
-      "whose.thanks": {
-        "en": "Thank you for telling us.",
-        "to": null
-      },
-      "whose.trouble.offline": {
-        "en": "No connection. Please try again once you are online.",
-        "to": null
-      },
-      "whose.trouble.signed_out": {
-        "en": "You were signed out. Please load this page again.",
-        "to": null
-      },
-      "whose.trouble.not_found": {
-        "en": "This question is gone.",
-        "to": null
-      },
-      "whose.trouble.failed": {
-        "en": "That didn't work. Please try again in a moment.",
-        "to": null
-      },
-      "newHere.title": {
-        "en": "{who} is new in {circle}",
         "to": null
       },
       "newHere.not": {
@@ -7009,16 +7308,8 @@
         "en": "No, that isn't {who}",
         "to": null
       },
-      "newHere.thanks": {
-        "en": "Thank you.",
-        "to": null
-      },
       "newHere.closed": {
         "en": "What is private between you stays closed. Whoever runs this circle can take them out.",
-        "to": null
-      },
-      "newHere.more": {
-        "en": "More people are new",
         "to": null
       },
       "newHere.list": {
@@ -7027,26 +7318,6 @@
       },
       "newHere.notMine": {
         "en": "Somebody new is in {circle}. {others} decides whether they see {name}. You can stop showing {name} there at any time.",
-        "to": null
-      },
-      "newHere.trouble.offline": {
-        "en": "No connection. Please try again once you are online.",
-        "to": null
-      },
-      "newHere.trouble.signed_out": {
-        "en": "You were signed out. Please load this page again.",
-        "to": null
-      },
-      "newHere.trouble.not_found": {
-        "en": "That isn't possible here any more.",
-        "to": null
-      },
-      "newHere.trouble.failed": {
-        "en": "That didn't work. Please try again in a moment.",
-        "to": null
-      },
-      "newHere.trouble.look_again": {
-        "en": "Something has changed. Please look once more.",
         "to": null
       },
       "notYet.mine": {
@@ -7063,10 +7334,6 @@
       },
       "notYet.yes": {
         "en": "I say yes. Share it",
-        "to": null
-      },
-      "notYet.toChild": {
-        "en": "Go to {name}'s page",
         "to": null
       },
       "deleteCircle.open": {
@@ -7161,16 +7428,8 @@
         "en": "That didn't work. Please try again in a moment.",
         "to": null
       },
-      "deletedCircles.title": {
-        "en": "Deleted circles",
-        "to": null
-      },
       "deletedCircles.text": {
         "en": "You ran these circles, so you can bring them back.",
-        "to": null
-      },
-      "deletedCircles.none": {
-        "en": "There is no deleted circle that you can bring back.",
         "to": null
       },
       "deletedCircles.until": {
@@ -7201,28 +7460,8 @@
         "en": "No, leave it",
         "to": null
       },
-      "deletedCircles.done": {
-        "en": "{circle} is back",
-        "to": null
-      },
-      "deletedCircles.trouble.too_many_circles": {
-        "en": "You are in as many circles as one person can be. Leave one, and then bring this one back.",
-        "to": null
-      },
       "deletedCircles.trouble.not_known": {
         "en": "The connection was lost, so it isn't known yet whether the circle is back. If it isn't among your circles once you are online, please try again.",
-        "to": null
-      },
-      "deletedCircles.trouble.signed_out": {
-        "en": "You were signed out. Please load this page again.",
-        "to": null
-      },
-      "deletedCircles.trouble.not_found": {
-        "en": "It can't be brought back any more.",
-        "to": null
-      },
-      "deletedCircles.trouble.failed": {
-        "en": "That didn't work. Please try again in a moment.",
         "to": null
       },
       "takenDown.take.open": {
@@ -7261,30 +7500,6 @@
         "en": "No, leave it",
         "to": null
       },
-      "takenDown.take.done": {
-        "en": "It is out of this circle.",
-        "to": null
-      },
-      "takenDown.take.trouble.offline": {
-        "en": "No connection. Please try again once you are online.",
-        "to": null
-      },
-      "takenDown.take.trouble.signed_out": {
-        "en": "You were signed out. Please load this page again.",
-        "to": null
-      },
-      "takenDown.take.trouble.not_found": {
-        "en": "It isn't there any more.",
-        "to": null
-      },
-      "takenDown.take.trouble.too_many_tries": {
-        "en": "That is as much as one can do in a day. Please try again tomorrow.",
-        "to": null
-      },
-      "takenDown.take.trouble.failed": {
-        "en": "That didn't work. Please try again in a moment.",
-        "to": null
-      },
       "takenDown.story.hide": {
         "en": "Hide it in this circle",
         "to": null
@@ -7301,24 +7516,8 @@
         "en": "Yes, hide it",
         "to": null
       },
-      "takenDown.story.done": {
-        "en": "It is hidden in this circle.",
-        "to": null
-      },
-      "takenDown.story.title": {
-        "en": "Stories hidden here",
-        "to": null
-      },
-      "takenDown.story.from": {
-        "en": "A story from {name}",
-        "to": null
-      },
       "takenDown.story.show": {
         "en": "Show it here again",
-        "to": null
-      },
-      "takenDown.story.back": {
-        "en": "It is back in this circle.",
         "to": null
       },
       "takenDown.story.mine": {
@@ -7331,42 +7530,6 @@
       },
       "takenDown.story.contact": {
         "en": "To have it back there, contact {names}, who look after this circle.",
-        "to": null
-      },
-      "takenDown.story.trouble.offline": {
-        "en": "No connection. Please try again once you are online.",
-        "to": null
-      },
-      "takenDown.story.trouble.signed_out": {
-        "en": "You were signed out. Please load this page again.",
-        "to": null
-      },
-      "takenDown.story.trouble.not_found": {
-        "en": "It isn't there any more.",
-        "to": null
-      },
-      "takenDown.story.trouble.too_many_tries": {
-        "en": "That is as much as one can do in a day. Please try again tomorrow.",
-        "to": null
-      },
-      "takenDown.story.trouble.failed": {
-        "en": "That didn't work. Please try again in a moment.",
-        "to": null
-      },
-      "takenDown.list.title": {
-        "en": "What you took out",
-        "to": null
-      },
-      "takenDown.list.none": {
-        "en": "You have taken nothing out.",
-        "to": null
-      },
-      "takenDown.list.post": {
-        "en": "A post from {name}",
-        "to": null
-      },
-      "takenDown.list.memory": {
-        "en": "A memory from {name}",
         "to": null
       },
       "takenDown.list.asked": {
@@ -7383,34 +7546,6 @@
       },
       "takenDown.list.allowHint": {
         "en": "{name} can share it there again. Nothing comes back by itself.",
-        "to": null
-      },
-      "takenDown.list.put": {
-        "en": "All right",
-        "to": null
-      },
-      "takenDown.list.trouble.offline": {
-        "en": "No connection. Please try again once you are online.",
-        "to": null
-      },
-      "takenDown.list.trouble.signed_out": {
-        "en": "You were signed out. Please load this page again.",
-        "to": null
-      },
-      "takenDown.list.trouble.not_found": {
-        "en": "It isn't there any more.",
-        "to": null
-      },
-      "takenDown.list.trouble.too_many_tries": {
-        "en": "That is as much as one can do in a day. Please try again tomorrow.",
-        "to": null
-      },
-      "takenDown.list.trouble.failed": {
-        "en": "That didn't work. Please try again in a moment.",
-        "to": null
-      },
-      "takenDown.mine.title": {
-        "en": "It is not in {circle} any more",
         "to": null
       },
       "takenDown.mine.text": {
@@ -7459,26 +7594,6 @@
       },
       "takenDown.mine.closed": {
         "en": "Somebody has looked at it. It stays out until they say yes.",
-        "to": null
-      },
-      "takenDown.mine.trouble.offline": {
-        "en": "No connection. Please try again once you are online.",
-        "to": null
-      },
-      "takenDown.mine.trouble.signed_out": {
-        "en": "You were signed out. Please load this page again.",
-        "to": null
-      },
-      "takenDown.mine.trouble.not_found": {
-        "en": "It isn't there any more.",
-        "to": null
-      },
-      "takenDown.mine.trouble.too_many_tries": {
-        "en": "That is as much as one can do in a day. Please try again tomorrow.",
-        "to": null
-      },
-      "takenDown.mine.trouble.failed": {
-        "en": "That didn't work. Please try again in a moment.",
         "to": null
       },
       "takenDown.mine.trouble.changed": {
@@ -8137,6 +8252,26 @@
         "en": "No, leave it",
         "to": null
       },
+      "justMe.onlyYou": {
+        "en": "Only you see what is here.",
+        "to": null
+      },
+      "justMe.mayGo": {
+        "en": "If it is taken back, or you leave that circle, it goes from Just me too.",
+        "to": null
+      },
+      "justMe.isIn": {
+        "en": "It is in Just me now. Nobody is told.",
+        "to": null
+      },
+      "justMe.isOut": {
+        "en": "It isn't in Just me any more. Where it was shared, it stays.",
+        "to": null
+      },
+      "justMe.stays": {
+        "en": "It stays in Just me too.",
+        "to": null
+      },
       "naming.call.hint": {
         "en": "The others in the circle don't see this. A private link you send them greets them with it. You can leave it empty.",
         "to": null
@@ -8197,32 +8332,32 @@
         "en": "A person will look at your title. Until then, others see it as it was before.",
         "to": null
       },
-      "titling.check.too_long": {
-        "en": "That is too long to show.",
-        "to": null
-      },
-      "justMe.onlyYou": {
-        "en": "Only you see what is here.",
-        "to": null
-      },
-      "justMe.mayGo": {
-        "en": "If it is taken back, or you leave that circle, it goes from Just me too.",
-        "to": null
-      },
-      "justMe.isIn": {
-        "en": "It is in Just me now. Nobody is told.",
-        "to": null
-      },
-      "justMe.isOut": {
-        "en": "It isn't in Just me any more. Where it was shared, it stays.",
-        "to": null
-      },
       "justMe.betweenTwo": {
         "en": "Between the two of you",
         "to": null
       },
-      "justMe.stays": {
-        "en": "It stays in Just me too.",
+      "takenDown.story.done": {
+        "en": "It is hidden in this circle.",
+        "to": null
+      },
+      "takenDown.take.done": {
+        "en": "It is out of this circle.",
+        "to": null
+      },
+      "deletedCircles.trouble.not_found": {
+        "en": "It can't be brought back any more.",
+        "to": null
+      },
+      "takenDown.story.back": {
+        "en": "It is back in this circle.",
+        "to": null
+      },
+      "calm.tooLate": {
+        "en": "It has opened already.",
+        "to": null
+      },
+      "takenDown.mine.title": {
+        "en": "It is not in {circle} any more",
         "to": null
       }
     }

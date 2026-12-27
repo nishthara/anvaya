@@ -13,7 +13,7 @@ export function ReportsScreen() {
   const words = copy.reports
   return (
     <Page title={words.title} heading={<span lang={langs.reports.title}>{words.title}</span>} back="/me">
-      <p className="soft" lang={langs.reports.text}>
+      <p className="soft" lang={reports.length === 0 ? langs.reports.none : langs.reports.text}>
         {reports.length === 0 ? words.none : words.text}
       </p>
       <p role="status" lang={langs.reports.done} data-step={didTakeBack ? 'report.taken-back' : undefined}>

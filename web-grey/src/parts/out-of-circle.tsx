@@ -59,7 +59,7 @@ function AskBack({ line, again }: Pick<LineProps, 'line' | 'again'>) {
   return (
     <>
       {line.admins !== 'not_asked' && <p data-step="out.admins">{words[line.admins]}</p>}
-      <p role="alert">{trouble && words.trouble[trouble]}</p>
+      <TroubleNote why={trouble} />
       {offers.them && (
         <button
           className="big quiet"
@@ -98,5 +98,14 @@ function AskBack({ line, again }: Pick<LineProps, 'line' | 'again'>) {
         </div>
       )}
     </>
+  )
+}
+
+function TroubleNote({ why }: { why: ReturnType<typeof useAskingBack>[0]['trouble'] }) {
+  const [{ words, langs, tag }] = useLanguage()
+  return (
+    <p role="alert" lang={why ? (langs.takenDown.mine.trouble[why] ?? tag) : undefined}>
+      {why && words.takenDown.mine.trouble[why]}
+    </p>
   )
 }

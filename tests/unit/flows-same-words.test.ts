@@ -1,4 +1,5 @@
 import { describe, expect, it } from 'vitest'
+import { isPlain } from '../../web/src/flows/plain-words'
 import { everydayWords, sameWords, withSameWords } from '../../web/src/flows/same-words'
 import { say } from '../../web/src/flows/say'
 import { sentencesOf, wordsFrom } from '../../web/src/flows/words'
@@ -6,10 +7,11 @@ import { en } from '../../web/src/copy/en'
 import { countryIn } from '../../web/src/flows/languages'
 
 describe('the words that are the same in every design', () => {
-  it('are all for people only, so no machine ever translates one', () => {
+  it('are for people only, so that a machine translates none but the plain ones', () => {
     const sentences = sentencesOf(sameWords)
     expect(sentences.length).toBeGreaterThan(200)
-    expect(sentences.filter(({ isForPeople }) => !isForPeople)).toEqual([])
+    const open = sentences.filter(({ isForPeople }) => !isForPeople)
+    expect(open.filter(({ path, text }) => !isPlain(path, text))).toEqual([])
   })
 
   it('leave to a machine only what says nothing about children, or about help', () => {

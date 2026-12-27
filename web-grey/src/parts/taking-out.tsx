@@ -65,7 +65,7 @@ function Open({ since, isStory, open }: { since: Place['since']; isStory: boolea
 
 /** Once, and what it does is said before. With several circles they choose one first. */
 function Asked({ places, page, take, name, isStory, no }: Props & { places: Place[]; no: () => void }) {
-  const [{ words: copy, langs }] = useLanguage()
+  const [{ words: copy, langs, tag }] = useLanguage()
   const [chosen, setChosen] = useState(onlyOne(places))
   // What went wrong with the other way says nothing about this one.
   const [hasTried, setHasTried] = useState(false)
@@ -89,7 +89,9 @@ function Asked({ places, page, take, name, isStory, no }: Props & { places: Plac
       <p className="soft" lang={langs.takenDown.take.other}>
         {words.other}
       </p>
-      <p role="alert">{hasTried && page.trouble && words.trouble[page.trouble]}</p>
+      <p role="alert" lang={page.trouble ? (langs.takenDown.take.trouble[page.trouble] ?? tag) : undefined}>
+        {hasTried && page.trouble && words.trouble[page.trouble]}
+      </p>
       <button
         className="big"
         disabled={!place || page.doing === 'working'}

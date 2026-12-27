@@ -41,7 +41,7 @@ body:has(.landscape) {
   overflow-wrap: anywhere;
 }
 html:not(:lang(en)) .stage > .shout {
-  font-size: min(2.2rem, 9vw);
+  font-size: min(2.2rem, 8vw);
   font-weight: 800;
   line-height: 1.3;
 }

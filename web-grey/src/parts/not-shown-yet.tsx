@@ -2,7 +2,7 @@ import type { Named, Newcomer } from '@anvaya/shared'
 import { offWhile } from '../../../web/src/flows'
 import type { NewHerePage, useNewHere } from '../../../web/src/flows'
 import { useState } from 'react'
-import { useLanguage, useWords } from '../copy'
+import { useLanguage } from '../copy'
 import { cameThen, useAtFirst } from './at-first'
 import type { AtFirst, Came } from './at-first'
 
@@ -56,21 +56,20 @@ export function NotShownYet({ child: { name }, people: [state, flow], atFirst, c
       <p role="alert" lang={trouble ? langs.newHere.trouble[trouble] : undefined}>
         {isAnswered && trouble && words.trouble[trouble]}
       </p>
-      <p role="status" lang={langs.newHere.done}>
-        {isAnswered && did && <Said did={did} name={name} />}
-      </p>
+      <p role="status">{isAnswered && did && <Said did={did} name={name} />}</p>
     </>
   )
 }
 
 /** Only once we could look again does anybody know whether they see the child now. */
 function Said({ did: { is, about, waitsFor }, name }: { did: NonNullable<NewHerePage['did']>; name: string }) {
-  const copy = useWords()
+  const [{ words: copy, langs }] = useLanguage()
+  const [words, lang] = [copy.newHere, langs.newHere]
   const called = (one: Named) => one.name ?? copy.somebody
-  if (is !== 'yes' || !about.person) return copy.newHere.thanks
-  return waitsFor.length > 0
-    ? copy.newHere.waits({ others: waitsFor.map(called) })
-    : copy.newHere[about.isChildKnown ? 'done' : 'doneOnceKnown']({ who: called(about.person), name })
+  if (is !== 'yes' || !about.person) return <span lang={lang.thanks}>{words.thanks}</span>
+  if (waitsFor.length > 0) return <span lang={lang.waits}>{words.waits({ others: waitsFor.map(called) })}</span>
+  const done = about.isChildKnown ? 'done' : 'doneOnceKnown'
+  return <span lang={lang[done]}>{words[done]({ who: called(about.person), name })}</span>
 }
 
 type There = Newcomer & { person: Named }

@@ -56,7 +56,7 @@ export function ShelfOf({ child, shelf }: ShelfProps) {
 }
 
 function OnIt({ child, shelf: [state, flow] }: ShelfProps) {
-  const copy = useWords()
+  const [{ words: copy, langs }] = useLanguage()
   if (state.show !== 'ready') return <PartNotNow show={state.show} again={() => void flow.open()} />
   const { stories, isBusy, isResting, trouble } = state.data
   return (
@@ -76,7 +76,9 @@ function OnIt({ child, shelf: [state, flow] }: ShelfProps) {
           </button>
         </div>
       ))}
-      <p role="alert">{trouble && copy.shelf.trouble[trouble]}</p>
+      <p role="alert" lang={trouble ? langs.shelf.trouble[trouble] : undefined}>
+        {trouble && copy.shelf.trouble[trouble]}
+      </p>
     </>
   )
 }

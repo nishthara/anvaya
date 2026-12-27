@@ -83,13 +83,13 @@ interface SureProps {
   change: () => void
 }
 function Sure({ what, state, take, change }: SureProps) {
-  const [{ words: copy }] = useLanguage()
+  const [{ words: copy, langs, tag }] = useLanguage()
   const { ask, means, yes, no } = copy.admin.order
   return (
     <section className="card outlined" data-step="admin.sure">
       <h2>{ask}</h2>
       <p>
-        <b>{copy.safety.things[what.kind]}</b>
+        <b lang={langs.safety.things[what.kind] ?? tag}>{copy.safety.things[what.kind]}</b>
       </p>
       <p>{means}</p>
       <button className="big" disabled={state.isWorking} onClick={take} data-step="admin.order-yes">

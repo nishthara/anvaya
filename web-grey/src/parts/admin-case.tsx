@@ -37,13 +37,17 @@ export function AdminCasePage({ state, flow }: AdminCaseProps) {
 }
 
 function About({ one }: { one: AdminCase }) {
-  const [{ words: copy }] = useLanguage()
+  const [{ words: copy, langs, tag }] = useLanguage()
   const { reasons, reason, noReasons, heldBefore, inYourCircle, invitation } = copy.admin
   const { things, harm } = copy.safety
   return (
     <>
       <p>
-        {one.kind === 'invitation' ? invitation : things[one.kind]}
+        {one.kind === 'invitation' ? (
+          invitation
+        ) : (
+          <span lang={langs.safety.things[one.kind] ?? tag}>{things[one.kind]}</span>
+        )}
         {one.about && (
           <>
             <br />

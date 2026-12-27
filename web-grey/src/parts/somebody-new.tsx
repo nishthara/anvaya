@@ -2,7 +2,7 @@ import { useState } from 'react'
 import { offWhile } from '../../../web/src/flows'
 import type { useSomebodyNew } from '../../../web/src/flows'
 import type { NewPerson, NewPersonAnswer, SomebodyNewPage } from '../../../web/src/flows'
-import { useLanguage, useWords } from '../copy'
+import { useLanguage } from '../copy'
 import type { Said as Words } from '../copy'
 
 interface Props {
@@ -76,9 +76,7 @@ function HowItWent({ trouble, did }: Pick<SomebodyNewPage, 'trouble' | 'did'>) {
       <p role="alert" lang={trouble ? langs.newHere.trouble[trouble] : undefined}>
         {trouble && copy.newHere.trouble[trouble]}
       </p>
-      <p role="status" lang={langs.newHere.thanks}>
-        {did && <Said did={did} />}
-      </p>
+      <p role="status">{did && <Said did={did} />}</p>
     </>
   )
 }
@@ -91,7 +89,7 @@ interface CardProps {
   answer: (what: NewPersonAnswer) => void
 }
 function Card({ card: { name: who, circle, isKept, children }, isGone, isWorking, isResting, answer }: CardProps) {
-  const [{ words: copy, langs }] = useLanguage()
+  const [{ words: copy, langs, tag }] = useLanguage()
   const words = copy.newHere
   const name = children.map((child) => child.name)
   const says = saysOf(isKept, name.length > 0)
@@ -104,10 +102,10 @@ function Card({ card: { name: who, circle, isKept, children }, isGone, isWorking
   return (
     <section
       className={`card outlined${isGone ? ' its-place' : ''}`}
-      lang={langs.newHere.title}
+      lang={langs.newHere.not}
       data-step={isGone ? undefined : 'somebody-new.card'}
     >
-      <h2>{words.title({ who, circle: circle.name })}</h2>
+      <h2 lang={langs.newHere.title ?? tag}>{words.title({ who, circle: circle.name })}</h2>
       {isKept && <p>{words.kept({ who })}</p>}
       {name.length > 0 && (
         <>
@@ -139,40 +137,48 @@ function saysOf(isKept: boolean, hasChildren: boolean): NewPersonAnswer[] {
 }
 
 type Did = NonNullable<SomebodyNewPage['did']>
+type Langs = ReturnType<typeof useLanguage>[0]['langs']['newHere']
 
 /** While it waits for somebody, there is room for what it may say next, so that nothing below it moves then. */
 function Said({ did }: { did: Did }) {
-  const { newHere: words, somebody } = useWords()
-  const now = whatItSays(did, words, somebody)
-  if (did.waited.length === 0) return now
+  const [{ words, langs }] = useLanguage()
+  const says = (one: Did) => whatItSays(one, words, langs.newHere)
+  const now = says(did)
+  if (did.waited.length === 0) return <span lang={now.lang}>{now.text}</span>
   const { waited } = did
   const others = [
-    whatItSays({ ...did, is: 'yes', waitsFor: waited }, words, somebody),
-    whatItSays({ ...did, is: 'yes', waitsFor: [] }, words, somebody),
-    whatItSays({ ...did, is: 'sent' }, words, somebody),
-  ].filter((one) => one !== now)
+    says({ ...did, is: 'yes', waitsFor: waited }),
+    says({ ...did, is: 'yes', waitsFor: [] }),
+    says({ ...did, is: 'sent' }),
+  ].filter(({ text }) => text !== now.text)
   return (
     <span className="one-place">
-      <span>{now}</span>
-      {others.map((one) => (
-        <span key={one} className="only-room">
-          {one}
+      <span lang={now.lang}>{now.text}</span>
+      {others.map(({ text, lang }) => (
+        <span key={text} className="only-room" lang={lang}>
+          {text}
         </span>
       ))}
     </span>
   )
 }
 
-function whatItSays(did: Did, words: Words['newHere'], somebody: string): string {
+function whatItSays(
+  did: Did,
+  { newHere: words, somebody }: Words,
+  langs: Langs,
+): { text: string; lang: string | undefined } {
   const { is, name: who, children, notKnown, waitsFor } = did
-  if (is === 'not_them') return words.closed
-  if (is !== 'yes' || children.length === 0) return words.thanks
-  if (waitsFor.length > 0) return words.waits({ others: waitsFor.map((one) => one ?? somebody) })
+  if (is === 'not_them') return { text: words.closed, lang: langs.closed }
+  if (is !== 'yes' || children.length === 0) return { text: words.thanks, lang: langs.thanks }
+  if (waitsFor.length > 0)
+    return { text: words.waits({ others: waitsFor.map((one) => one ?? somebody) }), lang: langs.waits }
   const seen = children.filter((one) => !notKnown.includes(one))
-  return [
+  const text = [
     seen.length > 0 && words.done({ who, name: seen }),
     notKnown.length > 0 && words.doneOnceKnown({ who, name: notKnown }),
   ]
     .filter((one) => one !== false)
     .join(' ')
+  return { text, lang: langs.done }
 }
