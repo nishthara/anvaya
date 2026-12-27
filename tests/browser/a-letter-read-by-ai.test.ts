@@ -1,0 +1,186 @@
+import { afterAll, beforeEach, expect, it, vi } from 'vitest'
+import { SECRETS } from '../support/sarvam'
+import { block, dictated, parsed } from '../support/sarvam-products'
+import { arjunAndPaati, fitsLargeLetters } from './support/family'
+import { playsWithTwoPhones } from './support/two-phones'
+
+const HEARD = 'Dear Paati, the mangoes came on Monday. Your Arjun'
+/** Document AI puts what may be crossed out in brackets. */
+const ON_PAPER = 'Two cups of rice, [one] cup of dal, and three spoons of geese.'
+const MEANT = 'Two cups of rice, one cup of dal, and three spoons of ghee.'
+
+/** Stands in for Sarvam, and for nothing else. No request leaves this machine for it. */
+const sarvam = { page: ON_PAPER, asked: [] as string[] }
+const ANSWERS: Record<string, () => Response> = {
+  'POST /v2/dictate/jobs': () => Response.json({ job_id: 'letter-1', job_state: 'Accepted' }),
+  'GET /v2/dictate/jobs/letter-1': () => Response.json(dictated(HEARD)),
+  'DELETE /v2/dictate/jobs/letter-1': () => new Response(null, { status: 204 }),
+  'POST /doc-ai/v1/job/parse': () => Response.json({ job_id: 'pages-1', status: 'pending' }),
+  'GET /doc-ai/v1/job/pages-1/status': () => Response.json({ job_id: 'pages-1', status: 'completed' }),
+  'GET /doc-ai/v1/job/pages-1/results': () => Response.json(parsed([sarvam.page === '' ? [] : [block(sarvam.page)]])),
+}
+const real = globalThis.fetch
+vi.stubGlobal('fetch', async (input: string | URL | Request, init?: RequestInit) => {
+  const { origin, pathname } = new URL(input instanceof Request ? input.url : input)
+  if (origin !== 'https://api.sarvam.ai') return real(input, init)
+  const { method = 'GET', body } = init ?? {}
+  if (body instanceof ReadableStream) await new Response(body).arrayBuffer()
+  sarvam.asked.push(`${method} ${pathname}`)
+  return ANSWERS[`${method} ${pathname}`]?.() ?? Response.json({}, { status: 404 })
+})
+afterAll(() => {
+  vi.unstubAllGlobals()
+})
+
+const played = playsWithTwoPhones('letter-by-ai', {
+  settings: { ...SECRETS, AI_DICTATION: 'sarvam', AI_PAGES: 'sarvam' },
+})
+/** AI is looked at every few seconds, and so is the check before anybody else reads it. */
+const SOON = { timeout: 20_000 }
+
+/** A made-up page with writing on it, chosen as from the phone. */
+const photographs = (lines: string[]) => `(async () => {
+  const canvas = Object.assign(document.createElement('canvas'), { width: 900, height: 600 })
+  const paint = canvas.getContext('2d')
+  paint.fillStyle = '#f6f1e4'
+  paint.fillRect(0, 0, 900, 600)
+  paint.fillStyle = '#24324f'
+  paint.font = 'italic 52px cursive'
+  const lines = ${JSON.stringify(lines)}
+  lines.forEach((line, n) => paint.fillText(line, 60, 130 + n * 100))
+  const picture = await new Promise((done) => canvas.toBlob(done, 'image/jpeg'))
+  const chosen = new DataTransfer()
+  chosen.items.add(new File([picture], 'page.jpg', { type: 'image/jpeg' }))
+  const field = document.querySelector('[data-step="post.choose-page"]')
+  field.files = chosen.files
+  field.dispatchEvent(new Event('change', { bubbles: true }))
+})()`
+
+type Phone = ReturnType<typeof played>['arjun']
+const wordsOn = (phone: Phone) => phone.tab.run('document.body.innerText')
+const sees = (phone: Phone, step: string) =>
+  phone.tab.run(`[...document.querySelectorAll('[data-step="${step}"]')].some((one) => one.naturalWidth > 0)`)
+
+/** Marks the wrong words with a finger, and types over them. */
+async function corrects(phone: Phone, wrong: string, right: string): Promise<void> {
+  await phone.taps('post.words')
+  await phone.tab.run(`(() => {
+    const field = document.querySelector('[data-step="post.words"]')
+    const from = field.value.indexOf(${JSON.stringify(wrong)})
+    field.setSelectionRange(from, from + ${String(wrong.length)})
+  })()`)
+  await phone.tab.ask('Input.insertText', { text: right })
+}
+
+/** From the page of the circle, as everybody finds it. */
+async function writesToPaati({ arjun }: ReturnType<typeof played>, way: 'say' | 'page'): Promise<void> {
+  await arjun.taps('circle.open')
+  await arjun.sees('circle.person')
+  await arjun.tab.run(
+    `[...document.querySelectorAll('[data-step="circle.person"]')].find((one) => one.innerText.includes('Paati')).click()`,
+  )
+  await arjun.taps('post.open-to-one')
+  await arjun.sees('post.only')
+  await arjun.taps(`post.way-${way}`)
+}
+
+async function sends(phone: Phone): Promise<void> {
+  await phone.taps('post.send')
+  await phone.seesOneOf('post.done', 'post.agree')
+  if (await phone.isThere('post.agree')) await phone.taps('post.agree')
+  await phone.sees('post.done')
+  await expect.poll(() => wordsOn(phone), SOON).toContain('Paati has it')
+}
+
+/** Paati finds it alone, from home, and opens it. */
+async function reads({ origin, other: paati }: ReturnType<typeof played>, text: string): Promise<void> {
+  await paati.open(`${origin}/`)
+  await paati.taps('me.open')
+  await paati.taps('timeline.open')
+  await expect.poll(() => wordsOn(paati), SOON).toContain(text)
+  await paati.taps('circle.card')
+  expect(await paati.says('thing.words')).toBe(text)
+}
+
+beforeEach(() => {
+  sarvam.asked = []
+})
+
+it('AI writes down what Arjun says and types out a page, and Paati reads what Arjun made of it', async () => {
+  const all = played()
+  const { origin, arjun, other: paati, told } = all
+  await arjunAndPaati(all)
+  const asked = (step: string) => sarvam.asked.filter((one) => one === step).length
+
+  // Spoken.
+  await writesToPaati(all, 'say')
+  await arjun.taps('post.record')
+  await arjun.sees('post.stop')
+  await new Promise((resolve) => setTimeout(resolve, 1500))
+  await arjun.taps('post.stop')
+  await arjun.sees('post.play-back')
+  await arjun.sees('post.read')
+  // Only when asked, and only after a yes to AI.
+  await arjun.taps('post.read')
+  await arjun.sees('post.allow-ai')
+  expect(sarvam.asked).toEqual([])
+  await told('Arjun', 'is asked before AI hears it')
+  await arjun.taps('post.allow-ai')
+  await arjun.sees('post.words')
+  expect(await arjun.reads('post.words')).toBe(HEARD)
+  expect(await wordsOn(arjun)).toContain('AI wrote this down. Please check it, and change what is wrong.')
+  await told('Arjun', 'sees what AI wrote down')
+  await corrects(arjun, 'Monday', 'Sunday')
+  const said = HEARD.replace('Monday', 'Sunday')
+  expect(await arjun.reads('post.words')).toBe(said)
+  await fitsLargeLetters(arjun)
+  await sends(arjun)
+  expect(asked('POST /v2/dictate/jobs')).toBe(1)
+  await reads(all, said)
+  await paati.sees('thing.play')
+  await told('Kamala', 'reads the corrected letter, and can hear it')
+
+  // On paper.
+  await arjun.open(`${origin}/`)
+  await writesToPaati(all, 'page')
+  await arjun.tab.run(photographs(['Two cups of rice,', 'one cup of dal,', 'three spoons of ghee.']))
+  await arjun.sees('post.file')
+  await arjun.taps('post.read')
+  await arjun.sees('post.words')
+  const typed = 'Two cups of rice, cup of dal, and three spoons of geese.'
+  expect(await arjun.reads('post.words')).toBe(typed)
+  // The page stays above the words, and what may be crossed out is asked about, not decided.
+  expect(await arjun.tab.run(`document.querySelector('[data-step="post.file"] img').naturalWidth > 0`)).toBe(true)
+  expect(await wordsOn(arjun)).toMatch(/AI typed this out\.[^]*AI is not sure about:\s+one/)
+  await told('Arjun', 'sees the page, and what AI is not sure about')
+  await corrects(arjun, 'rice, cup', 'rice, one cup')
+  await corrects(arjun, 'geese', 'ghee')
+  expect(await arjun.reads('post.words')).toBe(MEANT)
+  await fitsLargeLetters(arjun)
+  await sends(arjun)
+  await reads(all, MEANT)
+  await expect.poll(() => sees(paati, 'thing.file'), SOON).toBe(true)
+  await told('Kamala', 'reads the page, and sees it')
+
+  // Nothing could be read. The page stays, and Arjun writes the words.
+  sarvam.page = ''
+  await arjun.open(`${origin}/`)
+  await writesToPaati(all, 'page')
+  await arjun.tab.run(photographs(['~~~~~']))
+  await arjun.taps('post.read')
+  await expect
+    .poll(() => wordsOn(arjun), SOON)
+    .toContain("It couldn't be read. You can share it as it is, or write the words yourself.")
+  await arjun.sees('post.file')
+  await told('Arjun', 'learns that it can’t be read')
+  await arjun.taps('post.way-write')
+  await arjun.types('post.words', 'The ink has run. It says: come soon.')
+  await arjun.taps('post.way-page')
+  await arjun.sees('post.file')
+  await arjun.taps('post.way-write')
+  expect(await arjun.reads('post.words')).toBe('The ink has run. It says: come soon.')
+  await sends(arjun)
+  await reads(all, 'The ink has run. It says: come soon.')
+  await expect.poll(() => sees(paati, 'thing.file'), SOON).toBe(true)
+  expect(asked('POST /doc-ai/v1/job/parse')).toBe(2)
+}, 240_000)
