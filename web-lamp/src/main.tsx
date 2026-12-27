@@ -1,7 +1,7 @@
 import { StrictMode } from 'react'
 import { createRoot } from 'react-dom/client'
 import { App } from '../../web-grey/src/app'
-import { IfItBreaks } from './parts/if-it-breaks'
+import { IfItBreaks } from '../../web-grey/src/parts/if-it-breaks'
 import { BrokenScreen } from './screens/broken'
 import '../../web-grey/src/look/theme.css'
 import '../../web-grey/src/look/kit.css'
