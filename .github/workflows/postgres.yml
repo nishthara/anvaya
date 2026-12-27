@@ -36,6 +36,11 @@ jobs:
           node-version-file: .nvmrc
           cache: npm
       - run: npm ci --ignore-scripts
+      # It is thrown away afterwards, so nothing has to reach the disk. A busy disk can hold a test up for many seconds.
+      - name: Postgres doesn't wait for the disk
+        run: docker exec "$SERVER" psql -U postgres -c 'alter system set fsync = off' -c 'select pg_reload_conf()'
+        env:
+          SERVER: ${{ job.services.postgres.id }}
       - run: npm run test:postgres -- --shard=${{ matrix.shard }}/5
         env:
           POSTGRES_URL: postgres://postgres:made-up@localhost:5432/postgres

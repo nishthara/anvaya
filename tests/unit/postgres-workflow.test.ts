@@ -29,6 +29,13 @@ it('it runs every part, and only when another workflow asks', async () => {
   expect(Number(job['timeout-minutes'])).toBe(15)
 })
 
+it('its Postgres never waits for the disk, which other machines there may slow down for many seconds', async () => {
+  const steps = stepsOf(inside(inside((await readWorkflow(SHARED)).jobs).postgres)).map((step) => words(step.run))
+  const quick = steps.findIndex((run) => run.includes('alter system set fsync = off') && run.includes('pg_reload_conf'))
+  expect(quick).toBeGreaterThanOrEqual(0)
+  expect(quick).toBeLessThan(steps.findIndex((run) => run.includes('test:postgres')))
+})
+
 it('a merge still needs every one of them', async () => {
   const { verify } = inside((await readWorkflow('pull-request.yml')).jobs)
   expect(listIn(inside(verify).needs)).toEqual(['tests', 'checks', 'postgres'])
