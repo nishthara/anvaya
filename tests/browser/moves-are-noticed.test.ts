@@ -78,4 +78,8 @@ it('what may still move for now is let through only on its page, and only when n
   expect(on('/threads/:id', { changed: [] })).toBe(false)
   expect(on('/circles/:id', { changed: ['~"Raman Subramaniam"', '~"Write a letter to Raman Subramaniam"'] })).toBe(true)
   expect(on('/circles/:id', { changed: ['~"Raman Subramaniam"'] })).toBe(false)
+  const waits = ['+section.card[gathering.waits] "Arjun is waiting for you"', '+p.small "Everybody can hear this"']
+  expect(on('/threads/:id', { what: 'title.open', changed: waits })).toBe(true)
+  expect(on('/threads/:id', { what: 'mine.delete', changed: waits })).toBe(false)
+  expect(on('/threads/:id', { what: 'title.open', changed: waits.slice(1) })).toBe(false)
 })

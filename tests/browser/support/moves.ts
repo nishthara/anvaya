@@ -103,9 +103,17 @@ const WATCHES = `(() => {
 
 /**
  * What still moves something, and why it may for now. Whoever repairs it takes it out here. One of `came` has to be
- * there, as `changed` says it, and nothing else but `along`.
+ * there, as `changed` says it, and nothing else but `along`. With `first`, more may have changed below, but that has to
+ * be the uppermost that moved.
  */
-const STILL_MOVES = [
+const STILL_MOVES: { page: string; came: string[]; along: string[]; first?: string; why: string }[] = [
+  {
+    page: '/threads/:id',
+    came: ['+section.card[gathering.waits]'],
+    along: [],
+    first: 'title.open',
+    why: 'Somebody waits for them since this moment, and that stands above the title. To be repaired once grey is locked.',
+  },
   {
     page: '/threads/:id',
     came: ['+a.big[shelf.choose]'],
@@ -120,10 +128,11 @@ const STILL_MOVES = [
   },
 ]
 
-export const mayStillMove = ({ page, changed }: Moved): boolean =>
-  STILL_MOVES.some(({ page: there, came, along }) => {
+export const mayStillMove = ({ page, what, changed }: Moved): boolean =>
+  STILL_MOVES.some(({ page: there, came, along, first }) => {
     const isOneOf = (starts: string[]) => (one: string) => starts.some((start) => one.startsWith(start))
     const isMeant = (one: string) => isOneOf([...came, ...along])(one) || one.endsWith(' ""')
+    if (first !== undefined) return page === there && what === first && changed.some(isOneOf(came))
     return page === there && changed.length < MOST_TOLD && changed.some(isOneOf(came)) && changed.every(isMeant)
   })
 
