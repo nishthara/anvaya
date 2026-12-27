@@ -56,6 +56,7 @@ Every error code is in `shared/src/errors.ts`. Give each one plain words in `web
 For a circle's page:
 
 - `useCircle` gives `timeline`, the last to arrive first. A question with all that belongs to it is one card, with `entry.gathering`: [A question gathers the family](#a-question-gathers-the-family). Show nothing for an `entry.kind` you don't know. Rather than numbered pages there is `more()`, while `more` isn't `none`.
+- `pictureOnCard(entry)` is the first picture of a post for its card, and how many `others` there are. Ask for it with `useFile` only once the card is in sight, never while `savesData()`, and keep its place free so nothing jumps. The words on the card stay, also when it can't come. We make no small copies, so it is the original that loads.
 - `isNew` stays until something was opened, or heard. `useThing` and `useGathering` say that by themselves, and an open timeline, circle or first page then looks again. Never show or hint to anybody that it was seen.
 - `useCare(circleId)` is for "Look after this circle". `people` says for each one what the person looking `may` do: let them run it, no longer run it, or take them out. Whoever doesn't run it can only `leave()`. Ask before each with the words of `care`. Say `care.takeOut.ourChild` for each name in `ourChildren`, and never say to anybody else that there is a child. Say `care.leave.shelf` only while `hasChild`. While `isOnlyOne`, say `care.trouble.nobody_else_runs` instead of asking whether to leave. At `left`, lead them home.
 - `useSayTo(threadId)` is for a word about a story that only one person hears: whoever told it, or whoever asked. `maySayTo` of each part says whom, or null. Name that person on the way in and on the button, and keep it away from adding a side, which everybody hears. While `hasJoined` is false, say before and after that they can hear it once they have joined, and with `mayInvite` offer to invite them.
@@ -195,6 +196,7 @@ The next flow, "A family begins", opens an account, starts a circle, and invites
 | `invite.open`                                                            | Optional. What opens inviting                                                                         |
 | `invite.name`, `invite.go`                                               | The field and the button. No email is given, so a link comes back                                     |
 | `invite.their-place`, `invite.email`, `invite.emailed`                   | Optional. Somebody who is there without an account, the field for an email, and that it is on its way |
+| `invite.address`, `invite.take-back`                                     | Optional. Where that email goes, and the way to `care.take-back`                                      |
 | `invite.link`                                                            | The address to pass on, as for `ask.link`                                                             |
 | `ask.add`, `ask.add-name`, `ask.add-go`                                  | Optional. Opening the form for somebody who isn't in the circle, its field, and its button            |
 | `sign-up.with-passkey`, `join.with-passkey`, `sign-in.with-passkey`      | Optional. Seen only where the phone can keep a passkey                                                |
@@ -205,13 +207,14 @@ The next flow, "A family begins", opens an account, starts a circle, and invites
 
 The page of a circle, at `/circles/:circleId`, and what is on it, at `/posts/:postId`, `/letters/:letterId`, `/memories/:memoryId` and `/threads/:threadId`:
 
-| Step           | On what                                                                      |
-| -------------- | ---------------------------------------------------------------------------- |
-| `circle.card`  | What opens one thing on the timeline, on each of them                        |
-| `circle.older` | What shows what came before. Only while there is something                   |
-| `thing.words`  | The words of a post or letter, on its own page. Left out when there are none |
-| `thing.play`   | Playing a voice in it, on each                                               |
-| `thing.file`   | A picture or film in it that can be seen, on each                            |
+| Step             | On what                                                                      |
+| ---------------- | ---------------------------------------------------------------------------- |
+| `circle.card`    | What opens one thing on the timeline, on each of them                        |
+| `circle.older`   | What shows what came before. Only while there is something                   |
+| `circle.picture` | Optional. The first picture of a post, on its card                           |
+| `thing.words`    | The words of a post or letter, on its own page. Left out when there are none |
+| `thing.play`     | Playing a voice in it, on each                                               |
+| `thing.file`     | A picture or film in it that can be seen, on each                            |
 
 A question that gathers the family, at `/threads/:threadId`, for each of its threads. The `listen.*` steps are on it too, `listen.play` first on the story itself, and `listen.ask-next` is asking one more thing, or a new story for whoever didn't ask:
 
@@ -628,7 +631,7 @@ Changing one of these breaks links that people hold. Whatever follows `#` is a s
 
 Opening an account can answer `too_many_tries`, from `signUp`, `startPasskeyAccount` or `finishPasskeyAccount`. Say "Too many new accounts today. Please try again tomorrow." With a good invitation, `join`, `startPasskeyJoin` and `finishPasskeyJoin` answer it only when too many accounts came from the same internet connection. Then say that the invitation is still good, and that it may work now over another connection, such as mobile data.
 
-Without an email, or an email service, `invite` gives back `linkUrl`, once. The inviter passes it on, so show it with a share button. `useInvite` says with `byEmail` whether emails are sent here: ask for one only then, and never make it a must. Whether there is an account with that email isn't said to anybody.
+Without an email, or an email service, `invite` gives back `linkUrl`, once. The inviter passes it on, so show it with a share button. `useInvite` says with `byEmail` whether emails are sent here: ask for one only then, and never make it a must. Whether there is an account with that email isn't said to anybody. Then show `email` large, with the way to take the invitation back: whoever gets it by mistake could join with it.
 
 Before anything that can't be undone, and before a change to a way in, ask for a `proof`: `{ password }` or `{ passkey }`. `closeAccount`, `closeCircle`, `startPasskey`, `removePasskey`, `addPassword` and `newRecoveryCode` all take the same one. For a passkey, ask `startProof` first, `for` just that thing.
 

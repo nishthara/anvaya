@@ -7,6 +7,7 @@ import type { Said } from '../copy'
 import { arrived, happenedOn } from '../dates'
 import { Link } from '../router'
 import { cameFrom } from '../way-back'
+import { CardPicture } from './card-picture'
 import { CheckNote } from './check-note'
 import { Face } from './face'
 import { kindOfLatest } from './latest'
@@ -59,6 +60,7 @@ export function TimelineCard({ list, when, who, isPrivate = false, ...seen }: Ca
             {isNew && <b className="small">{copy.circle.new}</b>}
           </span>
           {card.text && <span className="quote short">{card.text}</span>}
+          <CardPicture entry={entry} />
           {card.note && <span className="small soft">{card.note}</span>}
           {who}
         </Link>
