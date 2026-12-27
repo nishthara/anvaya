@@ -6,13 +6,21 @@ import { Sure } from './sure'
 
 interface SomebodysTagProps {
   one: Member
+  /** Since they opened the card. */
   isCore: boolean
+  runsItNow: boolean
   tagOff: CirclePage['tagOff']
   takeOff: (personId: PersonId) => void
 }
 
 /** Something is wrong with what somebody is called here: anybody reports it, and whoever runs the circle takes it off. */
-export function SomebodysTag({ one: { id, name, callName, tag }, isCore, tagOff, takeOff }: SomebodysTagProps) {
+export function SomebodysTag({
+  one: { id, name, callName, tag },
+  isCore,
+  runsItNow,
+  tagOff,
+  takeOff,
+}: SomebodysTagProps) {
   const [{ words: copy, langs }] = useLanguage()
   const words = copy.tag.takeOff
   const did = tagOff?.personId === id ? tagOff.is : null
@@ -34,9 +42,25 @@ export function SomebodysTag({ one: { id, name, callName, tag }, isCore, tagOff,
           steps={{ open: 'tag.take-off', yes: 'tag.yes-take-off' }}
         />
       )}
-      <p role="status" lang={langs.tag.takeOff.text}>
-        {did && did !== 'working' && { done: words.done, ...words.trouble }[did]}
-      </p>
+      <WhatCame did={did} runsItNow={runsItNow} />
     </>
+  )
+}
+
+type Did = NonNullable<CirclePage['tagOff']>['is']
+/** Whoever may not run it any more reads that, and not that something went wrong. */
+function WhatCame({ did, runsItNow }: { did: Did | null; runsItNow: boolean }) {
+  const [{ words, langs }] = useLanguage()
+  const { done, trouble } = words.tag.takeOff
+  if (did === 'not_found' && !runsItNow)
+    return (
+      <p role="status" lang={langs.newcomer.trouble.not_allowed}>
+        {words.newcomer.trouble.not_allowed}
+      </p>
+    )
+  return (
+    <p role="status" lang={langs.tag.takeOff.text}>
+      {did && did !== 'working' && { done, ...trouble }[did]}
+    </p>
   )
 }

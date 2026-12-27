@@ -1,6 +1,6 @@
 import type { CircleId, Turn } from '@anvaya/shared'
 import { useState } from 'react'
-import { lineAt, useStoryWords } from '../../../web/src/flows'
+import { lineAt, offWhile, useStoryWords } from '../../../web/src/flows'
 import type { StoryWords, Words } from '../../../web/src/flows'
 import { useWords } from '../copy'
 import { useOpensWith } from './opens-with'
@@ -219,7 +219,15 @@ function WordCard({ page: { tapped, circle, sound, doing }, meaning, language, f
 }
 
 /** What they keep themselves. */
-export function Mine({ isWorking, letGo }: { isWorking: boolean; letGo: () => void }) {
+export function Mine({
+  isWorking,
+  isResting = false,
+  letGo,
+}: {
+  isWorking: boolean
+  isResting?: boolean
+  letGo: () => void
+}) {
   const { ourWords: copy } = useWords()
   return (
     <div className="col tight">
@@ -227,7 +235,7 @@ export function Mine({ isWorking, letGo }: { isWorking: boolean; letGo: () => vo
         {copy.kept}
       </p>
       <span className="small soft">{copy.stays}</span>
-      <button className="plain" disabled={isWorking} onClick={letGo} data-step="words.let-go">
+      <button className="plain" {...offWhile({ isWorking, isResting })} onClick={letGo} data-step="words.let-go">
         {copy.letGo}
       </button>
     </div>

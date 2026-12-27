@@ -4,6 +4,7 @@ import { hold, madeOf } from './held'
 import { createPage, troubleWith } from './page'
 import type { KeptPage, PageState, PageTrouble } from './page'
 import { noSecondTap, restsWhenMoved } from './second-tap'
+import type { Resting } from './second-tap'
 
 interface Did {
   isWorking: boolean
@@ -11,7 +12,7 @@ interface Did {
   /** They have just answered. Thank them the same way after a yes and a no: nobody but the admins hears of a no. */
   isAnswered: boolean
 }
-export interface WhoseChildPage extends Did {
+export interface WhoseChildPage extends Did, Resting {
   questions: WhoseChild[]
 }
 
@@ -29,11 +30,11 @@ export function createWhoseChild(call: Call): WhoseChildFlow {
     () => undefined,
   )
   const rests = restsWhenMoved(page, ({ items }) => items.map(({ id }) => id))
-  const isWorking = () => said.now().isWorking || rests.now()
+  const isOff = () => said.now().isWorking || rests.now()
   const state = madeOf([rests, page, said], (): PageState<WhoseChildPage> => {
     const seen = page.now()
     return seen.show === 'ready'
-      ? { show: 'ready', data: { questions: seen.data.items, ...said.now(), isWorking: isWorking() } }
+      ? { show: 'ready', data: { questions: seen.data.items, ...said.now(), isResting: rests.now() } }
       : seen
   })
 
@@ -44,7 +45,7 @@ export function createWhoseChild(call: Call): WhoseChildFlow {
     close: page.close,
     kept: page.kept,
     async answer(questionId, isTheirs) {
-      if (page.now().show !== 'ready' || isWorking()) return false
+      if (page.now().show !== 'ready' || isOff()) return false
       said.set({ isWorking: true, trouble: null, isAnswered: false })
       const done = await call('answerWhoseChild', { questionId, isTheirs })
       if (done.ok || done.error === 'not_found') await page.open()

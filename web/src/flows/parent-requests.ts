@@ -4,6 +4,7 @@ import { hold, madeOf } from './held'
 import { createPage, troubleWith } from './page'
 import type { KeptPage, PageState, PageTrouble, Refused } from './page'
 import { restsWhenMoved } from './second-tap'
+import type { Resting } from './second-tap'
 
 /**
  * `guardian`: they haven't said that they are the parent or guardian. `full`: they look after 12 already. `look_again`: it
@@ -23,7 +24,7 @@ export interface Ticked {
   /** The circles that they switched on. */
   on: CircleId[]
 }
-export interface ParentRequestsPage extends Did {
+export interface ParentRequestsPage extends Did, Resting {
   requests: ParentRequest[]
   /** For `tickedOn`. */
   ticks: Ticks
@@ -69,13 +70,13 @@ export function createParentRequests(call: Call): ParentRequestsFlow {
     if (still.length < ticks.now().size) ticks.set(new Map(still))
   })
   const rests = restsWhenMoved(page, ({ items }) => items.map(({ childId }) => childId))
-  const isWorking = () => said.now().isWorking || rests.now()
+  const isOff = () => said.now().isWorking || rests.now()
   const state = madeOf([rests, page, said, ticks], (): PageState<ParentRequestsPage> => {
     const seen = page.now()
     return seen.show === 'ready'
       ? {
           show: 'ready',
-          data: { requests: seen.data.items, ticks: ticks.now(), ...said.now(), isWorking: isWorking() },
+          data: { requests: seen.data.items, ticks: ticks.now(), ...said.now(), isResting: rests.now() },
         }
       : seen
   })
@@ -83,7 +84,7 @@ export function createParentRequests(call: Call): ParentRequestsFlow {
   async function answer(childId: ChildId, is: 'agreed' | 'refused', ask: () => Promise<Result<unknown>>) {
     const seen = page.now()
     const request = seen.show === 'ready' ? seen.data.items.find((one) => one.childId === childId) : undefined
-    if (!request || isWorking()) return false
+    if (!request || isOff()) return false
     said.set({ isWorking: true, trouble: null, did: null })
     const done = await ask()
     if (done.ok || done.error === 'not_found') await page.open()
