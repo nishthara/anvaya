@@ -1,11 +1,13 @@
 import type { CircleId } from '@anvaya/shared'
 import { useState } from 'react'
 import { useInvite } from '../../../web/src/flows'
-import type { InviteState } from '../../../web/src/flows'
+import type { InviteState, NotJoined } from '../../../web/src/flows'
 import { useWords } from '../copy'
+import { Field } from '../parts/fields'
 import { NewcomerForm } from '../parts/newcomer'
 import { NotNow, Page } from '../parts/page'
 import { ShareLink } from '../parts/share-link'
+import { SignInForm } from '../parts/sign-in-form'
 import { NO_TAG, TagFields, tagFrom } from '../parts/tag'
 import { Link } from '../router'
 
@@ -18,9 +20,11 @@ export function InviteScreen({ circleId }: { circleId: CircleId }) {
   if (state.show !== 'invited') return <NotNow show={state.show} again={() => void flow.open()} />
   const { name, linkUrl } = state
   return (
-    <Page title={copy.invite.done.title({ name })}>
+    <Page title={linkUrl === null ? name : copy.invite.done.title({ name })}>
       {linkUrl === null ? (
-        <p role="status">{copy.invite.emailed}</p>
+        <p role="status" data-step="invite.emailed">
+          {copy.invite.emailed}
+        </p>
       ) : (
         <ShareLink url={linkUrl} text={copy.invite.shareText({ name })} by="invite" step="invite.link" />
       )}
@@ -36,11 +40,15 @@ export function InviteScreen({ circleId }: { circleId: CircleId }) {
   )
 }
 
-function Whom({ state, flow }: { state: Extract<InviteState, { show: 'form' }>; flow: Flow }) {
+interface WhomProps {
+  state: Extract<InviteState, { show: 'form' }>
+  flow: Flow
+}
+
+function Whom({ state, flow }: WhomProps) {
   const copy = useWords()
-  const { circle, notJoined, sending, trouble } = state
-  const [typed, setTyped] = useState(NO_TAG)
-  const tag = tagFrom(typed)
+  const { circle, notJoined, byEmail, sending } = state
+  const [chosen, setChosen] = useState<NotJoined | null>(null)
   return (
     <Page title={copy.invite.title} back={`/circles/${circle.id}`}>
       <p className="soft">{copy.invite.into({ circle: circle.name })}</p>
@@ -53,25 +61,88 @@ function Whom({ state, flow }: { state: Extract<InviteState, { show: 'form' }>; 
                 key={one.personId}
                 className="chip"
                 disabled={sending}
-                onClick={() => void flow.inviteToTheirPlace(one)}
+                {...(byEmail && { 'aria-pressed': chosen?.personId === one.personId })}
+                onClick={() => {
+                  if (!byEmail) return void flow.inviteToTheirPlace(one)
+                  flow.another()
+                  setChosen(chosen?.personId === one.personId ? null : one)
+                }}
+                data-step="invite.their-place"
               >
                 {copy.invite.theirPlace({ name: one.name })}
               </button>
             ))}
           </div>
-          <h2>{copy.invite.somebodyNew}</h2>
+          {!chosen && <h2>{copy.invite.somebodyNew}</h2>}
         </section>
       )}
-      <NewcomerForm
-        trouble={trouble}
-        sending={sending}
-        words={copy.invite}
-        steps={{ name: 'invite.name', go: 'invite.go' }}
-        send={(who) => void flow.invite(who, tag)}
-      >
-        <TagFields tag={typed} change={setTyped} label={copy.tag.theirs} others={circle.members} />
-        {tag && <p className="small soft">{copy.tag.theySay}</p>}
-      </NewcomerForm>
+      {chosen ? (
+        <ToTheirPlace key={chosen.personId} state={state} flow={flow} who={chosen} />
+      ) : (
+        <SomebodyNew state={state} flow={flow} />
+      )}
     </Page>
+  )
+}
+
+function SomebodyNew({ state: { circle, byEmail, sending, trouble }, flow }: WhomProps) {
+  const copy = useWords()
+  const [typed, setTyped] = useState(NO_TAG)
+  const [email, setEmail] = useState('')
+  const tag = tagFrom(typed)
+  return (
+    <NewcomerForm
+      trouble={trouble}
+      sending={sending}
+      words={copy.invite}
+      steps={{ name: 'invite.name', go: 'invite.go' }}
+      send={(who) => void flow.invite(who, tag, email)}
+    >
+      {byEmail && <TheirEmail value={email} change={setEmail} />}
+      <TagFields tag={typed} change={setTyped} label={copy.tag.theirs} others={circle.members} />
+      {tag && <p className="small soft">{copy.tag.theySay}</p>}
+    </NewcomerForm>
+  )
+}
+
+/** Their name is there already, so only the email is asked for. */
+function ToTheirPlace({ state: { sending, trouble }, flow, who }: WhomProps & { who: NotJoined }) {
+  const copy = useWords()
+  const [email, setEmail] = useState('')
+  const go = () => void flow.inviteToTheirPlace(who, undefined, email)
+  return (
+    <>
+      <form
+        className="col roomy grow"
+        onSubmit={(event) => {
+          event.preventDefault()
+          go()
+        }}
+      >
+        <TheirEmail value={email} change={setEmail} />
+        <p role="alert">{trouble && copy.newcomer.trouble[trouble]}</p>
+        {trouble !== 'signed_out' && (
+          <button className="big end" type="submit" disabled={sending} data-step="invite.go">
+            {sending ? copy.invite.going : copy.invite.go}
+          </button>
+        )}
+      </form>
+      {trouble === 'signed_out' && <SignInForm done={go} />}
+    </>
+  )
+}
+
+function TheirEmail({ value, change }: { value: string; change: (value: string) => void }) {
+  const copy = useWords()
+  return (
+    <Field
+      label={copy.invite.email}
+      hint={copy.invite.emailHint}
+      type="email"
+      autoComplete="off"
+      value={value}
+      change={change}
+      step="invite.email"
+    />
   )
 }

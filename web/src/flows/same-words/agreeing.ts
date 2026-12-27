@@ -146,7 +146,8 @@ export const agreeing = {
       open: 'Keep something for myself',
       /** Instead of those in `post.trouble`, which speak of sharing. */
       signed_out: 'You were signed out. Sign in, and it is kept, only for you. Everything is still here.',
-      not_found: 'This was kept already, and deleted since.',
+      not_found:
+        "This can't be kept as it is. It may have been kept before and deleted since. Everything is still here.",
     }),
     trouble: {
       child_not_allowed: byPeople('Not everybody who decides for this child has said yes yet.'),
