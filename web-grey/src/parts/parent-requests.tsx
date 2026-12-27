@@ -27,17 +27,6 @@ export function useRequests(): Requests {
   return { asked, isLoading, atFirst: atFirst ?? [] }
 }
 
-/** For whoever is asked to look after a child too. */
-export function ParentRequests() {
-  const requests = useRequests()
-  return (
-    <>
-      <ParentRequestsOf requests={requests} came="first" />
-      <ParentRequestsOf requests={requests} came="later" />
-    </>
-  )
-}
-
 /** `first` belongs above everything else, and `later` at the end of the page, where it pushes nothing down. */
 export function ParentRequestsOf({
   requests: { asked, atFirst },
