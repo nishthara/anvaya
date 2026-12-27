@@ -13,6 +13,10 @@ export function asRead({ text, readAloud }: Said): AsRead {
   return { text: readAloud.text, isByAi: true, original: text }
 }
 
+/** Never without a yes to AI, and not any more once it failed or has to wait for another day. */
+export const isBeingMade = (turn: Pick<Turn, 'understanding'> | undefined): boolean =>
+  turn?.understanding?.status === 'waiting'
+
 /** Words in their language that come while a page is open wait until it is opened again: longer ones would move what is below. */
 export function createAsOpened(): (turn: Turn) => Turn {
   const had = new Map<TurnId, boolean>()

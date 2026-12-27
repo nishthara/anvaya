@@ -18,9 +18,10 @@ const MADE_LATER = `{
     const answer = await real(...asked)
     if (!/\\/threads\\/[^/]+(\\/gathering)?$/.test(new URL(asked[0].url ?? asked[0], location.href).pathname)) return answer
     window.looks += 1
-    if (!sessionStorage.isMade) return answer
+    const being = { transcript: null, translation: [], wordsWorthKeeping: [], nextQuestion: null }
+    const isMade = Boolean(sessionStorage.isMade)
     const said = JSON.stringify(await answer.json(), (key, value) => value && made[value.text]
-      ? { ...value, readAloud: { text: made[value.text], url: 'https://files.test/read', expiresAt: '2030-01-01T00:00:00Z' } }
+      ? { ...value, understanding: { ...being, status: isMade ? 'ready' : 'waiting' }, readAloud: isMade ? { text: made[value.text], url: 'https://files.test/read', expiresAt: '2030-01-01T00:00:00Z' } : null }
       : value)
     return new Response(said, { status: answer.status, headers: { 'content-type': 'application/json' } })
   }

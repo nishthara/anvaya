@@ -145,7 +145,7 @@ For the way in:
 - At `recovery_code`, show the code, and call `writtenDown()` once they have it. It never comes again.
 - `useJoin` takes what `useSecret` gives, as `useAnswer` does. With `me`, they only `accept()`. Somebody with an account signs in on top of the page, and then `open()` shows it anew.
 - In `useAsk`, `add()` puts somebody without an account into a circle in `addTo`, and chooses them. `people` can be empty while `addTo` isn't.
-- `useTell` is for somebody who was asked and has an account. Open it for a thread whose `teller` is the person looking, while there is no story. Ask about AI only when `mayAskAi`. The recording survives a reload.
+- `useTell` is for somebody who was asked and has an account. Open it for a thread whose `teller` is the person looking, while there is no story. Ask about AI only when `mayAskAi`. The recording survives a reload. While the question is being put into their language, it looks for that by itself. Once `late` isn't null, offer `showTheirWords` below everything else, so that nothing moves.
 
 ### The steps
 
@@ -774,7 +774,7 @@ The app says "delete", and the backend "close". Offer it at the end of "Look aft
 - `seeThread` gives the story and its replies, and `play` an address for the sound that works for 5 minutes, so ask again for each play. **The original always plays**, whatever happened to the AI.
 - Until whoever asked says "Yes, that's Appa" with `confirmSpeaker`, only they can hear the story. After it, **the whole circle can**. Say so before they tap. Replies stay between the two.
 - `understanding.status` is `waiting` at first. Ask again every few seconds, and stop once it is anything else. With `daily_limit` it goes on by itself on another day. At `too_long`, say that the recording is kept, and too long to write down. At `unknown_length`, say that it is kept, and can't be written down.
-- When a turn has `readAloud`, show its `text` and play its `url`: it is the question, or something typed, in this person's own language. An elder who has joined needs it as much as Appa with his link. Mark it as made by AI, with the original one tap away.
+- When a turn has `readAloud`, show its `text` and play its `url`: it is the question, or something typed, in this person's own language. An elder who has joined needs it as much as Appa with his link. Mark it as made by AI, with the original one tap away. `asRead(turn)` gives the `text` to show, whether it `isByAi`, and the `original`.
 - When `expiresAt` is null although `ask` was `withoutJoining`, they have told their first story already. Say that they need to join now, and offer `invite`.
 - Every word has its own moment in the recording. `web/src/listening/play-part.ts` plays just that part, and `keepWord` keeps it. `letWordGo` is for a word that is `mine`, and it stays while anybody else keeps it.
 - `seeThreads` lists the questions of a circle, and with `waiting: true` only those without a story yet.

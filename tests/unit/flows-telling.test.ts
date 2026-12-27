@@ -142,10 +142,10 @@ describe('telling a story from an account', () => {
     expect(sound.src).toBe('https://files.test/read')
   })
 
-  const justAsked = () => ({ ...question, readAloud: null, createdAt: new Date().toISOString() })
+  const being = (status: string) => ({ ...question, readAloud: null, understanding: { status } })
 
   it('offers his language when it comes a moment later, and then asks no more', async () => {
-    const seeThread = threadOf(justAsked())
+    const seeThread = threadOf(being('waiting'))
     const { backend, flow } = await opened({ seeThread })
     await vi.advanceTimersByTimeAsync(4000)
     expect(flow.now()).toMatchObject({ question: { readAloud: null }, late: null })
@@ -160,7 +160,7 @@ describe('telling a story from an account', () => {
   })
 
   it('gives up after 2 minutes, stops when he leaves, and offers nothing in the language it was asked in', async () => {
-    const seeThread = threadOf(justAsked())
+    const seeThread = threadOf(being('waiting'))
     const waits = await opened({ seeThread })
     await vi.advanceTimersByTimeAsync(300_000)
     expect(waits.backend.times('seeThread')).toBeLessThanOrEqual(61)
@@ -177,12 +177,35 @@ describe('telling a story from an account', () => {
     expect(same.flow.now()).toMatchObject({ late: null })
   })
 
-  it('looks for no translation of a question from long ago, because none comes any more', async () => {
-    const createdAt = new Date(Date.now() - 6 * 60_000).toISOString()
-    const { backend, flow } = await opened({ seeThread: threadOf({ ...justAsked(), createdAt }) })
+  it.each([
+    ['nobody said yes to AI', { ...question, readAloud: null, understanding: null }],
+    ['it failed', being('failed')],
+    ['it waits for another day', being('daily_limit')],
+  ])('looks for no translation when %s', async (_why, asked) => {
+    const never = await opened({ seeThread: threadOf(asked) })
     await vi.advanceTimersByTimeAsync(60_000)
+    expect(never.flow.now()).toMatchObject({ show: 'question', late: null })
+    expect(never.backend.times('seeThread')).toBe(1)
+
+    const { backend, flow } = await opened({ seeThread: threadOf(being('waiting')) })
+    backend.answers.seeThread = threadOf(asked)
+    await vi.advanceTimersByTimeAsync(2000)
+    const looks = backend.times('seeThread')
+    await vi.advanceTimersByTimeAsync(60_000)
+    expect(backend.times('seeThread')).toBe(looks)
     expect(flow.now()).toMatchObject({ show: 'question', late: null })
-    expect(backend.times('seeThread')).toBe(1)
+  })
+
+  it.each(['sign_in_required', 'not_found'])('looks no further at %s, but goes on while offline', async (error) => {
+    const { backend, flow } = await opened({ seeThread: threadOf(being('waiting')) })
+    backend.answers.seeThread = no('offline')
+    await vi.advanceTimersByTimeAsync(6000)
+    const offline = backend.times('seeThread')
+    expect(offline).toBeGreaterThan(3)
+    backend.answers.seeThread = no(error)
+    await vi.advanceTimersByTimeAsync(60_000)
+    expect(backend.times('seeThread')).toBe(offline + 1)
+    expect(flow.now()).toMatchObject({ show: 'question', late: null })
   })
 
   it.each([

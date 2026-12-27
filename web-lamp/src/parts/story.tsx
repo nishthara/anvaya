@@ -63,8 +63,8 @@ const SHORT = 120
 export const isAskedAbove = ({ question, story }: Part, isMain = true) =>
   isMain && story?.hasAudio === true && question !== null && isCalmAndShort(question)
 
-const isCalmAndShort = ({ check, opensAt, text, readAloud }: Turn) =>
-  !check && opensAt === undefined && (text ?? readAloud?.text ?? '').length <= SHORT
+const isCalmAndShort = (question: Turn) =>
+  !question.check && question.opensAt === undefined && (asRead(question).text ?? '').length <= SHORT
 
 /** What was asked, and how it sounded. */
 export function Asked({ question, page: { me, sound }, flow }: Pick<Props, 'page' | 'flow'> & { question: Turn }) {

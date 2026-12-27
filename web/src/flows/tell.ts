@@ -12,7 +12,7 @@ import { createPlayer, voiceOf, whyNoSound } from './player'
 import type { PlayerState, Sound } from './player'
 import { createRecorder } from './recorder'
 import type { Listen, RecorderState } from './recorder'
-import { asRead } from './their-words'
+import { asRead, isBeingMade } from './their-words'
 import { together } from './together'
 import { untilReady } from './until-ready'
 import { createUploads } from './upload'
@@ -103,9 +103,7 @@ export interface TellNeeds {
 }
 
 type Telling = Extract<TellState, { show: 'question' }>
-/** After that nothing comes any more, mostly because nobody said yes to AI. */
-const JUST_ASKED_MS = 5 * 60_000
-const isJustAsked = ({ createdAt }: Turn) => Date.now() - new Date(createdAt).getTime() < JUST_ASKED_MS
+const isOver = (error: Refused) => error === 'sign_in_required' || error === 'not_found'
 const questionIn = ({ turns }: Thread) => turns.find(({ kind }) => kind === 'question')
 
 /** For somebody who was asked and has an account. Whoever holds a private link has `createAnswer`. */
@@ -158,16 +156,14 @@ export function createTell({ call, threadId, drafts, put, listen, sound }: TellN
   }
 
   let isLooking = false
-  /** They are made a moment after it was asked. Nobody can say whether they will be, so this gives up. */
   async function lookForTheirWords(): Promise<void> {
     const goesOn = () => watching.length > 0 && state.now().show === 'question'
     const now = state.now()
-    if (isLooking || now.show !== 'question' || now.question.readAloud || now.late) return
-    if (!isJustAsked(now.question)) return
+    if (isLooking || now.show !== 'question' || now.late || !isBeingMade(now.question)) return
     isLooking = true
     const seen = await untilReady(() => call('seeThread', { threadId }), {
       ...{ goesOn, notYet: () => undefined },
-      isNotYet: (answer) => !answer.ok || !questionIn(answer.data)?.readAloud,
+      isNotYet: (answer) => (answer.ok ? isBeingMade(questionIn(answer.data)) : !isOver(answer.error)),
     })
     isLooking = false
     const late = seen?.ok ? questionIn(seen.data) : undefined
