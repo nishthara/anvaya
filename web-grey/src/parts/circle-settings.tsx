@@ -1,10 +1,10 @@
-import type { CircleId } from '@anvaya/shared'
 import { useState } from 'react'
-import { useCircleSettings } from '../../../web/src/flows'
+import type { useCircleSettings } from '../../../web/src/flows'
 import type { CircleSettings } from '../../../web/src/flows'
 import { useLanguage, useWords } from '../copy'
 import { dayOf } from '../dates'
 import { Field } from './fields'
+import { PartNotNow } from './opens'
 import { Sure } from './sure'
 
 interface Props {
@@ -12,10 +12,16 @@ interface Props {
   flow: ReturnType<typeof useCircleSettings>[1]
 }
 
+interface SettingsProps {
+  state: ReturnType<typeof useCircleSettings>[0]
+  flow: Props['flow']
+}
+
 /** Open invitations, the name, and keeping children out. Only for whoever runs the circle. */
-export function CircleSettingsPart({ circleId }: { circleId: CircleId }) {
-  const [state, flow] = useCircleSettings(circleId)
-  if (state.show !== 'ready') return null
+export function CircleSettingsPart({ state, flow }: SettingsProps) {
+  // Nobody lets them run it any more, and the page around it says so.
+  if (state.show === 'not_found' || state.show === 'gone') return null
+  if (state.show !== 'ready') return <PartNotNow show={state.show} again={() => void flow.open()} />
   return (
     <>
       <Invitations page={state.data} flow={flow} />

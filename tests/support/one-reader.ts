@@ -45,6 +45,9 @@ export async function posting(answers: object = {}, start: object = { circleId: 
   }
   const put = () => Promise.resolve(true)
   const flow = createPosting({ call, put, listen: fakeMicrophone().listen, sound: fakeSound, start })
+  /** Everything that the page showed, from its first moment. */
+  const shown: ReturnType<typeof flow.now>[] = []
+  flow.watch(() => shown.push(flow.now()))
   await flow.open()
   const now = () => {
     const state = flow.now()
@@ -53,6 +56,6 @@ export async function posting(answers: object = {}, start: object = { circleId: 
   }
   const sent = () => backend.asked.filter(({ name }) => name === 'sendLetter').map(({ input }) => input)
   const posted = () => backend.times('createPost')
-  return { flow, backend, now, sent, posted }
+  return { flow, backend, now, shown, sent, posted }
 }
 export const to = (id: string) => ({ personId: id })

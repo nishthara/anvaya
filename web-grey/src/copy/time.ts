@@ -31,6 +31,14 @@ export const time = {
     words: 'What do you remember?',
     when: 'When was it? A year is enough. Leave open what you do not know.',
     keep: 'Keep it',
+    put: 'Put it into a memory',
+    isIn: say('It is in “{title}” now'),
+    see: 'Open that memory',
+    inside: 'What is in it',
+    remove: 'Remove it from this memory',
+    removeFile: 'Remove this file',
+    /** Before they save. */
+    removed: 'What you removed goes from this memory once you save. A picture or film is then deleted for good.',
     keeping: 'Keeping it… Please leave this page open.',
   },
 }

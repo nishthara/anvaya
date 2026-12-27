@@ -1,5 +1,5 @@
-import type { EntryTrouble, NewcomerTrouble, StartCircleTrouble } from '../../../web/src/flows'
-import { say } from '../../../web/src/flows/say'
+import type { EntryTrouble, NewcomerTrouble, PageTrouble, StartCircleTrouble } from '../../../web/src/flows'
+import { byPeople, say } from '../../../web/src/flows/say'
 
 const FAILED = "That didn't work. Please try again in a moment."
 const OFFLINE = 'No connection. Please try again.'
@@ -89,7 +89,9 @@ export const begin = {
   newcomer: {
     name: 'Their name',
     callName: 'What do you call them?',
-    callNameHint: 'Such as Appa or Paati. Only you see this. You can leave it empty.',
+    callNameHint: byPeople(
+      "Such as Appa or Paati. The others in the circle don't see this. A private link you send them greets them with it. You can leave it empty.",
+    ),
     language: 'The language they like to read',
     circle: 'In which circle?',
     trouble: {
@@ -116,6 +118,21 @@ export const begin = {
     going: 'Making it…',
     done: { title: say('Now send it to {name}') },
     emailed: 'The invitation is on its way.',
+    wrongEmail: 'Is this the right address? If not, take the invitation back at once, and send a new one.',
+    takeBack: {
+      title: 'Take this invitation back?',
+      text: 'The link in that email stops working at once.',
+      yes: 'Yes, take it back',
+      no: 'No, keep it',
+      done: 'Taken back. The link in that email no longer works.',
+      trouble: {
+        not_found:
+          'This invitation is closed already. Perhaps you took it back before, or somebody has joined with it. Please look at who is in the circle now.',
+        offline: "No connection, so we don't know whether it was taken back. Please try again once you are online.",
+        signed_out: 'You were signed out, and the invitation still works. Sign in, and then take it back.',
+        failed: "That didn't work. The invitation may still work. Please try again in a moment.",
+      } satisfies Record<PageTrouble, string>,
+    },
     shareText: say('{name}, come and join us on Anvaya:'),
     another: 'Invite somebody else',
   },
@@ -133,6 +150,7 @@ export const begin = {
       title: 'This invitation is closed',
       text: 'Perhaps it was used already, or it is too old. Please ask for a new one.',
     },
+    home: 'To Anvaya',
     trouble: {
       ...entry,
       too_many_tries:

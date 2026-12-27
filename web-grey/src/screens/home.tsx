@@ -4,10 +4,10 @@ import type { Home, WhatsNew } from '../../../web/src/flows'
 import { useLanguage, useWords } from '../copy'
 import { onDay } from '../dates'
 import { Ball } from '../parts/ball'
-import { Face, initialOf } from '../parts/face'
+import { Face, initialOf, Picture } from '../parts/face'
 import { NotNow, Page } from '../parts/page'
 import { SomebodyNew } from '../parts/somebody-new'
-import { ParentRequests } from '../parts/parent-requests'
+import { ParentRequestsOf, useRequests } from '../parts/parent-requests'
 import { ToTalking } from '../parts/to-talking'
 import { StartCircle } from '../parts/start-circle'
 import { WhoseQuestions } from '../parts/whose-question'
@@ -21,18 +21,19 @@ export function HomeScreen() {
   const [state, flow] = useHome()
   const newPeople = useSomebodyNew()
   const whose = useWhoseChild()
+  const requests = useRequests()
   // Whoever was signed out is asked about them only now.
-  const again = () => void Promise.all([flow.open(), newPeople[1].open(), whose[1].open()])
+  const again = () => void Promise.all([flow, newPeople[1], whose[1], requests.asked[1]].map((one) => one.open()))
   if (state.show !== 'ready') return <NotNow show={state.show} again={again} />
   // Or it would push everything down under a finger, and an answer can't be changed.
-  if (whose[0].show === 'loading') return <NotNow show="loading" again={again} />
+  if (whose[0].show === 'loading' || requests.isLoading) return <NotNow show="loading" again={again} />
   const { me, circles } = state.data
 
   return (
-    <Page title={copy.home.hello({ name: me.name })} corner={<ToMe name={me.name} />} bar>
+    <Page title={copy.home.hello({ name: me.name })} corner={<ToMe me={me} />} bar>
       <OpenedAgain at={me.openedAgainAt} />
       {circles.length === 0 && <StartCircle done={() => void flow.open()} />}
-      <Requests {...state.data} />
+      <ParentRequestsOf requests={requests} came="first" />
       <SomebodyNew people={newPeople} first={state.data.newPeople} most={3} />
       <WhoseQuestions whose={whose} />
       <New {...state.data} />
@@ -40,6 +41,7 @@ export function HomeScreen() {
       <Envelopes envelopes={state.data.envelopes} circles={circles} />
       {state.data.sentOnTheWay > 0 && <ToLetters />}
       <ToTalking />
+      <ParentRequestsOf requests={requests} came="later" />
     </Page>
   )
 }
@@ -91,8 +93,6 @@ function MoreNew() {
   )
 }
 
-const Requests = ({ parentRequests }: Home) => parentRequests.length > 0 && <ParentRequests />
-
 /** Somebody else may have been in their account, and may have added a way in. */
 function OpenedAgain({ at }: { at: string | undefined }) {
   const [{ words: copy, langs }] = useLanguage()
@@ -117,11 +117,11 @@ function ToLetters() {
   )
 }
 
-function ToMe({ name }: { name: string }) {
+function ToMe({ me: { name, pictureId } }: Pick<Home, 'me'>) {
   const copy = useWords()
   return (
     <Link to="/me" aria-label={copy.me.open} data-step="me.open">
-      <Face name={name} />
+      <Face name={name} picture={pictureId} />
     </Link>
   )
 }
@@ -189,6 +189,7 @@ function Ring({ me, circles }: Home) {
       <span className="planet" style={{ left: '50%', top: '47%' }}>
         <span className="ball you" aria-hidden="true">
           {initialOf(me.name)}
+          {me.pictureId && <Picture key={me.pictureId} id={me.pictureId} />}
         </span>
         <span className="name">{copy.home.you}</span>
       </span>

@@ -1,5 +1,6 @@
 import { Happened } from '@anvaya/shared'
 import { useState } from 'react'
+import { hasBeen } from '../../../web/src/flows'
 import { useLanguage } from '../copy'
 import { Choice, Field } from './fields'
 
@@ -65,7 +66,10 @@ export function WhenHappened({ was, change, part = 'post', label }: WhenProps) {
           {...stepFor(part, 'day')}
         />
       )}
-      <p role="alert">{parts.year !== '' && read === null && copy.post.noDay}</p>
+      <p role="alert">
+        {parts.year !== '' && read === null && copy.post.noDay}
+        {part !== 'timeline' && !hasBeen(read) && copy.post.stillToCome}
+      </p>
     </div>
   )
 }

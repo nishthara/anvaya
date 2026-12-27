@@ -40,6 +40,7 @@ export function NewcomerForm({ trouble, sending, words, steps, send, children }:
         <Field
           label={copy.newcomer.callName}
           hint={copy.newcomer.callNameHint}
+          hintLang={app.langs.newcomer.callNameHint}
           value={callName}
           change={setCallName}
           autoComplete="off"

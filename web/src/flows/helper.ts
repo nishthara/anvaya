@@ -7,7 +7,7 @@ import type { Ear } from '../recording/ear'
 import { hold } from './held'
 import type { Flow } from './held'
 import { helperTroubleOf, offerIn, stillThere } from './helper-state'
-import type { HelperState, HelperTrouble, Talking } from './helper-state'
+import type { HelperOffer, HelperState, HelperTrouble, Talking } from './helper-state'
 import type { Kept } from './looking'
 import { troubleWith } from './page'
 import type { Refused } from './page'
@@ -59,6 +59,8 @@ export function createTalk({ call, put, ear, sound }: HelperNeeds): HelperFlow {
   let isPutAway = false
   /** Whatever was under way before no longer counts. */
   let latest = 0
+  /** The hello names nobody and nothing that could be taken away. */
+  let isHello = true
 
   const change = (more: Partial<Talking>) => {
     const now = state.now()
@@ -119,6 +121,7 @@ export function createTalk({ call, put, ear, sound }: HelperNeeds): HelperFlow {
     if (mine !== latest) return false
     if (reply.wants === 'nothing') conversation = null
     const speech = isPutAway ? null : reply.speech
+    isHello = is === 'greeting'
     change({ is: speech === null ? 'ready' : is, says: reply.says, offer, trouble: null })
     if (speech === null) return false
     const played = await player.play('says', soundOf(speech))
@@ -224,19 +227,27 @@ export function createTalk({ call, put, ear, sound }: HelperNeeds): HelperFlow {
     const now = state.now()
     if (now.show !== 'here') return
     const { offer } = now
+    if (offer.is === 'nothing' || offer.is === 'ways') {
+      forget()
+      return
+    }
     const left = await stillThere(call, offer)
     const then = state.now()
-    if (left === offer || then.show !== 'here' || then.offer !== offer) return
-    // What it said aloud may name them.
-    player.stop()
-    change({ is: then.is === 'answering' ? 'ready' : then.is, says: null, offer: left })
+    if (left !== offer && then.show === 'here' && then.offer === offer) takesAway(left)
   }
 
   function forget(): void {
     const now = state.now()
-    if (now.show !== 'here' || now.offer.is === 'nothing' || now.offer.is === 'ways') return
+    if (now.show !== 'here' || isHello) return
+    takesAway(now.offer.is === 'nothing' ? now.offer : { is: 'ways' })
+  }
+
+  /** What it said goes too, for it may name them. An open microphone stays open, and the page goes on saying so. */
+  function takesAway(offer: HelperOffer): void {
+    const now = state.now()
+    if (now.show !== 'here') return
     player.stop()
-    change({ is: 'ready', says: null, offer: { is: 'ways' } })
+    change({ is: now.is === 'answering' ? 'ready' : now.is, says: null, offer })
   }
 }
 

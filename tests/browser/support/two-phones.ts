@@ -1,8 +1,9 @@
 import { mkdir } from 'node:fs/promises'
 import { join } from 'node:path'
-import { beforeAll } from 'vitest'
+import { afterEach, beforeAll } from 'vitest'
 import type { RequestInput } from '@anvaya/shared'
 import { must } from '../../support/people'
+import { pictureName } from '../../support/picture-name'
 import { startsLocally, watchTerminal } from '../../support/local'
 import { startsChrome } from './chrome'
 import type { Tab } from './chrome'
@@ -70,11 +71,18 @@ export function playsWithTwoPhones(name: string, { admin }: { admin?: NewAccount
     let n = 0
     const told: Told = async (who, what) => {
       n += 1
-      const file = `${name} ${String(n).padStart(2, '0')} ${who} ${what}.png`.replaceAll(/[ ,]+/g, '-')
+      const file = pictureName(`${name} ${String(n).padStart(2, '0')} ${who} ${what}`)
       if (PHOTOS) await (who === 'Arjun' ? arjun : other).photo(join(PHOTOS, file))
     }
     played = { aWeekGoesBy, printed, origin, local, arjun, other, told }
   }, 90_000)
+
+  // What both saw when it went wrong. The phone may be what broke, and then the test has said so already.
+  afterEach(async ({ task }) => {
+    if (!PHOTOS || !played || task.result?.state !== 'fail') return
+    for (const [who, phone] of Object.entries({ arjun: played.arjun, other: played.other }))
+      await phone.photo(join(PHOTOS, pictureName(`${name} red ${who} ${String(Date.now())}`))).catch(() => undefined)
+  })
 
   return () => {
     if (!played) throw new Error('Nothing has started yet')

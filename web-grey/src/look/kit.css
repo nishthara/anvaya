@@ -197,6 +197,14 @@ svg {
   text-decoration: underline;
   text-underline-offset: 4px;
 }
+/* For one button below, which may come in a moment later. */
+.kept-free {
+  min-height: 48px;
+}
+/* Not there for anybody, also not for a keyboard or a screen reader. Only its place is. */
+.its-place {
+  visibility: hidden;
+}
 .icon {
   width: 48px;
   height: 48px;
@@ -266,7 +274,8 @@ fieldset {
   padding: 0;
   border: 0;
 }
-.chip:disabled {
+.chip:disabled,
+.chip.take:has(:disabled) {
   border-style: dashed;
   color: var(--soft);
 }

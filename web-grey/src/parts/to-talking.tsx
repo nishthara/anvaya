@@ -3,26 +3,37 @@ import { useLanguage, useWords } from '../copy'
 import { Link } from '../router'
 import { Icon } from './icons'
 
-/** The way to talk to Anvaya. Nothing at all where there is nobody to talk to. */
+/**
+ * The way to talk to Anvaya. Whether there is somebody to talk to may be known last of all, so its place is kept free as
+ * large as it will be, and nothing moves under a finger.
+ */
 export function ToTalking() {
   const copy = useWords()
   const [there] = useHelperThere()
-  if (there !== 'yes') return null
+  const isThere = there === 'yes'
   return (
-    <Link to="/talk" className="big quiet with-icon" data-step="talking.open">
+    <Link
+      to="/talk"
+      className={`big quiet with-icon${isThere ? '' : ' its-place'}`}
+      data-step={isThere ? 'talking.open' : undefined}
+    >
       <Icon name="microphone" />
       {copy.talking.open}
     </Link>
   )
 }
 
-/** Beside the question about AI, or nobody would learn of it. */
+/** Beside the question about AI, or nobody would learn of it. It comes late too, into its own place. */
 export function WithAYes() {
   const [{ words: copy, langs }] = useLanguage()
   const [there] = useHelperThere()
-  if (there !== 'needs_yes') return null
+  const isTrue = there === 'needs_yes'
   return (
-    <p className="small" lang={langs.talking.withYes} data-step="talking.with-a-yes">
+    <p
+      className={`small${isTrue ? '' : ' its-place'}`}
+      lang={langs.talking.withYes}
+      data-step={isTrue ? 'talking.with-a-yes' : undefined}
+    >
       {copy.talking.withYes}
     </p>
   )

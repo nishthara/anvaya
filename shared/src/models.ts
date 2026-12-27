@@ -211,11 +211,10 @@ export const Turn = z.object({
   createdAt: Timestamp,
   /** Until when whoever asked it can still stop it, because it is for a child. Nobody else knows of it before. */
   opensAt: Timestamp.optional(),
-  /**
-   * For whoever asked it alone: it was for a child who was kept out of this circle since. Nobody else can open it any
-   * more, so it can't be handed over either, only asked anew.
-   */
+  /** For whoever asked it alone: its child was kept out of this circle since. It can only be asked anew, not handed over. */
   isKeptBack: z.literal(true).optional(),
+  /** For whoever told this story alone: somebody would rather not have it in this circle. Never who, or when. */
+  isHiddenHere: z.literal(true).optional(),
   check: Check.optional(),
 })
 export type Turn = z.infer<typeof Turn>

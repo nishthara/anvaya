@@ -6,6 +6,7 @@ import { onDay } from '../dates'
 import { CheckNote } from '../parts/check-note'
 import { NotNow, Page } from '../parts/page'
 import { Link } from '../router'
+import { cameFrom } from '../way-back'
 
 /** What somebody sent that hasn't arrived everywhere. */
 export function LettersScreen() {
@@ -29,7 +30,7 @@ function OnItsWay({ out: { letter, travelsTo }, members }: { out: LetterOut; mem
   const copy = useWords()
   return (
     <li className="col">
-      <Link to={`/letters/${letter.id}`} className="card" data-step="letters.letter">
+      <Link to={cameFrom(`/letters/${letter.id}`, '/letters')} className="card" data-step="letters.letter">
         <span className="quote short">{letter.text ?? copy.letters.noWords}</span>
         {travelsTo.map(({ person, status, landsOn }) => (
           <span key={person.personId} className="small soft">
