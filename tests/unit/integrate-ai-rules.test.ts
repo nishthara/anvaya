@@ -11,7 +11,7 @@ export const Ask = () => (
 `
 const before = { [ASK]: BARE }
 const check = (after: Record<string, string>, more: object = {}) =>
-  problemsWith({ before, after, folders: FOLDERS, others: [], ...more }).join('\n')
+  problemsWith({ before, after, folders: FOLDERS, joins: [], others: [], ...more }).join('\n')
 const withLine = (line: string) => check({ [ASK]: `${line}\n${BARE}` })
 
 describe('where the model may write', () => {
@@ -63,16 +63,21 @@ describe('where the model may write', () => {
 })
 
 describe('how much', () => {
-  const { fileLetters, files, allLetters } = settings.size
+  const { fileLetters, files, allLetters, branchFiles, branchLetters } = settings.size
   it('one file, all of them, and how many', () => {
     expect(check({ 'web-grey/src/a.ts': 'x'.repeat(fileLetters + 1) })).toContain('too long')
     const many = (count: number, letters: number) =>
       Object.fromEntries(
         Array.from({ length: count }, (_, i) => [`web-grey/src/a${String(i)}.ts`, 'x'.repeat(letters)]),
       )
-    expect(check(many(files + 1, 1))).toContain('too many files')
-    expect(check(many(files, 1))).toBe('')
-    expect(check(many(files, Math.ceil(allLetters / files) + 1))).toContain('too much')
+    const answer = { only: { files: [], folders: FOLDERS } }
+    expect(check(many(files + 1, 1), answer)).toContain('too many files')
+    expect(check(many(files, 1), answer)).toBe('')
+    expect(check(many(files, Math.ceil(allLetters / files) + 1), answer)).toContain('too much')
+    // A whole branch has the answers about all screens in it.
+    expect(check(many(files + 1, 1))).toBe('')
+    expect(check(many(branchFiles + 1, 1))).toContain('too many files')
+    expect(check(many(branchFiles, Math.ceil(branchLetters / branchFiles) + 1))).toContain('too much')
   })
 })
 
@@ -145,7 +150,7 @@ describe('what may not be in it', () => {
   it('leaves alone what the designer had there already', () => {
     const drawn = `<svg xmlns="http://www.w3.org/2000/svg" />\n${BARE}`
     const after = (text: string) =>
-      problemsWith({ before: { [ASK]: drawn }, after: { [ASK]: text }, folders: FOLDERS, others: [] })
+      problemsWith({ before: { [ASK]: drawn }, after: { [ASK]: text }, folders: FOLDERS, joins: [], others: [] })
     expect(after(`${drawn}// more\n`)).toEqual([])
     expect(after(drawn.replace('w3.org', 'example.com')).join()).toContain('address')
   })

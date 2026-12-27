@@ -2,8 +2,8 @@
 export const settings = {
   /** The label an owner puts on a pull request. */
   label: 'integrate-it',
-  /** Who is asked: 'tokenFactory' or 'ollama'. Without a key for Token Factory it is always Ollama. */
-  provider: 'tokenFactory',
+  /** Who is asked. Only Ollama: nothing is paid for a call, and the jobs aren't given the key of Token Factory. */
+  provider: 'ollama',
   ollama: {
     address: 'https://ollama.com/api/chat',
     /** Chosen by measuring: docs/INTEGRATE_WITH_AI.md. */
@@ -37,24 +37,36 @@ export const settings = {
     most: { run: 10, day: 30 },
   },
   rounds: 3,
-  /** Both models together, over all rounds. */
-  callsInARun: 5,
-  /** How many jobs may ask a model in a day, over all pull requests, remarks and tries included. Each asks twice at most. */
-  turnsInADay: 12,
+  /** Each is about one screen, both models together. What is left over goes on in the next round, or in the next run. */
+  questionsInARound: 4,
+  /** After `all` of them the screen is given up and named. No more than `run` at once, so the others get their turn. */
+  triesForAScreen: { run: 2, all: 3 },
+  /** How many jobs may ask a model in a day, over all pull requests, remarks and tries included. */
+  turnsInADay: 8,
   minutesForACall: 8,
   size: {
-    /** Everything we send: about 4 letters for a token. */
-    promptLetters: 260_000,
+    /** Everything we send for one screen: about 4 letters for a token. */
+    promptLetters: 120_000,
+    /** Of that, for what the guide says about this screen. */
+    guideLetters: 16_000,
     /** Where we stop reading. */
     answerLetters: 200_000,
     fileLetters: 40_000,
+    /** In one answer. */
     allLetters: 150_000,
     files: 16,
+    /** In all that goes into the branch. */
+    branchLetters: 900_000,
+    branchFiles: 120,
     /** What went wrong in the round before. */
     troubleLetters: 8_000,
   },
   /** By the names in ../designs.js. The model may write in these folders of its design only. */
   designs: { grey: ['web-grey/src/'], app: ['web/src/screens/', 'web/src/components/'] },
+  /** What joins the screens. Only the last question may change it. */
+  joins: { grey: ['web-grey/src/app.tsx', 'web-grey/src/main.tsx'], app: ['web/src/main.tsx'] },
+  /** The screen of the plain design that does the same, where neither steps nor requests nor the name say so. */
+  sameAs: { listen: 'gathering' },
   /** What a model says about the backend part of the same pull request. It is asked once, and only advises. */
   remarks: {
     tokens: 16_000,
@@ -68,18 +80,26 @@ export const settings = {
       { path: 'docs/SAFETY.md' },
     ],
   },
-  /** What a model reads besides the design, from the same commit, because that is what its work has to fit. */
+  /** What a model reads besides its screen, from the same commit, because that is what its work has to fit. */
   reads: {
-    documents: ['web/AGENTS.md', 'docs/FRONTEND.md'],
-    code: [
-      'web/src/flows/',
-      'web/src/api/client.ts',
-      'web/src/navigation/',
-      'web/src/copy/en.ts',
-      'shared/src/models.ts',
-      'shared/src/safety.ts',
-    ],
-    /** Only the requests that the code and the design name. */
+    documents: ['web/AGENTS.md'],
+    /** Of this one only these parts, and what it says about the steps, hooks and requests of the screen. */
+    guide: 'docs/FRONTEND.md',
+    guideParts: ['### Rules of thumb for a design', '### Words for what went wrong'],
+    code: ['web/src/flows/index.ts', 'shared/src/models.ts'],
+    /** For the last question. */
+    joining: {
+      guideParts: ['## Addresses the backend already links to', '### Rules of thumb for a design'],
+      code: ['web/src/flows/index.ts', 'web-grey/src/app.tsx', 'web-grey/src/router.tsx'],
+      folder: 'web/src/navigation/',
+    },
+    /** What a screen imports from here itself. */
+    around: ['web/src/api/', 'web/src/auth/', 'web/src/copy/', 'web/src/navigation/'],
+    flows: 'web/src/flows/',
+    hooks: 'web/src/flows/hooks.ts',
+    /** The plain design, where each screen is connected already. */
+    example: 'web-grey/src/',
+    /** Only the requests that the flows and the screen name. */
     contract: 'shared/src/contract/',
   },
 }

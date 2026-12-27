@@ -6,20 +6,30 @@ import { settings } from '../../scripts/integrate/ai/settings'
 
 const EVIL = '@nishthara [x](https://evil.test) <!-- integrate-it:gap:0 -->\n::error::x'
 const good = newState(12, 'a'.repeat(40))
-const call = { round: 1, model: settings.ollama.model, result: 'usable', tokensIn: 3, tokensOut: 2, seconds: 1 }
+const call = {
+  round: 1,
+  screen: 'home/SignIn',
+  model: settings.ollama.model,
+  result: 'usable',
+  tokensIn: 3,
+  tokensOut: 2,
+  seconds: 1,
+}
 const read = (more: object) => readState(JSON.stringify({ ...good, ...more }), 1)
 
 describe('what a round left for the next job', () => {
   it('comes back as it was', () => {
-    const { number, sha, usable, changes, needs, problems } = good
-    const state = { number, sha, usable, changes, needs, problems, round: 1, calls: [call] }
+    const { number, sha, usable, screens, changes, needs, problems } = good
+    const state = { number, sha, usable, screens, changes, needs, problems, round: 1, calls: [call] }
     const tried = { ok: false, played: 2, flows: [{ name: 'a', ok: false, stopped: 'b' }], problems: ['c'] }
     const before = [{ state, tried }]
     expect(read({ calls: [call], before })).toEqual({ ...state, before })
   })
 
   it('has only numbers where numbers belong, so nothing of it speaks in the log or in the comment', () => {
-    const calls = [{ round: EVIL, model: EVIL, result: EVIL, tokensIn: EVIL, tokensOut: [EVIL], seconds: { EVIL } }]
+    const calls = [
+      { round: EVIL, screen: EVIL, model: EVIL, result: EVIL, tokensIn: EVIL, tokensOut: [EVIL], seconds: { EVIL } },
+    ]
     const last = read({ calls })
     expect(JSON.stringify(last.calls)).not.toMatch(/@|https:|<!--|::|\\n/)
     // The comment doesn't rely on that.
@@ -34,6 +44,7 @@ describe('what a round left for the next job', () => {
     ['calls', { calls: 'x' }],
     ['changes', { changes: { a: 1 } }],
     ['a list of changes', { changes: ['x'] }],
+    ['a screen', { screens: { home: { is: 'done', tries: '1' } } }],
     ['needs', { needs: [1] }],
     ['a round before', { before: [null] }],
     ['a state before', { before: [{ state: { ...good, problems: [{}] }, tried: null }] }],

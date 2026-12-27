@@ -1,6 +1,7 @@
 import { plain } from '../untrusted.js'
 import { count } from './left.js'
 import { rupees } from './money.js'
+import { settings } from './settings.js'
 
 /** How we find our own comment again. */
 export const MARKER = '<!-- integrate-it-ai -->'
@@ -30,17 +31,18 @@ export function bestRound(rounds) {
  * What a model, a design or a program said goes through `plain`, so nobody is called and nothing opens.
  * @typedef {{ remarks: import('./remarks.js').Remark[] | null, isWhole: boolean }} Backend
  * @typedef {{ run: number, isExact: boolean }} Paid what this run paid, in rupees, as GitHub has it
- * @param {{ repository: string, pushed: Pushed | null, best: Round | null, last: State | null, backend?: Backend | null, why?: string, paid?: Paid | null }} all
+ * @typedef {{ screens: State['screens'], left: string[], refused?: string[], empty: string[] }} Progress how far each screen is
+ * @param {{ repository: string, pushed: Pushed | null, best: Round | null, last: State | null, backend?: Backend | null, why?: string, paid?: Paid | null, progress?: Progress | null }} all
  *   `why` says, in our own words, why a round that gave something isn't in a branch
  */
-export function commentFor({ repository, pushed, best, last, backend = null, why = '', paid = null }) {
-  const design = last ? aboutDesign({ repository, pushed, best, last, why }) : []
+export function commentFor({ repository, pushed, best, last, backend = null, why = '', paid = null, progress = null }) {
+  const design = last ? aboutDesign({ repository, pushed, best, last, why, progress }) : []
   const parts = [MARKER, ...design, ...(backend ? aboutBackend(backend) : []), ...aboutMoney(paid)]
   return parts.join('\n\n').slice(0, MOST_LETTERS) + '\n'
 }
 
-/** @param {{ repository: string, pushed: Pushed | null, best: Round | null, last: State, why: string }} all */
-function aboutDesign({ repository, pushed, best, last, why }) {
+/** @param {{ repository: string, pushed: Pushed | null, best: Round | null, last: State, why: string, progress: Progress | null }} all */
+function aboutDesign({ repository, pushed, best, last, why, progress }) {
   const address = `https://github.com/${repository}`
   const from = last.sha.slice(0, 7)
   const what = pushed
@@ -50,11 +52,41 @@ function aboutDesign({ repository, pushed, best, last, why }) {
   return [
     '## integrate-it: connected by a model',
     what,
+    ...(progress ? aboutScreens(progress, last.calls.length) : []),
     ...played(best?.tried ?? null),
     ...listed('What went wrong', problems),
     ...listed('What the model says the backend lacks', best?.state.needs ?? []),
     asked(last.calls),
   ]
+}
+
+/** @param {Progress} progress @param {number} questions how many this run asked */
+function aboutScreens({ screens, left, refused = [], empty }, questions) {
+  const namesOf = (/** @type {string[]} */ states) =>
+    Object.entries(screens).flatMap(([name, { is }]) => (states.includes(is) ? [name] : []))
+  const list = (/** @type {string} */ title, /** @type {string[]} */ names) =>
+    names.length === 0 ? [] : [`- ${title}: ${names.map(plain).join(', ')}`]
+  const lines = [
+    ...list('Connected', namesOf(['done', 'asked'])),
+    ...list('Given up, after enough tries', namesOf(['given_up'])),
+    ...list('Not finished', left),
+    ...list('Nothing to connect, because nothing on it does anything', empty),
+  ]
+  const gone = refused.length > 0 ? [GONE] : []
+  return [`### The screens\n\n${lines.join('\n')}`, howMany(questions, left.length), ...gone]
+}
+const GONE =
+  'Some files were taken out again after they were played, because the types or the rules for code refused them. There the design is as it was drawn.'
+
+/** Each screen that is left takes one at least, and most need no second. @param {number} asked @param {number} left */
+function howMany(asked, left) {
+  const questions = (/** @type {number} */ n) => (n === 1 ? '1 question' : `${String(n)} questions`)
+  const inARun = settings.rounds * settings.questionsInARound
+  const next =
+    left === 0
+      ? 'None are left.'
+      : `At least ${questions(left)} ${left === 1 ? 'is' : 'are'} left, and one more for each answer that has to be mended. A run asks at most ${String(inARun)}. To go on, start "Integrate with a model" by hand, with the number of this pull request.`
+  return `This run asked ${questions(asked)}. ${next}`
 }
 
 /** @param {Backend} backend */
@@ -112,12 +144,12 @@ function listed(title, all) {
 function asked(calls) {
   if (calls.length === 0) return 'No model was asked.'
   const lines = calls.map(
-    ({ round, model, result, tokensIn, tokensOut, seconds }) =>
-      `| ${String(count(round))} | ${plain(model)} | ${plain(result)} | ${String(count(tokensIn))} | ${String(count(tokensOut))} | ${String(count(seconds))} s |`,
+    ({ round, screen, model, result, tokensIn, tokensOut, seconds }) =>
+      `| ${String(count(round))} | ${plain(screen)} | ${plain(model)} | ${plain(result)} | ${String(count(tokensIn))} | ${String(count(tokensOut))} | ${String(count(seconds))} s |`,
   )
   const table = [
-    '| Round | Model | Answer | Tokens read | Tokens written | Time |',
-    '| --- | --- | --- | --- | --- | --- |',
+    '| Round | Screen | Model | Answer | Tokens read | Tokens written | Time |',
+    '| --- | --- | --- | --- | --- | --- | --- |',
   ]
   return `<details><summary>What was asked</summary>\n\n${[...table, ...lines].join('\n')}\n\n</details>`
 }

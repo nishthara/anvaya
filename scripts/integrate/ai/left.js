@@ -1,5 +1,6 @@
 import { Said } from '../github.js'
 import { plain } from '../untrusted.js'
+import { progressOf } from './record.js'
 import { settings } from './settings.js'
 
 // What came through a run that also ran a pull request's code could be anything. Only what is checked here is used.
@@ -24,6 +25,7 @@ const textOf = (text) => (typeof text === 'string' ? text : refuse())
 const callOf = (call) => ({
   round: count(call?.round),
   model: MODELS.includes(call?.model) ? call.model : 'another model',
+  screen: /^[\w ./-]{1,200}$/.test(call?.screen) ? call.screen : 'another screen',
   result: plain(call?.result),
   tokensIn: count(call?.tokensIn),
   tokensOut: count(call?.tokensOut),
@@ -32,11 +34,14 @@ const callOf = (call) => ({
 
 /** @param {any} state @returns {Omit<State, 'before' | 'round'>} */
 function workOf(state) {
-  const { number, sha, usable, calls, changes, needs, problems } = state ?? refuse()
+  const { number, sha, usable, calls, screens, changes, needs, problems } = state ?? refuse()
   if (changes === null || typeof changes !== 'object' || Array.isArray(changes)) refuse()
   Object.values(changes).forEach(textOf)
   return {
     ...{ number: count(number), sha: textOf(sha), usable: usable === true },
+    screens: Object.fromEntries(
+      Object.entries(screens ?? refuse()).map(([name, one]) => [name, progressOf(one) ?? refuse()]),
+    ),
     ...{ calls: listOf(calls, callOf), changes, needs: listOf(needs, textOf), problems: listOf(problems, textOf) },
   }
 }

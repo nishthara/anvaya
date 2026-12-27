@@ -1,12 +1,21 @@
 import { describe, expect, it } from 'vitest'
 import { bestRound, commentFor } from '../../scripts/integrate/ai/comment'
 
-const call = { round: 1, model: 'some-model', tokensIn: 1000, tokensOut: 200, seconds: 61, result: 'usable' }
+const call = {
+  round: 1,
+  screen: 'ask',
+  model: 'some-model',
+  tokensIn: 1000,
+  tokensOut: 200,
+  seconds: 61,
+  result: 'usable',
+}
 const state = {
   number: 70,
   sha: 'a'.repeat(40),
   round: 1,
   calls: [call],
+  screens: {},
   changes: { 'a.tsx': '' },
   needs: [],
   problems: [],

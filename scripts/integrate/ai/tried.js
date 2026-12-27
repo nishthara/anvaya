@@ -1,7 +1,7 @@
 import { FLOWS } from '../flows.js'
 import { readResult } from '../untrusted.js'
 
-const LINES = 60
+const LINES = 200
 const LINE = 400
 const FILE_MAX = 500_000
 
