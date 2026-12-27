@@ -178,10 +178,13 @@ describe('integrate-it', () => {
     expect(SENDS_WITHIN_MS / 60_000).toBeLessThanOrEqual(minutes(job('keep')) - 3)
     // The player ends by itself long before. Were it to hang, only its step ends, and what it made is still kept.
     const film = stepsOf(play()).find(({ run }) => words(run).includes('film.js')) ?? {}
-    expect(minutes(play())).toBe(18)
+    expect(minutes(play())).toBe(20)
     const [longest] = [BEGINS_WITHIN_MS + BOTH_TAKES_MS + ENDS_AFTER_MS].map((ms) => ms / 60_000)
     expect(minutes(film)).toBeGreaterThanOrEqual((longest ?? 0) + 4)
     expect(minutes(film)).toBeLessThanOrEqual(15)
+    // What films are made with has a time of its own before that.
+    const others = stepsOf(play()).filter((step) => step !== film)
+    expect(minutes(play())).toBeGreaterThan(minutes(film) + Math.max(...others.map(minutes).filter(Boolean)))
     // Beside the film.
     expect(minutes(job('split'))).toBeLessThanOrEqual(2)
     expect(minutes(job('clear'))).toBeLessThanOrEqual(5)

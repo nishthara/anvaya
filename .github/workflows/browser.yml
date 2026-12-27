@@ -1,0 +1,78 @@
+name: In a real browser
+
+# The tests that only a real Chrome can run. The full regression and so a release play every one of them from here, and a
+# pull request those of grey. It may be anybody's code, so it gets no secret and nothing live. A merge doesn't wait for it
+# yet. Before it ever does, "paths-ignore" has to go, or a change to our texts would wait for ever.
+on:
+  pull_request:
+    branches: [main]
+    paths-ignore: ['docs/**.md', 'README.md', 'SPEC.md']
+  workflow_call:
+    inputs:
+      every:
+        description: Also those of the other designs
+        type: boolean
+        default: false
+
+permissions:
+  contents: read
+
+concurrency:
+  group: browser-${{ github.event.pull_request.number || github.run_id }}
+  cancel-in-progress: true
+
+jobs:
+  parts:
+    name: in a real browser ${{ matrix.part }} of 4
+    runs-on: ubuntu-latest
+    timeout-minutes: 17
+    strategy:
+      fail-fast: false
+      matrix:
+        part: [1, 2, 3, 4]
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6.1.0
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38 # v6.5.0
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+      - run: npm ci --ignore-scripts
+      # Chrome is there already. The same as in play.yml. Only one test makes a film, so the others play without it too.
+      - name: Get what films are made with
+        timeout-minutes: 4
+        continue-on-error: true
+        run: |
+          for try in 1 2; do
+            if sudo env DEBIAN_FRONTEND=noninteractive NEEDRESTART_SUSPEND=1 timeout --kill-after=5 85 bash -c '
+              dpkg --configure -a &&
+              apt-get update --quiet -o Acquire::http::Timeout=15 &&
+              apt-get install --quiet --yes --no-install-recommends -o Acquire::http::Timeout=15 \
+                -o DPkg::Lock::Timeout=30 ffmpeg fonts-inter fonts-noto-core
+            '; then exit 0; fi
+            echo "Try $try of 2 did not get it."
+          done
+          exit 1
+      # Should it hang, only this step ends, and the log is still kept.
+      - name: Play this part
+        timeout-minutes: 10
+        # Named, because then bash also notices when the first of two commands fails.
+        shell: bash
+        env:
+          # What may go online is among the checks of every pull request already.
+          LEAVE_OUT: ${{ !inputs.every && 'tests/browser/{lamp-*,goes-online}.test.ts' || '' }}
+          LEFT: ${{ runner.temp }}/left
+          PHOTOS: ${{ runner.temp }}/left/photos
+        run: |
+          mkdir -p "$LEFT"
+          npm run test:browser -- --shard=${{ matrix.part }}/4 ${LEAVE_OUT:+--exclude "$LEAVE_OUT"} 2>&1 | tee "$LEFT/log.txt"
+      # Everybody in them is made up.
+      - uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7.0.1
+        if: failure()
+        with:
+          name: browser-${{ matrix.part }}
+          path: ${{ runner.temp }}/left
+          retention-days: 4
+          if-no-files-found: ignore
+          overwrite: true
