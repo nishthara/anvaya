@@ -175,7 +175,7 @@ it('what they write anew where the same words were taken down is seen by nobody 
   const says = () => writes(arjun.call, 'Where she goes to school', [circle])
   const first = await says()
   await world.settle()
-  must(await takeDown(meera.call, circle, mine('post', first)))
+  must(await takeDown(meera.call, circle, { kind: 'post', id: first }))
   const again = await says()
   await world.settle()
   expect((await seePost(meera.call, again)).ok).toBe(false)
