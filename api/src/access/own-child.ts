@@ -1,6 +1,7 @@
 import type { ChildId, CircleId, PersonId } from '@anvaya/shared'
 import type { DatabasePort } from '../integrations/ports'
 import { isAllowedInAll, isParentOf, isShownTo } from './children-here'
+import { holding } from './in-line'
 import { holdEveryPlaceIn, isStillIn } from './still-in'
 
 /** Only a parent hears that a child isn't allowed somewhere. To anybody else there is no such child. */
@@ -54,7 +55,7 @@ const isOpenTo = async (tx: DatabasePort, childId: ChildId, circleIds: CircleId[
 
 /** False when it is gone, or not theirs any more. */
 export async function holdChild(tx: DatabasePort, adult: PersonId, childId: ChildId): Promise<boolean> {
-  await tx.query('select 1 from child where id = $1 for key share', [childId])
+  await tx.query(holding('child', 'id = $1', 'key share'), [childId])
   return isParentOf(tx, adult, childId)
 }
 

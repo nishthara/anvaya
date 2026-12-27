@@ -1,4 +1,5 @@
 import type { CanBeTakenDown, CircleId } from '@anvaya/shared'
+import { holdAlone } from '../../access/in-line'
 import { noteWhenItOpens } from '../../access/opened'
 import { whileWatched } from '../../access/sight'
 import { FILES, isSameAs, MAKER } from '../../access/taken-down'
@@ -47,7 +48,7 @@ export async function holdCirclesOf(
 ): Promise<Same[]> {
   const before = await circlesOf(tx, [what, ...(await sameThings(tx, circleId, what))])
   const circles = [circleId, ...also, ...before]
-  await tx.query('select 1 from circle where id = any($1::uuid[]) order by id for no key update', [circles])
+  await holdAlone(tx, circles)
   const others = await sameThings(tx, circleId, what)
   const now = await circlesOf(tx, [what, ...others])
   if (now.some((id) => !circles.includes(id))) throw new Moved()

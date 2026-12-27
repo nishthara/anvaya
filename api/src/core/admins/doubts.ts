@@ -1,4 +1,5 @@
 import type { ChildId, CircleId, Doubt, Input, Output, PersonId } from '@anvaya/shared'
+import { holdBeside, holdChildren } from '../../access/in-line'
 import { whoKnows } from '../../access/children-here'
 import { settle } from '../children'
 import { startAnew, tellNew } from '../../access/sight'
@@ -136,8 +137,8 @@ async function holdPlace(tx: DatabasePort, doubtId: string): Promise<Place | nul
     [doubtId],
   )
   if (place) {
-    await tx.query('select 1 from circle where id = $1 for share', [place.circleId])
-    await tx.query('select 1 from child where id = $1 for update', [place.childId])
+    await holdBeside(tx, [place.circleId], 'share')
+    await holdChildren(tx, 'id = $1', [place.childId])
   }
   const held = await tx.query<{ isThere: boolean }>(
     `select child_id is not null as "isThere" from child_doubt where id = $1 for update`,

@@ -1,4 +1,5 @@
 import type { CircleId, Input, Output, PersonId, TurnId } from '@anvaya/shared'
+import { holdAlone } from '../../access/in-line'
 import { isStillCore } from '../../access/core-member'
 import { mayHearOnceShown } from '../../access/hearing'
 import { tellNew, whileWatched } from '../../access/sight'
@@ -28,7 +29,7 @@ export function createHiding(db: DatabasePort) {
   /** The circle first, as whoever leaves it or stops running it. */
   const changes = (story: Story, change: (tx: DatabasePort) => Promise<PersonId[] | null>) =>
     db.transaction(async (tx): Promise<'done' | 'not_found'> => {
-      await tx.query('select 1 from circle where id = $1 for no key update', [story.circleId])
+      await holdAlone(tx, [story.circleId])
       if (!(await isStillCore(tx, story.actor, story.circleId))) return 'not_found'
       const which = { kind: 'turn', id: story.turnId } as const
       await holdThing(tx, which)
