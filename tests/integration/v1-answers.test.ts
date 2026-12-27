@@ -225,7 +225,7 @@ describe('done, with nothing to say', () => {
     const who = path.startsWith('/question') ? asAppaWithLink : asArjun
     const services = { identify: () => Promise.resolve(who), can: () => Promise.resolve(true) }
     const { send, reported } = testApp({ [name]: handler }, isForAdmins(name) ? asAnAdmin() : services)
-    const address = path.replace(':of', 'circle').replaceAll(/:\w+/g, IDS.circle)
+    const address = path.replace(':of', 'circle').replace(':kind', 'post').replaceAll(/:\w+/g, IDS.circle)
     const response = await expects(204, send(method, address))
     expect(await response.text()).toBe('')
     expect(response.headers.has('content-type')).toBe(false)
