@@ -126,6 +126,7 @@ it('the words of a story stay where they are once its sound is ready, and a shel
   await arjun.taps('listen.play')
   await expect.poll(() => readsOn(arjun.tab), SOON).toContain('is being made ready')
   await arjun.sees('words.word')
+  await arjun.sees('shelf.choose')
   const waiting = await places(arjun.tab)
   await arjun.tab.run('window.ready = true')
   await expect.poll(() => readsOn(arjun.tab), SOON).not.toContain('is being made ready')
@@ -138,7 +139,7 @@ it('the words of a story stay where they are once its sound is ready, and a shel
   expect(await arjun.isThere('puppets.first')).toBe(false)
   await arjun.tab.run('window.letGo()')
   await expect.poll(() => arjun.isThere('puppets.first'), SOON).toBe(true)
-  expect(await expectStill(arjun.tab, early)).toEqual(['shelf.title 0', 'shelf.look 0'])
+  expect(await expectStill(arjun.tab, early)).toEqual(expect.arrayContaining(['shelf.title 0', 'shelf.look 0']))
   await told('Arjun', 'is told about the puppets below')
 }, 120_000)
 

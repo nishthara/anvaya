@@ -6,9 +6,9 @@ const TAP_MS = 2000
 
 /**
  * Stays as high as it was when something in it goes by itself, so nothing below moves up under a finger. A tap in it
- * may make it smaller again.
+ * may make it smaller again, unless it `isFirm`: then a quick second tap would land on what stands below.
  */
-export function Holds({ children }: { children: ReactNode }) {
+export function Holds({ isFirm = false, children }: { isFirm?: boolean; children: ReactNode }) {
   const room = useRef<HTMLDivElement>(null)
   const inside = useRef<HTMLDivElement>(null)
   const height = useRef(0)
@@ -33,6 +33,7 @@ export function Holds({ children }: { children: ReactNode }) {
     <div
       ref={room}
       onClick={() => {
+        if (isFirm) return
         tapped.current = performance.now()
         keep(inside.current?.offsetHeight ?? 0)
       }}

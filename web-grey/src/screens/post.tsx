@@ -7,7 +7,7 @@ import type { Said } from '../copy'
 import { Icon } from '../parts/icons'
 import { NotYet } from '../parts/not-yet'
 import { NotNow, Page } from '../parts/page'
-import { Picker } from '../parts/picker'
+import { Picker, WholePages } from '../parts/picker'
 import { ReadForMe } from '../parts/read-for-me'
 import { ForWhom, When } from '../parts/for-whom'
 import { SeeSent, StillSending, useLeftWhileSending } from '../parts/sending'
@@ -110,19 +110,29 @@ function isInIt(way: Way, { recorder, words, files }: Writing): boolean {
 
 function Panel({ way, state, flow }: Props & { way: Way }) {
   const copy = useWords()
+  const [shapes, setShapes] = useState<Record<string, number>>({})
   if (way === 'write') return <Words way={way} state={state} flow={flow} />
   const files = state.files.filter((one) => isOn(way, one))
-  // What AI makes of it has to stand beside where it comes from. The field is there from when they ask for it, so nothing
-  // below moves when the words come.
+  // What AI makes of it has to stand beside where it comes from. The field and the paper are there from when they ask for
+  // it, so nothing below moves when the words come.
   const hasWords = way === 'picture' ? files.length > 0 : isWithAi(state)
   return (
     <>
       {way === 'say' ? (
         <Talk {...state} part="post" idle={copy.post.idle} flow={flow} />
       ) : (
-        <Picker kind={way} files={files} add={flow.add} remove={flow.remove} />
+        <Picker
+          kind={way}
+          files={files}
+          add={flow.add}
+          remove={flow.remove}
+          hasShape={(key, shape) => {
+            setShapes((all) => ({ ...all, [key]: shape }))
+          }}
+        />
       )}
       {way !== 'picture' && isInIt(way, state) && <ReadForMe reading={state.reading} way={way} flow={flow} />}
+      {hasWords && way === 'page' && <WholePages files={files} shapes={shapes} />}
       {hasWords && <Words way={way} state={state} flow={flow} />}
     </>
   )

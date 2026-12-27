@@ -44,6 +44,8 @@ export const voice = {
       no: say("No, that isn't {name}"),
     }),
     inStandard: byPeople("That voice isn't lent here any more, so it comes in a standard voice."),
+    /** Beside their own story, and only for whoever told it. */
+    here: { trouble: { needs_my_yes: byPeople('To have this read aloud, say yes to AI first.') } },
     /** Beside each one, also while it plays. */
     made: byPeople({
       copied: say("Made by AI in a copy of {name}'s voice. {name} never recorded this."),

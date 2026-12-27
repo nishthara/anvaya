@@ -19,37 +19,39 @@ const WATCH_MICROPHONE = `(() => {
 const IS_LISTENING = `window.heardBy.some((track) => track.readyState === 'live')`
 const ALL_OF_IT = `const button = document.querySelector('[data-step="talking.go"]')
   const place = () => button.getBoundingClientRect()
-  const isFree = (y) => button.contains(document.elementFromPoint((place().left + place().right) / 2, y))`
-/** Without scrolling for her: all of it is on the screen, and nothing lies on it. */
-const IS_IN_SIGHT = `(() => {
+  /** Not in the last pixel at an edge of the window: in a part of it Chrome says that nothing is there, whatever is. */
+  const liesOnIt = () => [place().top + 4, place().bottom - 4].filter((at) => at >= 1 && at <= innerHeight - 1).flatMap((at) => {
+    const what = document.elementFromPoint((place().left + place().right) / 2, at)
+    return button.contains(what) ? [] : [{ at, scrolledTo: scrollY, window: innerHeight, what: what && what.outerHTML.slice(0, 120) }]
+  })`
+/** Without scrolling for her: all of it is on the screen, and nothing lies on it. Gives back what is wrong with that. */
+const WHY_NOT_IN_SIGHT = `(() => {
   ${ALL_OF_IT}
-  return button !== null && place().top >= 0 && place().bottom <= innerHeight && isFree(place().top + 4) && isFree(place().bottom - 4)
+  if (button === null) return ['It is not there', document.body.innerText.slice(0, 300)]
+  const { top, bottom } = place()
+  if (top < 0 || bottom > innerHeight) return [{ top, bottom, scrolledTo: scrollY, window: innerHeight }]
+  return liesOnIt()
 })()`
-/**
- * Wherever she scrolls to, whatever can be seen of it can be tapped. Gives back where not, and what lies there. Not in the
- * last pixel at an edge of the window: in a part of it Chrome says that nothing is there, whatever is.
- */
+/** Wherever she scrolls to, whatever can be seen of it can be tapped. Gives back where not, and what lies there. */
 const WHAT_LIES_ON_IT = `(() => {
   ${ALL_OF_IT}
   const [before, found] = [scrollY, []]
   for (let y = 0; y <= document.documentElement.scrollHeight - innerHeight; y += 20) {
     scrollTo(0, y)
-    for (const at of [place().top + 4, place().bottom - 4]) {
-      if (at < 1 || at > innerHeight - 1 || isFree(at)) continue
-      const what = document.elementFromPoint((place().left + place().right) / 2, at)
-      found.push({ scrolledTo: y, at, window: innerHeight, what: what && what.outerHTML.slice(0, 120) })
-    }
+    found.push(...liesOnIt())
   }
   scrollTo(0, before)
   return found
 })()`
 /** Other phones have other letters, and a line is longer there. */
 const WIDER = `document.body.style.letterSpacing = '0.08em'`
-/** Long enough to scroll away before it answers. */
-const ANSWERS_LATER = `{
+/** There before the page is, for the page asks with the `fetch` it found. From `holdsBack()` on, no answer comes until `letGo()`. */
+const MAY_HOLD_BACK = `{
   const real = window.fetch
+  let until = Promise.resolve()
+  window.holdsBack = () => { until = new Promise((letGo) => { window.letGo = letGo }) }
   window.fetch = async (...asked) => {
-    if (String(asked[0].url ?? asked[0]).endsWith('/turns')) await new Promise((done) => setTimeout(done, 1500))
+    if (String(asked[0].url ?? asked[0]).endsWith('/turns')) await until
     return real(...asked)
   }
 }`
@@ -66,9 +68,8 @@ it('Paati talks to Anvaya from home, sees whom it understood, and opens everythi
     await paati.tab.ask('Input.dispatchKeyEvent', { type: 'keyDown', ...of })
     await paati.tab.ask('Input.dispatchKeyEvent', { type: 'keyUp', ...of })
   }
-  /** She says something, for a little longer than a second, and presses again. */
+  /** Once it listens, she says something for a little longer than a second, and presses again. */
   const says = async () => {
-    if (!(await paati.isThere('talking.stop'))) await paati.taps('talking.press')
     await paati.sees('talking.listening')
     expect(await paati.tab.run(IS_LISTENING)).toBe(true)
     await new Promise((resolve) => setTimeout(resolve, 1500))
@@ -120,6 +121,7 @@ it('Paati talks to Anvaya from home, sees whom it understood, and opens everythi
   expect(await paati.says('talking.thing')).toContain('Arjun')
   await told('Kamala', 'hears what is new')
   // "Play the one from Arjun"
+  await paati.taps('talking.press')
   await says()
   await paati.sees('talking.thing')
   await fitsLargeLetters(paati)
@@ -128,15 +130,19 @@ it('Paati talks to Anvaya from home, sees whom it understood, and opens everythi
   await expect.poll(path).toMatch(/^\/threads\/.+\/tell$/u)
 
   // "Send a message to Arjun" on a small phone with large letters. It shows whom it understood, in sight by itself.
+  await paati.tab.ask('Page.enable')
+  await paati.tab.ask('Page.addScriptToEvaluateOnNewDocument', { source: MAY_HOLD_BACK })
   await comesIn()
   await paati.holds(360, 640)
   await paati.needsLetters(24)
   await paati.tab.run(WIDER)
-  await paati.tab.run(ANSWERS_LATER)
+  await paati.tab.run('window.holdsBack()')
   await paati.taps('talking.press')
   await says()
   await paati.tab.run('scrollTo(0, 0)')
-  await expect.poll(() => paati.tab.run(IS_IN_SIGHT)).toBe(true)
+  expect(await paati.isThere('talking.go')).toBe(false)
+  await paati.tab.run('window.letGo()')
+  await expect.poll(() => paati.tab.run(WHY_NOT_IN_SIGHT)).toEqual([])
   expect(await paati.tab.run(WHAT_LIES_ON_IT)).toEqual([])
   await told('Kamala', 'sees it on a small phone')
   await paati.needsLetters(16)
@@ -156,6 +162,7 @@ it('Paati talks to Anvaya from home, sees whom it understood, and opens everythi
   await says()
   await paati.sees('talking.write')
   await told('Kamala', 'isn’t understood')
+  await paati.taps('talking.press')
   await says()
   await paati.sees('talking.go')
   expect(await paati.reads('talking.go')).toContain('/ask?')

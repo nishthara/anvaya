@@ -383,6 +383,27 @@
   border-radius: 18px;
   background: var(--raised);
 }
+/* To the edges of the phone, past the space around the page. */
+.whole-pages {
+  display: flex;
+  align-items: flex-start;
+  margin-inline: -24px;
+  overflow-x: auto;
+  scroll-snap-type: x mandatory;
+}
+.whole-pages > li {
+  flex: 0 0 100%;
+  scroll-snap-align: center;
+}
+/* The next one looks in from the side. */
+.whole-pages > li:not(:only-child) {
+  flex-basis: 92%;
+}
+.whole-pages img {
+  display: block;
+  width: 100%;
+  height: auto;
+}
 .option {
   text-align: left;
   gap: 2px;

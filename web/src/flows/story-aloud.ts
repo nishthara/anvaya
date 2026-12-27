@@ -12,8 +12,11 @@ import type { PlayerState, Sound } from './player'
 import { restsWhenMoved } from './second-tap'
 import { together } from './together'
 
-/** `not_this_one`: AI may not read it, such as when its teller said no to AI. */
-export type StoryAloudTrouble = PageTrouble | 'not_this_one'
+/**
+ * `not_this_one`: AI may not read it, such as when its teller said no to AI. Nobody else may learn that this is why.
+ * `needs_my_yes`: only for the teller, who hasn't said yes to AI. Show them the way to where they can.
+ */
+export type StoryAloudTrouble = PageTrouble | 'not_this_one' | 'needs_my_yes'
 
 export type StoryAloudDoing =
   | { is: 'nothing' }
@@ -148,12 +151,27 @@ export function createStoriesAloud({ call, circleId, sound }: Needs): StoriesAlo
     return one?.reading.what.kind === 'story' ? one.reading.what.turnId : null
   }
 
+  /** For the teller alone. For anybody else nothing is looked up, and nothing is said about why. */
+  async function whyNotMine(error: Refused): Promise<StoryAloudTrouble> {
+    const why = whyNot(error)
+    if (why !== 'not_this_one') return why
+    const consents = await call('seeConsents', {})
+    if (!consents.ok) return why
+    const saidYes = consents.data.items.some(({ kind, granted }) => kind === 'ai_processing' && granted)
+    return saidYes ? why : 'needs_my_yes'
+  }
+
   /** What is shown afterwards is what the backend has. */
-  async function does<T>(turnId: TurnId | null, what: () => Promise<Result<T>>, done: (data: T) => StoryAloudDoing) {
+  async function does<T>(
+    turnId: TurnId | null,
+    what: () => Promise<Result<T>>,
+    done: (data: T) => StoryAloudDoing,
+    why: (error: Refused) => StoryAloudTrouble | Promise<StoryAloudTrouble> = whyNot,
+  ) {
     if (rests.now() || doing.now().is === 'working') return
     doing.set({ is: 'working', turnId })
     const result = await what()
-    const next = result.ok ? done(result.data) : ({ is: 'refused', turnId, why: whyNot(result.error) } as const)
+    const next = result.ok ? done(result.data) : ({ is: 'refused', turnId, why: await why(result.error) } as const)
     if (result.ok && !isClosed) await page.open()
     doing.set(next)
   }
@@ -180,6 +198,7 @@ export function createStoriesAloud({ call, circleId, sound }: Needs): StoriesAlo
           asked.add(id)
           return { is: 'asked', turnId, inStandard: voiceOf !== null && made.kind === 'standard' }
         },
+        isMine ? whyNotMine : whyNot,
       )
     },
     play: player.playReading,
