@@ -72,6 +72,27 @@ const PAGE = `(() => {
   return { width, isWhole, isJustAbove: Math.abs(field.getBoundingClientRect().top - bottom) < 70 }
 })()`
 
+/** As with a large photo on a slow phone: the page is there for a while before its picture. */
+const SLOW_PICTURE = `(() => {
+  const { get, set } = Object.getOwnPropertyDescriptor(HTMLImageElement.prototype, 'src')
+  Object.defineProperty(HTMLImageElement.prototype, 'src', {
+    get,
+    set(to) {
+      if (this.dataset.step !== 'post.page') return set.call(this, to)
+      set.call(this, '/still-reading')
+      setTimeout(() => set.call(this, to), 2000)
+    },
+  })
+})()`
+
+/** Where the field stands, and whether the picture above it has come. */
+const FIELD = `(() => {
+  const field = document.querySelector('[data-step="post.words"]')
+  const pages = [...document.querySelectorAll('[data-step="post.page"]')]
+  if (!field || pages.length === 0) return null
+  return { top: Math.round(field.getBoundingClientRect().top + scrollY), isLoaded: pages.every((one) => one.naturalWidth > 0) }
+})()`
+
 /** Marks the wrong words with a finger, and types over them. */
 async function corrects(phone: Phone, wrong: string, right: string): Promise<void> {
   await phone.taps('post.words')
@@ -157,10 +178,14 @@ it('AI writes down what Arjun says and types out a page, and Paati reads what Ar
   await writesToPaati(all, 'page')
   await arjun.tab.run(photographs(['Two cups of rice,', 'one cup of dal,', 'three spoons of ghee.']))
   await arjun.sees('post.file')
+  await arjun.tab.ask('Fetch.enable', { patterns: [{ urlPattern: '*/still-reading' }] })
+  await arjun.tab.run(SLOW_PICTURE)
   await arjun.taps('post.read')
+  await expect.poll(() => arjun.tab.run(FIELD)).toMatchObject({ isLoaded: false })
+  const early = (await arjun.tab.run(FIELD)) as object
+  await expect.poll(() => arjun.tab.run(FIELD), SOON).toEqual({ ...early, isLoaded: true })
   // The page is whole and as wide as the phone, from before the words are there.
   await expect.poll(() => arjun.tab.run(PAGE), SOON).toEqual({ width: 390, isWhole: true, isJustAbove: true })
-  expect(await arjun.reads('post.words')).toBe('')
   const typed = 'Two cups of rice, cup of dal, and three spoons of geese.'
   await expect.poll(() => arjun.reads('post.words'), SOON).toBe(typed)
   expect(await arjun.tab.run(PAGE)).toEqual({ width: 390, isWhole: true, isJustAbove: true })

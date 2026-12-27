@@ -53,6 +53,11 @@ it('keeps its place for the button while the words of a recording are still comi
   /** The story has a button of its own, above the one of what was added. */
   const button = `[...document.querySelectorAll('[data-step="story.read"]')][1]`
   const section = () => arjun.tab.run(`${button}.closest('section').innerText`)
+  /** What a screen reader says by itself. */
+  const isSaid = () =>
+    arjun.tab.run(
+      `[...${button}.closest('section').querySelectorAll('[role="status"]')].map((one) => one.innerText).join()`,
+    )
   const opens = async () => {
     await arjun.open(`${origin}/threads/${thread.id}`)
     await arjun.sees('mine.delete')
@@ -77,6 +82,7 @@ it('keeps its place for the button while the words of a recording are still comi
   await expect.poll(section, SOON).toContain('One moment…')
   await arjun.tab.run(`${button}.scrollIntoView({ block: 'center' })`)
   await expect.poll(section, SOON).toContain('In my own voice')
+  expect(await isSaid()).toBe('One moment…')
   await told('Arjun', 'waits for the words')
   const whileWaiting = await below()
   // Both ways stand there already, and nothing happens when they are tapped.
