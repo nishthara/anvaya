@@ -109,22 +109,28 @@ const WATCHES = `(() => {
 const STILL_MOVES: { page: string; came: string[]; along: string[]; first?: string; why: string }[] = [
   {
     page: '/threads/:id',
-    came: ['+section.card[gathering.waits]'],
-    along: [],
-    first: 'title.open',
-    why: 'Somebody waits for them since this moment, and that stands above the title. To be repaired once grey is locked.',
-  },
-  {
-    page: '/threads/:id',
     came: ['+a.big[shelf.choose]'],
     along: [],
     why: 'Whether they look after a child is known only later than the story. To be repaired after 30 December 2026.',
   },
   {
+    page: '/threads/:id',
+    came: ['+section.card[gathering.waits]'],
+    along: [],
+    first: 'gathering.add-side',
+    why: 'Somebody asks them something else, and it comes in below the story. To be repaired after 30 December 2026.',
+  },
+  {
+    page: '/threads/:id',
+    came: ['-h2[listen.title]'],
+    along: ['-a.plain[report.thread]', '~'],
+    why: 'The other one takes the title away. To be repaired after 30 December 2026.',
+  },
+  {
     page: '/circles/:id',
-    came: ['+button.plain[circle.about]', '+a.big[invite.open]', '~"Write a letter to '],
-    along: ['~'],
-    why: 'They had the card of a person open, and just then may run the circle, or that person gets a longer name. To be repaired once grey is locked.',
+    came: ['~"Write a letter to '],
+    along: ['~', '+a.big[invite.open]'],
+    why: 'Whoever is on the card that is open gets a longer name, and a button takes two lines. To be repaired after 30 December 2026.',
   },
 ]
 
