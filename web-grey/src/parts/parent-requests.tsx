@@ -1,6 +1,6 @@
 import type { ChildId, ParentRequest } from '@anvaya/shared'
-import { useState } from 'react'
-import { useParentRequests } from '../../../web/src/flows'
+import { tickedOn, useParentRequests } from '../../../web/src/flows'
+import type { Ticked } from '../../../web/src/flows'
 import { useLanguage } from '../copy'
 import { goTo } from '../router'
 import { cameThen, useAtFirst } from './at-first'
@@ -19,11 +19,11 @@ export function useRequests(): Requests {
   return { asked, ...useAtFirst(asked[0], ({ requests }) => requests.map(({ childId }) => childId)) }
 }
 
-export function ParentRequestsOf({ requests: { asked, atFirst }, came }: { requests: Requests; came: Came }) {
+export function ParentRequestsOf({ requests: given, came }: { requests: Requests; came: Came }) {
+  const { asked, atFirst, answeredIn, answers } = given
   const [{ words: copy, langs }] = useLanguage()
   const [state, flow] = asked
-  /** What became of an answer is said where it was given. */
-  const [isAnswered, setIsAnswered] = useState(false)
+  const isAnswered = answeredIn === came
   if (state.show !== 'ready') return null
   const { requests, did, trouble, isWorking } = state.data
   const shown = requests.filter(({ childId }) => cameThen(atFirst, childId) === came)
@@ -35,9 +35,10 @@ export function ParentRequestsOf({ requests: { asked, atFirst }, came }: { reque
           key={request.childId}
           request={request}
           isWorking={isWorking}
+          ticked={tickedOn(state.data, request)}
           flow={flow}
           answers={() => {
-            setIsAnswered(true)
+            answers(came)
           }}
         />
       ))}
@@ -54,15 +55,16 @@ export function ParentRequestsOf({ requests: { asked, atFirst }, came }: { reque
 interface RequestProps {
   request: ParentRequest
   isWorking: boolean
+  ticked: Ticked
   flow: Flow
   answers: () => void
 }
 
-function Request({ request: { childId, name, askedBy, circles }, isWorking, flow, answers }: RequestProps) {
+function Request({ request, isWorking, ticked, flow, answers }: RequestProps) {
+  const { childId, name, askedBy, circles } = request
+  const { isGuardian, on } = ticked
   const [{ words: copy, langs }] = useLanguage()
   const words = copy.request
-  const [isGuardian, setIsGuardian] = useState(false)
-  const [on, setOn] = useState<string[]>([])
   // Only what is shown now. A circle may have gone since they switched it on.
   const circleIds = circles.map(({ circleId }) => circleId).filter((id) => on.includes(id))
   const agree = () => {
@@ -88,7 +90,7 @@ function Request({ request: { childId, name, askedBy, circles }, isWorking, flow
               says={circle ?? words.closed}
               isOn={on.includes(circleId)}
               turn={(isOn) => {
-                setOn(isOn ? [...on, circleId] : on.filter((id) => id !== circleId))
+                flow.tick(request, { isGuardian, on: isOn ? [...on, circleId] : on.filter((id) => id !== circleId) })
               }}
               step="parent.circle"
             />
@@ -97,7 +99,14 @@ function Request({ request: { childId, name, askedBy, circles }, isWorking, flow
           {circles.some(({ isClosed }) => isClosed) && <p className="small soft">{words.waits}</p>}
         </>
       )}
-      <Tick says={copy.children.guardian} isOn={isGuardian} turn={setIsGuardian} step="parent.guardian" />
+      <Tick
+        says={copy.children.guardian}
+        isOn={isGuardian}
+        turn={(isOn) => {
+          flow.tick(request, { on, isGuardian: isOn })
+        }}
+        step="parent.guardian"
+      />
       <button className="big" disabled={isWorking} onClick={agree} data-step="parent.yes">
         {words.yes}
       </button>
