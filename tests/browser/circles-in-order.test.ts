@@ -23,7 +23,7 @@ it('Arjun pins the circles he wants first, at most three, and finds them so at h
   const listed = () => names('.lines b')
   // Something arrived only there.
   const [cousins, street, sons] = ['Cousins in Singapore', 'The temple street', 'Raman and sons']
-  expect(await listed()).toEqual(['Raman family', cousins, street, sons])
+  expect(await listed()).toEqual(['Just me', 'Raman family', cousins, street, sons])
   await told('Arjun', 'sees his circles')
 
   const pin = async (name: string) => {
@@ -31,8 +31,9 @@ it('Arjun pins the circles he wants first, at most three, and finds them so at h
       `[...document.querySelectorAll('.lines li')].find((one) => one.textContent.includes('${name}')).querySelector('[data-step="circle.pin"]').click()`,
     )
   }
+  // Whatever is pinned, Just me stays first.
   const inOrder = async (...order: string[]) => {
-    await expect.poll(listed, { timeout: 10_000 }).toEqual(order)
+    await expect.poll(listed, { timeout: 10_000 }).toEqual(['Just me', ...order])
   }
   await pin(sons)
   await inOrder(sons, 'Raman family', cousins, street)
