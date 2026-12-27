@@ -263,6 +263,7 @@ export const UNDOINGS: Record<string, Write> = {
   leaveGathering: ({ ravi, sideId }) => ravi.call('leaveGathering', { threadId: sideId }),
   removeChild: ({ ravi, childId }) => removeChild(ravi.call, childId),
   takeVoiceBack: ({ ravi }) => takeVoiceBack(ravi.call),
+  takeYesToAiBack: ({ ravi }) => send(ravi.call, 'setConsent', { kind: 'ai_processing', granted: false }),
   leaveCircle: ({ ravi, circle }) => leaveCircle(ravi.call, circle),
   removeMember: ({ arjun, ravi, circle }) => removeMember(arjun.call, circle, ravi.id),
   setRole: ({ arjun, ravi, circle }) => setRole(arjun.call, circle, ravi.id, 'member'),

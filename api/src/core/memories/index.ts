@@ -1,5 +1,6 @@
 import { isStillToCome } from '@anvaya/shared'
 import type { Input, Memory, MemoryId, PersonId } from '@anvaya/shared'
+import { holdWhereItIsAlone } from '../../access/in-line'
 import { onceOnly } from '../../access/sent-once'
 import type { Sending } from '../../access/sent-once'
 import { whileWatched } from '../../access/sight'
@@ -8,7 +9,7 @@ import type { DatabasePort } from '../../integrations/ports'
 import type { Checking } from '../safety'
 import type { Waiting } from '../sharing'
 import { CHANGED_AT, readMemory } from './reading'
-import { filesLeftOut, filesOf, mayPut, putIn, withUnseen } from './things'
+import { filesLeftOut, filesOf, homesOfThings, mayPut, putIn, withUnseen } from './things'
 import type { MediaNeeds } from './things'
 
 export { readMemories } from './reading'
@@ -50,7 +51,7 @@ export function createMemories({ db, media, now, safety, waiting }: MemoriesNeed
       const { happened, things, circleIds } = input
       if (happened && isStillToCome(happened)) return 'invalid_request'
       const create = async (tx: DatabasePort) => {
-        await holdEveryPlaceOf(tx, owner)
+        await holdEveryPlaceOf(tx, owner, await homesOfThings(tx, things))
         if (!(await isStillIn(tx, owner, circleIds))) return 'invalid_request'
         await mustStillBeHere(tx, owner)
         if (!(await mayPut(tx, owner, things, now()))) return 'invalid_request'
@@ -82,7 +83,7 @@ export function createMemories({ db, media, now, safety, waiting }: MemoriesNeed
       const { memoryId, happened } = input
       if (happened && isStillToCome(happened)) return 'invalid_request'
       const outcome = await db.transaction(async (tx) => {
-        await holdEveryPlaceOf(tx, owner)
+        await holdEveryPlaceOf(tx, owner, await homesOfThings(tx, input.things ?? [], memoryId))
         // While it is there, so is its owner.
         const before = await hold(tx, memoryId)
         if (!before) return 'not_found'
@@ -113,6 +114,7 @@ export function createMemories({ db, media, now, safety, waiting }: MemoriesNeed
     /** Its own files go with it. Everything else in it stays where it was. False when it was already deleted. */
     async remove(memoryId: MemoryId): Promise<boolean> {
       const removed = await db.transaction(async (tx) => {
+        await holdWhereItIsAlone(tx, 'memory', memoryId)
         if (!(await hold(tx, memoryId))) return false
         await media.hold(tx, await filesOf(tx, memoryId))
         const files = await filesOf(tx, memoryId)

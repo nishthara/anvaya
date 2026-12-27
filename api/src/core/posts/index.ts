@@ -1,5 +1,6 @@
 import { isStillToCome } from '@anvaya/shared'
 import type { ChildId, Happened, Input, MediaId, PersonId, Post, PostId } from '@anvaya/shared'
+import { holdWhereItIsAlone } from '../../access/in-line'
 import { homeOfTheirs, whyNotForChild } from '../../access/own-child'
 import type { NotForChild } from '../../access/own-child'
 import { onceOnly } from '../../access/sent-once'
@@ -116,6 +117,7 @@ export function createPosts({ db, media, contentsOf, safety, waiting }: PostsNee
     /** Its pictures and voices go with it. False when somebody else deleted it a moment ago. */
     async remove(postId: PostId): Promise<boolean> {
       const removed = await db.transaction(async (tx) => {
+        await holdWhereItIsAlone(tx, 'post', postId)
         if (!(await hold(tx, postId))) return false
         const files = await tx.query<{ id: MediaId }>(
           'select media_id as id from post_media where post_id = $1 order by media_id',

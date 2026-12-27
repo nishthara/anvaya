@@ -1,4 +1,5 @@
 import type { Consent, Input, PersonId } from '@anvaya/shared'
+import { holdAllOfTheirsAlone } from './access/in-line'
 import { readConsents, setConsent } from './core/consent'
 import { forgetConversationsOf } from './core/helper'
 import { forgetWhatAiMadeOf } from './core/readings'
@@ -31,7 +32,11 @@ export function createConsent({ db, jobs, trash, wake, background }: ConsentNeed
   return {
     see: (personId) => readConsents(db, personId),
     choose: async (personId, choice) => {
-      await db.transaction((tx) => setConsent(tx, personId, choice, whatAiMadeOf(tx, personId)))
+      await db.transaction(async (tx) => {
+        // Whoever asks AI for something of theirs is in one of these.
+        if (!choice.granted) await holdAllOfTheirsAlone(tx, personId)
+        await setConsent(tx, personId, choice, whatAiMadeOf(tx, personId))
+      })
       background(trash.empty())
       wake()
     },
