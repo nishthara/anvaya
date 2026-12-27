@@ -13,6 +13,8 @@ export const naming = {
     about: {
       open: say('Correct the name or language of {name}'),
       hint: byPeople('Once they have joined, only they can change it. Others see a new name as soon as it is checked.'),
+      /** In place of `is`, for whoever still had this open. */
+      hasJoined: 'They have joined since, so only they can change this now.',
     },
     save: 'Save',
     not: 'Not now',

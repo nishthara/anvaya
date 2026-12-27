@@ -7,7 +7,7 @@ const places = (more: Partial<ChildCirclesPage> = {}): ChildCirclesState => ({
   show: 'ready',
   data: {
     child: { id: 'k', name: 'Kuttima', ageBand: '4-6' } as ChildCirclesPage['child'],
-    ...{ places: [], other: null, mayAsk: [], isWorking: false, trouble: null, ...more },
+    ...{ places: [], other: null, mayAsk: [], isWorking: false, isResting: false, trouble: null, ...more },
   },
 })
 const arjun = { personId: 'arjun', name: 'Arjun' } as ChildCirclesPage['mayAsk'][number]
@@ -73,9 +73,20 @@ describe('a part that does not come', () => {
 })
 
 describe('the circles and whoever is new there', () => {
-  const newHere = (isWorking: boolean) => ({
+  const newHere = (isWorking: boolean, isResting = false) => ({
     show: 'ready' as const,
-    data: { asks: [], others: [], did: null, trouble: null, isWorking },
+    data: { asks: [], others: [], did: null, trouble: null, isWorking, isResting },
+  })
+
+  it('rest while the other one rests, and aren’t off for that, or a keyboard would lose its place', () => {
+    for (const [hers, theirs] of [
+      [true, false],
+      [false, true],
+    ] as const)
+      expect(workTogether(places({ isResting: hers }), newHere(false, theirs))).toMatchObject([
+        { data: { isWorking: false, isResting: true } },
+        { data: { isWorking: false, isResting: true } },
+      ])
   })
 
   it('take no tap while the other one moves, because each pushes the other', () => {

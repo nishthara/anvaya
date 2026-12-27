@@ -152,7 +152,7 @@ svg {
 .press:active {
   background: var(--moon);
 }
-.press:disabled {
+.press:is(:disabled, [aria-disabled='true']) {
   background: none;
   border-color: var(--soft);
   color: var(--soft);

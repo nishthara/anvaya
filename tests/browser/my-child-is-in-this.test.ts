@@ -218,8 +218,26 @@ describe('what Paati let back on another phone stays where it was until the list
       expect(await paati.tab.run(`${buttons}.map((one) => one.disabled).slice(0, 2).join()`)).toBe('true,false')
       expect((await onlyDown(call, { kind: 'post', id: below })).mayReturn).toBe(false)
     }
-    return { origin, paati, line, isAsBefore }
+    return { origin, paati, line, takesOut, isAsBefore }
   }
+
+  it('and whoever goes through it with a keyboard keeps their place when a new one comes in above', async () => {
+    const { paati, line, takesOut } = await looksAtTwo('Ravi’s')
+    // The lower one, which nobody has let back.
+    await paati.tab.run(`window.mine = ${buttons}[1]; window.mine.focus()`)
+    const isStillThere = () => paati.tab.run('document.activeElement === window.mine')
+    expect(await isStillThere()).toBe(true)
+    const many = Number(await paati.tab.run(`${buttons}.length`))
+    await takesOut('Ravi’s umbrella')
+    await line.letsGo('/api/v1/me/removals')
+    await expect.poll(() => paati.tab.run(`${buttons}.length`), { timeout: 10_000 }).toBe(many + 1)
+    expect(await isStillThere()).toBe(true)
+    // Also once the list no longer rests.
+    await expect
+      .poll(() => paati.tab.run(`window.mine.ariaDisabled !== 'true' && !window.mine.disabled`), { timeout: 10_000 })
+      .toBe(true)
+    expect(await isStillThere()).toBe(true)
+  }, 120_000)
 
   it('when they tap it before the page has looked again', async () => {
     const { origin, paati, line, isAsBefore } = await looksAtTwo('Kuttima’s')

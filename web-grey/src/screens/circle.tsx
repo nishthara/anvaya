@@ -35,6 +35,7 @@ export function CircleScreen({ circleId }: { circleId: CircleId }) {
       <People page={state.data} flow={flow} />
       <CirclesChildren circle={circle} items={children} me={me.id} />
       <Days page={state.data} flow={flow} />
+      <Invite page={state.data} place="end" />
     </Page>
   )
 }
@@ -72,14 +73,36 @@ function Days({ page, flow }: PeopleProps) {
   )
 }
 
+/** Only for comfort. The backend decides who may. */
+const runsIt = ({ circle: { members }, me }: CirclePage) =>
+  members.some(({ id, role }) => id === me.id && role === 'core')
+
+/** For whoever may run it only since they are here, it stands at the end, or what is below it would move. */
+function Invite({ page, place }: { page: CirclePage; place: 'usual' | 'end' }) {
+  const copy = useWords()
+  const [ranItAtFirst] = useState(runsIt(page))
+  if (place === 'usual' ? !ranItAtFirst : ranItAtFirst || !runsIt(page)) return null
+  return (
+    <Link to={`/circles/${page.circle.id}/invite`} className="big quiet" data-step="invite.open">
+      {copy.invite.open}
+    </Link>
+  )
+}
+
+/** Whose card is open, and what it offers since then: nothing comes or goes in it under a finger. */
+interface Tapped {
+  id: PersonId
+  isCore: boolean
+  mayCorrect: boolean
+}
+
 function People({ page, flow }: PeopleProps) {
   const { id: circleId, members } = page.circle
   const me = page.me.id
   const copy = useWords()
-  const [chosen, setChosen] = useState<PersonId | null>(null)
-  const tapped = members.find(({ id }) => id === chosen)
-  // Only for comfort. The backend decides who may.
-  const isCore = members.some(({ id, role }) => id === me && role === 'core')
+  const [chosen, setChosen] = useState<Tapped | null>(null)
+  const tapped = members.find(({ id }) => id === chosen?.id)
+  const isCore = runsIt(page)
   return (
     <section className="col">
       <h2>{copy.circle.people}</h2>
@@ -90,9 +113,9 @@ function People({ page, flow }: PeopleProps) {
               <Somebody one={one} isMe />
             ) : (
               <button
-                aria-expanded={chosen === one.id}
+                aria-expanded={chosen?.id === one.id}
                 onClick={() => {
-                  setChosen(chosen === one.id ? null : one.id)
+                  setChosen(chosen?.id === one.id ? null : { id: one.id, isCore, mayCorrect: isCore && !one.joined })
                 }}
                 data-step="circle.person"
               >
@@ -102,20 +125,28 @@ function People({ page, flow }: PeopleProps) {
           </li>
         ))}
       </ul>
-      {tapped && (
+      {chosen && tapped && (
         <div className="card outlined">
           <b>{tapped.callName ?? tapped.name}</b>
           <SomebodysTag
             key={tapped.id}
             one={tapped}
-            isCore={isCore}
+            isCore={chosen.isCore}
+            runsItNow={isCore}
             tagOff={page.tagOff}
             takeOff={(id) => void flow.takeOffTag(id)}
           />
           <Link to={`/post?circle=${circleId}&person=${tapped.id}`} className="big quiet" data-step="post.open-to-one">
             {copy.toOne.write({ name: tapped.callName ?? tapped.name })}
           </Link>
-          <NamingThem key={`naming-${tapped.id}`} one={tapped} isCore={isCore} named={page.named} flow={flow} />
+          <NamingThem
+            key={`naming-${tapped.id}`}
+            one={tapped}
+            mayCorrect={chosen.mayCorrect}
+            isCore={isCore}
+            named={page.named}
+            flow={flow}
+          />
           <WrongName kind="person" id={tapped.id} />
         </div>
       )}
@@ -130,11 +161,7 @@ function People({ page, flow }: PeopleProps) {
       <Link to={`/circles/${circleId}/aloud`} className="big quiet" data-step="aloud.open">
         {copy.aloud.open}
       </Link>
-      {isCore && (
-        <Link to={`/circles/${circleId}/invite`} className="big quiet" data-step="invite.open">
-          {copy.invite.open}
-        </Link>
-      )}
+      <Invite page={page} place="usual" />
       <Link to={`/circles/${circleId}/who`} className="plain" data-step="tag.open">
         {copy.tag.open}
       </Link>

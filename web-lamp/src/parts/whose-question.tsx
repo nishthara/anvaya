@@ -1,4 +1,5 @@
 import type { WhoseChild } from '@anvaya/shared'
+import { offWhile } from '../../../web/src/flows'
 import type { useWhoseChild } from '../../../web/src/flows'
 import { useLanguage } from '../copy'
 
@@ -8,13 +9,13 @@ type Flow = ReturnType<typeof useWhoseChild>[1]
 export function WhoseQuestions({ whose: [state, flow] }: { whose: ReturnType<typeof useWhoseChild> }) {
   const [{ words: copy, langs }] = useLanguage()
   if (state.show !== 'ready') return null
-  const { questions, isAnswered, isWorking, trouble } = state.data
+  const { questions, isAnswered, isWorking, isResting, trouble } = state.data
   const { thanks, trouble: why } = copy.whose
   if (questions.length === 0 && !isAnswered && !trouble) return null
   return (
     <div className="on-paper">
       {questions.map((question) => (
-        <Question key={question.id} question={question} isWorking={isWorking} flow={flow} />
+        <Question key={question.id} question={question} isWorking={isWorking} isResting={isResting} flow={flow} />
       ))}
       {trouble && (
         <p role="alert" lang={langs.whose.trouble[trouble]}>
@@ -33,9 +34,10 @@ export function WhoseQuestions({ whose: [state, flow] }: { whose: ReturnType<typ
 interface QuestionProps {
   question: WhoseChild
   isWorking: boolean
+  isResting: boolean
   flow: Flow
 }
-function Question({ question: { id, child: name, circle, askedBy }, isWorking, flow }: QuestionProps) {
+function Question({ question: { id, child: name, circle, askedBy }, isWorking, isResting, flow }: QuestionProps) {
   const [{ words: copy, langs }] = useLanguage()
   const words = copy.whose
   const who = askedBy.name ?? copy.somebody
@@ -48,7 +50,7 @@ function Question({ question: { id, child: name, circle, askedBy }, isWorking, f
       {/* Both look the same, so that no answer seems the right one. */}
       <button
         className="press other"
-        disabled={isWorking}
+        {...offWhile({ isWorking, isResting })}
         onClick={() => void flow.answer(id, true)}
         data-step="whose.yes"
       >
@@ -56,7 +58,7 @@ function Question({ question: { id, child: name, circle, askedBy }, isWorking, f
       </button>
       <button
         className="press other"
-        disabled={isWorking}
+        {...offWhile({ isWorking, isResting })}
         onClick={() => void flow.answer(id, false)}
         data-step="whose.not"
       >

@@ -5,6 +5,7 @@ import { nameIn } from './home'
 import { createPage, troubleWith } from './page'
 import type { KeptPage, PageState, PageTrouble, Refused } from './page'
 import { noSecondTap, restsWhenMoved } from './second-tap'
+import type { Resting } from './second-tap'
 
 /** `look_again`: they have left, or came back since, or can see the child by now. What is shown now is how it is. */
 export type NewHereTrouble = 'look_again' | PageTrouble
@@ -17,7 +18,7 @@ interface Did {
    */
   did: { is: 'yes' | 'later' | 'sent'; about: Newcomer; waitsFor: Named[] } | null
 }
-export interface NewHerePage extends Did {
+export interface NewHerePage extends Did, Resting {
   /** "Ravi is new in Raman family. Ravi can't see Kuttima here yet." */
   asks: Newcomer[]
   /**
@@ -63,13 +64,13 @@ export function createNewHere(call: Call, childId?: ChildId): NewHereFlow {
     return all.ok ? { ok: true, data: { ...all.data, look } } : all
   })
   const rests = restsWhenMoved(page, ({ items }) => items.map(({ id }) => id))
-  const isWorking = () => said.now().isWorking || rests.now()
+  const isOff = () => said.now().isWorking || rests.now()
   const state = madeOf([rests, page, said], (): PageState<NewHerePage> => {
     const seen = page.now()
     if (seen.show !== 'ready') return seen
     const all = seen.data.items.filter(({ child }) => childId === undefined || child.id === childId)
     const others = all.filter((one) => !isToAsk(one))
-    return { show: 'ready', data: { asks: all.filter(isToAsk), others, ...said.now(), isWorking: isWorking() } }
+    return { show: 'ready', data: { asks: all.filter(isToAsk), others, ...said.now(), isResting: rests.now() } }
   })
 
   const find = (id: NewcomerId): Newcomer | undefined => {
@@ -92,7 +93,7 @@ export function createNewHere(call: Call, childId?: ChildId): NewHereFlow {
 
   async function answer(id: NewcomerId, is: 'yes' | 'later'): Promise<boolean> {
     const one = find(id)
-    if (!one?.person || isWorking()) return false
+    if (!one?.person || isOff()) return false
     said.set({ isWorking: true, trouble: null, did: null })
     const which = { childId: one.child.id, newcomerId: id }
     const done = await (is === 'yes' ? call('letNewcomerSee', which) : call('keepFromNewcomer', which))

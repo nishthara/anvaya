@@ -5,6 +5,7 @@ import type { Flow } from './held'
 import { createPage, troubleWith } from './page'
 import type { KeptPage, PageState, PageTrouble, Refused } from './page'
 import { noSecondTap, restsWhenMoved } from './second-tap'
+import type { Resting } from './second-tap'
 import { together } from './together'
 
 /** Everything that is asked about one new person in one circle. One answer, and nobody asks again. */
@@ -48,7 +49,7 @@ interface Did {
     waitsFor: (string | null)[]
   } | null
 }
-export interface SomebodyNewPage extends Did {
+export interface SomebodyNewPage extends Did, Resting {
   cards: NewPerson[]
 }
 export interface SomebodyNewFlow extends KeptPage<SomebodyNewPage>, Flow<PageState<SomebodyNewPage>> {
@@ -95,11 +96,11 @@ export function createSomebodyNew(call: Call, circleId?: CircleId): SomebodyNewF
     return { ok: true, data: { cards: newPeopleIn(here, newcomers), newcomers, look } }
   })
   const rests = restsWhenMoved(page, ({ cards }) => cards.map(({ key }) => key))
-  const isWorking = () => said.now().isWorking || rests.now()
+  const isOff = () => said.now().isWorking || rests.now()
   const state = madeOf([rests, page, said], (): PageState<SomebodyNewPage> => {
     const seen = page.now()
     return seen.show === 'ready'
-      ? { show: 'ready', data: { cards: seen.data.cards, ...said.now(), isWorking: isWorking() } }
+      ? { show: 'ready', data: { cards: seen.data.cards, ...said.now(), isResting: rests.now() } }
       : seen
   })
   const seen = () => {
@@ -165,7 +166,7 @@ export function createSomebodyNew(call: Call, circleId?: CircleId): SomebodyNewF
     kept: page.kept,
     async answer(key, what) {
       const card = seen().cards.find((one) => one.key === key)
-      if (!card || isWorking()) return false
+      if (!card || isOff()) return false
       said.set({ isWorking: true, trouble: null, did: null })
       const done = await each(asksFor(card, what))
       const before = looks

@@ -1,7 +1,7 @@
 import type { CircleId } from '@anvaya/shared'
 import { useState } from 'react'
 import type { ReactNode } from 'react'
-import { useCircleSettings } from '../../../web/src/flows'
+import { offWhile, useCircleSettings } from '../../../web/src/flows'
 import type { CircleSettings } from '../../../web/src/flows'
 import { dayOf } from '../../../web-grey/src/dates'
 import { useLanguage, useWords } from '../copy'
@@ -58,7 +58,7 @@ function Invitations({ page: { invitations, doing, isResting }, flow }: Props) {
             <span className="soft">{invited.until({ date: dayOf(expiresAt)(tag) })}</span>
             <button
               className="word"
-              disabled={isResting || doing.is === 'working'}
+              {...offWhile({ isWorking: doing.is === 'working', isResting })}
               onClick={() => void flow.takeBack(id)}
               data-step="care.take-back"
             >
@@ -88,7 +88,7 @@ function CircleName({ page: { circle, doing, isResting }, flow }: Props) {
       <button
         className="press other"
         type="submit"
-        disabled={isResting || doing.is === 'working'}
+        {...offWhile({ isWorking: doing.is === 'working', isResting })}
         data-step="care.save-name"
       >
         {care.name.save}
@@ -108,7 +108,7 @@ function WithoutChildren({ page: { circle, doing, isResting }, flow }: Props) {
           <input
             type="checkbox"
             checked
-            disabled={isResting || doing.is === 'working'}
+            {...offWhile({ isWorking: doing.is === 'working', isResting })}
             onChange={() => void flow.keepChildrenOut(false)}
             data-step="care.is-without-children"
           />
@@ -118,7 +118,8 @@ function WithoutChildren({ page: { circle, doing, isResting }, flow }: Props) {
         <Sure
           {...{ open: copy.title, title: copy.title, text: copy.text, yes: copy.yes, no: copy.no, lang }}
           more={<p>{copy.shelf}</p>}
-          isWorking={isResting || doing.is === 'working'}
+          isWorking={doing.is === 'working'}
+          isResting={isResting}
           act={() => void flow.keepChildrenOut(true)}
           steps={{ open: 'care.without-children', yes: 'care.yes-without-children' }}
         />

@@ -1,5 +1,5 @@
 import type { ChildId, ParentRequest } from '@anvaya/shared'
-import { tickedOn, useParentRequests } from '../../../web/src/flows'
+import { offWhile, tickedOn, useParentRequests } from '../../../web/src/flows'
 import type { Ticked } from '../../../web/src/flows'
 import { useLanguage } from '../copy'
 import { goTo } from '../router'
@@ -25,7 +25,7 @@ export function ParentRequestsOf({ requests: given, came }: { requests: Requests
   const [state, flow] = asked
   const isAnswered = answeredIn === came
   if (state.show !== 'ready') return null
-  const { requests, did, trouble, isWorking } = state.data
+  const { requests, did, trouble, isWorking, isResting } = state.data
   const shown = requests.filter(({ childId }) => cameThen(atFirst, childId) === came)
   if (shown.length === 0 && !isAnswered) return null
   return (
@@ -35,6 +35,7 @@ export function ParentRequestsOf({ requests: given, came }: { requests: Requests
           key={request.childId}
           request={request}
           isWorking={isWorking}
+          isResting={isResting}
           ticked={tickedOn(state.data, request)}
           flow={flow}
           answers={() => {
@@ -55,12 +56,13 @@ export function ParentRequestsOf({ requests: given, came }: { requests: Requests
 interface RequestProps {
   request: ParentRequest
   isWorking: boolean
+  isResting: boolean
   ticked: Ticked
   flow: Flow
   answers: () => void
 }
 
-function Request({ request, isWorking, ticked, flow, answers }: RequestProps) {
+function Request({ request, isWorking, isResting, ticked, flow, answers }: RequestProps) {
   const { childId, name, askedBy, circles } = request
   const { isGuardian, on } = ticked
   const [{ words: copy, langs }] = useLanguage()
@@ -107,10 +109,10 @@ function Request({ request, isWorking, ticked, flow, answers }: RequestProps) {
         }}
         step="parent.guardian"
       />
-      <button className="big" disabled={isWorking} onClick={agree} data-step="parent.yes">
+      <button className="big" {...offWhile({ isWorking, isResting })} onClick={agree} data-step="parent.yes">
         {words.yes}
       </button>
-      <button className="plain" disabled={isWorking} onClick={refuse} data-step="parent.no">
+      <button className="plain" {...offWhile({ isWorking, isResting })} onClick={refuse} data-step="parent.no">
         {words.no}
       </button>
     </section>
