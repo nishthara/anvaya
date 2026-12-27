@@ -89,7 +89,7 @@ For somebody's own page:
 
 For somebody's own timeline:
 
-- `useTimeline` has everything across their circles, and what they keep for themselves. `find({ by, on })` shows only a year, a month or a day, and `on: null` shows everything again. By `happened` it has only what somebody has dated, in that order. While it is `looking`, or when that `failed`, never say that there is nothing on that day.
+- `useTimeline` has everything across their circles, and what they keep for themselves. `find({ by, on })` shows only a year, a month or a day, and `on: null` shows everything again. By `happened` it has only what somebody has dated, in that order. While it is `looking`, or when that `failed`, never say that there is nothing on that day. `useCircle` has the same `find`, `search` and `looking` for the timeline of a circle.
 - `whoHas(entry)` tells apart `only_me`, `not_yet`, which they shared and nobody else sees so far, and `shared`. Say it in words on each card. The names of the circles are in `entry.circles`, and there may be none: they left it. Don't say who sees it, since a letter or story may be for one person there.
 - `useNewMemory` keeps a title, words, pictures and `happened`, for themselves alone. `isReadyToKeep(state)` is for the button. At `kept`, go to `/memories/:memoryId`, where `useThing` shares it, once they were shown who would see it.
 
@@ -177,26 +177,27 @@ A step is `data-step="..."` on the element itself. The names are the same in eve
 
 The next flow, "A family begins", opens an account, starts a circle, and invites somebody who joins. An optional one may be missing.
 
-| Step                                                                     | On what                                                                                     |
-| ------------------------------------------------------------------------ | ------------------------------------------------------------------------------------------- |
-| `sign-in.with-password`, `sign-up.with-password`, `join.with-password`   | Optional. Choosing the password, where a passkey is offered first                           |
-| `sign-in.forgotten`                                                      | Opens the form for a forgotten password. It is there only while `useForgotten` offers it    |
-| `forgotten.email`, `forgotten.send`, `forgotten.sent`, `forgotten.again` | The field, the button, that an email comes if there is an account, and trying another email |
-| `new-password.words`, `new-password.save`                                | At `/reset-password`                                                                        |
-| `new-password.done`, `new-password.unusable`                             | Leads to signing in, once it is chosen, or when the link is no good                         |
-| `sign-up.open`                                                           | Optional. What opens the form for a new account, on `/`                                     |
-| `sign-up.name`, `sign-up.email`, `sign-up.password`                      | The fields                                                                                  |
-| `sign-up.go`                                                             | The button. Afterwards `/` shows home                                                       |
-| `circle.name`, `circle.start`                                            | The field and the button, on a home without a circle                                        |
-| `circle.open`                                                            | Optional. What opens the circle's page, when inviting is there and not on home              |
-| `invite.open`                                                            | Optional. What opens inviting                                                               |
-| `invite.name`, `invite.go`                                               | The field and the button. No email is given, so a link comes back                           |
-| `invite.link`                                                            | The address to pass on, as for `ask.link`                                                   |
-| `ask.add`, `ask.add-name`, `ask.add-go`                                  | Optional. Opening the form for somebody who isn't in the circle, its field, and its button  |
-| `sign-up.with-passkey`, `join.with-passkey`, `sign-in.with-passkey`      | Optional. Seen only where the phone can keep a passkey                                      |
-| `recovery.code`, `recovery.written-down`                                 | After a new passkey: the code, and "I have written it down"                                 |
-| `join.email`                                                             | Optional. Only when the invitation needs one                                                |
-| `join.password`, `join.go`                                               | The field and the button. Afterwards `home.ask` is there for whoever joined                 |
+| Step                                                                     | On what                                                                                               |
+| ------------------------------------------------------------------------ | ----------------------------------------------------------------------------------------------------- |
+| `sign-in.with-password`, `sign-up.with-password`, `join.with-password`   | Optional. Choosing the password, where a passkey is offered first                                     |
+| `sign-in.forgotten`                                                      | Opens the form for a forgotten password. It is there only while `useForgotten` offers it              |
+| `forgotten.email`, `forgotten.send`, `forgotten.sent`, `forgotten.again` | The field, the button, that an email comes if there is an account, and trying another email           |
+| `new-password.words`, `new-password.save`                                | At `/reset-password`                                                                                  |
+| `new-password.done`, `new-password.unusable`                             | Leads to signing in, once it is chosen, or when the link is no good                                   |
+| `sign-up.open`                                                           | Optional. What opens the form for a new account, on `/`                                               |
+| `sign-up.name`, `sign-up.email`, `sign-up.password`                      | The fields                                                                                            |
+| `sign-up.go`                                                             | The button. Afterwards `/` shows home                                                                 |
+| `circle.name`, `circle.start`                                            | The field and the button, on a home without a circle                                                  |
+| `circle.open`                                                            | Optional. What opens the circle's page, when inviting is there and not on home                        |
+| `invite.open`                                                            | Optional. What opens inviting                                                                         |
+| `invite.name`, `invite.go`                                               | The field and the button. No email is given, so a link comes back                                     |
+| `invite.their-place`, `invite.email`, `invite.emailed`                   | Optional. Somebody who is there without an account, the field for an email, and that it is on its way |
+| `invite.link`                                                            | The address to pass on, as for `ask.link`                                                             |
+| `ask.add`, `ask.add-name`, `ask.add-go`                                  | Optional. Opening the form for somebody who isn't in the circle, its field, and its button            |
+| `sign-up.with-passkey`, `join.with-passkey`, `sign-in.with-passkey`      | Optional. Seen only where the phone can keep a passkey                                                |
+| `recovery.code`, `recovery.written-down`                                 | After a new passkey: the code, and "I have written it down"                                           |
+| `join.email`                                                             | Optional. Only when the invitation needs one                                                          |
+| `join.password`, `join.go`                                               | The field and the button. Afterwards `home.ask` is there for whoever joined                           |
 
 The page of a circle, at `/circles/:circleId`, and what is on it, at `/posts/:postId`, `/letters/:letterId`, `/memories/:memoryId` and `/threads/:threadId`:
 
@@ -621,7 +622,7 @@ Changing one of these breaks links that people hold. Whatever follows `#` is a s
 
 Opening an account can answer `too_many_tries`, from `signUp`, `startPasskeyAccount` or `finishPasskeyAccount`. Say "Too many new accounts today. Please try again tomorrow." With a good invitation, `join`, `startPasskeyJoin` and `finishPasskeyJoin` answer it only when too many accounts came from the same internet connection. Then say that the invitation is still good, and that it may work now over another connection, such as mobile data.
 
-Without an email service, `invite` gives back `linkUrl`, once. The inviter passes it on, so show it with a share button.
+Without an email, or an email service, `invite` gives back `linkUrl`, once. The inviter passes it on, so show it with a share button. `useInvite` says with `byEmail` whether emails are sent here: ask for one only then, and never make it a must. Whether there is an account with that email isn't said to anybody.
 
 Before anything that can't be undone, and before a change to a way in, ask for a `proof`: `{ password }` or `{ passkey }`. `closeAccount`, `closeCircle`, `startPasskey`, `removePasskey`, `addPassword` and `newRecoveryCode` all take the same one. For a passkey, ask `startProof` first, `for` just that thing.
 
