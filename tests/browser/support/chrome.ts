@@ -10,9 +10,12 @@ interface Answer {
   /** Of what Chrome tells without being asked. */
   method?: string
   result?: Record<string, unknown>
+  params?: Record<string, unknown>
   error?: { message: string }
 }
 export type Ask = (method: string, params?: object) => Promise<Record<string, unknown>>
+
+type Hears = (method: string, heard: (params: Record<string, unknown>) => void) => void
 
 export interface Tab {
   open: (url: string) => Promise<void>
@@ -23,6 +26,8 @@ export interface Tab {
   removePhones: () => Promise<void>
   /** Anything else that Chrome can be asked for, by the name in its DevTools protocol. */
   ask: Ask
+  /** The same for what it tells without being asked. */
+  hears: Hears
 }
 
 /** Starts the Chrome of this machine without a window, and closes it after the tests. */
@@ -68,7 +73,7 @@ export function startsChrome(): (...flags: string[]) => Promise<Tab> {
 /** Much longer than a busy page needs. */
 const SILENT_S = 10
 
-async function connect(url: string): Promise<Ask> {
+async function connect(url: string): Promise<Pick<Tab, 'ask' | 'hears'>> {
   const socket = new WebSocket(url)
   await new Promise((resolve, reject) => {
     socket.onopen = resolve
@@ -77,6 +82,7 @@ async function connect(url: string): Promise<Ask> {
     }
   })
   const waiting = new Map<number, (answer: Answer) => void>()
+  const hearing: [string, Parameters<Hears>[1]][] = []
   let gone: Answer | null = null
   /** Without this, a test would wait to its end for a page that is no more, and then say something misleading. */
   const died = (message: string) => {
@@ -106,12 +112,13 @@ async function connect(url: string): Promise<Ask> {
     const answer = JSON.parse(String(data)) as Answer
     if (answer.id === asked) silent = 0
     if (answer.id !== undefined) waiting.get(answer.id)?.(answer)
+    for (const [method, heard] of hearing) if (method === answer.method) heard(answer.params ?? {})
     if (answer.method === 'Inspector.targetCrashed') died('The page crashed. Perhaps this machine ran out of memory.')
   }
   socket.onclose = () => {
     died('Chrome has ended. Perhaps this machine ran out of memory.')
   }
-  return async (method, params = {}) => {
+  const ask: Ask = async (method, params = {}) => {
     const id = (last += 1)
     const { result = {}, error } = await new Promise<Answer>((resolve) => {
       if (gone) {
@@ -126,9 +133,10 @@ async function connect(url: string): Promise<Ask> {
     if (error) throw new Error(`${method}: ${error.message}`)
     return result
   }
+  return { ask, hears: (...wanted) => void hearing.push(wanted) }
 }
 
-async function tabFor(ask: Ask): Promise<Tab> {
+async function tabFor({ ask, hears }: Pick<Tab, 'ask' | 'hears'>): Promise<Tab> {
   await ask('WebAuthn.enable')
   await ask('Inspector.enable')
   const phones: string[] = []
@@ -144,6 +152,7 @@ async function tabFor(ask: Ask): Promise<Tab> {
   }
   return {
     ask,
+    hears,
     run,
     async open(url) {
       await ask('Page.navigate', { url })

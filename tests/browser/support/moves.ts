@@ -22,6 +22,8 @@ export interface Moved {
 const NOBODY_NOTICES = 2
 /** As long after a touch as Chrome too takes what moves for its result. */
 const TOUCH_MS = 500
+/** And as many frames at least, or a busy machine would be too late with it. */
+const TOUCH_FRAMES = 10
 
 /**
  * Runs in every page. In each frame it compares where everything stands that can be tapped. What is new doesn't count,
@@ -29,20 +31,19 @@ const TOUCH_MS = 500
  * answer that came later, belongs to it until they are on another page.
  */
 const WATCHES = `(() => {
-  if (window.top !== window || window.itsMoves) return
-  const moves = (window.itsMoves = [])
-  let touched = -Infinity, page = '', places = new Map(), changed = []
+  if (window.top !== window || window.isTouched) return
+  let touched = -Infinity, frames = 0, page = '', places = new Map(), changed = []
   let last = { what: 'nothing yet', at: 0 }
   const plain = (path) => path.replace(/[0-9a-f]{8}-[0-9a-f-]{27}/g, ':id')
-  const touch = () => { touched = performance.now() }
+  const touch = () => { touched = performance.now(); frames = 0 }
+  const byTouch = () => performance.now() - touched < ${String(TOUCH_MS)} || frames < ${String(TOUCH_FRAMES)}
+  window.isTouched = touch
   for (const kind of ['pointerdown', 'pointerup', 'click', 'keydown', 'input', 'change', 'resize'])
     window.addEventListener(kind, touch, { capture: true, passive: true })
-  const real = window.fetch
   let onTheirWay = 0
   window.isQuiet = () => onTheirWay === 0 && performance.now() - last.at > 400
-  window.fetch = async (...asked) => {
-    const isTouched = performance.now() - touched < ${String(TOUCH_MS)}
-    const from = page
+  const watched = (real) => async (...asked) => {
+    const [isTouched, from] = [byTouch(), page]
     onTheirWay += 1
     try {
       const answer = await real(...asked)
@@ -52,6 +53,9 @@ const WATCHES = `(() => {
       return answer
     } finally { onTheirWay -= 1 }
   }
+  // A test may put its own in between, to slow an answer or to lose it. That one is watched as well.
+  let fetches = watched(window.fetch.bind(window))
+  Object.defineProperty(window, 'fetch', { get: () => fetches, set: (theirs) => { fetches = watched(theirs) } })
   window.addEventListener('load', ({ target }) => {
     if (target instanceof HTMLImageElement) last = { what: 'a picture', at: performance.now() }
   }, true)
@@ -69,6 +73,7 @@ const WATCHES = `(() => {
   const look = () => {
     requestAnimationFrame(look)
     const now = performance.now()
+    frames += 1
     if (location.pathname !== page) { page = location.pathname; touched = -Infinity; places = new Map(); }
     const next = new Map(), moved = []
     for (const one of document.querySelectorAll('button, a[href], input, select, textarea, summary')) {
@@ -84,20 +89,29 @@ const WATCHES = `(() => {
       if (isElsewhere && (old.isInSight || place.isInSight)) moved.push({ one, down: place.inY - old.inY, right: place.inX - old.inX })
     }
     places = next
-    if (moved.length > 0 && now - touched > ${String(TOUCH_MS)}) {
+    if (moved.length > 0 && !byTouch()) {
       const [{ one, down, right }] = moved
-      moves.push({ page: plain(page), what: named(one), down: Math.round(down), right: Math.round(right),
-        others: moved.length - 1, after: last.what, ms: Math.round(now - last.at), changed: changed.slice(0, 6) })
+      window.itMoved?.(JSON.stringify({ page: plain(page), what: named(one), down: Math.round(down), right: Math.round(right),
+        others: moved.length - 1, after: last.what, ms: Math.round(now - last.at), changed: changed.slice(0, 6) }))
     }
     changed = []
   }
   requestAnimationFrame(look)
 })()`
 
-/** From the next page on. Gives back how to end it. */
-export async function watchesMoves(tab: Tab): Promise<() => Promise<unknown>> {
+/** From the next page on. Gives back what has moved since it was last asked, over all pages. */
+export async function watchesMoves(tab: Tab): Promise<() => Promise<Moved[]>> {
+  const moves: Moved[] = []
+  tab.hears('Runtime.bindingCalled', ({ name, payload }) => {
+    if (name === 'itMoved') moves.push(JSON.parse(String(payload)) as Moved)
+  })
   await tab.ask('Page.enable')
-  const { identifier } = await tab.ask('Page.addScriptToEvaluateOnNewDocument', { source: WATCHES })
-  return () => tab.ask('Page.removeScriptToEvaluateOnNewDocument', { identifier })
+  await tab.ask('Runtime.enable')
+  await tab.ask('Runtime.addBinding', { name: 'itMoved' })
+  await tab.ask('Page.addScriptToEvaluateOnNewDocument', { source: WATCHES })
+  return async () => {
+    // Whatever was said before this answer is here by then.
+    await tab.run('0')
+    return moves.splice(0)
+  }
 }
-export const movesIn = async (tab: Tab): Promise<Moved[]> => (await tab.run('window.itsMoves ?? []')) as Moved[]

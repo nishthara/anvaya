@@ -105,7 +105,8 @@ export async function holdsPhone(tab: Tab): Promise<Person> {
     },
     holds,
     async needsLetters(pixels) {
-      await tab.run(`document.documentElement.style.fontSize = '${String(pixels)}px'`)
+      // Whatever moves now, moves because of this.
+      await tab.run(`window.isTouched?.(); document.documentElement.style.fontSize = '${String(pixels)}px'`)
     },
     hasInSight: async (step) => (await on(IN_SIGHT, step)) as 'all' | 'some' | 'nothing',
     async photo(file) {
