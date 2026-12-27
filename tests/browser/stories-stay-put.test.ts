@@ -182,6 +182,15 @@ it('the words of a story stay where they are once its sound is ready, and a shel
   expect(await expectStill(arjun.tab, waiting)).toEqual(expect.arrayContaining(['story.read 0', 'say-to.open 0']))
   await told('Arjun', 'finds the puppets, and nothing has moved')
 
+  await arjun.open(`${origin}/children/${child.id}/stories/${recorded.id}`)
+  await arjun.sees('shelf.title')
+  const early = await places(arjun.tab)
+  expect(await arjun.isThere('puppets.first')).toBe(false)
+  await arjun.tab.run('window.letGo()')
+  await expect.poll(() => arjun.isThere('puppets.first'), SOON).toBe(true)
+  expect(await expectStill(arjun.tab, early)).toEqual(expect.arrayContaining(['shelf.title 0', 'shelf.look 0']))
+  await told('Arjun', 'is told about the puppets below')
+
   must(await arjuns('directShow', { turnId: recorded.id, status: 'approved', keepScenes: [0, 1] }))
   await arjun.open(`${origin}/threads/${recorded.threadId}`)
   await arjun.sees('shelf.choose')
@@ -194,15 +203,6 @@ it('the words of a story stay where they are once its sound is ready, and a shel
   await arjun.sees('puppets.stage')
   await told('Arjun', 'plays it, and the puppets with it')
   must(await arjuns('directShow', { turnId: recorded.id, status: 'off', keepScenes: [0, 1] }))
-
-  await arjun.open(`${origin}/children/${child.id}/stories/${recorded.id}`)
-  await arjun.sees('shelf.title')
-  const early = await places(arjun.tab)
-  expect(await arjun.isThere('puppets.first')).toBe(false)
-  await arjun.tab.run('window.letGo()')
-  await expect.poll(() => arjun.isThere('puppets.first'), SOON).toBe(true)
-  expect(await expectStill(arjun.tab, early)).toEqual(expect.arrayContaining(['shelf.title 0', 'shelf.look 0']))
-  await told('Arjun', 'is told about the puppets below')
 }, 120_000)
 
 it('Paati takes her voice back while Arjun chooses one', async () => {

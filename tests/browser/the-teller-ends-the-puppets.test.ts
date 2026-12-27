@@ -20,7 +20,8 @@ it('Paati ends the puppets of her story, and hears it when that hasn’t worked'
   const { audioId, uploadUrl } = must(await paatiCall('startUpload', { contentType, bytes: recording.length }))
   expect((await put(uploadUrl, recording)).ok).toBe(true)
   const { id: turnId } = must(await paatiCall('reply', { threadId, said: { kind: 'audio', audioId } }))
-  must(await call('confirmSpeaker', { turnId }))
+  // Nobody else hears a recording before it has been looked at.
+  await expect.poll(async () => (await call('confirmSpeaker', { turnId })).ok, { timeout: 15_000 }).toBe(true)
   const show = { turnId, status: 'approved' as const, keepScenes: [0, 1] }
   await expect.poll(async () => (await call('directShow', show)).ok, { timeout: 15_000 }).toBe(true)
 
