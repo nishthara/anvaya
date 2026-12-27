@@ -7,15 +7,21 @@ import { createPage } from './page'
 import type { KeptPage, PageState } from './page'
 import { safetyTroubleWith } from './report'
 import type { SafetyTrouble } from './report'
+import { restsWhenMoved } from './second-tap'
+import { createStill } from './still'
+import type { Still } from './still'
 import { together } from './together'
 
 export type { CanBeTakenDown }
+/** Why they may. The words say it, and what becomes of the thing afterwards depends on it. */
+export type Since = 'child' | 'runs'
 export interface TakingDownPage {
   /**
-   * Where they may take it out: `child` when a child of theirs is allowed there, or else `runs` when they run the circle.
-   * Without any, offer nothing, and don't say why.
+   * Where they may take it out, once for each reason: `child` when a child of theirs is allowed there, and `runs` when
+   * they run the circle. So a circle can be there twice: offer both, or somebody has to say something untrue of their
+   * child. Without any, offer nothing, and don't say why.
    */
-  places: { circleId: CircleId; name: string; since: 'child' | 'runs' }[]
+  places: { circleId: CircleId; name: string; since: Since }[]
   doing: 'nothing' | 'working'
   /** At `not_found` it isn't there any more. */
   trouble: SafetyTrouble | null
@@ -24,7 +30,7 @@ export interface TakingDownPage {
 }
 export interface TakingDownFlow extends KeptPage<TakingDownPage> {
   /** Ask once before. It goes for everybody in that circle at once. Says whether it worked. */
-  take: (circleId: CircleId) => Promise<boolean>
+  take: (circleId: CircleId, since: Since) => Promise<boolean>
 }
 
 type Did<T> = Pick<T & TakingDownPage, 'doing' | 'trouble'>
@@ -42,7 +48,7 @@ async function placesFor(call: Call, circleIds: readonly CircleId[]): Promise<Re
     if (!children.ok) return children
     const isTheirs = children.data.items.some(({ parents }) => parents.some(({ personId }) => personId === me.id))
     if (isTheirs) places.push({ circleId: id, name, since: 'child' })
-    else if (runs(circle, me.id)) places.push({ circleId: id, name, since: 'runs' })
+    if (runs(circle, me.id)) places.push({ circleId: id, name, since: 'runs' })
   }
   return { ok: true, data: places }
 }
@@ -55,20 +61,18 @@ export function createTakingDown(call: Call, what: CanBeTakenDown, circleIds: re
     const seen = page.now()
     return seen.show === 'ready' ? { show: 'ready', data: { places: seen.data, ...did.now() } } : seen
   })
-  const takeOut = (circleId: CircleId): Promise<Result<unknown>> => {
-    const seen = page.now()
-    const runsIt = seen.show === 'ready' && seen.data.some((one) => one.circleId === circleId && one.since === 'runs')
-    if (!runsIt) return call('takeDown', { circleId, what })
+  const takeOut = (circleId: CircleId, since: Since): Promise<Result<unknown>> => {
+    if (since === 'child') return call('takeDown', { circleId, what })
     return what.kind === 'post'
       ? call('takeOutPost', { circleId, postId: what.id })
       : call('takeOutMemory', { circleId, memoryId: what.id })
   }
   return {
     ...{ now: state.now, watch: state.watch, open: page.open, close: page.close, kept: page.kept },
-    async take(circleId) {
+    async take(circleId, since) {
       if (did.now().doing === 'working') return false
       did.set({ doing: 'working', trouble: null, takenFrom: null })
-      const taken = await takeOut(circleId)
+      const taken = await takeOut(circleId, since)
       did.set(
         taken.ok
           ? { ...NOTHING, takenFrom: circleId }
@@ -80,8 +84,13 @@ export function createTakingDown(call: Call, what: CanBeTakenDown, circleIds: re
 }
 
 export interface TakenDownPage {
-  /** The last one first. It says whose it was and when, and never what was in it. */
-  things: TakenDown[]
+  /** A line may just have moved under a finger. Only turn the buttons off: what else changes would move too. */
+  isResting: boolean
+  /**
+   * The last one first. It says whose it was and when, and never what was in it. Every line stays where it is until the
+   * page is opened again.
+   */
+  things: Still<TakenDown>[]
   doing: 'nothing' | 'working'
   trouble: SafetyTrouble | null
 }
@@ -93,15 +102,22 @@ export interface TakenDownFlow extends KeptPage<TakenDownPage> {
 /** What they took down in a circle, as a parent or because they run it. */
 export function createTakenDown(call: Call): TakenDownFlow {
   const did = hold<Did<TakenDownPage>>(NOTHING)
+  const still = createStill<TakenDown>()
   const page = createPage(() => call('seeTakenDown', {}))
-  const state = madeOf([page, did], (): PageState<TakenDownPage> => {
+  // Something new comes in above the others.
+  const rests = restsWhenMoved(page, ({ items }) => still(items).map(({ id }) => id))
+  const state = madeOf([rests, page, did], (): PageState<TakenDownPage> => {
     const seen = page.now()
-    return seen.show === 'ready' ? { show: 'ready', data: { things: seen.data.items, ...did.now() } } : seen
+    return seen.show === 'ready'
+      ? { show: 'ready', data: { things: still(seen.data.items), ...did.now(), isResting: rests.now() } }
+      : seen
   })
   return {
     ...{ now: state.now, watch: state.watch, open: page.open, close: page.close, kept: page.kept },
     async letItBack(takenDownId) {
-      if (did.now().doing === 'working') return false
+      const seen = state.now()
+      const isOver = seen.show === 'ready' && seen.data.things.some((one) => one.id === takenDownId && one.isOver)
+      if (isOver || rests.now() || did.now().doing === 'working') return false
       did.set({ doing: 'working', trouble: null })
       const back = await call('letItBack', { takenDownId })
       if (back.ok || back.error === 'not_found') await page.open()

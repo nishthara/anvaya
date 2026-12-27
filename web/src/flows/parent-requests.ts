@@ -3,6 +3,7 @@ import type { Call, Result } from '../api/client'
 import { hold, madeOf } from './held'
 import { createPage, troubleWith } from './page'
 import type { KeptPage, PageState, PageTrouble, Refused } from './page'
+import { restsWhenMoved } from './second-tap'
 
 /**
  * `guardian`: they haven't said that they are the parent or guardian. `full`: they look after 12 already. `look_again`: it
@@ -36,15 +37,19 @@ export function createParentRequests(call: Call): ParentRequestsFlow {
     () => call('seeParentRequests', {}),
     () => undefined,
   )
-  const state = madeOf([page, said], (): PageState<ParentRequestsPage> => {
+  const rests = restsWhenMoved(page, ({ items }) => items.map(({ childId }) => childId))
+  const isWorking = () => said.now().isWorking || rests.now()
+  const state = madeOf([rests, page, said], (): PageState<ParentRequestsPage> => {
     const seen = page.now()
-    return seen.show === 'ready' ? { show: 'ready', data: { requests: seen.data.items, ...said.now() } } : seen
+    return seen.show === 'ready'
+      ? { show: 'ready', data: { requests: seen.data.items, ...said.now(), isWorking: isWorking() } }
+      : seen
   })
 
   async function answer(childId: ChildId, is: 'agreed' | 'refused', ask: () => Promise<Result<unknown>>) {
     const seen = page.now()
     const request = seen.show === 'ready' ? seen.data.items.find((one) => one.childId === childId) : undefined
-    if (!request || said.now().isWorking) return false
+    if (!request || isWorking()) return false
     said.set({ isWorking: true, trouble: null, did: null })
     const done = await ask()
     if (done.ok || done.error === 'not_found') await page.open()
