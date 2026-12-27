@@ -1,5 +1,5 @@
 import type { CircleId } from '@anvaya/shared'
-import { nameIn, useAloud } from '../../../web/src/flows'
+import { nameIn, pictureIn, useAloud } from '../../../web/src/flows'
 import type { AloudPage } from '../../../web/src/flows'
 import { useLanguage, useWords } from '../copy'
 import { ChooseTale } from '../parts/choose-tale'
@@ -7,6 +7,7 @@ import { Face } from '../parts/face'
 import { ReadAloud } from '../parts/read-aloud'
 import { NotNow, Page } from '../parts/page'
 import { Link } from '../router'
+import { cameFrom } from '../way-back'
 
 export type AloudFlow = ReturnType<typeof useAloud>[1]
 export interface AloudProps {
@@ -47,7 +48,7 @@ export function AloudScreen({ circleId }: { circleId: CircleId }) {
 }
 
 /** Before anything of theirs could be offered. It never says that there is something. */
-function IsItThem({ page: { toConfirm, doing }, flow }: AloudProps) {
+function IsItThem({ page: { toConfirm, doing, isResting }, flow }: AloudProps) {
   const [{ words: copy, langs }] = useLanguage()
   const words = copy.aloud.confirm
   return toConfirm.map(({ id, name: own, callName }) => {
@@ -58,7 +59,7 @@ function IsItThem({ page: { toConfirm, doing }, flow }: AloudProps) {
         <p>{words.text({ name })}</p>
         <button
           className="big"
-          disabled={doing.is === 'working'}
+          disabled={isResting || doing.is === 'working'}
           onClick={() => void flow.isThem(id, true)}
           data-step="aloud.is-them"
         >
@@ -66,7 +67,7 @@ function IsItThem({ page: { toConfirm, doing }, flow }: AloudProps) {
         </button>
         <button
           className="plain"
-          disabled={doing.is === 'working'}
+          disabled={isResting || doing.is === 'working'}
           onClick={() => void flow.isThem(id, false)}
           data-step="aloud.not-them"
         >
@@ -77,29 +78,44 @@ function IsItThem({ page: { toConfirm, doing }, flow }: AloudProps) {
   })
 }
 
+/** The last voice may be taken back while they look, and the first one lent, so there is room for either from the start. */
 function Voices({ page: { voices, circle, me } }: Pick<AloudProps, 'page'>) {
   const copy = useWords()
+  const isNobody = voices.length === 0
   const isMine = voices.some(({ personId }) => personId === me.id)
   return (
     <section className="col">
       <h2>{copy.aloud.voices}</h2>
-      {voices.length === 0 && <p className="soft">{copy.aloud.noVoices}</p>}
-      <ul className="people">
-        {voices.map((one) => {
-          const name = one.personId === me.id ? copy.aloud.you : (nameIn(circle.members, one) ?? copy.somebody)
-          return (
-            <li key={one.personId} data-step="aloud.lent">
-              <Face name={name} size="large" />
-              <b>{name}</b>
+      <div className="one-place">
+        <p className={isNobody ? 'soft' : 'only-room'}>{copy.aloud.noVoices}</p>
+        <ul className={isNobody ? 'people only-room' : 'people'}>
+          {isNobody && (
+            <li>
+              <Somebody name={copy.somebody} />
             </li>
-          )
-        })}
-      </ul>
+          )}
+          {voices.map((one) => {
+            const name = one.personId === me.id ? copy.aloud.you : (nameIn(circle.members, one) ?? copy.somebody)
+            return (
+              <li key={one.personId} data-step="aloud.lent">
+                <Somebody name={name} picture={pictureIn(circle.members, one.personId)} />
+              </li>
+            )
+          })}
+        </ul>
+      </div>
       {!isMine && (
-        <Link to="/me/voice" className="big quiet">
+        <Link to={cameFrom('/me/voice', `/circles/${circle.id}/aloud`)} className="big quiet" data-step="voice.open">
           {copy.lend.open}
         </Link>
       )}
     </section>
   )
 }
+
+const Somebody = ({ name, picture }: { name: string; picture?: ReturnType<typeof pictureIn> }) => (
+  <>
+    <Face name={name} picture={picture} size="large" />
+    <b>{name}</b>
+  </>
+)

@@ -5,12 +5,14 @@ import { useLanguage } from '../copy'
 interface Props extends Pick<ForOne, 'children' | 'forChild'> {
   choose: (childId: ChildId | null) => void
   step: 'post.child' | 'ask.child'
+  /** Somebody else reads the nickname with it, which is said then. */
+  isForAll?: boolean
   /** Nothing changes while it goes. */
   sending?: boolean
 }
 
 /** Only for whoever looks after a child here. A second tap takes the child off again. */
-export function WhichChild({ children, forChild, choose, step, sending = false }: Props) {
+export function WhichChild({ children, forChild, choose, step, isForAll = true, sending = false }: Props) {
   const [{ words: copy, langs }] = useLanguage()
   if (children.length === 0) return null
   const chosen = children.find(({ id }) => id === forChild)
@@ -34,7 +36,7 @@ export function WhichChild({ children, forChild, choose, step, sending = false }
           </button>
         ))}
       </div>
-      {chosen && (
+      {chosen && isForAll && (
         <p className="small soft" lang={langs.children.reads}>
           {copy.children.reads({ name: chosen.name })}
         </p>

@@ -185,12 +185,17 @@ export function createThing(call: Call, which: Which, everyMs?: number): ThingFl
     return does(() => call('changePost', { postId: which.id, ...what }), nothing)
   }
 
-  /** They may be writing in it, and nobody else can take it from them. */
+  /** Their own post, which they may be writing in, and nobody else can take from them. What others wrote can be in a memory. */
   function isTheirs(): boolean {
     const seen = page.now()
-    if (seen.show !== 'ready' || seen.data.thing.kind === 'letter') return false
+    if (seen.show !== 'ready' || seen.data.thing.kind !== 'post') return false
     const { me, thing } = seen.data
-    return (thing.kind === 'post' ? thing.post.author : thing.memory.owner).personId === me.id
+    return thing.post.author.personId === me.id
+  }
+
+  function isSomebodyNew({ people }: Sharing): boolean {
+    const known = new Set(seenNow()?.members.map(({ id }) => id))
+    return people.some(({ personId }) => !known.has(personId))
   }
 
   return {
@@ -244,7 +249,10 @@ export function createThing(call: Call, which: Which, everyMs?: number): ThingFl
       if (which.kind === 'letter') return null
       const seen = await sharing.look(which, circleId)
       if (!seen.ok) doing.set({ is: 'refused', why: TROUBLE[seen.error] ?? 'failed' })
-      return seen.ok ? seen.data : null
+      if (!seen.ok) return null
+      // Whoever joined since this page was loaded has to be named as they call them, in what is shown before their yes.
+      if (isOpen && isSomebodyNew(seen.data)) await page.open()
+      return seen.data
     },
     async share(circleId, mark) {
       if (which.kind === 'letter') return

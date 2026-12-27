@@ -5232,6 +5232,9 @@
                       "type": "boolean",
                       "const": true
                     },
+                    "invitationId": {
+                      "$ref": "#/components/schemas/InvitationId"
+                    },
                     "linkUrl": {
                       "anyOf": [
                         {
@@ -5246,6 +5249,7 @@
                   },
                   "required": [
                     "done",
+                    "invitationId",
                     "linkUrl"
                   ]
                 }
@@ -7417,6 +7421,10 @@
                   "properties": {
                     "isThere": {
                       "type": "boolean"
+                    },
+                    "needsYes": {
+                      "type": "boolean",
+                      "const": true
                     }
                   },
                   "required": [
@@ -7533,6 +7541,9 @@
                           "circleName"
                         ]
                       }
+                    },
+                    "for": {
+                      "$ref": "#/components/schemas/HelperFor"
                     },
                     "pending": {
                       "anyOf": [
@@ -9676,7 +9687,6 @@
                   "title",
                   "text",
                   "happened",
-                  "things",
                   "changedAt"
                 ]
               }
@@ -13991,7 +14001,7 @@
     "/v1/circles/{circleId}/turns/{turnId}": {
       "delete": {
         "operationId": "takeOutStory",
-        "summary": "Take a story out of a circle you run. Asker and teller keep it",
+        "summary": "Hide a story in a circle you run. Asker and teller keep it",
         "tags": [
           "Safety"
         ],
@@ -14024,6 +14034,213 @@
         "responses": {
           "204": {
             "description": "Done. There is nothing more to say."
+          },
+          "400": {
+            "$ref": "#/components/responses/BadRequest"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          },
+          "404": {
+            "$ref": "#/components/responses/NotFound"
+          },
+          "405": {
+            "$ref": "#/components/responses/MethodNotAllowed"
+          },
+          "409": {
+            "$ref": "#/components/responses/Conflict"
+          },
+          "410": {
+            "$ref": "#/components/responses/Gone"
+          },
+          "413": {
+            "$ref": "#/components/responses/ContentTooLarge"
+          },
+          "415": {
+            "$ref": "#/components/responses/UnsupportedMediaType"
+          },
+          "429": {
+            "$ref": "#/components/responses/TooManyRequests"
+          },
+          "500": {
+            "$ref": "#/components/responses/InternalServerError"
+          },
+          "501": {
+            "$ref": "#/components/responses/NotImplemented"
+          },
+          "503": {
+            "$ref": "#/components/responses/ServiceUnavailable"
+          }
+        }
+      },
+      "put": {
+        "operationId": "showStoryAgain",
+        "summary": "Show a hidden story again in a circle you run",
+        "tags": [
+          "Safety"
+        ],
+        "security": [
+          {
+            "session": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "circleId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "$ref": "#/components/schemas/CircleId"
+            }
+          },
+          {
+            "name": "turnId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "$ref": "#/components/schemas/TurnId"
+            }
+          },
+          {
+            "$ref": "#/components/parameters/person"
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "Done. There is nothing more to say."
+          },
+          "400": {
+            "$ref": "#/components/responses/BadRequest"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          },
+          "404": {
+            "$ref": "#/components/responses/NotFound"
+          },
+          "405": {
+            "$ref": "#/components/responses/MethodNotAllowed"
+          },
+          "409": {
+            "$ref": "#/components/responses/Conflict"
+          },
+          "410": {
+            "$ref": "#/components/responses/Gone"
+          },
+          "413": {
+            "$ref": "#/components/responses/ContentTooLarge"
+          },
+          "415": {
+            "$ref": "#/components/responses/UnsupportedMediaType"
+          },
+          "429": {
+            "$ref": "#/components/responses/TooManyRequests"
+          },
+          "500": {
+            "$ref": "#/components/responses/InternalServerError"
+          },
+          "501": {
+            "$ref": "#/components/responses/NotImplemented"
+          },
+          "503": {
+            "$ref": "#/components/responses/ServiceUnavailable"
+          }
+        }
+      }
+    },
+    "/v1/circles/{circleId}/hidden-stories": {
+      "get": {
+        "operationId": "seeHiddenStories",
+        "summary": "See which stories are hidden in a circle you run",
+        "tags": [
+          "Safety"
+        ],
+        "security": [
+          {
+            "session": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "circleId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "$ref": "#/components/schemas/CircleId"
+            }
+          },
+          {
+            "name": "before",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 500
+            }
+          },
+          {
+            "name": "limit",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "default": 20,
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 50
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Here it is.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "items": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "turnId": {
+                            "$ref": "#/components/schemas/TurnId"
+                          },
+                          "teller": {
+                            "$ref": "#/components/schemas/Named"
+                          },
+                          "toldAt": {
+                            "$ref": "#/components/schemas/Timestamp"
+                          }
+                        },
+                        "required": [
+                          "turnId",
+                          "teller",
+                          "toldAt"
+                        ]
+                      }
+                    },
+                    "next": {
+                      "type": [
+                        "string",
+                        "null"
+                      ]
+                    }
+                  },
+                  "required": [
+                    "items",
+                    "next"
+                  ]
+                }
+              }
+            }
           },
           "400": {
             "$ref": "#/components/responses/BadRequest"
@@ -17063,6 +17280,25 @@
               "format": "date",
               "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))$"
             }
+          },
+          {
+            "name": "unopened",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "boolean"
+                },
+                {
+                  "type": "string",
+                  "enum": [
+                    "true",
+                    "false"
+                  ]
+                }
+              ]
+            }
           }
         ],
         "responses": {
@@ -19528,6 +19764,37 @@
         "format": "uuid",
         "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
       },
+      "HelperFor": {
+        "type": "object",
+        "properties": {
+          "kind": {
+            "type": "string",
+            "enum": [
+              "question",
+              "letter"
+            ]
+          },
+          "personId": {
+            "$ref": "#/components/schemas/PersonId"
+          },
+          "name": {
+            "$ref": "#/components/schemas/StoryTitle"
+          },
+          "circleId": {
+            "$ref": "#/components/schemas/CircleId"
+          },
+          "circleName": {
+            "$ref": "#/components/schemas/StoryTitle"
+          }
+        },
+        "required": [
+          "kind",
+          "personId",
+          "name",
+          "circleId",
+          "circleName"
+        ]
+      },
       "HelperItem": {
         "oneOf": [
           {
@@ -19633,6 +19900,9 @@
                 "circleName"
               ]
             }
+          },
+          "for": {
+            "$ref": "#/components/schemas/HelperFor"
           },
           "pending": {
             "anyOf": [
@@ -20404,6 +20674,9 @@
           "someForOthers": {
             "type": "boolean"
           },
+          "changed": {
+            "type": "boolean"
+          },
           "changedAt": {
             "anyOf": [
               {
@@ -20425,6 +20698,7 @@
           "createdAt",
           "things",
           "someForOthers",
+          "changed",
           "changedAt"
         ]
       },
@@ -22074,6 +22348,10 @@
             "$ref": "#/components/schemas/Timestamp"
           },
           "isKeptBack": {
+            "type": "boolean",
+            "const": true
+          },
+          "isHiddenHere": {
             "type": "boolean",
             "const": true
           },

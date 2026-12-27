@@ -100,7 +100,7 @@ describe('an app from before', () => {
     const thing = (kind: string) => ({ kind, id: IDS.turn, post: null, letter: null, media: null, turn: null })
     const memory = {
       ...{ id: IDS.turn, owner: from, title: 'Summer', text: null, happened: null, circles: null, createdAt: null },
-      ...{ changedAt: null, things: [thing('song'), thing('turn')], someForOthers: false },
+      ...{ changed: false, changedAt: null, things: [thing('song'), thing('turn')], someForOthers: false },
     }
     const seen = await seeMemory(answering(memory), IDS.turn)
     expect(seen).toMatchObject({ ok: true, data: { title: 'Summer', things: [{ kind: 'turn' }] } })

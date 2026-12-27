@@ -45,8 +45,8 @@ function Takeable({ what, circleIds }: { what: Exclude<Which, { kind: 'letter' }
   const [state, flow] = useTakingDown(what, circleIds)
   const [isOut, setIsOut] = useState(false)
   if (isOut) return <IsOut />
-  const take = (circleId: CircleId) => {
-    void flow.take(circleId).then(setIsOut)
+  const take: Taking['take'] = (circleId, since) => {
+    void flow.take(circleId, since).then(setIsOut)
   }
   const known = state.show === 'ready' ? { page: state.data, take } : null
   return (

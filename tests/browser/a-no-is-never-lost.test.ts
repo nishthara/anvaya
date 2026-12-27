@@ -5,6 +5,8 @@ import { playsWithTwoPhones } from './support/two-phones'
 
 const played = playsWithTwoPhones('no-waits')
 
+const SOON = { timeout: 10_000 }
+
 /** The answer to what is sent comes back only once the test calls `window.letGo(isLost)`. */
 const HELD = `
   const real = window.fetch
@@ -29,13 +31,13 @@ it('Arjun says yes to AI and no right after it, and the no counts', async () => 
   await arjun.sees('me.ai-yes')
   await arjun.tab.run('window.holds = true')
   await arjun.taps('me.ai-yes')
-  await expect.poll(answers).toEqual([true])
+  await expect.poll(answers, SOON).toEqual([true])
   await arjun.taps('me.ai-no')
   await told('Arjun', 'has said no')
   // Nothing after it is held any more.
-  await expect.poll(() => arjun.tab.run('Boolean(window.letGo)')).toBe(true)
+  await expect.poll(() => arjun.tab.run('Boolean(window.letGo)'), SOON).toBe(true)
   await arjun.tab.run('window.holds = false; window.letGo(false)')
-  await expect.poll(answers).toEqual([false])
+  await expect.poll(answers, SOON).toEqual([false])
 }, 120_000)
 
 it('A no goes also when the page shows one, because the answer to his yes got lost', async () => {
@@ -49,12 +51,29 @@ it('A no goes also when the page shows one, because the answer to his yes got lo
   expect(await pressed()).toBe('true')
   await arjun.tab.run('window.holds = true')
   await arjun.taps('me.ai-yes')
-  await expect.poll(answers).toEqual([true])
-  await expect.poll(() => arjun.tab.run('Boolean(window.letGo)')).toBe(true)
+  await expect.poll(answers, SOON).toEqual([true])
+  await expect.poll(() => arjun.tab.run('Boolean(window.letGo)'), SOON).toBe(true)
   await arjun.tab.run('window.holds = false; window.letGo(true)')
-  await expect.poll(() => arjun.tab.run('document.body.innerText')).toContain('No connection.')
+  await expect.poll(() => arjun.tab.run('document.body.innerText'), SOON).toContain('No connection.')
   expect(await pressed()).toBe('true')
   await told('Arjun', 'still reads a no')
   await arjun.taps('me.ai-no')
-  await expect.poll(answers).toEqual([false])
+  await expect.poll(answers, SOON).toEqual([false])
+}, 120_000)
+
+it('Neither answer can be chosen while he signs out, and both can when that has not worked', async () => {
+  const { origin, arjun } = played()
+  const areOff = () =>
+    arjun.tab.run(
+      `['yes', 'no'].map((one) => document.querySelector('[data-step="me.ai-' + one + '"]').disabled).join()`,
+    )
+  await arjun.open(`${origin}/me`)
+  await arjun.sees('me.ai-no')
+  expect(await areOff()).toBe('false,false')
+  await arjun.tab.run('window.holds = true')
+  await arjun.taps('me.sign-out')
+  await expect.poll(areOff, SOON).toBe('true,true')
+  await expect.poll(() => arjun.tab.run('Boolean(window.letGo)'), SOON).toBe(true)
+  await arjun.tab.run('window.holds = false; window.letGo(true)')
+  await expect.poll(areOff, SOON).toBe('false,false')
 }, 120_000)

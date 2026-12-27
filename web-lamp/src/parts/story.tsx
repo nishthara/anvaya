@@ -148,7 +148,7 @@ function Told(props: ToldProps) {
         again={() => void flow.open()}
       />
       {part.mayConfirm && <Confirm story={story} name={name} page={page} flow={flow} />}
-      {isHeard(story) && <Confirmed story={story} isMain={isMain} />}
+      {isHeard(story) && <Confirmed story={story} isSaid={isMain && part.isHeardByAll} />}
       <SayTo part={part} page={page} />
       <SomethingWrong what={what} by={story.author} me={page.me} says="openStory" />
       {part.mine.includes(story.id) && <DeleteMine id={story.id} isStory={isMain} page={page} flow={flow} />}
@@ -156,11 +156,11 @@ function Told(props: ToldProps) {
   )
 }
 
-function Confirmed({ story, isMain }: Pick<ToldProps, 'story' | 'isMain'>) {
+function Confirmed({ story, isSaid }: Pick<ToldProps, 'story'> & { isSaid: boolean }) {
   const [{ words: copy, langs }] = useLanguage()
   return (
     <>
-      {isMain && <p lang={langs.listen.confirm.done}>{copy.listen.confirm.done}</p>}
+      {isSaid && <p lang={langs.listen.confirm.done}>{copy.listen.confirm.done}</p>}
       {story.hasAudio && <OntoAShelf storyId={story.id} />}
     </>
   )

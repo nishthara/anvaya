@@ -1,3 +1,4 @@
+import { isStillToCome } from '@anvaya/shared'
 import type { ChildId, Happened, Input, MediaId, PersonId, Post, PostId } from '@anvaya/shared'
 import { homeOfTheirs, whyNotForChild } from '../../access/own-child'
 import type { NotForChild } from '../../access/own-child'
@@ -12,10 +13,9 @@ import type { MediaDoor } from '../media'
 import type { Checking } from '../safety'
 import { isAllowedWhereItIs } from '../sharing'
 import type { Waiting } from '../sharing'
-import { isStillToCome } from './happened'
 import { readPosts } from './reading'
 
-export { happened, happenedOn, isStillToCome } from './happened'
+export { happened, happenedOn } from './happened'
 export { readPosts } from './reading'
 
 export interface PostsNeeds {

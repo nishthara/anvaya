@@ -34,7 +34,6 @@ function Title({ state: { child, title, isBusy, gettingReady, trouble }, flow, t
   const { name } = child
   return (
     <Page title={copy.shelf.title({ name })} back={`/children/${child.id}`}>
-      <PuppetsFirst turnId={turnId} child={name} />
       <form
         className="col roomy"
         onSubmit={(event) => {
@@ -60,12 +59,13 @@ function Title({ state: { child, title, isBusy, gettingReady, trouble }, flow, t
           {isBusy ? copy.shelf.looking : copy.shelf.look}
         </button>
       </form>
+      <PuppetsToLookAt turnId={turnId} child={name} />
     </Page>
   )
 }
 
-/** Only for whoever may choose the puppets, and while nobody has looked at them. */
-function PuppetsFirst({ turnId, child }: { turnId: TurnId; child: string }) {
+/** Only for whoever may choose them, and while nobody has looked at them. At the end, because they come late. */
+function PuppetsToLookAt({ turnId, child }: { turnId: TurnId; child: string }) {
   const [{ words: copy, langs }] = useLanguage()
   const [state, flow] = useShow(turnId, 'asker')
   if (state.show !== 'ready' || state.data.is !== 'to_look_at') return null

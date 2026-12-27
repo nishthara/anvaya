@@ -9,6 +9,8 @@ import { temporaryFolders } from './temporary'
 
 const SCRIPTS = fileURLToPath(new URL('../../scripts/integrate/ai/', import.meta.url))
 const STAND_IN = fileURLToPath(new URL('ollama-stand-in.cjs', import.meta.url))
+/** Makes the settings of one test choose Token Factory. Nothing outside of the tests can. */
+const FACTORY = new URL('choose-token-factory.js', import.meta.url).href
 export const HOME = 'family/anvaya'
 export const KEY = 'made-up-key-0123456789'
 export const FACTORY_KEY = 'made-up-factory-key-0123456789'
@@ -17,6 +19,14 @@ const RUN = { GITHUB_RUN_ID: '77', GITHUB_SERVER_URL: 'https://github.test' }
 export function git(folder: string, ...args: string[]) {
   const who = ['-c', 'user.name=x', '-c', 'user.email=x@example.com']
   return execFileSync('git', ['-C', folder, ...who, ...args], { encoding: 'utf8' }).trim()
+}
+
+/** What GitHub says about a commit. */
+function commitIn(folder: string, sha: string) {
+  const said = git(folder, 'show', '-s', '--format=%ae %ce %cI%n%B', sha)
+  const [author, committer, date] = said.split('\n', 1).join().split(' ')
+  const message = said.slice(said.indexOf('\n') + 1)
+  return { author: { email: author }, committer: { email: committer, date }, message }
 }
 
 /** What GitHub says about the branches, taken from the repository that is GitHub's side. */
@@ -28,10 +38,7 @@ function fromGit(folder: string, path: string): unknown {
     return all.filter(([ref]) => ref?.startsWith(`refs/${begins}`)).map(([ref, sha]) => ({ ref, object: { sha } }))
   }
   const [, commit] = /^\/git\/commits\/([0-9a-f]{40})$/.exec(path) ?? []
-  if (commit) {
-    const [author, committer] = git(folder, 'show', '-s', '--format=%ae %ce', commit).split(' ')
-    return { author: { email: author }, committer: { email: committer } }
-  }
+  if (commit) return commitIn(folder, commit)
   const [, from = '', to = ''] = /^\/compare\/(\w+)\.\.\.(\w+)$/.exec(path) ?? []
   if (!from) return undefined
   const base = spawnSync('git', ['-C', folder, 'merge-base', from, to], { encoding: 'utf8' }).stdout.trim()
@@ -48,7 +55,10 @@ export function standInForAll() {
     asked: [] as { method: string; path: string; body: string }[],
     /** Something that happens just before it answers. */
     before: null as ((path: string) => unknown) | null,
+    /** Who pushed the branches that a model's work is in. */
+    pusher: 'github-actions[bot]',
   }
+  const pushedTo = (branch: string) => [{ after: git(at.pull, 'rev-parse', branch), actor: { login: github.pusher } }]
   const server = createServer((request, response) => {
     let body = ''
     request.on('data', (some) => (body += String(some)))
@@ -57,7 +67,10 @@ export function standInForAll() {
       const path = decodeURIComponent(url.replace(`/repos/${HOME}`, '').replace(/\?.*/, ''))
       github.asked.push({ method, path, body })
       github.before?.(path)
-      const found = method === 'GET' ? (github.known[path] ?? fromGit(at.pull, path)) : {}
+      // Who pushed our own branches is another question than who pushed the design.
+      const ours = /[?&]ref=refs%2Fheads%2F(integrated%2F[\w-]+)/.exec(url)?.[1]
+      const known = ours === undefined ? github.known[path] : pushedTo(decodeURIComponent(ours))
+      const found = method === 'GET' ? (known ?? fromGit(at.pull, path)) : {}
       response.writeHead(found === undefined ? 404 : 200, { 'content-type': 'application/json' })
       response.end(JSON.stringify(found ?? {}))
     })
@@ -101,6 +114,7 @@ export function standInForAll() {
     const owner = (login: string, permission: string) => ({ permission, user: { login, type: 'User' } })
     github.asked = []
     github.before = null
+    github.pusher = 'github-actions[bot]'
     github.known = {
       '/pulls/12': pull(),
       '/pulls': [],
@@ -126,7 +140,8 @@ export function standInForAll() {
     const [told, output] = [join(at.says, 'event.json'), join(at.says, 'output')]
     await writeFile(told, JSON.stringify(event))
     await writeFile(output, '')
-    const child = spawn(process.execPath, ['--require', STAND_IN, join(SCRIPTS, `${script}.js`)], {
+    const paid = env.PAID === 'yes' ? ['--import', FACTORY] : []
+    const child = spawn(process.execPath, ['--require', STAND_IN, ...paid, join(SCRIPTS, `${script}.js`)], {
       env: {
         ...{ PATH: process.env.PATH, HOME: at.says, OLLAMA_SAYS: at.says, WORK: at.work },
         ...{ GITHUB_WORKSPACE: at.ours, GITHUB_EVENT_PATH: told, GITHUB_OUTPUT: output, ...RUN },

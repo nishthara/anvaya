@@ -43,6 +43,7 @@ describe('taking something out of a circle', () => {
       data: {
         places: [
           { circleId: 'family', since: 'child' },
+          { circleId: 'family', since: 'runs' },
           { circleId: 'cousins', since: 'child' },
           { circleId: 'office', since: 'runs' },
         ],
@@ -58,22 +59,27 @@ describe('taking something out of a circle', () => {
   it('goes the way of a parent, or of whoever runs it', async () => {
     const answers = { takeDown: done, takeOutPost: done, takeOutMemory: done }
     const { flow, asked } = await looksAt(answers)
-    expect(await flow.take('family' as never)).toBe(true)
+    expect(await flow.take('family' as never, 'child')).toBe(true)
     expect(flow.now()).toMatchObject({ data: { takenFrom: 'family', doing: 'nothing', trouble: null } })
     expect(asked).toContainEqual({
       name: 'takeDown',
       input: { circleId: 'family', what: { kind: 'post', id: 'thing' } },
     })
-    await flow.take('office' as never)
+    await flow.take('office' as never, 'runs')
     expect(asked).toContainEqual({ name: 'takeOutPost', input: { circleId: 'office', postId: 'thing' } })
+    // In one circle both are true, and only what they said counts.
+    const both = await looksAt(answers)
+    await both.flow.take('family' as never, 'runs')
+    expect(both.asked).toContainEqual({ name: 'takeOutPost', input: { circleId: 'family', postId: 'thing' } })
+    expect(both.times('takeDown')).toBe(0)
     const memory = await looksAt(answers, 'memory')
-    await memory.flow.take('office' as never)
+    await memory.flow.take('office' as never, 'runs')
     expect(memory.asked).toContainEqual({ name: 'takeOutMemory', input: { circleId: 'office', memoryId: 'thing' } })
   })
 
   it.each(['too_many_tries', 'not_found', 'offline'])('says why it is still there: %s', async (error) => {
     const { flow } = await looksAt({ takeDown: no(error) })
-    expect(await flow.take('family' as never)).toBe(false)
+    expect(await flow.take('family' as never, 'child')).toBe(false)
     expect(flow.now()).toMatchObject({ data: { takenFrom: null, trouble: error } })
   })
 })
@@ -87,7 +93,8 @@ it('what they took out is read again after their yes', async () => {
   expect(flow.now()).toMatchObject({ data: { things: [line] } })
   expect(await flow.letItBack('down' as never)).toBe(true)
   expect(asked).toContainEqual({ name: 'letItBack', input: { takenDownId: 'down' } })
-  expect(flow.now()).toMatchObject({ data: { things: [], trouble: null } })
+  // It keeps its place until the page is opened again.
+  expect(flow.now()).toMatchObject({ data: { things: [{ id: 'down', isOver: true }], trouble: null } })
 })
 
 describe('asking for it back', () => {

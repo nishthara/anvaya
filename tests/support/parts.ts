@@ -27,6 +27,7 @@ const LONG: Record<string, number> = {
   'admins-at-once.test.ts': 53,
   'closed-files-at-once.test.ts': 38,
   'tags-at-once.test.ts': 33,
+  'whose-child-circle-goes.test.ts': 30, // From its time beside others here, not yet measured there.
   'lock-order-let-back.test.ts': 21,
 }
 const SHORT = 5

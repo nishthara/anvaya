@@ -81,6 +81,16 @@ svg {
   flex-direction: column;
   gap: 22px;
 }
+/* "Need help?", as high as one button while it is closed. The page below fills what is left. */
+.above-all {
+  max-width: 460px;
+  margin: 0 auto;
+  padding: 0 24px;
+}
+.above-all + .page {
+  min-height: calc(100dvh - 48px);
+  padding-top: 16px;
+}
 .page.with-bar {
   padding-bottom: 124px;
 }
@@ -197,6 +207,42 @@ svg {
   text-decoration: underline;
   text-underline-offset: 4px;
 }
+/* Takes its room, and nobody can see or tap it. */
+.only-room {
+  visibility: hidden;
+}
+/* Only one of these shows, in the room of the largest. */
+.one-place {
+  display: grid;
+}
+.one-place > * {
+  grid-area: 1 / 1;
+  min-width: 0;
+}
+/* For one button below, which may come in a moment later. */
+.kept-free {
+  min-height: 48px;
+}
+/* Not there for anybody, also not for a keyboard or a screen reader. Only its place is. */
+.its-place {
+  visibility: hidden;
+}
+/* What somebody else may change while it is open. There is always room for the button that shows the new one. */
+.held {
+  display: flex;
+  flex-direction: column;
+  gap: 22px;
+  min-height: 4.75rem;
+}
+/* However far down somebody was in it. */
+.stays-in-sight {
+  position: sticky;
+  top: 16px;
+}
+.held-title {
+  display: block;
+  overflow: hidden;
+}
 .icon {
   width: 48px;
   height: 48px;
@@ -266,7 +312,8 @@ fieldset {
   padding: 0;
   border: 0;
 }
-.chip:disabled {
+.chip:disabled,
+.chip.take:has(:disabled) {
   border-style: dashed;
   color: var(--soft);
 }

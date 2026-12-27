@@ -8,8 +8,8 @@ export interface Recording {
   contentType: AudioContentType
 }
 
-/** Asks for the microphone and starts. Call the returned function to stop. Throws if it is not allowed. */
-export async function startRecording(): Promise<() => Promise<Recording>> {
+/** Asks for the microphone and starts. Call the returned function to stop. Throws if it is not allowed. `opened` gets what it hears. */
+export async function startRecording(opened?: (stream: MediaStream) => void): Promise<() => Promise<Recording>> {
   const contentType = FORMATS.find((format) => MediaRecorder.isTypeSupported(format))
   if (!contentType) throw new Error('This browser records in no format we know')
 
@@ -19,6 +19,7 @@ export async function startRecording(): Promise<() => Promise<Recording>> {
   }
   const pieces: Blob[] = []
   const recorder = begin()
+  opened?.(stream)
 
   function begin(): MediaRecorder {
     try {

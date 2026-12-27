@@ -79,7 +79,7 @@ export function realDatabase({ empty = false } = {}): () => RealDatabase {
 }
 
 /** Taking on a role doesn't bring its own settings, such as `jit = off`. Only signing in does, as the live app does. */
-async function asTheApp(pool: Pool): Promise<string> {
+export async function asTheApp(pool: Pool): Promise<string> {
   const { rows } = await pool.query<{ setting: string }>(
     `select unnest(setconfig) as setting from pg_db_role_setting join pg_roles on pg_roles.oid = setrole
       where rolname = $1 and setdatabase = 0`,

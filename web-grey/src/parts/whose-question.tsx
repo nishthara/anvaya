@@ -1,26 +1,49 @@
-import type { WhoseChild } from '@anvaya/shared'
-import type { useWhoseChild } from '../../../web/src/flows'
+import type { WhoseChild, WhoseChildId } from '@anvaya/shared'
+import { useWhoseChild } from '../../../web/src/flows'
 import { useLanguage } from '../copy'
+import { cameThen, useAtFirst } from './at-first'
+import type { AtFirst, Came } from './at-first'
 
-type Flow = ReturnType<typeof useWhoseChild>[1]
+type Asked = ReturnType<typeof useWhoseChild>
+
+/** What a page has to know to show them where nothing moves under a finger. */
+export interface Whose extends AtFirst<WhoseChildId> {
+  asked: Asked
+}
+
+export function useWhose(): Whose {
+  const asked = useWhoseChild()
+  return { asked, ...useAtFirst(asked[0], ({ questions }) => questions.map(({ id }) => id)) }
+}
 
 /** For whoever is asked whether a child is really the child of the one who says so. */
-export function WhoseQuestions({ whose: [state, flow] }: { whose: ReturnType<typeof useWhoseChild> }) {
+export function WhoseQuestions({ whose: { asked, atFirst, answeredIn, answers }, came }: { whose: Whose; came: Came }) {
   const [{ words: copy, langs }] = useLanguage()
+  const [state, flow] = asked
+  const isHere = answeredIn === came
   if (state.show !== 'ready') return null
-  const { questions, isAnswered, isWorking, trouble } = state.data
+  const { isAnswered, isWorking, trouble } = state.data
+  const questions = state.data.questions.filter(({ id }) => cameThen(atFirst, id) === came)
   const { thanks, trouble: why } = copy.whose
   return (
     <>
       {questions.map((question) => (
-        <Question key={question.id} question={question} isWorking={isWorking} flow={flow} />
+        <Question
+          key={question.id}
+          question={question}
+          isWorking={isWorking}
+          answer={(isTheirs) => {
+            answers(came)
+            void flow.answer(question.id, isTheirs)
+          }}
+        />
       ))}
-      {trouble && (
+      {isHere && trouble && (
         <p role="alert" lang={langs.whose.trouble[trouble]}>
           {why[trouble]}
         </p>
       )}
-      {isAnswered && (
+      {isHere && isAnswered && (
         <p role="status" lang={langs.whose.thanks} data-step="whose.thanks">
           {thanks}
         </p>
@@ -32,9 +55,9 @@ export function WhoseQuestions({ whose: [state, flow] }: { whose: ReturnType<typ
 interface QuestionProps {
   question: WhoseChild
   isWorking: boolean
-  flow: Flow
+  answer: (isTheirs: boolean) => void
 }
-function Question({ question: { id, child: name, circle, askedBy }, isWorking, flow }: QuestionProps) {
+function Question({ question: { child: name, circle, askedBy }, isWorking, answer }: QuestionProps) {
   const [{ words: copy, langs }] = useLanguage()
   const words = copy.whose
   const who = askedBy.name ?? copy.somebody
@@ -48,7 +71,9 @@ function Question({ question: { id, child: name, circle, askedBy }, isWorking, f
       <button
         className="big quiet"
         disabled={isWorking}
-        onClick={() => void flow.answer(id, true)}
+        onClick={() => {
+          answer(true)
+        }}
         data-step="whose.yes"
       >
         {words.yes({ who })}
@@ -56,7 +81,9 @@ function Question({ question: { id, child: name, circle, askedBy }, isWorking, f
       <button
         className="big quiet"
         disabled={isWorking}
-        onClick={() => void flow.answer(id, false)}
+        onClick={() => {
+          answer(false)
+        }}
         data-step="whose.not"
       >
         {words.not}

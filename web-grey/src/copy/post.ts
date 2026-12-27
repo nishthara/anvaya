@@ -8,7 +8,8 @@ export const post = {
   post: {
     open: 'Share something',
     title: 'Share something',
-    nobody: { title: 'No circle yet', text: 'You can share something once you are in a circle.' },
+    /** In no circle yet. */
+    nobody: { text: 'You can share something once you are in a circle.' },
     how: 'How',
     ways: { say: 'Say', write: 'Write', picture: 'Photo', page: 'Paper' },
     inIt: 'something is in it',
@@ -35,6 +36,8 @@ export const post = {
       pages: 'AI typed this out. Please check it, and change what is wrong. The paper stays with it.',
     },
     doubtful: 'AI is not sure about:',
+    /** One word, or more. */
+    leftOut: { one: 'We left it out of the words below.', more: 'We left them out of the words below.' },
     notRead: {
       offline: 'No connection. Try again.',
       signed_out: 'You were signed out. Sign in below, and try again.',
@@ -49,8 +52,10 @@ export const post = {
     when: 'When should they get it?',
     now: { name: 'Now' },
     slow: { name: 'As slow post', note: 'It takes days, as a real letter would between your cities.' },
-    day: { name: 'On a day', note: 'It comes that morning. Until then they see an envelope from you.' },
+    day: { name: 'On a day', note: 'You choose the day and the hour. Until then they see an envelope from you.' },
     whichDay: 'Which day?',
+    whichHour: 'At what time?',
+    yourHour: 'By the clock where you are. Elsewhere it may be another time of day.',
     happened: 'When did it happen? Leave open what you do not know.',
     addDate: 'Say when it happened',
     year: 'Year',
@@ -58,6 +63,7 @@ export const post = {
     dayOfMonth: 'Day',
     notKnown: 'Not known',
     noDay: "This day isn't in the calendar.",
+    stillToCome: 'That is still to come. Please look at the date once more.',
 
     send: 'Share it',
     sendTo: say('Share with {circle}'),
@@ -80,7 +86,7 @@ export const post = {
       too_many_files: 'You have sent as much as one can in a day. Try again tomorrow, or share only words.',
       storage_full: 'There is no more room for your files. Delete one first, or share only words.',
       city_needed: 'One thing is missing.',
-      wrong_day: 'Choose a day from tomorrow on, within a year.',
+      wrong_day: 'Choose a day and an hour that are still to come, within a year.',
       not_found: "You aren't in that circle any more, or this was shared and deleted since.",
       already_sent: 'This was sent already, as it was before you changed it.',
       failed: `${FAILED} Everything is still here.`,

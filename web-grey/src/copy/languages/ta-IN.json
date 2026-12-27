@@ -464,11 +464,6 @@
         "to": "நீங்கள் அவர்களை எப்படி அழைப்பீர்கள்?",
         "unread": true
       },
-      "newcomer.callNameHint": {
-        "en": "Such as Appa or Paati. Only you see this. You can leave it empty.",
-        "to": "உதாரணமாக அப்பா அல்லது பாட்டி. இதை நீங்கள் மட்டும் தான் பார்ப்பீர்கள். இதைக் காலியாக விடலாம்.",
-        "unread": true
-      },
       "newcomer.language": {
         "en": "The language they like to read",
         "to": "அவர்கள் படிக்க விரும்பும் மொழி",

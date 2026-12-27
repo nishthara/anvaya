@@ -1,14 +1,14 @@
+import { isStillToCome } from '@anvaya/shared'
 import type { Input, Memory, MemoryId, PersonId } from '@anvaya/shared'
 import { onceOnly } from '../../access/sent-once'
 import type { Sending } from '../../access/sent-once'
 import { whileWatched } from '../../access/sight'
 import { holdEveryPlaceOf, isLeftBehind, isStillIn, mustStillBeHere } from '../../access/still-in'
 import type { DatabasePort } from '../../integrations/ports'
-import { isStillToCome } from '../posts'
 import type { Checking } from '../safety'
 import type { Waiting } from '../sharing'
 import { CHANGED_AT, readMemory } from './reading'
-import { filesLeftOut, filesOf, mayPut, putIn } from './things'
+import { filesLeftOut, filesOf, mayPut, putIn, withUnseen } from './things'
 import type { MediaNeeds } from './things'
 
 export { readMemories } from './reading'
@@ -72,14 +72,14 @@ export function createMemories({ db, media, now, safety, waiting }: MemoriesNeed
     },
 
     /**
-     * Its words and its things. A file that is left out had no other place, so it is deleted. `left_circle` while it is
+     * Its words, and its things if they are given. A file that is left out had no other place, so it is deleted. `left_circle` while it is
      * shared with a circle its owner is no longer in, and `look_again` when it has changed since they saw it.
      */
     async change(
       owner: PersonId,
       input: Input<'changeMemory'>,
     ): Promise<Memory | Refused | 'left_circle' | 'look_again'> {
-      const { memoryId, happened, things } = input
+      const { memoryId, happened } = input
       if (happened && isStillToCome(happened)) return 'invalid_request'
       const outcome = await db.transaction(async (tx) => {
         await holdEveryPlaceOf(tx, owner)
@@ -88,7 +88,8 @@ export function createMemories({ db, media, now, safety, waiting }: MemoriesNeed
         if (!before) return 'not_found'
         if (await isLeftBehind(tx, owner, { memoryId })) return 'left_circle'
         if (before.changedAt !== input.changedAt) return 'look_again'
-        if (!(await mayPut(tx, owner, things, now()))) return 'invalid_request'
+        const things = await withUnseen(tx, { owner, memoryId, things: input.things, now: now() })
+        if (!(await mayPut(tx, owner, input.things ?? [], now()))) return 'invalid_request'
         const leftOut = await filesLeftOut(tx, media, { owner, memoryId, things })
         if (!leftOut) return 'invalid_request'
 

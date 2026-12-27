@@ -1,12 +1,13 @@
-import type { CircleId } from '@anvaya/shared'
+import { isWithAi, MORNING, nobodyIn } from '../../../web/src/flows'
 import type { When as Chosen } from '../../../web/src/flows'
-import { useLanguage, useWords } from '../copy'
-import type { Writing } from '../screens/post'
-import { Field } from './fields'
+import { useLanguage } from '../copy'
+import type { PostingFlow, Writing } from '../screens/post'
+import { Choice, Field } from './fields'
 
-export function ForWhom({ state, choose }: { state: Writing; choose: (circleId: CircleId) => void }) {
-  const copy = useWords()
-  const { circles, chosen, sentTo, when, reading } = state
+/** Their circles, or only themselves. Nothing is chosen before they choose. */
+export function ForWhom({ state, flow }: { state: Writing; flow: PostingFlow }) {
+  const [{ words: copy, langs }] = useLanguage()
+  const { circles, chosen, onlyMe, sentTo, when } = state
   return (
     <div role="group" aria-label={copy.post.circles} className="col">
       <h2>{copy.post.circles}</h2>
@@ -18,27 +19,39 @@ export function ForWhom({ state, choose }: { state: Writing; choose: (circleId: 
             aria-pressed={chosen.includes(id)}
             disabled={sentTo.includes(id)}
             onClick={() => {
-              choose(id)
+              flow.choose(id)
             }}
             data-step="post.circle"
           >
             {name}
           </button>
         ))}
+        <button
+          className="chip"
+          lang={langs.post.onlyMe.name}
+          aria-pressed={onlyMe}
+          // Some have it as a letter already.
+          disabled={sentTo.length > 0}
+          onClick={flow.keepForMe}
+          data-step="post.only-me"
+        >
+          {copy.post.onlyMe.name}
+        </button>
       </div>
-      {when.is !== 'now' && reading.is === 'ready' && <p className="small soft">{copy.post.onlyOne}</p>}
+      {onlyMe && (
+        <p className="small soft" lang={langs.memory.forYou} data-step="post.for-me">
+          {copy.memory.forYou}
+        </p>
+      )}
+      {circles.length === 0 && !onlyMe && <p className="small soft">{copy.post.nobody.text}</p>}
+      {when.is !== 'now' && isWithAi(state) && <p className="small soft">{copy.post.onlyOne}</p>}
     </div>
   )
 }
 
-export function When({
-  state: { when, sentTo, forChild },
-  choose,
-}: {
-  state: Writing
-  choose: (when: Chosen) => void
-}) {
-  const [{ words: copy, langs }] = useLanguage()
+export function When({ state, choose }: { state: Writing; choose: (when: Chosen) => void }) {
+  const { when, sentTo, forChild } = state
+  const [{ words: copy, langs, tag }] = useLanguage()
   const now =
     forChild === null
       ? { words: copy.post.now, lang: langs.post.now.note }
@@ -69,17 +82,61 @@ export function When({
           </span>
         </button>
       ))}
+      <NobodyYet state={state} />
       {when.is === 'day' && (
-        <Field
-          label={copy.post.whichDay}
-          type="date"
-          value={when.day}
-          change={(day) => {
-            choose({ is: 'day', day })
-          }}
-          step="post.day"
-        />
+        <>
+          <Field
+            label={copy.post.whichDay}
+            type="date"
+            value={when.day}
+            change={(day) => {
+              choose({ ...when, day })
+            }}
+            step="post.day"
+          />
+          <Choice
+            label={copy.post.whichHour}
+            value={String(when.hour ?? MORNING)}
+            options={hoursIn(tag)}
+            change={(hour) => {
+              choose({ ...when, hour: Number(hour) })
+            }}
+            step="post.hour"
+          />
+          <p className="small soft">{copy.post.yourHour}</p>
+        </>
       )}
     </div>
   )
+}
+
+/** A letter needs somebody who can open it. Said before they send it, beside the choice. */
+function NobodyYet({ state }: { state: Writing }) {
+  const [{ words: copy, langs }] = useLanguage()
+  const nobody = nobodyIn(state)
+  if (nobody.length === 0) return null
+  if (nobody.length === state.chosen.length) {
+    const which = nobody.length === 1 ? 'one' : 'more'
+    return (
+      <p role="status" lang={langs.toOne.nobodyYet[which]} data-step="post.nobody-yet">
+        {copy.toOne.nobodyYet[which]}
+      </p>
+    )
+  }
+  const names = state.circles.filter(({ id }) => nobody.includes(id)).map(({ name }) => name)
+  return (
+    <p role="status" lang={langs.toOne.notThereYet} data-step="post.nobody-yet">
+      {copy.toOne.notThereYet({ names })}
+    </p>
+  )
+}
+
+/** Such as 9 am, or 09:00, as one says it in that language. */
+function hoursIn(tag: string): { value: string; name: string }[] {
+  const name = new Intl.DateTimeFormat(tag, { hour: 'numeric', minute: '2-digit' })
+  // A day on which no clock is changed.
+  return Array.from({ length: 24 }, (_, hour) => ({
+    value: String(hour),
+    name: name.format(new Date(2027, 0, 1, hour)),
+  }))
 }

@@ -8,6 +8,7 @@ import type { Caller } from '../access/can'
 import { AccountClosed } from '../access/still-in'
 import { CheckNeeded, TooLongToShare } from '../core/safety'
 import { addressOf } from '../access/network'
+import { limitsOf } from '../limits'
 import { TooManyTries } from '../integrations/ports'
 import { refuse, succeed } from './answer'
 import { AppError } from './app-error'
@@ -59,9 +60,14 @@ export function createApp(handlers: Handlers, services: Services): Hono {
     return next()
   })
   app.get('/health', async (c) => {
-    await services.checkDatabase?.()
-    const { version, deployment } = services
-    return c.json({ ok: true, ...(version && { version }), ...(deployment && { deployment }) })
+    const { version, deployment, database } = services
+    const limits = database && (await limitsOf(database))
+    return c.json({
+      ok: true,
+      ...(limits && { limits }),
+      ...(version && { version }),
+      ...(deployment && { deployment }),
+    })
   })
 
   const add = (name: EndpointName) => {

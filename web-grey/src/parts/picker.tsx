@@ -8,10 +8,12 @@ interface PickerProps {
   files: Picked[]
   add: (files: File[], kind: 'picture' | 'page') => void
   remove: (key: string) => void
+  /** How wide a picture is for its height, once the phone knows. */
+  hasShape?: (key: string, shape: number) => void
 }
 
 /** Taking or choosing pictures and films, and seeing what was chosen. */
-export function Picker({ kind, files, add, remove }: PickerProps) {
+export function Picker({ kind, files, add, remove, hasShape }: PickerProps) {
   const copy = useWords()
   const pictures = FILE_TYPES.picture.join()
   const take = (some: File[]) => {
@@ -33,7 +35,7 @@ export function Picker({ kind, files, add, remove }: PickerProps) {
       <ul className="picked">
         {files.map((one) => (
           <li key={one.key} data-step="post.file">
-            <Preview {...one} />
+            <Preview {...one} hasShape={(shape) => hasShape?.(one.key, shape)} />
             <button
               className="plain"
               aria-label={copy.post.removeWhat[one.kind]}
@@ -53,12 +55,16 @@ export function Picker({ kind, files, add, remove }: PickerProps) {
 interface TakeProps {
   name: string
   accept: string
-  camera?: boolean
+  /** `front`: for a picture of oneself. */
+  camera?: boolean | 'front'
+  /** Only one can be chosen, not several. */
+  isOne?: boolean
+  disabled?: boolean
   take: (files: File[]) => void
   step?: string
 }
 
-function Take({ name, accept, camera = false, take, step }: TakeProps) {
+export function Take({ name, accept, camera = false, isOne = false, disabled = false, take, step }: TakeProps) {
   return (
     <label className="chip take">
       {name}
@@ -66,7 +72,8 @@ function Take({ name, accept, camera = false, take, step }: TakeProps) {
         type="file"
         className="unseen"
         accept={accept}
-        {...(camera ? { capture: 'environment' } : { multiple: true })}
+        {...(camera ? { capture: camera === 'front' ? 'user' : 'environment' } : { multiple: !isOne })}
+        disabled={disabled}
         onChange={({ target }) => {
           take([...(target.files ?? [])])
           // So that the same one can be chosen again.
@@ -78,7 +85,35 @@ function Take({ name, accept, camera = false, take, step }: TakeProps) {
   )
 }
 
-function Preview({ kind, file }: Picked) {
+/** Of a photo of a page, until we know better. */
+const UPRIGHT = 3 / 4
+
+interface WholePagesProps {
+  files: Picked[]
+  /** By key. With it the page has its room before its picture has come, which takes a while for a large one. */
+  shapes: Record<string, number>
+}
+
+/** The paper itself, whole and as wide as the phone, to check the words against. Several lie beside each other. */
+export function WholePages({ files, shapes }: WholePagesProps) {
+  return (
+    <ul className="whole-pages">
+      {files.map((one) => (
+        <li key={one.key}>
+          <Preview {...one} step="post.page" shape={shapes[one.key] ?? UPRIGHT} />
+        </li>
+      ))}
+    </ul>
+  )
+}
+
+interface PreviewProps extends Picked {
+  step?: string
+  shape?: number
+  hasShape?: (shape: number) => void
+}
+
+function Preview({ kind, file, step, shape, hasShape }: PreviewProps) {
   const copy = useWords()
   const shown = useRef<HTMLImageElement & HTMLVideoElement>(null)
   useEffect(() => {
@@ -92,6 +127,12 @@ function Preview({ kind, file }: Picked) {
   return kind === 'video' ? (
     <video ref={shown} controls playsInline aria-label={label} />
   ) : (
-    <img ref={shown} alt={label} />
+    <img
+      ref={shown}
+      alt={label}
+      style={{ aspectRatio: shape }}
+      onLoad={({ currentTarget: { naturalWidth, naturalHeight } }) => hasShape?.(naturalWidth / naturalHeight)}
+      data-step={step}
+    />
   )
 }

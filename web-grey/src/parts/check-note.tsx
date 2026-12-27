@@ -3,7 +3,7 @@ import { useLanguage } from '../copy'
 import { AskAPerson } from './ask-a-person'
 import { Help } from './help'
 
-type About = 'thing' | 'story' | 'question' | 'me'
+type About = 'thing' | 'story' | 'question' | 'me' | 'me_with_picture'
 interface CheckNoteProps {
   check: Check | null | undefined
   /** Each is told in words of its own. */
@@ -16,8 +16,14 @@ interface CheckNoteProps {
 }
 
 /** Of the words, and of their languages. */
-const partOf = <T,>(all: { check: T; tell: { check: T }; sent: { check: T }; me: { check: T } }, about: About): T =>
-  ({ thing: all.check, story: all.tell.check, question: all.sent.check, me: all.me.check })[about]
+const partOf = <T,>(
+  all: { check: T; tell: { check: T }; sent: { check: T }; me: { check: T; checkWithPicture: Partial<T> } },
+  about: About,
+): T =>
+  ({
+    ...{ thing: all.check, story: all.tell.check, question: all.sent.check, me: all.me.check },
+    me_with_picture: { ...all.me.check, ...all.me.checkWithPicture },
+  })[about]
 
 /** Help first whenever it is needed, and then why nobody else sees something yet. */
 export function CheckNote({ check, about = 'thing', forChild = false, what, again }: CheckNoteProps) {

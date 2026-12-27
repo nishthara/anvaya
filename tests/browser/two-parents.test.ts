@@ -62,6 +62,7 @@ it('a child is seen in a circle once both who look after them have said yes', as
   await told('Arjun', 'could take his yes back')
 
   await arjun.open(`${origin}/post?child=${child.id}`)
+  await arjun.taps('post.circle')
   await arjun.taps('post.way-write')
   await arjun.types('post.words', 'Her first tooth')
   await arjun.taps('post.send')
@@ -85,6 +86,7 @@ it('a child is seen in a circle once both who look after them have said yes', as
   await arjun.sees('child.allow')
   expect(await arjun.says('child.place')).toContain('has said yes')
   await arjun.open(`${origin}/post?child=${child.id}`)
+  await arjun.taps('post.circle')
   await arjun.taps('post.way-write')
   await arjun.types('post.words', 'Her second tooth')
   await arjun.taps('post.send')

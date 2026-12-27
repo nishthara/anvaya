@@ -269,6 +269,11 @@ textarea.field {
 .choice svg {
   width: 26px;
 }
+.choice:disabled {
+  border-color: var(--soft);
+  color: var(--soft);
+  cursor: default;
+}
 .choice[aria-pressed='true'] {
   background: var(--night);
   color: var(--paper);

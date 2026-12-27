@@ -1,6 +1,7 @@
 import { expect, it } from 'vitest'
 import { createChild } from '../support/children'
 import { setRole } from '../support/circles'
+import { confirms } from '../support/parents'
 import { APPA_LOGIN, appaIn, must } from '../support/people'
 import { linkTokenIn } from '../support/browser'
 import { joins } from '../support/invitations'
@@ -42,7 +43,10 @@ it('Arjun writes Paati a letter that only Paati reads, and is asked who somebody
   await expect.poll(words, { timeout: 15_000 }).toContain('Paati has it')
   expect(await words()).not.toContain(circle.name)
   await told('Arjun', 'learns that she has it')
-  await paati.open(`${origin}/me/timeline`)
+  // As she finds it herself, from home.
+  await paati.open(`${origin}/`)
+  await paati.taps('me.open')
+  await paati.taps('timeline.open')
   await expect
     .poll(() => paati.tab.run('document.body.innerText'), { timeout: 15_000 })
     .toContain('Happy birthday, Paati')
@@ -51,10 +55,18 @@ it('Arjun writes Paati a letter that only Paati reads, and is asked who somebody
   await arjun.sees('post.open')
   expect(await words()).not.toContain('Happy birthday')
 
-  // For a child it waits its ten minutes.
+  // For a child it goes once Paati has said whose child it is.
   await arjun.open(`${origin}/post?circle=${circle.id}&person=${her.id}&child=${child.id}`)
   await arjun.taps('post.way-write')
   await arjun.types('post.words', 'A drawing for you')
+  await arjun.taps('post.send')
+  await arjun.sees('child.whose')
+  expect(await words()).toContain('once two people have said whose child this is')
+  expect(await arjun.isThere('post.allow-child')).toBe(false)
+  await fitsLargeLetters(arjun)
+  await told('Arjun', 'reads why nothing goes to Paati for the child yet')
+  await confirms(call, child.id, circle, paatiCall)
+  // And it waits its ten minutes.
   await arjun.taps('post.send')
   await arjun.sees('calm.opens')
   await told('Arjun', 'can still stop what is for a child')

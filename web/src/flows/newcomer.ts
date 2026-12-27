@@ -1,4 +1,4 @@
-import { NewName } from '@anvaya/shared'
+import { Email, NewName } from '@anvaya/shared'
 import type { Language } from '@anvaya/shared'
 import type { Refused } from './page'
 
@@ -12,6 +12,7 @@ export interface Newcomer {
 /** Why nobody was added or invited. What was typed is still there. */
 export type NewcomerTrouble =
   | 'name'
+  | 'email'
   | 'offline'
   | 'signed_out'
   /** Only somebody who runs the circle can. */
@@ -35,4 +36,10 @@ export function readNewcomer({ name: typed, callName, language }: Newcomer): New
   const name = NewName.safeParse(typed)
   const called = NewName.safeParse(callName.trim() === '' ? typed : callName)
   return name.success && called.success ? { name: name.data, callName: called.data, language } : null
+}
+
+/** Undefined when nothing was typed, and null when it can't be one. */
+export function readEmail(typed = ''): string | null | undefined {
+  if (typed.trim() === '') return undefined
+  return Email.safeParse(typed.trim()).data ?? null
 }

@@ -1,4 +1,4 @@
-import type { Happened } from '@anvaya/shared'
+import type { Entry, Happened } from '@anvaya/shared'
 
 const midnight = (at: Date) => new Date(at.getFullYear(), at.getMonth(), at.getDate()).getTime()
 const DAY_MS = 86_400_000
@@ -30,6 +30,10 @@ export const onDay = (day: string) => (tag: string) => {
 export const dayOf = (iso: string) => (tag: string) =>
   new Intl.DateTimeFormat(tag, { weekday: 'long', day: 'numeric', month: 'long' }).format(new Date(iso))
 
+/** The whole day of a moment, such as 2 January 2027, for what may be long ago. */
+export const wholeDayOf = (iso: string) => (tag: string) =>
+  new Intl.DateTimeFormat(tag, { dateStyle: 'long' }).format(new Date(iso))
+
 /** A moment of today, such as 10:42, in the way of the language of the sentence it goes into. */
 export const atTime = (iso: string) => (tag: string) =>
   new Intl.DateTimeFormat(tag, { hour: 'numeric', minute: '2-digit' }).format(new Date(iso))
@@ -43,3 +47,7 @@ export function happenedOn({ year, month, day }: Happened, tag: string, length: 
   const known: Intl.DateTimeFormatOptions = { year: 'numeric', month: length }
   return new Intl.DateTimeFormat(tag, day === undefined ? known : { ...known, day: 'numeric' }).format(at)
 }
+
+/** Beside a card, when they are looking by what happened. Otherwise the day it arrived stands there by itself. */
+export const whenOf = ({ happened }: Entry, by: 'arrived' | 'happened', tag: string) =>
+  by === 'happened' && happened ? { when: happenedOn(happened, tag, 'short') } : {}

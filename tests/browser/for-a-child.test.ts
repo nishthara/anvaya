@@ -39,6 +39,7 @@ it('Arjun shares and asks something for his child, and finds it on the child’s
   await new Promise((resolve) => setTimeout(resolve, 2500))
   expect(await place()).toBe(first)
   await arjun.taps('child.share')
+  await arjun.taps('post.circle')
   await arjun.taps('post.way-write')
   await arjun.types('post.words', 'Her first tooth')
   await arjun.sees('post.child')

@@ -1,6 +1,6 @@
 import type { Member, PersonId } from '@anvaya/shared'
 import { useState } from 'react'
-import { isPost, isReadyToPost, nameIn, usePosting } from '../../../web/src/flows'
+import { isPost, isReadyToPost, nameIn, nobodyIn, usePosting } from '../../../web/src/flows'
 import type { PostingState } from '../../../web/src/flows'
 import { useLanguage, useWords } from '../copy'
 import type { Said } from '../copy'
@@ -14,10 +14,9 @@ import { SeeSent, StillSending, useLeftWhileSending } from '../parts/sending'
 import { SignInForm } from '../parts/sign-in-form'
 import { Talk } from '../parts/talk'
 import { ToWhom } from '../parts/to-whom'
-import { WhenHappened } from '../parts/when-happened'
+import { AddDate } from '../parts/when-happened'
 import { WhichChild } from '../parts/which-child'
 import { figureOf } from '../puppets/who'
-import { Link } from '../../../web-grey/src/router'
 import { SharedScreen } from './shared'
 
 export type PostingFlow = ReturnType<typeof usePosting>[1]
@@ -31,34 +30,25 @@ interface From {
   circleId: string | undefined
   childId: string | undefined
   personId: string | undefined
+  onlyMe: boolean
 }
 
-export function PostScreen({ circleId, childId, personId }: From) {
-  const copy = useWords()
-  const [state, flow] = usePosting({ circleId, childId, personId })
-  const back = backTo({ circleId, childId })
+export function PostScreen({ circleId, childId, personId, onlyMe }: From) {
+  const [state, flow] = usePosting({ circleId, childId, personId, onlyMe })
+  const back = backTo({ circleId, childId, onlyMe })
   const isWriting = state.show === 'writing'
   useLeftWhileSending(isWriting && state.sending, isWriting ? whereItGoes(state) : '/')
-  if (state.show === 'writing') return <Write state={state} flow={flow} back={back} />
+  if (state.show === 'writing') return <Write state={state} flow={flow} back={back} first={onlyMe ? 'write' : 'say'} />
   if (state.show === 'shared') return <SharedScreen state={state} flow={flow} back={back} />
-  if (state.show === 'no_circle') {
-    return (
-      <Page title={copy.post.nobody.title} back="/">
-        <p className="soft">{copy.post.nobody.text}</p>
-        <Link to="/" className="press">
-          {copy.sent.done}
-        </Link>
-      </Page>
-    )
-  }
   return <NotNow show={state.show} again={() => void flow.open()} />
 }
 
-/** What only one person gets is never in the circle. */
-const whereItGoes = ({ to, chosen: [first] }: Pick<Writing, 'to' | 'chosen'>) =>
-  to === 'one' ? '/me/timeline' : first === undefined ? '/' : `/circles/${first}`
+/** What only one person gets is never in the circle, nor is what they keep for themselves. */
+const whereItGoes = ({ to, onlyMe, chosen: [first] }: Pick<Writing, 'to' | 'onlyMe' | 'chosen'>) =>
+  onlyMe || to === 'one' ? '/me/timeline' : first === undefined ? '/' : `/circles/${first}`
 
-function backTo({ circleId, childId }: Omit<From, 'personId'>): string {
+function backTo({ circleId, childId, onlyMe }: Omit<From, 'personId'>): string {
+  if (onlyMe) return '/me/timeline'
   if (childId !== undefined) return `/children/${childId}`
   return circleId === undefined ? '/' : `/circles/${circleId}`
 }
@@ -67,11 +57,20 @@ const WAYS = ['say', 'write', 'picture', 'page'] as const
 type Way = (typeof WAYS)[number]
 const ICONS = { say: 'microphone', write: 'pen', picture: 'picture', page: 'page' } as const
 
-function Write({ state, flow, back }: Props & { back: string }) {
-  const copy = useWords()
-  const [way, setWay] = useState<Way>('say')
+/** `first`: a few lines at night begin with writing. */
+function Write({ state, flow, back, first }: Props & { back: string; first: Way }) {
+  const [{ words: copy, langs }] = useLanguage()
+  const [way, setWay] = useState<Way>(first)
+  const { title, lang } = state.onlyMe
+    ? { title: copy.post.onlyMe.open, lang: langs.post.onlyMe.open }
+    : { title: copy.post.title, lang: undefined }
   return (
-    <Page title={copy.post.title} back={back} whoIfRoom={figureOf({ id: state.me.id, callName: null })}>
+    <Page
+      title={title}
+      heading={<span lang={lang}>{title}</span>}
+      back={back}
+      whoIfRoom={figureOf({ id: state.me.id, callName: null })}
+    >
       <div role="group" aria-label={copy.post.how} className="ways">
         {WAYS.map((one) => (
           <button
@@ -96,19 +95,14 @@ function Write({ state, flow, back }: Props & { back: string }) {
       <Panel way={way} state={state} flow={flow} />
       {/* What goes is what they pressed "send" for, so nothing here can be tapped while it does. */}
       <fieldset disabled={state.sending}>
-        {state.circles.length > 1 && <ForWhom state={state} choose={flow.choose} />}
+        <ForWhom state={state} flow={flow} />
         <ToWhom state={state} flow={flow} />
-        <WhichChild {...state} choose={flow.chooseChild} step="post.child" />
+        <WhichChild {...state} isForAll={!state.onlyMe} choose={flow.chooseChild} step="post.child" />
       </fieldset>
       <div className="stack roomy aside">
         <fieldset disabled={state.sending}>
-          <When state={state} choose={flow.when} />
-          {isPost(state) && (
-            <details className="fold">
-              <summary data-step="post.happened">{copy.post.addDate}</summary>
-              <WhenHappened was={state.happened} change={flow.happenedIn} />
-            </details>
-          )}
+          {!state.onlyMe && <When state={state} choose={flow.when} />}
+          {isPost(state) && <AddDate was={state.happened} change={flow.happenedIn} />}
         </fieldset>
         <Send state={state} flow={flow} />
       </div>
@@ -186,7 +180,8 @@ function CityNeeded({ people, me }: { people: Member[]; me: PersonId }) {
   )
 }
 
-function sendTo([circle, ...more]: string[], { to, reader }: Writing, copy: Said): string {
+function sendTo([circle, ...more]: string[], { onlyMe, to, reader }: Writing, copy: Said): string {
+  if (onlyMe) return copy.memory.keep
   if (to === 'one') return reader ? copy.toOne.send({ name: reader.name }) : copy.toOne.whom
   if (circle === undefined) return copy.post.send
   return more.length === 0 ? copy.post.sendTo({ circle }) : copy.post.sendToMore({ count: more.length + 1 })
@@ -194,8 +189,15 @@ function sendTo([circle, ...more]: string[], { to, reader }: Writing, copy: Said
 
 const membersOf = (circles: Writing['circles']) => circles.flatMap(({ members }) => members)
 
-function TroubleNote({ why }: { why: Writing['trouble'] }) {
+function TroubleNote({ why, onlyMe }: { why: Writing['trouble']; onlyMe: boolean }) {
   const [{ words: copy, langs }] = useLanguage()
+  if (onlyMe && (why === 'signed_out' || why === 'not_found')) {
+    return (
+      <p role="alert" lang={langs.post.onlyMe[why]}>
+        {copy.post.onlyMe[why]}
+      </p>
+    )
+  }
   return (
     <p role="alert" lang={why ? langs.post.trouble[why] : undefined}>
       {why && copy.post.trouble[why]}
@@ -210,10 +212,12 @@ const isStuck = ({ trouble, notAllowed }: Writing) =>
 function Send({ state, flow }: Props) {
   const [{ words: copy, langs }] = useLanguage()
   const { trouble, circles, chosen, sending, sentTo, cityNeeded } = state
+  const nobody = nobodyIn(state)
+  const theirs = chosen.filter((id) => !nobody.includes(id))
   const names = (ids: typeof chosen) => circles.filter(({ id }) => ids.includes(id)).map(({ name }) => name)
   return (
     <div className="stack act">
-      <TroubleNote why={trouble} />
+      <TroubleNote why={trouble} onlyMe={state.onlyMe} />
       <NotYet
         {...state}
         circleName={(circleId) => names([circleId])[0]}
@@ -247,7 +251,7 @@ function Send({ state, flow }: Props) {
             onClick={() => void flow.send()}
             data-step="post.send"
           >
-            {sending ? copy.post.sending : sendTo(names(chosen), state, copy)}
+            {sending ? (state.onlyMe ? copy.memory.keeping : copy.post.sending) : sendTo(names(theirs), state, copy)}
           </button>
         )
       )}

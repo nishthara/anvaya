@@ -6,12 +6,14 @@ import { children } from './children'
 import { deleteMine } from './delete-mine'
 import { deleting } from './deleting'
 import { help } from './help'
+import { naming } from './naming'
 import { ourWords } from './our-words'
 import { privateLink } from './private-link'
 import { puppets } from './puppets'
 import { safety } from './safety'
 import { saying } from './saying'
 import { takenDown } from './taken-down'
+import { titling } from './titling'
 import { toOne } from './to-one'
 import { voice } from './voice'
 
@@ -26,10 +28,12 @@ export const everydayWords = {
   ...backAndGone,
   ...care,
   ...deleteMine,
+  ...naming,
   ...ourWords,
   ...privateLink,
   ...puppets,
   ...saying,
+  ...titling,
   ...toOne,
 }
 
