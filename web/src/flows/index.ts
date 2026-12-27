@@ -44,6 +44,8 @@ export type { HandOver } from './hand-over'
 export { countriesIn } from './countries'
 export type { Country } from './countries'
 export type { FileState } from './file'
+export { pictureOnCard, savesData } from './picture-on-card'
+export type { PictureOnCard } from './picture-on-card'
 export { FILE_TYPES } from './files-up'
 export { circlesInOrder, nameIn } from './home'
 export {

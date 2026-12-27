@@ -56,6 +56,7 @@ Every error code is in `shared/src/errors.ts`. Give each one plain words in `web
 For a circle's page:
 
 - `useCircle` gives `timeline`, the last to arrive first. A question with all that belongs to it is one card, with `entry.gathering`: [A question gathers the family](#a-question-gathers-the-family). Show nothing for an `entry.kind` you don't know. Rather than numbered pages there is `more()`, while `more` isn't `none`.
+- `pictureOnCard(entry)` is the first picture of a post for its card, and how many `others` there are. Ask for it with `useFile` only once the card is in sight, never while `savesData()`, and keep its place free so nothing jumps. The words on the card stay, also when it can't come. We make no small copies, so it is the original that loads.
 - `isNew` stays until something was opened, or heard. `useThing` and `useGathering` say that by themselves, and an open timeline, circle or first page then looks again. Never show or hint to anybody that it was seen.
 - `useCare(circleId)` is for "Look after this circle". `people` says for each one what the person looking `may` do: let them run it, no longer run it, or take them out. Whoever doesn't run it can only `leave()`. Ask before each with the words of `care`. Say `care.takeOut.ourChild` for each name in `ourChildren`, and never say to anybody else that there is a child. Say `care.leave.shelf` only while `hasChild`. While `isOnlyOne`, say `care.trouble.nobody_else_runs` instead of asking whether to leave. At `left`, lead them home.
 - `useSayTo(threadId)` is for a word about a story that only one person hears: whoever told it, or whoever asked. `maySayTo` of each part says whom, or null. Name that person on the way in and on the button, and keep it away from adding a side, which everybody hears. While `hasJoined` is false, say before and after that they can hear it once they have joined, and with `mayInvite` offer to invite them.
@@ -199,13 +200,14 @@ The next flow, "A family begins", opens an account, starts a circle, and invites
 
 The page of a circle, at `/circles/:circleId`, and what is on it, at `/posts/:postId`, `/letters/:letterId`, `/memories/:memoryId` and `/threads/:threadId`:
 
-| Step           | On what                                                                      |
-| -------------- | ---------------------------------------------------------------------------- |
-| `circle.card`  | What opens one thing on the timeline, on each of them                        |
-| `circle.older` | What shows what came before. Only while there is something                   |
-| `thing.words`  | The words of a post or letter, on its own page. Left out when there are none |
-| `thing.play`   | Playing a voice in it, on each                                               |
-| `thing.file`   | A picture or film in it that can be seen, on each                            |
+| Step             | On what                                                                      |
+| ---------------- | ---------------------------------------------------------------------------- |
+| `circle.card`    | What opens one thing on the timeline, on each of them                        |
+| `circle.older`   | What shows what came before. Only while there is something                   |
+| `circle.picture` | Optional. The first picture of a post, on its card                           |
+| `thing.words`    | The words of a post or letter, on its own page. Left out when there are none |
+| `thing.play`     | Playing a voice in it, on each                                               |
+| `thing.file`     | A picture or film in it that can be seen, on each                            |
 
 A question that gathers the family, at `/threads/:threadId`, for each of its threads. The `listen.*` steps are on it too, `listen.play` first on the story itself, and `listen.ask-next` is asking one more thing, or a new story for whoever didn't ask:
 
