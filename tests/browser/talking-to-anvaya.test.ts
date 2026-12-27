@@ -43,6 +43,16 @@ const WHAT_LIES_ON_IT = `(() => {
   scrollTo(0, before)
   return found
 })()`
+/** Every place where the button stands once the hello is there, in each frame. */
+const WHERE_IT_STANDS = `{
+  window.places = new Set()
+  const look = () => {
+    const button = document.querySelector('[data-step="talking.press"], [data-step="talking.stop"]')
+    if (button && document.querySelector('[data-step="talking.says"]')) window.places.add(Math.round(button.getBoundingClientRect().top + scrollY))
+    requestAnimationFrame(look)
+  }
+  look()
+}`
 /** Other phones have other letters, and a line is longer there. */
 const WIDER = `document.body.style.letterSpacing = '0.08em'`
 /** There before the page is, for the page asks with the `fetch` it found. From `holdsBack()` on, no answer comes until `letGo()`. */
@@ -111,9 +121,12 @@ it('Paati talks to Anvaya from home, sees whom it understood, and opens everythi
 
   // By keyboard: hello, and then it listens by itself.
   await paati.tab.run(`document.querySelector('[data-step="talking.press"]').focus()`)
+  await paati.tab.run(WHERE_IT_STANDS)
   await presses('Enter')
   await paati.sees('talking.listening')
   await told('Kamala', 'is heard')
+  // By itself it says one thing after the other below the button, which never moves under her finger.
+  expect(await paati.tab.run('[...window.places].length')).toBe(1)
 
   // "Any new messages?" It says what is new, and opens nothing by itself.
   await says()

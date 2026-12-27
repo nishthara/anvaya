@@ -145,24 +145,31 @@ function Told(props: ToldProps) {
       {hiddenAtFirst.includes(story.id) && (
         <HiddenAtFirst id={story.id} page={page} again={() => void flow.open()} isBack={!isHidden} />
       )}
-      {isHeard(story) && <Confirmed story={story} isSaid={isMain && (part.isHeardByAll || isHidden)} />}
+      <Confirmed story={story} part={part} isMain={isMain} isMine={part.thread.askedBy.personId === page.me.id} />
       <SayTo part={part} page={page} />
       {part.mine.includes(story.id) && <DeleteMine id={story.id} isStory={isMain} page={page} flow={flow} />}
     </>
   )
 }
 
-/** The line for all keeps its room while the story is hidden. */
-function Confirmed({ story, isSaid }: Pick<ToldProps, 'story'> & { isSaid: boolean }) {
+interface ConfirmedProps extends Pick<ToldProps, 'story' | 'part' | 'isMain'> {
+  /** They asked for it, so they said themselves whose voice it is. */
+  isMine: boolean
+}
+
+/** The line for all has its room before it is true and while the story is hidden, so nothing below it moves. */
+function Confirmed({ story, part, isMain, isMine }: ConfirmedProps) {
   const [{ words: copy, langs }] = useLanguage()
+  const isHidden = story.isHiddenHere === true
+  const isSaid = part.isHeardByAll && !isHidden
   return (
     <>
-      {isSaid && (
-        <p className={`small soft ${story.isHiddenHere ? 'only-room' : ''}`} lang={langs.listen.confirm.done}>
+      {isMain && (!isMine || (isHeard(story) && isHidden)) && (
+        <p className={`small soft ${isSaid ? '' : 'only-room'}`} lang={langs.listen.confirm.done}>
           {copy.listen.confirm.done}
         </p>
       )}
-      {story.hasAudio && <OntoAShelf storyId={story.id} />}
+      {isHeard(story) && story.hasAudio && <OntoAShelf storyId={story.id} />}
     </>
   )
 }

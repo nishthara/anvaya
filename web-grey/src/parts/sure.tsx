@@ -25,7 +25,13 @@ export function Sure({ open, title, text, more, yes, no, lang, isWorking, isRest
   }
   if (!isAsking) {
     return (
-      <button className="plain" onClick={turn} lang={lang} data-step={steps.open}>
+      <button
+        className="plain"
+        {...offWhile({ isWorking: false, isResting })}
+        onClick={turn}
+        lang={lang}
+        data-step={steps.open}
+      >
         {open}
       </button>
     )
