@@ -4,6 +4,7 @@ import type { ReactNode } from 'react'
 import { isAnybodys, useChildsPhone, useWhoIsHere } from '../../web/src/flows'
 import type { CanBePutIn } from '../../web/src/flows'
 import { useLanguage } from './copy'
+import { NeedHelp } from './parts/help'
 import { NothingHere } from './parts/nothing-here'
 import { useAddress } from './router'
 import { AdminScreen } from './screens/admin'
@@ -33,6 +34,7 @@ import { MyTagScreen } from './screens/my-tag'
 import { MyVoiceScreen } from './screens/my-voice'
 import { NewMemoryScreen } from './screens/new-memory'
 import { NewPasswordScreen } from './screens/new-password'
+import { OnlyMineScreen } from './screens/only-mine'
 import { OurWordsScreen } from './screens/our-words'
 import { PostScreen } from './screens/post'
 import { PutInMemoryScreen } from './screens/put-in-memory'
@@ -53,6 +55,7 @@ const PLACES = new Map<string, ReactNode>([
   ['/circles', <CirclesScreen key="/circles" />],
   ['/me', <MeScreen key="/me" />],
   ['/me/timeline', <TimelineScreen key="/me/timeline" />],
+  ['/me/only-mine', <OnlyMineScreen key="/me/only-mine" />],
   ['/me/memory', <NewMemoryScreen key="/me/memory" />],
   ['/me/voice', <MyVoiceScreen key="/me/voice" />],
   ['/talk', <TalkingScreen key="/talk" />],
@@ -84,8 +87,22 @@ export function App() {
   const [{ isReady }] = useLanguage()
   const isAChilds = useChildsPhone()
   // Or English is there for a moment, before the words of another language.
-  if (!isReady) return null
-  return isAChilds ? <ChildViewScreen /> : <TheirPlace />
+  const page = isReady && (isAChilds ? <ChildViewScreen /> : <TheirPlace />)
+  return (
+    <>
+      {!isAChilds && <WhomToCall />}
+      {page}
+    </>
+  )
+}
+
+/**
+ * Above every page and not in it, so that it is there before anything has loaded, stays in its place, and stays open while
+ * the page below is drawn anew. On another page it is closed again.
+ */
+function WhomToCall() {
+  const { pathname } = new URL(useAddress(), window.location.origin)
+  return <NeedHelp key={pathname} />
 }
 
 /** What somebody typed into a page goes with them. */

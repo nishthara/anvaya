@@ -56,7 +56,7 @@ export function AloudScreen({ circleId }: { circleId: CircleId }) {
 }
 
 /** Before anything of theirs could be offered. It never says that there is something. */
-function IsItThem({ page: { toConfirm, doing }, flow }: AloudProps) {
+function IsItThem({ page: { toConfirm, doing, isResting }, flow }: AloudProps) {
   const [{ words: copy, langs }] = useLanguage()
   const words = copy.aloud.confirm
   return toConfirm.map(({ id, name: own, callName }) => {
@@ -67,7 +67,7 @@ function IsItThem({ page: { toConfirm, doing }, flow }: AloudProps) {
         <p>{words.text({ name })}</p>
         <button
           className="press"
-          disabled={doing.is === 'working'}
+          disabled={isResting || doing.is === 'working'}
           onClick={() => void flow.isThem(id, true)}
           data-step="aloud.is-them"
         >
@@ -75,7 +75,7 @@ function IsItThem({ page: { toConfirm, doing }, flow }: AloudProps) {
         </button>
         <button
           className="word"
-          disabled={doing.is === 'working'}
+          disabled={isResting || doing.is === 'working'}
           onClick={() => void flow.isThem(id, false)}
           data-step="aloud.not-them"
         >

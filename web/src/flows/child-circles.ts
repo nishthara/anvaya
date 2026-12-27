@@ -6,7 +6,7 @@ import { nameIn } from './home'
 import type { Kept } from './looking'
 import { createPage, troubleWith } from './page'
 import type { PageState, PageTrouble, Refused } from './page'
-import { noSecondTap, restsWhenBack } from './second-tap'
+import { noSecondTap, restsWhenMoved } from './second-tap'
 import { together } from './together'
 
 /**
@@ -159,7 +159,7 @@ export function createChildCircles(call: Call, childId: ChildId, everyMs?: numbe
     }))
     return { ok: true, data: { me, child, places, other, mayAsk: other ? [] : whoMayBeAsked(me.id, members) } }
   }, everyMs)
-  const rests = restsWhenBack(page)
+  const rests = restsWhenMoved(page, ({ places }) => places.map(({ circleId }) => circleId))
   const isWorking = () => did.now().isWorking || rests.now()
   const state = madeOf([rests, page, did, steppedBack], (): ChildCirclesState => {
     const name = steppedBack.now()

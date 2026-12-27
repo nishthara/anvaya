@@ -184,6 +184,12 @@ export const agreeing = {
       shared: say('In {names}'),
       left: 'Shared with others',
     }),
+    /** The list of what somebody shares with nobody. */
+    onlyMine: byPeople({
+      open: 'Only what nobody else sees',
+      text: 'These posts and memories are shared with nobody.',
+      none: 'There is nothing yet that only you have.',
+    }),
   },
   memory: {
     forYou: byPeople('Only you will have it. If you want to share it later, you first see who would get it.'),
