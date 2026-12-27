@@ -93,7 +93,7 @@ function All({ page, flow, back, parts, again, phones, shelf, places: [places, p
       {places.show === 'ready' && parts.otherParent && <OtherParent page={places.data} flow={placesFlow} />}
       {parts.end === 'remove' && <Remove page={page} flow={flow} />}
       {!wasOpen && (
-        <Holds>
+        <Holds isFirm>
           <ChildsPhones child={child} phones={phones} />
         </Holds>
       )}
