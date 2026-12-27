@@ -1,5 +1,5 @@
 import { randomBytes } from 'node:crypto'
-import { Pool } from 'pg'
+import { Client, Pool } from 'pg'
 import type { PGlite } from '@electric-sql/pglite'
 import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, it } from 'vitest'
 import type { DatabasePort } from '../../api/src/integrations/ports'
@@ -19,7 +19,7 @@ import { temporaryFolders } from '../support/temporary'
 import { jobsOf, readWorkflow, runJob } from '../support/workflow'
 import { createWorld } from '../support/world'
 import type { World } from '../support/world'
-import { APP_ROLE, endsQuietly, realDatabase, transaction } from './support/database'
+import { APP_ROLE, endsQuietly, oneAtATime, realDatabase, transaction } from './support/database'
 
 /**
  * If somebody ever finds a way to run their own SQL through the live app, this login decides what they can do with it.
@@ -62,6 +62,7 @@ describe("the live app's own login", () => {
   let app: Pool | undefined
   let end: (() => Promise<void>) | undefined
   let password = ''
+  let address = ''
 
   beforeAll(async () => {
     const { pool, url } = database()
@@ -75,7 +76,8 @@ describe("the live app's own login", () => {
     const mine = new URL(url)
     mine.username = APP_ROLE
     mine.password = encodeURIComponent(password)
-    app = new Pool({ connectionString: mine.href, max: 5 })
+    address = mine.href
+    app = new Pool({ connectionString: address, max: 5 })
     end = endsQuietly(app)
   }, SLOW)
   afterAll(async () => {
@@ -124,9 +126,13 @@ describe("the live app's own login", () => {
   })
 
   it('never waits without an end, once it has signed in', async () => {
-    const app = signedIn()
-    const query = async <Row>(sql: string) => (await app.query(sql)).rows as Row[]
-    expect(await limitsOf({ query })).toBe('5s 20s 30s')
+    // One file takes limits away for a moment, so this signs in anew, while nobody else is in there.
+    await oneAtATime(async () => {
+      const app = new Client({ connectionString: address })
+      await app.connect()
+      const query = async <Row>(sql: string) => (await app.query(sql)).rows as Row[]
+      expect(await limitsOf({ query }).finally(() => app.end())).toBe('5s 20s 30s')
+    })
   })
 
   it('may read and change what is in every table of the app, and nothing more', async () => {

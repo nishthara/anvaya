@@ -227,7 +227,7 @@ jobs:
               limits=$(jq --raw-output '.limits // "nobody said"' <<< "$answer" || true)
               echo "Its limits on waiting (a lock, a question, a stopped program): $limits"
               if [ "$limits" != '5s 20s 30s' ]; then
-                echo "::warning::The app's connection doesn't have its limits on waiting, 5s 20s 30s. It stays live."
+                echo "::warning::The app's connection doesn't have its limits on waiting, 5s 20s 30s. It stays live. Older connections may still be open: look at /api/health again later."
               fi
               exit 0
             fi

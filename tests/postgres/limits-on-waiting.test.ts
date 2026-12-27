@@ -4,7 +4,7 @@ import { afterEach, beforeEach, expect, it } from 'vitest'
 import { newPerson, send } from '../support/circles'
 import { appaIn, FAMILY, must, QUESTION } from '../support/people'
 import { writes } from '../support/timelines'
-import { asTheApp, realDatabase, transaction } from './support/database'
+import { asTheApp, oneAtATime, realDatabase, transaction } from './support/database'
 import { createOutside } from './support/servers'
 import type { Outside, Server } from './support/servers'
 import { aFamily } from './support/writes'
@@ -72,7 +72,12 @@ it(
     await pool.query(`insert into job (turn_id, kind) values ($1, 'translate')`, [storyId])
     outside.ai.calls.length = 0
 
-    const dead = new Client({ connectionString: url.href, options: await asTheApp(pool) })
+    let options = ''
+    // One file takes limits away for a moment, and only while nobody else is in here.
+    await oneAtATime(async () => {
+      options = await asTheApp(pool)
+    })
+    const dead = new Client({ connectionString: url.href, options })
     const wasLetGo = new Promise<string | undefined>((resolve) => {
       dead.on('error', (error: Error & { code?: string }) => {
         if (error.code !== undefined) resolve(error.code)
