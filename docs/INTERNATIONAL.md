@@ -12,7 +12,14 @@ Country, language and time zone are three different things, and none of them say
 
 ## The languages of the app
 
-People choose with the globe. English, Tamil, Hindi, Telugu, Kannada and Malayalam can be offered, and only those that have a file are. The grey design offers one only once `byAi.checked` in its file has a day. `UNCHECKED_LANGUAGES=yes` shows the others too, for a film or a test, and never belongs in what people use. **Tamil has a file in the grey design, and nobody has checked it yet.**
+People choose with the globe. English, Tamil, Hindi, Telugu, Kannada and Malayalam can be offered, and only those that have a file are. A design offers one once `byAi` in its file has one of these days:
+
+- `checked`: a fluent reader has read all of it.
+- `offeredUnread`: the owners let people use it although nobody has read it yet. The app goes on saying that AI translated it, and every `unread` stays. It is never written under `byPeople`, and a test refuses it there.
+
+`UNCHECKED_LANGUAGES=yes` shows the others too, for a film or a test, and never belongs in what people use.
+
+**Tamil is offered unread since 26 December 2026,** in the grey design and in the lamp, which share one file. Nobody has read it yet. A phone set to Tamil opens in Tamil the first time, and English is in the list of the globe.
 
 **Ordinary words may be translated by AI,** and the app says so until a fluent reader has checked them. It happens once, ahead of time, and never on a visit. The answers are files in the repository, so people can correct them.
 
@@ -54,7 +61,7 @@ Sarvam's chat model costs less than Sarvam Translate, and that one can't be told
 For a fluent reader. The file has the English and the translation of each sentence beside each other.
 
 - `byAi`: correct what is wrong in `to`, and take out `"unread": true` wherever you have read a sentence. You can stop and go on whenever you like.
-- **The first time,** write the day into `checked` when all of it was read. From then on the language can be offered, and the app no longer says that AI translated it. **The marks have to go with it:** whatever still has `unread` beside a day stays English. If every sentence still has it, the tests and `translate-app` say so.
+- **The first time,** write the day into `checked` when all of it was read. From then on the language is offered as checked, and the app no longer says that AI translated it. Take out `offeredUnread` then. **The marks have to go with it:** whatever still has `unread` beside a day stays English. If every sentence still has it, the tests and `translate-app` say so.
 - **Later,** the day stays. When a machine adds a sentence, only that one has `unread`, and people see it in English until you have read it.
 - `byPeople`: write what is `null`. Leave out nothing. Nothing of it is shown before its own `checked` has a day. After that, set it back to `null` yourself if you change something that nobody has read.
 - Leave `{name}` and the like as they are. `one` is for exactly 1, and `other` for the rest.

@@ -17,10 +17,14 @@ export interface Part {
   /** Which kind of AI did what, and on which day. */
   by?: { what: 'translated' | 'read'; by: string; on: string }[]
 }
+export interface ByAi extends Part {
+  /** The day the owners let people use it before anybody has read it. The app goes on saying that AI translated it. */
+  offeredUnread?: string
+}
 /** One language of a design, in `src/copy/languages/`. */
 export interface LanguageFile {
   language: Language
-  byAi: Part
+  byAi: ByAi
   /** What no machine translates. Shown only once it is checked. */
   byPeople: Part
 }

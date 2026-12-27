@@ -2,6 +2,7 @@
   "language": "ta-IN",
   "byAi": {
     "checked": null,
+    "offeredUnread": "2026-12-26",
     "sentences": {
       "answer.hello.rest": {
         "en": "{from} has a question for you",
@@ -243,6 +244,126 @@
         "to": "இன்று அதிகப்படியான புதிய கணக்குகள் தொடங்கப்பட்டுள்ளன. தயவுசெய்து நாளை மீண்டும் முயற்சிக்கவும்.",
         "unread": true
       },
+      "forgotten.open": {
+        "en": "Forgotten your password?",
+        "to": "கடவுச்சொல்லை மறந்துவிட்டீர்களா?",
+        "unread": true
+      },
+      "forgotten.text": {
+        "en": "We send you an email with a link to choose a new one.",
+        "to": "புதிய கடவுச்சொல்லைத் தேர்ந்தெடுக்க ஒரு இணைப்பை மின்னஞ்சலில் அனுப்புகிறோம்.",
+        "unread": true
+      },
+      "forgotten.send": {
+        "en": "Send me the email",
+        "to": "மின்னஞ்சலை எனக்கு அனுப்புங்கள்",
+        "unread": true
+      },
+      "forgotten.sending": {
+        "en": "Sending…",
+        "to": "அனுப்பப்படுகிறது…",
+        "unread": true
+      },
+      "forgotten.again": {
+        "en": "Use another email",
+        "to": "வேறு மின்னஞ்சலைப் பயன்படுத்துங்கள்",
+        "unread": true
+      },
+      "forgotten.trouble.name": {
+        "en": "That can't be a name. Please write it without a web address.",
+        "to": "இது பெயராக இருக்க முடியாது. இணையதள முகவரி இல்லாமல் எழுதுங்கள்.",
+        "unread": true
+      },
+      "forgotten.trouble.email": {
+        "en": "That isn't an email address. Please check it.",
+        "to": "இது சரியான மின்னஞ்சல் முகவரி இல்லை. தயவுசெய்து சரிபார்க்கவும்.",
+        "unread": true
+      },
+      "forgotten.trouble.password_too_short": {
+        "en": "Please choose a password with at least 10 characters.",
+        "to": "குறைந்தது 10 எழுத்துக்கள் கொண்ட கடவுச்சொல்லைத் தேர்வு செய்யுங்கள்.",
+        "unread": true
+      },
+      "forgotten.trouble.password_too_long": {
+        "en": "That password is too long. Please choose a shorter one.",
+        "to": "இந்தக் கடவுச்சொல் மிக நீளமாக உள்ளது. தயவுசெய்து சிறிய ஒன்றைத் தேர்வு செய்யுங்கள்.",
+        "unread": true
+      },
+      "forgotten.trouble.taken": {
+        "en": "There is an account with this email already. Sign in with its password instead.",
+        "to": "இந்த மின்னஞ்சலில் ஏற்கனவே ஒரு கணக்கு உள்ளது. அதன் கடவுச்சொல்லைப் பயன்படுத்தி உள்நுழையுங்கள்.",
+        "unread": true
+      },
+      "forgotten.trouble.no_passkey": {
+        "en": "No passkey was made. Try again, or use a password.",
+        "to": "பாஸ்கீ உருவாக்கப்படவில்லை. மீண்டும் முயற்சி செய்யுங்கள், அல்லது கடவுச்சொல்லைப் பயன்படுத்துங்கள்.",
+        "unread": true
+      },
+      "forgotten.trouble.too_many_circles": {
+        "en": "You are in as many circles as one person can be. When you leave one, there is room again.",
+        "to": "ஒருவர் இருக்கக்கூடிய அதிகபட்ச வட்டங்களில் நீங்கள் இணைந்துள்ளீர்கள். ஒன்றை விட்டு வெளியேறினால், மீண்டும் இடம் கிடைக்கும்.",
+        "unread": true
+      },
+      "forgotten.trouble.offline": {
+        "en": "No connection. Please try again.",
+        "to": "இணைய இணைப்பு இல்லை. தயவுசெய்து மீண்டும் முயற்சிக்கவும்.",
+        "unread": true
+      },
+      "forgotten.trouble.failed": {
+        "en": "That didn't work. Please try again in a moment.",
+        "to": "இது வேலை செய்யவில்லை. தயவுசெய்து சிறிது நேரம் கழித்து மீண்டும் முயற்சிக்கவும்.",
+        "unread": true
+      },
+      "forgotten.trouble.too_many_tries": {
+        "en": "Too many emails were asked for. Please try again tomorrow.",
+        "to": "அதிகப்படியான மின்னஞ்சல்கள் கேட்கப்பட்டுள்ளன. தயவுசெய்து நாளை மீண்டும் முயற்சிக்கவும்.",
+        "unread": true
+      },
+      "forgotten.title": {
+        "en": "Choose a new password",
+        "to": "புதிய பாஸ்வேர்டைத் தேர்வு செய்யுங்கள்",
+        "unread": true
+      },
+      "forgotten.choose": {
+        "en": "Use this password",
+        "to": "இந்த கடவுச்சொல்லைப் பயன்படுத்துங்கள்",
+        "unread": true
+      },
+      "forgotten.choosing": {
+        "en": "One moment…",
+        "to": "ஒரு நிமிடம் காத்திருங்கள்…",
+        "unread": true
+      },
+      "forgotten.chosen.title": {
+        "en": "Your new password works",
+        "to": "உங்கள் புதிய கடவுச்சொல் வேலை செய்கிறது",
+        "unread": true
+      },
+      "forgotten.chosen.text": {
+        "en": "Sign in with it now.",
+        "to": "இப்போது அதைப் பயன்படுத்தி உள்நுழையுங்கள்.",
+        "unread": true
+      },
+      "forgotten.chosen.go": {
+        "en": "Sign in",
+        "to": "உள்நுழையுங்கள்",
+        "unread": true
+      },
+      "forgotten.unusable.title": {
+        "en": "This link no longer works",
+        "to": "இந்த இணைப்பு இனி வேலை செய்யாது",
+        "unread": true
+      },
+      "forgotten.unusable.text": {
+        "en": "It works only once, and not for long. You can ask for a new one where you sign in. If you have just chosen a new password, try signing in with it.",
+        "to": "இது ஒருமுறை மட்டுமே, சிறிது நேரம் மட்டுமே வேலை செய்யும். நீங்கள் உள்நுழையும் இடத்தில் புதிய இணைப்பைக் கேட்கலாம். நீங்கள் இப்போதுதான் புதிய கடவுச்சொல்லைத் தேர்ந்தெடுத்திருந்தால், அதைப் பயன்படுத்தி உள்நுழைய முயற்சிக்கவும்.",
+        "unread": true
+      },
+      "forgotten.unusable.go": {
+        "en": "To signing in",
+        "to": "உள்நுழையச் செல்லுங்கள்",
+        "unread": true
+      },
       "recovery.title": {
         "en": "Write this down",
         "to": "இதை எழுதி வைத்துக்கொள்ளுங்கள்",
@@ -288,6 +409,11 @@
         "to": "தொடங்குகிறது…",
         "unread": true
       },
+      "start.seeCircles": {
+        "en": "See your circles",
+        "to": "உங்கள் வட்டங்களைப் பாருங்கள்",
+        "unread": true
+      },
       "start.trouble.name": {
         "en": "That can't be a name. Please write it without a web address.",
         "to": "இது பெயராக இருக்க முடியாது. இணையதள முகவரி இல்லாமல் எழுதுங்கள்.",
@@ -316,6 +442,11 @@
       "start.trouble.too_many_circles": {
         "en": "You are in as many circles as one person can be. When you leave one, there is room again.",
         "to": "ஒருவர் இருக்கக்கூடிய அதிகபட்ச வட்டங்களில் நீங்கள் இணைந்துள்ளீர்கள். ஒன்றை விட்டு வெளியேறினால், மீண்டும் இடம் கிடைக்கும்.",
+        "unread": true
+      },
+      "start.trouble.already_sent": {
+        "en": "It was started already, with the name from before.",
+        "to": "முன்பு இருந்த பெயருடன் இது ஏற்கனவே தொடங்கப்பட்டுவிட்டது.",
         "unread": true
       },
       "start.onlyYou": {
@@ -604,8 +735,8 @@
         "unread": true
       },
       "tell.trouble.not_open": {
-        "en": "It can't be sent yet, because whoever asked hasn't said that this is really you. Your story is safe here.",
-        "to": "இதை இன்னும் அனுப்ப முடியாது, ஏனென்றால் கேட்டவர் நீங்கள் தான் என்று உறுதி செய்யவில்லை. உங்கள் கதை இங்கே பாதுகாப்பாக உள்ளது.",
+        "en": "It can't be sent now. Whoever asked may still have to say that this is really you, or the question isn't open to you any more. Your story is safe here.",
+        "to": "இதை இப்போது அனுப்ப முடியாது. கேட்டவர் இன்னும் இது நீங்கள் தான் என்று உறுதிப்படுத்த வேண்டியிருக்கலாம், அல்லது இந்தக் கேள்வி உங்களுக்கு இனி திறந்திருக்காது. உங்கள் கதை இங்கே பாதுகாப்பாக உள்ளது.",
         "unread": true
       },
       "tell.trouble.too_many_files": {
@@ -678,11 +809,6 @@
         "to": "10 முதல் 12 வயது வரை",
         "unread": true
       },
-      "children.circle": {
-        "en": "In which circle?",
-        "to": "எந்தக் குழுவில்?",
-        "unread": true
-      },
       "children.making": {
         "en": "One moment…",
         "to": "ஒரு நிமிடம் காத்திருங்கள்…",
@@ -729,8 +855,8 @@
         "unread": true
       },
       "children.trouble.offline": {
-        "en": "No connection. Nothing has changed.",
-        "to": "இணைய இணைப்பு இல்லை. எதுவும் மாறவில்லை.",
+        "en": "No connection. Please try again once you are online.",
+        "to": "இணைய இணைப்பு இல்லை. தயவுசெய்து ஆன்லைனில் வந்த பிறகு மீண்டும் முயற்சிக்கவும்.",
         "unread": true
       },
       "children.trouble.signed_out": {
@@ -761,6 +887,16 @@
       "circle.notJoined": {
         "en": "Not joined",
         "to": "இணையவில்லை",
+        "unread": true
+      },
+      "circle.childWith": {
+        "en": "with {parents}",
+        "to": "{parents} உடன்",
+        "unread": true
+      },
+      "circle.withYou": {
+        "en": "you",
+        "to": "நீங்கள்",
         "unread": true
       },
       "circle.happened": {
@@ -978,6 +1114,21 @@
         "to": "நேற்று",
         "unread": true
       },
+      "first.title": {
+        "en": "Missing home? Get connected.",
+        "to": "வீட்டை நினைத்து ஏங்குகிறீர்களா? இணைந்திருங்கள்.",
+        "unread": true
+      },
+      "first.what": {
+        "en": "You ask one question and send it as a link. They answer out loud, in their own language. Your family keeps it.",
+        "to": "நீங்கள் ஒரு கேள்வியைக் கேட்டு அதை ஒரு இணைப்பாக அனுப்புங்கள். அவர்கள் தங்கள் சொந்த மொழியில் குரல் கொடுத்துப் பதிலளிப்பார்கள். உங்கள் குடும்பம் அதைப் பாதுகாத்து வைக்கும்.",
+        "unread": true
+      },
+      "first.picture": {
+        "en": "Two people face each other in front of a full moon. One of them holds a phone.",
+        "to": "முழு நிலவுக்கு முன்னால் இருவர் நேருக்கு நேர் நிற்கிறார்கள். அவர்களில் ஒருவர் போனைப் பிடித்துள்ளார்.",
+        "unread": true
+      },
       "gathering.waitsForYou": {
         "en": "{name} is waiting for you",
         "to": "{name} உங்களுக்காகக் காத்திருக்கிறார்",
@@ -1047,6 +1198,11 @@
       "gathering.latest.story": {
         "en": "{name} told a story",
         "to": "{name} அவர்கள் ஒரு கதை சொன்னார்கள்",
+        "unread": true
+      },
+      "gathering.latest.added": {
+        "en": "{name} added to it",
+        "to": "{name} இதில் சேர்த்துள்ளனர்",
         "unread": true
       },
       "gathering.latest.reply": {
@@ -1195,8 +1351,8 @@
         "unread": true
       },
       "side.trouble.no_story_yet": {
-        "en": "There is no story here that the circle can hear, so nothing can be added.",
-        "to": "குடும்பத்தினர் கேட்கும் கதை எதுவும் இங்கே இல்லை, அதனால் எதையும் சேர்க்க முடியாது.",
+        "en": "There is no story here that the circle can hear, so nothing can be added. What you said or wrote is still here.",
+        "to": "இந்த வட்டத்தில் கேட்பதற்கு இங்கே கதைகள் எதுவும் இல்லை, அதனால் எதையும் சேர்க்க முடியாது. நீங்கள் சொன்ன அல்லது எழுதியவை இன்னும் இங்கே உள்ளன.",
         "unread": true
       },
       "side.trouble.sides_full": {
@@ -1310,8 +1466,8 @@
         "unread": true
       },
       "lend.trouble.offline": {
-        "en": "No connection. Nothing has changed, and your recording is still here.",
-        "to": "இணைய இணைப்பு இல்லை. எதுவும் மாறவில்லை, உங்கள் பதிவு இன்னும் இங்கே உள்ளது.",
+        "en": "No connection. Please try again once you are online. Your recording is still here.",
+        "to": "இணைய இணைப்பு இல்லை. தயவுசெய்து ஆன்லைனில் வந்த பிறகு மீண்டும் முயற்சிக்கவும். உங்கள் பதிவு இன்னும் இங்கே உள்ளது.",
         "unread": true
       },
       "lend.trouble.signed_out": {
@@ -1325,8 +1481,8 @@
         "unread": true
       },
       "lend.trouble.failed": {
-        "en": "That didn't work. Please try again in a moment. Nothing has changed.",
-        "to": "அது வேலை செய்யவில்லை. தயவுசெய்து சிறிது நேரம் கழித்து மீண்டும் முயற்சிக்கவும். எதுவும் மாறவில்லை.",
+        "en": "That didn't work. Please try again in a moment.",
+        "to": "இது வேலை செய்யவில்லை. தயவுசெய்து சிறிது நேரம் கழித்து மீண்டும் முயற்சிக்கவும்.",
         "unread": true
       },
       "aloud.open": {
@@ -1435,8 +1591,8 @@
         "unread": true
       },
       "aloud.trouble.offline": {
-        "en": "No connection. Nothing has changed.",
-        "to": "இணைய இணைப்பு இல்லை. எதுவும் மாறவில்லை.",
+        "en": "No connection. Please try again once you are online.",
+        "to": "இணைய இணைப்பு இல்லை. தயவுசெய்து ஆன்லைனில் வந்த பிறகு மீண்டும் முயற்சிக்கவும்.",
         "unread": true
       },
       "aloud.trouble.signed_out": {
@@ -1530,8 +1686,8 @@
         "unread": true
       },
       "me.trouble.offline": {
-        "en": "No connection. Nothing has changed.",
-        "to": "இணைய இணைப்பு இல்லை. எதுவும் மாறவில்லை.",
+        "en": "No connection. Please try again once you are online.",
+        "to": "இணைய இணைப்பு இல்லை. தயவுசெய்து ஆன்லைனில் வந்த பிறகு மீண்டும் முயற்சிக்கவும்.",
         "unread": true
       },
       "me.trouble.signed_out": {
@@ -1785,8 +1941,8 @@
         "unread": true
       },
       "waysIn.trouble.offline": {
-        "en": "No connection. Nothing has changed.",
-        "to": "இணைய இணைப்பு இல்லை. எதுவும் மாறவில்லை.",
+        "en": "No connection. Please try again once you are online.",
+        "to": "இணைய இணைப்பு இல்லை. தயவுசெய்து ஆன்லைனில் வந்த பிறகு மீண்டும் முயற்சிக்கவும்.",
         "unread": true
       },
       "waysIn.trouble.signed_out": {
@@ -2114,6 +2270,16 @@
         "to": "பகிர்ந்து கொண்டிருக்கிறோம்... தயவுசெய்து இந்தப் பக்கத்தை அப்படியே வைத்திருங்கள்.",
         "unread": true
       },
+      "post.stillSending": {
+        "en": "Pictures and recordings can take a minute or two. It is still going.",
+        "to": "படங்கள் மற்றும் பதிவுகளை அனுப்ப ஒரு சில நிமிடங்கள் ஆகலாம். அது இன்னும் நடந்து கொண்டிருக்கிறது.",
+        "unread": true
+      },
+      "post.seeSent": {
+        "en": "See it there",
+        "to": "அங்கே பாருங்கள்",
+        "unread": true
+      },
       "post.sentTo": {
         "en": "It has gone to {names} already. Now it goes only to the others.",
         "to": "இது {names} அவர்களுக்கு ஏற்கனவே சென்றுவிட்டது. இப்போது மற்றவர்களுக்கு மட்டும் செல்கிறது.",
@@ -2185,8 +2351,13 @@
         "unread": true
       },
       "post.trouble.not_found": {
-        "en": "You aren't in that circle any more. Choose another one.",
-        "to": "நீங்கள் இனி அந்தக் குழுவில் இல்லை. வேறொரு குழுவைத் தேர்ந்தெடுங்கள்.",
+        "en": "You aren't in that circle any more, or this was shared and deleted since.",
+        "to": "நீங்கள் இனி அந்த வட்டத்தில் இல்லை, அல்லது இது பகிரப்பட்டு பின்னர் நீக்கப்பட்டது.",
+        "unread": true
+      },
+      "post.trouble.already_sent": {
+        "en": "This was sent already, as it was before you changed it.",
+        "to": "நீங்கள் மாற்றுவதற்கு முன்பு இருந்தபடி இது ஏற்கனவே அனுப்பப்பட்டுவிட்டது.",
         "unread": true
       },
       "post.trouble.failed": {
@@ -2484,6 +2655,11 @@
         "to": "ஒரு நிமிடம் காத்திருங்கள்…",
         "unread": true
       },
+      "shelf.gettingReady": {
+        "en": "Its sound is being made ready. It goes on by itself in a moment.",
+        "to": "இதன் ஒலி தயாராகிக் கொண்டிருக்கிறது. ஒரு கணத்தில் இது தானாகவே தொடங்கும்.",
+        "unread": true
+      },
       "shelf.from": {
         "en": "{name} tells it",
         "to": "{name} அவர்கள் சொல்கிறார்கள்",
@@ -2622,6 +2798,11 @@
       "view.empty": {
         "en": "No story yet.",
         "to": "இன்னும் கதைகள் இல்லை.",
+        "unread": true
+      },
+      "view.opening": {
+        "en": "It opens by itself in a moment.",
+        "to": "இது சற்று நேரத்தில் தானாகவே திறக்கும்.",
         "unread": true
       },
       "view.notOpened": {
@@ -2834,6 +3015,221 @@
         "to": "சேமிக்கிறோம்… தயவுசெய்து இந்தப் பக்கத்தை அப்படியே வைத்திருங்கள்.",
         "unread": true
       },
+      "tag.open": {
+        "en": "Say who you are here",
+        "to": "நீங்கள் யார் என்று இங்கே சொல்லுங்கள்",
+        "unread": true
+      },
+      "tag.title": {
+        "en": "Who are you here?",
+        "to": "நீங்கள் இங்கே யார்?",
+        "unread": true
+      },
+      "tag.text": {
+        "en": "Everybody in {circle} sees it beside your name, and nobody in another circle.",
+        "to": "{circle} குழுவில் உள்ள அனைவரும் இதை உங்கள் பெயருக்கு அருகில் காண்பார்கள், மற்ற குழுவில் உள்ளவர்களுக்கு இது தெரியாது.",
+        "unread": true
+      },
+      "tag.is": {
+        "en": "Now it says: {tag}",
+        "to": "இப்போது இது இவ்வாறு உள்ளது: {tag}",
+        "unread": true
+      },
+      "tag.suggested": {
+        "en": "Whoever invited you says: {tag}. Is that right?",
+        "to": "உங்களை அழைத்தவர் இவ்வாறு சொல்லியிருக்கிறார்: {tag}. இது சரியா?",
+        "unread": true
+      },
+      "tag.agree": {
+        "en": "Yes, that is right",
+        "to": "ஆம், இது சரி",
+        "unread": true
+      },
+      "tag.disagree": {
+        "en": "No, it is not",
+        "to": "இல்லை, இது சரி இல்லை",
+        "unread": true
+      },
+      "tag.what": {
+        "en": "You are",
+        "to": "நீங்கள்",
+        "unread": true
+      },
+      "tag.whose": {
+        "en": "Of whom?",
+        "to": "யாருக்கு?",
+        "unread": true
+      },
+      "tag.theirs": {
+        "en": "Who are they here? You can leave it out.",
+        "to": "அவர்கள் இங்கே யார்? இதை நீங்கள் விட்டுவிடலாம்.",
+        "unread": true
+      },
+      "tag.theySay": {
+        "en": "Only they see it, and they decide whether it stays.",
+        "to": "அவர்கள் மட்டுமே இதைப் பார்ப்பார்கள், இது இருக்க வேண்டுமா என்று அவர்களே முடிவு செய்வார்கள்.",
+        "unread": true
+      },
+      "tag.nobody": {
+        "en": "Nobody in particular",
+        "to": "குறிப்பிட்ட யாரும் இல்லை",
+        "unread": true
+      },
+      "tag.choose": {
+        "en": "Choose one",
+        "to": "ஒன்றைத் தேர்ந்தெடுங்கள்",
+        "unread": true
+      },
+      "tag.own": {
+        "en": "In my own words",
+        "to": "எனது சொந்த வார்த்தைகளில்",
+        "unread": true
+      },
+      "tag.words": {
+        "en": "In a few words",
+        "to": "சில வார்த்தைகளில்",
+        "unread": true
+      },
+      "tag.save": {
+        "en": "Save",
+        "to": "சேமிக்கவும்",
+        "unread": true
+      },
+      "tag.saving": {
+        "en": "One moment…",
+        "to": "ஒரு நிமிடம் காத்திருங்கள்…",
+        "unread": true
+      },
+      "tag.saved": {
+        "en": "Saved.",
+        "to": "சேமிக்கப்பட்டது.",
+        "unread": true
+      },
+      "tag.remove": {
+        "en": "Say nothing about me",
+        "to": "என்னைப் பற்றி எதுவும் சொல்ல வேண்டாம்",
+        "unread": true
+      },
+      "tag.go": {
+        "en": "Go to the circle",
+        "to": "குழுவிற்குச் செல்லுங்கள்",
+        "unread": true
+      },
+      "tag.of": {
+        "en": "{what} of {name}",
+        "to": "{name} என்பவரின் {what}",
+        "unread": true
+      },
+      "tag.close": {
+        "en": "Close to {name}",
+        "to": "{name} என்பவருக்கு நெருக்கமானவர்",
+        "unread": true
+      },
+      "tag.whats.mum": {
+        "en": "Mum",
+        "to": "அம்மா",
+        "unread": true
+      },
+      "tag.whats.dad": {
+        "en": "Dad",
+        "to": "அப்பா",
+        "unread": true
+      },
+      "tag.whats.grandmother": {
+        "en": "Grandmother",
+        "to": "பாட்டி",
+        "unread": true
+      },
+      "tag.whats.grandfather": {
+        "en": "Grandfather",
+        "to": "தாத்தா",
+        "unread": true
+      },
+      "tag.whats.aunt": {
+        "en": "Aunt",
+        "to": "சித்தி அல்லது அத்தை",
+        "unread": true
+      },
+      "tag.whats.uncle": {
+        "en": "Uncle",
+        "to": "மாமா அல்லது சித்தப்பா",
+        "unread": true
+      },
+      "tag.whats.brother": {
+        "en": "Brother",
+        "to": "அண்ணன் அல்லது தம்பி",
+        "unread": true
+      },
+      "tag.whats.sister": {
+        "en": "Sister",
+        "to": "அக்கா அல்லது தங்கை",
+        "unread": true
+      },
+      "tag.whats.cousin": {
+        "en": "Cousin",
+        "to": "உறவினர்",
+        "unread": true
+      },
+      "tag.whats.husband": {
+        "en": "Husband",
+        "to": "கணவர்",
+        "unread": true
+      },
+      "tag.whats.wife": {
+        "en": "Wife",
+        "to": "மனைவி",
+        "unread": true
+      },
+      "tag.whats.son": {
+        "en": "Son",
+        "to": "மகன்",
+        "unread": true
+      },
+      "tag.whats.daughter": {
+        "en": "Daughter",
+        "to": "மகள்",
+        "unread": true
+      },
+      "tag.whats.friend": {
+        "en": "Friend",
+        "to": "நண்பர்",
+        "unread": true
+      },
+      "tag.whats.colleague": {
+        "en": "Colleague",
+        "to": "உடன் வேலை செய்பவர்",
+        "unread": true
+      },
+      "tag.whats.other": {
+        "en": "Somebody close",
+        "to": "நெருக்கமான ஒருவர்",
+        "unread": true
+      },
+      "tag.trouble.offline": {
+        "en": "No connection. Please try again once you are online.",
+        "to": "இணைய இணைப்பு இல்லை. தயவுசெய்து ஆன்லைனில் வந்த பிறகு மீண்டும் முயற்சிக்கவும்.",
+        "unread": true
+      },
+      "tag.trouble.signed_out": {
+        "en": "You were signed out. Please load this page again.",
+        "to": "நீங்கள் வெளியேற்றப்பட்டீர்கள். தயவுசெய்து இந்தப் பக்கத்தை மீண்டும் ஏற்றவும்.",
+        "unread": true
+      },
+      "tag.trouble.not_found": {
+        "en": "That isn't possible here any more.",
+        "to": "இங்கே இது இனி சாத்தியமில்லை.",
+        "unread": true
+      },
+      "tag.trouble.failed": {
+        "en": "That didn't work. Please try again in a moment.",
+        "to": "இது வேலை செய்யவில்லை. தயவுசெய்து சிறிது நேரம் கழித்து மீண்டும் முயற்சிக்கவும்.",
+        "unread": true
+      },
+      "tag.trouble.words": {
+        "en": "Please write a few words, at most 40 letters, without a web address.",
+        "to": "தயவுசெய்து சில வார்த்தைகளை எழுதுங்கள், அதிகபட்சம் 40 எழுத்துக்கள் இருக்கட்டும், இணையதள முகவரிகள் வேண்டாம்.",
+        "unread": true
+      },
       "language.choose": {
         "en": "Language",
         "to": "மொழி",
@@ -2944,9 +3340,14 @@
         "to": "இணைய இணைப்பு இல்லாததால், ஒலியை இயக்க முடியவில்லை. மீண்டும் முயற்சிக்கவும்.",
         "unread": true
       },
+      "sound.gettingReady": {
+        "en": "The sound is being made ready. It plays by itself in a moment.",
+        "to": "ஒலி தயாராகிக் கொண்டிருக்கிறது. இன்னும் சற்று நேரத்தில் அது தானாகவே ஒலிக்கும்.",
+        "unread": true
+      },
       "sound.still_working": {
-        "en": "The sound is still being made ready. Try again in a moment.",
-        "to": "ஒலி இன்னும் தயாராகிக் கொண்டிருக்கிறது. சிறிது நேரம் கழித்து மீண்டும் முயற்சிக்கவும்.",
+        "en": "It takes longer than usual to make the sound ready. Try again in a moment.",
+        "to": "ஒலியைத் தயார் செய்ய வழக்கத்தை விட அதிக நேரம் ஆகிறது. சற்று நேரம் கழித்து மீண்டும் முயற்சிக்கவும்.",
         "unread": true
       },
       "sound.tap_again": {
@@ -3386,6 +3787,11 @@
         "to": "அவர்கள் இனி இந்தக் குழுவில் இல்லை, அல்லது உங்களால் இங்கே அவர்களிடம் கேட்க முடியாது.",
         "unread": true
       },
+      "ask.trouble.already_sent": {
+        "en": "This was sent already, as it was before you changed it.",
+        "to": "நீங்கள் மாற்றுவதற்கு முன்பு இருந்தபடி இது ஏற்கனவே அனுப்பப்பட்டுவிட்டது.",
+        "unread": true
+      },
       "ask.trouble.failed": {
         "en": "That didn't work. Please try again in a moment. Your question is still here.",
         "to": "அது வேலை செய்யவில்லை. தயவுசெய்து சிறிது நேரம் கழித்து மீண்டும் முயற்சிக்கவும். உங்கள் கேள்வி இன்னும் இங்கே உள்ளது.",
@@ -3580,6 +3986,501 @@
         "en": "Listen to the reply from {name}",
         "to": "{name} அவர்களின் பதிலைக் கேளுங்கள்",
         "unread": true
+      },
+      "comeBack.open": {
+        "en": "I have a recovery code",
+        "to": "என்னிடம் மீட்பு குறியீடு உள்ளது",
+        "unread": true
+      },
+      "comeBack.label": {
+        "en": "Type the code you wrote down",
+        "to": "நீங்கள் குறித்து வைத்த குறியீட்டைத் தட்டச்சு செய்யுங்கள்",
+        "unread": true
+      },
+      "comeBack.hint": {
+        "en": "This phone then opens your account, and every other phone is signed out.",
+        "to": "இந்த போன் உங்கள் கணக்கைத் திறக்கும், மற்ற எல்லா போன்களும் வெளியேற்றப்படும்.",
+        "unread": true
+      },
+      "comeBack.go": {
+        "en": "Go on",
+        "to": "தொடருங்கள்",
+        "unread": true
+      },
+      "comeBack.going": {
+        "en": "One moment…",
+        "to": "ஒரு நிமிடம் காத்திருங்கள்…",
+        "unread": true
+      },
+      "comeBack.notHere": {
+        "en": "This phone can't keep a passkey, so the code doesn't work here. Please try another phone.",
+        "to": "இந்த போனில் பாஸ்கீயை சேமிக்க முடியாது, அதனால் இந்த குறியீடு இங்கே வேலை செய்யாது. தயவுசெய்து வேறொரு போனை முயற்சிக்கவும்.",
+        "unread": true
+      },
+      "comeBack.trouble.wrong": {
+        "en": "That code isn't right. Please look at it once more.",
+        "to": "அந்தக் குறியீடு சரியாக இல்லை. தயவுசெய்து மீண்டும் ஒருமுறை சரிபார்க்கவும்.",
+        "unread": true
+      },
+      "comeBack.trouble.maybe_back": {
+        "en": "The connection was lost, and your code may have worked already. Try to sign in with the passkey on this phone, and then get a new code. If that doesn't work, type this one again.",
+        "to": "இணைப்பு துண்டிக்கப்பட்டது, உங்கள் குறியீடு ஏற்கனவே வேலை செய்திருக்கலாம். இந்த போனில் உள்ள பாஸ்கீயைப் பயன்படுத்தி உள்நுழைய முயற்சிக்கவும், பிறகு புதிய குறியீட்டைப் பெறவும். அது வேலை செய்யவில்லை என்றால், இந்தக் குறியீட்டை மீண்டும் தட்டச்சு செய்யவும்.",
+        "unread": true
+      },
+      "comeBack.trouble.no_passkey": {
+        "en": "Your phone made no passkey, so nothing has changed. Your code still works.",
+        "to": "உங்கள் போன் பாஸ்கீயை உருவாக்கவில்லை, அதனால் எதுவும் மாறவில்லை. உங்கள் குறியீடு இன்னும் வேலை செய்யும்.",
+        "unread": true
+      },
+      "comeBack.trouble.too_many_tries": {
+        "en": "That was tried too often. Please try again later.",
+        "to": "இது பலமுறை முயற்சிக்கப்பட்டது. தயவுசெய்து பிறகு முயற்சிக்கவும்.",
+        "unread": true
+      },
+      "comeBack.trouble.offline": {
+        "en": "No connection. Please try again once you are online.",
+        "to": "இணைய இணைப்பு இல்லை. தயவுசெய்து ஆன்லைனில் வந்த பிறகு மீண்டும் முயற்சிக்கவும்.",
+        "unread": true
+      },
+      "comeBack.trouble.failed": {
+        "en": "That didn't work. Please try again in a moment.",
+        "to": "இது வேலை செய்யவில்லை. தயவுசெய்து சிறிது நேரம் கழித்து மீண்டும் முயற்சிக்கவும்.",
+        "unread": true
+      },
+      "closeAccount.open": {
+        "en": "Close my account",
+        "to": "எனது கணக்கை மூடுங்கள்",
+        "unread": true
+      },
+      "closeAccount.title": {
+        "en": "Close your account for good?",
+        "to": "உங்கள் கணக்கை நிரந்தரமாக மூட வேண்டுமா?",
+        "unread": true
+      },
+      "closeAccount.text": {
+        "en": "Everything you told, shared and recorded goes. Only a question that somebody has answered stays with their answer, also when you asked it aloud, but without your name. A circle with nobody else in it goes too. This can't be undone.",
+        "to": "நீங்கள் சொன்ன, பகிர்ந்த மற்றும் பதிவு செய்த அனைத்தும் நீக்கப்படும். யாராவது பதில் அளித்த கேள்வி மட்டும் அவர்களின் பதிலுடன் இருக்கும், நீங்கள் அதை வாய்மொழியாகக் கேட்டிருந்தாலும் உங்கள் பெயர் இல்லாமல் இருக்கும். வேறு யாரும் இல்லாத ஒரு வட்டம் மற்றும் நீக்கப்படும். இதை மாற்ற முடியாது.",
+        "unread": true
+      },
+      "closeAccount.yes": {
+        "en": "Yes, close it for good",
+        "to": "ஆம், நிரந்தரமாக மூடுங்கள்",
+        "unread": true
+      },
+      "closeAccount.no": {
+        "en": "No, keep it",
+        "to": "வேண்டாம், இதை வைத்திருங்கள்",
+        "unread": true
+      },
+      "closeAccount.closing": {
+        "en": "One moment…",
+        "to": "ஒரு நிமிடம் காத்திருங்கள்…",
+        "unread": true
+      },
+      "closeAccount.nobodyElseRuns": {
+        "en": "Nobody else runs {circles}. Let somebody else run it first, or delete it.",
+        "to": "{circles} வட்டங்களை நிர்வகிக்க வேறு யாரும் இல்லை. முதலில் வேறொருவரை நிர்வகிக்கச் செய்யுங்கள், அல்லது அதை நீக்குங்கள்.",
+        "unread": true
+      },
+      "closeAccount.closed": {
+        "en": "Your account is closed.",
+        "to": "உங்கள் கணக்கு மூடப்பட்டது.",
+        "unread": true
+      },
+      "closeAccount.trouble.wrong": {
+        "en": "That password isn't right. Nothing has been closed.",
+        "to": "அந்த கடவுச்சொல் சரியாக இல்லை. எதுவும் மூடப்படவில்லை.",
+        "unread": true
+      },
+      "closeAccount.trouble.no_passkey": {
+        "en": "Your phone didn't show that it is you. Nothing has been closed.",
+        "to": "இது நீங்கள் தான் என்று உங்கள் போன் உறுதிப்படுத்தவில்லை. எதுவும் மூடப்படவில்லை.",
+        "unread": true
+      },
+      "closeAccount.trouble.nobody_else_runs": {
+        "en": "There is a circle that nobody else runs. Let somebody else run it first, or delete it.",
+        "to": "வேறு யாரும் நிர்வகிக்காத ஒரு வட்டம் உள்ளது. முதலில் வேறொருவரை நிர்வகிக்கச் செய்யுங்கள், அல்லது அதை நீக்குங்கள்.",
+        "unread": true
+      },
+      "closeAccount.trouble.too_many_tries": {
+        "en": "That was tried too often. Please try again later.",
+        "to": "இது பலமுறை முயற்சிக்கப்பட்டது. தயவுசெய்து பிறகு முயற்சிக்கவும்.",
+        "unread": true
+      },
+      "closeAccount.trouble.not_known": {
+        "en": "The connection was lost, so it isn't known yet whether your account is closed. Please tap again once you are online, and we look.",
+        "to": "இணைப்பு துண்டிக்கப்பட்டது, அதனால் உங்கள் கணக்கு மூடப்பட்டதா இல்லையா என்று தெரியவில்லை. நீங்கள் ஆன்லைனில் வந்ததும் மீண்டும் தட்டுங்கள், நாங்கள் சரிபார்க்கிறோம்.",
+        "unread": true
+      },
+      "closeAccount.trouble.offline": {
+        "en": "No connection. Nothing has been closed.",
+        "to": "இணைப்பு இல்லை. எதுவும் மூடப்படவில்லை.",
+        "unread": true
+      },
+      "closeAccount.trouble.signed_out": {
+        "en": "You were signed out. Please load this page again.",
+        "to": "நீங்கள் வெளியேற்றப்பட்டீர்கள். தயவுசெய்து இந்தப் பக்கத்தை மீண்டும் ஏற்றவும்.",
+        "unread": true
+      },
+      "closeAccount.trouble.not_found": {
+        "en": "That didn't work. Please try again in a moment.",
+        "to": "இது வேலை செய்யவில்லை. தயவுசெய்து சிறிது நேரம் கழித்து மீண்டும் முயற்சிக்கவும்.",
+        "unread": true
+      },
+      "closeAccount.trouble.failed": {
+        "en": "That didn't work. Please try again in a moment.",
+        "to": "இது வேலை செய்யவில்லை. தயவுசெய்து சிறிது நேரம் கழித்து மீண்டும் முயற்சிக்கவும்.",
+        "unread": true
+      },
+      "care.title": {
+        "en": "Look after this circle",
+        "to": "இந்த வட்டத்தைப் பராமரியுங்கள்",
+        "unread": true
+      },
+      "care.people": {
+        "en": "People",
+        "to": "ஆட்கள்",
+        "unread": true
+      },
+      "care.runs": {
+        "en": "Runs this circle",
+        "to": "இந்தக் குழுவை நிர்வகிக்கிறீர்கள்",
+        "unread": true
+      },
+      "care.notJoined": {
+        "en": "Not joined yet",
+        "to": "இன்னும் சேரவில்லை",
+        "unread": true
+      },
+      "care.letRun.open": {
+        "en": "Let {name} run it too",
+        "to": "{name} அவர்களையும் நிர்வகிக்க அனுமதியுங்கள்",
+        "unread": true
+      },
+      "care.letRun.title": {
+        "en": "Let {name} run it too?",
+        "to": "{name} அவர்களையும் நிர்வகிக்க அனுமதியுங்கள்?",
+        "unread": true
+      },
+      "care.letRun.text": {
+        "en": "{name} can then invite people, take people out and delete this circle, just as you can.",
+        "to": "உங்களைப் போலவே {name} அவர்களாலும் ஆட்களை அழைக்கவும், நீக்கவும் மற்றும் இந்தக் குழுவை அழிக்கவும் முடியும்.",
+        "unread": true
+      },
+      "care.letRun.yes": {
+        "en": "Yes, let {name} run it too",
+        "to": "ஆம், {name} அவர்களையும் நிர்வகிக்க அனுமதியுங்கள்",
+        "unread": true
+      },
+      "care.letRun.no": {
+        "en": "Not now",
+        "to": "இப்போது வேண்டாம்",
+        "unread": true
+      },
+      "care.stopRunning.open": {
+        "en": "{name} no longer runs it",
+        "to": "{name} அவர்கள் இனி நிர்வகிக்க மாட்டார்கள்",
+        "unread": true
+      },
+      "care.stopRunning.title": {
+        "en": "{name} no longer runs it",
+        "to": "{name} அவர்கள் இனி நிர்வகிக்க மாட்டார்கள்",
+        "unread": true
+      },
+      "care.stopRunning.text": {
+        "en": "{name} stays in the circle. Invitations and private links from {name} stop working.",
+        "to": "{name} அவர்கள் குழுவில் இருப்பார்கள். ஆனால் {name} அவர்கள் அனுப்பிய அழைப்புகளும் பிரைவேட் லிங்க்குகளும் இனி வேலை செய்யாது.",
+        "unread": true
+      },
+      "care.stopRunning.yes": {
+        "en": "Yes",
+        "to": "ஆம்",
+        "unread": true
+      },
+      "care.stopRunning.no": {
+        "en": "No, leave it",
+        "to": "வேண்டாம், அப்படியே இருக்கட்டும்",
+        "unread": true
+      },
+      "care.takeOut.open": {
+        "en": "Take {name} out",
+        "to": "{name} அவர்களை நீக்குங்கள்",
+        "unread": true
+      },
+      "care.takeOut.title": {
+        "en": "Take {name} out of {circle}?",
+        "to": "{name} அவர்களை {circle} குழுவிலிருந்து நீக்க வேண்டுமா?",
+        "unread": true
+      },
+      "care.takeOut.text": {
+        "en": "From then on {name} sees nothing here. What {name} told and shared here stays.",
+        "to": "அதன் பிறகு {name} அவர்களுக்கு இங்கே எதுவும் தெரியாது. ஆனால் {name} அவர்கள் இங்கே சொன்ன மற்றும் பகிர்ந்த விஷயங்கள் அப்படியே இருக்கும்.",
+        "unread": true
+      },
+      "care.takeOut.yes": {
+        "en": "Yes, take {name} out",
+        "to": "ஆம், {name} அவர்களை நீக்குங்கள்",
+        "unread": true
+      },
+      "care.takeOut.no": {
+        "en": "No, {name} stays",
+        "to": "வேண்டாம், {name} அவர்கள் இருக்கட்டும்",
+        "unread": true
+      },
+      "care.leave.open": {
+        "en": "Leave this circle",
+        "to": "இந்தக் குழுவிலிருந்து வெளியேறுங்கள்",
+        "unread": true
+      },
+      "care.leave.title": {
+        "en": "Leave {circle}?",
+        "to": "{circle} குழுவிலிருந்து வெளியேற வேண்டுமா?",
+        "unread": true
+      },
+      "care.leave.text": {
+        "en": "You see nothing here any more. What you told and shared stays. To come back, somebody has to invite you again.",
+        "to": "உங்களுக்கு இனி இங்கே எதுவும் தெரியாது. நீங்கள் சொன்ன மற்றும் பகிர்ந்த விஷயங்கள் அப்படியே இருக்கும். மீண்டும் வர வேண்டுமானால், யாராவது உங்களை மீண்டும் அழைக்க வேண்டும்.",
+        "unread": true
+      },
+      "care.leave.yes": {
+        "en": "Yes, leave",
+        "to": "ஆம், வெளியேறுங்கள்",
+        "unread": true
+      },
+      "care.leave.no": {
+        "en": "No, stay",
+        "to": "வேண்டாம், நான் இருக்கிறேன்",
+        "unread": true
+      },
+      "care.leave.left": {
+        "en": "You have left {circle}.",
+        "to": "நீங்கள் {circle} குழுவிலிருந்து வெளியேறிவிட்டீர்கள்.",
+        "unread": true
+      },
+      "care.invited.title": {
+        "en": "Invited, not joined yet",
+        "to": "அழைப்பு விடுக்கப்பட்டது, இன்னும் சேரவில்லை",
+        "unread": true
+      },
+      "care.invited.until": {
+        "en": "Until {date}",
+        "to": "{date} வரை",
+        "unread": true
+      },
+      "care.invited.takeBack": {
+        "en": "Take the invitation back",
+        "to": "அழைப்பைத் திரும்பப் பெறுங்கள்",
+        "unread": true
+      },
+      "care.invited.done": {
+        "en": "Done. The link no longer works.",
+        "to": "முடிந்தது. அந்த லிங்க் இனி வேலை செய்யாது.",
+        "unread": true
+      },
+      "care.name.label": {
+        "en": "Name of this circle",
+        "to": "இந்தக் குழுவின் பெயர்",
+        "unread": true
+      },
+      "care.name.save": {
+        "en": "Save",
+        "to": "சேமிக்கவும்",
+        "unread": true
+      },
+      "care.working": {
+        "en": "One moment…",
+        "to": "ஒரு நிமிடம் காத்திருங்கள்…",
+        "unread": true
+      },
+      "care.done": {
+        "en": "Done.",
+        "to": "முடிந்தது.",
+        "unread": true
+      },
+      "care.trouble.nobody_else_runs": {
+        "en": "Nobody else runs this circle. Let somebody else run it first, or delete it.",
+        "to": "இந்தக் குழுவை நிர்வகிக்க வேறு யாரும் இல்லை. முதலில் வேறொருவரை நிர்வகிக்க அனுமதியுங்கள், அல்லது இதை அழித்துவிடுங்கள்.",
+        "unread": true
+      },
+      "care.trouble.five_run_it": {
+        "en": "Five people run this circle already. There can't be more.",
+        "to": "ஐந்து பேர் ஏற்கனவே இந்தக் குழுவை நிர்வகிக்கிறார்கள். அதற்கு மேல் முடியாது.",
+        "unread": true
+      },
+      "care.trouble.not_joined": {
+        "en": "Only somebody who has joined can run a circle.",
+        "to": "குழுவில் சேர்ந்தவர்கள் மட்டுமே அதை நிர்வகிக்க முடியும்.",
+        "unread": true
+      },
+      "care.trouble.offline": {
+        "en": "No connection. Please try again once you are online.",
+        "to": "இணைய இணைப்பு இல்லை. தயவுசெய்து ஆன்லைனில் வந்த பிறகு மீண்டும் முயற்சிக்கவும்.",
+        "unread": true
+      },
+      "care.trouble.signed_out": {
+        "en": "You were signed out. Please load this page again.",
+        "to": "நீங்கள் வெளியேற்றப்பட்டீர்கள். தயவுசெய்து இந்தப் பக்கத்தை மீண்டும் ஏற்றவும்.",
+        "unread": true
+      },
+      "care.trouble.not_found": {
+        "en": "That isn't possible here any more.",
+        "to": "இங்கே இது இனி சாத்தியமில்லை.",
+        "unread": true
+      },
+      "care.trouble.failed": {
+        "en": "That didn't work. Please try again in a moment.",
+        "to": "இது வேலை செய்யவில்லை. தயவுசெய்து சிறிது நேரம் கழித்து மீண்டும் முயற்சிக்கவும்.",
+        "unread": true
+      },
+      "deleteMine.yes": {
+        "en": "Yes, delete it",
+        "to": "ஆம், இதை அழித்துவிடுங்கள்",
+        "unread": true
+      },
+      "deleteMine.no": {
+        "en": "No, keep it",
+        "to": "வேண்டாம், இதை வைத்திருங்கள்",
+        "unread": true
+      },
+      "ourWords.hear": {
+        "en": "Hear it",
+        "to": "கேளுங்கள்",
+        "unread": true
+      },
+      "ourWords.trouble.offline": {
+        "en": "No connection. Please try again once you are online.",
+        "to": "இணைய இணைப்பு இல்லை. தயவுசெய்து ஆன்லைனில் வந்த பிறகு மீண்டும் முயற்சிக்கவும்.",
+        "unread": true
+      },
+      "ourWords.trouble.signed_out": {
+        "en": "You were signed out. Please load this page again.",
+        "to": "நீங்கள் வெளியேற்றப்பட்டீர்கள். தயவுசெய்து இந்தப் பக்கத்தை மீண்டும் ஏற்றவும்.",
+        "unread": true
+      },
+      "ourWords.trouble.not_found": {
+        "en": "That isn't possible here any more.",
+        "to": "இங்கே இது இனி சாத்தியமில்லை.",
+        "unread": true
+      },
+      "ourWords.trouble.failed": {
+        "en": "That didn't work. Please try again in a moment.",
+        "to": "இது வேலை செய்யவில்லை. தயவுசெய்து சிறிது நேரம் கழித்து மீண்டும் முயற்சிக்கவும்.",
+        "unread": true
+      },
+      "privateLink.no": {
+        "en": "No, leave it",
+        "to": "வேண்டாம், அப்படியே இருக்கட்டும்",
+        "unread": true
+      },
+      "privateLink.done": {
+        "en": "Done. The link no longer works.",
+        "to": "முடிந்தது. அந்த லிங்க் இனி வேலை செய்யாது.",
+        "unread": true
+      },
+      "privateLink.trouble.offline": {
+        "en": "No connection. Please try again once you are online.",
+        "to": "இணைய இணைப்பு இல்லை. தயவுசெய்து ஆன்லைனில் வந்த பிறகு மீண்டும் முயற்சிக்கவும்.",
+        "unread": true
+      },
+      "privateLink.trouble.signed_out": {
+        "en": "You were signed out. Please load this page again.",
+        "to": "நீங்கள் வெளியேற்றப்பட்டீர்கள். தயவுசெய்து இந்தப் பக்கத்தை மீண்டும் ஏற்றவும்.",
+        "unread": true
+      },
+      "privateLink.trouble.not_found": {
+        "en": "That isn't possible here any more.",
+        "to": "இங்கே இது இனி சாத்தியமில்லை.",
+        "unread": true
+      },
+      "privateLink.trouble.failed": {
+        "en": "That didn't work. Please try again in a moment.",
+        "to": "இது வேலை செய்யவில்லை. தயவுசெய்து சிறிது நேரம் கழித்து மீண்டும் முயற்சிக்கவும்.",
+        "unread": true
+      },
+      "puppets.trouble.offline": {
+        "en": "No connection. Please try again once you are online.",
+        "to": "இணைய இணைப்பு இல்லை. தயவுசெய்து ஆன்லைனில் வந்த பிறகு மீண்டும் முயற்சிக்கவும்.",
+        "unread": true
+      },
+      "puppets.trouble.signed_out": {
+        "en": "You were signed out. Please load this page again.",
+        "to": "நீங்கள் வெளியேற்றப்பட்டீர்கள். தயவுசெய்து இந்தப் பக்கத்தை மீண்டும் ஏற்றவும்.",
+        "unread": true
+      },
+      "puppets.trouble.not_found": {
+        "en": "That isn't possible here any more.",
+        "to": "இங்கே இது இனி சாத்தியமில்லை.",
+        "unread": true
+      },
+      "puppets.trouble.failed": {
+        "en": "That didn't work. Please try again in a moment.",
+        "to": "இது வேலை செய்யவில்லை. தயவுசெய்து சிறிது நேரம் கழித்து மீண்டும் முயற்சிக்கவும்.",
+        "unread": true
+      },
+      "sayTo.invite": {
+        "en": "Invite {name}",
+        "to": "{name} அவர்களை அழையுங்கள்",
+        "unread": true
+      },
+      "sayTo.idle": {
+        "en": "Press and talk",
+        "to": "அழுத்திப் பேசுங்கள்",
+        "unread": true
+      },
+      "sayTo.send": {
+        "en": "Send it to {name}",
+        "to": "{name} அவர்களுக்கு அனுப்புங்கள்",
+        "unread": true
+      },
+      "sayTo.sending": {
+        "en": "Sending…",
+        "to": "அனுப்பப்படுகிறது…",
+        "unread": true
+      },
+      "sayTo.trouble.offline": {
+        "en": "No connection. What you said is still here.",
+        "to": "இணைய இணைப்பு இல்லை. நீங்கள் சொன்னது இன்னும் இங்கே உள்ளது.",
+        "unread": true
+      },
+      "sayTo.trouble.check_needed": {
+        "en": "One thing first.",
+        "to": "முதலில் ஒரு விஷயம்.",
+        "unread": true
+      },
+      "sayTo.trouble.too_many_files": {
+        "en": "You have sent as much as one can in a day. Try again tomorrow, or write it instead.",
+        "to": "ஒரு நாளில் அனுப்பக்கூடிய அளவுக்கு நீங்கள் அனுப்பிவிட்டீர்கள். நாளை மீண்டும் முயற்சி செய்யுங்கள், அல்லது அதற்குப் பதிலாக எழுதுங்கள்.",
+        "unread": true
+      },
+      "sayTo.trouble.storage_full": {
+        "en": "There is no more room for your recordings. Delete one first, or write it instead.",
+        "to": "உங்கள் பதிவுகளைச் சேமிக்க இடம் இல்லை. முதலில் ஒன்றை நீக்குங்கள், அல்லது அதற்குப் பதிலாக எழுதவும்.",
+        "unread": true
+      },
+      "sayTo.trouble.too_long": {
+        "en": "That is too long to share. Please record a shorter one.",
+        "to": "பகிர்வதற்கு இது மிக நீளமாக உள்ளது. தயவுசெய்து சிறியதாகப் பதிவு செய்யுங்கள்.",
+        "unread": true
+      },
+      "toOne.invite": {
+        "en": "Invite {name}",
+        "to": "{name} அவர்களை அழையுங்கள்",
+        "unread": true
+      },
+      "toOne.send": {
+        "en": "Send it to {name}",
+        "to": "{name} அவர்களுக்கு அனுப்புங்கள்",
+        "unread": true
+      },
+      "toOne.has": {
+        "en": "{name} has it",
+        "to": "{name} அவர்களிடம் இது இருக்கிறது",
+        "unread": true
+      },
+      "toOne.notAnswered": {
+        "en": "That didn't work. Please try again in a moment.",
+        "to": "இது வேலை செய்யவில்லை. தயவுசெய்து சிறிது நேரம் கழித்து மீண்டும் முயற்சிக்கவும்.",
+        "unread": true
       }
     },
     "by": [
@@ -3622,16 +4523,24 @@
         "en": "Please choose yes or no first.",
         "to": null
       },
+      "answer.beingChecked.title": {
+        "en": "Not just yet",
+        "to": null
+      },
+      "answer.beingChecked.text": {
+        "en": "The question is being checked once more. It comes by itself in a moment.",
+        "to": null
+      },
       "invite.once": {
         "en": "It works for one person. Whoever has it can join, so send it only to them.",
         "to": null
       },
-      "tell.aiKnown": {
-        "en": "What you said about AI before counts here too.",
-        "to": null
-      },
       "tell.trouble.being_checked": {
         "en": "What you told before is still being checked. You can send this after that.",
+        "to": null
+      },
+      "tell.aiKnown": {
+        "en": "What you said about AI before counts here too.",
         "to": null
       },
       "tell.check.checking": {
@@ -3646,8 +4555,844 @@
         "en": "This stays with you. We weren't sure that it is safe to share.",
         "to": null
       },
+      "tell.check.disputed": {
+        "en": "A person will look at it. Until then it stays with you.",
+        "to": null
+      },
       "tell.check.too_long": {
         "en": "Your story is safe with us. It is longer than we can share for now, so your family can't hear it yet.",
+        "to": null
+      },
+      "children.trouble.guardian": {
+        "en": "Say first that you are the parent or guardian.",
+        "to": null
+      },
+      "children.trouble.not_allowed_yet": {
+        "en": "The page is there, but your yes to a circle did not arrive. Please say it again.",
+        "to": null
+      },
+      "children.trouble.not_only_parent": {
+        "en": "Somebody else looks after this child too, so it can't be removed.",
+        "to": null
+      },
+      "children.trouble.full": {
+        "en": "You have added as many children as one can. Remove one first.",
+        "to": null
+      },
+      "children.open": {
+        "en": "Your children",
+        "to": null
+      },
+      "children.title": {
+        "en": "Your children",
+        "to": null
+      },
+      "children.text": {
+        "en": "Only you see this page.",
+        "to": null
+      },
+      "children.none": {
+        "en": "You have added no child yet.",
+        "to": null
+      },
+      "children.add": {
+        "en": "Add a child",
+        "to": null
+      },
+      "children.noHome": {
+        "en": "Only somebody who runs a circle can add a child.",
+        "to": null
+      },
+      "children.nameHint": {
+        "en": "What you call them at home. Please don't give their full name.",
+        "to": null
+      },
+      "children.circles": {
+        "en": "Who may see them?",
+        "to": null
+      },
+      "children.circlesHint": {
+        "en": "Everybody in a chosen circle will see the nickname. For things that only you should see, or only you and the other parent, make a small circle of your own. You can change this later.",
+        "to": null
+      },
+      "children.circlesNone": {
+        "en": "Only you see them for now.",
+        "to": null
+      },
+      "children.guardian": {
+        "en": "I am the parent or guardian of this child.",
+        "to": null
+      },
+      "children.make": {
+        "en": "Add this child",
+        "to": null
+      },
+      "children.remove": {
+        "en": "Remove this child",
+        "to": null
+      },
+      "children.sure.title": {
+        "en": "Remove {name}?",
+        "to": null
+      },
+      "children.sure.goes": {
+        "en": "The nickname, the age and the stories you chose for them go for good.",
+        "to": null
+      },
+      "children.sure.stays": {
+        "en": "What you shared for them stays yours, without their nickname.",
+        "to": null
+      },
+      "children.sure.yes": {
+        "en": "Yes, remove",
+        "to": null
+      },
+      "children.sure.no": {
+        "en": "No, keep",
+        "to": null
+      },
+      "children.removed.title": {
+        "en": "{name} is removed",
+        "to": null
+      },
+      "children.removed.text": {
+        "en": "The nickname, the age and the stories you chose for them are gone. What you shared for them stays yours, without their nickname.",
+        "to": null
+      },
+      "children.isFor": {
+        "en": "Is it for a child?",
+        "to": null
+      },
+      "children.reads": {
+        "en": "Whoever gets it reads the nickname {name}. It waits ten minutes before it opens, and you can stop it.",
+        "to": null
+      },
+      "circle.children": {
+        "en": "Children",
+        "to": null
+      },
+      "thing.nothingForYou": {
+        "en": "There is nothing here for you to open yet.",
+        "to": null
+      },
+      "lend.text": {
+        "en": "AI can read an old tale in a copy of your voice, for the people in a circle you choose. You decide, and you can take it back.",
+        "to": null
+      },
+      "lend.agree": {
+        "en": "What you agree to",
+        "to": null
+      },
+      "lend.promises.this_is_my_own_voice": {
+        "en": "This is my own voice, and nobody else speaks in the recording.",
+        "to": null
+      },
+      "lend.promises.i_am_an_adult": {
+        "en": "I am 18 or older.",
+        "to": null
+      },
+      "lend.promises.reads_our_tales_and_my_stories": {
+        "en": "It reads only the tales on our shelf, and my own stories when I ask for that. Nobody can type words for it to say.",
+        "to": null
+      },
+      "lend.promises.only_in_the_circles_i_chose": {
+        "en": "It is used only in the circles I chose.",
+        "to": null
+      },
+      "lend.promises.sample_goes_to_sarvam_each_time": {
+        "en": "My recording goes to Sarvam, the company whose AI makes the copy, each time something is read in my voice. We don't know yet how long they keep it.",
+        "to": null
+      },
+      "lend.promises.always_labelled_as_a_copy": {
+        "en": "Whoever listens always sees that AI made it, and that I never recorded it.",
+        "to": null
+      },
+      "lend.promises.a_no_deletes_everything": {
+        "en": "I can take it back at any time. Then my recording is deleted here, and everything that was read in my voice.",
+        "to": null
+      },
+      "lend.yes": {
+        "en": "Yes, all of this is true, and I agree",
+        "to": null
+      },
+      "lend.go": {
+        "en": "Lend my voice",
+        "to": null
+      },
+      "lend.change": {
+        "en": "Save the change",
+        "to": null
+      },
+      "lend.lentIn": {
+        "en": "Your voice is lent in {names}",
+        "to": null
+      },
+      "lend.takeBack": {
+        "en": "Take my voice back",
+        "to": null
+      },
+      "lend.sure.title": {
+        "en": "Take your voice back?",
+        "to": null
+      },
+      "lend.sure.text": {
+        "en": "Your recording is deleted, and everything that was read in your voice, for everybody. It works at once.",
+        "to": null
+      },
+      "lend.sure.yes": {
+        "en": "Yes, take it back",
+        "to": null
+      },
+      "lend.sure.no": {
+        "en": "No, leave it",
+        "to": null
+      },
+      "lend.takenBack": {
+        "en": "Your voice is yours alone again. The recording and everything that was read in it are deleted.",
+        "to": null
+      },
+      "aloud.confirm.title": {
+        "en": "Is this really {name}?",
+        "to": null
+      },
+      "aloud.confirm.text": {
+        "en": "Somebody has joined in the place that was kept for {name}. If you say yes, what is private between you two is open to them. Nobody is told what you say.",
+        "to": null
+      },
+      "aloud.confirm.yes": {
+        "en": "Yes, that's {name}",
+        "to": null
+      },
+      "aloud.confirm.no": {
+        "en": "No, that isn't {name}",
+        "to": null
+      },
+      "aloud.inStandard": {
+        "en": "That voice isn't lent here any more, so it comes in a standard voice.",
+        "to": null
+      },
+      "aloud.made.copied": {
+        "en": "Made by AI in a copy of {name}'s voice. {name} never recorded this.",
+        "to": null
+      },
+      "aloud.made.yours": {
+        "en": "Made by AI in a copy of your voice. You never recorded this.",
+        "to": null
+      },
+      "aloud.made.standard": {
+        "en": "Read by AI in a standard voice. It is nobody in your family.",
+        "to": null
+      },
+      "me.check.checking": {
+        "en": "Your name and city are being checked. Until then, others see the ones from before.",
+        "to": null
+      },
+      "me.check.waiting": {
+        "en": "We can't check your name and city right now. Until we could, others see the ones from before.",
+        "to": null
+      },
+      "me.check.held": {
+        "en": "Others go on seeing your name and city from before. We weren't sure that the new ones are safe to show.",
+        "to": null
+      },
+      "me.check.disputed": {
+        "en": "A person will look at the new ones. Until then, others see the ones from before.",
+        "to": null
+      },
+      "me.check.too_long": {
+        "en": "That is too long to show.",
+        "to": null
+      },
+      "me.ai": {
+        "en": "May AI write down and translate what you say?",
+        "to": null
+      },
+      "me.aiNote": {
+        "en": "You can change this at any time. Your family hears you either way.",
+        "to": null
+      },
+      "me.aiSure.title": {
+        "en": "Stop AI, and delete what it made?",
+        "to": null
+      },
+      "me.aiSure.goes": {
+        "en": "What AI made of what you said goes at once: the written words, the translations and the puppet shows.",
+        "to": null
+      },
+      "me.aiSure.stays": {
+        "en": "Your recordings stay.",
+        "to": null
+      },
+      "me.aiSure.yes": {
+        "en": "Yes, stop and delete it",
+        "to": null
+      },
+      "me.aiSure.no": {
+        "en": "No, leave it as it is",
+        "to": null
+      },
+      "post.now.note": {
+        "en": "It is there as soon as it is checked.",
+        "to": null
+      },
+      "post.trouble.child_not_allowed": {
+        "en": "Not everybody who decides for this child has said yes yet.",
+        "to": null
+      },
+      "post.trouble.without_children": {
+        "en": "One of these is a circle without children.",
+        "to": null
+      },
+      "post.shared.title.held": {
+        "en": "Only you see it for now",
+        "to": null
+      },
+      "post.mayWe": {
+        "en": "May AI read and hear what you share, to write it down? You can take this back at any time.",
+        "to": null
+      },
+      "post.yes": {
+        "en": "Yes, it may",
+        "to": null
+      },
+      "post.nowForChild": {
+        "en": "It opens in ten minutes.",
+        "to": null
+      },
+      "post.agree": {
+        "en": "I agree. Share it",
+        "to": null
+      },
+      "mine.trouble.look_again": {
+        "en": "Something has changed. Please look once more.",
+        "to": null
+      },
+      "mine.trouble.check_needed": {
+        "en": "Share something new once, and agree there first. Then you can change this.",
+        "to": null
+      },
+      "mine.trouble.child_not_allowed": {
+        "en": "That child may not be seen everywhere this is shared yet.",
+        "to": null
+      },
+      "mine.translation.not_allowed": {
+        "en": "Whoever wrote it doesn't want AI to read it.",
+        "to": null
+      },
+      "shelf.trouble.not_for_children": {
+        "en": "This story can't go to a child. It has to be told aloud, you have to know the voice, and it has to be gentle.",
+        "to": null
+      },
+      "shelf.trouble.look_again": {
+        "en": "It has just changed. Please listen to it again.",
+        "to": null
+      },
+      "shelf.chooseOne": {
+        "en": "Put it on a child's shelf",
+        "to": null
+      },
+      "shelf.exactly": {
+        "en": "This is exactly what {name} gets. Please listen to all of it first. Then you can put it on the shelf.",
+        "to": null
+      },
+      "shelf.changed": {
+        "en": "It has changed. {name} can only hear it once you have looked at it again.",
+        "to": null
+      },
+      "view.before.text": {
+        "en": "{name} sees only the shelf, and can do nothing else here. You need your password or passkey to come back.",
+        "to": null
+      },
+      "view.before.howLong.title": {
+        "en": "For how long?",
+        "to": null
+      },
+      "view.before.howLong.limits.10_minutes": {
+        "en": "10 minutes",
+        "to": null
+      },
+      "view.before.howLong.limits.20_minutes": {
+        "en": "20 minutes",
+        "to": null
+      },
+      "view.before.howLong.limits.30_minutes": {
+        "en": "30 minutes",
+        "to": null
+      },
+      "view.before.howLong.limits.no_limit": {
+        "en": "No limit",
+        "to": null
+      },
+      "view.before.howLong.means": {
+        "en": "After that nothing more opens, but a story that is playing may come to its end. For more time you need your password or passkey.",
+        "to": null
+      },
+      "view.trouble.way_in_needed": {
+        "en": "You have no password and no passkey yet, so you could not come back. Please add one first.",
+        "to": null
+      },
+      "time.who.only_me": {
+        "en": "Only you have this",
+        "to": null
+      },
+      "time.who.not_yet": {
+        "en": "Nobody else sees it yet",
+        "to": null
+      },
+      "time.who.shared": {
+        "en": "In {names}",
+        "to": null
+      },
+      "time.who.left": {
+        "en": "Shared with others",
+        "to": null
+      },
+      "memory.forYou": {
+        "en": "Only you will have it. If you want to share it later, you first see who would get it.",
+        "to": null
+      },
+      "tag.trouble.without_children": {
+        "en": "This is a circle without children.",
+        "to": null
+      },
+      "tag.trouble.child_not_allowed": {
+        "en": "That child may not be seen in this circle yet. It needs a yes from everybody who looks after them.",
+        "to": null
+      },
+      "tag.reads": {
+        "en": "Nobody here knows the nickname {name} yet. After your yes, everybody in this circle reads it.",
+        "to": null
+      },
+      "tag.allow": {
+        "en": "Yes, {name} may be seen here",
+        "to": null
+      },
+      "tag.wrong": {
+        "en": "Something is wrong with what they are called here",
+        "to": null
+      },
+      "tag.takeOff.open": {
+        "en": "Take it off",
+        "to": null
+      },
+      "tag.takeOff.title": {
+        "en": "Take off what {name} is called here?",
+        "to": null
+      },
+      "tag.takeOff.text": {
+        "en": "It goes at once, for everybody in this circle. They can say anew who they are.",
+        "to": null
+      },
+      "tag.takeOff.yes": {
+        "en": "Yes, take it off",
+        "to": null
+      },
+      "tag.takeOff.no": {
+        "en": "No, leave it",
+        "to": null
+      },
+      "tag.takeOff.done": {
+        "en": "It is taken off.",
+        "to": null
+      },
+      "tag.takeOff.trouble.offline": {
+        "en": "No connection. Please try again once you are online.",
+        "to": null
+      },
+      "tag.takeOff.trouble.signed_out": {
+        "en": "You were signed out. Please load this page again.",
+        "to": null
+      },
+      "tag.takeOff.trouble.not_found": {
+        "en": "It isn't there any more.",
+        "to": null
+      },
+      "tag.takeOff.trouble.failed": {
+        "en": "That didn't work. Please try again in a moment.",
+        "to": null
+      },
+      "ask.trouble.kept_back": {
+        "en": "Your child is no longer shown in that circle, so this question stays yours alone. Please ask it anew.",
+        "to": null
+      },
+      "ask.trouble.child_not_allowed": {
+        "en": "Not everybody who decides for this child has said yes yet.",
+        "to": null
+      },
+      "ask.trouble.without_children": {
+        "en": "This is a circle without children.",
+        "to": null
+      },
+      "ask.agree": {
+        "en": "I agree. Send it",
+        "to": null
+      },
+      "ask.checkFirst": {
+        "en": "Before your family sees or hears anything you share, an AI checks it for harmful things. This happens even if you say no to AI for everything else. Then a recording is written down only for this check, and the words are thrown away.",
+        "to": null
+      },
+      "sent.once": {
+        "en": "It works once, for a week. Whoever has it can answer, so send it only to them.",
+        "to": null
+      },
+      "sent.check.checking": {
+        "en": "It is being checked. The link works as soon as that is done.",
+        "to": null
+      },
+      "sent.check.waiting": {
+        "en": "We can't check it right now. The link works as soon as we could.",
+        "to": null
+      },
+      "sent.check.held": {
+        "en": "This stays with you. We weren't sure that it is safe to share, so the link won't work.",
+        "to": null
+      },
+      "sent.check.disputed": {
+        "en": "A person will look at it. Until then the link won't work.",
+        "to": null
+      },
+      "sent.check.too_long": {
+        "en": "It is kept, but too long to share.",
+        "to": null
+      },
+      "listen.confirm.title": {
+        "en": "Is this really {name}?",
+        "to": null
+      },
+      "listen.confirm.text": {
+        "en": "Only you can hear this story now. If you say yes, everybody in the circle can.",
+        "to": null
+      },
+      "listen.confirm.yes": {
+        "en": "Yes, that's {name}",
+        "to": null
+      },
+      "listen.confirm.typed.title": {
+        "en": "Did {name} write this?",
+        "to": null
+      },
+      "listen.confirm.typed.yes": {
+        "en": "Yes, {name} wrote this",
+        "to": null
+      },
+      "listen.confirm.saving": {
+        "en": "One moment…",
+        "to": null
+      },
+      "listen.confirm.done": {
+        "en": "Everybody in the circle can hear this story.",
+        "to": null
+      },
+      "check.checking": {
+        "en": "It is being checked. Others see it as soon as that is done.",
+        "to": null
+      },
+      "check.waiting": {
+        "en": "We can't check it right now. Others see it as soon as we could.",
+        "to": null
+      },
+      "check.held": {
+        "en": "This stays with you. We weren't sure that it is safe to share.",
+        "to": null
+      },
+      "check.disputed": {
+        "en": "A person will look at it. Until then it stays with you.",
+        "to": null
+      },
+      "check.too_long": {
+        "en": "It is kept, but too long to share for now.",
+        "to": null
+      },
+      "safety.harm.sexual": {
+        "en": "Something sexual",
+        "to": null
+      },
+      "safety.harm.child_sexual": {
+        "en": "Something sexual with a child",
+        "to": null
+      },
+      "safety.harm.intimate": {
+        "en": "A private picture or recording",
+        "to": null
+      },
+      "safety.harm.violence": {
+        "en": "Violence",
+        "to": null
+      },
+      "safety.harm.threats": {
+        "en": "A threat",
+        "to": null
+      },
+      "safety.harm.self_harm": {
+        "en": "Somebody may hurt themselves",
+        "to": null
+      },
+      "safety.harm.fraud": {
+        "en": "Somebody asks for money or secrets",
+        "to": null
+      },
+      "safety.harm.other": {
+        "en": "Something else",
+        "to": null
+      },
+      "safety.things.post": {
+        "en": "Something that was shared",
+        "to": null
+      },
+      "safety.things.letter": {
+        "en": "A letter",
+        "to": null
+      },
+      "safety.things.memory": {
+        "en": "A memory",
+        "to": null
+      },
+      "safety.things.turn": {
+        "en": "A question, a story or a reply",
+        "to": null
+      },
+      "safety.things.person": {
+        "en": "A name or a picture of somebody",
+        "to": null
+      },
+      "safety.things.circle": {
+        "en": "The name of a circle",
+        "to": null
+      },
+      "safety.things.thread": {
+        "en": "A title",
+        "to": null
+      },
+      "safety.things.tag": {
+        "en": "What somebody is called in a circle",
+        "to": null
+      },
+      "safety.trouble.too_many_tries": {
+        "en": "That is all for today. Please come back tomorrow.",
+        "to": null
+      },
+      "safety.trouble.offline": {
+        "en": "No connection. Please try again.",
+        "to": null
+      },
+      "safety.trouble.signed_out": {
+        "en": "You were signed out. Sign in below, and try again.",
+        "to": null
+      },
+      "safety.trouble.not_found": {
+        "en": "It isn't here any more.",
+        "to": null
+      },
+      "safety.trouble.failed": {
+        "en": "That didn't work. Please try again in a moment.",
+        "to": null
+      },
+      "report.open": {
+        "en": "Something is wrong here",
+        "to": null
+      },
+      "report.openQuestion": {
+        "en": "Something is wrong with this question",
+        "to": null
+      },
+      "report.openStory": {
+        "en": "Something is wrong with this story",
+        "to": null
+      },
+      "report.openName.person": {
+        "en": "Something is wrong with this name or picture",
+        "to": null
+      },
+      "report.openName.circle": {
+        "en": "Something is wrong with the name of this circle",
+        "to": null
+      },
+      "report.openName.thread": {
+        "en": "Something is wrong with this title",
+        "to": null
+      },
+      "report.title": {
+        "en": "What is wrong?",
+        "to": null
+      },
+      "report.text": {
+        "en": "You won't see it any more. We tell nobody that you said so.",
+        "to": null
+      },
+      "report.onlyAnAdmin": {
+        "en": "It then closes for everybody. Only one of the two people who look after Anvaya can open it again.",
+        "to": null
+      },
+      "report.send": {
+        "en": "Send",
+        "to": null
+      },
+      "report.sending": {
+        "en": "Sending…",
+        "to": null
+      },
+      "report.done.title": {
+        "en": "Thank you",
+        "to": null
+      },
+      "report.done.text": {
+        "en": "You won't see it any more.",
+        "to": null
+      },
+      "report.done.closed": {
+        "en": "It is closed for everybody now.",
+        "to": null
+      },
+      "report.done.list": {
+        "en": "You find what you reported on your own page.",
+        "to": null
+      },
+      "report.takeBack": {
+        "en": "Take it back",
+        "to": null
+      },
+      "report.takenBack.title": {
+        "en": "Taken back",
+        "to": null
+      },
+      "report.takenBack.text": {
+        "en": "You see it again as soon as others can.",
+        "to": null
+      },
+      "report.takenBack.closed": {
+        "en": "It stays closed until one of the people who look after Anvaya has decided.",
+        "to": null
+      },
+      "reports.title": {
+        "en": "What you reported",
+        "to": null
+      },
+      "reports.text": {
+        "en": "Only you see this list. What was in it stays hidden from you until you take it back.",
+        "to": null
+      },
+      "reports.none": {
+        "en": "You have reported nothing.",
+        "to": null
+      },
+      "reports.done": {
+        "en": "Taken back.",
+        "to": null
+      },
+      "blocking.title": {
+        "en": "People you blocked",
+        "to": null
+      },
+      "blocking.text": {
+        "en": "Only you see this list.",
+        "to": null
+      },
+      "blocking.none": {
+        "en": "You have blocked nobody.",
+        "to": null
+      },
+      "blocking.who": {
+        "en": "Do you want to block somebody?",
+        "to": null
+      },
+      "blocking.ask": {
+        "en": "Block {name}?",
+        "to": null
+      },
+      "blocking.means": {
+        "en": "They won't be told. You still share a circle, and won't see their picture or what they share there.",
+        "to": null
+      },
+      "blocking.block": {
+        "en": "Block {name}",
+        "to": null
+      },
+      "blocking.keep": {
+        "en": "No, leave it as it is",
+        "to": null
+      },
+      "blocking.unblock": {
+        "en": "Unblock",
+        "to": null
+      },
+      "blocking.unblockThem": {
+        "en": "Unblock {name}",
+        "to": null
+      },
+      "blocking.did.blocked": {
+        "en": "Blocked.",
+        "to": null
+      },
+      "blocking.did.unblocked": {
+        "en": "Unblocked.",
+        "to": null
+      },
+      "openedAgain.title": {
+        "en": "Your account is open again",
+        "to": null
+      },
+      "openedAgain.text": {
+        "en": "It was closed for a while. Please look at how one can sign in, and take away what isn't yours.",
+        "to": null
+      },
+      "openedAgain.look": {
+        "en": "Look at it now",
+        "to": null
+      },
+      "dispute.about.sexual": {
+        "en": "It sounded as if it was about something sexual, and we are often wrong about that.",
+        "to": null
+      },
+      "dispute.about.intimate": {
+        "en": "It sounded as if it was about a private picture, and we are often wrong about that.",
+        "to": null
+      },
+      "dispute.about.violence": {
+        "en": "It sounded as if it was about violence, and we are often wrong about that.",
+        "to": null
+      },
+      "dispute.about.threats": {
+        "en": "It sounded as if it was about a threat, and we are often wrong about that.",
+        "to": null
+      },
+      "dispute.about.fraud": {
+        "en": "It sounded as if it was about somebody asking for money or secrets, and we are often wrong about that.",
+        "to": null
+      },
+      "dispute.answered.once": {
+        "en": "Somebody has looked at it, and it stays with you. You can ask once more.",
+        "to": null
+      },
+      "dispute.answered.twice": {
+        "en": "Somebody has looked at it twice, and it stays with you.",
+        "to": null
+      },
+      "dispute.changing": {
+        "en": "If you change it, we look again, but sometimes a person has to look first.",
+        "to": null
+      },
+      "dispute.open": {
+        "en": "Ask a person to look",
+        "to": null
+      },
+      "dispute.title": {
+        "en": "May a person look at it?",
+        "to": null
+      },
+      "dispute.text": {
+        "en": "One of the two people who look after Anvaya then sees or hears this, and nothing else you shared. They also read how often something of yours was held. We tell them whose it is only if a child may be in it, or if the police or a court ask.",
+        "to": null
+      },
+      "dispute.yes": {
+        "en": "Yes, they may",
+        "to": null
+      },
+      "dispute.asking": {
+        "en": "Asking…",
+        "to": null
+      },
+      "dispute.no": {
+        "en": "No, leave it",
         "to": null
       },
       "calm.title": {
@@ -3774,324 +5519,1432 @@
         "en": "That can happen. There is nothing you need to do.",
         "to": null
       },
-      "children.open": {
-        "en": "Your children",
+      "night.title": {
+        "en": "Good night, {name}",
         "to": null
       },
-      "children.title": {
-        "en": "Your children",
+      "night.text": {
+        "en": "The stories are sleeping now.",
         "to": null
       },
-      "children.text": {
-        "en": "Only you see this page.",
+      "night.adult": {
+        "en": "For a grown-up",
         "to": null
       },
-      "children.none": {
-        "en": "You have added no child yet.",
+      "phones.title": {
+        "en": "{name} has your phone now",
         "to": null
       },
-      "children.add": {
-        "en": "Add a child",
+      "phones.until": {
+        "en": "Until {time}",
         "to": null
       },
-      "children.noHome": {
-        "en": "Only somebody who runs a circle can add a child.",
+      "phones.noLimit": {
+        "en": "Without a time limit",
         "to": null
       },
-      "children.nameHint": {
-        "en": "What you call them at home. Please don't give their full name.",
+      "phones.end": {
+        "en": "End it now",
         "to": null
       },
-      "children.guardian": {
-        "en": "I am the parent or guardian of this child.",
+      "phones.means": {
+        "en": "If that phone has a connection, it says good night within about 10 seconds. It stops a story too.",
         "to": null
       },
-      "children.make": {
-        "en": "Add this child",
+      "phones.ended": {
+        "en": "It has ended. That phone stays locked until you give your password or passkey there.",
         "to": null
       },
-      "children.remove": {
-        "en": "Remove this child",
+      "phones.trouble.offline": {
+        "en": "No connection. Please try again once you are online.",
         "to": null
       },
-      "children.sure.title": {
-        "en": "Remove {name}?",
+      "phones.trouble.signed_out": {
+        "en": "You were signed out. Please load this page again.",
         "to": null
       },
-      "children.sure.goes": {
-        "en": "The nickname, the age and the stories you chose for them go for good.",
+      "phones.trouble.not_found": {
+        "en": "That isn't possible here any more.",
         "to": null
       },
-      "children.sure.stays": {
-        "en": "What you shared for them stays yours, without their nickname.",
+      "phones.trouble.failed": {
+        "en": "That didn't work. Please try again in a moment.",
         "to": null
       },
-      "children.sure.yes": {
-        "en": "Yes, remove",
+      "places.title": {
+        "en": "Who may see {name}",
         "to": null
       },
-      "children.sure.no": {
-        "en": "No, keep",
+      "places.none": {
+        "en": "Nobody else for now.",
         "to": null
       },
-      "children.removed.title": {
-        "en": "{name} is removed",
+      "places.is.allowed": {
+        "en": "People there see the nickname {name}, and who the parents are. Whoever comes later sees it only after your yes.",
         "to": null
       },
-      "children.removed.text": {
-        "en": "The nickname, the age and the stories you chose for them are gone. What you shared for them stays yours, without their nickname.",
+      "places.is.waits_for_me": {
+        "en": "{who} has said yes. People there see {name} once you say yes too.",
         "to": null
       },
-      "children.isFor": {
-        "en": "Is it for a child?",
+      "places.is.waits_for_other": {
+        "en": "You have said yes. It waits for a yes from {who}.",
         "to": null
       },
-      "children.reads": {
-        "en": "Whoever gets it reads the nickname {name}. It waits ten minutes before it opens, and you can stop it.",
+      "places.is.out": {
+        "en": "Nobody there sees {name}.",
         "to": null
       },
-      "children.trouble.guardian": {
+      "places.is.without_children": {
+        "en": "This is a circle without children.",
+        "to": null
+      },
+      "places.notMine": {
+        "en": "You are not in this circle yourself.",
+        "to": null
+      },
+      "places.allow": {
+        "en": "Yes, in {circle}",
+        "to": null
+      },
+      "places.means": {
+        "en": "After a yes, everybody who is there now sees the nickname, and who the parents are. Whoever comes later sees it only after your yes to them.",
+        "to": null
+      },
+      "places.whose.first.title": {
+        "en": "Who looks after {name}?",
+        "to": null
+      },
+      "places.whose.first.why": {
+        "en": "Others in {circle} see {name} once two people have said whose child this is: both parents, or you and somebody there who knows you.",
+        "to": null
+      },
+      "places.whose.first.both": {
+        "en": "Another parent or guardian and I",
+        "to": null
+      },
+      "places.whose.first.alone": {
+        "en": "I look after {name} alone",
+        "to": null
+      },
+      "places.whose.first.nobodyIsTold": {
+        "en": "Nobody is told which one you choose.",
+        "to": null
+      },
+      "places.whose.first.withMe": {
+        "en": "Another parent or guardian looks after {name} with me",
+        "to": null
+      },
+      "places.whose.other.notThere": {
+        "en": "They aren't in {circle}",
+        "to": null
+      },
+      "places.whose.other.then": {
+        "en": "Then somebody else in {circle} can confirm it.",
+        "to": null
+      },
+      "places.whose.other.thisTime": {
+        "en": "Somebody else in {circle} has to confirm it this time. Who can do it?",
+        "to": null
+      },
+      "places.whose.who.title": {
+        "en": "Who in {circle} can confirm it?",
+        "to": null
+      },
+      "places.whose.who.reads": {
+        "en": "Choose somebody who knows you and {name}. They read the nickname {name}, and are asked whether you are a parent or guardian. Nothing else.",
+        "to": null
+      },
+      "places.whose.who.more": {
+        "en": "Ask somebody else too",
+        "to": null
+      },
+      "places.whose.sure.title": {
+        "en": "Ask {who}?",
+        "to": null
+      },
+      "places.whose.sure.yes": {
+        "en": "Yes, ask {who}",
+        "to": null
+      },
+      "places.whose.sure.no": {
+        "en": "No, not now",
+        "to": null
+      },
+      "places.whose.asked": {
+        "en": "{who} has been asked. Others see {name} there after a yes. If nothing happens, we may look at it.",
+        "to": null
+      },
+      "places.whose.known": {
+        "en": "It is confirmed. Everybody in {circle} can see {name} now.",
+        "to": null
+      },
+      "places.whose.nobody_to_ask": {
+        "en": "Nobody in {circle} can confirm it yet, so others there don't see {name}. You can invite somebody who knows you both.",
+        "to": null
+      },
+      "places.whose.invite": {
+        "en": "Invite somebody",
+        "to": null
+      },
+      "places.whose.from_before": {
+        "en": "Everybody there sees {name} already. If you like, somebody there can say that you are the parent.",
+        "to": null
+      },
+      "places.takeBackYes": {
+        "en": "Take my yes back",
+        "to": null
+      },
+      "places.keepOut": {
+        "en": "Stop showing in {circle}",
+        "to": null
+      },
+      "places.sure.title": {
+        "en": "Stop showing {name} in {circle}?",
+        "to": null
+      },
+      "places.sure.goes": {
+        "en": "People there won't see the nickname any more, or what was posted for {name}. You keep what you posted, and can share it there again if you change your mind. Letters that have arrived and stories that were told stay, without the nickname.",
+        "to": null
+      },
+      "places.sure.yes": {
+        "en": "Yes, stop showing",
+        "to": null
+      },
+      "places.sure.no": {
+        "en": "No, keep showing",
+        "to": null
+      },
+      "places.trouble.offline": {
+        "en": "No connection. Please try again once you are online.",
+        "to": null
+      },
+      "places.trouble.signed_out": {
+        "en": "You were signed out. Please load this page again.",
+        "to": null
+      },
+      "places.trouble.not_found": {
+        "en": "That isn't possible here any more.",
+        "to": null
+      },
+      "places.trouble.failed": {
+        "en": "That didn't work. Please try again in a moment.",
+        "to": null
+      },
+      "places.trouble.without_children": {
+        "en": "That is a circle without children now.",
+        "to": null
+      },
+      "places.trouble.parents_full": {
+        "en": "Two people look after this child already.",
+        "to": null
+      },
+      "places.trouble.last_parent": {
+        "en": "Nobody else looks after this child. You can remove it instead.",
+        "to": null
+      },
+      "places.trouble.asked_enough": {
+        "en": "You have asked enough people in this circle.",
+        "to": null
+      },
+      "parents.title": {
+        "en": "Who looks after them",
+        "to": null
+      },
+      "parents.alone": {
+        "en": "Only you. You can ask one more parent or guardian.",
+        "to": null
+      },
+      "parents.open": {
+        "en": "Ask somebody else",
+        "to": null
+      },
+      "parents.sure.title": {
+        "en": "Ask {who} to look after {name} with you?",
+        "to": null
+      },
+      "parents.sure.asMuch": {
+        "en": "They can then decide as much as you. Once they have said yes, you can't take that back.",
+        "to": null
+      },
+      "parents.sure.circles": {
+        "en": "They also say yes or no to each circle. {name} is shown only where you both say yes.",
+        "to": null
+      },
+      "parents.sure.yes": {
+        "en": "Yes, ask {who}",
+        "to": null
+      },
+      "parents.sure.no": {
+        "en": "No, not now",
+        "to": null
+      },
+      "parents.asked": {
+        "en": "{who} has been asked.",
+        "to": null
+      },
+      "parents.takeBack": {
+        "en": "Take the question back",
+        "to": null
+      },
+      "parents.both": {
+        "en": "You and {who} look after them together.",
+        "to": null
+      },
+      "parents.stepBack": {
+        "en": "Stop looking after them",
+        "to": null
+      },
+      "parents.stepSure.title": {
+        "en": "Stop looking after {name}?",
+        "to": null
+      },
+      "parents.stepSure.goes": {
+        "en": "You then see nothing of this page any more. {name} stays with {who}.",
+        "to": null
+      },
+      "parents.stepSure.yes": {
+        "en": "Yes, stop",
+        "to": null
+      },
+      "parents.stepSure.no": {
+        "en": "No, stay",
+        "to": null
+      },
+      "parents.stopped.title": {
+        "en": "{name} stays with the other parent",
+        "to": null
+      },
+      "parents.stopped.text": {
+        "en": "You no longer see their page.",
+        "to": null
+      },
+      "request.title": {
+        "en": "{who} asks you to look after {name} with them",
+        "to": null
+      },
+      "request.text": {
+        "en": "You then see the page of this child, and both of you decide.",
+        "to": null
+      },
+      "request.circles": {
+        "en": "Where may others see {name}?",
+        "to": null
+      },
+      "request.off": {
+        "en": "In every circle that you leave out, {name} is no longer shown.",
+        "to": null
+      },
+      "request.closed": {
+        "en": "A circle that is closed for now",
+        "to": null
+      },
+      "request.waits": {
+        "en": "Nothing changes in a closed circle until it opens again.",
+        "to": null
+      },
+      "request.yes": {
+        "en": "Yes, I look after them too",
+        "to": null
+      },
+      "request.no": {
+        "en": "No",
+        "to": null
+      },
+      "request.refused": {
+        "en": "That is answered.",
+        "to": null
+      },
+      "request.trouble.offline": {
+        "en": "No connection. Please try again once you are online.",
+        "to": null
+      },
+      "request.trouble.signed_out": {
+        "en": "You were signed out. Please load this page again.",
+        "to": null
+      },
+      "request.trouble.not_found": {
+        "en": "That isn't possible here any more.",
+        "to": null
+      },
+      "request.trouble.failed": {
+        "en": "That didn't work. Please try again in a moment.",
+        "to": null
+      },
+      "request.trouble.guardian": {
         "en": "Say first that you are the parent or guardian.",
         "to": null
       },
-      "children.trouble.full": {
-        "en": "You have added as many children as one can. Remove one first.",
+      "request.trouble.full": {
+        "en": "You look after as many children as one can. Remove one first.",
         "to": null
       },
-      "lend.text": {
-        "en": "AI can read an old tale in a copy of your voice, for the people in a circle you choose. You decide, and you can take it back.",
-        "to": null
-      },
-      "lend.agree": {
-        "en": "What you agree to",
-        "to": null
-      },
-      "lend.promises.this_is_my_own_voice": {
-        "en": "This is my own voice, and nobody else speaks in the recording.",
-        "to": null
-      },
-      "lend.promises.i_am_an_adult": {
-        "en": "I am 18 or older.",
-        "to": null
-      },
-      "lend.promises.reads_our_tales_and_my_stories": {
-        "en": "It reads only the tales on our shelf, and my own stories when I ask for that. Nobody can type words for it to say.",
-        "to": null
-      },
-      "lend.promises.only_in_the_circles_i_chose": {
-        "en": "It is used only in the circles I chose.",
-        "to": null
-      },
-      "lend.promises.sample_goes_to_sarvam_each_time": {
-        "en": "My recording goes to Sarvam, the company whose AI makes the copy, each time something is read in my voice. We don't know yet how long they keep it.",
-        "to": null
-      },
-      "lend.promises.always_labelled_as_a_copy": {
-        "en": "Whoever listens always sees that AI made it, and that I never recorded it.",
-        "to": null
-      },
-      "lend.promises.a_no_deletes_everything": {
-        "en": "I can take it back at any time. Then my recording is deleted here, and everything that was read in my voice.",
-        "to": null
-      },
-      "lend.yes": {
-        "en": "Yes, all of this is true, and I agree",
-        "to": null
-      },
-      "lend.go": {
-        "en": "Lend my voice",
-        "to": null
-      },
-      "lend.change": {
-        "en": "Save the change",
-        "to": null
-      },
-      "lend.lentIn": {
-        "en": "Your voice is lent in {names}",
-        "to": null
-      },
-      "lend.takeBack": {
-        "en": "Take my voice back",
-        "to": null
-      },
-      "lend.sure.title": {
-        "en": "Take your voice back?",
-        "to": null
-      },
-      "lend.sure.text": {
-        "en": "Your recording is deleted, and everything that was read in your voice, for everybody. It works at once.",
-        "to": null
-      },
-      "lend.sure.yes": {
-        "en": "Yes, take it back",
-        "to": null
-      },
-      "lend.sure.no": {
-        "en": "No, leave it",
-        "to": null
-      },
-      "lend.takenBack": {
-        "en": "Your voice is yours alone again. The recording and everything that was read in it are deleted.",
-        "to": null
-      },
-      "aloud.confirm.title": {
-        "en": "Is this really {name}?",
-        "to": null
-      },
-      "aloud.confirm.text": {
-        "en": "Somebody has joined in the place that was kept for {name}. If you say yes, what is private between you two is open to them. Nobody is told what you say.",
-        "to": null
-      },
-      "aloud.confirm.yes": {
-        "en": "Yes, that's {name}",
-        "to": null
-      },
-      "aloud.confirm.no": {
-        "en": "No, that isn't {name}",
-        "to": null
-      },
-      "aloud.inStandard": {
-        "en": "That voice isn't lent here any more, so it comes in a standard voice.",
-        "to": null
-      },
-      "aloud.made.copied": {
-        "en": "Made by AI in a copy of {name}'s voice. {name} never recorded this.",
-        "to": null
-      },
-      "aloud.made.yours": {
-        "en": "Made by AI in a copy of your voice. You never recorded this.",
-        "to": null
-      },
-      "aloud.made.standard": {
-        "en": "Read by AI in a standard voice. It is nobody in your family.",
-        "to": null
-      },
-      "me.check.checking": {
-        "en": "Your name and city are being checked. Until then, others see the ones from before.",
-        "to": null
-      },
-      "me.check.waiting": {
-        "en": "We can't check your name and city right now. Until we could, others see the ones from before.",
-        "to": null
-      },
-      "me.check.held": {
-        "en": "Others go on seeing your name and city from before. We weren't sure that the new ones are safe to show.",
-        "to": null
-      },
-      "me.check.too_long": {
-        "en": "That is too long to show.",
-        "to": null
-      },
-      "me.ai": {
-        "en": "May AI write down and translate what you say?",
-        "to": null
-      },
-      "me.aiNote": {
-        "en": "You can change this at any time. Your family hears you either way.",
-        "to": null
-      },
-      "me.aiSure.title": {
-        "en": "Stop AI, and delete what it made?",
-        "to": null
-      },
-      "me.aiSure.goes": {
-        "en": "What AI made of what you said goes at once: the written words, the translations and the puppet shows.",
-        "to": null
-      },
-      "me.aiSure.stays": {
-        "en": "Your recordings stay.",
-        "to": null
-      },
-      "me.aiSure.yes": {
-        "en": "Yes, stop and delete it",
-        "to": null
-      },
-      "me.aiSure.no": {
-        "en": "No, leave it as it is",
-        "to": null
-      },
-      "post.mayWe": {
-        "en": "May AI read and hear what you share, to write it down? You can take this back at any time.",
-        "to": null
-      },
-      "post.yes": {
-        "en": "Yes, it may",
-        "to": null
-      },
-      "post.now.note": {
-        "en": "It is there as soon as it is checked.",
-        "to": null
-      },
-      "post.nowForChild": {
-        "en": "It opens in ten minutes.",
-        "to": null
-      },
-      "post.agree": {
-        "en": "I agree. Share it",
-        "to": null
-      },
-      "post.shared.title.held": {
-        "en": "Only you see it for now",
-        "to": null
-      },
-      "mine.trouble.look_again": {
+      "request.trouble.look_again": {
         "en": "Something has changed. Please look once more.",
         "to": null
       },
-      "mine.trouble.check_needed": {
-        "en": "Share something new once, and agree there first. Then you can change this.",
+      "whose.title": {
+        "en": "Is {who} a parent or guardian of {name}?",
         "to": null
       },
-      "mine.translation.not_allowed": {
-        "en": "Whoever wrote it doesn't want AI to read it.",
+      "whose.text": {
+        "en": "With your yes, others in {circle} may see the nickname {name}.",
         "to": null
       },
-      "shelf.chooseOne": {
-        "en": "Put it on a child's shelf",
+      "whose.no": {
+        "en": "If you say no or aren't sure, we look at it. We don't tell anybody in your family what you said.",
         "to": null
       },
-      "shelf.exactly": {
-        "en": "This is exactly what {name} gets. Please listen to all of it first. Then you can put it on the shelf.",
+      "whose.once": {
+        "en": "You can't change your answer later.",
         "to": null
       },
-      "shelf.changed": {
-        "en": "It has changed. {name} can only hear it once you have looked at it again.",
+      "whose.yes": {
+        "en": "Yes, {who} is",
         "to": null
       },
-      "shelf.trouble.not_for_children": {
-        "en": "This story can't go to a child. It has to be told aloud, you have to know the voice, and it has to be gentle.",
+      "whose.not": {
+        "en": "No, or I don't know",
         "to": null
       },
-      "shelf.trouble.look_again": {
-        "en": "It has just changed. Please listen to it again.",
+      "whose.thanks": {
+        "en": "Thank you for telling us.",
         "to": null
       },
-      "view.before.text": {
-        "en": "{name} sees only the shelf, and can do nothing else here. You need your password or passkey to come back.",
+      "whose.trouble.offline": {
+        "en": "No connection. Please try again once you are online.",
         "to": null
       },
-      "view.trouble.way_in_needed": {
-        "en": "You have no password and no passkey yet, so you could not come back. Please add one first.",
+      "whose.trouble.signed_out": {
+        "en": "You were signed out. Please load this page again.",
         "to": null
       },
-      "time.who.only_me": {
-        "en": "Only you have this",
+      "whose.trouble.not_found": {
+        "en": "This question is gone.",
         "to": null
       },
-      "time.who.not_yet": {
-        "en": "Nobody else sees it yet",
+      "whose.trouble.failed": {
+        "en": "That didn't work. Please try again in a moment.",
         "to": null
       },
-      "time.who.shared": {
-        "en": "In {names}",
+      "newHere.title": {
+        "en": "{who} is new in {circle}",
         "to": null
       },
-      "time.who.left": {
-        "en": "Shared with others",
+      "newHere.not": {
+        "en": "{who} can't see {name} here yet.",
         "to": null
       },
-      "memory.forYou": {
-        "en": "Only you will have it. If you want to share it later, you first see who would get it.",
+      "newHere.yes": {
+        "en": "Let {who} see {name}",
+        "to": null
+      },
+      "newHere.no": {
+        "en": "Not now",
+        "to": null
+      },
+      "newHere.means": {
+        "en": "{who} then sees the nickname, and what is shared here for {name}.",
+        "to": null
+      },
+      "newHere.isThem": {
+        "en": "Yes, and {who} may see {name}",
+        "to": null
+      },
+      "newHere.isThemOnly": {
+        "en": "Yes, but not {name} yet",
+        "to": null
+      },
+      "newHere.done": {
+        "en": "{who} sees {name} now.",
+        "to": null
+      },
+      "newHere.doneOnceKnown": {
+        "en": "{who} sees {name} once somebody here has said whose child this is.",
+        "to": null
+      },
+      "newHere.waits": {
+        "en": "It still waits for a yes from {others}.",
+        "to": null
+      },
+      "newHere.kept": {
+        "en": "Somebody has joined in the place that was kept for {who}. If you aren't sure, call {who} first. If you say yes, what is private between you two opens to them. Nobody is told what you say.",
+        "to": null
+      },
+      "newHere.is": {
+        "en": "Yes, that's {who}",
+        "to": null
+      },
+      "newHere.isNot": {
+        "en": "No, that isn't {who}",
+        "to": null
+      },
+      "newHere.thanks": {
+        "en": "Thank you.",
+        "to": null
+      },
+      "newHere.closed": {
+        "en": "What is private between you stays closed. Whoever runs this circle can take them out.",
+        "to": null
+      },
+      "newHere.more": {
+        "en": "More people are new",
+        "to": null
+      },
+      "newHere.list": {
+        "en": "Not shown {name} yet: {who}",
+        "to": null
+      },
+      "newHere.notMine": {
+        "en": "Somebody new is in {circle}. {others} decides whether they see {name}. You can stop showing {name} there at any time.",
+        "to": null
+      },
+      "newHere.trouble.offline": {
+        "en": "No connection. Please try again once you are online.",
+        "to": null
+      },
+      "newHere.trouble.signed_out": {
+        "en": "You were signed out. Please load this page again.",
+        "to": null
+      },
+      "newHere.trouble.not_found": {
+        "en": "That isn't possible here any more.",
+        "to": null
+      },
+      "newHere.trouble.failed": {
+        "en": "That didn't work. Please try again in a moment.",
+        "to": null
+      },
+      "newHere.trouble.look_again": {
+        "en": "Something has changed. Please look once more.",
+        "to": null
+      },
+      "notYet.mine": {
+        "en": "You have not said yes to {name} in {circle} yet. Everybody there would see the nickname.",
+        "to": null
+      },
+      "notYet.other": {
+        "en": "In {circle} it waits for a yes from {who}.",
+        "to": null
+      },
+      "notYet.instead": {
+        "en": "You can choose another circle, or share it without the child.",
+        "to": null
+      },
+      "notYet.yes": {
+        "en": "I say yes. Share it",
+        "to": null
+      },
+      "notYet.toChild": {
+        "en": "Go to {name}'s page",
+        "to": null
+      },
+      "deleteCircle.open": {
+        "en": "Delete this circle",
+        "to": null
+      },
+      "deleteCircle.title": {
+        "en": "Delete {circle}?",
+        "to": null
+      },
+      "deleteCircle.goes": {
+        "en": "Everything in it goes at once, for everybody, also what you can't see yourself.",
+        "to": null
+      },
+      "deleteCircle.back": {
+        "en": "For {days} days, everybody who runs it now can bring it back. After that, all of it is deleted for good.",
+        "to": null
+      },
+      "deleteCircle.backAnyTime": {
+        "en": "Everybody who runs it now can bring it back.",
+        "to": null
+      },
+      "deleteCircle.ends": {
+        "en": "These don't come back with it: invitations, questions sent by link, letters on their way, lent voices, and what was shared there for a child.",
+        "to": null
+      },
+      "deleteCircle.keeps": {
+        "en": "Everybody keeps their own posts, and the letters that were sent to them alone.",
+        "to": null
+      },
+      "deleteCircle.name": {
+        "en": "Type {circle} to be sure.",
+        "to": null
+      },
+      "deleteCircle.password": {
+        "en": "Your password",
+        "to": null
+      },
+      "deleteCircle.yes": {
+        "en": "Yes, delete it",
+        "to": null
+      },
+      "deleteCircle.no": {
+        "en": "No, keep it",
+        "to": null
+      },
+      "deleteCircle.done": {
+        "en": "{circle} is deleted",
+        "to": null
+      },
+      "deleteCircle.whereBack": {
+        "en": "You can bring it back on your own page.",
+        "to": null
+      },
+      "deleteCircle.trouble.name": {
+        "en": "That isn't the name of this circle.",
+        "to": null
+      },
+      "deleteCircle.trouble.has_something": {
+        "en": "There is something in this circle. Type its name and show that it is you.",
+        "to": null
+      },
+      "deleteCircle.trouble.wrong": {
+        "en": "That didn't show that it is you. Please try again.",
+        "to": null
+      },
+      "deleteCircle.trouble.no_passkey": {
+        "en": "Your phone gave no passkey. Please try again.",
+        "to": null
+      },
+      "deleteCircle.trouble.too_many_tries": {
+        "en": "That was tried too often. Please wait a while.",
+        "to": null
+      },
+      "deleteCircle.trouble.not_known": {
+        "en": "The connection was lost, so it isn't known yet whether the circle is deleted. Please tap again once you are online, and we look.",
+        "to": null
+      },
+      "deleteCircle.trouble.offline": {
+        "en": "No connection. Nothing has changed.",
+        "to": null
+      },
+      "deleteCircle.trouble.signed_out": {
+        "en": "You were signed out. Please load this page again.",
+        "to": null
+      },
+      "deleteCircle.trouble.not_found": {
+        "en": "That isn't possible here any more.",
+        "to": null
+      },
+      "deleteCircle.trouble.failed": {
+        "en": "That didn't work. Please try again in a moment.",
+        "to": null
+      },
+      "deletedCircles.title": {
+        "en": "Deleted circles",
+        "to": null
+      },
+      "deletedCircles.text": {
+        "en": "You ran these circles, so you can bring them back.",
+        "to": null
+      },
+      "deletedCircles.none": {
+        "en": "There is no deleted circle that you can bring back.",
+        "to": null
+      },
+      "deletedCircles.until": {
+        "en": "Deleted for good on {date}",
+        "to": null
+      },
+      "deletedCircles.bringBack": {
+        "en": "Bring it back",
+        "to": null
+      },
+      "deletedCircles.sure.title": {
+        "en": "Bring {circle} back?",
+        "to": null
+      },
+      "deletedCircles.sure.who": {
+        "en": "Everybody who was in it then is in it again, and finds what was there.",
+        "to": null
+      },
+      "deletedCircles.sure.children": {
+        "en": "A child is shown there only after a new yes from each parent, and then everybody there can see them.",
+        "to": null
+      },
+      "deletedCircles.sure.yes": {
+        "en": "Yes, bring it back",
+        "to": null
+      },
+      "deletedCircles.sure.no": {
+        "en": "No, leave it",
+        "to": null
+      },
+      "deletedCircles.done": {
+        "en": "{circle} is back",
+        "to": null
+      },
+      "deletedCircles.trouble.too_many_circles": {
+        "en": "You are in as many circles as one person can be. Leave one, and then bring this one back.",
+        "to": null
+      },
+      "deletedCircles.trouble.not_known": {
+        "en": "The connection was lost, so it isn't known yet whether the circle is back. If it isn't among your circles once you are online, please try again.",
+        "to": null
+      },
+      "deletedCircles.trouble.signed_out": {
+        "en": "You were signed out. Please load this page again.",
+        "to": null
+      },
+      "deletedCircles.trouble.not_found": {
+        "en": "It can't be brought back any more.",
+        "to": null
+      },
+      "deletedCircles.trouble.failed": {
+        "en": "That didn't work. Please try again in a moment.",
+        "to": null
+      },
+      "takenDown.take.open": {
+        "en": "My child is in this",
+        "to": null
+      },
+      "takenDown.take.stays": {
+        "en": "{name} keeps it, and reads: “Somebody here would rather not have this in the circle.” Not who, and nothing about a child.",
+        "to": null
+      },
+      "takenDown.take.openToRun": {
+        "en": "Take it out of this circle",
+        "to": null
+      },
+      "takenDown.take.staysToRun": {
+        "en": "{name} keeps it, and reads: “Somebody here would rather not have this in the circle.” Not who.",
+        "to": null
+      },
+      "takenDown.take.title": {
+        "en": "Take it out of {circle}?",
+        "to": null
+      },
+      "takenDown.take.goes": {
+        "en": "It goes at once, for everybody in this circle.",
+        "to": null
+      },
+      "takenDown.take.other": {
+        "en": "If it is harmful, please report it instead.",
+        "to": null
+      },
+      "takenDown.take.yes": {
+        "en": "Yes, take it out",
+        "to": null
+      },
+      "takenDown.take.no": {
+        "en": "No, leave it",
+        "to": null
+      },
+      "takenDown.take.done": {
+        "en": "It is out of this circle.",
+        "to": null
+      },
+      "takenDown.take.trouble.offline": {
+        "en": "No connection. Please try again once you are online.",
+        "to": null
+      },
+      "takenDown.take.trouble.signed_out": {
+        "en": "You were signed out. Please load this page again.",
+        "to": null
+      },
+      "takenDown.take.trouble.not_found": {
+        "en": "It isn't there any more.",
+        "to": null
+      },
+      "takenDown.take.trouble.too_many_tries": {
+        "en": "That is as much as one can do in a day. Please try again tomorrow.",
+        "to": null
+      },
+      "takenDown.take.trouble.failed": {
+        "en": "That didn't work. Please try again in a moment.",
+        "to": null
+      },
+      "takenDown.list.title": {
+        "en": "What you took out",
+        "to": null
+      },
+      "takenDown.list.none": {
+        "en": "You have taken nothing out.",
+        "to": null
+      },
+      "takenDown.list.post": {
+        "en": "A post from {name}",
+        "to": null
+      },
+      "takenDown.list.memory": {
+        "en": "A memory from {name}",
+        "to": null
+      },
+      "takenDown.list.asked": {
+        "en": "{name} asks whether it may come back.",
+        "to": null
+      },
+      "takenDown.list.admins": {
+        "en": "Somebody at Anvaya has looked at it. {name} may share it there again.",
+        "to": null
+      },
+      "takenDown.list.allow": {
+        "en": "It may come back",
+        "to": null
+      },
+      "takenDown.list.allowHint": {
+        "en": "{name} can share it there again. Nothing comes back by itself.",
+        "to": null
+      },
+      "takenDown.list.put": {
+        "en": "All right",
+        "to": null
+      },
+      "takenDown.list.trouble.offline": {
+        "en": "No connection. Please try again once you are online.",
+        "to": null
+      },
+      "takenDown.list.trouble.signed_out": {
+        "en": "You were signed out. Please load this page again.",
+        "to": null
+      },
+      "takenDown.list.trouble.not_found": {
+        "en": "It isn't there any more.",
+        "to": null
+      },
+      "takenDown.list.trouble.too_many_tries": {
+        "en": "That is as much as one can do in a day. Please try again tomorrow.",
+        "to": null
+      },
+      "takenDown.list.trouble.failed": {
+        "en": "That didn't work. Please try again in a moment.",
+        "to": null
+      },
+      "takenDown.mine.title": {
+        "en": "It is not in {circle} any more",
+        "to": null
+      },
+      "takenDown.mine.text": {
+        "en": "Somebody here would rather not have this in the circle. You did nothing wrong, and it stays yours.",
+        "to": null
+      },
+      "takenDown.mine.again": {
+        "en": "You can share it there without the picture, or once they have said yes.",
+        "to": null
+      },
+      "takenDown.mine.againWithout": {
+        "en": "You can share it there once they have said yes.",
+        "to": null
+      },
+      "takenDown.mine.mayReturn": {
+        "en": "You can share it in {circle} again.",
+        "to": null
+      },
+      "takenDown.mine.ask": {
+        "en": "Ask them",
+        "to": null
+      },
+      "takenDown.mine.asked": {
+        "en": "They can read that you asked.",
+        "to": null
+      },
+      "takenDown.mine.askAdmins": {
+        "en": "Ask somebody at Anvaya",
+        "to": null
+      },
+      "takenDown.mine.before": {
+        "en": "One of the two people who look after Anvaya then sees this, and nothing else you shared. You can ask them once.",
+        "to": null
+      },
+      "takenDown.mine.yes": {
+        "en": "Yes, let them see it",
+        "to": null
+      },
+      "takenDown.mine.waiting": {
+        "en": "Somebody will look at it.",
+        "to": null
+      },
+      "takenDown.mine.ended": {
+        "en": "You have changed it since, so nobody will look at it. Put it back as it was to ask again.",
+        "to": null
+      },
+      "takenDown.mine.closed": {
+        "en": "Somebody has looked at it. It stays out until they say yes.",
+        "to": null
+      },
+      "takenDown.mine.trouble.offline": {
+        "en": "No connection. Please try again once you are online.",
+        "to": null
+      },
+      "takenDown.mine.trouble.signed_out": {
+        "en": "You were signed out. Please load this page again.",
+        "to": null
+      },
+      "takenDown.mine.trouble.not_found": {
+        "en": "It isn't there any more.",
+        "to": null
+      },
+      "takenDown.mine.trouble.too_many_tries": {
+        "en": "That is as much as one can do in a day. Please try again tomorrow.",
+        "to": null
+      },
+      "takenDown.mine.trouble.failed": {
+        "en": "That didn't work. Please try again in a moment.",
+        "to": null
+      },
+      "takenDown.mine.trouble.changed": {
+        "en": "You have changed it since. Please put it back as it was, and then ask.",
+        "to": null
+      },
+      "takenDown.refused": {
+        "en": "Somebody here would rather not have this in the circle.",
+        "to": null
+      },
+      "admin.title": {
+        "en": "What waits",
+        "to": null
+      },
+      "admin.none": {
+        "en": "Nothing waits.",
+        "to": null
+      },
+      "admin.older": {
+        "en": "Show more",
+        "to": null
+      },
+      "admin.leave": {
+        "en": "Stop",
+        "to": null
+      },
+      "admin.back": {
+        "en": "Back to what waits",
+        "to": null
+      },
+      "admin.invitation": {
+        "en": "A name in an invitation",
+        "to": null
+      },
+      "admin.why.disputed": {
+        "en": "Whoever shared it asks for a look",
+        "to": null
+      },
+      "admin.why.child": {
+        "en": "A child may be in it",
+        "to": null
+      },
+      "admin.why.reported": {
+        "en": "Somebody reported it",
+        "to": null
+      },
+      "admin.why.order": {
+        "en": "An authority has ordered it",
+        "to": null
+      },
+      "admin.why.taken_down": {
+        "en": "Somebody took it out of one circle, and whoever shared it asks for it back. Nobody reported it",
+        "to": null
+      },
+      "admin.door.title": {
+        "en": "Show that it is you",
+        "to": null
+      },
+      "admin.door.text": {
+        "en": "Everything closes by itself after 15 minutes.",
+        "to": null
+      },
+      "admin.door.over": {
+        "en": "Your 15 minutes are over.",
+        "to": null
+      },
+      "admin.door.password": {
+        "en": "Your password",
+        "to": null
+      },
+      "admin.door.byPhone": {
+        "en": "Your phone asks you.",
+        "to": null
+      },
+      "admin.door.enter": {
+        "en": "Go on",
+        "to": null
+      },
+      "admin.reasons": {
+        "en": "What the check said",
+        "to": null
+      },
+      "admin.noReasons": {
+        "en": "The check gave no reason.",
+        "to": null
+      },
+      "admin.reason.family_life": {
+        "en": "It is about family life",
+        "to": null
+      },
+      "admin.reason.medical": {
+        "en": "It is about health",
+        "to": null
+      },
+      "admin.reason.faith_or_custom": {
+        "en": "It is about faith or a custom",
+        "to": null
+      },
+      "admin.reason.history_or_fiction": {
+        "en": "It is history, or made up",
+        "to": null
+      },
+      "admin.reason.joke_or_anger": {
+        "en": "It is a joke, or said in anger",
+        "to": null
+      },
+      "admin.reason.meant_to_harm": {
+        "en": "It is meant to harm",
+        "to": null
+      },
+      "admin.reason.explicit": {
+        "en": "It shows or says it openly",
+        "to": null
+      },
+      "admin.reason.without_consent": {
+        "en": "Somebody in it may not have agreed",
+        "to": null
+      },
+      "admin.reason.asks_for_money": {
+        "en": "It asks for money",
+        "to": null
+      },
+      "admin.reason.cannot_tell": {
+        "en": "The check can't tell",
+        "to": null
+      },
+      "admin.heldBefore": {
+        "en": "From the same person, held before: {count}",
+        "to": null
+      },
+      "admin.inYourCircle": {
+        "en": "You are in a circle where it was shared.",
+        "to": null
+      },
+      "admin.notYours": {
+        "en": "You can't decide about this one. Please leave it to the other person.",
+        "to": null
+      },
+      "admin.look": {
+        "en": "Look at it",
+        "to": null
+      },
+      "admin.written": {
+        "en": "We write down that you looked.",
+        "to": null
+      },
+      "admin.child.title": {
+        "en": "A child may be in it",
+        "to": null
+      },
+      "admin.child.text": {
+        "en": "It may be hard to see. Look only if you have to decide about it.",
+        "to": null
+      },
+      "admin.child.yes": {
+        "en": "Show it",
+        "to": null
+      },
+      "admin.child.no": {
+        "en": "Not now",
+        "to": null
+      },
+      "admin.evidence": {
+        "en": "What was shared",
+        "to": null
+      },
+      "admin.before.title": {
+        "en": "What it said before",
+        "to": null
+      },
+      "admin.before.one": {
+        "en": "One answer is for all of it.",
+        "to": null
+      },
+      "admin.before.open": {
+        "en": "“Let it be seen” opens only the newest. What it said before stays closed.",
+        "to": null
+      },
+      "admin.before.closed": {
+        "en": "“Keep it closed” closes all of it.",
+        "to": null
+      },
+      "admin.empty": {
+        "en": "There are no words or files in it.",
+        "to": null
+      },
+      "admin.broken": {
+        "en": "This file can't be shown.",
+        "to": null
+      },
+      "admin.open": {
+        "en": "Let it be seen",
+        "to": null
+      },
+      "admin.closed": {
+        "en": "Keep it closed",
+        "to": null
+      },
+      "admin.did.open": {
+        "en": "It can be seen now.",
+        "to": null
+      },
+      "admin.did.closed": {
+        "en": "It stays closed.",
+        "to": null
+      },
+      "admin.did.shut": {
+        "en": "It is closed for now.",
+        "to": null
+      },
+      "admin.did.asked_for_good": {
+        "en": "You asked for it to be closed for good.",
+        "to": null
+      },
+      "admin.did.opened_again": {
+        "en": "It is open again.",
+        "to": null
+      },
+      "admin.did.took_order": {
+        "en": "It is closed for everybody now.",
+        "to": null
+      },
+      "admin.did.child_shown": {
+        "en": "Others in that circle can see the child now.",
+        "to": null
+      },
+      "admin.did.child_hidden": {
+        "en": "Only the parents see the child in that circle now.",
+        "to": null
+      },
+      "admin.reasonOf.title": {
+        "en": "Say why, if you like",
+        "to": null
+      },
+      "admin.reasonOf.text": {
+        "en": "Only the two of you ever read it.",
+        "to": null
+      },
+      "admin.reasonOf.harmless": {
+        "en": "Nothing is wrong with it",
+        "to": null
+      },
+      "admin.reasonOf.does_harm": {
+        "en": "It does harm",
+        "to": null
+      },
+      "admin.reasonOf.without_a_yes": {
+        "en": "Somebody in it didn't agree to it",
+        "to": null
+      },
+      "admin.reasonOf.about_a_child": {
+        "en": "It is about a child",
+        "to": null
+      },
+      "admin.reasonOf.the_law": {
+        "en": "The law asks for it",
+        "to": null
+      },
+      "admin.reasonOf.not_sure": {
+        "en": "I'm not sure",
+        "to": null
+      },
+      "admin.closing.title": {
+        "en": "Close more than this",
+        "to": null
+      },
+      "admin.closing.open.account": {
+        "en": "The account of whoever shared it",
+        "to": null
+      },
+      "admin.closing.open.circle": {
+        "en": "Every circle where it was shared",
+        "to": null
+      },
+      "admin.closing.ask.account": {
+        "en": "Close their account?",
+        "to": null
+      },
+      "admin.closing.ask.circle": {
+        "en": "Close every circle where it was shared?",
+        "to": null
+      },
+      "admin.closing.means.account": {
+        "en": "They are signed out everywhere and can't come in. Links that they sent stop working. What they shared stays where it is. Once it is open again, they sign in as before.",
+        "to": null
+      },
+      "admin.closing.means.circle": {
+        "en": "Everybody in it is taken out at once, also those who did nothing wrong. Nobody can see or hear there what the family shared. Nothing is deleted.",
+        "to": null
+      },
+      "admin.closing.undo": {
+        "en": "Either of you can open it again.",
+        "to": null
+      },
+      "admin.closing.now": {
+        "en": "Close for now",
+        "to": null
+      },
+      "admin.closing.no": {
+        "en": "No, leave it open",
+        "to": null
+      },
+      "admin.closing.state.for_now": {
+        "en": "Closed for now.",
+        "to": null
+      },
+      "admin.closing.state.waits_for_the_other_admin": {
+        "en": "Closed for now. One of you asked for good, and the other has to ask too.",
+        "to": null
+      },
+      "admin.closing.state.for_good": {
+        "en": "Closed for good.",
+        "to": null
+      },
+      "admin.closing.again": {
+        "en": "Open it again",
+        "to": null
+      },
+      "admin.closing.good.open": {
+        "en": "Close it for good",
+        "to": null
+      },
+      "admin.closing.good.title": {
+        "en": "Close it for good?",
+        "to": null
+      },
+      "admin.closing.good.text": {
+        "en": "Once both of you have asked for this, nobody can ever open it again. Until then it stays closed for now.",
+        "to": null
+      },
+      "admin.closing.good.yes": {
+        "en": "Yes, for good",
+        "to": null
+      },
+      "admin.closing.good.no": {
+        "en": "No, only for now",
+        "to": null
+      },
+      "admin.order.open": {
+        "en": "An authority has ordered something",
+        "to": null
+      },
+      "admin.order.title": {
+        "en": "What does the order name?",
+        "to": null
+      },
+      "admin.order.text": {
+        "en": "Only for an order from a court or another authority.",
+        "to": null
+      },
+      "admin.order.address": {
+        "en": "Its address in Anvaya",
+        "to": null
+      },
+      "admin.order.hint": {
+        "en": "For a story, a question or a reply, take the address of the page behind “Something is wrong here”.",
+        "to": null
+      },
+      "admin.order.wrong": {
+        "en": "That isn't the address of anything here.",
+        "to": null
+      },
+      "admin.order.none": {
+        "en": "There is no such thing, or nobody else has ever seen it. So there is nothing to close.",
+        "to": null
+      },
+      "admin.order.go": {
+        "en": "Go on",
+        "to": null
+      },
+      "admin.order.ask": {
+        "en": "Close it for everybody?",
+        "to": null
+      },
+      "admin.order.means": {
+        "en": "Nobody else sees it any more, and the same picture, film or voice closes everywhere else too. Whoever shared it isn't told about the order. One of you can let it be seen again.",
+        "to": null
+      },
+      "admin.order.yes": {
+        "en": "Yes, close it",
+        "to": null
+      },
+      "admin.order.no": {
+        "en": "No, go back",
+        "to": null
+      },
+      "admin.records.title": {
+        "en": "What the two of you did",
+        "to": null
+      },
+      "admin.records.text": {
+        "en": "Nobody can change it or delete it.",
+        "to": null
+      },
+      "admin.records.you": {
+        "en": "You",
+        "to": null
+      },
+      "admin.records.other": {
+        "en": "The other one",
+        "to": null
+      },
+      "admin.records.did.came_in": {
+        "en": "Came in",
+        "to": null
+      },
+      "admin.records.did.looked": {
+        "en": "Looked at it",
+        "to": null
+      },
+      "admin.records.did.asked_who": {
+        "en": "Asked whose it is",
+        "to": null
+      },
+      "admin.records.did.let_through": {
+        "en": "Let it be seen",
+        "to": null
+      },
+      "admin.records.did.kept_closed": {
+        "en": "Kept it closed",
+        "to": null
+      },
+      "admin.records.did.shut": {
+        "en": "Closed for now",
+        "to": null
+      },
+      "admin.records.did.opened_again": {
+        "en": "Opened again",
+        "to": null
+      },
+      "admin.records.did.took_order": {
+        "en": "Took an order",
+        "to": null
+      },
+      "admin.records.forGood": {
+        "en": "Asked to close for good",
+        "to": null
+      },
+      "admin.records.of.account": {
+        "en": "An account",
+        "to": null
+      },
+      "admin.records.of.circle": {
+        "en": "A circle",
+        "to": null
+      },
+      "admin.records.theirCircle": {
+        "en": "It was shared in a circle they are in",
+        "to": null
+      },
+      "admin.records.see": {
+        "en": "Go to it",
+        "to": null
+      },
+      "admin.whose.title": {
+        "en": "Whose is it?",
+        "to": null
+      },
+      "admin.whose.text": {
+        "en": "Ask only for one of these reasons. We write down which one.",
+        "to": null
+      },
+      "admin.whose.noEmail": {
+        "en": "No account",
+        "to": null
+      },
+      "admin.doubt.title": {
+        "en": "Is it really their child?",
+        "to": null
+      },
+      "admin.doubt.text.said_no": {
+        "en": "Somebody says that a child is theirs. Somebody else in that circle said no, or wasn't sure, about this child or another one of theirs.",
+        "to": null
+      },
+      "admin.doubt.text.nobody_said": {
+        "en": "Somebody says that a child is theirs. For seven days, nobody in that circle has said yes.",
+        "to": null
+      },
+      "admin.doubt.is.child_shown": {
+        "en": "Others in that circle can see the child now.",
+        "to": null
+      },
+      "admin.doubt.is.child_hidden": {
+        "en": "Only the parents see the child in that circle now.",
+        "to": null
+      },
+      "admin.doubt.gone": {
+        "en": "The child's page or the circle is gone by now, so there is nothing to show or to hide.",
+        "to": null
+      },
+      "admin.doubt.open": {
+        "en": "Let others see the child",
+        "to": null
+      },
+      "admin.doubt.closed": {
+        "en": "Show the child only to the parents",
+        "to": null
+      },
+      "admin.doubt.later": {
+        "en": "You can change it later.",
+        "to": null
+      },
+      "admin.doubt.who": {
+        "en": "Who says what?",
+        "to": null
+      },
+      "admin.doubt.as.says_parent": {
+        "en": "Says that the child is theirs",
+        "to": null
+      },
+      "admin.doubt.as.said_no": {
+        "en": "Said no, or wasn't sure",
+        "to": null
+      },
+      "admin.doubt.never": {
+        "en": "Never tell anybody who said no.",
+        "to": null
+      },
+      "admin.doubt.before": {
+        "en": "Decided before",
+        "to": null
+      },
+      "admin.because.police_report": {
+        "en": "I report it to the police",
+        "to": null
+      },
+      "admin.because.court_order": {
+        "en": "A court has ordered it",
+        "to": null
+      },
+      "admin.because.child_in_danger": {
+        "en": "A child is in danger",
+        "to": null
+      },
+      "admin.trouble.wrong": {
+        "en": "That isn't right. Please try again.",
+        "to": null
+      },
+      "admin.trouble.no_passkey": {
+        "en": "The phone gave no passkey. You can try again.",
+        "to": null
+      },
+      "admin.trouble.too_many_tries": {
+        "en": "That was tried too often. Please wait a while.",
+        "to": null
+      },
+      "admin.trouble.look_again": {
+        "en": "Something has changed, and nothing was decided. Please look once more.",
+        "to": null
+      },
+      "admin.trouble.not_yours": {
+        "en": "You can't decide about this one.",
+        "to": null
+      },
+      "admin.trouble.not_possible": {
+        "en": "There is nothing to close or to open here any more.",
+        "to": null
+      },
+      "admin.trouble.offline": {
+        "en": "No connection. Please try again.",
+        "to": null
+      },
+      "admin.trouble.failed": {
+        "en": "That didn't work. Please try again in a moment.",
         "to": null
       },
       "help.text": {
@@ -4146,68 +6999,68 @@
         "en": "or",
         "to": null
       },
-      "check.checking": {
-        "en": "It is being checked. Others see it as soon as that is done.",
+      "closeAccount.child": {
+        "en": "The page of a child whom only you look after goes too.",
         "to": null
       },
-      "check.waiting": {
-        "en": "We can't check it right now. Others see it as soon as we could.",
+      "care.takeOut.ourChild": {
+        "en": "Your yes stays, but {name}'s yes for this circle ends. {child} is no longer shown here until {name} says yes again. What was shared here for {child} goes from this circle at once. A new yes doesn't bring it back.",
         "to": null
       },
-      "check.held": {
-        "en": "This stays with you. We weren't sure that it is safe to share.",
+      "care.leave.child": {
+        "en": "If you look after a child, your yes for this circle ends. The child is no longer shown here, even if their other parent stays. What was shared here for the child goes from this circle at once. A new yes doesn't bring it back.",
         "to": null
       },
-      "check.too_long": {
-        "en": "It is kept, but too long to share for now.",
+      "care.leave.shelf": {
+        "en": "Stories from here that you put on a child's shelf are taken off it too.",
         "to": null
       },
-      "ask.agree": {
-        "en": "I agree. Send it",
+      "care.withoutChildren.title": {
+        "en": "A circle without children",
         "to": null
       },
-      "ask.checkFirst": {
-        "en": "Before your family sees or hears anything you share, an AI checks it for harmful things. This happens even if you say no to AI for everything else. Then a recording is written down only for this check, and the words are thrown away.",
+      "care.withoutChildren.text": {
+        "en": "Then no child can be shown here. What was shared here for a child goes from this circle at once, and doesn't come back by itself.",
         "to": null
       },
-      "sent.once": {
-        "en": "It works once, for a week. Whoever has it can answer, so send it only to them.",
+      "care.withoutChildren.shelf": {
+        "en": "Stories from here are also taken off every child's shelf.",
         "to": null
       },
-      "sent.check.checking": {
-        "en": "It is being checked. The link works as soon as that is done.",
+      "care.withoutChildren.yes": {
+        "en": "Yes, without children",
         "to": null
       },
-      "sent.check.waiting": {
-        "en": "We can't check it right now. The link works as soon as we could.",
+      "care.withoutChildren.no": {
+        "en": "No, leave it",
         "to": null
       },
-      "sent.check.held": {
-        "en": "This stays with you. We weren't sure that it is safe to share, so the link won't work.",
+      "puppets.forShelf": {
+        "en": "There is a puppet show for this story. Look at it first, and then {child} can see it too.",
         "to": null
       },
-      "sent.check.too_long": {
-        "en": "It is kept, but too long to share.",
+      "sayTo.trouble.being_checked": {
+        "en": "Your story is still being checked. You can write again after that.",
         "to": null
       },
-      "listen.confirm.title": {
-        "en": "Is this really {name}?",
+      "toOne.only": {
+        "en": "Only {name} can open it. Nobody else learns of it.",
         "to": null
       },
-      "listen.confirm.text": {
-        "en": "Only you can hear this story now. If you say yes, everybody in the circle can.",
+      "toOne.waits": {
+        "en": "{name} gets it once you have said that it's really them.",
         "to": null
       },
-      "listen.confirm.yes": {
-        "en": "Yes, that's {name}",
+      "toOne.saidNo": {
+        "en": "You said that this isn't {name}, so nothing private can go there.",
         "to": null
       },
-      "listen.confirm.saving": {
-        "en": "One moment…",
+      "toOne.itIs": {
+        "en": "Yes, it is {name}",
         "to": null
       },
-      "listen.confirm.done": {
-        "en": "Everybody in the circle can hear this story.",
+      "toOne.blocked": {
+        "en": "You have blocked {name}, so nothing goes there. Unblock {name} first if you want to write.",
         "to": null
       }
     }

@@ -43,6 +43,215 @@
           "better": "ஆண்டு தெரிந்தால் போதும். மாதம் மற்றும் தேதியும் தெரிந்தால் அதையும் சேருங்கள்."
         }
       ]
+    },
+    "forgotten.choose": {
+      "to": "இந்த கடவுச்சொல்லைப் பயன்படுத்துங்கள்",
+      "by": "another free AI",
+      "doubts": [
+        {
+          "kind": "grammar",
+          "why": "The demonstrative இந்த needs the linking க் before a word beginning with க in standard Tamil.",
+          "better": "இந்தக் கடவுச்சொல்லைப் பயன்படுத்துங்கள்"
+        }
+      ]
+    },
+    "tag.text": {
+      "to": "{circle} குழுவில் உள்ள அனைவரும் இதை உங்கள் பெயருக்கு அருகில் காண்பார்கள், மற்ற குழுவில் உள்ளவர்களுக்கு இது தெரியாது.",
+      "by": "another free AI",
+      "doubts": [
+        {
+          "kind": "literary",
+          "why": "It uses formal words like அனைவரும் and காண்பார்கள் instead of everyday speech.",
+          "better": "{circle} குழுவில் எல்லோரும் இதை உங்கள் பெயருக்கு அருகில் பார்ப்பார்கள், வேறு குழுவில் யாரும் இதைப் பார்க்க மாட்டார்கள்."
+        }
+      ]
+    },
+    "tag.is": {
+      "to": "இப்போது இது இவ்வாறு உள்ளது: {tag}",
+      "by": "another free AI",
+      "doubts": [
+        {
+          "kind": "literary",
+          "why": "இவ்வாறு உள்ளது is formal written Tamil, not everyday speech.",
+          "better": "இப்போது இது சொல்கிறது: {tag}"
+        }
+      ]
+    },
+    "tag.suggested": {
+      "to": "உங்களை அழைத்தவர் இவ்வாறு சொல்லியிருக்கிறார்: {tag}. இது சரியா?",
+      "by": "another free AI",
+      "doubts": [
+        {
+          "kind": "literary",
+          "why": "இவ்வாறு is a formal word, not everyday speech.",
+          "better": "உங்களை அழைத்தவர் சொல்கிறார்: {tag}. இது சரியா?"
+        }
+      ]
+    },
+    "tag.nobody": {
+      "to": "குறிப்பிட்ட யாரும் இல்லை",
+      "by": "another free AI",
+      "doubts": [
+        {
+          "kind": "grammar",
+          "why": "குறிப்பிட்ட யாரும் is not the correct everyday phrase; it should be குறிப்பாக யாரும்.",
+          "better": "குறிப்பாக யாரும் இல்லை"
+        }
+      ]
+    },
+    "tag.whats.cousin": {
+      "to": "உறவினர்",
+      "by": "another free AI",
+      "doubts": [
+        {
+          "kind": "meaning",
+          "why": "உறவினர் means relative, not cousin.",
+          "better": "கசின்"
+        }
+      ]
+    },
+    "sound.still_working": {
+      "to": "ஒலியைத் தயார் செய்ய வழக்கத்தை விட அதிக நேரம் ஆகிறது. சற்று நேரம் கழித்து மீண்டும் முயற்சிக்கவும்.",
+      "by": "another free AI",
+      "doubts": [
+        {
+          "kind": "literary",
+          "why": "The -வும் imperative is formal; everyday speech uses முயற்சி செய்யுங்கள்.",
+          "better": "ஒலியைத் தயார் செய்ய வழக்கத்தை விட அதிக நேரம் ஆகிறது. சற்று நேரம் கழித்து மீண்டும் முயற்சி செய்யுங்கள்."
+        }
+      ]
+    },
+    "comeBack.hint": {
+      "to": "இந்த போன் உங்கள் கணக்கைத் திறக்கும், மற்ற எல்லா போன்களும் வெளியேற்றப்படும்.",
+      "by": "another free AI",
+      "doubts": [
+        {
+          "kind": "grammar",
+          "why": "இந்த and எல்லா need the linking ப் before போன்.",
+          "better": "இந்தப் போன் உங்கள் கணக்கைத் திறக்கும், மற்ற எல்லாப் போன்களும் வெளியேற்றப்படும்."
+        }
+      ]
+    },
+    "comeBack.notHere": {
+      "to": "இந்த போனில் பாஸ்கீயை சேமிக்க முடியாது, அதனால் இந்த குறியீடு இங்கே வேலை செய்யாது. தயவுசெய்து வேறொரு போனை முயற்சிக்கவும்.",
+      "by": "another free AI",
+      "doubts": [
+        {
+          "kind": "grammar",
+          "why": "இந்த needs the linking ப்/க், பாஸ்கீயை before ச needs ச், and the imperative is formal.",
+          "better": "இந்தப் போனில் பாஸ்கீயைச் சேமிக்க முடியாது, அதனால் இந்தக் குறியீடு இங்கே வேலை செய்யாது. தயவுசெய்து வேறொரு போனில் முயற்சி செய்யுங்கள்."
+        }
+      ]
+    },
+    "comeBack.trouble.wrong": {
+      "to": "அந்தக் குறியீடு சரியாக இல்லை. தயவுசெய்து மீண்டும் ஒருமுறை சரிபார்க்கவும்.",
+      "by": "another free AI",
+      "doubts": [
+        {
+          "kind": "literary",
+          "why": "சரிபார்க்கவும் is the formal written imperative; everyday speech uses பாருங்கள்.",
+          "better": "அந்தக் குறியீடு சரியாக இல்லை. தயவுசெய்து அதை மீண்டும் ஒருமுறை பாருங்கள்."
+        }
+      ]
+    },
+    "comeBack.trouble.maybe_back": {
+      "to": "இணைப்பு துண்டிக்கப்பட்டது, உங்கள் குறியீடு ஏற்கனவே வேலை செய்திருக்கலாம். இந்த போனில் உள்ள பாஸ்கீயைப் பயன்படுத்தி உள்நுழைய முயற்சிக்கவும், பிறகு புதிய குறியீட்டைப் பெறவும். அது வேலை செய்யவில்லை என்றால், இந்தக் குறியீட்டை மீண்டும் தட்டச்சு செய்யவும்.",
+      "by": "another free AI",
+      "doubts": [
+        {
+          "kind": "grammar",
+          "why": "இந்த before போனில் needs the linking ப், and the -வும் forms are formal.",
+          "better": "இணைப்பு துண்டிக்கப்பட்டது, உங்கள் குறியீடு ஏற்கனவே வேலை செய்திருக்கலாம். இந்தப் போனில் உள்ள பாஸ்கீயைப் பயன்படுத்தி உள்நுழைய முயற்சி செய்யுங்கள், பிறகு புதிய குறியீட்டைப் பெறுங்கள். அது வேலை செய்யவில்லை என்றால், இந்தக் குறியீட்டை மீண்டும் தட்டச்சு செய்யுங்கள்."
+        }
+      ]
+    },
+    "comeBack.trouble.too_many_tries": {
+      "to": "இது பலமுறை முயற்சிக்கப்பட்டது. தயவுசெய்து பிறகு முயற்சிக்கவும்.",
+      "by": "another free AI",
+      "doubts": [
+        {
+          "kind": "literary",
+          "why": "முயற்சிக்கவும் is the formal written imperative; everyday speech uses முயற்சி செய்யுங்கள்.",
+          "better": "இது பலமுறை முயற்சிக்கப்பட்டது. தயவுசெய்து பிறகு முயற்சி செய்யுங்கள்."
+        }
+      ]
+    },
+    "closeAccount.trouble.too_many_tries": {
+      "to": "இது பலமுறை முயற்சிக்கப்பட்டது. தயவுசெய்து பிறகு முயற்சிக்கவும்.",
+      "by": "another free AI",
+      "doubts": [
+        {
+          "kind": "literary",
+          "why": "முயற்சிக்கவும் is the formal written imperative; everyday speech uses முயற்சி செய்யுங்கள்.",
+          "better": "இது பலமுறை முயற்சிக்கப்பட்டது. தயவுசெய்து பிறகு முயற்சி செய்யுங்கள்."
+        }
+      ]
+    },
+    "closeAccount.text": {
+      "to": "நீங்கள் சொன்ன, பகிர்ந்த மற்றும் பதிவு செய்த அனைத்தும் நீக்கப்படும். யாராவது பதில் அளித்த கேள்வி மட்டும் அவர்களின் பதிலுடன் இருக்கும், நீங்கள் அதை வாய்மொழியாகக் கேட்டிருந்தாலும் உங்கள் பெயர் இல்லாமல் இருக்கும். வேறு யாரும் இல்லாத ஒரு வட்டம் மற்றும் நீக்கப்படும். இதை மாற்ற முடியாது.",
+      "by": "another free AI",
+      "doubts": [
+        {
+          "kind": "grammar",
+          "why": "மற்றும் cannot mean 'also' here; the circle needs the உம் suffix.",
+          "better": "நீங்கள் சொன்ன, பகிர்ந்த மற்றும் பதிவு செய்த அனைத்தும் நீக்கப்படும். யாராவது பதில் அளித்த கேள்வி மட்டும் அவர்களின் பதிலுடன் இருக்கும், நீங்கள் அதை வாய்மொழியாகக் கேட்டிருந்தாலும் உங்கள் பெயர் இல்லாமல் இருக்கும். வேறு யாரும் இல்லாத ஒரு வட்டமும் நீக்கப்படும். இதை மாற்ற முடியாது."
+        }
+      ]
+    },
+    "closeAccount.trouble.wrong": {
+      "to": "அந்த கடவுச்சொல் சரியாக இல்லை. எதுவும் மூடப்படவில்லை.",
+      "by": "another free AI",
+      "doubts": [
+        {
+          "kind": "grammar",
+          "why": "அந்த before கடவுச்சொல் needs the linking க்.",
+          "better": "அந்தக் கடவுச்சொல் சரியாக இல்லை. எதுவும் மூடப்படவில்லை."
+        }
+      ]
+    },
+    "care.runs": {
+      "to": "இந்தக் குழுவை நிர்வகிக்கிறீர்கள்",
+      "by": "another free AI",
+      "doubts": [
+        {
+          "kind": "meaning",
+          "why": "It says 'you run this circle', but the label describes the other person's role.",
+          "better": "இந்தக் குழுவை நிர்வகிக்கிறார்கள்"
+        }
+      ]
+    },
+    "care.letRun.title": {
+      "to": "{name} அவர்களையும் நிர்வகிக்க அனுமதியுங்கள்?",
+      "by": "another free AI",
+      "doubts": [
+        {
+          "kind": "grammar",
+          "why": "An imperative with a question mark is not a standard question form.",
+          "better": "{name} அவர்களையும் இதை நிர்வகிக்க அனுமதிக்கலாமா?"
+        }
+      ]
+    },
+    "care.leave.no": {
+      "to": "வேண்டாம், நான் இருக்கிறேன்",
+      "by": "another free AI",
+      "doubts": [
+        {
+          "kind": "button",
+          "why": "It is a first-person sentence, not a button label in the same style as the other choices.",
+          "better": "வேண்டாம், இருங்கள்"
+        }
+      ]
+    },
+    "care.trouble.five_run_it": {
+      "to": "ஐந்து பேர் ஏற்கனவே இந்தக் குழுவை நிர்வகிக்கிறார்கள். அதற்கு மேல் முடியாது.",
+      "by": "another free AI",
+      "doubts": [
+        {
+          "kind": "grammar",
+          "why": "Numbers must be written as 0-9, not as a Tamil number word.",
+          "better": "5 பேர் ஏற்கனவே இந்தக் குழுவை நிர்வகிக்கிறார்கள். அதற்கு மேல் முடியாது."
+        }
+      ]
     }
   },
   "changed": {
@@ -505,13 +714,6 @@
       "was": "உங்கள் கோப்புகளைச் சேமிக்க இடமில்லை. முதலில் ஒன்றை நீக்குங்கள் அல்லது வார்த்தைகளை மட்டும் பகிரவும்.",
       "why": [
         "The closing 'பகிரவும்' is an official written imperative, not everyday speech."
-      ]
-    },
-    "post.trouble.not_found": {
-      "to": "நீங்கள் இனி அந்தக் குழுவில் இல்லை. வேறொரு குழுவைத் தேர்ந்தெடுங்கள்.",
-      "was": "நீங்கள் இனி அந்த குழுவில் இல்லை. வேறொரு குழுவைத் தேர்ந்தெடுங்கள்.",
-      "why": [
-        "The standard sandhi before க is missing: it should be 'அந்தக் குழுவில்'."
       ]
     },
     "post.trouble.failed": {
