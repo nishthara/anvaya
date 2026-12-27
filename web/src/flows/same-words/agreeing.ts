@@ -109,10 +109,16 @@ export const agreeing = {
     gone: { title: "This isn't here any more", text: 'That can happen. There is nothing you need to do.' },
   }),
   me: {
-    check: byPeople({
+    /** Instead of the first three of `check`, but only while they have a picture. What was taken away is gone at once. */
+    checkWithPicture: byPeople({
       checking: 'Your name, city and picture are being checked. Until then, others see the ones from before.',
       waiting: "We can't check your name, city and picture right now. Until we could, others see the ones from before.",
       held: "Others go on seeing your name, city and picture from before. We weren't sure that the new ones are safe to show.",
+    }),
+    check: byPeople({
+      checking: 'Your name and city are being checked. Until then, others see the ones from before.',
+      waiting: "We can't check your name and city right now. Until we could, others see the ones from before.",
+      held: "Others go on seeing your name and city from before. We weren't sure that the new ones are safe to show.",
       disputed: 'A person will look at the new ones. Until then, others see the ones from before.',
       too_long: 'That is too long to show.',
     }),
@@ -139,6 +145,16 @@ export const agreeing = {
     /** Instead of the note of `now`. */
     nowForChild: byPeople('It opens in ten minutes.'),
     agree: byPeople('I agree. Share it'),
+    /** Nobody else gets it. Beside the circles, `memory.forYou` says what that means. */
+    onlyMe: byPeople({
+      name: 'Only me',
+      /** From their own timeline, and the title of the page while it is chosen. */
+      open: 'Keep something for myself',
+      /** Instead of those in `post.trouble`, which speak of sharing. */
+      signed_out: 'You were signed out. Sign in, and it is kept, only for you. Everything is still here.',
+      not_found:
+        "This can't be kept as it is. It may have been kept before and deleted since. Everything is still here.",
+    }),
     trouble: {
       child_not_allowed: byPeople('Not everybody who decides for this child has said yes yet.'),
       without_children: byPeople('One of these is a circle without children.'),

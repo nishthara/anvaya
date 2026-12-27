@@ -1,4 +1,3 @@
-import { FILE_TYPES } from '../../../web/src/flows'
 import type { ProfileState, useMyPicture } from '../../../web/src/flows'
 import { useLanguage } from '../copy'
 import { Face } from './face'
@@ -19,7 +18,6 @@ export function MyPicture({ state: { me, doing }, picture: [now, flow] }: MyPict
   const take = ([file]: File[]) => {
     if (file) void flow.choose(file)
   }
-  const accept = FILE_TYPES.picture.join()
   return (
     <section className="col" aria-labelledby="my-picture" data-step="picture">
       <h2 id="my-picture" lang={langs.myPicture.title}>
@@ -32,10 +30,10 @@ export function MyPicture({ state: { me, doing }, picture: [now, flow] }: MyPict
         </p>
       </div>
       <div className="chips">
-        <Take name={copy.post.take.picture} accept={accept} camera take={take} disabled={isBusy} />
+        <Take name={copy.post.take.picture} accept="image/*" camera="front" take={take} disabled={isBusy} />
         <Take
           name={me.pictureId ? change : copy.post.choose}
-          accept={accept}
+          accept="image/*"
           isOne
           take={take}
           disabled={isBusy}

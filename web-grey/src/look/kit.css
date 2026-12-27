@@ -266,7 +266,8 @@ fieldset {
   padding: 0;
   border: 0;
 }
-.chip:disabled {
+.chip:disabled,
+.chip.take:has(:disabled) {
   border-style: dashed;
   color: var(--soft);
 }

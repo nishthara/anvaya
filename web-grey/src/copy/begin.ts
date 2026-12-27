@@ -94,6 +94,7 @@ export const begin = {
     circle: 'In which circle?',
     trouble: {
       name: entry.name,
+      email: entry.email,
       offline: OFFLINE,
       signed_out: 'You were signed out. Sign in, and then try again.',
       not_allowed: 'Only somebody who runs the circle can do this.',
@@ -109,6 +110,8 @@ export const begin = {
     here: 'Already here, without an account',
     theirPlace: say('Invite {name}'),
     somebodyNew: 'Somebody new',
+    email: 'Their email',
+    emailHint: 'We send them the invitation. Leave it empty to get a link to pass on.',
     go: 'Make the invitation',
     going: 'Making it…',
     done: { title: say('Now send it to {name}') },

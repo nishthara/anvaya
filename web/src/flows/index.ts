@@ -1,7 +1,7 @@
 /** Everything a design needs to begin a family, ask, answer and listen, without any looks or words. See docs/FRONTEND.md. */
 export { closableFor } from './admin-acting'
 export type { AdminFlow, AdminState, AdminTrouble, Because, Closable, Evidence, Whose, WhoseDoubt } from './admin-state'
-export type { AloudDoing, AloudItem, AloudPage, Wanted } from './aloud'
+export type { AloudDoing, AloudFlow, AloudItem, AloudPage, Wanted } from './aloud'
 export type { AnswerState, Question } from './answer'
 export { isReady } from './ask'
 export type { AskState } from './ask-state'
@@ -47,6 +47,8 @@ export { pictureIn } from './faces'
 export type { FileState } from './file'
 export { FILE_TYPES } from './files-up'
 export { circlesInOrder, nameIn } from './home'
+export { isOnlyFor } from './whats-new'
+export type { NewThing, WhatsNew } from './whats-new'
 export {
   isAnybodys,
   useAdmin,
@@ -170,7 +172,8 @@ export type { ChangeDraft } from './change-draft'
 export { canTakeBack } from './thing'
 export type { ChangeTrouble, Doing, Thing, ThingPage, Which } from './thing'
 export { whoHas } from './timeline'
-export type { Search, TimelinePage } from './timeline'
+export type { TimelinePage } from './timeline'
+export type { Found, Search } from './finding'
 export type { TranslationState } from './translation'
 export type { Stopped, Stopping, StopTrouble } from './waiting'
 export type { Did, WaysInState, WaysInTrouble } from './ways-in'
