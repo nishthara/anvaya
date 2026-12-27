@@ -10,7 +10,8 @@ import { aFamily, CORE_WRITES, WRITES } from './support/writes'
 import type { Family, People } from './support/writes'
 
 const database = realDatabase()
-const MOST_STEPS = 90
+/** Of a request's own questions. The longest has 65 on 27 December 2026, as often as it was counted. */
+const MOST_STEPS = 80
 let outside: Outside
 let server: Server
 let port: ReturnType<typeof stoppable>
@@ -69,7 +70,7 @@ async function arrivesLate(
   for (let after = 1; after < MOST_STEPS; after += 1) {
     const family = await aFamily(database().pool, people)
     await begins?.(family)
-    const { at, goOn, ends } = await port.stop(() => write(family), { after, onlyHolding: false })
+    const { at, goOn, ends } = await port.stop(() => write(family), { after, onlyHolding: false, onlyItsOwn: true })
     const out = at === null ? null : takesOut(family)
     try {
       const isOut = out !== null && (await endsAlone(database(), out))

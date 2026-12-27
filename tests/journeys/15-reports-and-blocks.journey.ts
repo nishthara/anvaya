@@ -77,7 +77,7 @@ journey('Arjun, who runs the circle, takes things out of it', { rules: ['21.19']
   const { say, onlyTheseSee } = all
   const family = await theRamans(all)
   const { arjun, meera, ravi, nila, circle } = family
-  const { storyId } = await appaTells(all, family)
+  const { storyId, threadId } = await appaTells(all, family)
   const post = await posts(meera, 'Our old quarrel', [circle])
   const about = { title: 'The quarrel', text: null, happened: null, things: [], circleIds: [circle.id] }
   const memory = await meera.does('createMemory', about)
@@ -97,6 +97,17 @@ journey('Arjun, who runs the circle, takes things out of it', { rules: ['21.19']
   await onlyTheseSee({ kind: 'post', id: post.id }, [meera])
   await onlyTheseSee({ kind: 'memory', id: memory.id }, [meera])
   await onlyTheseSee({ kind: 'turn', id: storyId }, [arjun])
+
+  say('Whoever runs the circle can show the story there again, and nobody else can.')
+  const story = { circleId: circle.id, turnId: storyId }
+  for (const somebody of [ravi, nila]) {
+    await somebody.cannot('seeHiddenStories', { circleId: circle.id })
+    await somebody.cannot('showStoryAgain', story)
+  }
+  const { items: hidden } = await arjun.does('seeHiddenStories', { circleId: circle.id })
+  expect(hidden.map(({ turnId }) => turnId)).toEqual([storyId])
+  await arjun.does('showStoryAgain', story)
+  await meera.does('seeThread', { threadId })
 
   say('She can’t simply share them there again.')
   const there = { postId: post.id, circleId: circle.id }

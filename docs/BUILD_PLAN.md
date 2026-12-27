@@ -113,10 +113,11 @@ The owner put this off on 25 December 2026. The design, so that it isn't lost:
 
 ## Which tests run when
 
-| When                    | What runs                                                   |
-| ----------------------- | ----------------------------------------------------------- |
-| Every pull request      | Format, lint, types, every test but those in a real browser |
-| Every night, or by hand | Everything, plus the production build                       |
-| By hand only            | Tests that call paid services                               |
+| When                      | What runs                                                                                        |
+| ------------------------- | ------------------------------------------------------------------------------------------------ |
+| Every pull request        | Format, lint, types, every test but those in a real browser                                      |
+| Beside every pull request | Grey in a real browser. A merge doesn't wait for it yet, and a change to our texts leaves it out |
+| Every night, or by hand   | Everything, plus the production build                                                            |
+| By hand only              | Tests that call paid services                                                                    |
 
 Nothing picks tests by what a change touches: many of them load, start or read a file that they don't import, so a choice would miss some. In five parts beside each other, all of them take no longer than those with a real Postgres. Each merged use case adds one smoke test.
