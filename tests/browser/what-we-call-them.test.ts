@@ -8,7 +8,7 @@ const played = playsWithTwoPhones('naming')
 const face = (name: string) =>
   `[...document.querySelectorAll('[data-step="circle.person"]')].find((one) => one.innerText.includes('${name}'))`
 
-it('Arjun says what he calls Paati, which only he sees, and corrects who Appa is until he has joined', async () => {
+it('Arjun says what he calls Paati, which nobody else in the circle sees, and corrects who Appa is until he has joined', async () => {
   const all = played()
   const { arjun, other, told } = all
   const { circle, paati } = await arjunAndPaati(all)

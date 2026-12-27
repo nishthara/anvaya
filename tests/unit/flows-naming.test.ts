@@ -62,6 +62,14 @@ describe("the name and language of somebody who hasn't joined", () => {
     flow.close()
   })
 
+  it('go alone when only one of them was changed', async () => {
+    const { flow, sent } = await openCircle({ changeMember: yes({}) })
+    expect(await flow.correct(RAMAN, { language: 'hi-IN' })).toBe(true)
+    expect(await flow.correct(RAMAN, {})).toBe(true)
+    expect(sent('changeMember')).toEqual([{ circleId: 'circle', personId: 'raman', language: 'hi-IN' }])
+    flow.close()
+  })
+
   it.each(['', ' ', 'www.example.com'])('need a name, and %j is none', async (name) => {
     const { flow, now, sent } = await openCircle({ changeMember: yes({}) })
     expect(await flow.correct(RAMAN, { name, language: 'ta-IN' })).toBe(false)

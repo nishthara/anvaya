@@ -47,13 +47,20 @@ function Correct({ one, named, flow }: NamingProps) {
   const [{ words: copy, langs }] = useLanguage()
   const [name, setName] = useState(one.name)
   const [language, setLanguage] = useState(one.language)
+  // What stood there when they began, since the page looks again by itself.
+  const [was, setWas] = useState({ name, language })
   const { open, hint } = copy.naming.about
   return (
     <Changing
       open={open({ name: one.callName ?? one.name })}
       step="about"
       is={howIs(named, one, 'about')}
-      save={() => flow.correct(one.id, { name, language })}
+      save={async () => {
+        const about = { ...(name !== was.name && { name }), ...(language !== was.language && { language }) }
+        const isSaved = await flow.correct(one.id, about)
+        if (isSaved) setWas({ name, language })
+        return isSaved
+      }}
     >
       <Field
         label={copy.newcomer.name}

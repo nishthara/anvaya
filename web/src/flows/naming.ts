@@ -13,10 +13,13 @@ export interface Named {
   is: 'working' | 'saved' | 'name' | PageTrouble
 }
 export interface Naming extends Flow<Named | null> {
-  /** What they call somebody, as it is in the field. Empty for nothing. Only they see it, so say that beside it. */
+  /**
+   * What they call somebody, as it is in the field. Empty for nothing. The others in the circle
+   * don't see it, but whoever opens a private link from them is greeted with it. Say both beside it.
+   */
   callThem: (personId: PersonId, typed: string) => Promise<boolean>
-  /** For whoever runs the circle, about somebody who hasn't joined. */
-  correct: (personId: PersonId, about: { name: string; language: Language }) => Promise<boolean>
+  /** For whoever runs the circle, about somebody who hasn't joined. Give it only what was changed: a new name may still be checked. */
+  correct: (personId: PersonId, about: { name?: string; language?: Language }) => Promise<boolean>
 }
 
 /** `again` shows the circle with it. */
@@ -49,10 +52,14 @@ export function createNaming(call: Call, circleId: CircleId, again: () => Promis
     async correct(personId, { name: typed, language }) {
       if (isBusy()) return false
       const which = { personId, what: 'about' } as const
-      const name = NewName.safeParse(typed)
+      const name = NewName.optional().safeParse(typed)
       if (!name.success) {
         state.set({ ...which, is: 'name' })
         return false
+      }
+      if (typed === undefined && language === undefined) {
+        state.set({ ...which, is: 'saved' })
+        return true
       }
       return does(which, () => call('changeMember', { circleId, personId, name: name.data, language }))
     },
