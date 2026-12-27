@@ -34,6 +34,20 @@ describe('being asked whose child it is', () => {
     expect(after[0]).toMatchObject({ data: { questions: [], isAnswered: true, trouble: null } })
   })
 
+  it('is found by itself after a short break in the connection, and then nobody asks over and over', async () => {
+    vi.useFakeTimers()
+    const backend = scripted({ seeWhoseChild: no('offline') })
+    const flow = createWhoseChild(backend.call)
+    await flow.open()
+    expect(flow.now()).toEqual({ show: 'offline' })
+    backend.answers.seeWhoseChild = list(QUESTION)
+    await vi.advanceTimersByTimeAsync(10_000)
+    expect(flow.now()).toMatchObject({ show: 'ready', data: { questions: [QUESTION] } })
+    await vi.advanceTimersByTimeAsync(600_000)
+    expect(backend.times('seeWhoseChild')).toBe(2)
+    flow.close()
+  })
+
   it('doesn’t take a second quick tap as an answer to the next question', async () => {
     vi.useFakeTimers()
     const { flow, answers, times } = await isAsked(yes({ done: true }))
