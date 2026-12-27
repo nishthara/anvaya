@@ -17,12 +17,36 @@ const WATCH_MICROPHONE = `(() => {
   }
 })()`
 const IS_LISTENING = `window.heardBy.some((track) => track.readyState === 'live')`
-const IS_ON_TOP = `(() => {
-  window.scrollTo(0, 0)
-  const button = document.querySelector('[data-step="talking.go"]')
-  const { left, right, top, bottom } = button.getBoundingClientRect()
-  return [top + 4, bottom - 4].every((y) => button.contains(document.elementFromPoint((left + right) / 2, y)))
+const ALL_OF_IT = `const button = document.querySelector('[data-step="talking.go"]')
+  const place = () => button.getBoundingClientRect()
+  const isFree = (y) => button.contains(document.elementFromPoint((place().left + place().right) / 2, y))`
+/** Without scrolling for her: all of it is on the screen, and nothing lies on it. */
+const IS_IN_SIGHT = `(() => {
+  ${ALL_OF_IT}
+  return button !== null && place().top >= 0 && place().bottom <= innerHeight && isFree(place().top + 4) && isFree(place().bottom - 4)
 })()`
+/** Wherever she scrolls to, whatever can be seen of it can be tapped. Gives back where not, and where she was. */
+const IS_COVERED_AT = `(() => {
+  ${ALL_OF_IT}
+  const [before, covered] = [scrollY, []]
+  for (let y = 0; y <= document.documentElement.scrollHeight - innerHeight; y += 20) {
+    scrollTo(0, y)
+    const seen = [place().top + 4, place().bottom - 4].filter((at) => at > 0 && at < innerHeight)
+    if (!seen.every(isFree)) covered.push(y)
+  }
+  scrollTo(0, before)
+  return covered
+})()`
+/** Other phones have other letters, and a line is longer there. */
+const WIDER = `document.body.style.letterSpacing = '0.08em'`
+/** Long enough to scroll away before it answers. */
+const ANSWERS_LATER = `{
+  const real = window.fetch
+  window.fetch = async (...asked) => {
+    if (String(asked[0].url ?? asked[0]).endsWith('/turns')) await new Promise((done) => setTimeout(done, 1500))
+    return real(...asked)
+  }
+}`
 
 it('Paati talks to Anvaya from home, sees whom it understood, and opens everything herself', async () => {
   const play = played()
@@ -97,19 +121,23 @@ it('Paati talks to Anvaya from home, sees whom it understood, and opens everythi
   await paati.taps('talking.thing')
   await expect.poll(path).toMatch(/^\/threads\/.+\/tell$/u)
 
-  // "Send a message to Arjun" It shows whom it understood, and she writes on the ordinary page.
+  // "Send a message to Arjun" on a small phone with large letters. It shows whom it understood, in sight by itself.
   await comesIn()
+  await paati.holds(360, 640)
+  await paati.needsLetters(24)
+  await paati.tab.run(WIDER)
+  await paati.tab.run(ANSWERS_LATER)
   await paati.taps('talking.press')
   await says()
-  await paati.sees('talking.go')
+  await paati.tab.run('scrollTo(0, 0)')
+  await expect.poll(() => paati.tab.run(IS_IN_SIGHT)).toBe(true)
+  expect(await paati.tab.run(IS_COVERED_AT)).toEqual([])
+  await told('Kamala', 'sees it on a small phone')
+  await paati.needsLetters(16)
+  await expect.poll(() => paati.tab.run(IS_COVERED_AT)).toEqual([])
+  await fitsLargeLetters(paati)
   expect(await paati.says('talking.go')).toContain('Arjun')
   await told('Kamala', 'sees whom it understood')
-  await fitsLargeLetters(paati)
-  // On a small phone nothing lies on top of it, before she scrolls.
-  await paati.holds(360, 640)
-  await expect.poll(() => paati.tab.run(IS_ON_TOP)).toBe(true)
-  await told('Kamala', 'sees it on a small phone')
-  await paati.holds(390, 844)
   expect(await path()).toBe('/talk')
   await paati.taps('talking.go')
   await expect.poll(path).toBe('/post')
