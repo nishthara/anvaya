@@ -41,12 +41,12 @@
       },
       "answer.readAloud": {
         "en": "Hear it read by AI",
-        "to": "AI வாசிப்பதைப் கேளுங்கள்",
+        "to": "AI வாசிப்பதைக் கேளுங்கள்",
         "unread": true
       },
       "answer.byAi": {
         "en": "Written or read by AI",
-        "to": "எழுத்து வடிவிலோ அல்லது AI வாசிப்பிலோ",
+        "to": "AI எழுதியது அல்லது வாசித்தது",
         "unread": true
       },
       "answer.onlySpoken": {
@@ -5190,6 +5190,16 @@
       "sayTo.trouble.failed": {
         "en": "That didn't work. What you said is still here. Please try again in a moment.",
         "to": "அது வேலை செய்யவில்லை. நீங்கள் சொன்னது இன்னும் இங்கே இருக்கிறது. தயவுசெய்து சிறிது நேரம் கழித்து மீண்டும் முயலுங்கள்.",
+        "unread": true
+      },
+      "theirWords.original": {
+        "en": "The original",
+        "to": "அசல் வடிவம்",
+        "unread": true
+      },
+      "theirWords.hasCome": {
+        "en": "This is here in your language now. Show it",
+        "to": "இது இப்போது உங்கள் மொழியில் இங்கே உள்ளது. இதைக் காட்டுங்கள்",
         "unread": true
       },
       "titling.give": {
