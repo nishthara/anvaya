@@ -5232,6 +5232,9 @@
                       "type": "boolean",
                       "const": true
                     },
+                    "invitationId": {
+                      "$ref": "#/components/schemas/InvitationId"
+                    },
                     "linkUrl": {
                       "anyOf": [
                         {
@@ -5246,6 +5249,7 @@
                   },
                   "required": [
                     "done",
+                    "invitationId",
                     "linkUrl"
                   ]
                 }
@@ -9676,7 +9680,6 @@
                   "title",
                   "text",
                   "happened",
-                  "things",
                   "changedAt"
                 ]
               }
@@ -20630,6 +20633,9 @@
           "someForOthers": {
             "type": "boolean"
           },
+          "changed": {
+            "type": "boolean"
+          },
           "changedAt": {
             "anyOf": [
               {
@@ -20651,6 +20657,7 @@
           "createdAt",
           "things",
           "someForOthers",
+          "changed",
           "changedAt"
         ]
       },

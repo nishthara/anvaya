@@ -20,7 +20,7 @@ import { together } from './together'
 import { TO_EVERYBODY } from './whom'
 
 export function createPosting({ call, put, listen, sound, start = {} }: PostingNeeds): PostingFlow {
-  const { state, whom, writing, change, changeIt, isSending, lookInstead, pickAnew } = holdPosting(call)
+  const { state, whom, writing, change, changeIt, isSending, pickAnew } = holdPosting(call)
   const filesUp = createFilesUp(call, put)
   const sharing = createSharing(call)
   const after = createAfterSharing(call)
@@ -95,8 +95,7 @@ export function createPosting({ call, put, listen, sound, start = {} }: PostingN
         ...{ sending: false, trouble: null, cityNeeded: [], sentTo: [], sound: player.now() },
       }),
     )
-    state.set(whom.choose(first, start.personId))
-    lookInstead()
+    state.set(await whom.begin(first, start.personId))
   }
 
   async function send(): Promise<void> {

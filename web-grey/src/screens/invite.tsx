@@ -8,6 +8,7 @@ import { NewcomerForm } from '../parts/newcomer'
 import { NotNow, Page } from '../parts/page'
 import { ShareLink } from '../parts/share-link'
 import { SignInForm } from '../parts/sign-in-form'
+import { Sure } from '../parts/sure'
 import { NO_TAG, TagFields, tagFrom } from '../parts/tag'
 import { Link } from '../router'
 
@@ -18,27 +19,16 @@ export function InviteScreen({ circleId }: { circleId: CircleId }) {
   const [state, flow] = useInvite(circleId)
   if (state.show === 'form') return <Whom state={state} flow={flow} />
   if (state.show !== 'invited') return <NotNow show={state.show} again={() => void flow.open()} />
-  const { circle, name, linkUrl, email } = state
+  const { name, linkUrl, takingBack } = state
   return (
     <Page title={linkUrl === null ? name : copy.invite.done.title({ name })}>
       {linkUrl === null ? (
-        <>
-          <div role="status" className="col tight">
-            <p data-step="invite.emailed">{copy.invite.emailed}</p>
-            <b className="address" data-step="invite.address">
-              {email}
-            </b>
-          </div>
-          <p>{copy.invite.wrongEmail}</p>
-          <Link to={`/circles/${circle.id}/care`} className="big quiet" data-step="invite.take-back">
-            {copy.care.invited.takeBack}
-          </Link>
-        </>
+        <Emailed state={state} flow={flow} />
       ) : (
         <ShareLink url={linkUrl} text={copy.invite.shareText({ name })} by="invite" step="invite.link" />
       )}
       <div className="col tight">
-        <button className="plain" onClick={flow.another}>
+        <button className="plain" disabled={takingBack === 'working'} onClick={flow.another}>
           {copy.invite.another}
         </button>
         <Link to="/" className="plain">
@@ -46,6 +36,58 @@ export function InviteScreen({ circleId }: { circleId: CircleId }) {
         </Link>
       </div>
     </Page>
+  )
+}
+
+interface EmailedProps {
+  state: Extract<InviteState, { show: 'invited' }>
+  flow: Flow
+}
+
+function Emailed({ state, flow }: EmailedProps) {
+  const copy = useWords()
+  const { email, takingBack } = state
+  return (
+    <>
+      <div role="status" className="col tight">
+        {takingBack === 'done' && <p data-step="invite.taken-back">{copy.invite.takeBack.done}</p>}
+        {takingBack !== 'done' && takingBack !== 'not_found' && <p data-step="invite.emailed">{copy.invite.emailed}</p>}
+        <b className="address" data-step="invite.address">
+          {email}
+        </b>
+      </div>
+      {takingBack === 'no' && <p>{copy.invite.wrongEmail}</p>}
+      {takingBack !== 'done' && <TakeBack state={state} flow={flow} />}
+    </>
+  )
+}
+
+function TakeBack({ state: { circle, takingBack }, flow }: EmailedProps) {
+  const copy = useWords()
+  const { title, text, yes, no, trouble } = copy.invite.takeBack
+  const take = () => void flow.takeBack()
+  const why = takingBack === 'no' || takingBack === 'working' || takingBack === 'done' ? null : takingBack
+  return (
+    <>
+      {why && (
+        <p role="alert" data-step="invite.not-taken-back">
+          {trouble[why]}
+        </p>
+      )}
+      {why === 'not_found' && (
+        <Link to={`/circles/${circle.id}/care`} className="big quiet" data-step="invite.look-after">
+          {copy.care.title}
+        </Link>
+      )}
+      {why === 'signed_out' && <SignInForm done={take} />}
+      {why !== 'not_found' && why !== 'signed_out' && (
+        <Sure
+          {...{ open: copy.care.invited.takeBack, title, text, yes, no }}
+          {...{ lang: undefined, isWorking: takingBack === 'working', act: take }}
+          steps={{ open: 'invite.take-back', yes: 'invite.yes-take-back' }}
+        />
+      )}
+    </>
   )
 }
 

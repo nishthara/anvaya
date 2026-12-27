@@ -93,7 +93,7 @@ it('the link is never in the answer when an email carries it', async () => {
   const { arjun, circle } = await arjunStartsACircle(world)
   const invited = must(await invites(arjun, circle))
   await world.settle()
-  expect(invited).toEqual({ done: true, linkUrl: null })
+  expect(invited).toEqual({ done: true, invitationId: expect.any(String) as string, linkUrl: null })
   expect(JSON.stringify(invited)).not.toContain(invitationToken(world))
 })
 

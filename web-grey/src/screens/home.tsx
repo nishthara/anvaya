@@ -1,15 +1,16 @@
 import type { Circle } from '@anvaya/shared'
-import { nameIn, useHome, useSomebodyNew, useWhoseChild } from '../../../web/src/flows'
+import { nameIn, useHome, useSomebodyNew } from '../../../web/src/flows'
 import type { Home, WhatsNew } from '../../../web/src/flows'
 import { useLanguage, useWords } from '../copy'
 import { onDay } from '../dates'
 import { Ball } from '../parts/ball'
 import { Face, initialOf, Picture } from '../parts/face'
+import { CameLater } from '../parts/came-later'
 import { NotNow, Page } from '../parts/page'
 import { SomebodyNew } from '../parts/somebody-new'
 import { ParentRequestsOf, useRequests } from '../parts/parent-requests'
 import { StartCircle } from '../parts/start-circle'
-import { WhoseQuestions } from '../parts/whose-question'
+import { useWhose, WhoseQuestions } from '../parts/whose-question'
 import { onRing, placeOn } from '../ring'
 import { Link } from '../router'
 import { newLine } from '../whats-new'
@@ -19,13 +20,13 @@ export function HomeScreen() {
   const copy = useWords()
   const [state, flow] = useHome()
   const newPeople = useSomebodyNew()
-  const whose = useWhoseChild()
+  const whose = useWhose()
   const requests = useRequests()
   // Whoever was signed out is asked about them only now.
-  const again = () => void Promise.all([flow, newPeople[1], whose[1], requests.asked[1]].map((one) => one.open()))
+  const again = () => void Promise.all([flow, newPeople[1], whose.asked[1], requests.asked[1]].map((one) => one.open()))
   if (state.show !== 'ready') return <NotNow show={state.show} again={again} />
   // Or it would push everything down under a finger, and an answer can't be changed.
-  if (whose[0].show === 'loading' || requests.isLoading) return <NotNow show="loading" again={again} />
+  if (whose.isLoading || requests.isLoading) return <NotNow show="loading" again={again} />
   const { me, circles } = state.data
 
   return (
@@ -34,12 +35,12 @@ export function HomeScreen() {
       {circles.length === 0 && <StartCircle done={() => void flow.open()} />}
       <ParentRequestsOf requests={requests} came="first" />
       <SomebodyNew people={newPeople} first={state.data.newPeople} most={3} />
-      <WhoseQuestions whose={whose} />
+      <WhoseQuestions whose={whose} came="first" />
       <New {...state.data} />
       {circles.length > 0 && <Ring {...state.data} />}
       <Envelopes envelopes={state.data.envelopes} circles={circles} />
       {state.data.sentOnTheWay > 0 && <ToLetters />}
-      <ParentRequestsOf requests={requests} came="later" />
+      <CameLater whose={whose} requests={requests} />
     </Page>
   )
 }

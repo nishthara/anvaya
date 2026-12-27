@@ -1,10 +1,11 @@
 import type { Circle, CircleId, TurnId } from '@anvaya/shared'
-import { nameIn, oneOf, useHiddenStories, whomToContact } from '../../../web/src/flows'
-import type { GatheringPage, HiddenStoriesPage } from '../../../web/src/flows'
+import { nameIn, oneOf, useShowingMine, whomToContact } from '../../../web/src/flows'
+import type { GatheringPage, HiddenStoriesPage, useHiddenStories } from '../../../web/src/flows'
 import { useLanguage } from '../copy'
 import { dayOf } from '../dates'
 import { Link } from '../router'
 import { Older } from './older'
+import { PartNotNow } from './opens'
 
 type Page = Pick<GatheringPage, 'me' | 'members' | 'circleId' | 'circleName'>
 
@@ -42,7 +43,7 @@ export function StoryIsHidden({ id, page, again }: { id: TurnId; page: Page; aga
 
 interface ShowProps {
   id: TurnId
-  page: HiddenStoriesPage
+  page: Pick<HiddenStoriesPage, 'doing' | 'trouble'>
   show: () => void
 }
 function Show({ id, page: { doing, trouble }, show }: ShowProps) {
@@ -64,24 +65,30 @@ function Show({ id, page: { doing, trouble }, show }: ShowProps) {
   )
 }
 
+/** There from the start, so nothing moves under a finger. */
 function ShowMine({ id, circleId, again }: { id: TurnId; circleId: CircleId; again: () => void }) {
-  const [state, flow] = useHiddenStories(circleId)
-  // There from the start, so nothing moves under a finger. It needs no list.
-  const page: HiddenStoriesPage =
-    state.show === 'ready' ? state.data : { stories: [], more: 'none', doing: 'nothing', trouble: null }
+  const [showing, flow] = useShowingMine(id, circleId)
   const show = () => {
-    void flow.showAgain(id).then((isBack) => {
+    void flow.showAgain().then((isBack) => {
       if (isBack) again()
     })
   }
-  return <Show id={id} page={page} show={show} />
+  return <Show id={id} page={showing} show={show} />
+}
+
+interface HiddenStoriesProps {
+  circle: Circle
+  state: ReturnType<typeof useHiddenStories>[0]
+  flow: ReturnType<typeof useHiddenStories>[1]
 }
 
 /** On "Look after this circle", and nothing when none is hidden. */
-export function HiddenStories({ circle: { id, members } }: { circle: Circle }) {
+export function HiddenStories({ circle: { members }, state, flow }: HiddenStoriesProps) {
   const [{ words: copy, langs, tag }] = useLanguage()
-  const [state, flow] = useHiddenStories(id)
-  if (state.show !== 'ready' || state.data.stories.length === 0) return null
+  // Nobody lets them run it any more, and the page around it says so.
+  if (state.show === 'not_found' || state.show === 'gone') return null
+  if (state.show !== 'ready') return <PartNotNow show={state.show} again={() => void flow.open()} />
+  if (state.data.stories.length === 0) return null
   const words = copy.takenDown.story
   return (
     <section className="col" lang={langs.takenDown.story.title}>
