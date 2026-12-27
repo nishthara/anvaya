@@ -1,4 +1,5 @@
 import type { CircleId, Input, LentVoice, MediaId, PersonId } from '@anvaya/shared'
+import { holdAllOfTheirsAlone } from '../../access/in-line'
 import { isVoiceOpenTo } from '../../access/knowing'
 import { isStillIn, mustStillBeHere } from '../../access/still-in'
 import type { DatabasePort } from '../../integrations/ports'
@@ -26,6 +27,8 @@ export function createVoices({ db, media, trash, background }: VoicesNeeds) {
     async lend(person: PersonId, input: Input<'lendVoice'>): Promise<LentVoice | null> {
       const { mediaId, circleIds } = input
       const lent = await db.transaction(async (tx) => {
+        // Those that are left out of it lose it.
+        await holdAllOfTheirsAlone(tx, person)
         if (!(await isStillIn(tx, person, circleIds))) return null
         await mustStillBeHere(tx, person)
         const before = await holdVoiceOf(tx, person)
@@ -48,7 +51,10 @@ export function createVoices({ db, media, trash, background }: VoicesNeeds) {
 
     /** Works at once. Saying it again changes nothing. */
     async takeBack(person: PersonId): Promise<void> {
-      await db.transaction((tx) => endVoice(tx, trash, person))
+      await db.transaction(async (tx) => {
+        await holdAllOfTheirsAlone(tx, person)
+        await endVoice(tx, trash, person)
+      })
       background(trash.empty())
     },
 

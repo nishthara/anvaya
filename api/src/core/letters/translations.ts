@@ -1,4 +1,5 @@
-import type { Input, Language, LetterId, LetterTranslation, PersonId } from '@anvaya/shared'
+import type { CircleId, Input, Language, LetterId, LetterTranslation, PersonId } from '@anvaya/shared'
+import { holdCircles } from '../../access/still-in'
 import type { DatabasePort } from '../../integrations/ports'
 import { askForTranslation, translationOf } from '../../jobs'
 import { holdAiConsent } from '../consent'
@@ -11,6 +12,7 @@ export interface TranslationNeeds {
 type Translated = LetterTranslation | 'not_found' | 'invalid_request' | 'ai_not_allowed'
 
 interface Written {
+  circleId: CircleId | null
   writer: PersonId
   text: string | null
   language: Language
@@ -18,7 +20,7 @@ interface Written {
 
 async function read(on: DatabasePort, letterId: LetterId): Promise<Written | undefined> {
   const [letter] = await on.query<Written>(
-    `select from_id as writer, text, coalesce(letter.language, person.language) as language
+    `select letter.circle_id as "circleId", from_id as writer, text, coalesce(letter.language, person.language) as language
        from letter join person on person.id = from_id where letter.id = $1`,
     [letterId],
   )
@@ -32,6 +34,7 @@ export function createTranslations({ db, wake }: TranslationNeeds) {
       const found = await db.transaction(async (tx) => {
         const letter = await read(tx, letterId)
         if (!letter) return 'not_found'
+        await holdCircles(tx, letter.circleId === null ? [] : [letter.circleId])
         if (letter.text === null) return 'invalid_request'
         if (letter.language === language) return { status: 'ready', text: letter.text, isDue: false } as const
         // The letter is its writer's, so only they can allow it.

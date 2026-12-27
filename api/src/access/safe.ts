@@ -57,6 +57,12 @@ export const isLookedAtAgain = ({ kind, id }: Pick<Checked, 'kind' | 'id'>) =>
   `exists (select 1 from safety_check looked where looked.${kind}_id = ${id} and looked.opened_at <= now()
             and looked.status in ('checking', 'waiting', 'too_long'))`
 
+/**
+ * `before` is what others had until a moment ago: it was changed, and nobody has said yet whether they still can see it.
+ * Only for whoever says something against it. What is held isn't there for them, as ever.
+ */
+export type Reach = 'now' | 'before'
+
 /** They blocked whoever something is from, as SQL. */
 export const isBlocked = (author: string, viewer: string) =>
   `exists (select 1 from block where block.by_id = ${viewer} and block.person_id = ${author})`
@@ -71,11 +77,11 @@ export const isUnwanted = ({ kind, id, author }: Checked, viewer: string) => `(
  * Whether something is safe to show to somebody, as SQL. The one definition: whoever says who may see a post, a letter,
  * a memory, a turn or an invitation asks it too, so that no list has to. Its author always sees their own.
  */
-export const isSafeFor = (thing: Checked, viewer: string) =>
+export const isSafeFor = (thing: Checked, viewer: string, reach: Reach = 'now') =>
   // What a memory's owner reported or blocked is hidden from them alone. A gap for others would tell who did that.
   viewer === 'memory.owner_id' && thing.kind !== 'memory'
     ? `(${thing.author} = ${viewer} or ${isFine(thing)})`
-    : `(${thing.author} = ${viewer} or (${isFine(thing)} and not ${isUnwanted(thing, viewer)}))`
+    : `(${thing.author} = ${viewer} or (${reach === 'now' ? isFine(thing) : isLookedAtAgain(thing)} and not ${isUnwanted(thing, viewer)}))`
 
 /** Shared, but not there for them, as SQL. Nobody may tell them so. */
 export const isHeldFrom = (thing: Checked, viewer: string) =>

@@ -1,6 +1,6 @@
 import type { CircleId, PersonId, ThreadId, TurnId } from '@anvaya/shared'
+import { holdAlone } from '../../access/in-line'
 import { whileWatched } from '../../access/sight'
-import { holdCircles } from '../../access/still-in'
 import type { DatabasePort } from '../../integrations/ports'
 import type { Jobs } from '../../jobs'
 import { dropRecording } from '../media'
@@ -26,7 +26,7 @@ export async function deleteTurn(
     'select circle_id as id from thread where id = (select thread_id from turn where id = $1)',
     [turnId],
   )
-  await holdCircles(
+  await holdAlone(
     tx,
     homes.map(({ id }) => id),
   )

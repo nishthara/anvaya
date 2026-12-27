@@ -16,6 +16,8 @@ export interface Held {
   shown: string
   /** Nobody has looked at what is beside it now. */
   isBesideNew: boolean
+  /** It is looked at only because somebody reported what others could see, and not because it was changed. */
+  isOnlyReported: boolean
 }
 
 /**
@@ -36,9 +38,10 @@ export async function holdCheck(tx: DatabasePort, linkSecret: string, what: Safe
     // A question never changes, but what was kept of older ones also had in it what somebody is called.
     [what.id, author, await contentOf(linkSecret, thing), (thing.besides ?? []).length > 0, beside],
   )
-  const [check] = await tx.query<Pick<Held, 'id' | 'status' | 'author' | 'content' | 'isBesideNew'>>(
+  const [check] = await tx.query<Pick<Held, 'id' | 'status' | 'author' | 'content' | 'isBesideNew' | 'isOnlyReported'>>(
     `select id, case when status = 'disputed' then coalesce(disputed_from, status) else status end as status,
-            author_id as author, content, beside <> $2 as "isBesideNew"
+            author_id as author, content, beside <> $2 as "isBesideNew",
+            coalesce((pending->>'isOnlyReported')::boolean, false) as "isOnlyReported"
        from safety_check where ${what.kind}_id = $1 for update`,
     [what.id, beside],
   )

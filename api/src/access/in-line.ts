@@ -1,4 +1,4 @@
-import type { ChildId, CircleId } from '@anvaya/shared'
+import type { ChildId, CircleId, PersonId } from '@anvaya/shared'
 import type { DatabasePort } from '../integrations/ports'
 
 type What = 'circle' | 'child'
@@ -26,9 +26,23 @@ const THESE = 'id = any($1::uuid[])'
 export const holdBeside = (tx: DatabasePort, circleIds: readonly CircleId[], how: Exclude<How, 'update'>) =>
   tx.query(holding('circle', THESE, how), [circleIds])
 
-/** Whoever is taken out, what is closed or hidden: nobody who comes later goes before this, however many they are. */
+/** Whoever is taken out, what is closed, hidden, deleted or taken back: nobody who comes later goes before this. */
 export const holdAlone = (tx: DatabasePort, circleIds: readonly CircleId[], how: How = 'no key update') =>
   tx.query(holding('circle', THESE, how, 'alone'), [circleIds])
+
+/** For a no of theirs that counts in every circle where they are or were. */
+export const holdAllOfTheirsAlone = (tx: DatabasePort, person: PersonId) =>
+  tx.query(
+    holding('circle', 'id in (select circle_id from circle_member where person_id = $1)', 'no key update', 'alone'),
+    [person],
+  )
+
+/** For something that its author deletes, or takes out of a circle. Comes before the thing itself is held. */
+export const holdWhereItIsAlone = (tx: DatabasePort, kind: 'post' | 'memory', id: string) =>
+  tx.query(
+    holding('circle', `id in (select circle_id from ${kind}_circle where ${kind}_id = $1)`, 'no key update', 'alone'),
+    [id],
+  )
 
 /** Changes something about them, or takes them out of somewhere. Their circles are held by now. */
 export const holdChildren = (tx: DatabasePort, which: string, params: readonly unknown[]) =>
