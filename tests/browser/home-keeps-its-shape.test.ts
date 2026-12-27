@@ -1,14 +1,9 @@
-import { expect, it, vi } from 'vitest'
+import { expect, it } from 'vitest'
 import { deletePost, writes } from '../support/timelines'
 import { must } from '../support/people'
 import { fitsLargeLetters } from './support/family'
 import { paatiAtHome } from './support/paati'
 import { playsWithTwoPhones } from './support/two-phones'
-
-// Only this design keeps home as it was when it was opened.
-vi.hoisted(() => {
-  globalThis.process.env.DESIGN = 'web-grey'
-})
 
 const played = playsWithTwoPhones('keeps-its-shape')
 const PATIENT = { timeout: 30_000 }

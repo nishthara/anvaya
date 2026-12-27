@@ -1,6 +1,6 @@
 import { errorBody } from '@anvaya/shared'
 import type { Circle, Turn } from '@anvaya/shared'
-import { beforeAll, expect, it, vi } from 'vitest'
+import { beforeAll, expect, it } from 'vitest'
 import type { Call } from '../../web/src/api/client'
 import { linkTokenIn } from '../support/browser'
 import { createChild } from '../support/children'
@@ -14,11 +14,6 @@ import { signsInWith } from './support/family'
 import { asksAnswersListens } from './support/play'
 import type { Tab } from './support/chrome'
 import { playsWithTwoPhones } from './support/two-phones'
-
-// The other designs come once this one is locked.
-vi.hoisted(() => {
-  globalThis.process.env.DESIGN = 'web-grey'
-})
 
 const played = playsWithTwoPhones('stories-stay')
 const SOON = { timeout: 30_000 }

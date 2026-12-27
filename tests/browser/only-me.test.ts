@@ -1,4 +1,4 @@
-import { expect, it, vi } from 'vitest'
+import { expect, it } from 'vitest'
 import { linkTokenIn } from '../support/browser'
 import { createChild } from '../support/children'
 import { joins } from '../support/invitations'
@@ -8,11 +8,6 @@ import { seeChildPosts, seePost, seeTimeline } from '../support/timelines'
 import { fitsLargeLetters, signsInWith } from './support/family'
 import { signsIn } from './support/play'
 import { playsWithTwoPhones } from './support/two-phones'
-
-// The other design comes once this one is locked.
-vi.hoisted(() => {
-  globalThis.process.env.DESIGN = 'web-grey'
-})
 
 const LAKSHMI = { name: 'Lakshmi', email: 'lakshmi@example.com', password: 'jasmine-1996', language: 'en-IN' } as const
 // With an admin, the database outlives the days that pass.

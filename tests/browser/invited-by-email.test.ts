@@ -1,14 +1,9 @@
-import { expect, it, vi } from 'vitest'
+import { expect, it } from 'vitest'
 import { joins } from '../support/invitations'
 import { arjunStartsACircle, must, PAATI, PAATI_LOGIN } from '../support/people'
 import { fitsLargeLetters } from './support/family'
 import { signsIn } from './support/play'
 import { playsWithTwoPhones } from './support/two-phones'
-
-// Only grey asks for an email so far.
-vi.hoisted(() => {
-  globalThis.process.env.DESIGN = 'web-grey'
-})
 
 const played = playsWithTwoPhones('invited-by-email')
 const WAITS = { timeout: 10_000 }
