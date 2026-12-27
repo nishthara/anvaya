@@ -1,11 +1,6 @@
-import { expect, it, vi } from 'vitest'
+import { expect, it } from 'vitest'
 import { arjunAndPaati } from './support/family'
 import { playsWithTwoPhones } from './support/two-phones'
-
-// Only grey shows pictures on its cards so far.
-vi.hoisted(() => {
-  globalThis.process.env.DESIGN = 'web-grey'
-})
 
 const played = playsWithTwoPhones('picture-on-the-card')
 const WAITS = { timeout: 10_000 }

@@ -1,14 +1,9 @@
-import { expect, it, vi } from 'vitest'
+import { expect, it } from 'vitest'
 import { arjunStartsACircle } from '../support/people'
 import type { Tab } from './support/chrome'
 import { movesIn, watchesMoves } from './support/moves'
 import { signsIn } from './support/play'
 import { playsWithTwoPhones } from './support/two-phones'
-
-// The other designs come once this one is locked.
-vi.hoisted(() => {
-  globalThis.process.env.DESIGN = 'web-grey'
-})
 
 const played = playsWithTwoPhones('nothing-moves')
 

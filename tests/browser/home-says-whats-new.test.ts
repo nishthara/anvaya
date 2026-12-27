@@ -1,4 +1,4 @@
-import { expect, it, vi } from 'vitest'
+import { expect, it } from 'vitest'
 import { writeTo } from '../support/letters'
 import { must } from '../support/people'
 import { markSeen } from '../support/seen'
@@ -6,11 +6,6 @@ import { writes } from '../support/timelines'
 import { fitsLargeLetters } from './support/family'
 import { paatiAtHome } from './support/paati'
 import { playsWithTwoPhones } from './support/two-phones'
-
-// Only this design names on home everything that is new.
-vi.hoisted(() => {
-  globalThis.process.env.DESIGN = 'web-grey'
-})
 
 const played = playsWithTwoPhones('home-new')
 const PATIENT = { timeout: 15_000 }

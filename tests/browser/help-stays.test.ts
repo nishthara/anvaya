@@ -1,10 +1,5 @@
-import { expect, it, vi } from 'vitest'
+import { expect, it } from 'vitest'
 import { playsWithTwoPhones } from './support/two-phones'
-
-// The other designs come once this one is locked.
-vi.hoisted(() => {
-  globalThis.process.env.DESIGN = 'web-grey'
-})
 
 const played = playsWithTwoPhones('help-stays')
 

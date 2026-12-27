@@ -1,13 +1,8 @@
-import { expect, it, vi } from 'vitest'
+import { expect, it } from 'vitest'
 import { arjunStartsACircle, must, PAATI_LOGIN } from '../support/people'
 import { signsInWith } from './support/family'
 import { signsIn } from './support/play'
 import { playsWithTwoPhones } from './support/two-phones'
-
-// Only grey starts another circle so far.
-vi.hoisted(() => {
-  globalThis.process.env.DESIGN = 'web-grey'
-})
 
 /** Counts how often the circles were read. The circle is started, and the answer gets lost on its way back. */
 const LOST = `(() => {
