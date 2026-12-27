@@ -46,7 +46,10 @@ function useWhatBecameOfIt({ check, hasJoined }: Sent, name: string): { title: s
   if (check && check.status !== 'fine') {
     return { title: copy.post.shared.title.held, lang: langs.post.shared.title.held }
   }
-  return { title: hasJoined ? copy.sayTo.sent({ name }) : copy.sayTo.kept({ name }), lang: undefined }
+  return {
+    title: hasJoined ? copy.sayTo.sent({ name }) : copy.sayTo.kept({ name }),
+    lang: langs.sayTo[hasJoined ? 'sent' : 'kept'],
+  }
 }
 
 function HasSent({ state }: { state: Sent }) {
@@ -66,7 +69,8 @@ function HasSent({ state }: { state: Sent }) {
 }
 
 function Writes({ state, flow }: { state: Writing; flow: Flow }) {
-  const { sayTo } = useWords()
+  const [{ words: copy, langs }] = useLanguage()
+  const { sayTo } = copy
   const { recorder, mayAskAi, aiAllowed, threadId, hasJoined, members, to } = state
   const name = useTheirName(state)
   return (
@@ -74,7 +78,11 @@ function Writes({ state, flow }: { state: Writing; flow: Flow }) {
       title={sayTo.open({ name })}
       back={`/threads/${threadId}`}
       who={figureFrom(members, to)}
-      scene={<p>{hasJoined ? sayTo.only({ name }) : sayTo.later({ name })}</p>}
+      scene={
+        <p lang={langs.sayTo[hasJoined ? 'only' : 'later']}>
+          {hasJoined ? sayTo.only({ name }) : sayTo.later({ name })}
+        </p>
+      }
     >
       <InviteThem state={state} name={name} />
       <Says state={state} flow={flow} />

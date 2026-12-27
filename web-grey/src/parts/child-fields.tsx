@@ -43,6 +43,7 @@ export function ChildFields({ about, change, send, children }: ChildFieldsProps)
       </div>
       <Choice
         label={copy.children.age}
+        labelLang={langs.children.age}
         value={about.ageBand}
         options={options}
         change={(ageBand) => {

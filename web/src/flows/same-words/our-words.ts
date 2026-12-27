@@ -1,5 +1,5 @@
 import type { PageTrouble } from '../page'
-import { say } from '../say'
+import { byPeople, say } from '../say'
 
 /** The words of a story that a family keeps. */
 export const ourWords = {
@@ -11,7 +11,7 @@ export const ourWords = {
     hearOne: say('Hear “{word}”'),
     meaning: 'What it means, says AI:',
     keep: 'Keep this word',
-    everybody: say('Everybody in {circle} sees it among your words.'),
+    everybody: byPeople(say('Everybody in {circle} sees it among your words.')),
     kept: 'Kept',
     letGo: 'Let it go',
     stays: 'It stays among your words while somebody else keeps it.',

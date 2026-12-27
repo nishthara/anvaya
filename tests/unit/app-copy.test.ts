@@ -34,7 +34,9 @@ const Part = z.strictObject({
     z.strictObject({ en: Text, to: Text.nullable(), unread: z.literal(true).optional() }),
   ),
 })
-const File = z.strictObject({ language: z.string(), byAi: Part, byPeople: Part })
+/** Only what AI translated may be used unread. Help, consent and the like never are. */
+const ByAi = Part.extend({ offeredUnread: z.iso.date().optional() })
+const File = z.strictObject({ language: z.string(), byAi: ByAi, byPeople: Part })
 
 describe('the words of each design', () => {
   it('are found', () => {

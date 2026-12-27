@@ -30,8 +30,9 @@
 }
 .top {
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
-  gap: 12px;
+  gap: 0 12px;
   min-height: 56px;
   margin-bottom: 8px;
 }
@@ -192,6 +193,13 @@
 /* Two short sentences, each on a line of its own. */
 .first .shout {
   --shout: min(13.4cqi, 6.5rem, 12svh);
+}
+/* In our other languages a single word can be as long as the whole line. */
+html:not(:lang(en)) :is(.reads, .press) {
+  overflow-wrap: anywhere;
+}
+.first .shout:not(:lang(en)) {
+  --shout: min(9.2cqi, 5rem, 10svh);
 }
 .first .stack {
   position: relative;

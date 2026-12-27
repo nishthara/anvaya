@@ -2,7 +2,7 @@ import type { ThreadId } from '@anvaya/shared'
 import { useEffect, useState } from 'react'
 import { isReadyToAdd, nameIn, useSide } from '../../../web/src/flows'
 import type { SideState } from '../../../web/src/flows'
-import { useLanguage, useWords } from '../copy'
+import { useLanguage } from '../copy'
 import { Icon } from '../parts/icons'
 import { MayAi } from '../parts/may-ai'
 import { NotNow, Page } from '../parts/page'
@@ -25,12 +25,14 @@ export function SideScreen({ threadId }: { threadId: ThreadId }) {
 }
 
 function Add({ state, flow }: { state: Writing; flow: Flow }) {
-  const copy = useWords()
+  const [{ words: copy, langs }] = useLanguage()
   const [isWriting, setIsWriting] = useState(false)
   const { thread, members, recorder, words, mayAskAi, aiAllowed } = state
   return (
     <Page title={copy.side.title} back={`/threads/${thread.id}`}>
-      <p className="soft">{copy.side.to({ name: nameIn(members, thread.teller) ?? copy.somebody })}</p>
+      <p className="soft" lang={langs.side.to}>
+        {copy.side.to({ name: nameIn(members, thread.teller) ?? copy.somebody })}
+      </p>
       <div role="group" aria-label={copy.ask.how} className="ways">
         <button
           aria-pressed={!isWriting}

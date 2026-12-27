@@ -40,7 +40,7 @@ function Ready({ page, close }: { page: CloseAccountPage; close: (password: stri
   }
   return (
     <Page title={copy.title} back="/me">
-      <p>{copy.text}</p>
+      <p lang={langs.closeAccount.text}>{copy.text}</p>
       <p lang={langs.closeAccount.child}>{copy.child}</p>
       <form
         className="col grow"
