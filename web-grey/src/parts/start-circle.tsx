@@ -7,12 +7,12 @@ import { Field } from './fields'
 
 interface Props {
   done: (circle: Circle) => void
-  /** Where their circles are in sight already. Without it, a link leads there. */
-  seeCircles?: () => void
+  /** Where their circles are in sight already, and the form can go. Without it, a link leads there. */
+  close?: () => void
 }
 
 /** On a home without a circle, and on the page of all circles for another one. */
-export function StartCircle({ done, seeCircles }: Props) {
+export function StartCircle({ done, close }: Props) {
   const copy = useWords()
   const [state, flow] = useStartCircle()
   const [name, setName] = useKept('circle.name', '')
@@ -47,18 +47,23 @@ export function StartCircle({ done, seeCircles }: Props) {
       />
       <p role="alert">{trouble && copy.start.trouble[trouble]}</p>
       {trouble === 'already_sent' &&
-        (seeCircles ? (
-          <button type="button" className="big quiet" onClick={seeCircles}>
+        (close ? (
+          <button type="button" className="big quiet" onClick={close} data-step="circle.see-circles">
             {copy.start.seeCircles}
           </button>
         ) : (
-          <Link to="/circles" className="big">
+          <Link to="/circles" className="big" data-step="circle.see-circles">
             {copy.start.seeCircles}
           </Link>
         ))}
       <button className="big" type="submit" disabled={isBusy} data-step="circle.start">
         {isBusy ? copy.start.going : copy.start.go}
       </button>
+      {close && trouble !== 'already_sent' && (
+        <button type="button" className="plain" onClick={close} disabled={isBusy} data-step="circle.not-now">
+          {copy.children.not}
+        </button>
+      )}
     </form>
   )
 }
