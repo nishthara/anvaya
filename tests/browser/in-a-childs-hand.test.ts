@@ -6,6 +6,13 @@ import { playsWithTwoPhones } from './support/two-phones'
 
 const played = playsWithTwoPhones('hand')
 
+/** Whether "Need help?" was ever there. */
+const SEES_HELP = `{
+  window.hadHelp = false
+  const look = () => { window.hadHelp ||= document.querySelector('[data-step="help.need"]') !== null }
+  new MutationObserver(look).observe(document, { childList: true, subtree: true })
+}`
+
 it('Arjun gives his phone to his child, who hears Appa and gets nowhere else, until Arjun takes it back', async () => {
   const { origin, local, arjun, other: appa, told } = played()
   const { arjun: call, circle } = await arjunStartsACircle(local)
@@ -50,6 +57,12 @@ it('Arjun gives his phone to his child, who hears Appa and gets nowhere else, un
   // Numbers to call are for grown-ups.
   expect(await arjun.isThere('help.need')).toBe(false)
   await arjun.taps('view.back')
+  // Not for a moment either, while the page begins.
+  await arjun.tab.ask('Page.enable')
+  await arjun.tab.ask('Page.addScriptToEvaluateOnNewDocument', { source: SEES_HELP })
+  await arjun.open(`${origin}/children`)
+  await arjun.sees('view.story')
+  expect(await arjun.tab.run('window.hadHelp')).toBe(false)
 
   await arjun.taps('view.leave')
   await arjun.types('view.password', 'a guess of a child')

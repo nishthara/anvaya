@@ -32,6 +32,11 @@ export async function fitsLargeLetters(phone: Person & { tab: { run: (code: stri
   const wide = await phone.tab.run('document.documentElement.scrollWidth')
   await phone.needsLetters(16)
   await phone.holds(390, 844)
+  // A tap goes to what is painted, so whoever taps next waits for the page in its old size.
+  await phone.tab.run(`new Promise((done) => {
+    setTimeout(done, 1000)
+    requestAnimationFrame(() => requestAnimationFrame(done))
+  })`)
   expect(wide).toBe(360)
 }
 

@@ -10,7 +10,42 @@ interface ReadForMeProps {
 }
 
 /** AI writes it down or types it out, only when they ask for it. */
-export function ReadForMe({ reading, way, flow }: ReadForMeProps) {
+export function ReadForMe(props: ReadForMeProps) {
+  const { is } = props.reading
+  if (is === 'none' || is === 'may_we') return <Says {...props} />
+  return (
+    <div className="same-place">
+      <AsHigh way={props.way} />
+      <div className="col">
+        <Says {...props} />
+      </div>
+    </div>
+  )
+}
+
+/** Keeps the room that the answer needs, whichever it is, so what stands below doesn't move when it comes. */
+function AsHigh({ way }: { way: 'say' | 'page' }) {
+  const { post } = useWords()
+  return (
+    <>
+      <div className="card" aria-hidden>
+        <p>{post.check.pages}</p>
+        <p>
+          {post.doubtful}
+          <br />
+          &nbsp;
+        </p>
+      </div>
+      <div className="col" aria-hidden>
+        <p>{post.notRead.failed}</p>
+        <span className="big quiet">{post.read[way]}</span>
+        <p className="small soft">{post.readNote}</p>
+      </div>
+    </>
+  )
+}
+
+function Says({ reading, way, flow }: ReadForMeProps) {
   const [{ words: copy, langs }] = useLanguage()
   switch (reading.is) {
     case 'sending':

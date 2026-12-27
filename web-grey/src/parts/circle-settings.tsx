@@ -31,7 +31,7 @@ export function CircleSettingsPart({ state, flow }: SettingsProps) {
   )
 }
 
-function Invitations({ page: { invitations, doing }, flow }: Props) {
+function Invitations({ page: { invitations, doing, isResting }, flow }: Props) {
   const [{ words, tag }] = useLanguage()
   const { invited } = words.care
   if (invitations.length === 0 && (doing.is === 'nothing' || doing.what !== 'takeBack')) return null
@@ -45,7 +45,7 @@ function Invitations({ page: { invitations, doing }, flow }: Props) {
             <span className="small soft">{invited.until({ date: dayOf(expiresAt)(tag) })}</span>
             <button
               className="plain"
-              disabled={doing.is === 'working'}
+              disabled={isResting || doing.is === 'working'}
               onClick={() => void flow.takeBack(id)}
               data-step="care.take-back"
             >
@@ -59,7 +59,7 @@ function Invitations({ page: { invitations, doing }, flow }: Props) {
   )
 }
 
-function CircleName({ page: { circle, doing }, flow }: Props) {
+function CircleName({ page: { circle, doing, isResting }, flow }: Props) {
   const { care } = useWords()
   const [name, setName] = useState(circle.name)
   return (
@@ -72,14 +72,19 @@ function CircleName({ page: { circle, doing }, flow }: Props) {
     >
       <Field label={care.name.label} required maxLength={100} value={name} change={setName} step="care.name" />
       <WhatCame doing={doing} what="rename" done={care.done} step="care.renamed" />
-      <button className="big quiet" type="submit" disabled={doing.is === 'working'} data-step="care.save-name">
+      <button
+        className="big quiet"
+        type="submit"
+        disabled={isResting || doing.is === 'working'}
+        data-step="care.save-name"
+      >
         {care.name.save}
       </button>
     </form>
   )
 }
 
-function WithoutChildren({ page: { circle, doing }, flow }: Props) {
+function WithoutChildren({ page: { circle, doing, isResting }, flow }: Props) {
   const [{ words, langs }] = useLanguage()
   const { withoutChildren: copy } = words.care
   const lang = langs.care.withoutChildren.title
@@ -90,7 +95,7 @@ function WithoutChildren({ page: { circle, doing }, flow }: Props) {
           <input
             type="checkbox"
             checked
-            disabled={doing.is === 'working'}
+            disabled={isResting || doing.is === 'working'}
             onChange={() => void flow.keepChildrenOut(false)}
             data-step="care.is-without-children"
           />
@@ -100,7 +105,7 @@ function WithoutChildren({ page: { circle, doing }, flow }: Props) {
         <Sure
           {...{ open: copy.title, title: copy.title, text: copy.text, yes: copy.yes, no: copy.no, lang }}
           more={<p>{copy.shelf}</p>}
-          isWorking={doing.is === 'working'}
+          isWorking={isResting || doing.is === 'working'}
           act={() => void flow.keepChildrenOut(true)}
           steps={{ open: 'care.without-children', yes: 'care.yes-without-children' }}
         />

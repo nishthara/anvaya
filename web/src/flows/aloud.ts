@@ -8,6 +8,7 @@ import { createPage, quietWithout, troubleWith } from './page'
 import type { PageState, PageTrouble } from './page'
 import { createPlayer, whyNoSound } from './player'
 import type { PlayerState, Sound } from './player'
+import { restsWhenMoved } from './second-tap'
 import { newPeopleIn } from './somebody-new'
 import { together } from './together'
 
@@ -39,6 +40,8 @@ export interface AloudPage {
    */
   toConfirm: Member[]
   doing: AloudDoing
+  /** A line may just have moved under a finger. Only turn the buttons off: what else changes would move too. */
+  isResting: boolean
   /** `what` is the id of the reading. */
   sound: PlayerState
 }
@@ -75,7 +78,7 @@ const MOST_READINGS = 50
 
 /** Stories read aloud for a circle, in a voice that somebody lent, or in the standard one. */
 export function createAloud({ call, circleId, sound, everyMs }: AloudNeeds): AloudFlow {
-  const player = createPlayer(sound)
+  const player = createReadingPlayer(call, sound)
   const doing = hold<AloudDoing>({ is: 'nothing' })
 
   const page = createPage(
@@ -103,15 +106,19 @@ export function createAloud({ call, circleId, sound, everyMs }: AloudNeeds): Alo
   )
   // Its voice was taken back, so it is quiet at once.
   quietWithout(page, player, ({ readings }, what) => readings.some(({ reading }) => reading.id === what))
-  const state = madeOf([page, player, doing], (): PageState<AloudPage> => {
+  const rests = restsWhenMoved(page, ({ toConfirm, readings }) => [
+    ...toConfirm.map(({ id }) => id),
+    ...readings.map(({ reading }) => reading.id),
+  ])
+  const state = madeOf([rests, page, player, doing], (): PageState<AloudPage> => {
     const now = page.now()
     if (now.show !== 'ready') return now
-    return { show: 'ready', data: { ...now.data, doing: doing.now(), sound: player.now() } }
+    return { show: 'ready', data: { ...now.data, doing: doing.now(), isResting: rests.now(), sound: player.now() } }
   })
 
   /** What is shown afterwards is what the backend has. */
   async function does<T>(what: () => Promise<Result<T>>, done: (data: T) => AloudDoing): Promise<void> {
-    if (doing.now().is === 'working') return
+    if (rests.now() || doing.now().is === 'working') return
     doing.set({ is: 'working' })
     const result = await what()
     if (result.ok) await page.open()
@@ -133,7 +140,18 @@ export function createAloud({ call, circleId, sound, everyMs }: AloudNeeds): Alo
           inStandard: voiceOf !== null && voice.kind === 'standard',
         }),
       ),
-    async play(readingId) {
+    play: player.playReading,
+    remove: (readingId) => does(() => call('deleteReading', { readingId }), nothing),
+    isThem: (personId, isThem) => does(() => call('changeRelationship', { circleId, personId, isThem }), nothing),
+  }
+}
+
+/** Plays what was read aloud. Its address lasts only for minutes, so it is asked for each time. */
+export function createReadingPlayer(call: Call, sound: () => Sound) {
+  const player = createPlayer(sound)
+  return {
+    ...player,
+    playReading: async (readingId: ReadingId): Promise<void> => {
       await player.play(readingId, async () => {
         const seen = await call('seeReading', { readingId })
         if (!seen.ok) return { why: whyNoSound(seen.error) }
@@ -141,10 +159,9 @@ export function createAloud({ call, circleId, sound, everyMs }: AloudNeeds): Alo
         return url === null ? { why: status === 'failed' ? 'failed' : 'still_working' } : { url }
       })
     },
-    remove: (readingId) => does(() => call('deleteReading', { readingId }), nothing),
-    isThem: (personId, isThem) => does(() => call('changeRelationship', { circleId, personId, isThem }), nothing),
   }
 }
 
-const isTheirs = ({ askedBy, voice }: Reading, me: PersonId): boolean =>
+/** Whether they may delete it: they asked for it, or it is in their voice. */
+export const isTheirs = ({ askedBy, voice }: Reading, me: PersonId): boolean =>
   askedBy?.personId === me || (voice.kind === 'copied' && voice.person.personId === me)

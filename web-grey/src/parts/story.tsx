@@ -15,12 +15,15 @@ import { PuppetShow } from './puppet-show'
 import { OntoAShelf } from './shelf'
 import { SomethingWrong } from './something-wrong'
 import { PlayButton, SoundTrouble } from './sound'
+import { StoryAloud } from './story-aloud'
+import type { StoriesAloud } from './story-aloud'
 
 type Flow = ReturnType<typeof useGathering>[1]
 interface Props {
   part: Part
   page: GatheringPage
   flow: Flow
+  aloud: StoriesAloud
   /** The one that everything here began with. */
   isMain: boolean
   /** Somebody who runs the circle has just hidden this story there. */
@@ -100,7 +103,7 @@ type ToldProps = Props & { story: Turn }
 
 function Told(props: ToldProps) {
   const copy = useWords()
-  const { story, part, page, flow, isMain, isOut } = props
+  const { story, part, page, flow, aloud, isMain, isOut } = props
   const name = nameIn(page.members, part.thread.teller) ?? copy.somebody
   return (
     <>
@@ -123,6 +126,7 @@ function Told(props: ToldProps) {
       </section>
       <PutIntoAMemory what={{ kind: 'turn', id: story.id }} />
       <Show story={story} part={part} page={page} name={name} />
+      <StoryAloud part={part} page={page} aloud={aloud} />
       <BesideStory key={story.id} story={story} page={page} name={name} isOut={isOut} />
       <CheckNote
         check={story.check}

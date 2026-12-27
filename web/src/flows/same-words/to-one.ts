@@ -16,6 +16,13 @@ export const toOne = {
     inviteFirst: say("{name} hasn't joined yet, and can't open letters. Invite {name} first."),
     ask: say('Ask {name} something'),
     invite: say('Invite {name}'),
+    /** Under "When", for a letter to a circle where they are still alone. */
+    nobodyYet: {
+      one: 'Nobody else is in this circle yet, so there is nobody to send it to. You can share it now, or invite somebody first.',
+      more: 'Nobody else is in these circles yet, so there is nobody to send it to. You can share it now, or invite somebody first.',
+    },
+    /** The others get it. */
+    notThereYet: say("Nobody else is in {names} yet, so it doesn't go there."),
     write: say('Write a letter to {name}'),
     send: say('Send it to {name}'),
     onItsWay: say('On its way to {name}'),

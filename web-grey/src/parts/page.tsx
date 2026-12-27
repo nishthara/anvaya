@@ -4,7 +4,6 @@ import type { PageTrouble } from '../../../web/src/flows'
 import { useLanguage, useWords } from '../copy'
 import { Link } from '../router'
 import { Globe } from './globe'
-import { NeedHelp } from './help'
 import { Icon } from './icons'
 import { SignInForm } from './sign-in-form'
 
@@ -14,8 +13,6 @@ interface PageProps {
   heading?: ReactNode
   back?: string
   bar?: boolean
-  /** Only for a moment, so it has nothing but its title. Every other page ends with "Need help?". */
-  isLoading?: boolean
   /** Beside the title. */
   corner?: ReactNode
   className?: string
@@ -23,7 +20,7 @@ interface PageProps {
 }
 
 export function Page(props: PageProps) {
-  const { title, heading = title, back, bar = false, isLoading = false, corner, className = '', children } = props
+  const { title, heading = title, back, bar = false, corner, className = '', children } = props
   const copy = useWords()
   const top = useRef<HTMLHeadingElement>(null)
   // A screen reader then says where they are, as it does for a new page.
@@ -49,7 +46,6 @@ export function Page(props: PageProps) {
           {corner}
         </div>
         {children}
-        {!isLoading && <NeedHelp />}
       </main>
       {bar && <Bar />}
     </>
@@ -118,7 +114,7 @@ export function NotNow({ show, again }: { show: 'loading' | 'gone' | PageTrouble
   const copy = useWords()
   if (show === 'loading') {
     return (
-      <Page title={copy.loading} className="middle" isLoading>
+      <Page title={copy.loading} className="middle">
         {null}
       </Page>
     )

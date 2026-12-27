@@ -8,7 +8,7 @@ import { createPlayer } from './player'
 import type { PostingFlow, PostingNeeds } from './posting-flow'
 import { holdPosting } from './posting-held'
 import { chosenAfter, filesOf, isPost, isReadyToPost, oneIfNeeded, whatGoes, withFiles } from './posting-state'
-import { askingIn, circleOf, placeOf, readerOf, toRead } from './posting-state'
+import { askingIn, circleOf, nobodyIn, placeOf, readerOf, toRead } from './posting-state'
 import { postTrouble } from './post-trouble'
 import type { PostTrouble } from './post-trouble'
 import type { Readable, Writing } from './posting-state'
@@ -158,8 +158,8 @@ export function createPosting({ call, put, listen, sound, start = {} }: PostingN
 
   async function letters(now: Writing, sendAs: SendAs) {
     const to = readerOf(now)
-    const done = new Set(gone.flatMap(({ circleIds }) => circleIds))
-    for (const circleId of now.chosen.filter((id) => !done.has(id))) {
+    const notThere = new Set([...gone.flatMap(({ circleIds }) => circleIds), ...nobodyIn(now)])
+    for (const circleId of now.chosen.filter((id) => !notThere.has(id))) {
       const refused = await share(now, placeOf(now, circleId), (it) => sharing.letter(it, { circleId, to, sendAs }))
       if (refused) return refused
     }

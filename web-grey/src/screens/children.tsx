@@ -5,7 +5,7 @@ import type { AboutChild, ChildrenPage } from '../../../web/src/flows'
 import { useLanguage } from '../copy'
 import { ChildFields, ChildTroubleNote } from '../parts/child-fields'
 import { NotNow, Page } from '../parts/page'
-import { ParentRequests } from '../parts/parent-requests'
+import { ParentRequestsOf, useRequests } from '../parts/parent-requests'
 import { goTo, Link } from '../router'
 import { cameFrom } from '../way-back'
 
@@ -15,14 +15,19 @@ type Flow = ReturnType<typeof useChildren>[1]
 export function ChildrenScreen({ from }: { from: CircleId | undefined }) {
   const [{ words: copy, langs }] = useLanguage()
   const [state, flow] = useChildren()
+  const requests = useRequests()
   const [isAdding, setIsAdding] = useState(false)
-  if (state.show !== 'ready') return <NotNow show={state.show} again={() => void flow.open()} />
+  const again = () => void Promise.all([flow.open(), requests.asked[1].open()])
+  if (state.show !== 'ready') return <NotNow show={state.show} again={again} />
   const { children, homes } = state.data
   const here = from === undefined ? '/children' : `/children?circle=${from}`
   const close = () => {
     setIsAdding(false)
   }
+  // None of them stands there, so it stays while they load anew, with what is typed.
   if (isAdding) return <Add page={state.data} flow={flow} close={close} from={from} />
+  // Or it would push everything down under a finger, and a yes to a child would lie there.
+  if (requests.isLoading) return <NotNow show="loading" again={again} />
   return (
     <Page
       title={copy.children.title}
@@ -33,7 +38,7 @@ export function ChildrenScreen({ from }: { from: CircleId | undefined }) {
       <p className="soft" lang={langs.children.text}>
         {copy.children.text}
       </p>
-      <ParentRequests />
+      <ParentRequestsOf requests={requests} came="first" />
       {children.length === 0 && (
         <p className="soft" lang={langs.children.none}>
           {copy.children.none}
@@ -65,6 +70,7 @@ export function ChildrenScreen({ from }: { from: CircleId | undefined }) {
           {copy.children.add}
         </button>
       )}
+      <ParentRequestsOf requests={requests} came="later" />
     </Page>
   )
 }

@@ -36,6 +36,8 @@ describe('a letter to one person', () => {
     for (const [when, sendAs] of [
       [{ is: 'now' }, 'now'],
       [{ is: 'day', day: '2026-12-31' }, { at: new Date('2026-12-31T09:00').toISOString() }],
+      [{ is: 'day', day: '2026-12-31', hour: 18 }, { at: new Date('2026-12-31T18:00').toISOString() }],
+      [{ is: 'day', day: '2026-12-31', hour: 0 }, { at: new Date('2026-12-31T00:00').toISOString() }],
       [{ is: 'slow_post' }, 'post'],
     ] as const) {
       const { flow, sent, posted } = await posting({}, { circleId: 'home', personId: 'kamala' })

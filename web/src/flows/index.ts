@@ -1,7 +1,7 @@
 /** Everything a design needs to begin a family, ask, answer and listen, without any looks or words. See docs/FRONTEND.md. */
 export { closableFor } from './admin-acting'
 export type { AdminFlow, AdminState, AdminTrouble, Because, Closable, Evidence, Whose, WhoseDoubt } from './admin-state'
-export type { AloudDoing, AloudItem, AloudPage, Wanted } from './aloud'
+export type { AloudDoing, AloudFlow, AloudItem, AloudPage, Wanted } from './aloud'
 export type { AnswerState, Question } from './answer'
 export { isReady } from './ask'
 export type { AskState } from './ask-state'
@@ -63,6 +63,7 @@ export {
   useChildCircles,
   useChildPhones,
   useChildPosts,
+  useOnlyMine,
   useChildView,
   useChildsPhone,
   useCare,
@@ -114,6 +115,7 @@ export {
   useSignUp,
   useSounds,
   useStartCircle,
+  useStoriesAloud,
   useHiddenStories,
   useHidingStory,
   useShowingMine,
@@ -148,12 +150,13 @@ export type { Newcomer, NewcomerTrouble } from './newcomer'
 export type { More, TimelineItem, TimelineShown } from './older'
 export type { PageState, PageTrouble } from './page'
 export type { WhoseChildPage } from './whose-child'
-export type { ParentRequestsPage, RequestTrouble } from './parent-requests'
+export { tickedOn } from './parent-requests'
+export type { ParentRequestsPage, RequestTrouble, Ticked } from './parent-requests'
 export { PAGE_WORDS } from './page-aloud'
 export type { PagePart, PageToHear } from './page-aloud'
 export type { PlayerState, PlayTrouble } from './player'
 export type { PostTrouble } from './post-trouble'
-export { isPost, isReadyToPost } from './posting-state'
+export { isPost, isReadyToPost, isWithAi, nobodyIn } from './posting-state'
 export type { Picked, PostingState, Readable } from './posting-state'
 export type { ReadingState, ReadingTrouble } from './reading'
 export type { ReportState, SafetyTrouble } from './report'
@@ -184,6 +187,8 @@ export type { ChangeDraft } from './change-draft'
 export { canTakeBack } from './thing'
 export type { ChangeTrouble, Doing, Thing, ThingPage, Which } from './thing'
 export { whoHas } from './timeline'
+export { MORNING } from './sharing'
+export type { OnlyMine } from './only-mine'
 export type { TimelinePage } from './timeline'
 export type { Found, Search } from './finding'
 export type { TranslationState } from './translation'
@@ -192,3 +197,5 @@ export type { Did, WaysInState, WaysInTrouble } from './ways-in'
 export { thingAt } from './thing-at'
 export type { NewPerson, NewPersonAnswer, SomebodyNewPage } from './somebody-new'
 export { whoTold } from './who-told'
+export { readableOf } from './story-aloud'
+export type { ReadableStory, StoriesAloudFlow, StoriesAloudPage, StoryAloudTrouble } from './story-aloud'

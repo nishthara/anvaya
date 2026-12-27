@@ -8,7 +8,7 @@ import { Page } from './page'
 type Place = TakingDownPage['places'][number]
 export interface Taking {
   page: TakingDownPage
-  take: (circleId: CircleId) => void
+  take: (circleId: CircleId, since: Place['since']) => void
 }
 export type TakingState = ReturnType<typeof useTakingDown>[0]
 
@@ -61,6 +61,8 @@ function Open({ since, open }: { since: Place['since']; open: () => void }) {
 function Asked({ places, page, take, name, no }: Props & { places: Place[]; no: () => void }) {
   const [{ words: copy, langs }] = useLanguage()
   const [chosen, setChosen] = useState(onlyOne(places))
+  // What went wrong with the other way says nothing about this one.
+  const [hasTried, setHasTried] = useState(false)
   const words = copy.takenDown.take
   const place = places.find(({ circleId }) => circleId === chosen)
   const isChilds = places[0]?.since === 'child'
@@ -71,12 +73,13 @@ function Asked({ places, page, take, name, no }: Props & { places: Place[]; no: 
       <p>{words.goes}</p>
       <p>{isChilds ? words.stays({ name }) : words.staysToRun({ name })}</p>
       <p className="small soft">{words.other}</p>
-      <p role="alert">{page.trouble && words.trouble[page.trouble]}</p>
+      <p role="alert">{hasTried && page.trouble && words.trouble[page.trouble]}</p>
       <button
         className="press other"
         disabled={!place || page.doing === 'working'}
         onClick={() => {
-          if (place) take(place.circleId)
+          setHasTried(true)
+          if (place) take(place.circleId, place.since)
         }}
         data-step="taking.yes"
       >
