@@ -193,6 +193,11 @@ export function createThing(call: Call, which: Which, everyMs?: number): ThingFl
     return (thing.kind === 'post' ? thing.post.author : thing.memory.owner).personId === me.id
   }
 
+  function isSomebodyNew({ people }: Sharing): boolean {
+    const known = new Set(seenNow()?.members.map(({ id }) => id))
+    return people.some(({ personId }) => !known.has(personId))
+  }
+
   return {
     now: state.now,
     watch: state.watch,
@@ -244,7 +249,10 @@ export function createThing(call: Call, which: Which, everyMs?: number): ThingFl
       if (which.kind === 'letter') return null
       const seen = await sharing.look(which, circleId)
       if (!seen.ok) doing.set({ is: 'refused', why: TROUBLE[seen.error] ?? 'failed' })
-      return seen.ok ? seen.data : null
+      if (!seen.ok) return null
+      // Whoever joined since this page was loaded has to be named as they call them, in what is shown before their yes.
+      if (isOpen && isSomebodyNew(seen.data)) await page.open()
+      return seen.data
     },
     async share(circleId, mark) {
       if (which.kind === 'letter') return
