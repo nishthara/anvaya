@@ -1,5 +1,6 @@
 import { afterEach, beforeEach, describe, expect, it } from 'vitest'
 import { newPerson, setRole } from '../support/circles'
+import { asks, says, wordsIn } from '../support/gatherings'
 import { goingTo, seeLetters, writeTo } from '../support/letters'
 import { ask, must } from '../support/people'
 import {
@@ -166,5 +167,19 @@ describe('keeping away', () => {
     must(await setRole(arjun.call, circle, appa.id, 'core'))
     const nowhere = { circleId: circle.id, postId: await writes(meera.call, 'Only mine') }
     expect(await appa.call('takeOutPost', nowhere as never)).toEqual(NOT_FOUND)
+
+    const { thread } = must(await asks(arjun.call, circle, meera, 'Where did you two meet?'))
+    const { id: turnId } = await says(meera.call, thread.id, 'At the bus stop.')
+    must(await arjun.call('confirmSpeaker', { turnId }))
+    await world.settle()
+    must(await appa.call('takeOutStory', { circleId: circle.id, turnId }))
+    expect(await appa.call('seeThread', { threadId: thread.id })).toEqual(NOT_FOUND)
+    expect(await wordsIn(meera.call, thread.id)).toContain('At the bus stop.')
+    expect(must(await meera.call('seeThread', { threadId: thread.id })).turns.at(-1)).toMatchObject({
+      isHiddenHere: true,
+    })
+    // Whoever hid it.
+    must(await arjun.call('showStoryAgain', { circleId: circle.id, turnId }))
+    expect(await wordsIn(appa.call, thread.id)).toContain('At the bus stop.')
   })
 })

@@ -52,6 +52,16 @@ describe('what somebody says about themselves', () => {
     flow.close()
   })
 
+  it('saves a name on an old page without taking away a picture that was chosen on another phone since', async () => {
+    const { flow, backend, sent } = await open({
+      ...{ seeProfile: yes({ ...ME, pictureId: null }), updateProfile: yes(ME) },
+    })
+    backend.answers.seeProfile = yes({ ...ME, pictureId: 'new' })
+    await flow.save({ name: 'Arjun R', language: 'en-IN', cityName: 'Chennai', country: 'IN' })
+    expect(sent()).toMatchObject({ name: 'Arjun R', pictureId: 'new' })
+    flow.close()
+  })
+
   it.each([
     [{ name: ' ' }, 'name'],
     [{ country: '' }, 'city'],

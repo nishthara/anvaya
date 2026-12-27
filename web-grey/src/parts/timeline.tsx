@@ -1,12 +1,13 @@
 import type { Circle, Entry, GatheringCard, Letter, Media, Named, PersonId, Post } from '@anvaya/shared'
 import type { ReactNode } from 'react'
-import { nameIn } from '../../../web/src/flows'
+import { nameIn, pictureIn } from '../../../web/src/flows'
 import type { TimelineItem } from '../../../web/src/flows'
 import { useLanguage } from '../copy'
 import type { Said } from '../copy'
 import { arrived, happenedOn } from '../dates'
 import { Link } from '../router'
 import { cameFrom } from '../way-back'
+import { CardPicture } from './card-picture'
 import { CheckNote } from './check-note'
 import { Face } from './face'
 import { kindOfLatest } from './latest'
@@ -51,7 +52,11 @@ export function TimelineCard({ list, when, who, isPrivate = false, ...seen }: Ca
           data-step="circle.card"
         >
           <span className="row">
-            <Face name={entry.from.name ?? '?'} size="small-face" />
+            <Face
+              name={entry.from.name ?? '?'}
+              picture={pictureIn(seen.circle.members, entry.from.personId)}
+              size="small-face"
+            />
             <span className="grow small soft">
               {card.from}
               {forChild && ` · ${copy.forChild({ name: forChild.name })}`}
@@ -59,6 +64,7 @@ export function TimelineCard({ list, when, who, isPrivate = false, ...seen }: Ca
             {isNew && <b className="small">{copy.circle.new}</b>}
           </span>
           {card.text && <span className="quote short">{card.text}</span>}
+          <CardPicture entry={entry} />
           {card.note && <span className="small soft">{card.note}</span>}
           {who}
         </Link>

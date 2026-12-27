@@ -14,7 +14,7 @@ import { SeeSent, StillSending, useLeftWhileSending } from '../parts/sending'
 import { SignInForm } from '../parts/sign-in-form'
 import { Talk } from '../parts/talk'
 import { ToWhom } from '../parts/to-whom'
-import { WhenHappened } from '../parts/when-happened'
+import { AddDate } from '../parts/when-happened'
 import { WhichChild } from '../parts/which-child'
 import { figureOf } from '../puppets/who'
 import { SharedScreen } from './shared'
@@ -102,12 +102,7 @@ function Write({ state, flow, back, first }: Props & { back: string; first: Way 
       <div className="stack roomy aside">
         <fieldset disabled={state.sending}>
           {!state.onlyMe && <When state={state} choose={flow.when} />}
-          {isPost(state) && (
-            <details className="fold">
-              <summary data-step="post.happened">{copy.post.addDate}</summary>
-              <WhenHappened was={state.happened} change={flow.happenedIn} />
-            </details>
-          )}
+          {isPost(state) && <AddDate was={state.happened} change={flow.happenedIn} />}
         </fieldset>
         <Send state={state} flow={flow} />
       </div>

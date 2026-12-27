@@ -229,7 +229,7 @@ export const circles = endpoints({
     access: member('invite', 'circle'),
     input: z.object({ circleId: CircleId, email: Email.optional(), who: Invitee }),
     /** The link is there only when no email carries it, and never again. */
-    output: Done.extend({ linkUrl: z.url().nullable() }),
+    output: Done.extend({ invitationId: InvitationId, linkUrl: z.url().nullable() }),
   },
   seeInvitation: {
     method: 'GET',

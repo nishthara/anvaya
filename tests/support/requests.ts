@@ -189,6 +189,8 @@ export const REQUESTS: Record<string, Asked> = {
   takeOutPost: is('DELETE /circles/:circleId/posts/:postId', 204),
   takeOutMemory: is('DELETE /circles/:circleId/memories/:memoryId', 204),
   takeOutStory: is('DELETE /circles/:circleId/turns/:turnId', 204),
+  seeHiddenStories: is('GET /circles/:circleId/hidden-stories', 200),
+  showStoryAgain: is('PUT /circles/:circleId/turns/:turnId', 204),
 
   startAdmin: is('POST /admin/sessions', 204),
   endAdmin: is('DELETE /admin/sessions/current', 204),

@@ -1,6 +1,7 @@
 import { Happened } from '@anvaya/shared'
 import { useState } from 'react'
-import { useLanguage } from '../copy'
+import { hasBeen } from '../../../web/src/flows'
+import { useLanguage, useWords } from '../copy'
 import { Choice, Field } from './fields'
 
 const monthsIn = (tag: string) =>
@@ -65,8 +66,30 @@ export function WhenHappened({ was, change, part = 'post', label }: WhenProps) {
           {...stepFor(part, 'day')}
         />
       )}
-      <p role="alert">{parts.year !== '' && read === null && copy.post.noDay}</p>
+      <p role="alert">
+        {parts.year !== '' && read === null && copy.post.noDay}
+        {part !== 'timeline' && !hasBeen(read) && copy.post.stillToCome}
+      </p>
     </div>
+  )
+}
+
+/** Closed until they want it, and open while its day is still to come: otherwise nothing says why it can't go. */
+export function AddDate({ was, change }: Pick<WhenProps, 'was' | 'change'>) {
+  const copy = useWords()
+  const [startsOpen] = useState(!hasBeen(was))
+  return (
+    <details className="help" open={startsOpen}>
+      <summary
+        onClick={(tap) => {
+          if (!hasBeen(was)) tap.preventDefault()
+        }}
+        data-step="post.happened"
+      >
+        {copy.post.addDate}
+      </summary>
+      <WhenHappened was={was} change={change} />
+    </details>
   )
 }
 

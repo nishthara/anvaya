@@ -1,18 +1,10 @@
-import type {
-  CanBeTakenDown,
-  ChildId,
-  CircleId,
-  MediaId,
-  SafetyThing,
-  TakenDownId,
-  ThreadId,
-  TurnId,
-} from '@anvaya/shared'
+import type { ChildId, CircleId, MediaId, MemoryId, SafetyThing, TakenDownId, ThreadId, TurnId } from '@anvaya/shared'
 import { useEffect, useState, useSyncExternalStore } from 'react'
 import type { Call } from '../api/client'
 import { startRecording } from '../recording/microphone'
 import { createPhoneDrafts } from '../recording/phone-drafts'
 import { createPutFile } from '../recording/put-file'
+import { makeSmallPicture } from '../recording/small-picture'
 import { asSample } from '../recording/sample'
 import { createAdmin } from './admin'
 import { createAloud } from './aloud'
@@ -20,8 +12,7 @@ import { createAnswer } from './answer'
 import { createAsk } from './ask'
 import { askToShareOf } from './ask-to-share'
 import type { AskNeeds } from './ask-state'
-import { watchFront } from '../changes/true-page'
-import type { Joining } from '../changes/true-page'
+import { watchFront, type Joining } from '../changes/true-page'
 import { backend, call, childsPhone, keptTyping, truePage, whoIsHere } from './backend'
 import { createBlocking } from './blocking'
 import { createCare } from './care'
@@ -31,11 +22,13 @@ import { createOnlyMine } from './only-mine'
 import { createChildPosts } from './child-posts'
 import { createChildPhones } from './child-phones'
 import { createChildView } from './child-view'
+import { createChangingMemory } from './changing-memory'
 import { createChildCircles } from './child-circles'
 import { createChild, createChildren } from './children'
 import { createCircle } from './circle'
 import { createDeleteCircle, createDeletedCircles } from './delete-circle'
 import { createDispute } from './dispute'
+import { createFaces } from './faces'
 import { createFile } from './file'
 import { createGathering } from './gathering'
 import { createHandOver } from './hand-over'
@@ -45,6 +38,7 @@ import { createInvite } from './invite'
 import { createJoin } from './join'
 import { createLettersOut } from './letters-out'
 import { createListen } from './listen'
+import { createMyPicture } from './my-picture'
 import { createMyVoice } from './my-voice'
 import { createNewMemory } from './new-memory'
 import { createForgotten, createNewPassword } from './new-password'
@@ -52,23 +46,23 @@ import { PAGE_WORDS } from './page-aloud'
 import { PAGE_ADDRESSES } from './page-addresses'
 import { browserPasskeys } from './passkeys'
 import type { Sound } from './player'
-import { takeSecret } from './private-link'
 import { createMyTag } from './my-tag'
 import { createNewHere } from './new-here'
 import { createParentRequests } from './parent-requests'
 import { createWhoseChild } from './whose-child'
 import { createPosting } from './posting'
+import { createPuttingIn, type CanBePutIn } from './putting-in'
 import type { PostingNeeds } from './posting-flow'
 import { createPreview } from './preview'
 import { createProfile } from './profile'
+import type { ProfileFlow } from './profile'
 import { createPrivateLink } from './stop-link'
 import { createOurWords, createStoryWords } from './kept-words'
 import { createRecovery } from './recovery'
 import { createReport, createReports } from './report'
 import { createSayTo } from './say-to'
 import { createShelf } from './shelf'
-import { createShow } from './show'
-import type { Watching } from './show'
+import { createShow, type Watching } from './show'
 import { createSide } from './side'
 import { createSomebodyNew } from './somebody-new'
 import { createSignIn } from './sign-in'
@@ -76,9 +70,9 @@ import { createSignUp } from './sign-up'
 import { createSounds } from './sounds'
 import { createStartCircle } from './start-circle'
 import { createTell } from './tell'
-import { createAskingBack, createTakenDown, createTakingDown } from './taking-down'
-import { theirsAlone } from './theirs'
-import type { Screen } from './theirs'
+import { createHiddenStories, createHidingStory, createShowingMine, type HidingIn } from './hidden-stories'
+import { createAskingBack, createTakenDown, createTakingDown, type CanBeTakenDown } from './taking-down'
+import { theirsAlone, type Screen } from './theirs'
 import { createSuggestedIn } from './suggested-in'
 import { createThing } from './thing'
 import type { ThingFlow, Which } from './thing'
@@ -164,6 +158,9 @@ export const useCloseAccount = () => useFlow((call) => createCloseAccount(call, 
 export const useNewPassword = (secret: string | null) => useAnybodys(() => createNewPassword(call, secret))
 export const useLettersOut = () => useFlow((call) => createLettersOut(call))
 export const useProfile = () => useFlow((call) => createProfile(call))
+/** The picture beside their name. With the profile of the same page. */
+export const useMyPicture = (profile: ProfileFlow) =>
+  useFlow((call) => createMyPicture({ call, put: phone.put, makeSmall: makeSmallPicture, profile }))
 export const useWaysIn = () => useFlow((call) => createWaysIn(call, browserPasskeys))
 /** "Something is wrong here". Give the screen a `key` with the id. */
 export const useReport = (what: SafetyThing) => useFlow((call) => createReport(call, what))
@@ -174,6 +171,10 @@ export const useDispute = (what: SafetyThing) => useFlow((call) => createDispute
 export const useTakingDown = (what: CanBeTakenDown, circleIds: readonly CircleId[]) =>
   useFlow((call) => createTakingDown(call, what, circleIds))
 export const useTakenDown = () => useFlow((call) => createTakenDown(call))
+export const useHidingStory = (id: TurnId, circle: HidingIn) => useFlow((call) => createHidingStory(call, id, circle))
+export const useShowingMine = (id: TurnId, circleId: CircleId) =>
+  useFlow((call) => createShowingMine(call, id, circleId))
+export const useHiddenStories = (circleId: CircleId) => useFlow((call) => createHiddenStories(call, circleId))
 /** For its author, one line of `takenDown`. Give the screen a `key` with the id. */
 export const useAskingBack = (id: TakenDownId) => useFlow((call) => createAskingBack(call, id))
 export const useStartCircle = () => useFlow((call) => createStartCircle(call))
@@ -229,6 +230,9 @@ export const useChildPhones = (childId: ChildId) => useFlow((call) => createChil
 export const useTimeline = () => useFlow((call) => createTimeline({ call, everyMs: NEWS_EVERY_MS }))
 export const useOnlyMine = () => useFlow((call) => createOnlyMine(call))
 export const useNewMemory = () => useFlow((call) => createNewMemory({ call, put: phone.put }))
+export const useChangingMemory = (memoryId: MemoryId) =>
+  useFlow((call) => createChangingMemory({ call, put: phone.put, memoryId }))
+export const usePuttingIn = (what: CanBePutIn) => useFlow((call) => createPuttingIn(call, what))
 export const useMyVoice = () => useFlow((call) => createMyVoice({ call, ...phone, asSample }))
 export const useAloud = (circleId: CircleId) =>
   useFlow((call) => createAloud({ call, circleId, sound: phone.sound, everyMs: NEWS_EVERY_MS }))
@@ -239,6 +243,9 @@ export const usePosting = (start?: PostingNeeds['start']) =>
   useFlow((call) => createPosting({ call, ...phone, ...(start && { start }) }))
 /** A picture or a film. Give what shows it a `key` with its id. */
 export const useFile = (mediaId: MediaId) => useFlow((call) => createFile(call, mediaId))
+const faceOf = createFaces({ call, join: keepTrue, turn: whoIsHere.now })
+/** Somebody's picture beside their name, however often it stands on the page. Give what shows it a `key` with its id. */
+export const useFace = (mediaId: MediaId) => useFlow(() => faceOf(mediaId))
 /** One for each page, so that only one voice plays at a time. */
 export const useSounds = () => useFlow((call) => createSounds(call, phone.sound))
 export const useAsk = (start?: AskNeeds['start']) =>
@@ -252,22 +259,6 @@ export const useSide = (threadId: ThreadId) => useFlow((call) => createSide({ ca
 export const useSayTo = (threadId: ThreadId) => useFlow((call) => createSayTo({ call, threadId, ...phone }))
 export const useTell = (threadId: ThreadId) =>
   useFlow((call) => createTell({ call, threadId, drafts: createPhoneDrafts(), ...phone }))
-
-/** The secret of the private link or invitation that opened this page. Null without one. */
-export function useSecret(): string | null {
-  const [secret, setSecret] = useState(() => takeSecret(window))
-  useEffect(() => {
-    // Another link, opened in the same tab.
-    const look = () => {
-      setSecret(takeSecret(window))
-    }
-    window.addEventListener('hashchange', look)
-    return () => {
-      window.removeEventListener('hashchange', look)
-    }
-  }, [])
-  return secret
-}
 
 export const useAnswer = (secret: string) =>
   useAnybodys(() =>

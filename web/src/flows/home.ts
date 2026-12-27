@@ -9,7 +9,7 @@ import type { KeptPage, PageTrouble } from './page'
 import { newPeopleIn } from './somebody-new'
 import type { NewPerson } from './somebody-new'
 import { together } from './together'
-import { whatsNew } from './whats-new'
+import { keepUnopened, seeUnopened, whatsNew } from './whats-new'
 import type { WhatsNew } from './whats-new'
 
 export interface Home {
@@ -30,14 +30,11 @@ export interface Home {
   sentOnTheWay: number
 }
 
-/** As far back as one request goes. */
-const MOST_LOOKED_AT = 50
-
-export async function loadHome(call: Call): Promise<Result<Home>> {
+export async function loadHome(call: Call, unopened = () => seeUnopened(call)): Promise<Result<Home>> {
   const coming = call('seeEnvelopes', {})
   const asking = call('seeParentRequests', {})
   const arriving = call('seeNewcomers', {})
-  const shared = call('seeTimeline', { limit: MOST_LOOKED_AT })
+  const shared = unopened()
   const all = await together(call('seeProfile', {}), call('seeCircles', {}), call('seeNews', {}))
   if (!all.ok) return all
   const envelopes = await coming
@@ -88,7 +85,8 @@ export interface HomeFlow extends KeptPage<HomePage> {
 }
 
 export function createHome(call: Call, everyMs?: number): HomeFlow {
-  const page = createPage(() => loadHome(call), everyMs)
+  const unopened = keepUnopened(call)
+  const page = createPage(() => loadHome(call, unopened.now), everyMs)
   const pinning = hold<Pinning>({ is: 'idle' })
   const state = madeOf([page, pinning], () => {
     const seen = page.now()
@@ -98,9 +96,22 @@ export function createHome(call: Call, everyMs?: number): HomeFlow {
   return {
     now: state.now,
     watch: state.watch,
-    open: page.open,
+    open() {
+      unopened.changed()
+      return page.open()
+    },
     close: page.close,
-    kept: asList(page.kept),
+    kept: asList({
+      ...page.kept,
+      look(isLess) {
+        unopened.changed()
+        page.kept.look(isLess)
+      },
+      cover() {
+        unopened.changed()
+        page.kept.cover()
+      },
+    }),
     async pin(circleId, pinned) {
       const seen = page.now()
       if (seen.show !== 'ready' || pinning.now().is === 'working') return

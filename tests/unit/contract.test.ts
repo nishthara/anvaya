@@ -194,6 +194,7 @@ describe('the contract', () => {
       'setMyTag.tag',
       'shareMemory.circleId',
       'sharePost.circleId',
+      'showStoryAgain.turnId',
       'shutDown.caseId',
       'startCircle.sendId',
       'startLetterDraft.mediaIds',

@@ -1,4 +1,5 @@
 import type {
+  Circle,
   Gathering,
   GatheringId,
   Member,
@@ -36,6 +37,8 @@ export interface Part {
   story: Turn | null
   replies: Turn[]
   words: Words
+  /** Everybody in the circle can hear its story. Never true for whoever asked: nothing tells them when it was taken out. */
+  isHeardByAll: boolean
   /** Nobody has told this one yet, and somebody still may. */
   isWaiting: boolean
   /** They were asked and haven't told it. Still welcome when somebody else was asked instead: `useTell(thread.id)`. */
@@ -66,6 +69,8 @@ export interface GatheringPage {
   /** For asking further in it: `useAsk({ gatheringId, circleId })`. */
   gatheringId: GatheringId
   circleId: Thread['circleId']
+  /** Null, and `members` empty, when only that couldn't be loaded. */
+  circleName: string | null
   /** The question with its story, then the sides and further questions, in the order they were begun. */
   parts: Part[]
   waitingFor: WaitingFor[]
@@ -108,6 +113,8 @@ const WORDS_EVERY_MS = 3000
 const LOOK_EVERY_MS = 10_000
 
 const isOpen = ({ check }: Turn) => !check || check.status === 'fine'
+const isHeard = (story: Turn | null) =>
+  story !== null && story.speakerConfirmed && isOpen(story) && story.isHiddenHere !== true
 
 /**
  * Whether anybody but whoever asked it can know of a question. Nobody does before it opens, while it is checked or
@@ -126,6 +133,7 @@ function partsOf({ threads, waitingFor }: Gathering, me: PersonId): Part[] {
     return {
       ...{ thread, story, isWaiting, question, maySayTo: whomToTell(thread, me) },
       replies: turns.filter(({ kind }) => kind === 'reply'),
+      isHeardByAll: isHeard(story) && thread.askedBy.personId !== me,
       words: story ? wordsOf(story) : { is: 'not_allowed' },
       mine: turns.filter(({ kind, author }) => kind !== 'question' && author.personId === me).map((one) => one.id),
       ...rightsIn(thread, story, isWaiting, { me, began }),
@@ -154,15 +162,16 @@ function rightsIn(
 function pageOf(
   gathering: Gathering,
   me: Profile,
-  members: Member[],
+  circle: Circle | null,
 ): Omit<GatheringPage, 'sound' | 'doing' | 'titled'> {
   const { id: gatheringId, circleId, waitingFor, startedFrom, ledTo } = gathering
   const parts = partsOf(gathering, me.id)
+  const [members, circleName] = [circle?.members ?? [], circle?.name ?? null]
   return {
-    ...{ me, members, gatheringId, circleId, parts, waitingFor, startedFrom, ledTo },
+    ...{ me, members, gatheringId, circleId, circleName, parts, waitingFor, startedFrom, ledTo },
     waitsForMe: waitingFor.find(({ teller }) => teller.personId === me.id) ?? null,
     // Only for comfort, as in each part.
-    mayAddSide: parts.some(({ story }) => story?.speakerConfirmed === true && isOpen(story)),
+    mayAddSide: parts.some(({ story }) => isHeard(story)),
     mayAskFurther: parts.some(({ thread }) => !thread.sideOf && thread.askedBy.personId === me.id),
   }
 }
@@ -187,7 +196,7 @@ export function createGathering({ call, threadId, sound }: GatheringNeeds): Gath
       // Nothing waits for names: without them, everybody has their own.
       const circle = await call('seeCircle', { circleId: gathering.circleId })
       void heard.look(me.id, gathering.threads)
-      return { ok: true, data: pageOf(gathering, me, circle.ok ? circle.data.members : []) }
+      return { ok: true, data: pageOf(gathering, me, circle.ok ? circle.data : null) }
     },
     ({ parts }) => (parts.some(({ words }) => words.is === 'waiting') ? WORDS_EVERY_MS : LOOK_EVERY_MS),
   )

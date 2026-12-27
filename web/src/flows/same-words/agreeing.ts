@@ -109,6 +109,12 @@ export const agreeing = {
     gone: { title: "This isn't here any more", text: 'That can happen. There is nothing you need to do.' },
   }),
   me: {
+    /** Instead of the first three of `check`, but only while they have a picture. What was taken away is gone at once. */
+    checkWithPicture: byPeople({
+      checking: 'Your name, city and picture are being checked. Until then, others see the ones from before.',
+      waiting: "We can't check your name, city and picture right now. Until we could, others see the ones from before.",
+      held: "Others go on seeing your name, city and picture from before. We weren't sure that the new ones are safe to show.",
+    }),
     check: byPeople({
       checking: 'Your name and city are being checked. Until then, others see the ones from before.',
       waiting: "We can't check your name and city right now. Until we could, others see the ones from before.",

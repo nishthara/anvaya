@@ -197,6 +197,10 @@ svg {
   text-decoration: underline;
   text-underline-offset: 4px;
 }
+/* For one button below, which may come in a moment later. */
+.kept-free {
+  min-height: 48px;
+}
 .icon {
   width: 48px;
   height: 48px;
@@ -266,7 +270,8 @@ fieldset {
   padding: 0;
   border: 0;
 }
-.chip:disabled {
+.chip:disabled,
+.chip.take:has(:disabled) {
   border-style: dashed;
   color: var(--soft);
 }

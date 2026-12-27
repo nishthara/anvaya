@@ -41,6 +41,20 @@ describe('what is taken away while somebody looks at it', () => {
     expect(flow.now()).toEqual({ show: 'gone' })
   })
 
+  it('what others wrote is covered in one’s own memory too, while nobody can be asked', async () => {
+    const hers = { kind: 'post', id: 'hers', post: { text: 'Her words' }, turn: null, letter: null, media: null }
+    const memory = { id: 'm', owner: { personId: 'arjun' }, title: 'Rain', things: [hers] }
+    const backend = scripted({ ...people, seeMemory: yes(memory) })
+    const flow = createThing(backend.call, { kind: 'memory', id: 'm' as never })
+    await flow.open()
+    expect(JSON.stringify(flow.now())).toContain('Her words')
+    backend.answers.seeMemory = no('offline')
+    flow.kept.look(true)
+    await vi.advanceTimersByTimeAsync(100)
+    expect(JSON.stringify(flow.now())).not.toContain('Her words')
+    flow.close()
+  })
+
   it('is gone at once when they do something with it', async () => {
     const backend = scripted({ ...people, seePost: yes({ id: 'p' }), changePost: no('not_found') })
     const flow = createThing(backend.call, { kind: 'post', id: 'p' as never })
