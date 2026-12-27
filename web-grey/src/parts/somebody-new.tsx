@@ -21,7 +21,8 @@ export function SomebodyNew({ people: [state, flow], first = [], only, most = In
   const [answered, setAnswered] = useState<string[]>([])
   const there = state.show === 'ready' ? state.data.cards : state.show === 'loading' ? first : []
   const cards = only ? inPlace(only, there, answered) : there
-  const isGone = (key: string) => state.show === 'ready' && !there.some((card) => card.key === key)
+  // Also when nobody could say: a card may name a child. It comes back into its place with the next answer.
+  const isGone = (key: string) => !there.some((card) => card.key === key)
   const shown = showsAll ? cards : cards.slice(0, most)
   const isWorking = state.show !== 'ready' || state.data.isWorking
   return (
