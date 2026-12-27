@@ -39,9 +39,13 @@ const SLOW = `{
   const real = window.fetch
   window.fetch = async (...asked) => {
     const { pathname } = new URL(asked[0].url ?? asked[0], location.href)
-    if (pathname.endsWith(window.slow ?? '/me/parent-requests')) await new Promise((resolve) => setTimeout(resolve, 1500))
+    const isSlow = pathname.endsWith(window.slow ?? '/me/parent-requests')
+    if (isSlow) await new Promise((resolve) => setTimeout(resolve, 1500))
     if (window.failing && pathname.endsWith('/me/parent-requests')) throw new TypeError('No connection')
-    return real(...asked)
+    return real(...asked).catch((why) => {
+      window.isLost ||= isSlow
+      throw why
+    })
   }
 }`
 
@@ -108,6 +112,9 @@ it('nothing on home moves when the connection is back after more than a minute',
   await phone.tab.ask('Network.enable')
   await isOffline(true)
   await expect.poll(() => run('document.body.innerText'), { timeout: 100_000 }).toContain('No connection')
+  // By then this one has given up too. Home shows without it once the connection is back.
+  await run('window.isLost = false')
+  await expect.poll(() => run('window.isLost'), { timeout: 30_000 }).toBe(true)
   await isOffline(false)
 
   await expect.poll(() => howMany('circle.open'), { timeout: 90_000, interval: 50 }).toBe(1)
