@@ -17,7 +17,10 @@ export interface OnlyMine {
 export interface OnlyMineFlow extends PageFlow<OnlyMine> {
   /** What came before. Also to try again. */
   more: () => Promise<void>
-  /** Only what was taken back. These are their own, so nothing is covered when nobody is reached. */
+  /**
+   * Only what was taken back. These are their own, so nothing is covered when nobody is reached. And nothing rings when
+   * they share one themselves from another phone, so it asks just as often while there is a live line.
+   */
   kept: Pick<Kept, 'look'>
 }
 
@@ -43,7 +46,7 @@ function cardOf(one: Mine): TimelineItem {
   }
 }
 
-export function createOnlyMine(call: Call): OnlyMineFlow {
+export function createOnlyMine(call: Call, everyMs: number): OnlyMineFlow {
   const stays = ({ id }: Mine) => id
   const posts = createOlder<Post>((before) => call('seePosts', { private: true, before }), stays)
   const memories = createOlder<MemoryCard>((before) => call('seeMemories', { private: true, before }), stays)
@@ -58,7 +61,7 @@ export function createOnlyMine(call: Call): OnlyMineFlow {
     const [me, some, others] = all.data
     await Promise.all([begun[0](some, mayStay), begun[1](others, mayStay)])
     return { ok: true, data: { me } }
-  })
+  }, everyMs)
 
   /** Nothing older than what both lists have in full, or something would push in between later. */
   function shown(): Pick<OnlyMine, 'timeline' | 'more'> {

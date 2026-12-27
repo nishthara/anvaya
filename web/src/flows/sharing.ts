@@ -17,8 +17,8 @@ import { newId } from './new-id'
 import type { Stopping } from './waiting'
 
 /**
- * Now is a post, but to one person it is a letter. On a day, or by slow post, it always is one. `hour` is from 0 to 23, where whoever sends it is, so say that. In the morning when
- * it is left out.
+ * Now is a post, but to one person it is a letter. On a day, or by slow post, it always is one. `hour` is from 0 to 23,
+ * where whoever sends it is, so say that. In the morning when it is left out.
  */
 export type When = { is: 'now' } | { is: 'day'; day: string; hour?: number } | { is: 'slow_post' }
 

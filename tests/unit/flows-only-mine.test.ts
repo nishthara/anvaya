@@ -1,4 +1,4 @@
-import { expect, it } from 'vitest'
+import { expect, it, vi } from 'vitest'
 import { createOnlyMine } from '../../web/src/flows/only-mine'
 import { no, scripted, yes } from '../support/flows'
 
@@ -16,7 +16,7 @@ const list = (items: unknown[], next: string | null = null) => yes({ items, next
 
 function open(answers: object) {
   const backend = scripted({ seeProfile: yes(mine), ...answers })
-  const flow = createOnlyMine(backend.call)
+  const flow = createOnlyMine(backend.call, 10_000)
   const seen = () => {
     const now = flow.now()
     return now.show === 'ready' ? [...now.data.timeline.map(({ entry }) => entry.id), now.data.more] : now.show
@@ -57,4 +57,16 @@ it('shows nothing at all while one of the two is missing', async () => {
   await flow.open()
   expect(seen()).toBe('offline')
   flow.close()
+})
+
+it('no longer shows what they have shared from another phone, without a tap', async () => {
+  vi.useFakeTimers()
+  const { backend, flow, seen } = open({ seePosts: list([post(20), post(8)]), seeMemories: list([memory(12)]) })
+  await flow.open()
+  // Nothing rings for what somebody does themselves.
+  backend.answers.seePosts = list([post(8)])
+  await vi.advanceTimersByTimeAsync(10_000)
+  expect(seen()).toEqual(['memory 12', 'post 8', 'none'])
+  flow.close()
+  vi.useRealTimers()
 })

@@ -228,7 +228,7 @@ export const useHandOver = (childId: ChildId) => useFlow((call) => createHandOve
 /** Which of a parent's own phones are in this child's view, and ending that from here. */
 export const useChildPhones = (childId: ChildId) => useFlow((call) => createChildPhones(call, childId, NEWS_EVERY_MS))
 export const useTimeline = () => useFlow((call) => createTimeline({ call, everyMs: NEWS_EVERY_MS }))
-export const useOnlyMine = () => useFlow((call) => createOnlyMine(call))
+export const useOnlyMine = () => useFlow((call) => createOnlyMine(call, NEWS_EVERY_MS))
 export const useNewMemory = () => useFlow((call) => createNewMemory({ call, put: phone.put }))
 export const useChangingMemory = (memoryId: MemoryId) =>
   useFlow((call) => createChangingMemory({ call, put: phone.put, memoryId }))
