@@ -1,5 +1,5 @@
 import type { Language, PersonId, Tale } from '@anvaya/shared'
-import { nameIn, useKept } from '../../../web/src/flows'
+import { nameIn, offWhile, useKept } from '../../../web/src/flows'
 import { useLanguage, useWords } from '../copy'
 import { languagesIn } from '../../../web-grey/src/languages'
 import type { AloudProps } from '../screens/aloud'
@@ -62,7 +62,7 @@ function Ask({ page: { doing, isResting }, ask }: Pick<AloudProps, 'page'> & { a
   const { aloud } = useWords()
   const isWorking = doing.is === 'working'
   return (
-    <button className="press" disabled={isResting || isWorking} onClick={ask} data-step="aloud.ask">
+    <button className="press" {...offWhile({ isWorking, isResting })} onClick={ask} data-step="aloud.ask">
       {isWorking ? aloud.going : aloud.go}
     </button>
   )

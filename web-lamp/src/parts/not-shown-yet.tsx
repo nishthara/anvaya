@@ -1,5 +1,6 @@
 import type { CircleId, Named, Newcomer } from '@anvaya/shared'
 import { Fragment } from 'react'
+import { offWhile } from '../../../web/src/flows'
 import type { NewHerePage, useNewHere } from '../../../web/src/flows'
 import { useLanguage, useWords } from '../copy'
 
@@ -15,7 +16,7 @@ interface Props {
 export function NotShownYet({ child: name, circleId, newHere: [state, flow] }: Props) {
   const [{ words: copy, langs }] = useLanguage()
   if (state.show !== 'ready') return null
-  const { asks, others, isWorking } = state.data
+  const { asks, others, isWorking, isResting } = state.data
   const here = [...asks, ...others].filter(({ circle }) => circle.id === circleId)
   const [first] = here
   if (!first) return null
@@ -34,7 +35,7 @@ export function NotShownYet({ child: name, circleId, newHere: [state, flow] }: P
           <p className="small soft">{words.means({ who: called(person), name })}</p>
           <button
             className="press other"
-            disabled={isWorking}
+            {...offWhile({ isWorking, isResting })}
             onClick={() => void flow.letSee(id)}
             data-step="child.let-see"
           >

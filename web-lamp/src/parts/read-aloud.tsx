@@ -1,5 +1,5 @@
 import type { Reading } from '@anvaya/shared'
-import { nameIn } from '../../../web/src/flows'
+import { nameIn, offWhile } from '../../../web/src/flows'
 import type { AloudItem } from '../../../web/src/flows'
 import { useLanguage } from '../copy'
 import type { Said } from '../copy'
@@ -43,7 +43,7 @@ export function ReadAloud({ item, page, flow }: AloudProps & { item: AloudItem }
       {mayDelete && (
         <button
           className="word"
-          disabled={page.isResting || page.doing.is === 'working'}
+          {...offWhile({ isWorking: page.doing.is === 'working', isResting: page.isResting })}
           onClick={() => void flow.remove(id)}
           data-step="aloud.delete"
         >
