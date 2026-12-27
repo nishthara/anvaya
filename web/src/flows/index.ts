@@ -50,6 +50,8 @@ export type { Country } from './countries'
 export type { FileState } from './file'
 export { FILE_TYPES } from './files-up'
 export { circlesInOrder, nameIn } from './home'
+export { isOnlyFor } from './whats-new'
+export type { NewThing, WhatsNew } from './whats-new'
 export {
   useAdmin,
   useAloud,
@@ -169,7 +171,8 @@ export type { ChangeDraft } from './change-draft'
 export { canTakeBack } from './thing'
 export type { ChangeTrouble, Doing, Thing, ThingPage, Which } from './thing'
 export { whoHas } from './timeline'
-export type { Search, TimelinePage } from './timeline'
+export type { TimelinePage } from './timeline'
+export type { Found, Search } from './finding'
 export type { TranslationState } from './translation'
 export type { Stopped, Stopping, StopTrouble } from './waiting'
 export type { Did, WaysInState, WaysInTrouble } from './ways-in'

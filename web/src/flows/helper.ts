@@ -6,7 +6,7 @@ import type { PutFile } from '../recording/outbox'
 import type { Ear } from '../recording/ear'
 import { hold } from './held'
 import type { Flow } from './held'
-import { helperTroubleOf, offerIn } from './helper-state'
+import { helperTroubleOf, offerIn, stillThere } from './helper-state'
 import type { HelperState, HelperTrouble, Talking } from './helper-state'
 import type { Kept } from './looking'
 import { troubleWith } from './page'
@@ -212,12 +212,24 @@ export function createTalk({ call, put, ear, sound }: HelperNeeds): HelperFlow {
     },
     quiet,
     kept: {
-      /** Whom or what it names may be what was taken away. */
       look(isLess) {
-        if (isLess) forget()
+        if (isLess) void looksAgain()
       },
       cover: forget,
     },
+  }
+
+  /** Whom or what it shows may be what was taken away, or it was something else. */
+  async function looksAgain(): Promise<void> {
+    const now = state.now()
+    if (now.show !== 'here') return
+    const { offer } = now
+    const left = await stillThere(call, offer)
+    const then = state.now()
+    if (left === offer || then.show !== 'here' || then.offer !== offer) return
+    // What it said aloud may name them.
+    player.stop()
+    change({ is: then.is === 'answering' ? 'ready' : then.is, says: null, offer: left })
   }
 
   function forget(): void {

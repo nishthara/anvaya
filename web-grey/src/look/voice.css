@@ -153,8 +153,9 @@
   text-align: center;
 }
 .for-elders .steps-back .round {
-  width: 104px;
-  height: 104px;
+  width: 88px;
+  height: 88px;
+  margin-block: 14px 6px;
 }
 .steps-back .round svg {
   width: 48px;

@@ -17,8 +17,14 @@ it('Arjun deletes a circle, it is gone from Paati’s phone at once, and he brin
   await paati.sees('circle.person')
   // Only whoever runs it can.
   expect(await paati.isThere('circle.delete')).toBe(false)
+  await paati.taps('care.open')
+  await paati.sees('care.leave')
+  expect(await paati.isThere('circle.delete')).toBe(false)
+  await paati.open(page)
+  await paati.sees('circle.person')
 
   await arjun.open(page)
+  await arjun.taps('care.open')
   await arjun.taps('circle.delete')
   await arjun.sees('delete.yes')
   await told('Arjun', 'reads all that goes')

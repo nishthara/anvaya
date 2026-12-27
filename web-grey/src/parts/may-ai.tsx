@@ -4,10 +4,11 @@ interface MayAiProps {
   allowed: boolean | null
   choose: (allowed: boolean) => void
   part?: 'answer' | 'side' | 'say-to' | 'me' | 'talking'
+  isOff?: boolean
 }
 
 /** Neither is chosen for them. */
-export function MayAi({ allowed, choose, part = 'answer' }: MayAiProps) {
+export function MayAi({ allowed, choose, part = 'answer', isOff = false }: MayAiProps) {
   const [{ words: copy, langs }] = useLanguage()
   /** About everything they say, and not only one answer. */
   const isTheirs = part === 'me' || part === 'talking'
@@ -26,6 +27,7 @@ export function MayAi({ allowed, choose, part = 'answer' }: MayAiProps) {
           <button
             key={String(answer)}
             aria-pressed={allowed === answer}
+            disabled={isOff}
             className="chip"
             onClick={() => {
               choose(answer)

@@ -30,7 +30,12 @@ function MayWe({ state, flow }: { state: Extract<HelperState, { show: 'may_we' }
       <p className="small" lang={langs.talking.about}>
         {copy.talking.about}
       </p>
-      <MayAi allowed={state.answer} choose={(allowed) => void flow.allowAi(allowed)} part="talking" />
+      <MayAi
+        allowed={state.answer}
+        choose={(allowed) => void flow.allowAi(allowed)}
+        part="talking"
+        isOff={state.isWorking}
+      />
       <p role="alert">{state.trouble && copy.talking.trouble[state.trouble === 'offline' ? 'offline' : 'failed']}</p>
       {state.answer === false && <OtherWays />}
     </Page>
@@ -56,10 +61,10 @@ function Talks({ state, flow }: { state: Talking; flow: HelperFlow }) {
       {/* Once there is something to tap, that comes first. */}
       <div className={`col middle in-sight end ${offer.is === 'nothing' && !trouble ? '' : 'steps-back'}`}>
         <TheButton is={state.is} press={() => void flow.press()} />
-        <p className="small soft" lang={langs.talking.about}>
-          {talking.about}
-        </p>
       </div>
+      <p className="small soft middle" lang={langs.talking.about}>
+        {talking.about}
+      </p>
     </Page>
   )
 }

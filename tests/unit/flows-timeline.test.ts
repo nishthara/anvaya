@@ -1,6 +1,7 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
+import { daysOf } from '../../web/src/flows/finding'
 import { createNewMemory, isReadyToKeep } from '../../web/src/flows/new-memory'
-import { createTimeline, daysOf, whoHas } from '../../web/src/flows/timeline'
+import { createTimeline, whoHas } from '../../web/src/flows/timeline'
 import { no, scripted, yes } from '../support/flows'
 
 const ARJUN = { id: 'arjun', name: 'Arjun' }

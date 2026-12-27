@@ -36,7 +36,7 @@ function AreYouSure({ circleId, state, flow }: Props) {
       quiet
       title={copy.title({ circle })}
       heading={<span lang={langs.deleteCircle.title}>{copy.title({ circle })}</span>}
-      back={`/circles/${circleId}`}
+      back={`/circles/${circleId}/care`}
       scene={<p lang={langs.deleteCircle.goes}>{copy.goes}</p>}
     >
       <form
@@ -73,12 +73,14 @@ function AreYouSure({ circleId, state, flow }: Props) {
             step="delete.password"
           />
         )}
-        <p role="alert">{trouble && copy.trouble[trouble]}</p>
+        <p role="alert" lang={trouble ? langs.deleteCircle.trouble[trouble] : undefined} data-step="delete.trouble">
+          {trouble && copy.trouble[trouble]}
+        </p>
         <div className="stack act">
           <button className="press other" type="submit" disabled={isWorking} data-step="delete.yes">
             {copy.yes}
           </button>
-          <Link to={`/circles/${circleId}`} className="word" data-step="delete.no">
+          <Link to={`/circles/${circleId}/care`} className="word" data-step="delete.no">
             {copy.no}
           </Link>
         </div>

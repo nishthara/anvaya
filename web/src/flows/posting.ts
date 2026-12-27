@@ -2,7 +2,7 @@ import type { Result } from '../api/client'
 import { createAfterSharing } from './after-sharing'
 import { createAsChosen } from './as-chosen'
 import { createFilesUp } from './files-up'
-import { childrenFor, sayYesTo, whereNotAllowed } from './for-child'
+import { childrenFor, sayYesTo, whyNotSent } from './for-child'
 import { troubleWith } from './page'
 import { createPlayer } from './player'
 import type { PostingFlow, PostingNeeds } from './posting-flow'
@@ -85,17 +85,16 @@ export function createPosting({ call, put, listen, sound, start = {} }: PostingN
     const [me, { items: circles }, limits, consents, forOne] = all.data
     secondsAllowed = limits.messageSeconds
     mayUseAi = consents.items.some(({ kind, granted }) => kind === 'ai_processing' && granted)
-    if (circles.length === 0) {
-      state.set({ show: 'no_circle' })
-      return
-    }
-    const [only] = circles.length === 1 ? circles : circles.filter(({ id }) => id === start.circleId)
-    const first = whom.seen({
-      ...{ show: 'writing', me, circles, chosen: only ? [only.id] : [], words: '', files: [], happened: null },
-      ...{ recorder: recorder.now(), secondsAllowed, when: { is: 'now' }, reading: { is: 'none' } },
-      ...{ ...forOne, ...TO_EVERYBODY, ...(start.personId !== undefined && { to: 'one' }) },
-      ...{ sending: false, trouble: null, cityNeeded: [], sentTo: [], sound: player.now() },
-    })
+    const { onlyMe = false } = start
+    const chosen = circles.map(({ id }) => id).filter((id) => id === start.circleId)
+    const first = whom.seen(
+      oneIfNeeded({
+        ...{ show: 'writing', me, circles, onlyMe, chosen, words: '', files: [], happened: null },
+        ...{ recorder: recorder.now(), secondsAllowed, when: { is: 'now' }, reading: { is: 'none' } },
+        ...{ ...forOne, ...TO_EVERYBODY, ...(start.personId !== undefined && { to: 'one' }) },
+        ...{ sending: false, trouble: null, cityNeeded: [], sentTo: [], sound: player.now() },
+      }),
+    )
     state.set(whom.choose(first, start.personId))
     lookInstead()
   }
@@ -131,11 +130,12 @@ export function createPosting({ call, put, listen, sound, start = {} }: PostingN
 
   type No = Extract<Result<unknown>, { ok: false }>
   async function stay({ error, people = [] }: No, now: Writing): Promise<void> {
-    const { forChild, chosen, me } = now
+    const { forChild, chosen, me, to, reader } = now
     const isAboutThem = error === 'said_not_them' || error === 'you_blocked_them'
     if (isAboutThem) change(({ circles }) => ({ circles: whom.refused({ ...now, circles }, error) }))
     const isChild = error === 'child_not_allowed_here' && forChild !== null
-    const notAllowed = isChild ? await whereNotAllowed(call, { childId: forChild, me: me.id }, chosen) : []
+    const personId = to === 'one' ? reader?.personId : undefined
+    const notAllowed = isChild ? await whyNotSent(call, { childId: forChild, me: me.id }, chosen, personId) : []
     // A file may have been cleared meanwhile. AI's reading needs the ones it was made from.
     if (error === 'invalid_request' && !reading.draft()) filesUp.forget()
     change(({ circles }) => {
@@ -218,7 +218,10 @@ export function createPosting({ call, put, listen, sound, start = {} }: PostingN
       for (const leave of watching.splice(0)) leave()
     },
     choose(circleId) {
-      pickAnew((before) => ({ chosen: chosenAfter(before, circleId) }))
+      pickAnew((before) => ({ onlyMe: false, chosen: chosenAfter(before, circleId) }))
+    },
+    keepForMe() {
+      if (gone.length === 0) pickAnew(({ onlyMe }) => ({ onlyMe: !onlyMe }))
     },
     sendTo(to) {
       // Some circle has its letter already, so the others get the same.

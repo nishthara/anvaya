@@ -1,8 +1,7 @@
-import type { Circle, NewsItem } from '@anvaya/shared'
+import type { Circle } from '@anvaya/shared'
 import { nameIn, useHome, useSomebodyNew, useWhoseChild } from '../../../web/src/flows'
-import type { Home } from '../../../web/src/flows'
+import type { Home, WhatsNew } from '../../../web/src/flows'
 import { useLanguage, useWords } from '../copy'
-import type { Said } from '../copy'
 import { onDay } from '../dates'
 import { Ball } from '../parts/ball'
 import { Face, initialOf } from '../parts/face'
@@ -14,6 +13,8 @@ import { StartCircle } from '../parts/start-circle'
 import { WhoseQuestions } from '../parts/whose-question'
 import { onRing, placeOn } from '../ring'
 import { Link } from '../router'
+import { newLine } from '../whats-new'
+import type { NewLine } from '../whats-new'
 
 export function HomeScreen() {
   const copy = useWords()
@@ -25,9 +26,7 @@ export function HomeScreen() {
   if (state.show !== 'ready') return <NotNow show={state.show} again={again} />
   // Or it would push everything down under a finger, and an answer can't be changed.
   if (whose[0].show === 'loading') return <NotNow show="loading" again={again} />
-  const { me, circles, news } = state.data
-  const first = news.find(({ kind }) => kind === 'story') ?? news.find(({ kind }) => kind === 'question')
-  const others = news.filter((one) => one !== first)
+  const { me, circles } = state.data
 
   return (
     <Page title={copy.home.hello({ name: me.name })} corner={<ToMe name={me.name} />} bar>
@@ -36,37 +35,59 @@ export function HomeScreen() {
       <Requests {...state.data} />
       <SomebodyNew people={newPeople} first={state.data.newPeople} most={3} />
       <WhoseQuestions whose={whose} />
-      {first && <First news={first} />}
-      {!first && circles.length > 0 && <NothingNew circles={circles} />}
+      <New {...state.data} />
       {circles.length > 0 && <Ring {...state.data} />}
       <Envelopes envelopes={state.data.envelopes} circles={circles} />
       {state.data.sentOnTheWay > 0 && <ToLetters />}
-      <AlsoNew news={others} />
       <ToTalking />
     </Page>
   )
 }
 
-function AlsoNew({ news }: { news: NewsItem[] }) {
+/** One large thing first, and the next few below it. */
+function New({ me, circles, whatsNew }: Home) {
   const copy = useWords()
-  if (news.length === 0) return null
+  const looking = { me: me.id, members: circles.flatMap(({ members }) => members) }
+  const first = whatsNew.first && newLine(whatsNew.first, looking, copy, true)
+  return (
+    <>
+      {first && <First {...first} />}
+      {!first && circles.length > 0 && <NothingNew circles={circles} whatsNew={whatsNew} />}
+      <AlsoNew lines={whatsNew.others.map((one) => ({ ...newLine(one, looking, copy), key: one.key }))} />
+      {whatsNew.isMore && <MoreNew />}
+    </>
+  )
+}
+
+function AlsoNew({ lines }: { lines: (NewLine & { key: string })[] }) {
+  const copy = useWords()
+  if (lines.length === 0) return null
   return (
     <section className="col">
       <h2>{copy.home.alsoNew}</h2>
-      <ul className="col">
-        {news.map((one) => (
-          <li key={one.turnId}>
-            <Link to={addressOf(one)} className="card" data-step={STEPS[one.kind]}>
-              <span className="row">
-                <Face name={one.from.name ?? '?'} size="small-face" />
-                <b className="grow">{newsOf(one, copy)}</b>
+      <ul className="lines">
+        {lines.map(({ key, to, step, title, where }) => (
+          <li key={key}>
+            <Link to={to} className="row" data-step={step}>
+              <span className="grow">
+                <b>{title}</b>
+                <br />
+                <span className="small soft">{where}</span>
               </span>
-              <span className="small soft">{one.circleName}</span>
             </Link>
           </li>
         ))}
       </ul>
     </section>
+  )
+}
+
+function MoreNew() {
+  const copy = useWords()
+  return (
+    <Link to="/me/timeline" className="plain" data-step="home.more">
+      {copy.home.more}
+    </Link>
   )
 }
 
@@ -128,31 +149,17 @@ function Envelopes({ envelopes, circles }: Pick<Home, 'envelopes' | 'circles'>) 
   )
 }
 
-const STEPS = { story: 'home.new-answer', question: 'home.new-question', reply: undefined }
-
-const newsOf = ({ kind, sideOf, from }: NewsItem, copy: Said) =>
-  (sideOf ? copy.gathering.side : copy.home.news[kind])({ name: from.name ?? copy.somebody })
-
-/** A question is answered where it is heard. Whoever wasn't asked just sees it there. */
-const addressOf = ({ kind, threadId }: NewsItem) => `/threads/${threadId}${kind === 'question' ? '/tell' : ''}`
-
-function First({ news }: { news: NewsItem }) {
-  const copy = useWords()
-  const name = news.from.name ?? copy.somebody
-  const isQuestion = news.kind === 'question'
+function First({ to, step, title, where, open }: NewLine) {
   return (
-    <Link to={addressOf(news)} className="card strong" data-step={STEPS[news.kind]}>
-      <span className="small">
-        {news.circleName}
-        {news.forChild && ` · ${copy.forChild({ name: news.forChild.name })}`}
-      </span>
-      <h2>{news.kind === 'story' && !news.sideOf ? copy.home.answered({ name }) : newsOf(news, copy)}</h2>
-      <span>{isQuestion ? copy.home.hearQuestion : copy.home.listen}</span>
+    <Link to={to} className="card strong" data-step={step}>
+      <span className="small">{where}</span>
+      <h2>{title}</h2>
+      <span>{open}</span>
     </Link>
   )
 }
 
-function NothingNew({ circles }: { circles: Circle[] }) {
+function NothingNew({ circles, whatsNew }: { circles: Circle[]; whatsNew: WhatsNew }) {
   const copy = useWords()
   const [alone] = circles.every(({ members }) => members.length === 1) ? circles : []
   if (alone) {
@@ -167,7 +174,7 @@ function NothingNew({ circles }: { circles: Circle[] }) {
   }
   return (
     <div>
-      <p>{copy.home.nothingNew}</p>
+      {whatsNew.isNothing && <p>{copy.home.nothingNew}</p>}
       <p className="soft">{copy.home.askIdea}</p>
     </div>
   )

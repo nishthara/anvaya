@@ -3,10 +3,12 @@ import { useState } from 'react'
 import type { ReactNode } from 'react'
 import { useCircle, useSomebodyNew } from '../../../web/src/flows'
 import type { CirclePage } from '../../../web/src/flows'
+import { whenOf } from '../../../web-grey/src/dates'
 import { Link } from '../../../web-grey/src/router'
 import { useLanguage, useWords } from '../copy'
 import { CheckNote } from '../parts/check-note'
 import { CirclesChildren } from '../parts/circles-children'
+import { DaysFound, FindDay, NoDays } from '../parts/find-day'
 import { Icon } from '../parts/icons'
 import { Older } from '../parts/older'
 import { ListNotNow, NotNow, Page } from '../parts/page'
@@ -25,7 +27,7 @@ interface CircleProps {
 }
 
 export function CircleScreen({ circleId, opened }: CircleProps) {
-  const [{ words: copy, langs }] = useLanguage()
+  const [{ words: copy, tag }] = useLanguage()
   const [state, flow] = useCircle(circleId)
   const newPeople = useSomebodyNew(circleId)
   // All at once, or a yes comes to lie under a finger.
@@ -43,7 +45,7 @@ export function CircleScreen({ circleId, opened }: CircleProps) {
       </Page>
     )
   }
-  const { me, circle, children, timeline, more, tagOff, mayDelete } = state.data
+  const { me, circle, children, timeline, more, tagOff, search } = state.data
   const foot = circle.members.length > 1 && (
     <Link to={`/ask?circle=${circleId}`} className="foot">
       <Icon name="lamp" />
@@ -67,8 +69,10 @@ export function CircleScreen({ circleId, opened }: CircleProps) {
       </Link>
       <section className="stack">
         <h2>{copy.circle.happened}</h2>
-        {timeline.length === 0 && <p>{copy.circle.none}</p>}
-        <Thread all={timeline.map((item) => ({ item, circle, me: me.id }))} />
+        <FindDay find={(wanted) => void flow.find(wanted)} />
+        <DaysFound page={state.data} flow={flow} />
+        <NoDays page={state.data} none={copy.circle.none} />
+        <Thread all={timeline.map((item) => ({ item, circle, me: me.id, ...whenOf(item.entry, search.by, tag) }))} />
         <Older more={more} show={() => void flow.more()} />
       </section>
       <CirclesChildren circle={circle} items={children} me={me.id} />
@@ -86,16 +90,6 @@ export function CircleScreen({ circleId, opened }: CircleProps) {
           {copy.care.title}
         </Link>
         <WrongName kind="circle" id={circle.id} />
-        {mayDelete && (
-          <Link
-            to={`/circles/${circleId}/delete`}
-            className="word"
-            lang={langs.deleteCircle.open}
-            data-step="circle.delete"
-          >
-            {copy.deleteCircle.open}
-          </Link>
-        )}
       </div>
     </Page>
   )

@@ -1,10 +1,10 @@
-import type { HelperFor, HelperItem, HelperReply, LetterId, Output, ThreadId } from '@anvaya/shared'
+import type { HelperFor, HelperItem, HelperReply, LetterId, Output, ThreadId, TurnId } from '@anvaya/shared'
 import type { Call, Result } from '../api/client'
 import type { PageTrouble, Refused } from './page'
 
 /** Something to hear, on its own page. */
 export type HelperThing = { from: string | null } & (
-  { kind: 'letter'; letterId: LetterId } | { kind: 'question' | 'story' | 'reply'; threadId: ThreadId }
+  { kind: 'letter'; letterId: LetterId } | { kind: 'question' | 'story' | 'reply'; turnId: TurnId; threadId: ThreadId }
 )
 
 /** What to show for a tap. It may have misunderstood, so say whom or what it understood, and open nothing by itself. */
@@ -84,11 +84,11 @@ async function placesOf(call: Call, items: HelperItem[]): Promise<HelperThing[]>
   return items.flatMap((item): HelperThing[] => {
     if (item.kind === 'letter') return [{ kind: 'letter', letterId: item.id, from: item.from }]
     const threadId = threads.get(item.id)
-    return threadId ? [{ kind: item.kind, threadId, from: item.from }] : []
+    return threadId ? [{ kind: item.kind, turnId: item.id, threadId, from: item.from }] : []
   })
 }
 
-async function threadsOf(call: Call, items: HelperItem[]): Promise<Map<string, ThreadId>> {
+async function threadsOf(call: Call, items: { kind: string; id: string }[]): Promise<Map<string, ThreadId>> {
   const found = new Map<string, ThreadId>()
   const isMissing = () => items.some(({ kind, id }) => kind !== 'letter' && !found.has(id))
   let before: string | null = null
@@ -100,4 +100,47 @@ async function threadsOf(call: Call, items: HelperItem[]): Promise<Map<string, T
     if (before === null) break
   }
   return found
+}
+
+/** Something was taken away, and it may be this. The same offer when all of it is still there. */
+export async function stillThere(call: Call, offer: HelperOffer): Promise<HelperOffer> {
+  switch (offer.is) {
+    case 'nothing':
+    case 'ways':
+      return offer
+    case 'person':
+      return (await placesNow(call)).has(`${offer.circleId} ${offer.personId}`) ? offer : { is: 'ways' }
+    case 'choice': {
+      const people = new Set([...(await placesNow(call))].map((place) => place.split(' ')[1]))
+      const choices = offer.choices.filter(({ personId }) => people.has(personId))
+      return left(offer, choices.length, offer.choices.length, { is: 'choice', choices })
+    }
+    case 'things': {
+      const things = await thingsNow(call, offer.things)
+      return left(offer, things.length, offer.things.length, { is: 'things', things })
+    }
+  }
+}
+
+function left(before: HelperOffer, count: number, of: number, now: HelperOffer): HelperOffer {
+  if (count === of) return before
+  return count === 0 ? { is: 'ways' } : now
+}
+
+/** Who is in which of their circles, as "circle person". Nobody when we can't ask. */
+async function placesNow(call: Call): Promise<Set<string>> {
+  const circles = await call('seeCircles', {})
+  if (!circles.ok) return new Set()
+  return new Set(circles.data.items.flatMap(({ id, members }) => members.map((one) => `${id} ${one.id}`)))
+}
+
+async function thingsNow(call: Call, things: HelperThing[]): Promise<HelperThing[]> {
+  const turns = things.flatMap((one) => (one.kind === 'letter' ? [] : [{ kind: one.kind, id: one.turnId }]))
+  const threads = turns.length > 0 ? await threadsOf(call, turns) : new Map<string, ThreadId>()
+  const are = await Promise.all(
+    things.map(async (one) =>
+      one.kind === 'letter' ? (await call('seeLetter', { letterId: one.letterId })).ok : threads.has(one.turnId),
+    ),
+  )
+  return things.filter((_one, i) => are[i])
 }

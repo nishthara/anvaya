@@ -29,7 +29,7 @@ afterEach(() => {
 describe('sharing for a child', () => {
   const opened = async (answers: object = {}, start: object = {}) => {
     const backend = scripted({ ...people, createPost: yes({ id: 'p' }), sendLetter: yes({ id: 'l' }), ...answers })
-    const flow = createPosting({ call: backend.call, ...phone, start })
+    const flow = createPosting({ call: backend.call, ...phone, start: { circleId: 'home', ...start } })
     await flow.open()
     flow.write('Her first tooth')
     const sentWith = (name: string) => backend.asked.find((one) => one.name === name)?.input
@@ -95,7 +95,7 @@ describe('a circle where the child is not allowed', () => {
     ...{ seeChildCircles: list(), seeParents: list({ personId: 'arjun', name: 'Arjun', hasAgreed: true }) },
     allowChild: yes({ done: true }),
   }
-  const start = { childId: 'k' }
+  const start = { childId: 'k', circleId: 'home' }
 
   it('is said with whose yes is missing, and goes after their own', async () => {
     const backend = scripted({ ...people, ...notHere })
@@ -156,6 +156,24 @@ describe('a circle where the child is not allowed', () => {
     const flow = createAsk({ call: backend.call, ...phone, start })
     await flow.open()
     flow.write('What did you play?')
+    await flow.send()
+    const missing = { circleId: 'home', needsMyYes: false, waitsFor: [], isUnconfirmed: true }
+    expect(flow.now()).toMatchObject({ trouble: 'child_not_allowed', notAllowed: [missing] })
+    await flow.allowChild()
+    expect(backend.times('allowChild')).toBe(0)
+  })
+
+  it('is said of a letter to one person as well, with what is missing for that person', async () => {
+    const allowed = { circleId: 'home', name: 'Home', isAllowed: true, saidYes: true, waitsFor: [], parentIs: 'asked' }
+    const answers = { ...notHere, seeChildCircles: list(allowed), seeNewcomers: list() }
+    const backend = scripted({ ...people, ...answers, sendLetter: no('child_not_allowed_here') })
+    const flow = createPosting({
+      call: backend.call,
+      ...phone,
+      start: { ...start, circleId: 'home', personId: 'raman' },
+    })
+    await flow.open()
+    flow.write('A drawing for you')
     await flow.send()
     const missing = { circleId: 'home', needsMyYes: false, waitsFor: [], isUnconfirmed: true }
     expect(flow.now()).toMatchObject({ trouble: 'child_not_allowed', notAllowed: [missing] })

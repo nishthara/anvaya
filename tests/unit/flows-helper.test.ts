@@ -225,16 +225,24 @@ describe('what it understood', () => {
     await says({ open: news[2] })
     expect(flow.now()).toMatchObject({ offer: { is: 'ways' } })
   })
+})
 
-  it('goes from the page when something was taken away, or nobody could be reached for long', async () => {
-    const { flow, begins, says } = phone()
-    await begins()
-    await says({ wants: 'recording', for: MEERA })
-    flow.kept.look(false)
-    expect(flow.now()).toMatchObject({ offer: { is: 'person' } })
-    flow.kept.look(true)
-    expect(flow.now()).toMatchObject({ says: null, offer: { is: 'ways' } })
-  })
+it('what it understood stays when something else was taken away, and goes when it was that', async () => {
+  const home = (...ids: string[]) => yes({ items: [{ id: 'home', members: ids.map((id) => ({ id })) }], next: null })
+  const { flow, begins, says, backend } = phone({ seeCircles: home('meera') })
+  await begins()
+  await says({ wants: 'recording', for: MEERA })
+  flow.kept.look(true)
+  await settles()
+  expect(flow.now()).toMatchObject({ says: 'What now?', offer: { is: 'person' } })
+  backend.answers.seeCircles = home()
+  flow.kept.look(true)
+  await settles()
+  expect(flow.now()).toMatchObject({ says: null, offer: { is: 'ways' } })
+  await says({ wants: 'recording', for: MEERA })
+  // Nobody could be reached for a minute.
+  flow.kept.cover?.()
+  expect(flow.now()).toMatchObject({ says: null, offer: { is: 'ways' } })
 })
 
 describe('when it can’t', () => {

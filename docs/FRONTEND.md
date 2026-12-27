@@ -79,7 +79,7 @@ For a question that gathers the family:
 
 For somebody's own page:
 
-- `useProfile` has `save`, `allowAi` and `signOut`. A country is one of `countriesIn(language)`. Never choose one for them: leave it open until they have. A no to AI deletes at once what AI made of what they said. After a yes, ask once more before that, and say what goes and that their recordings stay. While something is `working`, their answer waits and is sent right after it, so never switch those two buttons off, and pass on every tap. Pass on a no always, also when the page shows one: after a lost answer their yes may have been kept. At `left`, go to where people sign in.
+- `useProfile` has `save`, `allowAi` and `signOut`. A country is one of `countriesIn(language)`. Never choose one for them: leave it open until they have. A no to AI deletes at once what AI made of what they said. After a yes, ask once more before that, and say what goes and that their recordings stay. While something is `working`, their answer waits and is sent right after it, so pass on every tap, and switch those two buttons off only while `isLeaving`. Pass on a no always, also when the page shows one: after a lost answer their yes may have been kept. At `left`, go to where people sign in.
 - A letter has `circles`, as a post has: the circle where everybody has it, for whoever is in there. It is empty for a letter to one person, and for somebody who has left. So lead back to a circle only from there.
 - `useLettersOut` has the letters they sent that haven't arrived everywhere. On home, lead to them only while `sentOnTheWay` of `useHome` isn't 0: it counts exactly these, without a request of its own. Each opens as any letter does, and can be taken back there while `canTakeBack` says so.
 - When `me.openedAgainAt` is there on the first page, an admin had closed their account and opened it again, perhaps because somebody else was in it. Show it with a way to `useWaysIn`: "Your account is open again. Please look at how one can sign in, and take away what isn't yours." It goes after 30 days, and one phone can't make it go on another. `home.ways-in` is its step.
@@ -87,7 +87,7 @@ For somebody's own page:
 
 For somebody's own timeline:
 
-- `useTimeline` has everything across their circles, and what they keep for themselves. `find({ by, on })` shows only a year, a month or a day, and `on: null` shows everything again. By `happened` it has only what somebody has dated, in that order. While it is `looking`, or when that `failed`, never say that there is nothing on that day.
+- `useTimeline` has everything across their circles, and what they keep for themselves. `find({ by, on })` shows only a year, a month or a day, and `on: null` shows everything again. By `happened` it has only what somebody has dated, in that order. While it is `looking`, or when that `failed`, never say that there is nothing on that day. `useCircle` has the same `find`, `search` and `looking` for the timeline of a circle.
 - `whoHas(entry)` tells apart `only_me`, `not_yet`, which they shared and nobody else sees so far, and `shared`. Say it in words on each card. The names of the circles are in `entry.circles`, and there may be none: they left it. Don't say who sees it, since a letter or story may be for one person there.
 - `useNewMemory` keeps a title, words, pictures and `happened`, for themselves alone. `isReadyToKeep(state)` is for the button. At `kept`, go to `/memories/:memoryId`, where `useThing` shares it, once they were shown who would see it.
 
@@ -98,8 +98,9 @@ For a story in somebody's voice:
 - **On each reading, also while it plays, say that AI made it, whose voice it copies, and that it is no recording of them.** It never looks like a story that they told.
 - At `toConfirm`, which has only those whom this reader invited and who have no card, ask "Is this really Paati?", and give the answer to `isThem`. Only after a yes can her voice be in `voices`. Don't say that she has lent it.
 
-For sharing something, `usePosting({ circleId })`, where a circle is only what they came from:
+For sharing something, `usePosting({ circleId })`, where a circle is only what they came from. Nothing else is chosen for them, not even their only circle:
 
+- `keepForMe()` is "Only me", among the circles, also for somebody who is in none. While `onlyMe`, nobody else gets it: leave out whom it is for, when it goes and what others learn of a child, say `memory.forYou`, and say "Keep it" on the button. A circle leaves it out, and it leaves out every circle. Coming from their own timeline, at `/post?only=me`, start with `usePosting({ onlyMe: true })` and open the field for words. Afterwards its `circleIds` are empty: say "Only you have this", and lead to their timeline. From there it can be shared later, like any post of theirs.
 - One screen can have it all: words, a recording, up to nine pictures or films with `add(files, 'picture')`, and paper with `add(files, 'page')`. They go together. Show what is in it, also what isn't on the part they look at. `FILE_TYPES` is for `accept`.
 - `when` is `now`, a `day`, or `slow_post`. Now makes one post for all `chosen` circles. The other two make a letter for each circle, which its people see as an envelope until it lands. `happened` counts only for a post, so ask for it only when `isPost(state)`.
 - `sendTo('one')` and `chooseReader(personId)` send it to one person in one circle, always as a letter, also when it goes now. Coming from somebody, start with `usePosting({ circleId, personId })`. `readers` are all the others there. Those who are `not_joined` stand there too but can't be chosen, and `instead` says what works. The button names `reader`, never the circle, and so does the page afterwards: each thing then has `only`, which says how far it is.
@@ -121,6 +122,7 @@ What became of it is `useThing`:
 
 `useHome` also has:
 
+- `whatsNew`: `first`, the one thing to show large, `others`, at most three more, and `isMore`, when there is more on their own timeline, or may be. **Say "nothing new" only at `isNothing`.** Name who it is from and the circle, or that a letter is only for them, and never what is in it: somebody may be looking on. No numbers.
 - `envelopes`: letters on their way to them, with who each is from and the day.
 - `sentOnTheWay`: how many of their own haven't arrived everywhere. `useLettersOut` has them.
 - `circles`, the oldest first, so that each can keep its place. `circlesInOrder(circles)` has the pinned ones first, and then the one where something arrived last.
@@ -140,61 +142,65 @@ For the way in:
 
 A step is `data-step="..."` on the element itself. The names are the same in every design, so one test and one film can play them all. Home is at `/`, and what comes back from `ask` is at `/answer#token`.
 
-| Step                                               | On what                                                                                                 |
-| -------------------------------------------------- | ------------------------------------------------------------------------------------------------------- |
-| `sign-in.email`, `sign-in.password`                | The two fields                                                                                          |
-| `sign-in.go`                                       | The button. `/` shows the form to whoever is signed out                                                 |
-| `home.ask`                                         | What opens asking, on the home screen                                                                   |
-| `ask.who`                                          | One person to choose, on each of them. Left out when somebody is chosen already                         |
-| `ask.question`                                     | The field for typing a question. It may appear only after choosing to write                             |
-| `ask.record`, `ask.stop`                           | Starting and stopping a recording. It can be the same button, with the other name                       |
-| `ask.play-back`                                    | Hearing one's own recording                                                                             |
-| `ask.write`                                        | Optional. Going from saying a question to writing it, where `ask.question` isn't there yet              |
-| `ask.send`                                         | Sending it                                                                                              |
-| `ask.link`                                         | The address to pass on. It has the whole address as its value, its `href` or its text                   |
-| `answer.open`                                      | What Appa sees first, and taps: the question then plays                                                 |
-| `answer.what-is-checked`                           | The words about the check, in sight before he can record                                                |
-| `answer.hear-page`                                 | Optional. "Hear this page", only where `pageToHear` gives something                                     |
-| `answer.question`                                  | The question, seen while it plays                                                                       |
-| `answer.record`, `answer.stop`, `answer.play-back` | As for asking                                                                                           |
-| `answer.ai-yes`, `answer.ai-no`                    | "May Anvaya write this down and translate it?" Neither is chosen for him, and he can't send before      |
-| `answer.send`                                      | Sending his story                                                                                       |
-| `answer.thanks`                                    | Seen once it has arrived. Never while it is still only on his phone                                     |
-| `home.new-answer`                                  | A story that whoever asked hasn't heard yet. It opens listening                                         |
-| `home.new-question`                                | A question that somebody asked the person looking. It opens telling, or the question with `listen.tell` |
-| `listen.title`                                     | The title of a story, when it has one                                                                   |
-| `listen.tell`                                      | Optional. What opens telling. There, the names from `answer.question` to `answer.thanks` are the same   |
-| `listen.play`                                      | Playing the original story                                                                              |
-| `listen.words`                                     | The captions, or why there are none                                                                     |
-| `listen.yes-its-them`                              | "Yes, that's them", which lets the circle hear it. Only for whoever asked, and only once                |
-| `check.help`                                       | Where to find help, wherever a `check` with `help: true` is shown, also when its status is `fine`       |
-| `help.call`                                        | Each button in that card that calls, at once in sight                                                   |
-| `help.more`                                        | What opens the rest of that card                                                                        |
-| `help.need`                                        | "Need help?", which is always there and opens every number                                              |
-| `listen.ask-next`                                  | Asking the same person something more                                                                   |
+| Step                                                  | On what                                                                                                 |
+| ----------------------------------------------------- | ------------------------------------------------------------------------------------------------------- |
+| `sign-in.email`, `sign-in.password`                   | The two fields                                                                                          |
+| `sign-in.go`                                          | The button. `/` shows the form to whoever is signed out                                                 |
+| `home.ask`                                            | What opens asking, on the home screen                                                                   |
+| `home.share`                                          | What opens sharing at `/post`, with nothing chosen. Also for somebody without a circle                  |
+| `ask.who`                                             | One person to choose, on each of them. Left out when somebody is chosen already                         |
+| `ask.question`                                        | The field for typing a question. It may appear only after choosing to write                             |
+| `ask.record`, `ask.stop`                              | Starting and stopping a recording. It can be the same button, with the other name                       |
+| `ask.play-back`                                       | Hearing one's own recording                                                                             |
+| `ask.write`                                           | Optional. Going from saying a question to writing it, where `ask.question` isn't there yet              |
+| `ask.send`                                            | Sending it                                                                                              |
+| `ask.link`                                            | The address to pass on. It has the whole address as its value, its `href` or its text                   |
+| `answer.open`                                         | What Appa sees first, and taps: the question then plays                                                 |
+| `answer.what-is-checked`                              | The words about the check, in sight before he can record                                                |
+| `answer.hear-page`                                    | Optional. "Hear this page", only where `pageToHear` gives something                                     |
+| `answer.question`                                     | The question, seen while it plays                                                                       |
+| `answer.record`, `answer.stop`, `answer.play-back`    | As for asking                                                                                           |
+| `answer.ai-yes`, `answer.ai-no`                       | "May Anvaya write this down and translate it?" Neither is chosen for him, and he can't send before      |
+| `answer.send`                                         | Sending his story                                                                                       |
+| `answer.thanks`                                       | Seen once it has arrived. Never while it is still only on his phone                                     |
+| `home.new-answer`                                     | A story that whoever asked hasn't heard yet. It opens listening                                         |
+| `home.new-question`                                   | A question that somebody asked the person looking. It opens telling, or the question with `listen.tell` |
+| `home.new-letter`, `home.new-post`, `home.new-memory` | Something shared that they haven't opened. It opens it                                                  |
+| `home.more`                                           | To their own timeline, when home doesn't show all that is new                                           |
+| `listen.title`                                        | The title of a story, when it has one                                                                   |
+| `listen.tell`                                         | Optional. What opens telling. There, the names from `answer.question` to `answer.thanks` are the same   |
+| `listen.play`                                         | Playing the original story                                                                              |
+| `listen.words`                                        | The captions, or why there are none                                                                     |
+| `listen.yes-its-them`                                 | "Yes, that's them", which lets the circle hear it. Only for whoever asked, and only once                |
+| `check.help`                                          | Where to find help, wherever a `check` with `help: true` is shown, also when its status is `fine`       |
+| `help.call`                                           | Each button in that card that calls, at once in sight                                                   |
+| `help.more`                                           | What opens the rest of that card                                                                        |
+| `help.need`                                           | "Need help?", which is always there and opens every number                                              |
+| `listen.ask-next`                                     | Asking the same person something more                                                                   |
 
 The next flow, "A family begins", opens an account, starts a circle, and invites somebody who joins. An optional one may be missing.
 
-| Step                                                                     | On what                                                                                     |
-| ------------------------------------------------------------------------ | ------------------------------------------------------------------------------------------- |
-| `sign-in.with-password`, `sign-up.with-password`, `join.with-password`   | Optional. Choosing the password, where a passkey is offered first                           |
-| `sign-in.forgotten`                                                      | Opens the form for a forgotten password. It is there only while `useForgotten` offers it    |
-| `forgotten.email`, `forgotten.send`, `forgotten.sent`, `forgotten.again` | The field, the button, that an email comes if there is an account, and trying another email |
-| `new-password.words`, `new-password.save`                                | At `/reset-password`                                                                        |
-| `new-password.done`, `new-password.unusable`                             | Leads to signing in, once it is chosen, or when the link is no good                         |
-| `sign-up.open`                                                           | Optional. What opens the form for a new account, on `/`                                     |
-| `sign-up.name`, `sign-up.email`, `sign-up.password`                      | The fields                                                                                  |
-| `sign-up.go`                                                             | The button. Afterwards `/` shows home                                                       |
-| `circle.name`, `circle.start`                                            | The field and the button, on a home without a circle                                        |
-| `circle.open`                                                            | Optional. What opens the circle's page, when inviting is there and not on home              |
-| `invite.open`                                                            | Optional. What opens inviting                                                               |
-| `invite.name`, `invite.go`                                               | The field and the button. No email is given, so a link comes back                           |
-| `invite.link`                                                            | The address to pass on, as for `ask.link`                                                   |
-| `ask.add`, `ask.add-name`, `ask.add-go`                                  | Optional. Opening the form for somebody who isn't in the circle, its field, and its button  |
-| `sign-up.with-passkey`, `join.with-passkey`, `sign-in.with-passkey`      | Optional. Seen only where the phone can keep a passkey                                      |
-| `recovery.code`, `recovery.written-down`                                 | After a new passkey: the code, and "I have written it down"                                 |
-| `join.email`                                                             | Optional. Only when the invitation needs one                                                |
-| `join.password`, `join.go`                                               | The field and the button. Afterwards `home.ask` is there for whoever joined                 |
+| Step                                                                     | On what                                                                                               |
+| ------------------------------------------------------------------------ | ----------------------------------------------------------------------------------------------------- |
+| `sign-in.with-password`, `sign-up.with-password`, `join.with-password`   | Optional. Choosing the password, where a passkey is offered first                                     |
+| `sign-in.forgotten`                                                      | Opens the form for a forgotten password. It is there only while `useForgotten` offers it              |
+| `forgotten.email`, `forgotten.send`, `forgotten.sent`, `forgotten.again` | The field, the button, that an email comes if there is an account, and trying another email           |
+| `new-password.words`, `new-password.save`                                | At `/reset-password`                                                                                  |
+| `new-password.done`, `new-password.unusable`                             | Leads to signing in, once it is chosen, or when the link is no good                                   |
+| `sign-up.open`                                                           | Optional. What opens the form for a new account, on `/`                                               |
+| `sign-up.name`, `sign-up.email`, `sign-up.password`                      | The fields                                                                                            |
+| `sign-up.go`                                                             | The button. Afterwards `/` shows home                                                                 |
+| `circle.name`, `circle.start`                                            | The field and the button, on a home without a circle                                                  |
+| `circle.open`                                                            | Optional. What opens the circle's page, when inviting is there and not on home                        |
+| `invite.open`                                                            | Optional. What opens inviting                                                                         |
+| `invite.name`, `invite.go`                                               | The field and the button. No email is given, so a link comes back                                     |
+| `invite.their-place`, `invite.email`, `invite.emailed`                   | Optional. Somebody who is there without an account, the field for an email, and that it is on its way |
+| `invite.link`                                                            | The address to pass on, as for `ask.link`                                                             |
+| `ask.add`, `ask.add-name`, `ask.add-go`                                  | Optional. Opening the form for somebody who isn't in the circle, its field, and its button            |
+| `sign-up.with-passkey`, `join.with-passkey`, `sign-in.with-passkey`      | Optional. Seen only where the phone can keep a passkey                                                |
+| `recovery.code`, `recovery.written-down`                                 | After a new passkey: the code, and "I have written it down"                                           |
+| `join.email`                                                             | Optional. Only when the invitation needs one                                                          |
+| `join.password`, `join.go`                                               | The field and the button. Afterwards `home.ask` is there for whoever joined                           |
 
 The page of a circle, at `/circles/:circleId`, and what is on it, at `/posts/:postId`, `/letters/:letterId`, `/memories/:memoryId` and `/threads/:threadId`:
 
@@ -236,7 +242,7 @@ A question that gathers the family, at `/threads/:threadId`, for each of its thr
 | `puppets.end`, `puppets.yes-end`                                                                                                             | Ending them for good, for whoever told the story                                |
 | `puppets.trouble`                                                                                                                            | Why that hasn't worked, for both of them                                        |
 | `come-back.open`, `come-back.code`, `come-back.go`, `come-back.trouble`, `come-back.not-here`                                                | Coming back with a recovery code                                                |
-| `circle.delete`, `delete.name`, `delete.password`, `delete.yes`, `delete.trouble`, `delete.done`                                             | Deleting a circle, from its own page, and what shows once it is deleted         |
+| `circle.delete`, `delete.name`, `delete.password`, `delete.yes`, `delete.trouble`, `delete.done`                                             | Deleting a circle, from the care page, and what shows once it is gone           |
 | `deleted.open`, `deleted.circle`, `deleted.none`, `deleted.bring-back`, `deleted.yes`, `deleted.trouble`, `deleted.back`                     | The deleted circles, from one's own page, and bringing one back                 |
 | `account.close`, `account.password`, `account.yes-close`, `account.trouble`, `account.nobody-else`, `account.closed`                         | Closing one's own account                                                       |
 | `care.open`                                                                                                                                  | "Look after this circle", on a circle's page                                    |
@@ -282,6 +288,7 @@ Somebody's own timeline, at `/me/timeline`, and a new memory, at `/me/memory`:
 | `timeline.go`, `timeline.all`                     | Finding it, and going back to everything                                     |
 | `timeline.found`                                  | Which days they are looking at, once those are there                         |
 | `memory.open`                                     | From the timeline to a new memory                                            |
+| `post.open-only-me`                               | From the timeline: something only for themselves, with "Only me" chosen      |
 | `memory.title`, `memory.words`                    | The fields                                                                   |
 | `memory.year`, `memory.month`, `memory.day`       | When it was. As for finding a day                                            |
 | `memory.keep`                                     | Keeping it. Afterwards comes the page of that memory                         |
@@ -320,7 +327,8 @@ Sharing something, at `/post?circle=...`, and what its writer can do with it aft
 | `post.choose-picture`, `post.choose-page`                             | The fields for files, which may be out of sight. The first one takes films too                 |
 | `post.file`                                                           | Each file that was chosen                                                                      |
 | `post.read`, `post.allow-ai`                                          | Having AI write it down or type it out, and saying yes to AI                                   |
-| `post.circle`                                                         | Each circle, when there are several                                                            |
+| `post.circle`                                                         | Each circle                                                                                    |
+| `post.only-me`, `post.for-me`                                         | "Only me" beside the circles, and what that means                                              |
 | `post.open-to-one`                                                    | On the card of a person in a circle: to this page, with that person chosen                     |
 | `post.to-everybody`, `post.to-one`                                    | Whom it is for, once a circle with somebody else in it is chosen                               |
 | `post.reader`, `post.instead`                                         | Each person there. For somebody who hasn't joined, what works instead                          |
@@ -616,7 +624,7 @@ Changing one of these breaks links that people hold. Whatever follows `#` is a s
 
 Opening an account can answer `too_many_tries`, from `signUp`, `startPasskeyAccount` or `finishPasskeyAccount`. Say "Too many new accounts today. Please try again tomorrow." With a good invitation, `join`, `startPasskeyJoin` and `finishPasskeyJoin` answer it only when too many accounts came from the same internet connection. Then say that the invitation is still good, and that it may work now over another connection, such as mobile data.
 
-Without an email service, `invite` gives back `linkUrl`, once. The inviter passes it on, so show it with a share button.
+Without an email, or an email service, `invite` gives back `linkUrl`, once. The inviter passes it on, so show it with a share button. `useInvite` says with `byEmail` whether emails are sent here: ask for one only then, and never make it a must. Whether there is an account with that email isn't said to anybody.
 
 Before anything that can't be undone, and before a change to a way in, ask for a `proof`: `{ password }` or `{ passkey }`. `closeAccount`, `closeCircle`, `startPasskey`, `removePasskey`, `addPassword` and `newRecoveryCode` all take the same one. For a passkey, ask `startProof` first, `for` just that thing.
 
@@ -628,7 +636,7 @@ Before anything that can't be undone, and before a change to a way in, ask for a
 
 ### Home
 
-No single request gives the whole screen. `openPage` asks for `seeProfile`, `seeCircles` and `seeNews` together. News comes a page at a time, the last to reach them first. `markHeard` takes the `turnId` of the last turn the screen showed them, so a reply that comes while they listen is still new. `seeEnvelopes` has the letters on their way.
+No single request gives the whole screen. `openPage` asks for `seeProfile`, `seeCircles` and `seeNews` together, and `useHome` for `seeTimeline` too: a letter to them alone is new only there, and `seeNews` has only what was said. News comes a page at a time, the last to reach them first. `markHeard` takes the `turnId` of the last turn the screen showed them, so a reply that comes while they listen is still new. `seeEnvelopes` has the letters on their way.
 
 For the ring of circles, each one from `seeCircles` has:
 
@@ -642,7 +650,7 @@ Every entry of a timeline has `isNew`. Call `markSeen` with `{ what: { kind, id 
 
 ### Deleting a circle
 
-The app says "delete", and the backend "close". Offer it on the circle's page when `useCircle` has `mayDelete`.
+The app says "delete", and the backend "close". Offer it at the end of "Look after this circle", while `runsIt`.
 
 - **`useDeleteCircle(circleId)`** says in `needs` whether a plain yes is enough, or they have to type the circle's name and prove who they are. With `provesBy: 'password'` ask for the password too. With `passkey` the phone asks them. Then call `remove()`, or `remove({ name, password })`.
 - **Say before what will happen,** always all of it, whatever `needs` is, with the sentences of `deleteCircle`: `goes`, `back` with `keptForDays` (or `backAnyTime` when that is null), `ends` and `keeps`.

@@ -3,9 +3,11 @@ import { useState } from 'react'
 import { useCircle, useSomebodyNew } from '../../../web/src/flows'
 import type { CirclePage } from '../../../web/src/flows'
 import { useLanguage, useWords } from '../copy'
+import { whenOf } from '../dates'
 import { CheckNote } from '../parts/check-note'
 import { CirclesChildren } from '../parts/circles-children'
 import { Face } from '../parts/face'
+import { DaysFound, FindDay, NoDays } from '../parts/find-day'
 import { Older } from '../parts/older'
 import { NotNow, Page } from '../parts/page'
 import { WrongName } from '../parts/something-wrong'
@@ -16,7 +18,7 @@ import { TimelineCard } from '../parts/timeline'
 import { Link } from '../router'
 
 export function CircleScreen({ circleId }: { circleId: CircleId }) {
-  const [{ words: copy, langs }] = useLanguage()
+  const [{ words: copy, tag }] = useLanguage()
   const [state, flow] = useCircle(circleId)
   const newPeople = useSomebodyNew(circleId)
   // Whoever was signed out is asked about them only now.
@@ -24,7 +26,7 @@ export function CircleScreen({ circleId }: { circleId: CircleId }) {
   if (state.show !== 'ready') return <NotNow show={state.show} again={again} />
   // All at once, or a card pushes in where another button just was.
   if (newPeople[0].show === 'loading') return <NotNow show="loading" again={() => undefined} />
-  const { me, circle, children, timeline, more, tagOff, mayDelete } = state.data
+  const { me, circle, children, timeline, more, tagOff, search } = state.data
   return (
     <Page title={circle.name} back="/" bar>
       <CheckNote check={circle.check} what={{ kind: 'circle', id: circle.id }} again={() => void flow.open()} />
@@ -33,25 +35,17 @@ export function CircleScreen({ circleId }: { circleId: CircleId }) {
       <CirclesChildren circle={circle} items={children} me={me.id} />
       <section className="col">
         <h2>{copy.circle.happened}</h2>
-        {timeline.length === 0 && <p className="soft">{copy.circle.none}</p>}
+        <FindDay find={(wanted) => void flow.find(wanted)} />
+        <DaysFound page={state.data} flow={flow} />
+        <NoDays page={state.data} none={copy.circle.none} />
         <ol className="col roomy">
           {timeline.map((item) => (
-            <TimelineCard key={item.entry.id} item={item} circle={circle} me={me.id} />
+            <TimelineCard key={item.entry.id} {...{ item, circle, me: me.id, ...whenOf(item.entry, search.by, tag) }} />
           ))}
         </ol>
         <Older more={more} show={() => void flow.more()} />
       </section>
       <WrongName kind="circle" id={circle.id} />
-      {mayDelete && (
-        <Link
-          to={`/circles/${circle.id}/delete`}
-          className="plain"
-          lang={langs.deleteCircle.open}
-          data-step="circle.delete"
-        >
-          {copy.deleteCircle.open}
-        </Link>
-      )}
     </Page>
   )
 }
