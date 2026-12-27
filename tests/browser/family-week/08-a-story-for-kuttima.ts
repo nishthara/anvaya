@@ -17,8 +17,9 @@ export const aStoryForKuttima: Chapter = {
     tells('Now it plays with her voice, on Paati’s phone too.')
     await paati.goesToCircle('Raman family')
     await paati.taps('circle.card', 'What trouble')
-    await paati.sees('puppets.stage')
+    await paati.sees('puppets.open')
     await paati.taps('listen.play')
+    await paati.sees('puppets.stage')
 
     tells('Arjun puts it on Kuttima’s shelf. He has to hear it first.')
     await arjun.taps('shelf.choose')

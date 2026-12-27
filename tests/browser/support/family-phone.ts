@@ -39,9 +39,9 @@ export interface FamilyPhone extends Omit<Person, 'open' | 'holds' | 'needsLette
 }
 
 const WAYS_ON = ['go.home', 'go.back', 'post.back', 'say-to.back', 'shelf.back', 'thing.gone', 'delete.done']
+/** An open page doesn't move by itself. It says that there is something new, and a tap shows it. */
+const SHOWS_NEW = ['home.show-new', 'thing.show-it']
 const MOST_TAPS = 6
-const MOST_TRIES = 3
-const OPENS_WITHIN_MS = 8000
 /** Longer than a page takes to ask for what is new. */
 const MAY_STILL_COME_MS = 1500
 
@@ -99,7 +99,10 @@ export async function givesAPhone(
       if (await person.isThere('me.open')) return
       for (const way of WAYS_ON) {
         if (!(await person.isThere(way))) continue
-        await person.taps(way)
+        // A page that is still sending may be another one a moment later. Then they look again.
+        await person.taps(way).catch(async (error: unknown) => {
+          if (await person.isThere(way)) throw error
+        })
         break
       }
     }
@@ -109,6 +112,12 @@ export async function givesAPhone(
     ...person,
     name,
     setClock,
+    async types(step, text) {
+      await person.taps(step)
+      // At the end of what is there already. An email field has no such place, and is empty.
+      await run('document.activeElement.setSelectionRange?.(1e6, 1e6)').catch(() => undefined)
+      await ask('Input.insertText', { text })
+    },
     async opensAnvaya() {
       if (hasOpened) throw new Error(`${name} has Anvaya open already, and can tap`)
       hasOpened = true
@@ -126,6 +135,7 @@ export async function givesAPhone(
     finds: (some) => expect.poll(words, { timeout: 20_000 }).toContain(some),
     async findsNothingOf(some) {
       await new Promise((resolve) => setTimeout(resolve, MAY_STILL_COME_MS))
+      for (const step of SHOWS_NEW) if (await person.isThere(step)) await person.taps(step)
       expect(await words()).not.toContain(some)
     },
     losesSightOf: (some) => expect.poll(words, { timeout: 20_000 }).not.toContain(some),
@@ -148,17 +158,10 @@ export async function givesAPhone(
       await vi.waitUntil(comes, { timeout: 20_000, interval: 100 })
     },
     async goesToCircle(circle) {
-      const isThere = async () =>
-        (await person.isThere('post.open')) && String(await run('document.querySelector("h1").innerText')) === circle
-      for (let tries = 1; ; tries += 1) {
-        await goesHome()
-        await person.taps('circle.open', circle)
-        // What arrives at that moment moves home under the finger. Whoever got somewhere else goes back and taps again.
-        const has = await vi.waitUntil(isThere, { timeout: OPENS_WITHIN_MS, interval: 100 }).catch(() => false)
-        if (has) return
-        if (tries === MOST_TRIES)
-          throw new Error(`${name} doesn't get to ${circle}, but to ${String(await run('location.pathname'))}`)
-      }
+      await goesHome()
+      await person.taps('circle.open', circle)
+      await person.sees('post.open')
+      expect(await run('document.querySelector("h1").innerText')).toBe(circle)
     },
   }
 }
