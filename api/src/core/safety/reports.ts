@@ -16,6 +16,7 @@ import { isoTime } from '../time'
 import { keepForThePolice } from './child-case'
 import { createClosedFiles } from './closed-files'
 import { reasonToClose, sayItIsOfAChild, tellOfReports } from './closing'
+import { hadIt } from './had'
 import { holdCheck, rememberWhoReported } from './held'
 import type { Held } from './held'
 import { closeName } from './opening'
@@ -51,7 +52,7 @@ const AT = microseconds('report.reported_at')
 export function createReports(needs: ReportsNeeds) {
   const { db, linkSecret, counting, can, open, tellAdmins, wake, look, settleEverywhere, now } = needs
   async function mayReport(personId: PersonId, what: SafetyThing): Promise<boolean> {
-    return (await reaches(personId, what)) || tookItDown(db, personId, what.id)
+    return (await reaches(personId, what)) || (await hadIt(db, personId, what)) || tookItDown(db, personId, what.id)
   }
 
   async function reaches(personId: PersonId, { kind, id }: SafetyThing): Promise<boolean> {
