@@ -1,5 +1,4 @@
 import type { WhoseChild, WhoseChildId } from '@anvaya/shared'
-import { useState } from 'react'
 import { useWhoseChild } from '../../../web/src/flows'
 import { useLanguage } from '../copy'
 import { cameThen, useAtFirst } from './at-first'
@@ -18,11 +17,10 @@ export function useWhose(): Whose {
 }
 
 /** For whoever is asked whether a child is really the child of the one who says so. */
-export function WhoseQuestions({ whose: { asked, atFirst }, came }: { whose: Whose; came: Came }) {
+export function WhoseQuestions({ whose: { asked, atFirst, answeredIn, answers }, came }: { whose: Whose; came: Came }) {
   const [{ words: copy, langs }] = useLanguage()
   const [state, flow] = asked
-  /** What became of an answer is said where it was given. */
-  const [isHere, setIsHere] = useState(false)
+  const isHere = answeredIn === came
   if (state.show !== 'ready') return null
   const { isAnswered, isWorking, trouble } = state.data
   const questions = state.data.questions.filter(({ id }) => cameThen(atFirst, id) === came)
@@ -35,7 +33,7 @@ export function WhoseQuestions({ whose: { asked, atFirst }, came }: { whose: Who
           question={question}
           isWorking={isWorking}
           answer={(isTheirs) => {
-            setIsHere(true)
+            answers(came)
             void flow.answer(question.id, isTheirs)
           }}
         />

@@ -30,11 +30,11 @@ export function ParentRequests() {
   )
 }
 
-export function ParentRequestsOf({ requests: { asked, atFirst }, came }: { requests: Requests; came: Came }) {
+export function ParentRequestsOf({ requests: given, came }: { requests: Requests; came: Came }) {
+  const { asked, atFirst, answeredIn, answers } = given
   const [{ words: copy, langs }] = useLanguage()
   const [state, flow] = asked
-  /** What became of an answer is said where it was given. */
-  const [isAnswered, setIsAnswered] = useState(false)
+  const isAnswered = answeredIn === came
   if (state.show !== 'ready') return null
   const { requests, did, trouble, isWorking } = state.data
   const shown = requests.filter(({ childId }) => cameThen(atFirst, childId) === came)
@@ -48,7 +48,7 @@ export function ParentRequestsOf({ requests: { asked, atFirst }, came }: { reque
           isWorking={isWorking}
           flow={flow}
           answers={() => {
-            setIsAnswered(true)
+            answers(came)
           }}
         />
       ))}
