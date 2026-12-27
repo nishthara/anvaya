@@ -51,6 +51,7 @@ export const somethingIsWrong: Chapter = {
     await lakshmi.taps('admin.open')
     await lakshmi.sees('admin.done')
     await arjun.sees('circle.card', WORDS)
+    await meera.goesToCircle('Raman family')
     await meera.findsNothingOf(WORDS)
   },
 }

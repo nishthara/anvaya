@@ -74,7 +74,7 @@ For a circle's page:
 For a question that gathers the family:
 
 - `parts` has each question or story, with `mayTell`, `mayConfirm`, `mayHandOver` and `mayLeave` for what the person looking may do. `isKnown(part.question)` is false while nobody but whoever asked can know of a question: before it opens, while it is checked or closed, or when it says `isKeptBack`. Don't say "Waiting for Appa" then, and `mayHandOver` is false too. For `isKeptBack` without a story say `ask.trouble.kept_back` there. A part without a `question` is a side, or a story whose question they may not hear.
-- Put `waitsForMe` above everything else. It leads to telling, `useTell(waitsForMe.threadId)`.
+- Put `waitsForMe` above everything else, or at the end if it came while the page was open. It leads to telling, `useTell(waitsForMe.threadId)`.
 - Once somebody else was asked instead, the first isn't waited for any more, but their story is still welcome. So they have `mayTell` without `waitsForMe`.
 - "Add your side", while `mayAddSide`, is `useSide(threadId)`, with the thread of the story it is added to. `send()` may come back with `soundsLikeItsOwn`: then offer `sendHere()` and `sendAsItsOwn()` as equals. `isReadyToAdd(state)` is for the button.
 - The rest is `useAsk`, always with the `circleId`: `gatheringId` for one more question while `mayAskFurther`, `startedFrom` for a new story, and `insteadOf` for asking somebody else. With `instead` in its state there is nothing to say, only whom to choose.
@@ -240,7 +240,7 @@ A question that gathers the family, at `/threads/:threadId`, for each of its thr
 
 | Step                                                                                                                                         | On what                                                                         |
 | -------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------- |
-| `gathering.waits`                                                                                                                            | "Paati is waiting for you", above everything else. `listen.tell` is in it       |
+| `gathering.waits`                                                                                                                            | "Paati is waiting for you", first, or last if it came late. With `listen.tell`  |
 | `gathering.waiting-for`                                                                                                                      | Whom whoever asked waits for, on each                                           |
 | `gathering.somebody-else`                                                                                                                    | Asking somebody else the same, beside it. Then come `ask.who` and `ask.send`    |
 | `gathering.kept-back`                                                                                                                        | A question that was kept back because of its child: nobody else can be asked it |
@@ -263,6 +263,7 @@ A question that gathers the family, at `/threads/:threadId`, for each of its thr
 | `link.stop`, `link.yes-stop`, `link.stopped`                                                                                                 | Stopping the private link of a question                                         |
 | `puppets.stage`, `puppets.open`                                                                                                              | The puppets of a story, and the line that opens them. Playing it opens them too |
 | `puppets.take-out`, `puppets.put-back`, `puppets.yes`, `puppets.no`, `puppets.shown`                                                         | Choosing them                                                                   |
+| `show.scene`                                                                                                                                 | Each scene that is drawn, wherever a story has puppets, also in a child’s hand  |
 | `puppets.first`                                                                                                                              | On the page for a shelf: there is a show that nobody has looked at yet          |
 | `puppets.end`, `puppets.yes-end`                                                                                                             | Ending them for good, for whoever told the story                                |
 | `puppets.trouble`                                                                                                                            | Why that hasn't worked, for both of them                                        |
@@ -451,7 +452,7 @@ Saying that something is wrong, on anything that somebody else shared. What they
 | `taking.done`                                                                                           | On from there, once it is out                                                                                                                                         |
 | `story.hidden`                                                                                          | On a story or side hidden in this circle, only for whoever told it: that they did nothing wrong, that it stays theirs, and the names of whom to contact               |
 | `story.contact`                                                                                         | In it, one for each person who can show it again: writing to them                                                                                                     |
-| `story.back`                                                                                            | Seen in its place, once it is back while they look at it                                                                                                              |
+| `story.back`                                                                                            | Seen in its place, once it is back while they look at it, if it was hidden already when the page opened. Otherwise `story.hidden` only goes                           |
 | `hidden.story`                                                                                          | On "Look after this circle", each story hidden there: whose it is and of which day, never what is in it                                                               |
 | `hidden.show`, `hidden.back`                                                                            | In it: showing it again, and seen once it is back                                                                                                                     |
 | `taken.open`, `taken.thing`, `taken.asked`, `taken.allow`                                               | From their own page to what they took out, each of them, that its author asks, and letting it back                                                                    |
@@ -483,6 +484,22 @@ The pages of the two admins, at `/admin`. Nothing in the app leads there:
 | `admin.done`, `admin.back`          | Seen once it was decided, and back to all that waits                          |
 | `admin.leave`                       | Stopping                                                                      |
 
+Talking to Anvaya, at `/talk`. In web-grey it leads to the ordinary pages, and sends nothing itself:
+
+| Step                                                                                                                 | On what                                                                                         |
+| -------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------- |
+| `talking.open`                                                                                                       | From home to it, once there is somebody to talk to                                              |
+| `talking.with-a-yes`                                                                                                 | Beside the question about AI: that a yes would open it                                          |
+| `talking.ai-yes`, `talking.ai-no`                                                                                    | Their answer about AI, which comes first for whoever has not said yes                           |
+| `talking.press`, `talking.stop`                                                                                      | The one big button, which has the other name while it listens                                   |
+| `talking.ready`, `talking.greeting`, `talking.opening`, `talking.listening`, `talking.thinking`, `talking.answering` | What is going on, in words below the button. One of them is always there                        |
+| `talking.says`                                                                                                       | What Anvaya answered, in words                                                                  |
+| `talking.go`                                                                                                         | To the page for the person it understood, to ask them or to write to them                       |
+| `talking.choose`                                                                                                     | Each person, when it could be more than one                                                     |
+| `talking.thing`                                                                                                      | Each new thing they asked for, to open it                                                       |
+| `talking.news`, `talking.ask`, `talking.write`                                                                       | The ordinary ways: home, asking and writing. Also when it understood nothing, or when it is off |
+| `talking.trouble`, `talking.off`                                                                                     | Why it did not work, and that there is nobody to talk to now                                    |
+
 The globe, on any page:
 
 | Step              | On what                                                                  |
@@ -512,7 +529,7 @@ The name of a field may be on the field itself, or on what is around it.
 - **One hook can be several screens.** `useAsk` covers asking and what comes after sending, at `state.show === 'sent'`.
 - **Signed out in the middle:** show your own sign-in form, made with `useSignIn`, on the same page. Its button does `await signIn.signIn(email, password)`, and when `signIn.now().show` is `signed_in` then, it calls `flow.open()` for the whole page, or `flow.signedIn()` when only sending was refused. That sends what they pressed, unless they have changed something since. That needs no effect. What they wrote or recorded is still there. Don't go to another address for it.
 - **Nothing slips away from under a finger:** a passkey button and “Forgotten your password?” may appear a moment after the form. What stands below them keeps its place, but can’t be seen or tapped until `isKnown` is true in `useSignIn` and in `useForgotten`. Show it after two seconds in any case. “Sign in” itself is there at once, and nothing that appears later may move it.
-- **While `isResting`,** a line of a list may just have moved under a finger, for half a second. Turn the buttons of that page off, and change nothing else, or that would move too.
+- **While `isResting`,** a line of a list may just have moved under a finger, for half a second. The buttons of that page take no tap and no Enter then, but they aren’t `disabled`, or whoever uses a keyboard loses their place: `{...offWhile({ isWorking, isResting })}` on the button does it. Change nothing else, or that would move too.
 - **Every page trouble except `signed_out` and `not_found` has a "Try again"** that calls `flow.open()`.
 - **Without a story,** at `no_story_yet`, no `listen.*` step has to be there. They come with `story`.
 - **`ask.who` may be missing** once somebody is chosen, because there is nothing left to tap. The people may stay on the screen, to choose somebody else.

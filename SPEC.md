@@ -818,4 +818,4 @@ WhatsApp integration, phone apps, AI-generated images or video, live call record
 - How well Sarvam copies an older person's voice from 15 seconds. It is in beta.
 - The tales on the shelf, in English and Hindi, must be checked by a family before real families hear them. More languages too.
 - Whether a 5-minute recording streams within Cloudflare's free limits.
-- Tamil wording needs a check by a fluent speaker.
+- Tamil wording needs a check by a fluent speaker. Since 26 December 2026 the app is offered in a Tamil that nobody has read, and every page in it says "Translated by AI". Help, consent, privacy, reporting and what is said about children stay English in it, and so does the page behind a private link.

@@ -6,14 +6,16 @@ import { STEP } from '../../scripts/integrate/ai/turns'
 import { FACTORY_KEY, KEY, standInForAll } from '../support/integrate-ai-run'
 import { listOf } from '../support/stand-in-token-factory'
 
-const ASK = 'web-grey/src/Ask.tsx'
+const ASK = 'web-grey/src/screens/ask.tsx'
 const BARE = 'export const Ask = () => <button data-step="ask.send">Send</button>\n'
 const ANSWER = `=== FILE ${ASK}\n${BARE}export const more = 1\n=== END\n=== DONE`
 const { most } = settings.tokenFactory
 const NOTHING = '{"run":0,"today":0}'
 
 describe('what a run pays', () => {
-  const { at, github, begin, run, written } = standInForAll()
+  const { at, github, begin, run: runPlain, written } = standInForAll()
+  /** As if the settings chose Token Factory. */
+  const run = (script: string, env: Record<string, string> = {}) => runPlain(script, { PAID: 'yes', ...env })
   beforeEach(async () => {
     await begin({ [ASK]: BARE, 'api/src/a.ts': 'export const added = 1\n' }, { 'AGENTS.md': '- Never log names.\n' })
     await writeFile(join(at.says, 'prices'), JSON.stringify(listOf()))

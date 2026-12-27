@@ -46,6 +46,12 @@ export function openRepository(folder) {
       }
     },
 
+    /** The files that differ in these folders. @type {(from: string, to: string, folders: string[]) => string[]} */
+    changed: (from, to, folders) =>
+      git(['diff', '--name-only', '--no-renames', '-z', from, to, '--', ...folders])
+        .split('\0')
+        .filter(Boolean),
+
     /** What `git apply` takes. @type {(from: string, to: string, folders?: string[]) => string} */
     patch: (from, to, folders = []) =>
       git(['diff', '--no-ext-diff', '--no-textconv', '--full-index', '--binary', from, to, '--', ...folders]),
@@ -80,6 +86,12 @@ export function openRepository(folder) {
 
     /** @type {(sha: string, path: string) => string} */
     read: (sha, path) => git(['cat-file', 'blob', `${sha}:${path}`]),
+
+    /** What was written about a commit, and the one it is on top of. @type {(sha: string) => { message: string, parent: string }} */
+    about(sha) {
+      const [parent = '', ...lines] = git(['show', '-s', '--format=%P%n%B', sha]).split('\n')
+      return { parent, message: lines.join('\n') }
+    },
 
     /** The same files with these changes. @type {(from: string, changes: Record<string, string>) => string} */
     change(from, changes) {

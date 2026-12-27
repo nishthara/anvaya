@@ -1,4 +1,5 @@
 import { useState } from 'react'
+import { offWhile } from '../../../web/src/flows'
 import type { useSomebodyNew } from '../../../web/src/flows'
 import type { NewPerson, NewPersonAnswer, SomebodyNewPage } from '../../../web/src/flows'
 import { useLanguage, useWords } from '../copy'
@@ -14,6 +15,9 @@ interface Props {
   most?: number
 }
 
+/** Until its own answer is there, nothing can be said. */
+const NOT_YET = { isWorking: true, isResting: false }
+
 /** One card for each new person, with everything that is asked about them. */
 export function SomebodyNew({ people: [state, flow], first = [], only, most = Infinity }: Props) {
   const [{ words: copy, langs }] = useLanguage()
@@ -24,7 +28,7 @@ export function SomebodyNew({ people: [state, flow], first = [], only, most = In
   // Also when nobody could say: a card may name a child. It comes back into its place with the next answer.
   const isGone = (key: string) => !there.some((card) => card.key === key)
   const shown = showsAll ? cards : cards.slice(0, most)
-  const isWorking = state.show !== 'ready' || state.data.isWorking
+  const { isWorking, isResting } = state.show === 'ready' ? state.data : NOT_YET
   return (
     <>
       {shown.map((card) => (
@@ -33,6 +37,7 @@ export function SomebodyNew({ people: [state, flow], first = [], only, most = In
           card={card}
           isGone={isGone(card.key)}
           isWorking={isWorking}
+          isResting={isResting}
           answer={(what) => {
             setAnswered([...answered, card.key])
             void flow.answer(card.key, what)
@@ -81,9 +86,10 @@ interface CardProps {
   card: NewPerson
   isGone: boolean
   isWorking: boolean
+  isResting: boolean
   answer: (what: NewPersonAnswer) => void
 }
-function Card({ card: { name: who, circle, isKept, children }, isGone, isWorking, answer }: CardProps) {
+function Card({ card: { name: who, circle, isKept, children }, isGone, isWorking, isResting, answer }: CardProps) {
   const [{ words: copy, langs }] = useLanguage()
   const words = copy.newHere
   const name = children.map((child) => child.name)
@@ -112,7 +118,7 @@ function Card({ card: { name: who, circle, isKept, children }, isGone, isWorking
         <button
           key={what}
           className="big quiet"
-          disabled={isWorking}
+          {...offWhile({ isWorking, isResting })}
           onClick={() => {
             answer(what)
           }}

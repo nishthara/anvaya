@@ -4,7 +4,8 @@ import { setting } from '../github.js'
 import { readRemarksLeft, readState } from './left.js'
 import { readTried } from './tried.js'
 
-const MOST_BYTES = 2_000_000
+/** Each round has all files that were changed. */
+const MOST_BYTES = 8_000_000
 
 /** A file that another job left, or null. Never through a link. @param {string[]} parts */
 export function readLeft(...parts) {

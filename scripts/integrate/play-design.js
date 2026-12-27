@@ -252,7 +252,10 @@ async function signIn({ ask }, url, cookies) {
 async function build(project, folder, to) {
   await stat(join(folder, 'index.html'))
   const vite = join(project, 'node_modules/vite/bin/vite.js')
-  const child = spawn(process.execPath, [vite, 'build', folder, '--outDir', to, '--emptyOutDir', '--logLevel', 'warn'])
+  const wanted = ['build', folder, '--outDir', to, '--emptyOutDir', '--logLevel', 'warn']
+  // Appa's profile is in Tamil, and a film is in English. To film the Tamil app, set it to nothing.
+  const env = { UNCHECKED_LANGUAGES: 'no', ...process.env }
+  const child = spawn(process.execPath, [vite, ...wanted], { env })
   let said = ''
   for (const from of [child.stdout, child.stderr]) from.on('data', (some) => (said += String(some)))
   const code = await new Promise((done) => child.once('exit', done))

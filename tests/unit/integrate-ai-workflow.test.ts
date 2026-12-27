@@ -35,6 +35,13 @@ describe('the workflow that asks a model', () => {
     expect(workflow.permissions).toEqual({})
   })
 
+  it('leaves each round the time for all its questions', () => {
+    const { questionsInARound, minutesForACall } = settings
+    for (const [name, job] of having('ask-')) {
+      expect(Number(words(job['timeout-minutes'])), name).toBeGreaterThan(questionsInARound * minutesForACall)
+    }
+  })
+
   it('has one job to ask, one to play and one to check for each round', () => {
     const rounds = Array.from({ length: settings.rounds }, (_, i) => String(i + 1))
     const names = rounds.flatMap((round) => [`ask-${round}`, `play-${round}`, `check-${round}`])
@@ -64,13 +71,9 @@ describe('the workflow that asks a model', () => {
   })
 
   it('keeps the key where nothing of the pull request runs', () => {
-    // Two keys for two places that have models, side by side, and never the one that the app itself uses.
-    const keys = ['secrets.TOKEN_FACTORY_KEY', 'secrets.OLLAMA_API_KEY']
-    expect(text.match(/secrets\.\w+/g)).toEqual(
-      Array(settings.rounds + 1)
-        .fill(keys)
-        .flat(),
-    )
+    // Only the one for Ollama: neither the paid one, nor the one that the app itself uses.
+    expect(settings.provider).toBe('ollama')
+    expect(text.match(/secrets\.\w+/g)).toEqual(Array(settings.rounds + 1).fill('secrets.OLLAMA_API_KEY'))
     expect(text).not.toContain('inherit')
     for (const [name, job] of jobs) {
       const hasKey = name.startsWith('ask-') || name === 'remark'
@@ -152,7 +155,7 @@ describe('the workflow that asks a model', () => {
       for (const step of stepsOf(job)) expect(words(step.run), name).not.toContain('${{')
       if (job.uses !== undefined) continue
       expect(Number(words(job['timeout-minutes'])), name).toBeGreaterThan(0)
-      expect(Number(words(job['timeout-minutes'])), name).toBeLessThanOrEqual(20)
+      expect(Number(words(job['timeout-minutes'])), name).toBeLessThanOrEqual(45)
     }
     expect(text).not.toMatch(/head_branch|head_commit|\.title|\.body|\.login/)
   })

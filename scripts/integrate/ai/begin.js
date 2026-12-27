@@ -1,6 +1,7 @@
 import './falls.js'
 import { designsIn } from '../designs.js'
 import { all, event, must, print, say, setting } from '../github.js'
+import { earlierOf } from './branches.js'
 import { findDesign } from './design.js'
 import { playsAlready } from './files.js'
 import { openRepository } from './git.js'
@@ -41,7 +42,7 @@ async function begin() {
   if (isDone && !isBackend) return 'Everything plays already.'
   say({ go: 'yes', number: String(number), head: sha, main: main.object.sha, design })
   // The backend part is read either way.
-  if (!isDone) say({ connect: 'yes' })
+  if (!isDone) say({ connect: 'yes', earlier: (await earlierOf(number)) ?? '' })
   if (isBackend) say({ backend: 'yes' })
   return ''
 }

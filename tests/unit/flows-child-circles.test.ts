@@ -267,10 +267,10 @@ describe('circles that come back onto a page that is there already', () => {
       expect(flow.now().show).not.toBe('ready')
       if (why === 'covered') flow.kept.uncover()
       await flow.open()
-      expect(flow.now()).toMatchObject({ show: 'ready', data: { isWorking: true } })
+      expect(flow.now()).toMatchObject({ show: 'ready', data: { isWorking: false, isResting: true } })
       expect(await flow.allow('family' as never)).toBe(false)
       expect(times('allowChild')).toBe(0)
-      await expect.poll(flow.now).toMatchObject({ data: { isWorking: false } })
+      await expect.poll(flow.now).toMatchObject({ data: { isResting: false } })
       expect(await flow.allow('family' as never)).toBe(true)
     },
   )

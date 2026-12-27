@@ -9,9 +9,10 @@ const PART = /<<<<<<< SEARCH\n([^]*?)\n?=======\n([^]*?)\n?>>>>>>> REPLACE\n/g
 /**
  * Reads the only format we take. What stands outside of it is talk, and does nothing.
  * @param {string} text
+ * @param {{ mayBeEmpty?: boolean }} [how] an answer without anything says that nothing has to change
  * @returns {Answer | { ok: false, problems: string[] }}
  */
-export function readAnswer(text) {
+export function readAnswer(text, { mayBeEmpty = false } = {}) {
   const lines = text.replaceAll('\r\n', '\n').split('\n')
   /** @type {Answer} */
   const answer = { ok: true, files: [], edits: [], needs: [] }
@@ -40,7 +41,7 @@ export function readAnswer(text) {
   const paths = [...answer.files, ...answer.edits].map(({ path }) => path)
   for (const path of new Set(paths.filter((one, i) => paths.indexOf(one) !== i)))
     problems.push(`${path} is there twice.`)
-  if (paths.length + answer.needs.length === 0 && problems.length === 0)
+  if (!mayBeEmpty && paths.length + answer.needs.length === 0 && problems.length === 0)
     problems.push('There is nothing in the answer.')
   return problems.length === 0 ? answer : { ok: false, problems }
 }

@@ -3,10 +3,12 @@ import { mkdirSync, writeFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { print, Said, say, setting } from '../github.js'
 import { recordOf } from './money.js'
-import { findDesign, findReading } from './design.js'
+import { findDesign } from './design.js'
 import { stateAfter, triedIn } from './files.js'
 import { openRepository } from './git.js'
-import { askRound, newState } from './round.js'
+import { nextOf, settle } from './progress.js'
+import { askRound, newState, triesNow } from './round.js'
+import { begunWith, planOf } from './work.js'
 import { askerHere } from './asker-here.js'
 
 // Like remark.js it has the keys. It reads the pull request out of Git as text, and runs nothing of it.
@@ -24,13 +26,18 @@ async function ask() {
   const together = repository.together(setting('MAIN'), setting('HEAD'))
   if (together === null) return 'It can’t be put together with main as it is, so no model is asked.'
   const design = findDesign(repository, together, setting('DESIGN'))
+  const plan = planOf(repository, { main: setting('MAIN'), together, design })
+  if (plan.parts.length === 0) return 'It changes no screen that does anything, so no model is asked.'
   const tried = last?.usable ? triedIn(last, design.files, setting('PLAYED')) : null
-  if (tried?.ok) return 'Everything works, so there is nothing more to ask.'
-  if (tried?.problems.length === 0) return 'What is missing is nothing that a model could mend.'
   const before = last ? [...last.before, ...(tried ? [{ state: { ...last, before: undefined }, tried }] : [])] : []
-  const state = { ...(last ?? newState(Number(setting('NUMBER')), setting('HEAD'))), before }
-  const reading = findReading(repository, together, design.files)
-  const next = await askRound({ asker, state, design, reading, tried })
+  const begun = last ?? {
+    ...newState(Number(setting('NUMBER')), setting('HEAD')),
+    ...begunWith(repository, setting('EARLIER'), { design, plan }),
+  }
+  const state = { ...begun, ...(tried ? settle(begun, tried, plan.parts, design.files) : {}), before }
+  // The first round also puts what an earlier run did on top of what is new.
+  if (last && nextOf(plan.parts, state.screens, triesNow(state)) === null) return 'There is nothing more to ask.'
+  const next = await askRound({ asker, state, design, plan })
 
   const folder = join(setting('WORK'), `asked-${String(round)}`)
   mkdirSync(folder, { recursive: true })
@@ -43,8 +50,8 @@ async function ask() {
   const cost = next.calls
     .slice(state.calls.length)
     .map(
-      ({ model, result, tokensIn, tokensOut, seconds }) =>
-        `${model}: ${result}, ${String(tokensIn)} tokens read, ${String(tokensOut)} written, ${String(seconds)} s`,
+      ({ screen, model, result, tokensIn, tokensOut, seconds }) =>
+        `${screen}, ${model}: ${result}, ${String(tokensIn)} tokens read, ${String(tokensOut)} written, ${String(seconds)} s`,
     )
   return `Round ${String(round)}. ${cost.length > 0 ? cost.join('. ') : next.problems.join(' ')}`
 }

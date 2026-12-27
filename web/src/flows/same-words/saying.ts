@@ -5,17 +5,17 @@ import { byPeople, say } from '../say'
 export const saying = {
   sayTo: {
     open: say('Say something only to {name}'),
-    only: say('Only {name} hears it.'),
-    later: say('{name} can hear it after joining.'),
+    only: byPeople(say('Only {name} hears it.')),
+    later: byPeople(say('{name} can hear it after joining.')),
     invite: say('Invite {name}'),
     idle: 'Press and talk',
     write: 'Write instead',
     words: 'What you want to say',
     send: say('Send it to {name}'),
     sending: 'Sending…',
-    sent: say('Sent. Only {name} hears it.'),
+    sent: byPeople(say('Sent. Only {name} hears it.')),
     /** Instead of `sent`, while they haven't joined. */
-    kept: say('It is kept for {name}, who can hear it after joining. Nobody else can.'),
+    kept: byPeople(say('It is kept for {name}, who can hear it after joining. Nobody else can.')),
     back: 'Back to the story',
     trouble: {
       offline: 'No connection. What you said is still here.',

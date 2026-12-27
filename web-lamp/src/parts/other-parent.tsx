@@ -1,4 +1,4 @@
-import { useKept } from '../../../web/src/flows'
+import { offWhile, useKept } from '../../../web/src/flows'
 import type { ChildCirclesPage, useChildCircles } from '../../../web/src/flows'
 import { useLanguage } from '../copy'
 import { Sure } from './sure'
@@ -77,7 +77,7 @@ interface AskingProps extends Props {
   who: ChildCirclesPage['mayAsk'][number]
   close: () => void
 }
-function Asking({ page: { child, isWorking }, flow, who: { personId, name: who }, close }: AskingProps) {
+function Asking({ page: { child, isWorking, isResting }, flow, who: { personId, name: who }, close }: AskingProps) {
   const [{ words: copy, langs }] = useLanguage()
   const { title, asMuch, circles, yes, no } = copy.parents.sure
   return (
@@ -87,7 +87,7 @@ function Asking({ page: { child, isWorking }, flow, who: { personId, name: who }
       <p>{circles({ name: child.name })}</p>
       <button
         className="press"
-        disabled={isWorking}
+        {...offWhile({ isWorking, isResting })}
         onClick={() => {
           void flow.askParent(personId).then((worked) => {
             if (worked) close()
@@ -105,7 +105,7 @@ function Asking({ page: { child, isWorking }, flow, who: { personId, name: who }
 }
 
 type Second = NonNullable<ChildCirclesPage['other']>
-function Other({ page: { child, isWorking }, other, flow }: Props & { other: Second }) {
+function Other({ page: { child, isWorking, isResting }, other, flow }: Props & { other: Second }) {
   const [{ words: copy, langs }] = useLanguage()
   const { asked, takeBack, both, stepBack, stepSure } = copy.parents
   const who = other.name ?? copy.somebody
@@ -115,7 +115,7 @@ function Other({ page: { child, isWorking }, other, flow }: Props & { other: Sec
         <p lang={langs.parents.asked}>{asked({ who })}</p>
         <button
           className="word"
-          disabled={isWorking}
+          {...offWhile({ isWorking, isResting })}
           onClick={() => void flow.takeBackAsking()}
           lang={langs.parents.takeBack}
           data-step="parent.take-back"
@@ -136,6 +136,7 @@ function Other({ page: { child, isWorking }, other, flow }: Props & { other: Sec
         no={stepSure.no}
         lang={langs.parents.stepBack}
         isWorking={isWorking}
+        isResting={isResting}
         act={() => void flow.stepBack()}
         steps={{ open: 'parent.step-back', yes: 'parent.yes-step-back' }}
       />
