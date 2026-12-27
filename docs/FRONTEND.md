@@ -240,7 +240,7 @@ A question that gathers the family, at `/threads/:threadId`, for each of its thr
 
 | Step                                                                                                                                         | On what                                                                         |
 | -------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------- |
-| `gathering.waits`                                                                                                                            | "Paati is waiting for you", above everything else. `listen.tell` is in it       |
+| `gathering.waits`                                                                                                                            | "Paati is waiting for you", first, or last if it came late. With `listen.tell`  |
 | `gathering.waiting-for`                                                                                                                      | Whom whoever asked waits for, on each                                           |
 | `gathering.somebody-else`                                                                                                                    | Asking somebody else the same, beside it. Then come `ask.who` and `ask.send`    |
 | `gathering.kept-back`                                                                                                                        | A question that was kept back because of its child: nobody else can be asked it |

@@ -4,7 +4,7 @@ import { beforeAll, expect, it, vi } from 'vitest'
 import type { Call } from '../../web/src/api/client'
 import { linkTokenIn } from '../support/browser'
 import { createChild } from '../support/children'
-import { asks, says } from '../support/gatherings'
+import { asks, says, seeGathering } from '../support/gatherings'
 import { joins } from '../support/invitations'
 import { wav } from '../support/made/wav'
 import { finishMedia, startMedia } from '../support/media'
@@ -62,6 +62,13 @@ async function expectStill(tab: Tab, before: Record<string, unknown>): Promise<s
   const only = (all: Record<string, unknown>) => Object.fromEntries(both.map((step) => [step, all[step]]))
   expect(only(now)).toEqual(only(before))
   return both
+}
+
+const AFTER_ALL_STORIES = /^(gathering|listen\.ask-next)/
+/** "Arjun is waiting for you" stands before the button for the title. */
+const waitsAbove = (tab: Tab) => {
+  const top = (step: string) => `document.querySelector('[data-step="${step}"]').getBoundingClientRect().top`
+  return tab.run(`${top('gathering.waits')} < ${top('title.open')}`)
 }
 
 it('a story of Paati is hidden and shown again while she looks at it', async () => {
@@ -130,6 +137,31 @@ const REFUSES_ONCE = `{
     return Promise.reject(new DOMException('No', 'NotAllowedError'))
   }
 }`
+
+it('Arjun asks Paati something else while she has her story open', async () => {
+  const { origin, other: paati, told } = played()
+  const { id } = must(await paatis('seeProfile', {}))
+  const { thread } = must(await asks(arjuns, circle, { id }, 'Where did you two meet?'))
+  const story = await says(paatis, thread.id, 'At the bus stop, in the rain.')
+  must(await arjuns('confirmSpeaker', { turnId: story.id }))
+
+  await paati.open(`${origin}/threads/${thread.id}`)
+  await paati.sees('gathering.add-side')
+  const open = await places(paati.tab)
+  const { id: gatheringId } = must(await seeGathering(arjuns, thread.id))
+  must(await asks(arjuns, circle, { id }, 'Who paid for the bus?', { gatheringId }))
+  await expect.poll(() => paati.isThere('gathering.waits'), SOON).toBe(true)
+  // The question itself stands below the story, and moves only what comes after it.
+  const above = Object.fromEntries(Object.entries(open).filter(([step]) => !AFTER_ALL_STORIES.test(step)))
+  expect(await expectStill(paati.tab, above)).toEqual(expect.arrayContaining(['title.open 0', 'mine.delete 0']))
+  expect(await waitsAbove(paati.tab)).toBe(false)
+  await told('Kamala', 'finds below that Arjun waits')
+
+  await paati.open(`${origin}/threads/${thread.id}`)
+  await paati.sees('gathering.waits')
+  expect(await waitsAbove(paati.tab)).toBe(true)
+  await told('Kamala', 'finds it above everything else when she comes back')
+}, 120_000)
 
 it('the words of a new story come while Arjun looks at it, and what is below stays', async () => {
   const { origin, arjun, told } = played()
