@@ -1,4 +1,4 @@
-import type { MediaId, MemoryId, PersonId, Put } from '@anvaya/shared'
+import type { CircleId, MediaId, MemoryId, PersonId, Put } from '@anvaya/shared'
 import { mayHear } from '../../access/hearing'
 import { hasLanded, maySeeLetter } from '../../access/seeing-letters'
 import { maySeeThing } from '../../access/seeing-memories'
@@ -30,6 +30,23 @@ export async function mayPut(tx: DatabasePort, owner: PersonId, things: Put[], n
     [owner, turns, posts, letters, now.toISOString()],
   )
   return found.length === turns.length + posts.length + letters.length
+}
+
+/**
+ * Where these are, and all that is in this memory already, also when its owner has left there. Whoever takes one of them
+ * away stands alone in line for that circle, and whoever keeps it stands there beside others.
+ */
+export async function homesOfThings(tx: DatabasePort, things: Put[], memoryId?: MemoryId): Promise<CircleId[]> {
+  const [turns, posts, letters] = [idsOf(things, 'turn'), idsOf(things, 'post'), idsOf(things, 'letter')]
+  const homes = await tx.query<{ id: CircleId }>(
+    `with put as (select turn_id, post_id, letter_id from memory_thing where memory_id = $4)
+     select circle_id as id from post_circle where post_id = any($2::uuid[]) or post_id in (select post_id from put)
+     union select circle_id from thread where id in (
+       select thread_id from turn where id = any($1::uuid[]) or id in (select turn_id from put))
+     union select circle_id from letter where id = any($3::uuid[]) or id in (select letter_id from put)`,
+    [turns, posts, letters, memoryId ?? null],
+  )
+  return homes.map(({ id }) => id)
 }
 
 async function holdAll(tx: DatabasePort, things: Put[]): Promise<void> {
