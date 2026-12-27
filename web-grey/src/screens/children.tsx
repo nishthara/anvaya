@@ -19,14 +19,15 @@ export function ChildrenScreen({ from }: { from: CircleId | undefined }) {
   const [isAdding, setIsAdding] = useState(false)
   const again = () => void Promise.all([flow.open(), requests.asked[1].open()])
   if (state.show !== 'ready') return <NotNow show={state.show} again={again} />
-  // Or it would push everything down under a finger, and a yes to a child would lie there.
-  if (requests.isLoading) return <NotNow show="loading" again={again} />
   const { children, homes } = state.data
   const here = from === undefined ? '/children' : `/children?circle=${from}`
   const close = () => {
     setIsAdding(false)
   }
+  // None of them stands there, so it stays while they load anew, with what is typed.
   if (isAdding) return <Add page={state.data} flow={flow} close={close} from={from} />
+  // Or it would push everything down under a finger, and a yes to a child would lie there.
+  if (requests.isLoading) return <NotNow show="loading" again={again} />
   return (
     <Page
       title={copy.children.title}

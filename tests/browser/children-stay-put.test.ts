@@ -53,3 +53,56 @@ it('nothing on the page about children moves when somebody is asked to look afte
   expect(await movesIn(phone.tab)).toEqual([])
   await told('Kamala', 'is asked while the page is open')
 })
+
+type Tab = ReturnType<typeof played>['other']['tab']
+const offline = (tab: Tab, offline: boolean) =>
+  tab.ask('Network.emulateNetworkConditions', { offline, latency: 0, downloadThroughput: -1, uploadThroughput: -1 })
+/** Long enough for everything of others to be covered. */
+async function losesConnection(tab: Tab) {
+  await tab.ask('Network.enable')
+  await offline(tab, true)
+  await new Promise((resolve) => setTimeout(resolve, 75_000))
+}
+const isTicked = (tab: Tab, step: string) => tab.run(`document.querySelector('[data-step="${step}"]')?.checked`)
+
+it('what she types for a new child is still there after more than a minute without a connection', async () => {
+  const { origin, other: phone, told } = played()
+  const { tab } = phone
+  const isAllThere = async () => {
+    expect(await phone.isThere('child.name')).toBe(true)
+    expect(await phone.reads('child.name')).toBe('Kuttima')
+    expect(await phone.reads('child.age')).toBe('4-6')
+    expect(await isTicked(tab, 'child.guardian')).toBe(true)
+  }
+  await phone.open(`${origin}/children`)
+  await phone.taps('children.new')
+  await phone.types('child.name', 'Kuttima')
+  await tab.run(`(() => {
+    const step = document.querySelector('[data-step="child.age"]')
+    const field = step.matches('select') ? step : step.querySelector('select')
+    Object.getOwnPropertyDescriptor(HTMLSelectElement.prototype, 'value').set.call(field, '4-6')
+    field.dispatchEvent(new Event('change', { bubbles: true }))
+  })()`)
+  await phone.taps('child.guardian')
+  await isAllThere()
+  await losesConnection(tab)
+  await isAllThere()
+  await told('Kamala', 'has no connection while she adds a child')
+  await offline(tab, false)
+  await new Promise((resolve) => setTimeout(resolve, 15_000))
+  await isAllThere()
+}, 180_000)
+
+it('what she ticks before she says yes is still there after more than a minute without a connection', async () => {
+  const { origin, other: phone, told } = played()
+  const { tab } = phone
+  await phone.open(`${origin}/children`)
+  await phone.taps('parent.guardian')
+  expect(await isTicked(tab, 'parent.guardian')).toBe(true)
+  await losesConnection(tab)
+  expect(await phone.isThere('parent.request')).toBe(false)
+  await offline(tab, false)
+  await expect.poll(() => phone.isThere('parent.request'), { timeout: 90_000, interval: 500 }).toBe(true)
+  expect(await isTicked(tab, 'parent.guardian')).toBe(true)
+  await told('Kamala', 'finds what she ticked still there')
+}, 240_000)
