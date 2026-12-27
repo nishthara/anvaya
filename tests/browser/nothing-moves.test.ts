@@ -28,7 +28,6 @@ const IS_THERE = `window.isQuiet?.() && performance.now() > 1500 && document.que
 async function comesOneByOne(tab: Tab): Promise<void> {
   await tab.ask('Page.enable')
   await tab.ask('Page.addScriptToEvaluateOnNewDocument', { source: ONE_BY_ONE })
-  await watchesMoves(tab)
 }
 
 it('nothing that Arjun could tap moves while a page comes', async () => {
@@ -36,13 +35,12 @@ it('nothing that Arjun could tap moves while a page comes', async () => {
   const { circle } = await arjunStartsACircle(local)
   const appa = circle.members.find(({ callName }) => callName === 'Appa')?.id ?? ''
   await signsIn({ origin, arjun })
+  await watchesMoves(arjun.tab)
   await comesOneByOne(arjun.tab)
   const pages = [`/circles/${circle.id}/care`, `/post?circle=${circle.id}&person=${appa}`, '/come-back']
-  const moved: unknown[] = []
   for (const page of pages) {
     await arjun.open(origin + page)
     await expect.poll(() => arjun.tab.run(IS_THERE), { timeout: 20_000 }).toBe(true)
-    moved.push(...(await movesIn(arjun.tab)))
   }
-  expect(moved).toEqual([])
+  expect(await movesIn(arjun.tab)).toEqual([])
 }, 120_000)
