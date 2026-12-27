@@ -95,7 +95,7 @@ describe('whose conversation it is', () => {
 
 describe('who has no helper', () => {
   it('nobody who has not allowed AI', async () => {
-    expect(await seeHelper(family.arjun.call)).toEqual({ ok: true, data: { isThere: false } })
+    expect(await seeHelper(family.arjun.call)).toEqual({ ok: true, data: { isThere: false, needsYes: true } })
     expect(await startHelper(family.arjun.call)).toEqual({ ok: false, error: 'ai_not_allowed' })
     expect(await seeHelper(family.paati.call)).toEqual({ ok: true, data: { isThere: true } })
   })

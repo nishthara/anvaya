@@ -27,9 +27,9 @@ interface Sentences {
 
 const ENGLISH: Sentences = {
   hello:
-    'Hello. I am a computer, and I can help you here. Ask me for news, or to play something, ask a question or send a message.',
-  notUnderstood: 'I did not understand. You can ask for news, play something, ask a question or send a message.',
-  cannot: "I can't do that here. You can ask for news, play something, ask a question or send a message.",
+    'Hello. I am a computer, and I can help you here. Ask me for news, or to play something, ask a question or write to somebody.',
+  notUnderstood: 'I did not understand. You can ask for news, play something, ask a question or write to somebody.',
+  cannot: "I can't do that here. You can ask for news, play something, ask a question or write to somebody.",
   news: (count, first) =>
     `You have ${String(count)} new: ${first.join(', ')}${count > first.length ? ', and more' : ''}. Which one shall I play?`,
   noNews: 'There is nothing new.',
@@ -38,7 +38,9 @@ const ENGLISH: Sentences = {
   nothingFrom: (name) => `There is nothing new from ${name}.`,
   forWhom: 'Who is it for? Press the button and say their name.',
   which: (name) => `There is more than one ${name}. Which one do you mean?`,
-  record: (kind, to) => `Now record your ${kind === 'question' ? 'question' : 'message'} for ${to}.`,
+  // The page opens the place to say it only after a tap, because this may be the wrong person.
+  record: (kind, to) =>
+    `A ${kind === 'question' ? 'question' : 'message'} for ${to}? Then tap the button with that name.`,
   shallISend: (kind, to) =>
     `This is your ${kind === 'question' ? 'question' : 'message'} for ${to}. Listen to it. Shall I send it? Say yes or no.`,
   notClear: (kind, to) =>
@@ -59,13 +61,13 @@ const TAMIL_ITEMS: Record<ItemKind, string> = {
 }
 const tamilFor = (kind: Kind) => (kind === 'question' ? 'உங்கள் கேள்வி' : 'உங்கள் செய்தி')
 
-/** Names stand alone, so that none needs an ending. Somebody fluent should check these. */
+/** Names stand alone, so that none needs an ending. Somebody fluent should check these, also "யாருக்காவது எழுதலாம்". */
 const TAMIL: Sentences = {
   hello:
-    'வணக்கம். நான் ஒரு கணினி, உங்களுக்கு உதவுவேன். புதிய செய்தி உண்டா என்று கேட்கலாம், எதையாவது கேட்கலாம், கேள்வி கேட்கலாம், செய்தி அனுப்பலாம்.',
-  notUnderstood: 'எனக்குப் புரியவில்லை. புதிய செய்தி உண்டா என்று கேட்கலாம், கேள்வி கேட்கலாம், செய்தி அனுப்பலாம்.',
+    'வணக்கம். நான் ஒரு கணினி, உங்களுக்கு உதவுவேன். புதிய செய்தி உண்டா என்று கேட்கலாம், எதையாவது கேட்கலாம், கேள்வி கேட்கலாம், யாருக்காவது எழுதலாம்.',
+  notUnderstood: 'எனக்குப் புரியவில்லை. புதிய செய்தி உண்டா என்று கேட்கலாம், கேள்வி கேட்கலாம், யாருக்காவது எழுதலாம்.',
   // Not checked by anybody fluent yet.
-  cannot: 'அதை என்னால் இங்கே செய்ய முடியாது. புதிய செய்தி உண்டா என்று கேட்கலாம், கேள்வி கேட்கலாம், செய்தி அனுப்பலாம்.',
+  cannot: 'அதை என்னால் இங்கே செய்ய முடியாது. புதிய செய்தி உண்டா என்று கேட்கலாம், கேள்வி கேட்கலாம், யாருக்காவது எழுதலாம்.',
   news: (count, first) =>
     `புதியவை ${String(count)}: ${first.join(', ')}${count > first.length ? ', இன்னும் சில' : ''}. எதைக் கேட்க வேண்டும்?`,
   noNews: 'புதிதாக எதுவும் இல்லை.',
@@ -74,7 +76,8 @@ const TAMIL: Sentences = {
   nothingFrom: (name) => `${name}: புதிதாக எதுவும் இல்லை.`,
   forWhom: 'யாருக்கு? பொத்தானை அழுத்தி, பெயரைச் சொல்லுங்கள்.',
   which: (name) => `${name} என்ற பெயரில் ஒருவருக்கு மேல் இருக்கிறார்கள். யாரைச் சொல்கிறீர்கள்?`,
-  record: (kind, to) => `${to} என்பவருக்கு ${tamilFor(kind)}. இப்போது பதிவு செய்யுங்கள்.`,
+  // Not checked by anybody fluent yet.
+  record: (kind, to) => `${to} என்பவருக்கு ${tamilFor(kind)}? அப்படியானால் அந்தப் பெயர் உள்ள பொத்தானை அழுத்துங்கள்.`,
   shallISend: (kind, to) =>
     `${to} என்பவருக்கு ${tamilFor(kind)}. கேட்டுப் பாருங்கள். அனுப்பலாமா? ஆமாம் அல்லது வேண்டாம் என்று சொல்லுங்கள்.`,
   notClear: (kind, to) =>

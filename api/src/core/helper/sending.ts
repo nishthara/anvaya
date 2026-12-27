@@ -1,6 +1,7 @@
 import type { AudioId, ErrorCode, HelperReply, PersonId } from '@anvaya/shared'
 import { MediaId, PendingId } from '@anvaya/shared'
 import type { Can } from '../../access/can'
+import { hasBlocked } from '../../access/safe'
 import type { DatabasePort } from '../../integrations/ports'
 import type { Letters } from '../letters'
 import type { MediaDoor } from '../media'
@@ -24,9 +25,19 @@ type Told = Promise<HelperReply | ErrorCode>
 /** From naming somebody to a yes. Every step looks again at who they may write to, as every tap does. */
 export function createSending({ db, can, media, letters, stories, reply }: SendingNeeds & Pick<Replies, 'reply'>) {
   async function record(talk: Conversation, kind: Kind, place: Place): Told {
-    const { personId: to, circleId } = place
+    const { personId: to, circleId, circleName } = place
+    const name = calledAs(place)
     if (!(await moveOn(db, talk, { step: 'recording', kind, to, circleId }))) return 'not_found'
-    return reply(talk, (say) => say.record(kind, calledAs(place)), { wants: 'recording' })
+    return reply(talk, (say) => say.record(kind, name), {
+      wants: 'recording',
+      for: { kind, personId: to, name, circleId, circleName },
+    })
+  }
+
+  /** Without whoever they blocked, whom they can't write to by hand either. */
+  async function notBlocked(talk: Conversation, places: Place[]): Promise<Place[]> {
+    const blocked = await Promise.all(places.map(({ personId }) => hasBlocked(db, talk.personId, personId)))
+    return places.filter((_place, i) => !blocked[i])
   }
 
   /** Null when they have gone from that circle. */
@@ -75,9 +86,11 @@ export function createSending({ db, can, media, letters, stories, reply }: Sendi
     /** They want to send something, and may have said to whom. */
     async begin(talk: Conversation, kind: Kind, name: string | null): Told {
       const named = name === null ? [] : placesOf(await peopleOf(db, talk.personId), name)
-      const people = await mayWriteTo(db, talk.personId, named)
+      const known = await mayWriteTo(db, talk.personId, named)
+      const people = await notBlocked(talk, known)
       const [only] = people
       if (!only || name === null) {
+        if (known.length > 0) return 'you_blocked_them'
         if (named.length > 0) return 'said_not_them'
         if (!(await moveOn(db, talk, { step: 'words', kind }))) return 'not_found'
         return reply(talk, (say) => say.forWhom)
@@ -97,7 +110,7 @@ export function createSending({ db, can, media, letters, stories, reply }: Sendi
     async choose(talk: Conversation, personId: PersonId): Told {
       if (talk.state.step !== 'choice' || !talk.state.offered.includes(personId)) return 'invalid_request'
       const places = (await peopleOf(db, talk.personId)).filter((one) => one.personId === personId)
-      const [place] = await mayWriteTo(db, talk.personId, places)
+      const [place] = await notBlocked(talk, await mayWriteTo(db, talk.personId, places))
       return place ? record(talk, talk.state.kind, place) : 'not_found'
     },
 

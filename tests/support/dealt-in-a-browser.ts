@@ -9,6 +9,7 @@ const LONG: Record<string, number> = {
   'integrate-play.test.ts': 130,
   'lamp-beside.test.ts': 76, // Here, two beside each other.
   'goes-online.test.ts': 58, // Here, two beside each other.
+  'talking-to-anvaya.test.ts': 45, // Here.
   'in-a-childs-hand.test.ts': 44,
   'whose-child.test.ts': 43,
   'sharing-calmly.test.ts': 41,
