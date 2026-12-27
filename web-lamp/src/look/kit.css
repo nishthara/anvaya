@@ -21,7 +21,8 @@ h2,
   font: 600 var(--name) / 1.2 var(--sign);
   text-wrap: balance;
 }
-h1:focus {
+h1:focus,
+p:focus {
   outline: none;
 }
 .shout {
@@ -152,7 +153,7 @@ svg {
 .press:active {
   background: var(--moon);
 }
-.press:disabled {
+.press:is(:disabled, [aria-disabled='true']) {
   background: none;
   border-color: var(--soft);
   color: var(--soft);

@@ -7,6 +7,7 @@ import type { Kept } from './looking'
 import { createPage, troubleWith } from './page'
 import type { PageState, PageTrouble, Refused } from './page'
 import { noSecondTap, restsWhenMoved } from './second-tap'
+import type { Resting } from './second-tap'
 import { together } from './together'
 
 /**
@@ -40,7 +41,7 @@ interface Did {
   isWorking: boolean
   trouble: ChildCirclesTrouble | null
 }
-export interface ChildCirclesPage extends Did {
+export interface ChildCirclesPage extends Did, Resting {
   child: Child
   places: ChildPlace[]
   /** The second parent, also while they haven't answered. Null when there is none, and then `mayAsk` has whom to ask. */
@@ -160,18 +161,18 @@ export function createChildCircles(call: Call, childId: ChildId, everyMs?: numbe
     return { ok: true, data: { me, child, places, other, mayAsk: other ? [] : whoMayBeAsked(me.id, members) } }
   }, everyMs)
   const rests = restsWhenMoved(page, ({ places }) => places.map(({ circleId }) => circleId))
-  const isWorking = () => did.now().isWorking || rests.now()
+  const isOff = () => did.now().isWorking || rests.now()
   const state = madeOf([rests, page, did, steppedBack], (): ChildCirclesState => {
     const name = steppedBack.now()
     if (name !== null) return { show: 'stepped_back', name }
     const seen = page.now()
     return seen.show === 'ready'
-      ? { show: 'ready', data: { ...seen.data, ...did.now(), isWorking: isWorking() } }
+      ? { show: 'ready', data: { ...seen.data, ...did.now(), isResting: rests.now() } }
       : seen
   })
 
   async function does(ask: () => Promise<Result<unknown>>): Promise<boolean> {
-    if (isWorking()) return false
+    if (isOff()) return false
     did.set({ isWorking: true, trouble: null })
     const done = await ask()
     // The other parent may have changed something meanwhile, so it is looked at anew after a no as well.
@@ -204,7 +205,7 @@ export function createChildCircles(call: Call, childId: ChildId, everyMs?: numbe
     },
     async stepBack() {
       const seen = page.now()
-      if (seen.show !== 'ready' || isWorking()) return
+      if (seen.show !== 'ready' || isOff()) return
       did.set({ isWorking: true, trouble: null })
       const done = await call('stepBack', { childId })
       if (done.ok) {

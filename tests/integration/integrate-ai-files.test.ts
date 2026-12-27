@@ -40,6 +40,7 @@ describe('a pull request’s files', () => {
       files: { [ASK]: 'ask\n' },
       others: ['web-grey/src/away', 'web-grey/src/link.ts', 'web-grey/src/picture.png'],
       folders: ['web-grey/src/'],
+      joins: ['web-grey/src/app.tsx', 'web-grey/src/main.tsx'],
     })
   })
 

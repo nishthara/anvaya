@@ -27,7 +27,8 @@ h1 {
   letter-spacing: -0.01em;
   text-wrap: balance;
 }
-h1:focus {
+h1:focus,
+p:focus {
   outline: none;
 }
 h2 {
@@ -55,7 +56,7 @@ a {
   color: inherit;
   text-decoration: none;
 }
-button:disabled {
+button:is(:disabled, [aria-disabled='true']) {
   cursor: default;
 }
 :is(button, a, input, textarea, select):focus-visible {
@@ -171,7 +172,7 @@ svg {
   text-align: center;
   padding: 10px 22px;
 }
-.big:disabled {
+.big:is(:disabled, [aria-disabled='true']) {
   background: var(--sunk);
   color: var(--soft);
 }

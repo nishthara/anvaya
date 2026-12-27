@@ -6,7 +6,7 @@ import { settings } from '../../scripts/integrate/ai/settings'
 import { FACTORY_KEY, git, KEY, standInForAll } from '../support/integrate-ai-run'
 import { listOf } from '../support/stand-in-token-factory'
 
-const ASK = 'web-grey/src/Ask.tsx'
+const ASK = 'web-grey/src/screens/ask.tsx'
 const BARE = 'export const Ask = () => <button data-step="ask.send">Send</button>\n'
 const ANSWER = `=== FILE ${ASK}\n${BARE}export const more = 1\n=== END\n=== DONE`
 const FAKE = '::notice title=Paid at Token Factory::INR 9999'
@@ -15,7 +15,8 @@ const FAKE = '::notice title=Paid at Token Factory::INR 9999'
 const orders = (said: string) => said.split(/\r?\n|\r/).filter((line) => line.trimStart().startsWith('::'))
 
 describe('what is no word of ours gives the runner no order', () => {
-  const { at, github, pull, begin, run } = standInForAll()
+  const { at, github, pull, begin, run: runPlain } = standInForAll()
+  const run = (script: string, env: Record<string, string>) => runPlain(script, { PAID: 'yes', ...env })
   const keys = { TOKEN_FACTORY_KEY: FACTORY_KEY, OLLAMA_API_KEY: KEY, SPENT: '{"run":0,"today":0}' }
   const asked = () => readFile(join(at.says, 'asked'), 'utf8').catch(() => '')
   beforeEach(async () => {
@@ -67,7 +68,16 @@ describe('what is no word of ours gives the runner no order', () => {
 
   it('and a round that says it never asked still pays within the limits', async () => {
     const made = { [ASK]: `${BARE}${'é'.repeat(100_000)}` }
-    const state = { number: 12, sha: at.head, usable: false, calls: [], changes: made, needs: [], problems: ['x'] }
+    const state = {
+      number: 12,
+      sha: at.head,
+      usable: false,
+      calls: [],
+      screens: {},
+      changes: made,
+      needs: [],
+      problems: ['x'],
+    }
     await leave(JSON.stringify({ ...state, before: [] }))
     const nearly = JSON.stringify({ run: settings.tokenFactory.most.run - 3, today: 0 })
     const { said } = await run('ask', { ...keys, ROUND: '2', SPENT: nearly })

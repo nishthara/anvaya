@@ -1,5 +1,6 @@
 import { useState } from 'react'
 import type { ReactNode } from 'react'
+import { offWhile } from '../../../web/src/flows'
 import type { ChildCirclesPage, ChildPlace, useChildCircles } from '../../../web/src/flows'
 import { useLanguage } from '../copy'
 import { Link } from '../router'
@@ -168,7 +169,7 @@ const Way = ({ says, go, step }: { says: string; go: () => void; step: string })
 )
 
 /** Whom to ask, and once more before they are. They read the nickname, whatever they answer. */
-function WhoCan({ page: { child, isWorking }, flow, place }: Props) {
+function WhoCan({ page: { child, isWorking, isResting }, flow, place }: Props) {
   const [{ words: copy }] = useLanguage()
   const [chosen, setChosen] = useState<string | null>(null)
   const { who: words, sure } = copy.places.whose
@@ -199,7 +200,7 @@ function WhoCan({ page: { child, isWorking }, flow, place }: Props) {
           <b>{sure.title({ who: one.name })}</b>
           <button
             className="big"
-            disabled={isWorking}
+            {...offWhile({ isWorking, isResting })}
             onClick={() => void flow.askWhoseChild(circleId, one.personId)}
             data-step="whose.yes-ask"
           >

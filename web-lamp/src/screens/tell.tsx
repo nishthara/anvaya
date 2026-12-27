@@ -1,5 +1,7 @@
 import type { Thread, ThreadId } from '@anvaya/shared'
-import { nameIn, useTell } from '../../../web/src/flows'
+import { useRef } from 'react'
+import type { RefObject } from 'react'
+import { nameIn, showsAndReads, useTell } from '../../../web/src/flows'
 import type { TellState } from '../../../web/src/flows'
 import { useLanguage, useWords } from '../copy'
 import type { Said } from '../copy'
@@ -9,6 +11,7 @@ import { NotNow, Page } from '../parts/page'
 import { SignInForm } from '../parts/sign-in-form'
 import { PlayButton, SoundTrouble } from '../parts/sound'
 import { Talk } from '../parts/talk'
+import { Original } from '../parts/their-words'
 import { Link } from '../../../web-grey/src/router'
 import { figureFrom } from '../puppets/who'
 import { GatheringScreen } from './gathering'
@@ -32,14 +35,23 @@ function Tell({ state, flow }: { state: Telling; flow: Flow }) {
   const [{ words: copy, langs }] = useLanguage()
   const { recorder, aiAllowed, mayAskAi, sending, trouble } = state
   const from = whoAsked(state, copy)
+  const question = useRef<HTMLParagraphElement>(null)
+  const showIt = () => {
+    showsAndReads(flow.showTheirWords, question)
+  }
   const talking = {
     ...{ record: flow.record, stop: flow.stop, quiet: flow.quiet },
     playBack: () => void flow.playMine(),
     recordAgain: () => void flow.recordAgain(),
   }
   return (
-    <Page title={copy.answer.asks({ from })} back="/" who={figureFrom(state.members, state.thread.askedBy)}>
-      <TheQuestion state={state} flow={flow} />
+    <Page
+      title={copy.answer.asks({ from })}
+      back="/"
+      who={figureFrom(state.members, state.thread.askedBy)}
+      last={<HasCome isTrue={state.late !== null} show={showIt} />}
+    >
+      <TheQuestion state={state} flow={flow} words={question} />
       <Talk {...state} part="answer" idle={copy.answer.idle} flow={talking} />
       {recorder.is === 'recorded' && (
         <>
@@ -65,7 +77,27 @@ function Tell({ state, flow }: { state: Telling; flow: Flow }) {
   )
 }
 
-function TheQuestion({ state, flow }: { state: Telling; flow: Flow }) {
+/** The question in their language, once they ask for it. */
+function HasCome({ isTrue, show }: { isTrue: boolean; show: () => void }) {
+  const [{ words, langs }] = useLanguage()
+  const { hasCome } = words.theirWords
+  return (
+    <div role="status" className="reads">
+      {isTrue && (
+        <button className="press other" lang={langs.theirWords.hasCome} onClick={show} data-step="theirs.show">
+          {hasCome}
+        </button>
+      )}
+    </div>
+  )
+}
+
+interface QuestionProps {
+  state: Telling
+  flow: Flow
+  words: RefObject<HTMLParagraphElement | null>
+}
+function TheQuestion({ state, flow, words: here }: QuestionProps) {
   const copy = useWords()
   const { hasAudio, text, readAloud, forChild } = state.question
   const words = readAloud?.text ?? text
@@ -73,10 +105,13 @@ function TheQuestion({ state, flow }: { state: Telling; flow: Flow }) {
     <div className="stack" data-step="answer.question">
       <div className="row">
         {(hasAudio || readAloud) && <Hear isOriginal={hasAudio} state={state} flow={flow} />}
-        <p className="grow large">{words ?? copy.listen.spoken}</p>
+        <p ref={here} tabIndex={-1} className="grow large">
+          {words ?? copy.listen.spoken}
+        </p>
       </div>
       {forChild && <p className="small soft">{copy.forChild({ name: forChild.name })}</p>}
       {readAloud && <ByAi hasOriginal={hasAudio} flow={flow} />}
+      <Original turn={state.question} />
       <SoundTrouble sound={state.sound} what={hasAudio ? 'question' : 'read_aloud'} />
     </div>
   )
@@ -100,7 +135,9 @@ function ByAi({ hasOriginal, flow }: { hasOriginal: boolean; flow: Flow }) {
   const copy = useWords()
   return (
     <>
-      <p className="small soft">{copy.answer.byAi}</p>
+      <p className="small soft" data-step="theirs.by-ai">
+        {copy.answer.byAi}
+      </p>
       {hasOriginal && (
         <button className="word" onClick={() => void flow.playReadAloud()}>
           {copy.answer.readAloud}

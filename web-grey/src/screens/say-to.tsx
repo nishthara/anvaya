@@ -45,8 +45,9 @@ function HasSent({ state }: { state: Sent }) {
   // Never that they hear it while nobody can.
   const isHeld = state.check !== null && state.check.status !== 'fine'
   const title = isHeld ? words.post.shared.title.held : state.hasJoined ? sayTo.sent({ name }) : sayTo.kept({ name })
+  const lang = isHeld ? langs.post.shared.title.held : langs.sayTo[state.hasJoined ? 'sent' : 'kept']
   return (
-    <Page title={title} heading={<span lang={isHeld ? langs.post.shared.title.held : undefined}>{title}</span>}>
+    <Page title={title} heading={<span lang={lang}>{title}</span>}>
       <span data-step="say-to.sent" />
       {state.check && <CheckNote check={state.check} again={() => undefined} />}
       <InviteThem state={state} name={name} />
@@ -58,13 +59,16 @@ function HasSent({ state }: { state: Sent }) {
 }
 
 function Writes({ state, flow }: { state: Writing; flow: Flow }) {
-  const { sayTo, ask } = useWords()
+  const [{ words: copy, langs }] = useLanguage()
+  const { sayTo, ask } = copy
   const [isWriting, setIsWriting] = useState(false)
   const { recorder, words, mayAskAi, aiAllowed, threadId, hasJoined } = state
   const name = useTheirName(state)
   return (
     <Page title={sayTo.open({ name })} back={`/threads/${threadId}`}>
-      <p className="soft">{hasJoined ? sayTo.only({ name }) : sayTo.later({ name })}</p>
+      <p className="soft" lang={langs.sayTo[hasJoined ? 'only' : 'later']}>
+        {hasJoined ? sayTo.only({ name }) : sayTo.later({ name })}
+      </p>
       <InviteThem state={state} name={name} />
       {isWriting ? (
         <label className="col tight">

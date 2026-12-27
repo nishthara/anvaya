@@ -1,35 +1,47 @@
 import type { Chapter } from '../support/family-week'
 import { sends, talks } from './together'
 
+const QUESTION = 'What trouble did I cause when I was small?'
+/** Part of what she says. It is rehearsed, because no AI hears her here. */
+const HEARD = 'பாட்டி சிரிச்சா.'
 const BACK = 'Thank you, Paati. I had no idea.'
 
 export const aQuestionForPaati: Chapter = {
   title: 'A question for Paati',
   phones: ['Arjun', 'Paati', 'Suresh'],
-  async plays({ phone, tells }) {
+  async plays({ phone, tells, translated }) {
     const [arjun, paati, suresh] = [phone('Arjun'), phone('Paati'), phone('Suresh')]
+    tells('Arjun writes English. On his own page he says yes to AI, so that Paati can read him in Tamil.')
+    await arjun.goesHome()
+    await arjun.taps('me.open')
+    await arjun.taps('me.ai-yes')
+    await arjun.sees('me.ai-since')
+    await arjun.goesHome()
     tells('Arjun asks Paati something he always wanted to know.')
     await arjun.taps('home.ask')
     await arjun.taps('ask.who', 'Paati')
     await arjun.taps('ask.write')
-    await arjun.types('ask.question', 'What trouble did I cause when I was small?')
+    await arjun.types('ask.question', QUESTION)
     await arjun.taps('ask.send')
     await arjun.goesHome()
 
-    tells('Paati finds it at home, in Tamil. She just talks, and has nothing to type.')
+    tells('Paati finds it at home, in Tamil. AI translated it, and the page says so.')
     await paati.seesAtHome('home.new-question')
     await paati.taps('home.new-question')
-    await paati.sees('answer.question')
+    await paati.sees('answer.question', translated(QUESTION, 'ta-IN'))
+    await paati.sees('answer.question', 'AI')
+    tells('She just talks, in Tamil, and has nothing to type.')
     await talks(paati, 'answer')
     if (await paati.isThere('answer.ai-yes')) await paati.taps('answer.ai-yes')
     await paati.taps('answer.send')
     await paati.sees('answer.thanks')
 
-    tells('Arjun hears her own voice, with her words beside it.')
+    tells('Arjun hears her own voice. Her words are beside it, and AI has put them into English.')
     await arjun.seesAtHome('home.new-answer')
     await arjun.taps('home.new-answer')
     await arjun.taps('listen.play')
-    await arjun.sees('listen.words')
+    await arjun.sees('listen.words', translated(HEARD, 'en-IN'))
+    await arjun.sees('listen.words', 'Written down by AI')
     await arjun.taps('listen.yes-its-them')
     await arjun.sees('gathering.add-side')
 

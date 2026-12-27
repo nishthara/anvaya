@@ -1,5 +1,5 @@
 import type { Did, PictureTrouble, ProfileTrouble, WaysInTrouble } from '../../../web/src/flows'
-import { say } from '../../../web/src/flows/say'
+import { byPeople, say } from '../../../web/src/flows/say'
 
 const FAILED = "That didn't work. Please try again in a moment."
 const OFFLINE = 'No connection. Please try again once you are online.'
@@ -32,7 +32,9 @@ export const me = {
   },
   myPicture: {
     title: 'Your picture',
-    note: 'Whoever is in a circle with you sees it beside your name. You can take it away at any time. Only a small square from the middle of the photo leaves your phone.',
+    note: byPeople(
+      'Whoever is in a circle with you sees it beside your name. You can take it away at any time. Only a small square from the middle of the photo leaves your phone.',
+    ),
     change: 'Choose another one',
     takeAway: 'Take my picture away',
     working: 'One moment…',

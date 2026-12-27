@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { useSomebodyNew } from '../../../web/src/flows'
+import { offWhile, useSomebodyNew } from '../../../web/src/flows'
 import type { NewPerson, NewPersonAnswer, SomebodyNewPage } from '../../../web/src/flows'
 import { useLanguage, useWords } from '../copy'
 
@@ -12,17 +12,26 @@ interface Props {
   most?: number
 }
 
+/** Until its own answer is there, nothing can be said. */
+const NOT_YET = { isWorking: true, isResting: false }
+
 /** One card for each new person, with everything that is asked about them. */
 export function SomebodyNew({ newPeople: [state, flow], first = [], most = Infinity }: Props) {
   const [{ words: copy, langs }] = useLanguage()
   const [showsAll, setShowsAll] = useState(false)
   const cards = state.show === 'ready' ? state.data.cards : state.show === 'loading' ? first : []
   const shown = showsAll ? cards : cards.slice(0, most)
-  const isWorking = state.show !== 'ready' || state.data.isWorking
+  const { isWorking, isResting } = state.show === 'ready' ? state.data : NOT_YET
   return (
     <>
       {shown.map((card) => (
-        <Card key={card.key} card={card} isWorking={isWorking} answer={(what) => void flow.answer(card.key, what)} />
+        <Card
+          key={card.key}
+          card={card}
+          isWorking={isWorking}
+          isResting={isResting}
+          answer={(what) => void flow.answer(card.key, what)}
+        />
       ))}
       {shown.length < cards.length && (
         <button
@@ -77,9 +86,10 @@ function HowItWent({ trouble, did }: Pick<SomebodyNewPage, 'trouble' | 'did'>) {
 interface CardProps {
   card: NewPerson
   isWorking: boolean
+  isResting: boolean
   answer: (what: NewPersonAnswer) => void
 }
-function Card({ card: { name: who, circle, isKept, children }, isWorking, answer }: CardProps) {
+function Card({ card: { name: who, circle, isKept, children }, isWorking, isResting, answer }: CardProps) {
   const [{ words: copy, langs }] = useLanguage()
   const words = copy.newHere
   const name = children.map((child) => child.name)
@@ -104,7 +114,7 @@ function Card({ card: { name: who, circle, isKept, children }, isWorking, answer
         <button
           key={what}
           className="press other"
-          disabled={isWorking}
+          {...offWhile({ isWorking, isResting })}
           onClick={() => {
             answer(what)
           }}

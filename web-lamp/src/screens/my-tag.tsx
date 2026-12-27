@@ -25,7 +25,7 @@ export function MyTagScreen({ circleId }: { circleId: CircleId }) {
       title={copy.tag.title}
       back={`/circles/${circleId}`}
       whoIfRoom={me && figureOf(me)}
-      scene={<p>{copy.tag.text({ circle: circle.name })}</p>}
+      scene={<p lang={langs.tag.text}>{copy.tag.text({ circle: circle.name })}</p>}
     >
       {suggested ? <Suggested page={state.data} flow={flow} /> : <Mine page={state.data} flow={flow} />}
       <p role="alert" lang={trouble ? langs.tag.trouble[trouble] : undefined}>

@@ -1,3 +1,4 @@
+import { offWhile } from '../../../web/src/flows'
 import type { ChildCirclesPage, ChildPlace, useChildCircles } from '../../../web/src/flows'
 import { useLanguage } from '../copy'
 import type { Said } from '../copy'
@@ -35,7 +36,7 @@ export function ChildsPlaces({ page, flow }: Props) {
 const isOpenToMe = ({ is }: ChildPlace) => is === 'out' || is === 'waits_for_me'
 
 function Place({ place, page, flow }: Props & { place: ChildPlace }) {
-  const { child, other, isWorking } = page
+  const { child, other, isWorking, isResting } = page
   const [{ words: copy, langs }] = useLanguage()
   const { circleId, name: circle, is, amIn } = place
   const { sure, notMine, allow, keepOut, takeBackYes } = copy.places
@@ -50,7 +51,7 @@ function Place({ place, page, flow }: Props & { place: ChildPlace }) {
       {isOpenToMe(place) && (
         <button
           className="big quiet"
-          disabled={isWorking}
+          {...offWhile({ isWorking, isResting })}
           onClick={() => void flow.allow(circleId)}
           lang={langs.places.allow}
           data-step="child.allow"
@@ -61,7 +62,7 @@ function Place({ place, page, flow }: Props & { place: ChildPlace }) {
       {is === 'waits_for_other' && (
         <button
           className="big quiet"
-          disabled={isWorking}
+          {...offWhile({ isWorking, isResting })}
           onClick={() => void flow.keepOut(circleId)}
           lang={langs.places.takeBackYes}
           data-step="child.take-back-yes"
@@ -78,6 +79,7 @@ function Place({ place, page, flow }: Props & { place: ChildPlace }) {
           no={sure.no}
           lang={langs.places.keepOut}
           isWorking={isWorking}
+          isResting={isResting}
           act={() => void flow.keepOut(circleId)}
           steps={{ open: 'child.keep-out', yes: 'child.yes-keep-out' }}
         />

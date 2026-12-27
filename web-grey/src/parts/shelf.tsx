@@ -1,5 +1,5 @@
 import type { Child, OnShelf, TurnId } from '@anvaya/shared'
-import { useChildren } from '../../../web/src/flows'
+import { offWhile, useChildren } from '../../../web/src/flows'
 import type { useShelf } from '../../../web/src/flows'
 import { useLanguage, useWords } from '../copy'
 import { Link } from '../router'
@@ -58,7 +58,7 @@ export function ShelfOf({ child, shelf }: ShelfProps) {
 function OnIt({ child, shelf: [state, flow] }: ShelfProps) {
   const copy = useWords()
   if (state.show !== 'ready') return <PartNotNow show={state.show} again={() => void flow.open()} />
-  const { stories, isBusy, trouble } = state.data
+  const { stories, isBusy, isResting, trouble } = state.data
   return (
     <>
       {stories.length === 0 && <p className="soft">{copy.shelf.none}</p>}
@@ -68,7 +68,7 @@ function OnIt({ child, shelf: [state, flow] }: ShelfProps) {
           {!story.isOpen && <Changed child={child} story={story} />}
           <button
             className="plain"
-            disabled={isBusy}
+            {...offWhile({ isWorking: isBusy, isResting })}
             onClick={() => void flow.takeOff(story.turnId)}
             data-step="shelf.off"
           >

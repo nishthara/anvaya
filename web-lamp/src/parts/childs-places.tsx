@@ -1,4 +1,5 @@
 import type { ReactNode } from 'react'
+import { offWhile } from '../../../web/src/flows'
 import type { ChildCirclesPage, ChildPlace, useChildCircles, useNewHere } from '../../../web/src/flows'
 import { useLanguage } from '../copy'
 import type { Said } from '../copy'
@@ -47,7 +48,7 @@ interface PlaceProps extends Props {
   children: ReactNode
 }
 function Place({ place, page, flow, children }: PlaceProps) {
-  const { child, other, isWorking } = page
+  const { child, other, isWorking, isResting } = page
   const [{ words: copy, langs }] = useLanguage()
   const { circleId, name: circle, is, amIn } = place
   const { sure, notMine, allow, keepOut, takeBackYes } = copy.places
@@ -64,7 +65,7 @@ function Place({ place, page, flow, children }: PlaceProps) {
       {isOpenToMe(place) && (
         <button
           className="press other"
-          disabled={isWorking}
+          {...offWhile({ isWorking, isResting })}
           onClick={() => void flow.allow(circleId)}
           lang={langs.places.allow}
           data-step="child.allow"
@@ -75,7 +76,7 @@ function Place({ place, page, flow, children }: PlaceProps) {
       {is === 'waits_for_other' && (
         <button
           className="press other"
-          disabled={isWorking}
+          {...offWhile({ isWorking, isResting })}
           onClick={() => void flow.keepOut(circleId)}
           lang={langs.places.takeBackYes}
           data-step="child.take-back-yes"
@@ -92,6 +93,7 @@ function Place({ place, page, flow, children }: PlaceProps) {
           no={sure.no}
           lang={langs.places.keepOut}
           isWorking={isWorking}
+          isResting={isResting}
           act={() => void flow.keepOut(circleId)}
           steps={{ open: 'child.keep-out', yes: 'child.yes-keep-out' }}
         />

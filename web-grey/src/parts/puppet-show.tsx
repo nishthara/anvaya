@@ -1,7 +1,7 @@
 import type { TurnId } from '@anvaya/shared'
 import { useShow } from '../../../web/src/flows'
 import type { PlayerState, ShowPage, Watching } from '../../../web/src/flows'
-import { useWords } from '../copy'
+import { useLanguage, useWords } from '../copy'
 import { isPlayed, useOpensWith } from './opens-with'
 import { Puppets, StageOf } from './puppets'
 import { Sure } from './sure'
@@ -99,7 +99,8 @@ export function ChooseShow({ page, flow }: Props) {
 
 /** Every scene with the words it stands for. */
 function Scenes({ page, flow, name }: Props & { name?: string }) {
-  const { puppets: words } = useWords()
+  const [{ words: copy, langs }] = useLanguage()
+  const words = copy.puppets
   const { is, scenes, mayApprove, isBusy } = page
   return (
     <>
@@ -108,7 +109,9 @@ function Scenes({ page, flow, name }: Props & { name?: string }) {
           {words.shown}
         </p>
       ) : (
-        <p className="small soft">{name === undefined ? words.early : words.byAi({ name })}</p>
+        <p className="small soft" lang={name === undefined ? langs.puppets.early : langs.puppets.byAi}>
+          {name === undefined ? words.early : words.byAi({ name })}
+        </p>
       )}
       <ol className="col roomy">
         {scenes.map((scene, n) => (

@@ -5,6 +5,7 @@ import { hasPrivateLink, isKnown, nameIn, useGathering } from '../../../web/src/
 import type { GatheringPage, Part } from '../../../web/src/flows'
 import { useLanguage, useWords } from '../copy'
 import type { Said } from '../copy'
+import { cameThen } from '../parts/at-first'
 import { StoppedNote, StopTroubleNote } from '../parts/calm'
 import { DeletedNote, DeletedScreen } from '../parts/delete-mine'
 import { StoryIsHidden } from '../parts/hidden-stories'
@@ -53,13 +54,15 @@ function Gathering({ main, added, page, flow: told, isOut, newOne }: AllProps) {
   const copy = useWords()
   const { me, members, parts, circleId } = page
   const [hiddenAtFirst] = useState(() => hiddenIn(parts))
+  const [waitedAtFirst] = useState(() => waitingForMeIn(page))
+  const came = page.waitsForMe && cameThen(waitedAtFirst, page.waitsForMe.threadId)
   const back = useWayBack(`/circles/${circleId}`)
   const { flow, aloud } = useOneSound(told, circleId)
   const to = nameIn(members, main.thread.teller) ?? copy.somebody
   const from = main.thread.askedBy.personId === me.id ? null : (nameIn(members, main.thread.askedBy) ?? copy.somebody)
   return (
     <Page title={titleOf(main, from, to, copy)} back={back}>
-      <WaitsForMe page={page} />
+      {came === 'first' && <WaitsForMe page={page} />}
       {main.thread.id === newOne && <Done text={copy.side.done.itsOwn} />}
       <Title thread={main.thread} titled={page.titled} flow={flow} />
       <One part={main} page={page} flow={flow} aloud={aloud} isOut={isOut} hiddenAtFirst={hiddenAtFirst} isMain />
@@ -94,12 +97,16 @@ function Gathering({ main, added, page, flow: told, isOut, newOne }: AllProps) {
         .map((id) => (
           <StoryIsHidden key={id} id={id} page={page} again={() => void flow.open()} />
         ))}
+      {came === 'later' && <WaitsForMe page={page} />}
     </Page>
   )
 }
 
 /** Those of the reader's own stories that are hidden in this circle. */
 const hiddenIn = (parts: Part[]): TurnId[] => parts.flatMap(({ story }) => (story?.isHiddenHere ? [story.id] : []))
+
+const waitingForMeIn = ({ waitingFor, me }: GatheringPage): ThreadId[] =>
+  waitingFor.filter(({ teller }) => teller.personId === me.id).map(({ threadId }) => threadId)
 
 function WhatCameOfIt({ page: { doing }, flow }: Pick<Props, 'page' | 'flow'>) {
   if (doing.is === 'stopped') return <StoppedNote how={doing.how} />
@@ -219,7 +226,7 @@ const askLink = (page: GatheringPage, more: Record<string, string>) =>
 
 /** What can come next. Only one of them is loud, and it keeps its room while their own story is hidden here. */
 function Next({ main, page }: { main: Part; page: GatheringPage }) {
-  const copy = useWords()
+  const [{ words: copy, langs }] = useLanguage()
   const { mayAddSide, mayAskFurther } = page
   if (!main.story && !mayAddSide) return null
   return (
@@ -229,7 +236,9 @@ function Next({ main, page }: { main: Part; page: GatheringPage }) {
           <Link to={`/threads/${main.thread.id}/side`} className="big" data-step="gathering.add-side">
             {copy.gathering.addSide}
           </Link>
-          <span className="small soft middle">{copy.gathering.addSideText}</span>
+          <span className="small soft middle" lang={langs.gathering.addSideText}>
+            {copy.gathering.addSideText}
+          </span>
         </div>
       )}
       {mayAskFurther && <AskFurther main={main} page={page} />}

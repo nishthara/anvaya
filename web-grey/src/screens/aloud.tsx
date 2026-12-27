@@ -1,5 +1,5 @@
 import type { CircleId } from '@anvaya/shared'
-import { nameIn, pictureIn, useAloud } from '../../../web/src/flows'
+import { nameIn, offWhile, pictureIn, useAloud } from '../../../web/src/flows'
 import type { AloudPage } from '../../../web/src/flows'
 import { useLanguage, useWords } from '../copy'
 import { ChooseTale } from '../parts/choose-tale'
@@ -59,7 +59,7 @@ function IsItThem({ page: { toConfirm, doing, isResting }, flow }: AloudProps) {
         <p>{words.text({ name })}</p>
         <button
           className="big"
-          disabled={isResting || doing.is === 'working'}
+          {...offWhile({ isWorking: doing.is === 'working', isResting })}
           onClick={() => void flow.isThem(id, true)}
           data-step="aloud.is-them"
         >
@@ -67,7 +67,7 @@ function IsItThem({ page: { toConfirm, doing, isResting }, flow }: AloudProps) {
         </button>
         <button
           className="plain"
-          disabled={isResting || doing.is === 'working'}
+          {...offWhile({ isWorking: doing.is === 'working', isResting })}
           onClick={() => void flow.isThem(id, false)}
           data-step="aloud.not-them"
         >

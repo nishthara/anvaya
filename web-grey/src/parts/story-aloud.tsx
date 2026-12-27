@@ -1,6 +1,6 @@
 import type { CircleId, ReadingId } from '@anvaya/shared'
 import { useState } from 'react'
-import { soonReadableOf, useStoriesAloud } from '../../../web/src/flows'
+import { offWhile, soonReadableOf, useStoriesAloud } from '../../../web/src/flows'
 import type {
   GatheringPage,
   Part,
@@ -182,7 +182,8 @@ function Offers({ story, items, page: { hasLent, doing, isResting }, flow }: Off
     <Choice
       hasStandard={!isThere('standard')}
       hasOwn={story.isMine && hasLent && !isThere('copied')}
-      isOff={isResting || isWorking}
+      isOff={isWorking}
+      isResting={isResting}
       is={isWorking && doing.turnId === story.turnId ? 'busy' : 'open'}
       ask={(voice) => void flow.ask(story, voice)}
     />
@@ -193,12 +194,13 @@ interface ChoiceProps {
   hasStandard: boolean
   hasOwn: boolean
   isOff: boolean
+  isResting?: boolean
   /** `never`: there is nothing to read. It says so, and takes no less room. */
   is: 'open' | 'busy' | 'never'
   ask?: (voice: 'standard' | 'own') => void
 }
 
-function Choice({ hasStandard, hasOwn, isOff, is, ask }: ChoiceProps) {
+function Choice({ hasStandard, hasOwn, isOff, isResting = false, is, ask }: ChoiceProps) {
   const [{ words: copy, langs }] = useLanguage()
   const { standard, own, ownText } = copy.aloud.here
   const look = `big quiet ${is === 'busy' ? 'in-a-moment' : ''}`
@@ -217,7 +219,7 @@ function Choice({ hasStandard, hasOwn, isOff, is, ask }: ChoiceProps) {
       {hasStandard && is !== 'never' && (
         <button
           className={look}
-          disabled={isOff}
+          {...offWhile({ isWorking: isOff, isResting })}
           onClick={() => ask?.('standard')}
           lang={langs.aloud.here.standard}
           data-step="story.read-standard"
@@ -227,10 +229,17 @@ function Choice({ hasStandard, hasOwn, isOff, is, ask }: ChoiceProps) {
       )}
       {hasOwn && (
         <div className={`col tight ${is === 'never' ? 'only-room' : ''}`} lang={langs.aloud.here.own}>
-          <button className={look} disabled={isOff} onClick={() => ask?.('own')} data-step="story.read-own">
+          <button
+            className={look}
+            {...offWhile({ isWorking: isOff, isResting })}
+            onClick={() => ask?.('own')}
+            data-step="story.read-own"
+          >
             {own}
           </button>
-          <span className="small soft middle">{ownText}</span>
+          <span className="small soft middle" lang={langs.aloud.here.ownText}>
+            {ownText}
+          </span>
         </div>
       )}
     </>

@@ -1,4 +1,5 @@
 import type { Named, Newcomer } from '@anvaya/shared'
+import { offWhile } from '../../../web/src/flows'
 import type { NewHerePage, useNewHere } from '../../../web/src/flows'
 import { useState } from 'react'
 import { useLanguage, useWords } from '../copy'
@@ -23,7 +24,7 @@ export function NotShownYet({ child: { name }, people: [state, flow], atFirst, c
   /** What became of a yes is said where it was given. */
   const [isAnswered, setIsAnswered] = useState(false)
   if (state.show !== 'ready') return null
-  const { asks, others, isWorking, trouble, did } = state.data
+  const { asks, others, isWorking, isResting, trouble, did } = state.data
   const all = [...asks, ...others].filter(({ id }) => cameThen(atFirst, id) === came)
   const words = copy.newHere
   const called = (one: Named) => one.name ?? copy.somebody
@@ -39,7 +40,7 @@ export function NotShownYet({ child: { name }, people: [state, flow], atFirst, c
               <p className="small soft">{words.means({ who: called(person), name })}</p>
               <button
                 className="big quiet"
-                disabled={isWorking}
+                {...offWhile({ isWorking, isResting })}
                 onClick={() => {
                   setIsAnswered(true)
                   void flow.letSee(id)

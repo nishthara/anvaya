@@ -1,5 +1,5 @@
 import type { What } from '@anvaya/shared'
-import { say } from '../../../web/src/flows/say'
+import { byPeople, say } from '../../../web/src/flows/say'
 
 const COMMON = {
   offline: 'No connection. Please try again once you are online.',
@@ -13,7 +13,7 @@ export const together = {
   tag: {
     open: 'Say who you are here',
     title: 'Who are you here?',
-    text: say('Everybody in {circle} sees it beside your name, and nobody in another circle.'),
+    text: byPeople(say('Everybody in {circle} sees it beside your name, and nobody in another circle.')),
     is: say('Now it says: {tag}'),
     suggested: say('Whoever invited you says: {tag}. Is that right?'),
     agree: 'Yes, that is right',
@@ -21,7 +21,7 @@ export const together = {
     what: 'You are',
     whose: 'Of whom?',
     theirs: 'Who are they here? You can leave it out.',
-    theySay: 'Only they see it, and they decide whether it stays.',
+    theySay: byPeople('Only they see it, and they decide whether it stays.'),
     nobody: 'Nobody in particular',
     choose: 'Choose one',
     own: 'In my own words',
