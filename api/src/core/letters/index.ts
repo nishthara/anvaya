@@ -7,6 +7,7 @@ import type { NotForChild } from '../../access/own-child'
 import { onceOnly } from '../../access/sent-once'
 import type { Sending } from '../../access/sent-once'
 import { whileWatched } from '../../access/sight'
+import { holdItsCircleAlone } from '../../access/in-line'
 import { holdCircles, mustStillBeHere } from '../../access/still-in'
 import type { DatabasePort } from '../../integrations/ports'
 import type { MediaDoor } from '../media'
@@ -156,6 +157,7 @@ export function createLetters(needs: LettersNeeds) {
     /** For its sender. One that waits for their yes has reached nobody yet. Whoever would have told its reader is waited for, so it can't land and be gone as well. */
     async takeBack(letterId: LetterId): Promise<'taken_back' | 'letter_landed' | 'not_found'> {
       const outcome = await db.transaction(async (tx) => {
+        await holdItsCircleAlone(tx, letterId)
         if (!(await hold(tx, letterId))) return 'not_found'
         if (await isAnyDelivery(tx, letterId, IS_THERE, now())) return 'letter_landed'
         await drop(tx, letterId)
@@ -168,6 +170,7 @@ export function createLetters(needs: LettersNeeds) {
     /** From their own side. When nobody has it any more, it is deleted. */
     async remove(person: PersonId, letterId: LetterId): Promise<'removed' | 'invalid_request' | 'not_found'> {
       const outcome = await db.transaction(async (tx) => {
+        await holdItsCircleAlone(tx, letterId)
         const letter = await hold(tx, letterId)
         if (!letter) return 'not_found'
         const isSender = letter.from === person
@@ -221,11 +224,15 @@ async function holdPeople(tx: DatabasePort, circleId: CircleId): Promise<Corresp
   )
 }
 
-/** The letter and all its deliveries. What a worker just did to them shows only in the next question. */
+/**
+ * The letter and all its deliveries. What a worker just did to them shows only in the next question. Whoever only keeps
+ * it, as in a memory, isn't waited for until it is deleted.
+ */
 async function hold(tx: DatabasePort, letterId: LetterId): Promise<{ from: PersonId } | null> {
-  const [letter] = await tx.query<{ from: PersonId }>('select from_id as "from" from letter where id = $1 for update', [
-    letterId,
-  ])
+  const [letter] = await tx.query<{ from: PersonId }>(
+    'select from_id as "from" from letter where id = $1 for no key update',
+    [letterId],
+  )
   await tx.query('select 1 from letter_delivery where letter_id = $1 order by id for update', [letterId])
   return letter ?? null
 }
