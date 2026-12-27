@@ -143,4 +143,22 @@ describe('looking after a circle', () => {
     expect(seen().doing).toEqual({ is: 'refused', what: 'leave', why: 'nobody_else_runs' })
     flow.close()
   })
+
+  it('takes no tap for half a second when somebody joins meanwhile, because one can do more with them', async () => {
+    const joins = { ...APPA, joined: true }
+    const circle = (members: object[]) => yes({ id: 'home', name: 'Raman family', members })
+    const { seen, flow, backend } = await opened({
+      seeCircle: circle([ARJUN, APPA]),
+      removeMember: done,
+    })
+    expect(seen().isResting).toBe(false)
+    backend.answers.seeCircle = circle([ARJUN, joins])
+    await flow.open()
+    expect(seen()).toMatchObject({ isResting: true, people: [{}, { may: ['let_run', 'take_out'] }] })
+    expect(await flow.takeOut(id('appa'))).toBe(false)
+    expect(backend.asked.some(({ name }) => name === 'removeMember')).toBe(false)
+    await expect.poll(() => seen().isResting).toBe(false)
+    expect(await flow.takeOut(id('appa'))).toBe(true)
+    flow.close()
+  })
 })

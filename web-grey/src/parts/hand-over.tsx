@@ -34,8 +34,14 @@ export function GiveThePhone({ child: { id, name } }: { child: Child }) {
           {ways}
         </Link>
       )}
-      {trouble !== 'way_in_needed' && chosen !== null && (
-        <button className="big" disabled={isBusy} onClick={() => void flow.give()} data-step="view.open">
+      {/* Also before a time is chosen. What they chose last comes late, and would put it where "Not now" was. */}
+      {trouble !== 'way_in_needed' && (
+        <button
+          className="big"
+          disabled={isBusy || chosen === null}
+          onClick={() => void flow.give()}
+          data-step="view.open"
+        >
           {yes}
         </button>
       )}

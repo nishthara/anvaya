@@ -1,6 +1,6 @@
 import type { CircleId, ReadingId } from '@anvaya/shared'
-import { useState } from 'react'
-import { offWhile, soonReadableOf, useStoriesAloud } from '../../../web/src/flows'
+import { useEffect, useState } from 'react'
+import { noSecondTap, offWhile, soonReadableOf, useStoriesAloud } from '../../../web/src/flows'
 import type {
   GatheringPage,
   Part,
@@ -12,6 +12,8 @@ import type {
 } from '../../../web/src/flows'
 import { useLanguage, useWords } from '../copy'
 import { Link } from '../router'
+import { InOwnVoice, ownOf } from './in-own-voice'
+import type { Own } from './in-own-voice'
 import { ReadAloud } from './read-aloud'
 
 export type StoriesAloud = ReturnType<typeof useStoriesAloud>
@@ -116,15 +118,53 @@ interface OpenedProps extends Pick<GatheringPage, 'me' | 'members'> {
   aloud: StoriesAloud
 }
 
-function Opened({ soon, isMine, members, me, aloud: [state, flow] }: OpenedProps) {
+/** Whoever tapped before everything was known may be about to tap what stands below. Deleting and reading must wait then. */
+function useRestsOnceKnown(isKnown: boolean): boolean {
+  const [rests, setRests] = useState(!isKnown)
+  useEffect(() => {
+    if (!isKnown || !rests) return
+    let isHere = true
+    void noSecondTap(true).then(() => {
+      if (isHere) setRests(false)
+    })
+    return () => {
+      isHere = false
+    }
+  }, [isKnown, rests])
+  return rests
+}
+
+function Opened(props: OpenedProps) {
+  const rests = useRestsOnceKnown(props.aloud[0].show === 'ready' && props.soon.is === 'ready')
+  // Whether they lent their voice is known a moment later, and then the way to read in it would push down what is below.
+  const [wasEarly] = useState(props.aloud[0].show !== 'ready')
+  return <InIt {...props} rests={rests} hasRoomForOwn={props.isMine && wasEarly} />
+}
+
+type InItProps = OpenedProps & { rests: boolean; hasRoomForOwn: boolean }
+
+function InIt({ soon, isMine, members, me, aloud: [state, flow], rests, hasRoomForOwn }: InItProps) {
   if (state.show !== 'ready' && state.show !== 'loading' && soon.is !== 'never')
     return <Trouble why={state.show === 'gone' ? 'not_found' : state.show} />
   // Whoever tapped early may tap again, so what they can choose stands in its place already, switched off.
   if (state.show !== 'ready' || soon.is !== 'ready') {
-    const hasOwn = isMine && state.show === 'ready' && state.data.hasLent
-    return <Choice hasStandard hasOwn={hasOwn} isOff is={soon.is === 'never' ? 'never' : 'busy'} />
+    return <NotYet isNever={soon.is === 'never'} own={ownOf(isMine && hasLentIn(state), hasRoomForOwn)} />
   }
-  return <Ways story={soon.story} members={members} me={me} page={state.data} flow={flow} />
+  return (
+    <Ways
+      story={soon.story}
+      members={members}
+      me={me}
+      page={{ ...state.data, isResting: state.data.isResting || rests, hasRoomForOwn }}
+      flow={flow}
+    />
+  )
+}
+
+const hasLentIn = (state: StoriesAloud[0]) => state.show === 'ready' && state.data.hasLent
+
+function NotYet({ isNever, own }: { isNever: boolean; own: Own }) {
+  return <Choice hasStandard own={own} isOff is={isNever ? 'never' : 'busy'} />
 }
 
 type WaysProps = Pick<OffersProps, 'story' | 'page' | 'flow'> & Pick<GatheringPage, 'me' | 'members'>
@@ -169,19 +209,19 @@ function WhatCameOfIt({ doing }: Pick<StoriesAloudPage, 'doing'>) {
 interface OffersProps {
   story: ReadableStory
   items: StoriesAloudPage['readings']
-  page: StoriesAloudPage
+  page: StoriesAloudPage & { hasRoomForOwn: boolean }
   flow: StoriesAloud[1]
 }
 
 /** Only what isn't there yet. One that didn't work can be asked for again. */
-function Offers({ story, items, page: { hasLent, doing, isResting }, flow }: OffersProps) {
+function Offers({ story, items, page: { hasLent, doing, isResting, hasRoomForOwn }, flow }: OffersProps) {
   const isThere = (kind: 'standard' | 'copied') =>
     items.some(({ reading: { voice, status } }) => voice.kind === kind && status !== 'failed')
   const isWorking = doing.is === 'working'
   return (
     <Choice
       hasStandard={!isThere('standard')}
-      hasOwn={story.isMine && hasLent && !isThere('copied')}
+      own={ownOf(story.isMine && hasLent && !isThere('copied'), hasRoomForOwn && items.length === 0)}
       isOff={isWorking}
       isResting={isResting}
       is={isWorking && doing.turnId === story.turnId ? 'busy' : 'open'}
@@ -192,7 +232,7 @@ function Offers({ story, items, page: { hasLent, doing, isResting }, flow }: Off
 
 interface ChoiceProps {
   hasStandard: boolean
-  hasOwn: boolean
+  own: Own
   isOff: boolean
   isResting?: boolean
   /** `never`: there is nothing to read. It says so, and takes no less room. */
@@ -200,9 +240,9 @@ interface ChoiceProps {
   ask?: (voice: 'standard' | 'own') => void
 }
 
-function Choice({ hasStandard, hasOwn, isOff, isResting = false, is, ask }: ChoiceProps) {
+function Choice({ hasStandard, own, isOff, isResting = false, is, ask }: ChoiceProps) {
   const [{ words: copy, langs }] = useLanguage()
-  const { standard, own, ownText } = copy.aloud.here
+  const { standard } = copy.aloud.here
   const look = `big quiet ${is === 'busy' ? 'in-a-moment' : ''}`
   return (
     <>
@@ -227,21 +267,13 @@ function Choice({ hasStandard, hasOwn, isOff, isResting = false, is, ask }: Choi
           {is === 'busy' ? copy.aloud.going : standard}
         </button>
       )}
-      {hasOwn && (
-        <div className={`col tight ${is === 'never' ? 'only-room' : ''}`} lang={langs.aloud.here.own}>
-          <button
-            className={look}
-            {...offWhile({ isWorking: isOff, isResting })}
-            onClick={() => ask?.('own')}
-            data-step="story.read-own"
-          >
-            {own}
-          </button>
-          <span className="small soft middle" lang={langs.aloud.here.ownText}>
-            {ownText}
-          </span>
-        </div>
-      )}
+      <InOwnVoice
+        own={is === 'never' && own === 'offered' ? 'room' : own}
+        isOff={isOff}
+        isResting={isResting}
+        isBusy={is === 'busy'}
+        ask={() => ask?.('own')}
+      />
     </>
   )
 }

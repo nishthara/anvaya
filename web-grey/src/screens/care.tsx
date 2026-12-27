@@ -97,7 +97,7 @@ function People({ page, flow }: Props) {
 }
 
 /** What can be done with one person. Each asks once more. */
-function With({ one, page: { circle, doing }, flow }: Props & { one: CarePerson }) {
+function With({ one, page: { circle, doing, isResting }, flow }: Props & { one: CarePerson }) {
   const [{ words: copy, langs }] = useLanguage()
   const { care } = copy
   const { id, name: own, callName } = one.member
@@ -109,7 +109,7 @@ function With({ one, page: { circle, doing }, flow }: Props & { one: CarePerson 
       {one.may.includes('let_run') && (
         <Sure
           {...{ open: letRun.open({ name }), title: letRun.title({ name }), text: letRun.text({ name }) }}
-          {...{ yes: letRun.yes({ name }), no: letRun.no, lang: undefined, isWorking }}
+          {...{ yes: letRun.yes({ name }), no: letRun.no, lang: undefined, isWorking, isResting }}
           act={() => void flow.letRun(id)}
           steps={{ open: 'care.let-run', yes: 'care.yes-let-run' }}
         />
@@ -118,7 +118,7 @@ function With({ one, page: { circle, doing }, flow }: Props & { one: CarePerson 
         <Sure
           {...{ open: stopRunning.open({ name }), title: stopRunning.title({ name }) }}
           {...{ text: stopRunning.text({ name }), yes: stopRunning.yes, no: stopRunning.no }}
-          {...{ lang: undefined, isWorking }}
+          {...{ lang: undefined, isWorking, isResting }}
           act={() => void flow.stopRunning(id)}
           steps={{ open: 'care.stop-running', yes: 'care.yes-stop-running' }}
         />
@@ -127,7 +127,7 @@ function With({ one, page: { circle, doing }, flow }: Props & { one: CarePerson 
         <Sure
           {...{ open: takeOut.open({ name }), title: takeOut.title({ name, circle: circle.name }) }}
           {...{ text: takeOut.text({ name }), yes: takeOut.yes({ name }), no: takeOut.no({ name }) }}
-          {...{ lang: undefined, isWorking }}
+          {...{ lang: undefined, isWorking, isResting }}
           more={one.ourChildren.map((child) => (
             <p key={child} lang={langs.care.takeOut.ourChild}>
               {takeOut.ourChild({ name, child })}

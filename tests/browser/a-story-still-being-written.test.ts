@@ -11,12 +11,14 @@ const SIDE = 'The mango tree had one more nest in it that year.'
 const RECORDED = `{
   const real = window.fetch
   window.words = 'waiting'
+  const voiceMayCome = new Promise((resolve) => { window.letsVoiceCome = resolve })
   const nothing = { transcript: null, translation: [], wordsWorthKeeping: [], nextQuestion: null }
   const words = ${JSON.stringify(SIDE)}.split(' ').map((text, n) => ({ text, startMs: n * 400, endMs: n * 400 + 300 }))
   window.fetch = async (...asked) => {
     const { pathname } = new URL(asked[0].url ?? asked[0], location.href)
     // Arjun has lent a voice, so there are two ways to choose from.
     if (window.lentTo && pathname.endsWith('/me/voice')) {
+      await voiceMayCome
       const voice = { mediaId: crypto.randomUUID(), circles: [window.lentTo], agreedAt: new Date().toISOString() }
       return Response.json({ voice })
     }
@@ -62,6 +64,17 @@ it('keeps its place for the button while the words of a recording are still comi
     await arjun.open(`${origin}/threads/${thread.id}`)
     await arjun.sees('mine.delete')
   }
+  /** Before it is known that Arjun lent his voice, however fast the machine is. It is known long after the tap. */
+  const tapsEarly = async () => {
+    await arjun.tab.run(`${button}.click()`)
+    await expect.poll(section, SOON).toContain('One moment…')
+    await new Promise((resolve) => setTimeout(resolve, 1000))
+    expect(await section()).not.toContain('In my own voice')
+    const early = await below()
+    await arjun.tab.run('window.letsVoiceCome()')
+    await expect.poll(section, SOON).toContain('In my own voice')
+    expect(await below()).toBe(early)
+  }
   const below = () =>
     arjun.tab.run(
       `Math.round(document.querySelector('[data-step="mine.delete"]').getBoundingClientRect().top + scrollY)`,
@@ -70,6 +83,7 @@ it('keeps its place for the button while the words of a recording are still comi
 
   await opens()
   await expect.poll(() => arjun.tab.run(`Boolean(${button})`), SOON).toBe(true)
+  await arjun.tab.run('window.letsVoiceCome()')
   const before = await below()
   expect(await hasWords()).toBe(false)
   await arjun.tab.run(`window.words = 'ready'`)
@@ -78,8 +92,7 @@ it('keeps its place for the button while the words of a recording are still comi
 
   // Tapped too early, it waits, and still asks for nothing by itself.
   await opens()
-  await arjun.tab.run(`${button}.click()`)
-  await expect.poll(section, SOON).toContain('One moment…')
+  await tapsEarly()
   await arjun.tab.run(`${button}.scrollIntoView({ block: 'center' })`)
   await expect.poll(section, SOON).toContain('In my own voice')
   expect(await isSaid()).toBe('One moment…')
@@ -97,7 +110,7 @@ it('keeps its place for the button while the words of a recording are still comi
 
   // The words never come. The button stays where it is, and says no more than it has to.
   await opens()
-  await arjun.tab.run(`${button}.click()`)
+  await tapsEarly()
   await expect.poll(section, SOON).toContain('In my own voice')
   const beforeTrouble = await below()
   await arjun.tab.run(`window.words = 'failed'`)

@@ -4,6 +4,22 @@ import { arjunStartsACircle, must } from '../support/people'
 import { fitsLargeLetters, signsInWith } from './support/family'
 import { playsWithTwoPhones } from './support/two-phones'
 
+/** Once the page is there, what was chosen last time comes only when `letsItCome` is called. */
+const LATER = `{
+  const real = window.fetch, mayCome = new Promise((resolve) => { window.letsItCome = resolve })
+  window.fetch = async (...asked) => {
+    const isThere = document.querySelector('[data-step="child.hand-over"]') !== null
+    if (isThere && new URL(asked[0].url ?? asked[0], location.href).pathname.endsWith('/sessions')) await mayCome
+    return real(...asked)
+  }
+}`
+/** The last button of the card. */
+const NOT_NOW = `(() => {
+  const card = document.querySelector('[data-step="view.limit"]')?.closest('section')
+  const top = [...card?.querySelectorAll('button') ?? []].at(-1)?.getBoundingClientRect().top
+  return top === undefined ? null : Math.round(top + scrollY)
+})()`
+
 const played = playsWithTwoPhones('how-long')
 
 it('Arjun says for how long Kuttima may have his phone, and ends it from his other one', async () => {
@@ -43,4 +59,17 @@ it('Arjun says for how long Kuttima may have his phone, and ends it from his oth
   await tablet.open(page)
   await tablet.taps('child.hand-over')
   await tablet.sees('view.open')
+
+  // That is known only later than he taps, and then "Not now" stays where it is, or a finger on it would give the phone.
+  await tablet.tab.ask('Page.enable')
+  await tablet.tab.ask('Page.addScriptToEvaluateOnNewDocument', { source: LATER })
+  await tablet.open(page)
+  await tablet.taps('child.hand-over')
+  const notNow = () => tablet.tab.run(NOT_NOW)
+  await expect.poll(notNow).not.toBeNull()
+  expect(await tablet.isThere('view.open')).toBe(false)
+  const before = await notNow()
+  await tablet.tab.run('window.letsItCome()')
+  await tablet.sees('view.open')
+  expect(await notNow()).toBe(before)
 }, 180_000)
