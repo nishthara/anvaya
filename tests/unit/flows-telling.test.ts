@@ -142,6 +142,83 @@ describe('telling a story from an account', () => {
     expect(sound.src).toBe('https://files.test/read')
   })
 
+  const being = (status: string) => ({ ...question, readAloud: null, understanding: { status } })
+
+  it('offers his language when it comes a moment later, and then asks no more', async () => {
+    const seeThread = threadOf(being('waiting'))
+    const { backend, flow } = await opened({ seeThread })
+    await vi.advanceTimersByTimeAsync(4000)
+    expect(flow.now()).toMatchObject({ question: { readAloud: null }, late: null })
+    backend.answers.seeThread = threadOf(question)
+    await vi.advanceTimersByTimeAsync(2000)
+    expect(flow.now()).toMatchObject({ question: { readAloud: null }, late: question })
+    const asked = backend.times('seeThread')
+    await vi.advanceTimersByTimeAsync(60_000)
+    expect(backend.times('seeThread')).toBe(asked)
+    flow.showTheirWords()
+    expect(flow.now()).toMatchObject({ question, late: null })
+  })
+
+  it('gives up after 2 minutes, stops when he leaves, and offers nothing in the language it was asked in', async () => {
+    const seeThread = threadOf(being('waiting'))
+    const waits = await opened({ seeThread })
+    await vi.advanceTimersByTimeAsync(300_000)
+    expect(waits.backend.times('seeThread')).toBeLessThanOrEqual(61)
+
+    const leaves = await opened({ seeThread })
+    leaves.flow.close()
+    const asked = leaves.backend.times('seeThread')
+    await vi.advanceTimersByTimeAsync(60_000)
+    expect(leaves.backend.times('seeThread')).toBe(asked)
+
+    const same = await opened({ seeThread })
+    same.backend.answers.seeThread = threadOf({ ...question, readAloud: { ...question.readAloud, text: 'Why?' } })
+    await vi.advanceTimersByTimeAsync(2000)
+    expect(same.flow.now()).toMatchObject({ late: null })
+  })
+
+  it.each([
+    ['nobody said yes to AI', { ...question, readAloud: null, understanding: null }],
+    ['it failed', being('failed')],
+    ['it waits for another day', being('daily_limit')],
+  ])('looks for no translation when %s', async (_why, asked) => {
+    const never = await opened({ seeThread: threadOf(asked) })
+    await vi.advanceTimersByTimeAsync(60_000)
+    expect(never.flow.now()).toMatchObject({ show: 'question', late: null })
+    expect(never.backend.times('seeThread')).toBe(1)
+
+    const { backend, flow } = await opened({ seeThread: threadOf(being('waiting')) })
+    backend.answers.seeThread = threadOf(asked)
+    await vi.advanceTimersByTimeAsync(2000)
+    const looks = backend.times('seeThread')
+    await vi.advanceTimersByTimeAsync(60_000)
+    expect(backend.times('seeThread')).toBe(looks)
+    expect(flow.now()).toMatchObject({ show: 'question', late: null })
+  })
+
+  it('offers nothing that he reads already, when it was saved just before the work was called done', async () => {
+    const { backend, flow } = await opened({
+      seeThread: threadOf({ ...question, understanding: { status: 'waiting' } }),
+    })
+    await vi.advanceTimersByTimeAsync(4000)
+    expect(flow.now()).toMatchObject({ question: { readAloud: question.readAloud }, late: null })
+    backend.answers.seeThread = threadOf({ ...question, understanding: { status: 'ready' } })
+    await vi.advanceTimersByTimeAsync(4000)
+    expect(flow.now()).toMatchObject({ late: null })
+  })
+
+  it.each(['sign_in_required', 'not_found'])('looks no further at %s, but goes on while offline', async (error) => {
+    const { backend, flow } = await opened({ seeThread: threadOf(being('waiting')) })
+    backend.answers.seeThread = no('offline')
+    await vi.advanceTimersByTimeAsync(6000)
+    const offline = backend.times('seeThread')
+    expect(offline).toBeGreaterThan(3)
+    backend.answers.seeThread = no(error)
+    await vi.advanceTimersByTimeAsync(60_000)
+    expect(backend.times('seeThread')).toBe(offline + 1)
+    expect(flow.now()).toMatchObject({ show: 'question', late: null })
+  })
+
   it.each([
     ['somebody else was asked', { seeProfile: yes({ ...RAMAN, id: 'meera' }) }],
     ['it is told already', { seeThread: threadOf(question, story) }],

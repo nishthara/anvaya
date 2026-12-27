@@ -188,6 +188,7 @@ export type { AskingBackState, TakenDownPage, TakingDownPage } from './taking-do
 export type { SignUpState } from './sign-up'
 export type { StartCircleState, StartCircleTrouble } from './start-circle'
 export type { TellState, TellTrouble } from './tell'
+export { asRead, showsAndReads } from './their-words'
 export type { ChangeDraft } from './change-draft'
 export { canTakeBack } from './thing'
 export type { ChangeTrouble, Doing, Thing, ThingPage, Which } from './thing'

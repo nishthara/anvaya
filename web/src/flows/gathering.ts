@@ -24,6 +24,7 @@ import { createPlayer, voiceOf } from './player'
 import type { PlayerState, Sound } from './player'
 import { together } from './together'
 import { whomToTell } from './say-to'
+import { createAsOpened, withTheirs } from './their-words'
 import { createTitling } from './titling'
 import type { Titled, Titling } from './titling'
 import { stopTurn } from './waiting'
@@ -123,16 +124,18 @@ const isHeard = (story: Turn | null) =>
 export const isKnown = (question: Turn) =>
   isOpen(question) && question.opensAt === undefined && question.isKeptBack !== true
 
-function partsOf({ threads, waitingFor }: Gathering, me: PersonId): Part[] {
+function partsOf({ threads, waitingFor }: Gathering, me: PersonId, asOpened: (turn: Turn) => Turn): Part[] {
+  const all = threads.flatMap(({ turns }) => turns)
   const began = threads.some(({ sideOf, askedBy }) => !sideOf && askedBy.personId === me)
   return threads.map((thread) => {
     const { turns, id } = thread
     const story = turns.find(({ kind }) => kind === 'story') ?? null
     const isWaiting = waitingFor.some(({ threadId }) => threadId === id)
-    const question = turns.find(({ kind }) => kind === 'question') ?? null
+    const asked = turns.find(({ kind }) => kind === 'question')
+    const question = asked ? asOpened(withTheirs(asked, all)) : null
     return {
       ...{ thread, story, isWaiting, question, maySayTo: whomToTell(thread, me) },
-      replies: turns.filter(({ kind }) => kind === 'reply'),
+      replies: turns.filter(({ kind }) => kind === 'reply').map(asOpened),
       isHeardByAll: isHeard(story) && thread.askedBy.personId !== me,
       words: story ? wordsOf(story) : { is: 'not_allowed' },
       mine: turns.filter(({ kind, author }) => kind !== 'question' && author.personId === me).map((one) => one.id),
@@ -163,9 +166,10 @@ function pageOf(
   gathering: Gathering,
   me: Profile,
   circle: Circle | null,
+  asOpened: (turn: Turn) => Turn,
 ): Omit<GatheringPage, 'sound' | 'doing' | 'titled'> {
   const { id: gatheringId, circleId, waitingFor, startedFrom, ledTo } = gathering
-  const parts = partsOf(gathering, me.id)
+  const parts = partsOf(gathering, me.id, asOpened)
   const [members, circleName] = [circle?.members ?? [], circle?.name ?? null]
   return {
     ...{ me, members, gatheringId, circleId, circleName, parts, waitingFor, startedFrom, ledTo },
@@ -186,6 +190,7 @@ export function createGathering({ call, threadId, sound }: GatheringNeeds): Gath
   const heard = createHeard(call)
   const player = createPlayer(sound)
   const doing = hold<Doing>({ is: 'nothing' })
+  const asOpened = createAsOpened()
   let isClosed = false
 
   const page = createPage(
@@ -196,7 +201,7 @@ export function createGathering({ call, threadId, sound }: GatheringNeeds): Gath
       // Nothing waits for names: without them, everybody has their own.
       const circle = await call('seeCircle', { circleId: gathering.circleId })
       void heard.look(me.id, gathering.threads)
-      return { ok: true, data: pageOf(gathering, me, circle.ok ? circle.data : null) }
+      return { ok: true, data: pageOf(gathering, me, circle.ok ? circle.data : null, asOpened) }
     },
     ({ parts }) => (parts.some(({ words }) => words.is === 'waiting') ? WORDS_EVERY_MS : LOOK_EVERY_MS),
   )

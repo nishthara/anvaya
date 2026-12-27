@@ -21,7 +21,8 @@ h2,
   font: 600 var(--name) / 1.2 var(--sign);
   text-wrap: balance;
 }
-h1:focus {
+h1:focus,
+p:focus {
   outline: none;
 }
 .shout {
