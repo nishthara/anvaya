@@ -1,6 +1,6 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
-import { createTalk } from '../../web/src/flows/helper'
-import { fakeMicrophone, fakeSound, no, scripted, yes } from '../support/flows'
+import { no, yes } from '../support/flows'
+import { MEERA, phone, reply, settles } from '../support/talking-phone'
 
 beforeEach(() => {
   vi.useFakeTimers()
@@ -8,49 +8,6 @@ beforeEach(() => {
 afterEach(() => {
   vi.useRealTimers()
 })
-
-const reply = (more: object = {}) => ({
-  ...{ says: 'What now?', speech: btoa('sound'), wants: 'words' },
-  ...{ choices: [], pending: null, news: [], open: null, ...more },
-})
-const HELLO = () =>
-  yes({ ...reply({ says: 'Hello.' }), conversationId: 'c1', endsAt: new Date(Date.now() + 600_000).toISOString() })
-const MEERA = { kind: 'letter', personId: 'meera', name: 'Meera', circleId: 'home', circleName: 'Home' }
-const settles = () => vi.advanceTimersByTimeAsync(0)
-
-function phone(answers: object = {}) {
-  const backend = scripted({
-    ...{ seeHelper: yes({ isThere: true }), startHelper: HELLO(), tellHelper: yes(reply()), endHelper: yes({}) },
-    ...{ startUpload: yes({ audioId: 'a1', uploadUrl: 'https://files.test/a1' }), setConsent: yes({}) },
-    ...answers,
-  })
-  const microphone = fakeMicrophone()
-  const sound = fakeSound()
-  let loud = 1
-  const flow = createTalk({
-    call: backend.call,
-    put: () => Promise.resolve(true),
-    ear: () => ({ record: microphone.listen, loudness: () => loud }),
-    sound: () => sound,
-  })
-  /** Presses for the first time, and hears the hello to its end. */
-  const begins = async () => {
-    await flow.open()
-    void flow.press()
-    await settles()
-    sound.end()
-    await settles()
-  }
-  const says = async (told: object = {}) => {
-    if ('ok' in told) backend.answers.tellHelper = told
-    else backend.answers.tellHelper = yes(reply(told))
-    if (!microphone.isOpen) await flow.press()
-    await vi.advanceTimersByTimeAsync(2000)
-    await flow.press()
-    await settles()
-  }
-  return { ...{ backend, microphone, sound, flow, begins, says }, isQuietNow: () => (loud = 0) }
-}
 
 describe('the big button', () => {
   it('opens no microphone, says nothing and spends nothing before it is pressed', async () => {
@@ -241,7 +198,7 @@ it('what it understood stays when something else was taken away, and goes when i
   expect(flow.now()).toMatchObject({ says: null, offer: { is: 'ways' } })
   await says({ wants: 'recording', for: MEERA })
   // Nobody could be reached for a minute.
-  flow.kept.cover?.()
+  flow.kept.cover()
   expect(flow.now()).toMatchObject({ says: null, offer: { is: 'ways' } })
 })
 
