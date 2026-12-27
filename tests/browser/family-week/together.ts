@@ -49,10 +49,10 @@ export async function sends(one: FamilyPhone, part: 'post' | 'side' | 'say-to', 
 }
 
 /** Long enough that nobody takes it for two quick taps. */
-export async function talks(one: FamilyPhone, part: string): Promise<void> {
+export async function talks(one: FamilyPhone, part: string, forMs = 2500): Promise<void> {
   await one.taps(`${part}.record`)
   await one.sees(`${part}.stop`)
-  await new Promise((resolve) => setTimeout(resolve, 2500))
+  await new Promise((resolve) => setTimeout(resolve, forMs))
   await one.taps(`${part}.stop`)
   await one.sees(`${part}.play-back`)
 }

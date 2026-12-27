@@ -23,7 +23,11 @@ it('Arjun taps a word of Appa’s story, keeps it, and finds it among the words 
   await expect.poll(() => arjun.tab.run('document.body.innerText'), LOOKS).toContain('No words yet')
 
   const [thread] = must(await call('seeThreads', { circleId: circle.id })).items
-  await arjun.open(`${origin}/threads/${String(thread?.id)}`)
+  const threadId = thread?.id as never
+  const written = async () =>
+    must(await call('seeThread', { threadId })).turns.map((turn) => turn.understanding?.status)
+  await expect.poll(written, LOOKS).toContain('ready')
+  await arjun.open(`${origin}/threads/${String(threadId)}`)
   await arjun.sees('words.word')
   await arjun.taps('words.word')
   await arjun.sees('words.card')

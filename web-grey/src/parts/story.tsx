@@ -11,6 +11,7 @@ import { DeleteMine } from './delete-mine'
 import { Face } from './face'
 import { HiddenAtFirst } from './hidden-stories'
 import { PutIntoAMemory } from './memory'
+import { isPlayed } from './opens-with'
 import { PuppetShow } from './puppet-show'
 import { OntoAShelf } from './shelf'
 import { SomethingWrong } from './something-wrong'
@@ -120,6 +121,7 @@ function Told(props: ToldProps) {
             circleId={page.circleId}
             words={part.words}
             atMs={playsAt(page.sound, story)}
+            isPlayed={isPlayed(page.sound, story.id)}
             isMain={isMain}
             quiet={flow.quiet}
           />

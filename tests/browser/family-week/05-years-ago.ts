@@ -22,6 +22,7 @@ export const yearsAgo: Chapter = {
     tells('So far she has it alone. Then she shares it with the family, once she has read who will see it.')
     await paati.taps('thing.circle', 'Raman family')
     await paati.sees('calm.warning', 'Arjun')
+    await arjun.goesToCircle('Raman family')
     await arjun.findsNothingOf(TITLE)
     await paati.taps('calm.share')
     await timeGoesBy({ minutes: 11 })
@@ -31,9 +32,18 @@ export const yearsAgo: Chapter = {
     await arjun.findsNothingOf('What trouble')
     await arjun.taps('circle.card', TITLE)
     await arjun.finds('It rained so hard')
-    tells('It is in Paati’s own time too, in the year when it happened.')
+    tells('Later she remembers who the neighbours were, and adds it. The page says so to Arjun.')
     await goesToTheirTime(paati)
     await finds(paati, '1974')
+    await paati.taps('circle.card', TITLE)
+    await paati.taps('thing.change')
+    await paati.sees('memory.who', 'Raman family')
+    await paati.types('memory.words', ' They were the Iyers.')
+    await paati.taps('memory.save')
+    await paati.finds('They were the Iyers')
+    await arjun.taps('thing.show-it')
+    await arjun.finds('They were the Iyers')
+    await arjun.finds('Changed since')
   },
 }
 
