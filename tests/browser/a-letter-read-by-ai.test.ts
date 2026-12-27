@@ -127,7 +127,7 @@ it('AI writes down what Arjun says and types out a page, and Paati reads what Ar
   await told('Arjun', 'is asked before AI hears it')
   await arjun.taps('post.allow-ai')
   await arjun.sees('post.words')
-  expect(await arjun.reads('post.words')).toBe(HEARD)
+  await expect.poll(() => arjun.reads('post.words'), SOON).toBe(HEARD)
   expect(await wordsOn(arjun)).toContain('AI wrote this down. Please check it, and change what is wrong.')
   await told('Arjun', 'sees what AI wrote down')
   await corrects(arjun, 'Monday', 'Sunday')
@@ -148,7 +148,7 @@ it('AI writes down what Arjun says and types out a page, and Paati reads what Ar
   await arjun.taps('post.read')
   await arjun.sees('post.words')
   const typed = 'Two cups of rice, cup of dal, and three spoons of geese.'
-  expect(await arjun.reads('post.words')).toBe(typed)
+  await expect.poll(() => arjun.reads('post.words'), SOON).toBe(typed)
   // The page stays above the words, and what may be crossed out is asked about, not decided.
   expect(await arjun.tab.run(`document.querySelector('[data-step="post.file"] img').naturalWidth > 0`)).toBe(true)
   expect(await wordsOn(arjun)).toMatch(/AI typed this out\.[^]*AI is not sure about:\s+one/)
