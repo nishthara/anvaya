@@ -125,7 +125,7 @@ export const begin = {
       done: 'Taken back. The link in that email no longer works.',
       trouble: {
         not_found:
-          "It can't be taken back any more. Somebody may have joined with it already. Please look at who is in the circle now.",
+          'This invitation is closed already. Perhaps you took it back before, or somebody has joined with it. Please look at who is in the circle now.',
         offline: "No connection, so we don't know whether it was taken back. Please try again once you are online.",
         signed_out: 'You were signed out, and the invitation still works. Sign in, and then take it back.',
         failed: "That didn't work. The invitation may still work. Please try again in a moment.",

@@ -94,7 +94,7 @@ it('Arjun invites Kamala by email, and Appa with a link or an email', async () =
   must(await joins(local.browser(), token, { password: PAATI_LOGIN.password }))
   await arjun.taps('invite.take-back')
   await arjun.taps('invite.yes-take-back')
-  await arjun.sees('invite.not-taken-back')
+  expect(await arjun.says('invite.not-taken-back')).toContain('closed already')
   expect(await arjun.isThere('invite.taken-back')).toBe(false)
   await told('Arjun', 'learns that somebody may have joined')
   await fitsLargeLetters(arjun)
