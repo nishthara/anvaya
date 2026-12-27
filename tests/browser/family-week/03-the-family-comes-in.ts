@@ -20,8 +20,8 @@ export const theFamilyComesIn: Chapter = {
     tells('Paati likes to read Tamil, and chooses it at once. The Tamil words were translated by AI.')
     await paati.taps('language.open')
     await paati.taps('language.choose', 'தமிழ்')
+    // The list closes by itself.
     await paati.sees('language.open', 'தமிழ்')
-    await paati.taps('language.open')
     tells('Suresh and Meera get a private link that Arjun passes on himself.')
     await arjun.taps('invite.another')
     await comesIn(suresh, await invites(arjun, 'Suresh'))
