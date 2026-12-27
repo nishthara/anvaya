@@ -12,8 +12,12 @@ export async function noSecondTap(isAnythingLeft: boolean): Promise<void> {
   if (isAnythingLeft) await new Promise((over) => setTimeout(over, NO_SECOND_TAP_MS))
 }
 
-/** Whether another line may be under the finger now. Only what comes at the end moves nothing. */
-const hasMoved = (before: string[], now: string[]) => before.join('\n') !== now.slice(0, before.length).join('\n')
+/**
+ * Whether something else may be under the finger now. Only another one at the end moves nothing. The first one of all
+ * pushes down what stands below the list.
+ */
+const hasMoved = (before: string[], now: string[]) =>
+  before.length === 0 || before.join('\n') !== now.slice(0, before.length).join('\n')
 
 /**
  * The same for what nobody tapped: a line went or came because of somebody else, or on another phone of theirs, or

@@ -78,7 +78,7 @@ const MOST_READINGS = 50
 
 /** Stories read aloud for a circle, in a voice that somebody lent, or in the standard one. */
 export function createAloud({ call, circleId, sound, everyMs }: AloudNeeds): AloudFlow {
-  const player = createPlayer(sound)
+  const player = createReadingPlayer(call, sound)
   const doing = hold<AloudDoing>({ is: 'nothing' })
 
   const page = createPage(
@@ -140,7 +140,18 @@ export function createAloud({ call, circleId, sound, everyMs }: AloudNeeds): Alo
           inStandard: voiceOf !== null && voice.kind === 'standard',
         }),
       ),
-    async play(readingId) {
+    play: player.playReading,
+    remove: (readingId) => does(() => call('deleteReading', { readingId }), nothing),
+    isThem: (personId, isThem) => does(() => call('changeRelationship', { circleId, personId, isThem }), nothing),
+  }
+}
+
+/** Plays what was read aloud. Its address lasts only for minutes, so it is asked for each time. */
+export function createReadingPlayer(call: Call, sound: () => Sound) {
+  const player = createPlayer(sound)
+  return {
+    ...player,
+    playReading: async (readingId: ReadingId): Promise<void> => {
       await player.play(readingId, async () => {
         const seen = await call('seeReading', { readingId })
         if (!seen.ok) return { why: whyNoSound(seen.error) }
@@ -148,10 +159,9 @@ export function createAloud({ call, circleId, sound, everyMs }: AloudNeeds): Alo
         return url === null ? { why: status === 'failed' ? 'failed' : 'still_working' } : { url }
       })
     },
-    remove: (readingId) => does(() => call('deleteReading', { readingId }), nothing),
-    isThem: (personId, isThem) => does(() => call('changeRelationship', { circleId, personId, isThem }), nothing),
   }
 }
 
-const isTheirs = ({ askedBy, voice }: Reading, me: PersonId): boolean =>
+/** Whether they may delete it: they asked for it, or it is in their voice. */
+export const isTheirs = ({ askedBy, voice }: Reading, me: PersonId): boolean =>
   askedBy?.personId === me || (voice.kind === 'copied' && voice.person.personId === me)

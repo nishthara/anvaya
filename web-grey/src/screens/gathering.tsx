@@ -10,6 +10,8 @@ import { NotNow, Page } from '../parts/page'
 import { StopLink } from '../parts/private-link'
 import { WrongName } from '../parts/something-wrong'
 import { Story } from '../parts/story'
+import { useOneSound } from '../parts/story-aloud'
+import type { StoriesAloud } from '../parts/story-aloud'
 import { IsOut } from '../parts/taking-out'
 import { Link } from '../router'
 import { useWayBack } from '../way-back'
@@ -46,10 +48,11 @@ export function GatheringScreen({ threadId, isNew = false }: { threadId: ThreadI
 }
 
 type AllProps = Props & { main: Part; added: Part[]; newOne: ThreadId | null }
-function Gathering({ main, added, page, flow, isOut, newOne }: AllProps) {
+function Gathering({ main, added, page, flow: told, isOut, newOne }: AllProps) {
   const copy = useWords()
   const { me, members, parts, circleId } = page
   const back = useWayBack(`/circles/${circleId}`)
+  const { flow, aloud } = useOneSound(told, circleId)
   const to = nameIn(members, main.thread.teller) ?? copy.somebody
   const from = main.thread.askedBy.personId === me.id ? null : (nameIn(members, main.thread.askedBy) ?? copy.somebody)
   return (
@@ -57,7 +60,7 @@ function Gathering({ main, added, page, flow, isOut, newOne }: AllProps) {
       <WaitsForMe page={page} />
       {main.thread.id === newOne && <Done text={copy.side.done.itsOwn} />}
       <Title thread={main.thread} />
-      <One part={main} page={page} flow={flow} isOut={isOut} isMain />
+      <One part={main} page={page} flow={flow} aloud={aloud} isOut={isOut} isMain />
       {added.map((part) => (
         <div
           key={part.thread.id}
@@ -72,6 +75,7 @@ function Gathering({ main, added, page, flow, isOut, newOne }: AllProps) {
               part={part}
               page={page}
               flow={flow}
+              aloud={aloud}
               isOut={isOut}
               isMain={false}
               isRepeated={isRepeated(part, parts)}
@@ -167,16 +171,17 @@ function One({
   part,
   page,
   flow,
+  aloud,
   isOut,
   isMain,
   isRepeated,
-}: Props & { part: Part; isMain: boolean; isRepeated?: boolean }) {
+}: Props & { part: Part; aloud: StoriesAloud; isMain: boolean; isRepeated?: boolean }) {
   const copy = useWords()
   const { thread, question, story, mayTell } = part
   const isMine = page.waitsForMe?.threadId === thread.id
   return (
     <>
-      <Story part={part} page={page} flow={flow} isOut={isOut} isMain={isMain} isRepeated={isRepeated} />
+      <Story part={part} page={page} flow={flow} aloud={aloud} isOut={isOut} isMain={isMain} isRepeated={isRepeated} />
       {mayTell && !isMine && (
         <Link to={`/threads/${thread.id}/tell`} className="big quiet" data-step="listen.tell">
           {copy.gathering.tellToo}

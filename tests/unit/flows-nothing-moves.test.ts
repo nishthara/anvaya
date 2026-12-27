@@ -73,7 +73,7 @@ it('what they took out rests for a moment when something new pushes its lines do
 describe('a list whose lines may not stay', () => {
   const page = (...ids: string[]): PageState<string[]> => ({ show: 'ready', data: ids })
 
-  it('rests for a moment when a line stands elsewhere now, but not when one comes at the end', async () => {
+  it('rests for a moment when a line stands elsewhere now, but not when another comes at the end', async () => {
     const seen = hold<PageState<string[]>>({ show: 'loading' })
     const rests = restsWhenMoved(seen, (ids) => ids)
     const says = (state: PageState<string[]>) => {
@@ -90,6 +90,9 @@ describe('a list whose lines may not stay', () => {
     expect(says(page('c', 'b'))).toBe(true)
     await vi.advanceTimersByTimeAsync(500)
     expect(says(page('new', 'c', 'b'))).toBe(true)
+    await vi.advanceTimersByTimeAsync(500)
+    expect(says(page())).toBe(false)
+    expect(says(page('the first one'))).toBe(true)
     await vi.advanceTimersByTimeAsync(500)
     expect(says({ show: 'loading' })).toBe(false)
     expect(says(page('c', 'b'))).toBe(true)

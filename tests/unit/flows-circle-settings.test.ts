@@ -64,6 +64,17 @@ describe('invitations, the name, and a circle without children', () => {
     flow.close()
   })
 
+  it('rests when the first invitation pushes down what stands below it', async () => {
+    const { backend, flow, seen } = await opened({ seeInvitations: open([]), changeCircle: yes(circle) })
+    backend.answers.seeInvitations = open([invited('i1')])
+    flow.kept.look(true)
+    await vi.waitUntil(() => seen().invitations.length === 1)
+    expect(seen().isResting).toBe(true)
+    expect(await flow.rename('Our home')).toBe(false)
+    expect(backend.times('changeCircle')).toBe(0)
+    flow.close()
+  })
+
   it('a second quick tap doesn’t let children in again', async () => {
     const { backend, flow, seen } = await opened({ changeCircle: yes({ ...circle, withoutChildren: true }) })
     backend.answers.seeCircle = yes({ ...circle, withoutChildren: true })

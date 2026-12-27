@@ -1,21 +1,31 @@
 import type { Reading } from '@anvaya/shared'
 import { nameIn } from '../../../web/src/flows'
-import type { AloudItem } from '../../../web/src/flows'
+import type { AloudFlow, AloudItem, AloudPage } from '../../../web/src/flows'
 import { useLanguage } from '../copy'
 import type { Said } from '../copy'
 import { languagesIn } from '../languages'
-import type { AloudProps } from '../screens/aloud'
 import { PlayButton, SoundTrouble } from './sound'
 
 const titleOf = ({ what }: Reading, { aloud }: Said) =>
   what.kind === 'story' ? aloud.story : (what.title ?? aloud.noTitle)
 
+interface ReadAloudProps {
+  item: AloudItem
+  page: Pick<AloudPage, 'me' | 'sound' | 'isResting'> & {
+    circle: Pick<AloudPage['circle'], 'members'>
+    doing: { is: string }
+  }
+  flow: Pick<AloudFlow, 'play' | 'quiet' | 'remove'>
+  /** Where the page itself says already what it is. */
+  name?: string
+}
+
 /** One reading. Who made it stands in it all the time, also while it plays. */
-export function ReadAloud({ item, page, flow }: AloudProps & { item: AloudItem }) {
+export function ReadAloud({ item, page, flow, name }: ReadAloudProps) {
   const [{ words: copy, tag }] = useLanguage()
   const { reading, mayDelete } = item
   const { id, status, language } = reading
-  const title = titleOf(reading, copy)
+  const title = name ?? titleOf(reading, copy)
   const isTitled = reading.what.kind === 'tale' && reading.what.title !== undefined
   return (
     <li className="card made" data-step="aloud.reading">
@@ -52,7 +62,7 @@ export function ReadAloud({ item, page, flow }: AloudProps & { item: AloudItem }
   )
 }
 
-function MadeBy({ reading: { voice }, page: { circle, me } }: { reading: Reading } & Pick<AloudProps, 'page'>) {
+function MadeBy({ reading: { voice }, page: { circle, me } }: { reading: Reading; page: ReadAloudProps['page'] }) {
   const [{ words: copy, langs }] = useLanguage()
   const { copied, yours, standard } = copy.aloud.made
   const isMine = voice.kind === 'copied' && voice.person.personId === me.id
