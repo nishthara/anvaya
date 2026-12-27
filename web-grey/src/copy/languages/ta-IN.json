@@ -4862,6 +4862,11 @@
         "to": "{name} அவர்களின் பெயர் அல்லது மொழையைத் திருத்துங்கள்",
         "unread": true
       },
+      "naming.about.hasJoined": {
+        "en": "They have joined since, so only they can change this now.",
+        "to": "அவர்கள் பின்னர் இணைந்துவிட்டார்கள், அதனால் இப்போது இதை அவர்களால் மட்டுமே மாற்ற முடியும்.",
+        "unread": true
+      },
       "naming.save": {
         "en": "Save",
         "to": "சேமிக்கவும்",

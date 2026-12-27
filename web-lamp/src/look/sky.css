@@ -195,7 +195,7 @@
   --shout: min(13.4cqi, 6.5rem, 12svh);
 }
 /* In our other languages a single word can be as long as the whole line. */
-html:not(:lang(en)) .reads {
+html:not(:lang(en)) :is(.reads, .press) {
   overflow-wrap: anywhere;
 }
 .first .shout:not(:lang(en)) {

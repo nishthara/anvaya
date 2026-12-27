@@ -1091,13 +1091,6 @@
         "முயற்சிக்கவும் is formal; use the everyday respectful முயற்சி செய்யுங்கள்."
       ]
     },
-    "aloud.here.ownText": {
-      "to": "AI உங்கள் குரலின் நகலில் உங்கள் வார்த்தைகளை வாசிக்கும். இந்தக் கதையையும் உங்கள் குரலையும் கேட்க விரும்பும் எவரும் இதை இயக்கலாம்.",
-      "was": "AI உங்கள் குரலைப் போலவே உங்கள் வார்த்தைகளை வாசிக்கும். இந்தக் கதையையும் உங்கள் குரலையும் கேட்க விரும்பும் எவரும் இதை இயக்கலாம்.",
-      "why": [
-        "It says AI reads like your voice, not in a copy of your voice."
-      ]
-    },
     "aloud.here.title": {
       "to": "AI உரக்க வாசிக்கிறது",
       "was": "AI-ஆல் உரக்க வாசிக்கப்படுகிறது",
@@ -1250,6 +1243,13 @@
       "was": "AI மூலம் மொழிபெயர்க்கப்பட்டது",
       "why": [
         "The passive மூலம் ... பட்டது form is formal written Tamil, not short everyday speech."
+      ]
+    },
+    "naming.about.hasJoined": {
+      "to": "அவர்கள் பின்னர் இணைந்துவிட்டார்கள், அதனால் இப்போது இதை அவர்களால் மட்டுமே மாற்ற முடியும்.",
+      "was": "அவர்கள் இப்போது இணைந்து விட்டார்கள், அதனால் அவர்களால் மட்டுமே இதை மாற்ற முடியும்.",
+      "why": [
+        "It says they joined now, but the English says they joined later and that only they can change it now."
       ]
     }
   },
