@@ -1,3 +1,4 @@
+import { useEffect, useRef } from 'react'
 import { useHelper } from '../../../web/src/flows'
 import type { HelperFlow, HelperState, Talking } from '../../../web/src/flows'
 import { useLanguage, useWords } from '../copy'
@@ -45,7 +46,7 @@ function MayWe({ state, flow }: { state: Extract<HelperState, { show: 'may_we' }
 function Talks({ state, flow }: { state: Talking; flow: HelperFlow }) {
   const [{ words: copy, langs }] = useLanguage()
   const { talking } = copy
-  const { says, trouble, offer } = state
+  const { says, trouble } = state
   return (
     <Page title={talking.title} back="/" className="for-elders">
       <div role="status" className="col">
@@ -57,16 +58,47 @@ function Talks({ state, flow }: { state: Talking; flow: HelperFlow }) {
         )}
       </div>
       {says === null && !trouble && <First />}
-      {trouble ? <OtherWays /> : <Understood offer={offer} choose={(personId) => void flow.choose(personId)} />}
-      {/* Once there is something to tap, that comes first. */}
-      <div className={`col middle in-sight end ${offer.is === 'nothing' && !trouble ? '' : 'steps-back'}`}>
-        <TheButton is={state.is} press={() => void flow.press()} />
-      </div>
+      <ToTapAndPress state={state} flow={flow} />
       <p className="small soft middle" lang={langs.talking.about}>
         {talking.about}
       </p>
     </Page>
   )
+}
+
+/** Once there is something to tap, that comes first, and the big button is smaller and below it. */
+function ToTapAndPress({ state: { is, trouble, offer }, flow }: { state: Talking; flow: HelperFlow }) {
+  const isOffered = offer.is !== 'nothing' || trouble !== null
+  const toTap = useInSight(isOffered ? (trouble ?? offer) : null)
+  return (
+    <>
+      {isOffered && (
+        <div ref={toTap} className="to-tap">
+          {trouble ? <OtherWays /> : <Understood offer={offer} choose={(personId) => void flow.choose(personId)} />}
+        </div>
+      )}
+      <div className={`col middle end ${isOffered ? 'steps-back' : ''} ${isOffered && !STAYS[is] ? '' : 'in-sight'}`}>
+        <TheButton is={is} press={() => void flow.press()} />
+      </div>
+    </>
+  )
+}
+
+/** While it listens she has to be able to stop it, wherever she is. Otherwise it lies on nothing that she could tap. */
+const STAYS: Record<Talking['is'], boolean> = {
+  ...{ ready: false, greeting: false, answering: false },
+  ...{ opening: true, listening: true, thinking: true },
+}
+
+/** Whatever is new to tap comes into sight by itself, and the button to press with it where both have room. */
+function useInSight(what: unknown) {
+  const toTap = useRef<HTMLDivElement>(null)
+  useEffect(() => {
+    if (what === null) return
+    toTap.current?.nextElementSibling?.scrollIntoView({ block: 'nearest' })
+    toTap.current?.scrollIntoView({ block: 'nearest' })
+  }, [what])
+  return toTap
 }
 
 /** Before anything was said, so no name is in it. */
