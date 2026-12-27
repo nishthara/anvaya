@@ -26,6 +26,8 @@ export default defineConfig({
     name: 'postgres',
     include: ['tests/postgres/**/*.test.ts'],
     testTimeout: 60_000,
+    // Longer than a slow machine needs, and shorter than the 30 s after which Postgres ends a forgotten transaction.
+    hookTimeout: 25_000,
     sequence: { sequencer: ByLength },
   },
 })

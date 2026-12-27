@@ -70,3 +70,21 @@ export function tellsWhenSlow(
     },
   }
 }
+
+const NOT_YET_MS = 5000
+
+/** Before a test begins. Says who holds it up when that takes long, because the hook's own time would only say that it did. */
+export async function empties(
+  { pool }: Pick<RealDatabase, 'pool'>,
+  tables: string,
+  afterMs = NOT_YET_MS,
+  tell: (text: string) => void = print,
+): Promise<void> {
+  const watch = tellsWhenSlow({ pool }, afterMs, tell)
+  watch.begins('before the test', 'emptying the tables')
+  try {
+    await pool.query(`truncate ${tables} cascade`)
+  } finally {
+    watch.ends()
+  }
+}
