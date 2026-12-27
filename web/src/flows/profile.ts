@@ -21,6 +21,8 @@ export type ProfileState =
       aiAllowed: boolean | null
       doing: 'nothing' | 'working' | 'saved'
       trouble: ProfileTrouble | null
+      /** While they sign out. Nothing about AI can be chosen there until it is done. */
+      isLeaving: boolean
     }
   /** Signed out on this phone. Go to where people sign in. */
   | { show: 'left' }
@@ -48,10 +50,11 @@ const LOOK_EVERY_MS = 5000
 interface Said {
   doing: 'nothing' | 'working' | 'saved'
   trouble: ProfileTrouble | null
+  isLeaving: boolean
   hasLeft: boolean
 }
 
-const NOTHING: Said = { doing: 'nothing', trouble: null, hasLeft: false }
+const NOTHING: Said = { doing: 'nothing', trouble: null, isLeaving: false, hasLeft: false }
 
 export function createProfile(call: Call): ProfileFlow {
   const said = hold<Said>(NOTHING)
@@ -67,15 +70,15 @@ export function createProfile(call: Call): ProfileFlow {
   )
 
   function now(): ProfileState {
-    const { hasLeft, doing, trouble } = said.now()
+    const { hasLeft, ...rest } = said.now()
     if (hasLeft) return { show: 'left' }
     const seen = page.now()
-    return seen.show === 'ready' ? { show: 'profile', ...seen.data, doing, trouble } : seen
+    return seen.show === 'ready' ? { show: 'profile', ...seen.data, ...rest } : seen
   }
   const state = madeOf([page, said], now)
 
   const stopWith = (trouble: ProfileTrouble) => {
-    said.set({ doing: 'nothing', trouble, hasLeft: false })
+    said.set({ ...NOTHING, trouble })
   }
 
   /** What they said about AI while something else was on its way. */
@@ -93,7 +96,7 @@ export function createProfile(call: Call): ProfileFlow {
 
   /** What is shown afterwards is what the backend has. What came of something else `before` still stands there. */
   async function tries(what: () => Promise<Result<unknown>>, done: Partial<Said>, before: Said): Promise<void> {
-    said.set({ ...before, doing: 'working' })
+    said.set({ ...before, doing: 'working', isLeaving: done.hasLeft === true })
     const result = await what()
     if (!result.ok) {
       stopWith(troubleWith(result.error))

@@ -36,6 +36,7 @@ export function CareScreen({ circleId }: { circleId: CircleId }) {
       {runsIt && <People page={state.data} flow={flow} />}
       {runsIt && <CircleSettingsPart circleId={circleId} />}
       <Leave page={state.data} flow={flow} />
+      {runsIt && <DeleteIt circleId={circleId} />}
     </Page>
   )
 }
@@ -152,5 +153,15 @@ function Leave({ page: { circle, isOnlyOne, hasChild, doing }, flow }: Props) {
         />
       )}
     </section>
+  )
+}
+
+/** Only for whoever runs it. The next page asks, and says before what goes. */
+function DeleteIt({ circleId }: { circleId: CircleId }) {
+  const [{ words: copy, langs }] = useLanguage()
+  return (
+    <Link to={`/circles/${circleId}/delete`} className="plain" lang={langs.deleteCircle.open} data-step="circle.delete">
+      {copy.deleteCircle.open}
+    </Link>
   )
 }

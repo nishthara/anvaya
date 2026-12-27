@@ -79,7 +79,7 @@ For a question that gathers the family:
 
 For somebody's own page:
 
-- `useProfile` has `save`, `allowAi` and `signOut`. A country is one of `countriesIn(language)`. Never choose one for them: leave it open until they have. A no to AI deletes at once what AI made of what they said. After a yes, ask once more before that, and say what goes and that their recordings stay. While something is `working`, their answer waits and is sent right after it, so never switch those two buttons off, and pass on every tap. Pass on a no always, also when the page shows one: after a lost answer their yes may have been kept. At `left`, go to where people sign in.
+- `useProfile` has `save`, `allowAi` and `signOut`. A country is one of `countriesIn(language)`. Never choose one for them: leave it open until they have. A no to AI deletes at once what AI made of what they said. After a yes, ask once more before that, and say what goes and that their recordings stay. While something is `working`, their answer waits and is sent right after it, so pass on every tap, and switch those two buttons off only while `isLeaving`. Pass on a no always, also when the page shows one: after a lost answer their yes may have been kept. At `left`, go to where people sign in.
 - `useMyPicture(profile)` is for the picture beside their name, with the flow of `useProfile` of the same page: `choose(file)` and `takeAway()`. Switch these and `save` off while the other one is working. After `kept`, look at `me.check` as well: until the new one was looked at, others see the one from before. Nobody has to have one.
 - `useFace(mediaId)` shows somebody's picture wherever their first letter stands. Draw the letter first and the picture over it, so nobody without one looks unfinished, and nothing moves. Take the id from a member's `pictureId`, or with `pictureIn(members, personId)` where there is only a name. Null means the letter, and never say why. A child has none, and neither does anybody on a page behind a private link.
 - A letter has `circles`, as a post has: the circle where everybody has it, for whoever is in there. It is empty for a letter to one person, and for somebody who has left. So lead back to a circle only from there.
@@ -647,7 +647,7 @@ Every entry of a timeline has `isNew`. Call `markSeen` with `{ what: { kind, id 
 
 ### Deleting a circle
 
-The app says "delete", and the backend "close". Offer it on the circle's page when `useCircle` has `mayDelete`.
+The app says "delete", and the backend "close". Offer it at the end of "Look after this circle", while `runsIt`. A design without that page can offer it on the circle's page while `useCircle` has `mayDelete`.
 
 - **`useDeleteCircle(circleId)`** says in `needs` whether a plain yes is enough, or they have to type the circle's name and prove who they are. With `provesBy: 'password'` ask for the password too. With `passkey` the phone asks them. Then call `remove()`, or `remove({ name, password })`.
 - **Say before what will happen,** always all of it, whatever `needs` is, with the sentences of `deleteCircle`: `goes`, `back` with `keptForDays` (or `backAnyTime` when that is null), `ends` and `keeps`.

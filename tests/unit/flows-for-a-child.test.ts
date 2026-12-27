@@ -163,6 +163,24 @@ describe('a circle where the child is not allowed', () => {
     expect(backend.times('allowChild')).toBe(0)
   })
 
+  it('is said of a letter to one person as well, with what is missing for that person', async () => {
+    const allowed = { circleId: 'home', name: 'Home', isAllowed: true, saidYes: true, waitsFor: [], parentIs: 'asked' }
+    const answers = { ...notHere, seeChildCircles: list(allowed), seeNewcomers: list() }
+    const backend = scripted({ ...people, ...answers, sendLetter: no('child_not_allowed_here') })
+    const flow = createPosting({
+      call: backend.call,
+      ...phone,
+      start: { ...start, circleId: 'home', personId: 'raman' },
+    })
+    await flow.open()
+    flow.write('A drawing for you')
+    await flow.send()
+    const missing = { circleId: 'home', needsMyYes: false, waitsFor: [], isUnconfirmed: true }
+    expect(flow.now()).toMatchObject({ trouble: 'child_not_allowed', notAllowed: [missing] })
+    await flow.allowChild()
+    expect(backend.times('allowChild')).toBe(0)
+  })
+
   it('never gets a yes that was meant for another one', async () => {
     const circles = list({ id: 'home', name: 'Home', members }, { id: 'school', name: 'School', members })
     const backend = scripted({ ...people, ...notHere, seeCircles: circles })
