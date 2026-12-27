@@ -379,6 +379,7 @@ Sharing something, at `/post?circle=...`, and what its writer can do with it aft
 | `circles.circle`                                                      | That circle, in the list of circles                                                                           |
 | `circles.start-another`                                               | Below that list. It opens the form with `circle.name` and `circle.start`, and then the page of the new circle |
 | `circle.see-circles`                                                  | Beside "it was started already": back to the list, or to it from home                                         |
+| `circle.not-now`                                                      | Closes the form for another circle again                                                                      |
 | `circle.pin`                                                          | Pins that circle, or takes the pin away. In the list of circles, on each                                      |
 | `home.envelope`                                                       | Each letter on its way to them                                                                                |
 

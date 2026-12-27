@@ -52,6 +52,14 @@ it('Arjun starts another circle, and finds it in his list when the answer got lo
   await arjun.tab.run('new Promise((done) => requestAnimationFrame(() => requestAnimationFrame(done)))')
   expect(await top()).toBe(before)
   expect(await arjun.isThere('circles.circle', 'Office')).toBe(false)
+  // Home and back it is there, and he can close the form.
+  await arjun.taps('go.home')
+  await arjun.sees('me.open')
+  await arjun.taps('go.circles')
+  await arjun.sees('circles.circle', 'Office')
+  await arjun.sees('circle.name')
+  await arjun.taps('circle.not-now')
+  await arjun.taps('circles.start-another')
 
   await arjun.types('circle.name', 'Cousins')
   await arjun.tab.ask('Network.enable')

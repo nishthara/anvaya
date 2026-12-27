@@ -1,4 +1,5 @@
-import type { CircleAtHome, CircleId, PersonId } from '@anvaya/shared'
+import type { CircleAtHome, PersonId } from '@anvaya/shared'
+import { useState } from 'react'
 import { circlesInOrder, useHome, useKept } from '../../../web/src/flows'
 import { useWords } from '../copy'
 import { Ball } from '../parts/ball'
@@ -9,30 +10,36 @@ import { goTo, Link } from '../router'
 type Flow = ReturnType<typeof useHome>[1]
 
 export function CirclesScreen() {
-  const copy = useWords()
   const [state, flow] = useHome()
-  // The circles that were there when the form was opened. One that comes later would push it down under a finger.
-  const [before, setBefore] = useKept<CircleId[] | null>('circles.before', null)
   if (state.show !== 'ready') return <NotNow show={state.show} again={() => void flow.open()} />
-  const { me, circles, pinning } = state.data
-  const shown = before ? circles.filter(({ id }) => before.includes(id)) : circles
+  return <Circles {...state.data} flow={flow} />
+}
+
+type Seen = Extract<ReturnType<typeof useHome>[0], { show: 'ready' }>['data']
+
+function Circles({ me, circles, pinning, flow }: Seen & { flow: Flow }) {
+  const copy = useWords()
+  const [isOpen, setIsOpen] = useKept('circles.start', false)
+  // Those in sight when the form opened, or when the page did. One that comes later would push the form down.
+  const [before, setBefore] = useState(circles)
+  const shown = isOpen ? circles.filter(({ id }) => before.some((one) => one.id === id)) : circles
   return (
     <Page title={copy.circles.title} back="/" bar>
-      <p className="soft">{circles.length === 0 ? copy.home.noCircles : copy.circles.order}</p>
+      <p className="soft">{shown.length === 0 ? copy.home.noCircles : copy.circles.order}</p>
       <p role="alert">{pinning.is === 'refused' && copy.circles.trouble[pinning.why]}</p>
       <ul className="lines">
         {circlesInOrder(shown).map((circle) => (
           <OneCircle key={circle.id} circle={circle} me={me.id} flow={flow} isBusy={pinning.is === 'working'} />
         ))}
       </ul>
-      {before ? (
+      {isOpen ? (
         <StartCircle
           done={({ id }) => {
-            setBefore(null)
+            setIsOpen(false)
             goTo(`/circles/${id}`)
           }}
-          seeCircles={() => {
-            setBefore(null)
+          close={() => {
+            setIsOpen(false)
             void flow.open()
           }}
         />
@@ -40,7 +47,8 @@ export function CirclesScreen() {
         <button
           className="big quiet"
           onClick={() => {
-            setBefore(circles.map(({ id }) => id))
+            setBefore(circles)
+            setIsOpen(true)
           }}
           data-step="circles.start-another"
         >
