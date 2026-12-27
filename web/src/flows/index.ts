@@ -47,6 +47,8 @@ export { pictureIn } from './faces'
 export type { FileState } from './file'
 export { FILE_TYPES } from './files-up'
 export { circlesInOrder, nameIn } from './home'
+export { isOnlyFor } from './whats-new'
+export type { NewThing, WhatsNew } from './whats-new'
 export {
   useAdmin,
   useAloud,

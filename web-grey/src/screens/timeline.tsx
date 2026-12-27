@@ -15,14 +15,17 @@ type Search = TimelinePage['search']
 
 /** Everything that reached somebody, and what they keep for themselves. */
 export function TimelineScreen() {
-  const copy = useWords()
+  const [{ words: copy, langs }] = useLanguage()
   const [state, flow] = useTimeline()
   if (state.show !== 'ready') return <NotNow show={state.show} again={() => void flow.open()} />
   const { more } = state.data
   return (
     <Page title={copy.time.title} back="/me" bar>
       <p className="soft">{copy.time.text}</p>
-      <Link to="/me/memory" className="big" data-step="memory.open">
+      <Link to="/post?only=me" className="big" lang={langs.post.onlyMe.open} data-step="post.open-only-me">
+        {copy.post.onlyMe.open}
+      </Link>
+      <Link to="/me/memory" className="big quiet" data-step="memory.open">
         {copy.memory.open}
       </Link>
       <FindDay find={(search) => void flow.find(search)} />

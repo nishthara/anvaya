@@ -2,7 +2,7 @@ import type { Entry } from '@anvaya/shared'
 import type { ReactNode } from 'react'
 import { useTimeline, whoHas } from '../../../web/src/flows'
 import type { TimelinePage } from '../../../web/src/flows'
-import { useLanguage, useWords } from '../copy'
+import { useLanguage } from '../copy'
 import { whenOf } from '../../../web-grey/src/dates'
 import { DaysFound, FindDay, NoDays } from '../parts/find-day'
 import { Phase } from '../parts/lit'
@@ -16,7 +16,7 @@ type Flow = ReturnType<typeof useTimeline>[1]
 
 /** Everything that reached somebody, and what they keep for themselves. */
 export function TimelineScreen({ opened }: { opened: { from: string; it: ReactNode } | null }) {
-  const copy = useWords()
+  const [{ words: copy, langs }] = useLanguage()
   const [state, flow] = useTimeline()
   if (state.show !== 'ready') {
     const isNot = { show: state.show, again: () => void flow.open() }
@@ -37,7 +37,10 @@ export function TimelineScreen({ opened }: { opened: { from: string; it: ReactNo
       scene={<p>{copy.time.text}</p>}
       opened={opened}
     >
-      <Link to="/me/memory" className="press" data-step="memory.open">
+      <Link to="/post?only=me" className="press" lang={langs.post.onlyMe.open} data-step="post.open-only-me">
+        {copy.post.onlyMe.open}
+      </Link>
+      <Link to="/me/memory" className="press other" data-step="memory.open">
         {copy.memory.open}
       </Link>
       <FindDay find={(search) => void flow.find(search)} />
