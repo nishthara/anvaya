@@ -1,4 +1,5 @@
 import type { ChildId, CircleId, NewcomerId, PersonId } from '@anvaya/shared'
+import { holdChildren } from '../../access/in-line'
 import { isAllowedIn, isHiddenFrom, isNotShownTo, isParent } from '../../access/children-here'
 import { startAnew, tellNew } from '../../access/sight'
 import type { DatabasePort } from '../../integrations/ports'
@@ -80,11 +81,11 @@ export async function hearsWhoItIs(
   { circleId, personId, parent, isThem }: { circleId: CircleId; personId: PersonId; parent: PersonId; isThem: boolean },
 ): Promise<void> {
   const which = 'shown.circle_id = $1 and shown.person_id = $2 and shown.parent_id = $3 and shown.is_yes'
-  const shown = await tx.query<{ id: ChildId }>(
-    `select child.id from child join child_shown shown on shown.child_id = child.id where ${which}
-      order by child.id for update of child`,
-    [circleId, personId, parent],
-  )
+  const shown = await holdChildren(tx, `id in (select child_id from child_shown shown where ${which})`, [
+    circleId,
+    personId,
+    parent,
+  ])
   if (shown.length === 0) return
   const saw = await childrenSeenBy(tx, circleId, personId)
   const changed = await tx.query<{ id: ChildId; coming: NewcomerId }>(

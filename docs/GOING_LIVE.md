@@ -202,7 +202,7 @@ If it stops, its last line says why. Put that right, and run it again. It can be
 1. On GitHub, open **Actions**, then **Release**, then **Run workflow**, on `main`, and choose **release**. It tests everything and makes `v0.1.0`. Nothing is online yet.
 2. Read the note, which both owners are told of.
 3. Open **Actions**, then **Deploy**, then **Run workflow**, on `main`. Leave the tag empty for the newest release. It makes the tables, checks the connection, puts Anvaya on the internet, asks whether it is well, and lets a made-up family try it once.
-4. Open `https://anvaya.dabll.ing/api/health`. It should begin with `{"ok":true,"limits":"5s 20s 30s","version":"v0.1.0"`. The limits are how long the app's connection waits for a lock, for one question, and for a program that stopped halfway. **Deploy** warns when they are others, because then somebody could wait without an end: run what **Bring the database up to date** says, or tell us.
+4. Open `https://anvaya.dabll.ing/api/health`. It should begin with `{"ok":true,"limits":true,"version":"v0.1.0"`. The limits are on how long the app's connection waits. **Deploy** warns when it hasn't got them, because then somebody could wait without an end: run what **Bring the database up to date** says, or tell us.
 
 [RELEASING.md](RELEASING.md) says what each of them does, and what to do when it goes wrong. The first time, nothing was live before, so nothing can be put back: when only the last steps fail, the address may still be waiting for its certificate. Run **Deploy** again a few minutes later.
 

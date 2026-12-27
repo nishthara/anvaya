@@ -3,7 +3,7 @@ import { Client, Pool } from 'pg'
 import type { PGlite } from '@electric-sql/pglite'
 import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, it } from 'vitest'
 import type { DatabasePort } from '../../api/src/integrations/ports'
-import { limitsOf } from '../../api/src/limits'
+import { hasLimits } from '../../api/src/limits'
 import { relativeIn } from '../support/circles'
 import { CLOUDFLARE, standInCloudflare } from '../support/cloudflare-api'
 import { closeAccount, closeCircle } from '../support/closing'
@@ -130,8 +130,9 @@ describe("the live app's own login", () => {
     await oneAtATime(async () => {
       const app = new Client({ connectionString: address })
       await app.connect()
-      const query = async <Row>(sql: string) => (await app.query(sql)).rows as Row[]
-      expect(await limitsOf({ query }).finally(() => app.end())).toBe('5s 20s 30s')
+      const query = async <Row>(sql: string, params: readonly unknown[] = []) =>
+        (await app.query(sql, [...params])).rows as Row[]
+      expect(await hasLimits({ query }).finally(() => app.end())).toBe(true)
     })
   })
 

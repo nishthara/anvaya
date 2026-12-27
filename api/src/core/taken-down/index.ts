@@ -1,4 +1,5 @@
 import type { CircleId, PersonId, TakenDown } from '@anvaya/shared'
+import { holdBeside } from '../../access/in-line'
 import type { Counting } from '../../access/counting'
 import { isStillCore } from '../../access/core-member'
 import { isBlocked, nameFor } from '../../access/safe'
@@ -70,7 +71,7 @@ export function createTakenDown({ db, linkSecret, trash, counting, noteWaiting, 
           [id, by],
         )
         if (!down) return 'not_found'
-        await tx.query('select 1 from circle where id = $1 for no key update', [down.circleId])
+        await holdBeside(tx, [down.circleId], 'no key update')
         const may = down.isForChild ? isStillIn(tx, by, [down.circleId]) : isStillCore(tx, by, down.circleId)
         if (!(await may)) return 'not_found'
         await forgetHidden(tx, trash, id)

@@ -8,7 +8,7 @@ import type { Caller } from '../access/can'
 import { AccountClosed } from '../access/still-in'
 import { CheckNeeded, TooLongToShare } from '../core/safety'
 import { addressOf } from '../access/network'
-import { limitsOf } from '../limits'
+import { hasLimits } from '../limits'
 import { TooManyTries } from '../integrations/ports'
 import { refuse, succeed } from './answer'
 import { AppError } from './app-error'
@@ -61,10 +61,10 @@ export function createApp(handlers: Handlers, services: Services): Hono {
   })
   app.get('/health', async (c) => {
     const { version, deployment, database } = services
-    const limits = database && (await limitsOf(database))
+    const limits = database && (await hasLimits(database))
     return c.json({
       ok: true,
-      ...(limits && { limits }),
+      ...(limits !== undefined && { limits }),
       ...(version && { version }),
       ...(deployment && { deployment }),
     })

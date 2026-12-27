@@ -1,4 +1,5 @@
 import type { ChildId, Input, Output, PersonId } from '@anvaya/shared'
+import { lineFor } from '../../access/in-line'
 import type { ChildCaller } from '../../access/can'
 import { hashToken } from '../../access/secret-token'
 import type { DatabasePort } from '../../integrations/ports'
@@ -9,6 +10,9 @@ export interface ViewNeeds {
   db: DatabasePort
   waysIn: Pick<Passkeys['waysIn'], 'see' | 'startLeavingChildView' | 'proveToLeaveChildView'>
 }
+
+/** As SQL: where the profile was made. */
+const OF_CHILD = 'id = (select circle_id from child where id = $2)'
 
 type Taken = 'child_view_open' | 'sign_in_required'
 
@@ -58,10 +62,12 @@ export function createChildView({ db, waysIn }: ViewNeeds) {
       // It holds the circle first, then the child and then the adult, so whoever is closing that or the account is waited
       // for, and never the other way round.
       const opened = await db.query(
-        `with home as (select id from circle where id = (select circle_id from child where id = $2) for key share),
+        `with circle_line as ${lineFor('circle', OF_CHILD, 'beside_others')},
+              home as (select id from circle where ${OF_CHILD} and (select count(*) from circle_line) >= 0 for key share),
+              child_line as ${lineFor('child', 'id = $2 and (select count(*) from home) >= 0', 'beside_others')},
               theirs as (select child.id, person_id from child join guardian on child_id = child.id
                           where child.id = $2 and person_id = $3 and agreed_at is not null
-                            and (select count(*) from home) >= 0 for key share of child, guardian),
+                            and (select count(*) from child_line) >= 0 for key share of child, guardian),
               adult as (select theirs.id as child_id, person_id from theirs join person on person.id = person_id
                           for key share of person),
               given as (insert into child_view (session_hash, guardian_id, child_id, ends_at)

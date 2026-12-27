@@ -60,7 +60,7 @@ export interface Services {
   version?: string
   /** Which run of Deploy put it there. Tells two deployments of one release apart. */
   deployment?: string
-  /** Only to say whether it can be reached, and how long our connection waits there. Anybody may know. */
+  /** Only to say whether it can be reached, and whether our connection has its limits on waiting. Anybody may know. */
   database?: Pick<DatabasePort, 'query'>
   /** Receives unexpected errors. Must never log names, words or recordings. */
   report: (error: unknown) => void

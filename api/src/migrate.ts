@@ -5,6 +5,7 @@ import { connectDatabase } from './connect-live'
 import { MigrationStopped, migrate } from './integrations/migrations'
 import type { InTransaction } from './integrations/migrations'
 import type { DatabasePort } from './integrations/ports'
+import { LIMITS } from './limits'
 import { DatabaseFailed } from './integrations/supabase'
 
 /** Brings the live database up to date. Says nothing private, because anybody can read our logs. The exit code. */
@@ -32,9 +33,7 @@ export async function migrateLive(settings: Settings, print: (text: string) => v
 /** What the app's login has to have, and the migration that gives it that. */
 const LOGIN = [
   ['jit', 'off', '0101_answer_at_once.sql'],
-  ['lock_timeout', '5s', '0280_limits_on_waiting.sql'],
-  ['statement_timeout', '20s', '0280_limits_on_waiting.sql'],
-  ['idle_in_transaction_session_timeout', '30s', '0280_limits_on_waiting.sql'],
+  ...Object.entries(LIMITS).map(([name, value]) => [name, value, '0280_limits_on_waiting.sql'] as const),
 ] as const
 
 /**

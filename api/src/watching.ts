@@ -3,6 +3,7 @@ import { afterEach } from './access/sight'
 import { createChanges, createLines } from './core/changes'
 import type { Due } from './core/changes'
 import { createLinks } from './core/links'
+import { patient } from './patient'
 import { ASK_AGAIN_SECONDS } from './share-wait'
 
 /**
@@ -21,8 +22,9 @@ export function watching(
     ring: (people) => {
       if (lines.areThere) background(lines.ring(people))
     },
-    move: () => {
-      background(links.move())
+    move: (first) => {
+      const moves = () => links.move()
+      background(first ? first(patient(database)).catch(report).then(moves) : moves())
     },
   })
   const changes = createChanges({
