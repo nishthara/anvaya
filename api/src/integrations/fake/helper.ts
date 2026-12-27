@@ -20,7 +20,9 @@ const WANTS: [RegExp, string][] = [
 export function rehearseHelper(answer: Answer): HelperPort {
   let heard = 0
   return {
-    hear({ names: [name = 'nobody'] }) {
+    hear({ names }) {
+      // Always the same person, for the names may come in any order.
+      const [name = 'nobody'] = names.toSorted()
       const words = HEARD[heard % HEARD.length]?.(name) ?? ''
       heard += 1
       return answer('hear', words)
