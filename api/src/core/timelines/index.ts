@@ -88,8 +88,8 @@ export function createTimelines(db: DatabasePort, now: () => Date) {
       listed('everything', viewer, circleId, paging, { order, days: [from ?? null, to ?? null] }),
 
     /** Everything the viewer can see. */
-    own: (viewer: PersonId, { order, from, to, ...paging }: Input<'seeTimeline'>) =>
-      listed('everything', viewer, null, paging, { order, days: [from ?? null, to ?? null] }),
+    own: (viewer: PersonId, { order, from, to, unopened, ...paging }: Input<'seeTimeline'>) =>
+      listed(unopened ? 'unopened' : 'everything', viewer, null, paging, { order, days: [from ?? null, to ?? null] }),
 
     async letters(viewer: PersonId, paging: Input<'seeLetters'>): Promise<Output<'seeLetters'> | null> {
       const page = await listed('letters', viewer, null, paging)

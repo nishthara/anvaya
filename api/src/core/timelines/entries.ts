@@ -118,6 +118,8 @@ const everythingIn = (circle: string) =>
 
 const SHOWN = {
   everything: everythingIn(ASKED),
+  unopened: `select * from (${[POSTS, MEMORIES, LETTERS].map((of) => of(ASKED)).join(' union all ')}) shared
+    where ${isNewEntry('shared', '$1')}`,
   letters: LETTERS(ASKED),
   memories: MEMORIES(ASKED),
   own_memories: OWN_MEMORIES,

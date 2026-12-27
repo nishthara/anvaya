@@ -50,11 +50,11 @@ function People({ page, flow }: Props) {
       <h2>{care.people}</h2>
       <ul className="col roomy">
         {page.people.map((one) => {
-          const { id, name, callName, role, joined } = one.member
+          const { id, name, callName, role, joined, pictureId } = one.member
           return (
             <li key={id} className="card outlined" data-step="care.person">
               <div className="row">
-                <Face name={callName ?? name} size="small-face" />
+                <Face name={callName ?? name} picture={pictureId} size="small-face" />
                 <span className="grow">
                   <b>{callName ?? name}</b>
                   {one.isMe && <span className="soft"> · {words.you}</span>}
