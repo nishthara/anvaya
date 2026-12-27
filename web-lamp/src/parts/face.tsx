@@ -14,7 +14,11 @@ type Somebody = Pick<FaceProps, 'name' | 'who' | 'childId'>
 export function Face({ name, who, childId, picture, size = '' }: FaceProps) {
   const drawn: Somebody = isQuiet(useAddress()) ? { name } : { name, who, ...(childId && { childId }) }
   return (
-    <span className={`face ${size} ${drawn.who ? lookOf(drawn.who).light : ''}`} aria-hidden="true">
+    <span
+      className={`face ${size} ${drawn.who ? lookOf(drawn.who).light : ''}`}
+      data-letter={drawn.who || drawn.childId ? initialOf(name) : undefined}
+      aria-hidden="true"
+    >
       <Drawn {...drawn} />
       {picture && <Picture key={picture} id={picture} />}
     </span>

@@ -75,6 +75,22 @@
   font: 600 2.1rem/1.2 var(--sign);
 }
 
+/* Somebody has a hard day, and sees whom to call: then the letters of their names stand there, as on a quiet page. */
+.page:has(section.help) .drawn {
+  display: none;
+}
+.page:has(section.help) .face {
+  background: var(--moon);
+}
+.page:has(section.help) .face::before {
+  content: attr(data-letter);
+}
+/* As high as before, so that the page below doesn't move. */
+.page:has(section.help) :is(h1, .card.strong h2) {
+  font-family: var(--sign);
+  font-weight: 600;
+}
+
 /* THE LIGHT, and somebody in it. */
 /* As high as it can be without empty night above it. */
 :root {

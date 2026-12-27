@@ -260,7 +260,7 @@ svg.cut-out {
   }
 }
 /* A quarter of a small phone, so that what was written stays in sight. */
-.page > .card.help {
+.page > section.help {
   gap: 4px;
   padding-block: 8px 0;
 }
