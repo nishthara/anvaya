@@ -26,8 +26,18 @@ export type InviteState =
       sending: boolean
       trouble: NewcomerTrouble | null
     }
-  /** `linkUrl` is shown only now. Null when an email carries it. */
-  | { show: 'invited'; circle: Circle; byEmail: boolean; name: string; linkUrl: string | null }
+  /**
+   * Both are shown only now. Without `linkUrl`, an email carries the invitation to `email`: show the address, so that a
+   * typing mistake is seen while it can still be taken back.
+   */
+  | {
+      show: 'invited'
+      circle: Circle
+      byEmail: boolean
+      name: string
+      linkUrl: string | null
+      email: string | null
+    }
 
 export interface InviteFlow extends Flow<InviteState> {
   open: () => Promise<void>
@@ -55,6 +65,7 @@ export function createInvite({ call, circleId }: { call: Call; circleId: CircleI
   async function send(name: string, who: RequestInput<'invite'>['who'] | null, typed?: string): Promise<void> {
     const before = state.now()
     if (before.show !== 'form' || before.sending) return
+    const { circle, byEmail } = before
     const email = readEmail(typed)
     if (!who || email === null) {
       state.set({ ...before, trouble: who ? 'email' : 'name' })
@@ -64,7 +75,7 @@ export function createInvite({ call, circleId }: { call: Call; circleId: CircleI
     const invited = await call('invite', { circleId, who, ...(email && { email }) })
     state.set(
       invited.ok
-        ? { show: 'invited', circle: before.circle, byEmail: before.byEmail, name, linkUrl: invited.data.linkUrl }
+        ? { ...{ show: 'invited', circle, byEmail, name }, linkUrl: invited.data.linkUrl, email: email ?? null }
         : { ...before, sending: false, trouble: newcomerTrouble(invited.error) },
     )
   }

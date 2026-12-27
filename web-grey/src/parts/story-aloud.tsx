@@ -1,10 +1,36 @@
-import type { TurnId } from '@anvaya/shared'
-import { readableOf } from '../../../web/src/flows'
-import type { GatheringPage, Part, ReadableStory, StoriesAloudPage, useStoriesAloud } from '../../../web/src/flows'
+import type { CircleId, ReadingId, TurnId } from '@anvaya/shared'
+import { readableOf, useStoriesAloud } from '../../../web/src/flows'
+import type { GatheringPage, Part, ReadableStory, StoriesAloudPage, useGathering } from '../../../web/src/flows'
 import { useLanguage } from '../copy'
 import { ReadAloud } from './read-aloud'
 
 export type StoriesAloud = ReturnType<typeof useStoriesAloud>
+type GatheringFlow = ReturnType<typeof useGathering>[1]
+
+/** Whatever somebody plays, the other is quiet: the people themselves, or AI. */
+export function useOneSound(told: GatheringFlow, circleId: CircleId): { flow: GatheringFlow; aloud: StoriesAloud } {
+  const [state, read] = useStoriesAloud(circleId)
+  const quiet = () => {
+    told.quiet()
+    read.quiet()
+  }
+  const flow: GatheringFlow = {
+    ...told,
+    quiet,
+    play(id) {
+      read.quiet()
+      return told.play(id)
+    },
+  }
+  const aloud = {
+    ...read,
+    play(id: ReadingId) {
+      told.quiet()
+      return read.play(id)
+    },
+  }
+  return { flow, aloud: [state, aloud] }
+}
 
 interface StoryAloudProps {
   part: Part

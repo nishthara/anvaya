@@ -3,6 +3,7 @@ import { useTimeline, whoHas } from '../../../web/src/flows'
 import type { TimelineItem, TimelinePage } from '../../../web/src/flows'
 import { useLanguage, useWords } from '../copy'
 import { whenOf } from '../dates'
+import { CameBack } from '../parts/came-back'
 import { DaysFound, FindDay, NoDays } from '../parts/find-day'
 import { Icon } from '../parts/icons'
 import { Older } from '../parts/older'
@@ -31,6 +32,7 @@ export function TimelineScreen() {
       <FindDay find={(search) => void flow.find(search)} />
       <Shown page={state.data} flow={flow} />
       <Older more={more} show={() => void flow.more()} />
+      <CameBack more={more} show={() => void flow.more()} />
     </Page>
   )
 }
@@ -64,6 +66,7 @@ function Mine({ item, by, seen }: MineProps) {
     <TimelineCard
       {...seen}
       {...whenOf(entry, by, tag)}
+      list="/me/timeline"
       item={item}
       isPrivate={whoHas(entry) !== 'shared'}
       who={<Who entry={entry} />}

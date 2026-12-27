@@ -78,6 +78,7 @@ import { createSignUp } from './sign-up'
 import { createSounds } from './sounds'
 import { createStartCircle } from './start-circle'
 import { createTell } from './tell'
+import { createHiddenStories, createHidingStory, type HidingIn } from './hidden-stories'
 import { createAskingBack, createTakenDown, createTakingDown } from './taking-down'
 import { theirsAlone } from './theirs'
 import type { Screen } from './theirs'
@@ -180,6 +181,8 @@ export const useDispute = (what: SafetyThing) => useFlow((call) => createDispute
 export const useTakingDown = (what: CanBeTakenDown, circleIds: readonly CircleId[]) =>
   useFlow((call) => createTakingDown(call, what, circleIds))
 export const useTakenDown = () => useFlow((call) => createTakenDown(call))
+export const useHidingStory = (id: TurnId, circle: HidingIn) => useFlow((call) => createHidingStory(call, id, circle))
+export const useHiddenStories = (circleId: CircleId) => useFlow((call) => createHiddenStories(call, circleId))
 /** For its author, one line of `takenDown`. Give the screen a `key` with the id. */
 export const useAskingBack = (id: TakenDownId) => useFlow((call) => createAskingBack(call, id))
 export const useStartCircle = () => useFlow((call) => createStartCircle(call))

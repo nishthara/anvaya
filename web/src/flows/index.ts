@@ -45,55 +45,59 @@ export { countriesIn } from './countries'
 export type { Country } from './countries'
 export { pictureIn } from './faces'
 export type { FileState } from './file'
+export { pictureOnCard, savesData } from './picture-on-card'
+export type { PictureOnCard } from './picture-on-card'
 export { FILE_TYPES } from './files-up'
 export { circlesInOrder, nameIn } from './home'
 export { isOnlyFor } from './whats-new'
 export type { NewThing, WhatsNew } from './whats-new'
 export {
-  isAnybodys,
   useAdmin,
   useAloud,
   useAnswer,
   useAsk,
-  useAskToShare,
   useAskingBack,
+  useAskToShare,
   useBlocking,
-  useCare,
   useChild,
   useChildCircles,
   useChildPhones,
   useChildPosts,
   useChildView,
-  useChildren,
   useChildsPhone,
-  useCircle,
+  useCare,
   useCircleSettings,
   useCloseAccount,
+  useWhoIsHere,
+  isAnybodys,
+  useChildren,
+  useCircle,
   useDeleteCircle,
   useDeletedCircles,
   useDispute,
   useFace,
   useFile,
-  useForgotten,
-  useGathering,
-  useHandOver,
   useHome,
   useInvite,
   useJoin,
   useKept,
+  useForgotten,
+  useGathering,
+  useHandOver,
   useLettersOut,
   useListen,
   useMyPicture,
-  useMyTag,
   useMyVoice,
-  useNewHere,
+  useMyTag,
   useNewMemory,
+  useNewHere,
   useNewPassword,
   useOurWords,
+  usePrivateLink,
   useParentRequests,
+  useWhoseChild,
   usePosting,
   usePreview,
-  usePrivateLink,
   useProfile,
   useRecovery,
   useReport,
@@ -101,23 +105,23 @@ export {
   useSayTo,
   useShelf,
   useShow,
+  useStoryWords,
   useSide,
+  useSomebodyNew,
   useSignIn,
   useSignUp,
-  useSomebodyNew,
   useSounds,
   useStartCircle,
   useStoriesAloud,
-  useStoryWords,
-  useSuggestedIn,
+  useHiddenStories,
+  useHidingStory,
   useTakenDown,
   useTakingDown,
   useTell,
-  useThing,
   useTimeline,
   useWaysIn,
-  useWhoIsHere,
-  useWhoseChild,
+  useSuggestedIn,
+  useThing,
 } from './hooks'
 export { useSecret } from './secret-hook'
 export { usePartsOfChild } from './childs-page-hook'
@@ -164,6 +168,8 @@ export type { SideState, SideTrouble } from './side'
 export type { ForgottenFlow, ForgottenState, NewPasswordState } from './new-password'
 export type { SignInState, SignInTrouble } from './sign-in'
 export { whatToAsk } from './taking-down'
+export { oneOf, whomToContact } from './hidden-stories'
+export type { HiddenStoriesPage } from './hidden-stories'
 export type { AskingBackState, TakenDownPage, TakingDownPage } from './taking-down'
 export type { SignUpState } from './sign-up'
 export type { StartCircleState, StartCircleTrouble } from './start-circle'

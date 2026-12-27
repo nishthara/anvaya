@@ -3,12 +3,22 @@ import type { ComponentProps, ReactNode } from 'react'
 import { useLanguage } from '../copy'
 import { languagesIn } from '../../../web-grey/src/languages'
 
-function Labelled({ label, hint, children }: { label: string; hint?: string | undefined; children: ReactNode }) {
+interface LabelledProps {
+  label: string
+  hint?: string | undefined
+  hintLang?: string | undefined
+  children: ReactNode
+}
+function Labelled({ label, hint, hintLang, children }: LabelledProps) {
   return (
     <label className="asked">
       <span>{label}</span>
       {children}
-      {hint && <span className="small soft">{hint}</span>}
+      {hint && (
+        <span className="small soft" lang={hintLang}>
+          {hint}
+        </span>
+      )}
     </label>
   )
 }
@@ -16,14 +26,16 @@ function Labelled({ label, hint, children }: { label: string; hint?: string | un
 interface FieldProps extends Omit<ComponentProps<'input'>, 'onChange' | 'value' | 'className'> {
   label: string
   hint?: string
+  /** For words that only a person translates, so that a screen reader says them right. */
+  hintLang?: string | undefined
   value: string
   change: (value: string) => void
   step?: string
 }
 
-export function Field({ label, hint, change, step, ...rest }: FieldProps) {
+export function Field({ label, hint, hintLang, change, step, ...rest }: FieldProps) {
   return (
-    <Labelled label={label} hint={hint}>
+    <Labelled label={label} hint={hint} hintLang={hintLang}>
       <input
         className="field"
         {...rest}

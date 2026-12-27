@@ -124,6 +124,7 @@ export const agreeing = {
     }),
     ai: byPeople('May AI write down and translate what you say?'),
     aiNote: byPeople('You can change this at any time. Your family hears you either way.'),
+    aiSince: byPeople({ yes: say('You said yes on: {day}'), no: say('You said no on: {day}') }),
     aiSure: byPeople({
       title: 'Stop AI, and delete what it made?',
       goes: 'What AI made of what you said goes at once: the written words, the translations and the puppet shows.',

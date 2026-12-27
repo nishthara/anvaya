@@ -6,6 +6,7 @@ import { children } from './children'
 import { deleteMine } from './delete-mine'
 import { deleting } from './deleting'
 import { help } from './help'
+import { naming } from './naming'
 import { ourWords } from './our-words'
 import { privateLink } from './private-link'
 import { puppets } from './puppets'
@@ -26,6 +27,7 @@ export const everydayWords = {
   ...backAndGone,
   ...care,
   ...deleteMine,
+  ...naming,
   ...ourWords,
   ...privateLink,
   ...puppets,

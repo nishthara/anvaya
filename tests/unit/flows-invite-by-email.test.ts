@@ -29,7 +29,7 @@ describe('inviting by email', () => {
     await flow.invite(MEERA, undefined, ' meera@example.com ')
     const email = 'meera@example.com'
     expect(backend.asked.at(-1)?.input).toMatchObject({ email, who: { kind: 'new', name: 'Meera' } })
-    expect(flow.now()).toMatchObject({ show: 'invited', name: 'Meera', linkUrl: null })
+    expect(flow.now()).toMatchObject({ show: 'invited', name: 'Meera', linkUrl: null, email })
     flow.another()
     expect(flow.now()).toMatchObject({ show: 'form', byEmail: true })
     await flow.inviteToTheirPlace({ personId: 'raman' as never, name: 'Appa' }, undefined, 'appa@example.com')
@@ -46,6 +46,6 @@ describe('inviting by email', () => {
     expect(flow.now()).toMatchObject({ show: 'form', trouble: null })
     await flow.invite(MEERA, undefined, '  ')
     expect(backend.asked.at(-1)?.input).not.toHaveProperty('email')
-    expect(flow.now()).toMatchObject({ show: 'invited' })
+    expect(flow.now()).toMatchObject({ show: 'invited', email: null })
   })
 })
