@@ -1,6 +1,6 @@
 import type { ChildId, ParentRequest } from '@anvaya/shared'
-import { useState } from 'react'
-import { useParentRequests } from '../../../web/src/flows'
+import { tickedOn, useParentRequests } from '../../../web/src/flows'
+import type { Ticked } from '../../../web/src/flows'
 import { useLanguage } from '../copy'
 import { goTo } from '../router'
 import { cameThen, useAtFirst } from './at-first'
@@ -9,51 +9,21 @@ import type { AtFirst, Came } from './at-first'
 type Asked = ReturnType<typeof useParentRequests>
 type Flow = Asked[1]
 
-/** What they have ticked, and not said yes to yet. */
-interface Ticked {
-  isGuardian: boolean
-  on: string[]
-}
-const NOTHING_TICKED: Ticked = { isGuardian: false, on: [] }
-
 /** What a page has to know to show them where nothing moves under a finger. */
 export interface Requests extends AtFirst<ChildId> {
   asked: Asked
-  ticked: Record<ChildId, Ticked>
-  tick: (childId: ChildId, ticked: Ticked) => void
 }
 
 export function useRequests(): Requests {
   const asked = useParentRequests()
-  const [ticked, tick] = useTicked(asked[0])
-  return { asked, ticked, tick, ...useAtFirst(asked[0], ({ requests }) => requests.map(({ childId }) => childId)) }
+  return { asked, ...useAtFirst(asked[0], ({ requests }) => requests.map(({ childId }) => childId)) }
 }
 
-/** The requests are covered after a minute without a connection. What was ticked waits here, but only for that request. */
-function useTicked(state: Asked[0]) {
-  const [ticked, setTicked] = useState<Requests['ticked']>({})
-  const isGone = (childId: string) =>
-    state.show === 'signed_out' ||
-    (state.show === 'ready' && !state.data.requests.some((request) => request.childId === childId))
-  const still = Object.entries(ticked).filter(([childId]) => !isGone(childId))
-  if (still.length < Object.keys(ticked).length) setTicked(Object.fromEntries(still))
-  const tick: Requests['tick'] = (childId, now) => {
-    setTicked((before) => ({ ...before, [childId]: now }))
-  }
-  return [ticked, tick] as const
-}
-
-export function ParentRequestsOf({
-  requests: { asked, atFirst, ticked, tick },
-  came,
-}: {
-  requests: Requests
-  came: Came
-}) {
+export function ParentRequestsOf({ requests: given, came }: { requests: Requests; came: Came }) {
+  const { asked, atFirst, answeredIn, answers } = given
   const [{ words: copy, langs }] = useLanguage()
   const [state, flow] = asked
-  /** What became of an answer is said where it was given. */
-  const [isAnswered, setIsAnswered] = useState(false)
+  const isAnswered = answeredIn === came
   if (state.show !== 'ready') return null
   const { requests, did, trouble, isWorking } = state.data
   const shown = requests.filter(({ childId }) => cameThen(atFirst, childId) === came)
@@ -65,13 +35,10 @@ export function ParentRequestsOf({
           key={request.childId}
           request={request}
           isWorking={isWorking}
+          ticked={tickedOn(state.data, request)}
           flow={flow}
-          ticked={ticked[request.childId] ?? NOTHING_TICKED}
-          tick={(now) => {
-            tick(request.childId, now)
-          }}
           answers={() => {
-            setIsAnswered(true)
+            answers(came)
           }}
         />
       ))}
@@ -88,13 +55,12 @@ export function ParentRequestsOf({
 interface RequestProps {
   request: ParentRequest
   isWorking: boolean
-  flow: Flow
   ticked: Ticked
-  tick: (ticked: Ticked) => void
+  flow: Flow
   answers: () => void
 }
 
-function Request({ request, isWorking, flow, ticked, tick, answers }: RequestProps) {
+function Request({ request, isWorking, ticked, flow, answers }: RequestProps) {
   const { childId, name, askedBy, circles } = request
   const { isGuardian, on } = ticked
   const [{ words: copy, langs }] = useLanguage()
@@ -124,7 +90,7 @@ function Request({ request, isWorking, flow, ticked, tick, answers }: RequestPro
               says={circle ?? words.closed}
               isOn={on.includes(circleId)}
               turn={(isOn) => {
-                tick({ ...ticked, on: isOn ? [...on, circleId] : on.filter((id) => id !== circleId) })
+                flow.tick(request, { isGuardian, on: isOn ? [...on, circleId] : on.filter((id) => id !== circleId) })
               }}
               step="parent.circle"
             />
@@ -137,7 +103,7 @@ function Request({ request, isWorking, flow, ticked, tick, answers }: RequestPro
         says={copy.children.guardian}
         isOn={isGuardian}
         turn={(isOn) => {
-          tick({ ...ticked, isGuardian: isOn })
+          flow.tick(request, { on, isGuardian: isOn })
         }}
         step="parent.guardian"
       />
