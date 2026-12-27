@@ -16,7 +16,7 @@ export const aQuestionForPaati: Chapter = {
     await arjun.taps('ask.send')
     await arjun.goesHome()
 
-    tells('Paati finds it at home, in Tamil. She just talks, and has nothing to type.')
+    tells('Paati finds it at home. She just talks, and has nothing to type.')
     await paati.seesAtHome('home.new-question')
     await paati.taps('home.new-question')
     await paati.sees('answer.question')
