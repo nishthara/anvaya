@@ -54,5 +54,5 @@ it('a big family reads that nothing is new when nothing is, and an old letter is
   }
   expect(await newAtHome()).toMatchObject({ first: { key: letter }, others: [], isNothing: false })
   must(await markSeen(meera.call, 'letter', letter))
-  expect(await newAtHome()).toEqual({ first: null, others: [], isMore: false, isNothing: true })
+  expect(await newAtHome()).toEqual({ first: null, all: [], others: [], isMore: false, isNothing: true })
 }, 60_000)
