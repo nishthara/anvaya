@@ -1,6 +1,6 @@
 import type { CircleId, ReadingId } from '@anvaya/shared'
-import { useState } from 'react'
-import { offWhile, soonReadableOf, useStoriesAloud } from '../../../web/src/flows'
+import { useEffect, useState } from 'react'
+import { noSecondTap, offWhile, soonReadableOf, useStoriesAloud } from '../../../web/src/flows'
 import type {
   GatheringPage,
   Part,
@@ -116,7 +116,28 @@ interface OpenedProps extends Pick<GatheringPage, 'me' | 'members'> {
   aloud: StoriesAloud
 }
 
-function Opened({ soon, isMine, members, me, aloud: [state, flow] }: OpenedProps) {
+/** Whoever tapped before everything was known may be about to tap what stands below. Deleting and reading must wait then. */
+function useRestsOnceKnown(isKnown: boolean): boolean {
+  const [rests, setRests] = useState(!isKnown)
+  useEffect(() => {
+    if (!isKnown || !rests) return
+    let isHere = true
+    void noSecondTap(true).then(() => {
+      if (isHere) setRests(false)
+    })
+    return () => {
+      isHere = false
+    }
+  }, [isKnown, rests])
+  return rests
+}
+
+function Opened(props: OpenedProps) {
+  const rests = useRestsOnceKnown(props.aloud[0].show === 'ready' && props.soon.is === 'ready')
+  return <InIt {...props} rests={rests} />
+}
+
+function InIt({ soon, isMine, members, me, aloud: [state, flow], rests }: OpenedProps & { rests: boolean }) {
   if (state.show !== 'ready' && state.show !== 'loading' && soon.is !== 'never')
     return <Trouble why={state.show === 'gone' ? 'not_found' : state.show} />
   // Whoever tapped early may tap again, so what they can choose stands in its place already, switched off.
@@ -124,8 +145,10 @@ function Opened({ soon, isMine, members, me, aloud: [state, flow] }: OpenedProps
     const hasOwn = isMine && state.show === 'ready' && state.data.hasLent
     return <Choice hasStandard hasOwn={hasOwn} isOff is={soon.is === 'never' ? 'never' : 'busy'} />
   }
-  return <Ways story={soon.story} members={members} me={me} page={state.data} flow={flow} />
+  return <Ways story={soon.story} members={members} me={me} page={resting(state.data, rests)} flow={flow} />
 }
+
+const resting = (page: StoriesAloudPage, rests: boolean) => ({ ...page, isResting: page.isResting || rests })
 
 type WaysProps = Pick<OffersProps, 'story' | 'page' | 'flow'> & Pick<GatheringPage, 'me' | 'members'>
 

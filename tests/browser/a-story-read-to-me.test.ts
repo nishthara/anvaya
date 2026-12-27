@@ -25,6 +25,16 @@ const SLOW = `{
     return answer
   }
 }`
+/** Whether the button took a tap when it was first seen, and half a second and more later. */
+const TAKES_A_TAP = `new Promise((said) => {
+  const takes = () => document.querySelector('[data-step="aloud.delete"]')?.ariaDisabled !== 'true'
+  const look = () => {
+    if (!document.querySelector('[data-step="aloud.delete"]')) return requestAnimationFrame(look)
+    const atFirst = takes()
+    setTimeout(() => said([atFirst, takes()].join()), 900)
+  }
+  look()
+})`
 const STORY = 'It rained all night, and in the morning the mango tree was full of birds.'
 
 it('Arjun has a story read aloud, and only Paati, who told it, can have it in her own voice', async () => {
@@ -158,3 +168,14 @@ it('Arjun has a story read aloud, and only Paati, who told it, can have it in he
   expect(await paati.isThere('story.read-own')).toBe(false)
   await told('Kamala', 'has it, and reads that it is a copy')
 }, 180_000)
+
+it('what comes after Paati tapped early takes no tap for a moment, because it comes under a finger', async () => {
+  const { origin, other: paati } = played()
+  await paati.open(`${origin}/`)
+  await paati.taps('circle.open')
+  await paati.taps('circle.card')
+  await paati.taps('story.read')
+  // The list of what was read is not here yet.
+  expect(await paati.isThere('aloud.delete')).toBe(false)
+  expect(await paati.tab.run(TAKES_A_TAP)).toBe('false,true')
+}, 60_000)

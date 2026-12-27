@@ -127,6 +127,18 @@ const STILL_MOVES: { page: string; came: string[]; along: string[]; first?: stri
     why: 'The other one takes the title away. To be repaired after 30 December 2026.',
   },
   {
+    page: '/threads/:id',
+    came: ['+ul.col "Read aloud by AI'],
+    along: ['-p.unseen ', '-button.big[story.read-standard] ', '+div.col "In my own voice'],
+    why: 'They tapped "Read it to me" before it was known what was read already. For half a second nothing there takes a tap.',
+  },
+  {
+    page: '/me/taken-out',
+    came: ['+section.card[taken.thing]'],
+    along: [],
+    why: 'Something else was taken out meanwhile, and comes first. For half a second no button there takes a tap.',
+  },
+  {
     page: '/circles/:id',
     came: ['~"Write a letter to '],
     along: ['~', '+a.big[invite.open]'],
