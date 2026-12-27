@@ -263,6 +263,7 @@ A question that gathers the family, at `/threads/:threadId`, for each of its thr
 | `link.stop`, `link.yes-stop`, `link.stopped`                                                                                                 | Stopping the private link of a question                                         |
 | `puppets.stage`, `puppets.open`                                                                                                              | The puppets of a story, and the line that opens them. Playing it opens them too |
 | `puppets.take-out`, `puppets.put-back`, `puppets.yes`, `puppets.no`, `puppets.shown`                                                         | Choosing them                                                                   |
+| `show.scene`                                                                                                                                 | Each scene that is drawn, wherever a story has puppets, also in a child’s hand  |
 | `puppets.first`                                                                                                                              | On the page for a shelf: there is a show that nobody has looked at yet          |
 | `puppets.end`, `puppets.yes-end`                                                                                                             | Ending them for good, for whoever told the story                                |
 | `puppets.trouble`                                                                                                                            | Why that hasn't worked, for both of them                                        |
@@ -451,7 +452,7 @@ Saying that something is wrong, on anything that somebody else shared. What they
 | `taking.done`                                                                                           | On from there, once it is out                                                                                                                                         |
 | `story.hidden`                                                                                          | On a story or side hidden in this circle, only for whoever told it: that they did nothing wrong, that it stays theirs, and the names of whom to contact               |
 | `story.contact`                                                                                         | In it, one for each person who can show it again: writing to them                                                                                                     |
-| `story.back`                                                                                            | Seen in its place, once it is back while they look at it                                                                                                              |
+| `story.back`                                                                                            | Seen in its place, once it is back while they look at it, if it was hidden already when the page opened. Otherwise `story.hidden` only goes                           |
 | `hidden.story`                                                                                          | On "Look after this circle", each story hidden there: whose it is and of which day, never what is in it                                                               |
 | `hidden.show`, `hidden.back`                                                                            | In it: showing it again, and seen once it is back                                                                                                                     |
 | `taken.open`, `taken.thing`, `taken.asked`, `taken.allow`                                               | From their own page to what they took out, each of them, that its author asks, and letting it back                                                                    |
@@ -482,6 +483,21 @@ The pages of the two admins, at `/admin`. Nothing in the app leads there:
 | `admin.whose`, `admin.because`      | Asking whose it is, and each reason. Only for a child or an order             |
 | `admin.done`, `admin.back`          | Seen once it was decided, and back to all that waits                          |
 | `admin.leave`                       | Stopping                                                                      |
+
+Talking to Anvaya, at `/talk`. In web-grey it leads to the ordinary pages, and sends nothing itself:
+
+| Step                                                                                                                 | On what                                                                                         |
+| -------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------- |
+| `talking.open`                                                                                                       | From home to it, once there is somebody to talk to                                              |
+| `talking.with-a-yes`                                                                                                 | Beside the question about AI: that a yes would open it                                          |
+| `talking.press`, `talking.stop`                                                                                      | The one big button, which has the other name while it listens                                   |
+| `talking.ready`, `talking.greeting`, `talking.opening`, `talking.listening`, `talking.thinking`, `talking.answering` | What is going on, in words below the button. One of them is always there                        |
+| `talking.says`                                                                                                       | What Anvaya answered, in words                                                                  |
+| `talking.go`                                                                                                         | To the page for the person it understood, to ask them or to write to them                       |
+| `talking.choose`                                                                                                     | Each person, when it could be more than one                                                     |
+| `talking.thing`                                                                                                      | Each new thing they asked for, to open it                                                       |
+| `talking.news`, `talking.ask`, `talking.write`                                                                       | The ordinary ways: home, asking and writing. Also when it understood nothing, or when it is off |
+| `talking.trouble`, `talking.off`                                                                                     | Why it did not work, and that there is nobody to talk to now                                    |
 
 The globe, on any page:
 
