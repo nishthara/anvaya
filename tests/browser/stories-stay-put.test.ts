@@ -4,11 +4,11 @@ import { beforeAll, expect, it, vi } from 'vitest'
 import type { Call } from '../../web/src/api/client'
 import { linkTokenIn } from '../support/browser'
 import { createChild } from '../support/children'
-import { asks, says, seeGathering } from '../support/gatherings'
+import { asks, handOver, says, seeGathering } from '../support/gatherings'
 import { joins } from '../support/invitations'
 import { wav } from '../support/made/wav'
 import { finishMedia, startMedia } from '../support/media'
-import { arjunStartsACircle, must, PAATI, PAATI_LOGIN } from '../support/people'
+import { appaIn, arjunStartsACircle, must, PAATI, PAATI_LOGIN } from '../support/people'
 import { lendVoice, statusOf, takeVoiceBack } from '../support/readings'
 import { signsInWith } from './support/family'
 import { asksAnswersListens } from './support/play'
@@ -149,7 +149,7 @@ it('Arjun asks Paati something else while she has her story open', async () => {
   await paati.sees('gathering.add-side')
   const open = await places(paati.tab)
   const { id: gatheringId } = must(await seeGathering(arjuns, thread.id))
-  must(await asks(arjuns, circle, { id }, 'Who paid for the bus?', { gatheringId }))
+  const paid = must(await asks(arjuns, circle, { id }, 'Who paid for the bus?', { gatheringId })).thread
   await expect.poll(() => paati.isThere('gathering.waits'), SOON).toBe(true)
   // The question itself stands below the story, and moves only what comes after it.
   const above = Object.fromEntries(Object.entries(open).filter(([step]) => !AFTER_ALL_STORIES.test(step)))
@@ -157,10 +157,18 @@ it('Arjun asks Paati something else while she has her story open', async () => {
   expect(await waitsAbove(paati.tab)).toBe(false)
   await told('Kamala', 'finds below that Arjun waits')
 
+  const rained = must(await asks(arjuns, circle, { id }, 'Did it rain for long?', { gatheringId })).thread
   await paati.open(`${origin}/threads/${thread.id}`)
   await paati.sees('gathering.waits')
   expect(await waitsAbove(paati.tab)).toBe(true)
   await told('Kamala', 'finds it above everything else when she comes back')
+
+  // Two waited when she opened it. Once one is asked of Appa instead, the other has its place.
+  const leadsTo = () => paati.tab.run(`document.querySelector('[data-step="gathering.waits"] a').pathname`)
+  expect(await leadsTo()).toBe(`/threads/${paid.id}/tell`)
+  must(await handOver(arjuns, paid.id, { id: appaIn(circle) }, true))
+  await expect.poll(leadsTo, SOON).toBe(`/threads/${rained.id}/tell`)
+  expect(await waitsAbove(paati.tab)).toBe(true)
 }, 120_000)
 
 it('the words of a new story come while Arjun looks at it, and what is below stays', async () => {
