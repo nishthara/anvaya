@@ -1,20 +1,18 @@
 import { beforeAll, expect, it } from 'vitest'
 import { startsChrome } from './support/chrome'
 import type { Tab } from './support/chrome'
-import { watchesMoves } from './support/moves'
-import type { Moved } from './support/moves'
+import { movesIn, watchesMoves } from './support/moves'
 import { holdsPhone } from './support/steps'
 import type { Person } from './support/steps'
 
 const start = startsChrome()
 let tab: Tab
 let arjun: Person
-let since: () => Promise<Moved[]>
 
 beforeAll(async () => {
   tab = await start()
   arjun = await holdsPhone(tab)
-  since = await watchesMoves(tab)
+  await watchesMoves(tab)
 }, 60_000)
 
 /** What stands above the button gets this much higher when \`grows\` is called. */
@@ -27,7 +25,7 @@ const opens = async (script = '') => {
   await rests()
 }
 const rests = () => new Promise((resolve) => setTimeout(resolve, 900))
-const what = async () => (await since()).map(({ what: step, down }) => [step, down])
+const what = async () => (await movesIn(tab)).map(({ what: step, down }) => [step, down])
 
 it('something to tap that moves by itself is noticed, also when they are on another page by now', async () => {
   await opens()

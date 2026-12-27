@@ -1,7 +1,7 @@
 import { expect, it, vi } from 'vitest'
 import { arjunStartsACircle } from '../support/people'
 import type { Tab } from './support/chrome'
-import { watchesMoves } from './support/moves'
+import { movesIn, watchesMoves } from './support/moves'
 import { signsIn } from './support/play'
 import { playsWithTwoPhones } from './support/two-phones'
 
@@ -35,12 +35,12 @@ it('nothing that Arjun could tap moves while a page comes', async () => {
   const { circle } = await arjunStartsACircle(local)
   const appa = circle.members.find(({ callName }) => callName === 'Appa')?.id ?? ''
   await signsIn({ origin, arjun })
-  const since = await watchesMoves(arjun.tab)
+  await watchesMoves(arjun.tab)
   await comesOneByOne(arjun.tab)
   const pages = [`/circles/${circle.id}/care`, `/post?circle=${circle.id}&person=${appa}`, '/come-back']
   for (const page of pages) {
     await arjun.open(origin + page)
     await expect.poll(() => arjun.tab.run(IS_THERE), { timeout: 20_000 }).toBe(true)
   }
-  expect(await since()).toEqual([])
+  expect(await movesIn(arjun.tab)).toEqual([])
 }, 120_000)

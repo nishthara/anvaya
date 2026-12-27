@@ -20,7 +20,7 @@ export interface Moved {
 
 /** A line of text may settle by a pixel when its box is rounded anew. Nobody misses a button for that. */
 const NOBODY_NOTICES = 2
-/** As long after a touch as Chrome too takes what moves for its result. */
+/** What moves so soon after a touch is its result. Our screens wait 500 after an answer themselves: flows/second-tap.ts. */
 const TOUCH_MS = 700
 /** And as many frames at least, or a busy machine would be too late with it. */
 const TOUCH_FRAMES = 10
@@ -99,9 +99,13 @@ const WATCHES = `(() => {
   requestAnimationFrame(look)
 })()`
 
-/** From the next page on. Gives back what has moved since it was last asked, over all pages. */
-export async function watchesMoves(tab: Tab): Promise<() => Promise<Moved[]>> {
+const noticed = new WeakMap<Tab, Moved[]>()
+
+/** From the next page on. A phone that is watched already stays so. */
+export async function watchesMoves(tab: Tab): Promise<void> {
+  if (noticed.has(tab)) return
   const moves: Moved[] = []
+  noticed.set(tab, moves)
   tab.hears('Runtime.bindingCalled', ({ name, payload }) => {
     if (name === 'itMoved') moves.push(JSON.parse(String(payload)) as Moved)
   })
@@ -109,9 +113,13 @@ export async function watchesMoves(tab: Tab): Promise<() => Promise<Moved[]>> {
   await tab.ask('Runtime.enable')
   await tab.ask('Runtime.addBinding', { name: 'itMoved' })
   await tab.ask('Page.addScriptToEvaluateOnNewDocument', { source: WATCHES })
-  return async () => {
-    // Whatever was said before this answer is here by then.
-    await tab.run('0')
-    return moves.splice(0)
-  }
+}
+
+/** What has moved since it was last asked, over all pages. */
+export async function movesIn(tab: Tab): Promise<Moved[]> {
+  const moves = noticed.get(tab)
+  if (!moves) throw new Error('Nobody watches this phone')
+  // Whatever was said before this answer is here by then.
+  await tab.run('0')
+  return moves.splice(0)
 }

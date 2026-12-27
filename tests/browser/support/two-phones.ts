@@ -1,6 +1,6 @@
-import { appendFile, mkdir } from 'node:fs/promises'
+import { mkdir } from 'node:fs/promises'
 import { join } from 'node:path'
-import { afterEach, beforeAll } from 'vitest'
+import { afterEach, beforeAll, expect } from 'vitest'
 import type { RequestInput } from '@anvaya/shared'
 import { must } from '../../support/people'
 import { pictureName } from '../../support/picture-name'
@@ -9,14 +9,14 @@ import type { Settings } from '../../support/providers'
 import { startsChrome } from './chrome'
 import type { Tab } from './chrome'
 import { freePort, startDesign } from './design'
-import { watchesMoves } from './moves'
+import { movesIn, watchesMoves } from './moves'
 import type { Moved } from './moves'
 import type { Told } from './play'
 import { holdsPhone } from './steps'
 import type { Person } from './steps'
 
 /** Which design to play. */
-const { DESIGN = 'web-grey', PHOTOS, APP_LANGUAGE, MOVES } = process.env
+const { DESIGN = 'web-grey', PHOTOS, APP_LANGUAGE } = process.env
 /** With APP_LANGUAGE=en-XA every word is 40% longer, to see what doesn't fit. */
 const KEEPS_LANGUAGE = `localStorage.setItem('anvaya.language', ${JSON.stringify(APP_LANGUAGE ?? '')})`
 /** Its microphone hears a beep, and nobody has to allow it. */
@@ -53,7 +53,7 @@ export function playsWithTwoPhones(name: string, { admin, settings }: More = {})
   const start = startsLocally()
   const startChrome = startsChrome()
   let played: Played | null = null
-  const moves: (() => Promise<Moved[]>)[] = []
+  const watched: Tab[] = []
 
   beforeAll(async () => {
     const printed = watchTerminal()
@@ -73,7 +73,10 @@ export function playsWithTwoPhones(name: string, { admin, settings }: More = {})
         await tab.ask('Page.enable')
         await tab.ask('Page.addScriptToEvaluateOnNewDocument', { source: KEEPS_LANGUAGE })
       }
-      if (DESIGN === 'web-grey') moves.push(await watchesMoves(tab))
+      if (DESIGN === 'web-grey') {
+        await watchesMoves(tab)
+        watched.push(tab)
+      }
       return { tab, ...(await holdsPhone(tab)) }
     }
     const [arjun, other] = [await phone(), await phone()]
@@ -87,11 +90,19 @@ export function playsWithTwoPhones(name: string, { admin, settings }: More = {})
     played = { aWeekGoesBy, printed, origin, local, arjun, other, told }
   }, 90_000)
 
+  // Whatever a test is about, nothing may move under a finger.
   afterEach(async ({ task }) => {
-    if (!MOVES) return
-    for (const [n, since] of moves.entries())
-      for (const moved of await since())
-        await appendFile(MOVES, `${JSON.stringify({ test: name, in: task.name, who: n, ...moved })}\n`)
+    const isRed = task.result?.state === 'fail'
+    const moved: Moved[] = []
+    for (const tab of watched) {
+      try {
+        moved.push(...(await movesIn(tab)))
+      } catch (reason) {
+        // The phone may be what broke, and the test has said so already.
+        if (!isRed) throw reason
+      }
+    }
+    expect(moved, 'Something to tap moved by itself, perhaps under a finger').toEqual([])
   })
 
   // What both saw when it went wrong. The phone may be what broke, and then the test has said so already.
