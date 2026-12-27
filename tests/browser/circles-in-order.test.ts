@@ -57,6 +57,7 @@ it('Arjun pins the circles he wants first, at most three, and finds them so at h
 
   await arjun.holds(360, 640)
   await arjun.open(`${origin}/circles`)
+  await arjun.sees('circle.pin')
   await arjun.needsLetters(24)
   await arjun.sees('circle.pin')
   expect(await arjun.tab.run('document.documentElement.scrollWidth')).toBe(360)
