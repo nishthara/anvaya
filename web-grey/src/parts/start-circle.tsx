@@ -1,22 +1,29 @@
+import type { Circle } from '@anvaya/shared'
 import { useEffect } from 'react'
 import { useKept, useStartCircle } from '../../../web/src/flows'
 import { useWords } from '../copy'
 import { Link } from '../router'
 import { Field } from './fields'
 
-/** On a home without a circle. */
-export function StartCircle({ done }: { done: () => void }) {
+interface Props {
+  done: (circle: Circle) => void
+  /** Where their circles are in sight already. Without it, a link leads there. */
+  seeCircles?: () => void
+}
+
+/** On a home without a circle, and on the page of all circles for another one. */
+export function StartCircle({ done, seeCircles }: Props) {
   const copy = useWords()
   const [state, flow] = useStartCircle()
   const [name, setName] = useKept('circle.name', '')
-  const hasStarted = state.show === 'started'
+  const started = state.show === 'started' ? state.circle : null
   useEffect(() => {
-    if (!hasStarted) return
+    if (!started) return
     setName('')
-    done()
+    done(started)
     // Once, when it is there. What `done` is made of may change with every look at the page.
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [hasStarted])
+  }, [started])
   const trouble = state.show === 'form' ? state.trouble : null
   const isBusy = state.show === 'started' || state.sending
   return (
@@ -39,11 +46,16 @@ export function StartCircle({ done }: { done: () => void }) {
         step="circle.name"
       />
       <p role="alert">{trouble && copy.start.trouble[trouble]}</p>
-      {trouble === 'already_sent' && (
-        <Link to="/circles" className="big">
-          {copy.start.seeCircles}
-        </Link>
-      )}
+      {trouble === 'already_sent' &&
+        (seeCircles ? (
+          <button type="button" className="big quiet" onClick={seeCircles}>
+            {copy.start.seeCircles}
+          </button>
+        ) : (
+          <Link to="/circles" className="big">
+            {copy.start.seeCircles}
+          </Link>
+        ))}
       <button className="big" type="submit" disabled={isBusy} data-step="circle.start">
         {isBusy ? copy.start.going : copy.start.go}
       </button>

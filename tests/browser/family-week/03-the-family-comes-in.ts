@@ -1,0 +1,34 @@
+import type { Chapter } from '../support/family-week'
+import { comesIn, emailOf, invites, startsAnotherCircle } from './together'
+
+export const theFamilyComesIn: Chapter = {
+  title: 'The family comes in',
+  phones: ['Arjun', 'Paati', 'Suresh'],
+  async plays({ phone, tells, timeGoesBy, linkFor }) {
+    const [arjun, paati, suresh, meera] = [phone('Arjun'), phone('Paati'), phone('Suresh'), phone('Meera')]
+    await timeGoesBy({ until: '2027-01-05T10:00:00+05:30' })
+    tells('Arjun starts a second circle, for the whole family.')
+    await startsAnotherCircle(arjun, 'Raman family')
+    tells('Paati gets an email from Anvaya.')
+    await arjun.taps('invite.open')
+    await arjun.types('invite.name', 'Paati')
+    await arjun.types('invite.email', emailOf(paati))
+    await arjun.taps('invite.go')
+    await arjun.sees('invite.emailed')
+    await comesIn(paati, await linkFor(emailOf(paati)))
+    tells('Suresh and Meera get a private link that Arjun passes on himself.')
+    await arjun.taps('invite.another')
+    await comesIn(suresh, await invites(arjun, 'Suresh'))
+    await arjun.taps('invite.another')
+    await comesIn(meera, await invites(arjun, 'Meera'))
+    tells('Now he has two circles. What is in one, the other never sees.')
+    await arjun.goesHome()
+    await arjun.sees('circle.open', 'The three of us')
+    await arjun.sees('circle.open', 'Raman family')
+    await arjun.goesToCircle('Raman family')
+    await arjun.finds('Suresh')
+    await arjun.findsNothingOf('first tea')
+    await paati.goesToCircle('Raman family')
+    await paati.findsNothingOf('first tea')
+  },
+}

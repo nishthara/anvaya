@@ -1,0 +1,26 @@
+import type { Chapter } from '../support/family-week'
+import { goesToTheirTime } from './together'
+
+export const onePageShared: Chapter = {
+  title: 'One page of his journal',
+  phones: ['Arjun', 'Meera'],
+  async plays({ phone, tells, timeGoesBy }) {
+    const [arjun, meera] = [phone('Arjun'), phone('Meera')]
+    await timeGoesBy({ until: '2027-01-15T20:00:00+05:30' })
+    await meera.goesToCircle('The three of us')
+    tells('Days later, Arjun reads what he said that night, and wants Meera to have it.')
+    await goesToTheirTime(arjun)
+    await arjun.taps('circle.card', 'fell asleep')
+    await arjun.taps('thing.circle', 'The three of us')
+    tells('First he reads who will see it.')
+    await arjun.sees('calm.warning', 'Meera')
+    await arjun.taps('calm.share')
+    tells('For ten minutes he could still stop it.')
+    await arjun.sees('calm.stop')
+    await meera.findsNothingOf('fell asleep')
+    await timeGoesBy({ minutes: 11 })
+    tells('Now Meera has it too, and the rest of his journal stays his.')
+    await meera.taps('circle.card', 'fell asleep')
+    await meera.finds('for the first time')
+  },
+}
