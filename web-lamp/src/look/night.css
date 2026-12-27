@@ -1,0 +1,244 @@
+/* THE NIGHT: "Need help?", the way back, the globe and the title. Below it a curve, and then the day. */
+.above-all,
+.page > .top,
+.page > .top + .row,
+.childs > h1,
+.lit {
+  --field: var(--sky);
+  color: var(--cream);
+  border-image: linear-gradient(var(--field), var(--field)) fill 0 / 0 / 0 100vw;
+}
+.above-all {
+  --soft: var(--sand);
+}
+.above-all .card,
+.above-all details > .col,
+.above-all .chip,
+.globe > .card {
+  color: var(--night);
+  --soft: #6a3a4c;
+}
+.above-all .card,
+.globe > .card {
+  background: var(--cream);
+}
+.page,
+.above-all + .page {
+  padding-top: 0;
+}
+.page > .top {
+  position: relative;
+  z-index: 3;
+  margin-block: 0;
+  padding-top: 4px;
+}
+.page > .top + .row {
+  position: relative;
+  padding: 2px 0 44px;
+}
+.childs > h1 {
+  position: relative;
+  padding: 30px 0 48px;
+}
+.page > .top:has(a, button) + .row {
+  margin-top: -22px;
+}
+.page:not(.first, .landscape, .quiet) > .top + .row::after,
+.childs > h1::after {
+  content: '';
+  position: absolute;
+  inset: auto calc(50% - 50vw) -1px;
+  height: 27px;
+  border-radius: 62% 38% 0 0 / 100% 82% 0 0;
+  background: var(--ground);
+}
+.page > :is(.top, .row) :focus-visible,
+.above-all :focus-visible,
+.landscape :focus-visible {
+  outline-color: var(--cream);
+}
+.globe .card :focus-visible {
+  outline-color: var(--berry);
+}
+/* Consent, trouble and whatever is hard: a sign, and nobody beside it. */
+.quiet > .top + .row {
+  padding-bottom: 22px;
+}
+.quiet h1 {
+  font: 600 2.1rem/1.2 var(--sign);
+}
+
+/* THE LIGHT, and somebody in it. */
+/* As high as it can be without empty night above it. */
+:root {
+  --moon-high: min((100vw - 48px) * 0.916, 378px);
+}
+.lit.low {
+  --moon-high: min((100vw - 48px) * 0.588, 242px);
+}
+.lit {
+  display: block;
+  width: 100%;
+  height: auto;
+  overflow: visible;
+  stroke: none;
+  --cut: var(--moon);
+}
+.lit .stars {
+  fill: var(--sand);
+}
+.lit .moon {
+  fill: var(--moon);
+}
+.lit .craters {
+  fill: var(--crater);
+}
+.lit .near-hill {
+  fill: var(--plum);
+}
+.lit .far-hill {
+  fill: var(--berry);
+}
+.lit .hill-line {
+  fill: var(--night);
+}
+.lit .in-the-moon {
+  fill: var(--night);
+  font: 400 130px var(--loud);
+  text-anchor: middle;
+}
+.lamp-body {
+  fill: var(--night);
+  stroke: var(--ember);
+  stroke-width: 3;
+}
+.wick {
+  fill: none;
+  stroke: var(--light);
+  stroke-width: 3;
+  stroke-dasharray: 5 6;
+}
+
+/* THE FIRST PAGE */
+.first > .top + .row {
+  order: 0;
+}
+.first > :is(.top, .lit) {
+  order: -1;
+}
+.first > .lit {
+  height: clamp(150px, 100svh - 500px, var(--moon-high));
+}
+.first > .top:has(a, button) ~ .lit {
+  margin-top: -22px;
+}
+.first > .top + .row,
+.first > .in-the-night {
+  --field: var(--night);
+  color: var(--cream);
+  border-image: linear-gradient(var(--field), var(--field)) fill 0 / 0 / 0 100vw;
+  margin-top: -22px;
+}
+.first > .top + .row {
+  padding: 16px 0 0;
+}
+.first h1 {
+  font-size: clamp(2.6rem, 13.4vw, 4rem);
+  line-height: 1.06;
+}
+.first > .in-the-night {
+  position: relative;
+  gap: 14px;
+  padding: 14px 0 56px;
+  font-size: 1.5rem;
+  line-height: 1.35;
+}
+.first > .in-the-night::after {
+  content: '';
+  position: absolute;
+  inset: auto calc(50% - 50vw) -1px;
+  height: 27px;
+  border-radius: 62% 38% 0 0 / 100% 82% 0 0;
+  background: var(--ground);
+}
+.in-the-night > .big {
+  width: auto;
+  align-self: start;
+  padding-inline: 28px;
+  --edge: var(--light);
+}
+.in-the-night > .big.quiet {
+  color: var(--cream);
+}
+
+/* THE FIGURES, each in a round light. Grey has a letter there. */
+.edge,
+.body {
+  fill: currentColor;
+}
+.edge {
+  color: var(--rim, var(--ember));
+  --cut: var(--rim, var(--ember));
+}
+.edge.berry {
+  --rim: var(--berry);
+}
+.edge.red {
+  --rim: var(--red);
+}
+.body {
+  color: var(--night);
+}
+.drawn {
+  display: block;
+  width: 100%;
+  height: auto;
+  stroke: none;
+  fill: currentColor;
+}
+.face,
+.ball {
+  color: var(--night);
+  background: var(--moon);
+  --cut: var(--moon);
+}
+.lamplight {
+  background: var(--light);
+  --cut: var(--light);
+}
+.pink-light {
+  background: var(--pink);
+  --cut: var(--pink);
+}
+.face {
+  overflow: hidden;
+  width: 60px;
+  height: 60px;
+}
+.face.large {
+  width: 76px;
+  height: 76px;
+}
+.face.small-face {
+  width: 44px;
+  height: 44px;
+}
+/* From the waist up. */
+.face .drawn {
+  width: 150%;
+  align-self: start;
+  justify-self: center;
+  margin: 6% 0 0 -8%;
+}
+.ball {
+  border: 3px solid var(--edge);
+  gap: 0;
+}
+.ball > span {
+  flex: 0 1 30%;
+  margin: 0 -2px;
+}
+.dot {
+  background: var(--light);
+  border-color: var(--night);
+}

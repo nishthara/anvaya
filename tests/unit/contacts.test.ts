@@ -1,4 +1,4 @@
-import { readdirSync, readFileSync } from 'node:fs'
+import { existsSync, readdirSync, readFileSync } from 'node:fs'
 import { join } from 'node:path'
 import {
   callAddress,
@@ -91,6 +91,8 @@ describe('the words', () => {
   ]
   const languages = DESIGNS.flatMap((design) => {
     const folder = join(design, 'src/copy')
+    // The lamp has none of its own: its pages are grey's.
+    if (!existsSync(folder)) return []
     return readdirSync(folder).flatMap((file) => (/^[a-z]{2,3}\.ts$/.test(file) ? [join(folder, file)] : []))
   })
 

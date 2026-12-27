@@ -17,7 +17,6 @@ const LONG: Record<string, number> = {
   'family-week-safety.test.ts': 111,
   'home-stays-put.test.ts': 86,
   'family-week-own-time.test.ts': 82,
-  'lamp-beside.test.ts': 76, // Here, two beside each other.
   'a-letter-read-by-ai.test.ts': 59,
   'goes-online.test.ts': 58, // Here, two beside each other.
   'a-story-read-to-me.test.ts': 55,

@@ -31,9 +31,9 @@ In a language without capitals the big words are in heavy Anek, and just as big.
 
 - **Round** is a voice, or a person. A round button makes or plays sound, and nothing else is round.
 - **A pill** is a button with words. Gold does the thing. An outline is the other way.
-- **A curve to both edges** is ground. The gold ground at the bottom of a page is always "Ask".
+- **A curve to both edges** is ground. The gold pill in the bar at the bottom is always "Ask".
 - **A thread** joins what belongs together. A continuous one is time: you follow it back, turn after turn, and people stand on it. A dotted one leads to somebody who isn't there yet, or to another side.
-- There are no cards, no shadows and no boxes in boxes. A line or some room is enough.
+- What grey has on a card is a field of colour from edge to edge. There are no shadows.
 
 Between two things that belong together are 8 or 16 px, between two that don't 28, between parts 48. A button is at least 60 px high, and every other thing to press at least 48.
 
@@ -41,22 +41,15 @@ Between two things that belong together are 8 or 16 px, between two that don't 2
 
 They are the cast of the teaser, seen from the front row: black, in profile, with cuts that let the light through, joints you can see, and an orange rim on one side. They have one gesture each. They are never a likeness of a real person.
 
-Who looks like whom comes only from what you call somebody: Paati is a grandmother. If that says nothing, it is one of two who could be anybody. We never guess from a name.
+Who looks like whom comes from what you call somebody: Paati is a grandmother. Everybody else gets one of 36 figures who could be anybody, and always the same one. We never guess from a name. Whoever hasn't joined has a letter, and so has everybody on a quiet page. A child never looks like a grown-up.
 
 ## Where you are
 
-There is no bar of tabs. Home is a landscape: the newest thing in the light, then what is on its way, then a hill for each circle with its people on it. You walk to a circle, and back. "Ask" is under your thumb on both.
+The bar at the bottom is grey's. Home is a landscape: the newest thing in the light, then what else is new, then a hill for each circle with its people on it.
 
 ## How much room there is
 
-One thing fills the page: a voice, somebody, or what they wrote. The rest is one tap away.
-
-- **A phone**: the night above, the day below. What somebody asked is in the night, and the voice that answers is the first thing by day.
-- **From 720 px**: the night stands on the left and stays, and the day is read on the right. The title is large and right above whoever the page is about. They stand at the bottom of the night, as big as it allows. On a tablet all letters are larger too.
-- **From 1200 px**: what is opened from a timeline takes the place of the night, and the timeline stays where it was. The one that is open has the light.
-- **Letters of 24 px on 360**: the puppet leaves its room to the words. The lamp stays in reach of a thumb, however long the question is.
-
-A letter is written so large that it fills its page. What can be done with it is said quietly at the end.
+The night and the ground reach both edges of any screen. What is read and pressed stands in one column in the middle. On a short phone the moon is smaller, so that the button is in sight.
 
 ## How it moves
 

@@ -1,333 +1,214 @@
-*,
-*::before,
-*::after {
-  box-sizing: border-box;
-  margin: 0;
-}
+/* The shapes of grey's kit, as the lamp has them. */
 html {
-  background: var(--paper);
-  -webkit-text-size-adjust: 100%;
-  text-size-adjust: 100%;
+  overflow-x: clip;
 }
 body {
-  color: var(--night);
-  font: 400 var(--body) / 1.45 var(--read);
-  text-wrap: pretty;
-  overflow-wrap: break-word;
+  font-size: 1.25rem;
+}
+.small,
+.card.help > p {
+  font-size: 1.125rem;
 }
 h1,
-h2,
-.sign {
-  font: 600 var(--name) / 1.2 var(--sign);
-  text-wrap: balance;
+.childs h1 {
+  font: 400 clamp(2.1rem, 11.5vw, 3.2rem) / 1.12 var(--loud);
+  letter-spacing: 0;
 }
-h1:focus {
-  outline: none;
-}
-.shout {
-  text-wrap: balance;
-  font: 400 var(--shout) / 1.06 var(--loud);
-  text-transform: uppercase;
-}
-.title {
-  text-wrap: balance;
-  font: 400 var(--title) / 1.12 var(--loud);
-  text-transform: uppercase;
-}
-:lang(ta) :is(.shout, .title),
-:lang(hi) :is(.shout, .title),
-:lang(te) :is(.shout, .title) {
+html:not(:lang(en)) h1 {
+  font-size: 2rem;
   font-weight: 800;
   line-height: 1.3;
 }
-.small {
-  font-size: var(--small);
+h2,
+.card > b,
+.lines b,
+.people b,
+.planet .name {
+  font-family: var(--sign);
+  font-weight: 600;
 }
-.soft {
-  color: var(--soft);
+h2 {
+  font-size: 1.75rem;
+  line-height: 1.2;
 }
-.night .soft {
-  color: var(--sand);
-}
-.large {
-  font-size: var(--large);
-  line-height: 1.35;
-}
-/* Whatever somebody wrote, also one word that is wider than the phone. */
-.written {
-  overflow-wrap: anywhere;
-}
-ul,
-ol {
-  list-style: none;
-  padding: 0;
-}
-a {
-  color: inherit;
-  text-underline-offset: 0.2em;
-}
-button,
-input,
-select,
-textarea {
-  font: inherit;
-  color: inherit;
-}
-button {
-  background: none;
-  border: 0;
-  padding: 0;
-  cursor: pointer;
-}
-/* Only there to switch everything in it off. What is in it stands as if it weren't there. */
-fieldset {
-  display: contents;
-}
-fieldset > :not(.press, .word, .light, .choice) {
-  width: 100%;
-}
-svg {
-  display: block;
-  fill: currentColor;
-}
-:focus-visible {
-  outline: 4px solid var(--berry);
-  outline-offset: 4px;
-}
-.night :focus-visible {
-  outline-color: var(--paper);
-}
-.night .on-paper :focus-visible {
-  outline-color: var(--berry);
+.lines b {
+  font-size: 1.375rem;
 }
 
-.stack {
-  display: grid;
-  gap: var(--apart);
-  justify-items: start;
-}
-.stack.roomy {
-  gap: var(--far);
-}
-.stack.tight {
-  gap: 4px;
-}
-.stack > :is(form, section, ol, ul, .stack, .wide) {
-  width: 100%;
-}
-.row {
-  display: flex;
-  align-items: center;
-  gap: var(--apart);
-}
-.grow {
-  flex: 1;
-  min-width: 0;
-}
-[role='alert']:empty,
-[role='status']:empty {
-  display: none;
-}
-
-/* What is pressed. The light is the one thing to do next, and everything else is only drawn. */
-.press {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  gap: 12px;
-  min-height: var(--press);
-  padding: 10px 28px;
-  border: var(--line) solid var(--night);
-  border-radius: 999px;
-  background: var(--light);
-  color: var(--night);
+/* WHAT IS PRESSED */
+.big {
+  border: 3px solid var(--edge);
   font: 600 1.375rem/1.2 var(--sign);
-  text-align: center;
-  text-decoration: none;
-  transition: background var(--quick);
 }
-.press.other {
-  background: none;
+.big.quiet,
+.big.on-strong {
+  border: 3px solid var(--edge);
 }
-.press:active {
-  background: var(--moon);
-}
-.press:is(:disabled, [aria-disabled='true']) {
+.big:is(:disabled, [aria-disabled='true']) {
   background: none;
   border-color: var(--soft);
-  color: var(--soft);
-  cursor: default;
 }
-.press svg {
-  width: 28px;
-  flex: none;
+.chip {
+  border-width: 3px;
+  font: 600 1.25rem/1.2 var(--sign);
 }
-.night .press {
-  border-color: var(--light);
+.chip[aria-pressed='true'] {
+  background: var(--night);
+  color: var(--ground);
+  border-color: var(--night);
 }
-.night .press.other {
-  color: var(--paper);
-}
-.night .press.other:active {
-  color: var(--night);
-}
-.word {
-  display: inline-flex;
-  align-items: center;
-  min-height: 48px;
-  font-weight: 500;
-  text-align: start;
-  text-decoration: underline;
+.plain {
+  color: var(--ink);
   text-decoration-thickness: 2px;
-  text-underline-offset: 0.25em;
 }
-
-/* A round light. A voice is in it. */
-.light {
-  display: grid;
-  place-items: center;
-  flex: none;
+.play,
+.round {
+  border: 3px solid var(--edge);
+}
+.play {
   width: 72px;
   height: 72px;
-  border-radius: 50%;
-  border: var(--line) solid var(--night);
-  background: var(--light);
-  color: var(--night);
-  transition: background var(--quick);
 }
-.light svg {
-  width: 50%;
+.play svg {
+  width: 34px;
+  height: 34px;
+  fill: currentColor;
 }
-.light.others {
-  background: var(--other-light);
-}
-.night .light {
-  border-color: var(--light);
-}
-.light.lamp {
-  width: var(--lamp);
-  height: var(--lamp);
+.round {
   border-width: 4px;
+  box-shadow: none;
 }
-.light.lamp svg {
-  width: 44%;
+.round.listening {
+  box-shadow:
+    0 0 0 14px var(--sand),
+    0 0 0 28px var(--sunk);
 }
-.light:active {
-  background: var(--moon);
-}
-/* A finger leaves no hover behind. */
-@media (hover: hover) {
-  .press:hover,
-  .light:hover {
-    background: var(--moon);
-  }
-  .night .press.other:hover {
-    color: var(--night);
-  }
-}
-
-/* Something to fill in. */
 .field {
-  display: block;
-  width: 100%;
-  min-height: 60px;
-  padding: 12px 16px;
-  border: var(--line) solid var(--night);
+  border: 3px solid var(--edge);
   border-radius: 6px;
-  background: var(--white);
+  background-color: var(--white);
+  color: var(--night);
+  font: 400 1.25rem/1.45 var(--font);
 }
-textarea.field {
-  min-height: 8.5em;
-  resize: vertical;
-}
-.asked {
-  display: grid;
-  gap: 6px;
-  width: 100%;
-}
-.asked > span:first-child {
-  font: 600 1.375rem/1.3 var(--sign);
-}
-
-/* One of a few. */
-.choices {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 12px;
-}
-.choice {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  gap: 10px;
-  min-height: 56px;
-  padding: 8px 22px;
-  border: var(--line) solid var(--night);
+.call {
+  border-width: 3px;
   border-radius: 999px;
-  font: 600 1.3125rem/1.2 var(--sign);
 }
-.choice svg {
-  width: 26px;
+.ways button {
+  border: 3px solid var(--edge);
+  border-radius: 999px;
+  background: none;
+  font: 600 1.25rem/1.2 var(--sign);
 }
-.choice:disabled {
-  border-color: var(--soft);
-  color: var(--soft);
-  cursor: default;
+.ways.four button {
+  border-radius: 6px;
+  font-size: 1.125rem;
 }
-.choice[aria-pressed='true'] {
+.ways button[aria-pressed='true'] {
   background: var(--night);
-  color: var(--paper);
+  color: var(--ground);
 }
 
-/* What has to be understood: no picture, no colour that shouts, and no other way out than its own words. */
-.plainly {
-  display: grid;
-  gap: var(--apart);
-  justify-items: start;
-  width: 100%;
-  padding: 24px 0;
-  border-block: var(--line) solid var(--night);
+/* FIELDS OF COLOUR instead of cards. */
+/* From one edge of the page to the other. It takes no room, and nothing scrolls sideways for it. */
+.page > .card,
+.page > .book {
+  border-image: linear-gradient(var(--field), var(--field)) fill 0 / 0 / 0 100vw;
+}
+.page > .card,
+.page > .book {
+  --field: var(--raised);
+  border-radius: 0;
+  padding-inline: 0;
+  padding-block: 24px;
+}
+.page > .card.strong,
+.page > .book {
+  --field: var(--light);
+}
+.page > .card.outlined {
+  --field: var(--ground);
+  border-block: 3px solid var(--edge);
+  border-inline: 0;
+  border-image: none;
+}
+.page > .book + .book {
+  --field: var(--ember);
+  background: var(--ember);
+}
+.card.strong h2 {
+  font: 400 2rem/1.15 var(--loud);
+}
+.card.outlined {
+  border: 3px solid var(--edge);
+}
+.lines > li {
+  border-top: 3px solid var(--edge);
+}
+.option[aria-checked='true'],
+.option[aria-pressed='true'] {
+  box-shadow: inset 0 0 0 2px var(--night);
 }
 
-.in-place {
-  display: contents;
+/* THE BAR */
+.bar {
+  background: var(--night);
+  color: var(--cream);
+  border-top: 0;
 }
-.in-place > :is(.fold, .stack) {
-  width: 100%;
+.bar a {
+  font: 500 1.125rem/1.2 var(--sign);
 }
-/* Also for whoever wants nothing to move: it only appears. */
-.not-yet {
-  visibility: hidden;
-  animation: be-there 0s 2s forwards !important;
+.bar .ask {
+  color: var(--night);
+  font-weight: 600;
 }
-@keyframes be-there {
-  to {
-    visibility: visible;
-  }
+.bar :focus-visible {
+  outline-color: var(--cream);
+  outline-offset: -3px;
 }
-
-.fold > summary {
-  min-height: 48px;
-  display: inline-flex;
-  align-items: center;
-  font-weight: 500;
-  text-decoration: underline;
-  text-underline-offset: 0.25em;
-  cursor: pointer;
+.has-come button {
+  color: var(--ink);
+  border-width: 3px;
 }
-
-@media (prefers-reduced-motion: reduce) {
-  *,
-  *::before,
-  *::after {
-    animation: none !important;
-    transition: none !important;
-  }
+.has-come :focus-visible {
+  outline-color: var(--berry);
 }
-.choices.centred {
-  justify-content: center;
+.tick-box {
+  border: 3px solid var(--edge);
 }
 select.field {
+  background-image: url('/arrow.svg');
+}
+.steps {
+  counter-reset: step;
+  display: grid;
+  gap: 26px;
+}
+.steps li {
+  overflow-wrap: anywhere;
+  counter-increment: step;
+  display: grid;
+  grid-template-columns: 2.6rem 1fr;
+  gap: 16px;
+  align-items: center;
+  font-size: 1.5rem;
   line-height: 1.3;
-  height: calc(1.3em + 36px);
+}
+.steps li::before {
+  content: counter(step);
+  color: var(--berry);
+  font: 400 4.2rem/1 var(--loud);
+}
+/* Cut out, not drawn with a line. */
+svg.cut-out {
+  fill: currentColor;
+  stroke: none;
+}
+
+/* "Yesterday" has to fit beside the card. */
+@media (min-width: 380px) {
+  .entry {
+    grid-template-columns: 4.4rem minmax(0, 1fr);
+  }
 }
