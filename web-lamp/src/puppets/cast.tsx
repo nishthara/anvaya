@@ -1,7 +1,7 @@
 import type { ReactNode } from 'react'
-import { Arm, at, cut, EYE, GLASSES, Hairline, HEAD, Holes, Line } from './head'
-
-const FEET = <path d="M-13-8H-1V-4L9-2V0H-13ZM6-8H18V-4L28-2V0H6Z" />
+import { drawAnybody } from './anybody'
+import type { Anybody } from './anybody'
+import { Arm, at, cut, EYE, FEET, GLASSES, Hairline, HEAD, Holes, Line } from './head'
 
 const grandfather = (
   <>
@@ -175,69 +175,19 @@ const child = (
   </>
 )
 
-/** Somebody of whom we know nothing but a name. Neither a he nor a she. */
-const young = (
-  <>
-    {FEET}
-    <path d="M-12-82H4L2-6H-13ZM4-82H20L18-6H6Z" />
-    <path d="M-17-158Q4-165 20-156L22-122L26-62Q4-55-24-62L-22-122Q-26-150-17-158Z" />
-    <Holes d="M-19-68Q4-61 22-68" />
-    <Line d="M8-156L9-118" width={1.6} />
-    {at(
-      5,
-      -160,
-      <>
-        {HEAD}
-        <path d="M22-41Q28-55 13-56Q7-64-4-60Q-15-64-20-54Q-31-50-28-39Q-34-30-26-23Q-26-13-15-13Q-11-20-10-27Q-6-38 4-42Q14-45 22-41Z" />
-        <Hairline d="M18-40Q8-44 0-38Q-8-31-10-20" />
-        {EYE}
-      </>,
-    )}
-    <Line d="M-24-148L18-84" width={2.4} />
-    <path d="M10-92L34-88L30-58L6-62Z" />
-    <Line d="M12-78L30-75" />
-    <Arm d="M-12-146L-28-116L-16-88" joints={[[-28, -116]]} />
-    <Arm
-      d="M14-146L40-132L50-162"
-      joints={[
-        [14, -146],
-        [40, -132],
-      ]}
-    />
-    <path d="M42-184h13v26h-13z" />
-  </>
-)
-
-const wrapped = (
-  <>
-    {FEET}
-    <path d="M-10-60H18L20-6H-14Z" />
-    <path d="M-16-156Q6-164 22-152Q38-120 34-52L14-40L-34-50Q-34-130-16-156Z" />
-    <Holes d="M-29-58L13-49L29-59" />
-    <Line d="M20-150Q0-120-24-104" />
-    <Line d="M24-138Q6-104-26-84" width={1.6} />
-    {at(
-      6,
-      -158,
-      <>
-        {HEAD}
-        <path d="M19-40Q8-58-8-55Q-24-50-23-28Q-22-20-12-20Q-10-36 4-43Q12-46 19-40Z" />
-        <Hairline d="M18-42Q8-47-2-40Q-9-32-11-20" />
-        {EYE}
-      </>,
-    )}
-    <Arm d="M16-122L38-104L30-92" joints={[[38, -104]]} />
-  </>
-)
-
 /** `tall` is where the head ends, for whatever stands beside it. */
-export const CAST = {
+const CAST = {
   grandfather: { drawn: grandfather, tall: 206 },
   grandmother: { drawn: grandmother, tall: 188 },
   father: { drawn: father, tall: 222 },
   mother: { drawn: mother, tall: 216 },
   child: { drawn: child, tall: 170 },
-  young: { drawn: young, tall: 220 },
-  wrapped: { drawn: wrapped, tall: 216 },
-} satisfies Record<string, { drawn: ReactNode; tall: number }>
-export type Figure = keyof typeof CAST
+}
+export type Known = keyof typeof CAST
+export type Figure = Known | Anybody
+
+/** The highest of them, with a cap or a knot. */
+const TALL = 226
+
+export const drawingOf = (figure: Figure): { drawn: ReactNode; tall: number } =>
+  typeof figure === 'string' ? CAST[figure] : { drawn: drawAnybody(figure), tall: TALL }

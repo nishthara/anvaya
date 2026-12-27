@@ -175,11 +175,11 @@ function People({ page, flow }: PeopleProps) {
   )
 }
 
-function Somebody({ one: { name, callName, joined, tag, pictureId }, isMe }: { one: Member; isMe: boolean }) {
+function Somebody({ one: { id, name, callName, joined, tag, pictureId }, isMe }: { one: Member; isMe: boolean }) {
   const copy = useWords()
   return (
     <>
-      <Face name={callName ?? name} picture={pictureId} size="large" />
+      <Face who={joined ? { id, callName } : undefined} name={callName ?? name} picture={pictureId} size="large" />
       <b>{callName ?? name}</b>
       <span className="soft">{isMe ? copy.circle.you : !joined && copy.circle.notJoined}</span>
       {tag && <span className="soft">{tagOf(tag, copy)}</span>}

@@ -1,4 +1,4 @@
-import type { MediaId } from '@anvaya/shared'
+import type { ChildId, MediaId, Member, PersonId } from '@anvaya/shared'
 import { useFace } from '../../../web/src/flows'
 
 /** The first letter as somebody reads it. In Tamil and Hindi that is more than one character. */
@@ -7,8 +7,18 @@ export function initialOf(name: string): string {
   return first?.segment.toUpperCase() ?? ''
 }
 
-interface FaceProps {
+/** Who it is, for a design that draws somebody. */
+export type Who = Pick<Member, 'id' | 'callName'>
+/** Nobody yet for whoever hasn't joined: their id may still change. */
+export function whoJoined(members: (Who & Pick<Member, 'joined'>)[], personId: PersonId): Who | undefined {
+  return members.find(({ id, joined }) => id === personId && joined)
+}
+
+export interface FaceProps {
   name: string
+  /** Not shown here. A design may draw the same figure for them on every page. */
+  who?: Who | undefined
+  childId?: ChildId
   /** From `pictureIn`, or of somebody in a circle. Without one, the letter stays. */
   picture?: MediaId | null | undefined
   size?: 'large' | 'small-face' | '' | undefined

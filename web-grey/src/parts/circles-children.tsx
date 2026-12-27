@@ -21,7 +21,7 @@ export function CirclesChildren({ circle, items, me }: { circle: Circle; items: 
             {items.map(({ id, name, parents }) => (
               <li key={id}>
                 <ToTheirPage isMine={parents.some(({ personId }) => personId === me)} childId={id} circleId={circle.id}>
-                  <Face name={name} size="large" />
+                  <Face childId={id} name={name} size="large" />
                   <b>{name}</b>
                   {parents.length > 0 && (
                     <span className="soft">{copy.circle.childWith({ parents: parents.map(callOf) })}</span>

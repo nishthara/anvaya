@@ -1,7 +1,7 @@
-/* Everything on every page is made of these, the first page too. DESIGN.md says what each one is for. */
+/* Every colour, letter and corner. DESIGN.md says what each one is for. The names from --ground on are those of grey. */
 @font-face {
-  font-family: Anton;
-  src: url('./fonts/anton.woff2') format('woff2');
+  font-family: 'Anvaya Capitals';
+  src: url('./fonts/anvaya-capitals.woff2') format('woff2');
   font-display: swap;
 }
 @font-face {
@@ -39,58 +39,34 @@
   unicode-range: U+0951-0952, U+0964-0965, U+0C00-0C7F, U+1CDA, U+1CF2, U+200C-200D, U+25CC;
 }
 
-:root {
-  /* the light */
+:root,
+[data-theme='paper'] {
+  --font: Anek, 'Noto Sans', system-ui, sans-serif;
+  --loud: 'Anvaya Capitals', Anek, Impact, sans-serif;
+  --sign: Oswald, Anek, 'Arial Narrow', sans-serif;
+  --night: #0a0b1a;
+  --sky: #191642;
   --moon: #ffe3b0;
   --crater: #f7d08f;
   --light: #ffc065;
-  --other-light: #e7a3dc;
   --ember: #ff8a4c;
-  /* the night, from far away to near */
-  --night: #0a0b1a;
-  --sky: #191642;
   --plum: #4a1238;
   --berry: #8a2f56;
-  /* the day */
-  --paper: #fff1d9;
-  --sand: #f6d9b4;
-  --soft: #6a3a4c;
-  --white: #fffaf1;
-  /* what stands behind a show, and the folds of its curtains */
-  --glow: #fff1cf;
-  --afar: #dba06a;
-  --drape-fold: #b52c25;
-  --red-fold: #ea544b;
-  --ember-fold: #f67f41;
-  --other-fold: #df97d3;
-  /* only for recording, and for what can't be undone */
   --red: #e2433a;
-  --red-words: #a82218;
-
-  /* A few big words, names and buttons, and everything that is read. */
-  --loud: Anton, Anek, Impact, 'Arial Narrow Bold', sans-serif;
-  --sign: Oswald, Anek, 'Arial Narrow', sans-serif;
-  --read: Anek, 'Noto Sans', 'Noto Sans Tamil', 'Noto Sans Devanagari', 'Noto Sans Telugu', system-ui, sans-serif;
-
-  --small: 1.125rem;
-  --body: 1.3125rem;
-  --large: 1.625rem;
-  --name: 1.75rem;
-  /* In a pane as wide as `100cqi`: big, and never so big that a long word breaks. */
-  --title: min(max(2rem, 10.6cqi), 4rem, 17cqi);
-  --shout: min(max(2.9rem, 17.6cqi), 6.5rem, 24cqi, 12svh);
-
-  --near: 8px;
-  --apart: 16px;
-  --far: 28px;
-  --part: 48px;
-  --side: clamp(20px, 6vw, 32px);
-  --wide: 40rem;
-
-  --line: 3px;
-  --press: 60px;
-  /* The one voice of a page. It fills a phone, and leaves room for the words under it. */
-  --lamp: clamp(124px, min(52vw, 29svh), 260px);
-  --quick: 160ms ease-out;
-  --breath: 2.4s ease-in-out infinite;
+  --pink: #e7a3dc;
+  --white: #fffaf1;
+  --cream: #fff1d9;
+  --sand: #f6d9b4;
+  /* In a field, which is light on every page. */
+  --hint: #6a3a4c;
+  --ground: #fff1d9;
+  --raised: #f6d9b4;
+  --sunk: #ffe3b0;
+  --line: #d9a77a;
+  --edge: #0a0b1a;
+  --ink: #0a0b1a;
+  --soft: #6a3a4c;
+  --strong: #ffc065;
+  --on-strong: #0a0b1a;
+  --corner: 6px;
 }

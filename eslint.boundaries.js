@@ -37,11 +37,11 @@ export const boundaries = [
     'The interface talks to the backend over HTTP, through web/src/api/client.',
   ]),
   rule(['web-grey/src/**/*.{ts,tsx}'], onlyPackages('@anvaya/shared', 'react', 'react-dom/client'), [
-    '(?:\\.\\./)+(?:api/|shared/|web/src/(?!flows(?:/say|/same-words)?$))',
+    '(?:\\.\\./)+(?:api/|shared/|web-lamp/|web/src/(?!flows(?:/say|/same-words)?$))',
     'A design has only looks and words. What it does comes from web/src/flows.',
   ]),
   rule(['web-lamp/src/**/*.{ts,tsx}'], onlyPackages('@anvaya/shared', 'react', 'react-dom/client'), [
-    '(?:\\.\\./)+(?:api/|shared/|web/src/(?!flows(?:/say)?$)|web-grey/src/(?!(?:copy/en|copy/about|dates|languages|ring|router)$))',
-    'A design has only looks. What it does comes from web/src/flows, and the words it shares are those of web-grey.',
+    '(?:\\.\\./)+(?:api/|shared/|web/src/(?!flows(?:/say)?$)|web-grey/src/main$)',
+    'A design has only looks. What it does comes from web/src/flows, and its pages are those of web-grey.',
   ]),
 ]

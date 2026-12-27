@@ -161,11 +161,11 @@ function ToLetters() {
   )
 }
 
-function ToMe({ me: { name, pictureId } }: Pick<Home, 'me'>) {
+function ToMe({ me: { id, name, pictureId } }: Pick<Home, 'me'>) {
   const copy = useWords()
   return (
     <Link to="/me" aria-label={copy.me.open} data-step="me.open">
-      <Face name={name} picture={pictureId} />
+      <Face who={{ id, callName: null }} name={name} picture={pictureId} />
     </Link>
   )
 }

@@ -70,6 +70,24 @@ describe('a release follows online.json', () => {
     SLOW,
   )
 
+  it(
+    'takes the lamp online only when every browser test was played in it',
+    async () => {
+      const without = (lamp?: string) => ({
+        needs: { regression: { result: 'success' as const, outputs: { tests: '4321', ...(lamp && { lamp }) } } },
+      })
+      await chooses('lamp', 'teaser')
+      for (const lamp of ['failure', 'skipped', undefined]) {
+        const { isRed, changes, summary } = await release(without(lamp), LAST())
+        expect([isRed, changes], lamp).toEqual([true, []])
+        expect(summary).toMatch(/didn’t.*\n\n- Every browser test, played in the design that goes online/)
+      }
+      await chooses('app', 'teaser')
+      expect((await release(without(), LAST())).isRed).toBe(false)
+    },
+    SLOW,
+  )
+
   it.each([
     ['grey', 'design', /“grey”.*app or lamp/],
     ['app', 'neither', /teaser or design/],

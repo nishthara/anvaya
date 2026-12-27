@@ -1,8 +1,11 @@
 import type { PersonId } from '@anvaya/shared'
 import { expect, it } from 'vitest'
-import { figureFrom, figureOf } from '../../web-lamp/src/puppets/who'
+import { lookOf } from '../../web-lamp/src/puppets/who'
+import { isQuiet } from '../../web-lamp/src/quiet'
 
-const who = (callName: string | null, id = 'a') => figureOf({ id, callName })
+const who = (callName: string | null, id = 'a') => lookOf({ id: id as PersonId, callName }).figure
+const people = Array.from({ length: 1000 }, (_, n) => `person-${String(n)}`)
+const isAnybody = { head: expect.any(String) as string, body: expect.any(String) as string }
 
 it.each([
   ['Appa', 'father'],
@@ -16,27 +19,33 @@ it.each([
   expect(who(callName)).toBe(figure)
 })
 
-it('never guesses from a name', () => {
-  for (const name of ['Arjun', 'Lakshmi', 'Raman']) {
-    expect(['young', 'wrapped']).toContain(figureOf({ id: name, callName: null }))
-    expect(['young', 'wrapped']).toContain(who(name))
-  }
-})
-
-it('never guesses from a word that means different people in different families', () => {
+it('never guesses from a name, or from a word that means different people in different families', () => {
   // A grandfather in Hindi, and an elder brother in Bengali.
-  expect(['young', 'wrapped']).toContain(who('Dada'))
+  for (const callName of [null, 'Arjun', 'Lakshmi', 'Dada']) expect(who(callName)).toEqual(isAnybody)
 })
 
-it('keeps the same figure for the same person', () => {
-  expect(new Set([1, 2, 3].map(() => who(null, 'somebody')))).toHaveProperty('size', 1)
-  expect(new Set(['a', 'b', 'c', 'd'].map((id) => who(null, id)))).toEqual(new Set(['young', 'wrapped']))
+it('draws the same person the same way, whenever it is asked', () => {
+  expect(who(null, 'somebody')).toEqual(who(null, 'somebody'))
 })
 
-it('never guesses from the name that news says of somebody whom they call nothing', () => {
-  const rao = { personId: 'a' as PersonId, name: 'Papa Rao' }
-  const isNobody = expect.toSatisfy((figure: string) => ['young', 'wrapped'].includes(figure)) as unknown
-  expect(figureFrom([{ id: rao.personId, callName: null }], rao)).toEqual(isNobody)
-  expect(figureFrom([], rao)).toEqual(isNobody)
-  expect(figureFrom([{ id: rao.personId, callName: 'Appa' }], rao)).toBe('father')
+it('draws people in many ways, each about as often, and never as a child', () => {
+  const often = new Map<string, number>()
+  for (const id of people) {
+    expect(who(null, id)).toEqual(isAnybody)
+    const figure = Object.values(who(null, id)).join(' ')
+    often.set(figure, (often.get(figure) ?? 0) + 1)
+  }
+  expect(often.size).toBe(60)
+  expect(Math.max(...often.values())).toBeLessThan(40)
+})
+
+it.each(['/circles/a/care', '/report?kind=turn', '/admin', '/me/close', '/circles/a/delete', '/me/voice'])(
+  'draws nobody on %s',
+  (address) => {
+    expect(isQuiet(address)).toBe(true)
+  },
+)
+
+it.each(['/', '/circles/a', '/threads/a/tell', '/talk', '/children/a'])('draws people on %s', (address) => {
+  expect(isQuiet(address)).toBe(false)
 })

@@ -56,3 +56,5 @@ export const Line = ({ d, width = 2 }: { d: string; width?: number }) => (
 
 /** Where the hair begins. */
 export const Hairline = ({ d }: { d: string }) => <Line d={d} width={1.6} />
+
+export const FEET = <path d="M-13-8H-1V-4L9-2V0H-13ZM6-8H18V-4L28-2V0H6Z" />

@@ -219,6 +219,7 @@ jobs:
           LAST_COMMIT: ${{ needs.begin.outputs.last-commit }}
           REGRESSION: ${{ needs.regression.result }}
           TESTS: ${{ needs.regression.outputs.tests }}
+          LAMP: ${{ needs.regression.outputs.lamp }}
           DESIGN: ${{ needs.design.result }}
           COMPATIBLE: ${{ needs.compatible.result }}
           LIVE: ${{ needs.live-test.result }}

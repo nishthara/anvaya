@@ -1,7 +1,7 @@
 name: In a real browser
 
-# The tests that only a real Chrome can run. The full regression and so a release play every one of them from here, and a
-# pull request those of grey. It may be anybody's code, so it gets no secret and nothing live. A merge doesn't wait for it
+# The tests that only a real Chrome can run. The full regression and so a release play every one of them from here, in grey
+# and once more in the lamp. A pull request plays grey, and the lamp where it has pages of its own. It may be anybody's code, so it gets no secret and nothing live. A merge doesn't wait for it
 # yet. Before it ever does, "paths-ignore" has to go, or a change to our texts would wait for ever.
 on:
   pull_request:
@@ -10,15 +10,19 @@ on:
   workflow_call:
     inputs:
       every:
-        description: Also those of the other designs
+        description: Also what a pull request leaves out or plays elsewhere
         type: boolean
         default: false
+      design:
+        description: The folder of the design they open. Empty is grey
+        type: string
+        default: ''
 
 permissions:
   contents: read
 
 concurrency:
-  group: browser-${{ github.event.pull_request.number || github.run_id }}
+  group: browser-${{ inputs.design }}-${{ github.event.pull_request.number || github.run_id }}
   cancel-in-progress: true
 
 jobs:
@@ -60,18 +64,59 @@ jobs:
         # Named, because then bash also notices when the first of two commands fails.
         shell: bash
         env:
-          # What may go online is among the checks of every pull request already.
-          LEAVE_OUT: ${{ !inputs.every && 'tests/browser/{lamp-*,goes-online}.test.ts' || '' }}
+          DESIGN: ${{ inputs.design || 'web-grey' }}
+          # In the lamp, those that show no design or say themselves which. In grey, those of the lamp. What may go online is
+          # among the checks of every pull request already.
+          LEAVE_OUT: tests/browser/${{ inputs.design && '{chrome-dies,goes-online,in-her-language-grey,integrate-*,languages,live-screens,passkeys,teaser-demos}' || inputs.every && 'lamp-*' || '{lamp-*,goes-online}' }}.test.ts
           LEFT: ${{ runner.temp }}/left
           PHOTOS: ${{ runner.temp }}/left/photos
         run: |
           mkdir -p "$LEFT"
-          npm run test:browser -- --shard=${{ matrix.part }}/4 ${LEAVE_OUT:+--exclude "$LEAVE_OUT"} 2>&1 | tee "$LEFT/log.txt"
+          npm run test:browser -- --shard=${{ matrix.part }}/4 --exclude "$LEAVE_OUT" 2>&1 | tee "$LEFT/log.txt"
       # Everybody in them is made up.
       - uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7.0.1
         if: failure()
         with:
-          name: browser-${{ matrix.part }}
+          name: ${{ inputs.design || 'browser' }}-${{ matrix.part }}
+          path: ${{ runner.temp }}/left
+          retention-days: 4
+          if-no-files-found: ignore
+          overwrite: true
+
+  # Its first page, home, a child's shelf, faces and puppets. Its other pages are grey's in other colours: the full regression
+  # plays those. None of these makes a film.
+  lamp:
+    name: the lamp's own pages in a real browser
+    if: ${{ !inputs.every }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 14
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6.1.0
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38 # v6.5.0
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+      - run: npm ci --ignore-scripts
+      - name: Play them
+        timeout-minutes: 10
+        # Named, because then bash also notices when the first of two commands fails.
+        shell: bash
+        env:
+          DESIGN: web-lamp
+          LEFT: ${{ runner.temp }}/left
+          PHOTOS: ${{ runner.temp }}/left/photos
+        run: |
+          mkdir -p "$LEFT"
+          npm run test:browser -- tests/browser/lamp- tests/browser/home- tests/browser/labels-say-their-language \
+            tests/browser/a-childs-shelf tests/browser/in-a-childs-hand tests/browser/a-face tests/browser/puppets \
+            2>&1 | tee "$LEFT/log.txt"
+      # Everybody in them is made up.
+      - uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7.0.1
+        if: failure()
+        with:
+          name: browser-lamp
           path: ${{ runner.temp }}/left
           retention-days: 4
           if-no-files-found: ignore

@@ -1,278 +1,233 @@
-import type { Circle, Named, NewsItem } from '@anvaya/shared'
-import { useHome, useWhoseChild } from '../../../web/src/flows'
-import type { Home } from '../../../web/src/flows'
-import { onRing } from '../../../web-grey/src/ring'
+import type { Circle, Named } from '@anvaya/shared'
+import { nameIn, useHome, useSomebodyNew } from '../../../web/src/flows'
+import type { Home, NewThing, WhatsNew } from '../../../web/src/flows'
+import type { Gone } from '../../../web-grey/src/as-opened'
+import { useLanguage, useWords } from '../../../web-grey/src/copy'
+import { onDay } from '../../../web-grey/src/dates'
+import { CameLater } from '../../../web-grey/src/parts/came-later'
+import { HasCome } from '../../../web-grey/src/parts/has-come'
+import { useAsOpened } from '../../../web-grey/src/parts/keeps-shape'
+import { NotNow } from '../../../web-grey/src/parts/page'
+import { ParentRequestsOf, useRequests } from '../../../web-grey/src/parts/parent-requests'
+import type { Requests } from '../../../web-grey/src/parts/parent-requests'
+import { SomebodyNew } from '../../../web-grey/src/parts/somebody-new'
+import { StartCircle } from '../../../web-grey/src/parts/start-circle'
+import { ToTalking } from '../../../web-grey/src/parts/to-talking'
+import { useWhose, WhoseQuestions } from '../../../web-grey/src/parts/whose-question'
+import type { Whose } from '../../../web-grey/src/parts/whose-question'
 import { Link } from '../../../web-grey/src/router'
-import { useWords } from '../copy'
-import type { Said } from '../copy'
-import { Envelopes, ToLetters } from '../parts/envelopes'
-import { NeedHelp } from '../parts/help'
-import { Icon } from '../parts/icons'
-import { Lit, Stars } from '../parts/lit'
-import { NotNow, Page, Top, useTitle } from '../parts/page'
-import { OpenedAgain } from '../parts/opened-again'
-import { ParentRequests } from '../parts/parent-requests'
-import { NewPeople } from '../parts/somebody-new'
-import { StartCircle } from '../parts/start-circle'
-import { WhoseQuestions } from '../parts/whose-question'
-import { CAST } from '../puppets/cast'
-import type { Figure } from '../puppets/cast'
-import { OnStage, Puppet } from '../puppets/puppet'
-import { figureFrom, figureOf } from '../puppets/who'
+import { newLine } from '../../../web-grey/src/whats-new'
+import type { NewLine } from '../../../web-grey/src/whats-new'
+import { Face } from '../parts/face'
+import { Hills } from '../parts/hills'
+import { QuietNight } from '../parts/lit'
+import { Page } from '../parts/page'
+import { itsPlace, OnTheStage } from '../parts/stage'
 import { FirstScreen } from './first'
 
+/** What it offers, and in which order, is as in grey's home. Only the newest thing and the circles look different. */
 export function HomeScreen() {
   const [state, flow] = useHome()
-  const whose = useWhoseChild()
-  const [{ show: whoseShow }, whoseFlow] = whose
-  const again = () => {
-    void flow.open()
-    void whoseFlow.open()
-  }
+  const newPeople = useSomebodyNew()
+  const whose = useWhose()
+  const requests = useRequests()
+  // Whoever was signed out is asked about them only now.
+  const again = () => void Promise.all([flow, newPeople[1], whose.asked[1], requests.asked[1]].map((one) => one.open()))
   if (state.show === 'signed_out') return <FirstScreen done={again} />
-  // Both together, so that no question pushes in under a finger.
-  if (state.show === 'ready' && whoseShow === 'loading') return <NotNow show="loading" again={again} />
   if (state.show !== 'ready') return <NotNow show={state.show} again={again} />
-  const { circles, news, envelopes, parentRequests } = state.data
-  const isEmpty = [circles, news, envelopes, parentRequests].every(({ length }) => length === 0)
-  return isEmpty ? (
-    <Beginning home={state.data} again={again} />
-  ) : (
-    <Landscape home={state.data} whose={whose} again={again} />
-  )
+  // Or it would push everything down under a finger, and an answer can't be changed.
+  if (whose.isLoading || requests.isLoading) return <NotNow show="loading" again={again} />
+  return <AsOpened now={state.data} flow={flow} newPeople={newPeople} whose={whose} requests={requests} />
 }
 
-/** For somebody who has just come, and belongs nowhere yet. */
-function Beginning({ home, again }: { home: Home; again: () => void }) {
+interface Props {
+  now: Home
+  flow: ReturnType<typeof useHome>[1]
+  newPeople: ReturnType<typeof useSomebodyNew>
+  whose: Whose
+  requests: Requests
+}
+
+/** It keeps its shape until it is opened again, or until they ask for what has come. */
+function AsOpened({ now, flow, newPeople, whose, requests }: Props) {
   const copy = useWords()
-  const { me } = home
+  const [people] = newPeople
+  const cards = people.show === 'ready' ? people.data.cards : now.newPeople
+  const { home, people: only, gone, hasCome, showsAll } = useAsOpened({ home: now, people: cards })
+  const { me, circles } = home
+  const show = () => {
+    showsAll()
+    window.scrollTo(0, 0)
+    // The button goes, and the keyboard with it. What is new begins right below.
+    document.querySelector('h1')?.focus({ preventScroll: true })
+  }
+
   return (
     <Page
       title={copy.home.hello({ name: me.name })}
-      who={figureOf({ id: me.id, callName: null })}
-      corner={<ToMe home={home} />}
-      foot={<Ask />}
+      corner={<ToMe me={now.me} />}
+      className="keeps-shape landscape"
+      aboveBar={<HasCome isTrue={hasCome} show={show} />}
+      bar
     >
       <OpenedAgain at={me.openedAgainAt} />
-      <StartCircle done={again} />
+      {circles.length === 0 && <StartCircle done={() => void flow.open().then(showsAll)} />}
+      <ParentRequestsOf requests={requests} came="first" />
+      <SomebodyNew people={newPeople} first={now.newPeople} only={only} most={3} />
+      <WhoseQuestions whose={whose} came="first" />
+      <New {...home} gone={gone} hasCome={hasCome} />
+      {circles.length > 0 && <Hills circles={circles} gone={gone} />}
+      <Envelopes envelopes={home.envelopes} circles={circles} gone={gone} />
       {home.sentOnTheWay > 0 && <ToLetters />}
+      <ToTalking />
+      <CameLater whose={whose} requests={requests} />
     </Page>
   )
 }
 
-/** One thing on the stage, and behind it the hills with everybody. */
-interface LandscapeProps {
-  home: Home
-  whose: ReturnType<typeof useWhoseChild>
-  again: () => void
-}
-function Landscape({ home, whose, again }: LandscapeProps) {
+/** One large thing first, and the next few below it. */
+function New({ me, circles, whatsNew, gone, hasCome }: Home & { gone: Gone; hasCome: boolean }) {
   const copy = useWords()
-  const { me, circles, news } = home
-  const hello = copy.home.hello({ name: me.name })
-  const top = useTitle(hello)
-  const first = news.find(({ kind }) => kind === 'story') ?? news.find(({ kind }) => kind === 'question')
-  const others = news.filter((one) => one !== first)
   const members = circles.flatMap((circle) => circle.members)
-  const figureFor = (who: Named) => figureFrom(members, who)
+  const looking = { me: me.id, members }
+  const { first } = whatsNew
+  const lineOf = (one: NewThing) => ({
+    ...newLine(one, looking, copy, one === first),
+    key: one.key,
+    isGone: gone.thing(one),
+  })
   return (
-    <main className="page night landscape">
-      <div className="first-look">
-        <header className="sky low">
-          <Top corner={<ToMe home={home} />} />
-          <h1 ref={top} tabIndex={-1}>
-            {hello}
-          </h1>
-        </header>
-        {me.openedAgainAt && (
-          <div className="on-paper">
-            <OpenedAgain at={me.openedAgainAt} />
-          </div>
-        )}
-        {circles.length === 0 && (
-          <div className="on-paper">
-            <StartCircle done={again} />
-          </div>
-        )}
-        {first && <OnTheStage news={first} figure={figureFor(first.from)} />}
-        {!first && circles.length > 0 && <Quiet circles={circles} />}
-      </div>
-      <div className="beyond">
-        <NewPeople first={home.newPeople} />
-        {home.parentRequests.length > 0 && (
-          <div className="on-paper">
-            <ParentRequests />
-          </div>
-        )}
-        <WhoseQuestions whose={whose} />
-        <Waiting others={others} home={home} figureFor={figureFor} />
-        <Hills circles={circles} />
-        <div className="after-hills">
-          <NeedHelp />
-        </div>
-      </div>
-      <Ask />
-    </main>
+    <>
+      {first && <OnTheStage {...lineOf(first)} from={fromOf(first)} members={members} />}
+      {!first && circles.length > 0 && <NothingNew circles={circles} whatsNew={whatsNew} hasCome={hasCome} />}
+      <AlsoNew lines={whatsNew.others.map(lineOf)} />
+      {whatsNew.isMore && <MoreNew />}
+    </>
   )
 }
 
-/** At the bottom of home, whatever is above it. */
-function Ask() {
+interface LineProps extends NewLine {
+  isGone: boolean
+}
+function AlsoNew({ lines }: { lines: (LineProps & { key: string })[] }) {
+  const copy = useWords()
+  if (lines.length === 0) return null
   return (
-    <Link to="/ask" className="foot" data-step="home.ask">
-      <Icon name="lamp" />
-      {useWords().bar.ask}
-    </Link>
+    <section className="col">
+      <h2>{copy.home.alsoNew}</h2>
+      <ul className="lines">
+        {lines.map(({ key, to, step, title, where, isGone }) => (
+          <li key={key}>
+            <Link to={to} className={`row${itsPlace(isGone)}`} data-step={isGone ? undefined : step}>
+              <span className="grow">
+                <b>{title}</b>
+                <br />
+                <span className="small soft">{where}</span>
+              </span>
+            </Link>
+          </li>
+        ))}
+      </ul>
+    </section>
   )
 }
 
-function ToMe({ home: { me } }: { home: Home }) {
+function MoreNew() {
   const copy = useWords()
   return (
-    <Link to="/me" className="small-light" aria-label={copy.me.open} data-step="me.open">
-      <Puppet figure={figureOf({ id: me.id, callName: null })} />
+    <Link to="/me/timeline" className="plain" data-step="home.more">
+      {copy.home.more}
     </Link>
   )
 }
 
-const STEPS = { story: 'home.new-answer', question: 'home.new-question', reply: undefined }
-
-const newsOf = ({ kind, sideOf, from }: NewsItem, copy: Said) =>
-  (sideOf ? copy.gathering.side : copy.home.news[kind])({ name: from.name ?? copy.somebody })
-
-/** A question is answered where it is heard. Whoever wasn't asked just sees it there. */
-const addressOf = ({ kind, threadId }: NewsItem) => `/threads/${threadId}${kind === 'question' ? '/tell' : ''}`
-
-/** Feet on the hill, and the head well inside the light. */
-const inTheLight = (figure: Figure) => ({ figure, x: 172, y: 304, size: 240 / Math.max(200, CAST[figure].tall) })
-
-function OnTheStage({ news, figure }: { news: NewsItem; figure: Figure }) {
-  const copy = useWords()
-  const name = news.from.name ?? copy.somebody
+/** Somebody else may have been in their account, and may have added a way in. */
+function OpenedAgain({ at }: { at: string | undefined }) {
+  const [{ words: copy, langs }] = useLanguage()
+  if (at === undefined) return null
+  const { title, text, look } = copy.openedAgain
   return (
-    <Link to={addressOf(news)} className="stage" data-step={STEPS[news.kind]}>
-      <span className="heaven">
-        <Lit>
-          <OnStage {...inTheLight(figure)} />
-        </Lit>
-      </span>
-      <span className="shout">
-        {news.kind === 'story' && !news.sideOf ? copy.home.answered({ name }) : newsOf(news, copy)}
-      </span>
-      <span>
-        {news.circleName}
-        {news.forChild && ` · ${copy.forChild({ name: news.forChild.name })}`}
-      </span>
-      <span className="press">
-        <Icon name="play" />
-        {news.kind === 'question' ? copy.home.hearQuestion : copy.home.listen}
-      </span>
+    <Link to="/me/ways-in" className="card outlined" lang={langs.openedAgain.title} data-step="home.ways-in">
+      <b>{title}</b>
+      <span>{text}</span>
+      <span className="soft">{look}</span>
     </Link>
   )
 }
 
-function Quiet({ circles }: { circles: Circle[] }) {
+/** Only while there is one, or it would lead to an empty page. */
+function ToLetters() {
+  const copy = useWords()
+  return (
+    <Link to="/letters" className="plain" data-step="letters.open">
+      {copy.letters.open}
+    </Link>
+  )
+}
+
+function ToMe({ me: { id, name, pictureId } }: Pick<Home, 'me'>) {
+  const copy = useWords()
+  return (
+    <Link to="/me" aria-label={copy.me.open} data-step="me.open">
+      <Face who={{ id, callName: null }} name={name} picture={pictureId} />
+    </Link>
+  )
+}
+
+/** Only who it is from, and when. What is in it stays a surprise. */
+function Envelopes({ envelopes, circles, gone }: Pick<Home, 'envelopes' | 'circles'> & { gone: Gone }) {
+  const copy = useWords()
+  if (envelopes.length === 0) return null
+  const members = circles.flatMap((circle) => circle.members)
+  return (
+    <section className="col">
+      <h2>{copy.envelopes.title}</h2>
+      <ul className="col">
+        {envelopes.map(({ id, from, landsOn, forChild }) => (
+          <li
+            key={id}
+            className={`card outlined${itsPlace(gone.other(id))}`}
+            data-step={gone.other(id) ? undefined : 'home.envelope'}
+          >
+            <b>{copy.envelopes.from({ name: nameIn(members, from) ?? copy.somebody })}</b>
+            <span className="small soft">
+              {copy.envelopes.lands({ day: onDay(landsOn) })}
+              {forChild && ` · ${copy.forChild({ name: forChild.name })}`}
+            </span>
+          </li>
+        ))}
+      </ul>
+    </section>
+  )
+}
+
+const fromOf = (one: NewThing): Named => (one.is === 'said' ? one.said.from : one.entry.from)
+
+interface NothingProps {
+  circles: Circle[]
+  whatsNew: WhatsNew
+  hasCome: boolean
+}
+function NothingNew({ circles, whatsNew, hasCome }: NothingProps) {
   const copy = useWords()
   const [alone] = circles.every(({ members }) => members.length === 1) ? circles : []
   if (alone) {
     return (
-      <div className="quietly">
-        <p className="large">{copy.start.onlyYou({ circle: alone.name })}</p>
-        <Link to={`/circles/${alone.id}/invite`} className="press" data-step="invite.open">
+      <div className="stage">
+        <QuietNight />
+        <p>{copy.start.onlyYou({ circle: alone.name })}</p>
+        <Link to={`/circles/${alone.id}/invite`} className="big" data-step="invite.open">
           {copy.invite.open}
         </Link>
       </div>
     )
   }
   return (
-    <div className="quietly">
-      <div className="heaven">
-        <QuietNight />
-      </div>
-      <p className="soft">{copy.home.nothingNew}</p>
-      <p className="title">{copy.home.askIdea}</p>
+    <div className="stage">
+      <QuietNight />
+      {/* It isn't true any more once something has come. */}
+      {whatsNew.isNothing && <p className={itsPlace(hasCome).trim()}>{copy.home.nothingNew}</p>}
+      <p className="shout">{copy.home.askIdea}</p>
     </div>
-  )
-}
-
-/** A thin moon, and a lamp that nobody has lit yet. */
-function QuietNight() {
-  return (
-    <svg className="lit" viewBox="0 0 360 212" preserveAspectRatio="xMidYMax meet" aria-hidden="true">
-      <path className="moon" d="M268 22a62 62 0 10 34 106a72 72 0 01-34-106z" />
-      <Stars />
-      <path className="near-hill" d="M-900 214Q180 120 1260 214V216H-900Z" />
-      <g transform="translate(180 176)">
-        <path className="lamp-body" d="M-46-26H46Q40-6 14-3V8H24V16H-24V8H-14V-3Q-40-6-46-26Z" />
-        <path className="wick" d="M0-58Q15-42 0-28Q-15-42 0-58Z" />
-      </g>
-    </svg>
-  )
-}
-
-interface WaitingProps {
-  others: NewsItem[]
-  home: Home
-  figureFor: (who: Named) => Figure
-}
-
-function Waiting({ others, home, figureFor }: WaitingProps) {
-  const copy = useWords()
-  return (
-    <>
-      {others.length > 0 && (
-        <section className="waits">
-          <h2>{copy.home.alsoNew}</h2>
-          <ul className="stack">
-            {others.map((one) => (
-              <li key={one.turnId}>
-                <Link to={addressOf(one)} className="row" data-step={STEPS[one.kind]}>
-                  <span className="small-light">
-                    <Puppet figure={figureFor(one.from)} />
-                  </span>
-                  <span className="grow">
-                    <b>{newsOf(one, copy)}</b>
-                    <br />
-                    <span className="soft">{one.circleName}</span>
-                  </span>
-                </Link>
-              </li>
-            ))}
-          </ul>
-        </section>
-      )}
-      <Envelopes {...home} />
-      {home.sentOnTheWay > 0 && <ToLetters />}
-    </>
-  )
-}
-
-/** More of them wouldn't fit on one hill. */
-const MOST = 6
-
-/** Each circle stands on a hill of its own. */
-function Hills({ circles }: Pick<Home, 'circles'>) {
-  const copy = useWords()
-  const { shown, more } = onRing(circles)
-  if (circles.length === 0) return null
-  return (
-    <nav className="hills" aria-label={copy.circles.title}>
-      {shown.map((circle) => (
-        <Link key={circle.id} to={`/circles/${circle.id}`} className="hill" data-step="circle.open">
-          <span className="row">
-            <span className="sign grow name">{circle.name}</span>
-            {circle.hasNew && <span className="new">{copy.circles.new}</span>}
-          </span>
-          <span className="family">
-            {circle.members.slice(0, MOST).map((member) => (
-              <Puppet key={member.id} figure={figureOf(member)} />
-            ))}
-          </span>
-        </Link>
-      ))}
-      <Link to="/circles" className="hill last">
-        {more > 0 ? copy.home.all({ count: circles.length }) : copy.circles.title}
-      </Link>
-    </nav>
   )
 }

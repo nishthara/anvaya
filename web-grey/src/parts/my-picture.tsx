@@ -24,7 +24,7 @@ export function MyPicture({ state: { me, doing }, picture: [now, flow] }: MyPict
         {title}
       </h2>
       <div className="row">
-        <Face name={me.name} picture={me.pictureId} size="large" />
+        <Face who={{ id: me.id, callName: null }} name={me.name} picture={me.pictureId} size="large" />
         <p className="grow small soft" lang={langs.myPicture.note}>
           {note}
         </p>

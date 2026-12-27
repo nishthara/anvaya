@@ -11,7 +11,7 @@ import type { Asked, Went } from './workflow'
 export const SLOW = 90_000
 const { PATH = '', HOME = '' } = process.env
 const WELL: Record<string, Went> = {
-  regression: { result: 'success', outputs: { tests: '4321' } },
+  regression: { result: 'success', outputs: { tests: '4321', lamp: 'success' } },
   design: { result: 'success' },
   'live-test': { result: 'success', outputs: { journeys: '60' } },
 }

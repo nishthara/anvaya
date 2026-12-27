@@ -1,7 +1,4 @@
 import type { ReactNode } from 'react'
-import { CAST } from '../puppets/cast'
-import type { Figure } from '../puppets/cast'
-import { OnStage } from '../puppets/puppet'
 
 /** The moon of the teaser, which is the lamp once one is at home. */
 export function Moon({ x, y, r }: { x: number; y: number; r: number }) {
@@ -55,64 +52,17 @@ export function Lit({ children, label }: { children: ReactNode; label?: string }
   )
 }
 
-/** Half of the light over the edge of the page, and somebody in it who looks at the title. Alone, it waits for somebody. */
-export function Rise({ figure, isForRoom = false }: { figure?: Figure | undefined; isForRoom?: boolean }) {
+/** Nothing new: a thin moon, and a lamp that nobody has lit yet. */
+export function QuietNight() {
   return (
-    <svg
-      className={`rise ${isForRoom ? 'for-room' : ''}`}
-      viewBox="0 0 200 178"
-      preserveAspectRatio="xMidYMax meet"
-      aria-hidden="true"
-    >
-      <Moon x={100} y={98} r={96} />
-      {figure && <OnStage figure={figure} x={102} y={246} size={208 / CAST[figure].tall} isTurned />}
-    </svg>
-  )
-}
-
-/** More of them would be too small to know. */
-const MOST = 5
-
-/** Everybody in front of the same light. Only where the night has room for it. */
-export function Family({ figures }: { figures: Figure[] }) {
-  const shown = figures.slice(0, MOST)
-  const apart = Math.min(76, 330 / shown.length)
-  return (
-    <svg className="rise for-room" viewBox="0 0 400 300" preserveAspectRatio="xMidYMax meet" aria-hidden="true">
-      <Moon x={200} y={172} r={166} />
-      {shown.map((figure, n) => (
-        <OnStage
-          key={`${figure} ${String(n)}`}
-          figure={figure}
-          x={196 + (n - (shown.length - 1) / 2) * apart}
-          y={312}
-          size={(figure === 'child' ? 0.7 : 1) * (shown.length > 3 ? 0.86 : 1)}
-          isTurned={n >= shown.length / 2 && shown.length > 1}
-        />
-      ))}
-    </svg>
-  )
-}
-
-const PHASES = {
-  /** Something new, and it can be heard. */
-  full: <circle cx="20" cy="20" r="17" />,
-  /** On its way: more of it comes by itself. */
-  half: (
-    <>
-      <circle cx="20" cy="20" r="16" fill="none" stroke="currentColor" strokeWidth="2.500" />
-      <path d="M20 4a16 16 0 010 32z" />
-    </>
-  ),
-  /** Nobody else is in it. */
-  ring: <circle cx="20" cy="20" r="15.500" fill="none" stroke="currentColor" strokeWidth="3" />,
-}
-
-/** How things are, without a word. The words always stand beside it. */
-export function Phase({ is }: { is: keyof typeof PHASES }) {
-  return (
-    <svg className="phase" viewBox="0 0 40 40" aria-hidden="true">
-      {PHASES[is]}
+    <svg className="lit low" viewBox="0 0 360 212" preserveAspectRatio="xMidYMax meet" aria-hidden="true">
+      <path className="moon" d="M268 22a62 62 0 10 34 106a72 72 0 01-34-106z" />
+      <Stars />
+      <path className="near-hill" d="M-900 214Q180 120 1260 214V216H-900Z" />
+      <g transform="translate(180 176)">
+        <path className="lamp-body" d="M-46-26H46Q40-6 14-3V8H24V16H-24V8H-14V-3Q-40-6-46-26Z" />
+        <path className="wick" d="M0-58Q15-42 0-28Q-15-42 0-58Z" />
+      </g>
     </svg>
   )
 }

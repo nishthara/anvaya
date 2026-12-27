@@ -56,6 +56,8 @@ const proven = {
   // When in doubt, there is no release. Only while nothing can be played yet, and the teaser is in front, nobody
   // could need it there.
   isHelpMissing: (film.isMade || online.isInFront) && film.help !== 'success',
+  // Every test went well is not enough: this one says that they were played in it at all.
+  isUntested: online.design.id === 'lamp' && setting('LAMP') !== 'success',
   isUnplayed: online.isInFront && film.played < film.all,
   film,
   phones: setting('PHONES') === 'true',

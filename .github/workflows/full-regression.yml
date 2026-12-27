@@ -10,6 +10,9 @@ on:
       tests:
         description: How many went well
         value: ${{ jobs.regression.outputs.tests }}
+      lamp:
+        description: How the browser tests went in the lamp
+        value: ${{ jobs.regression.outputs.lamp }}
 
 permissions:
   contents: read
@@ -78,27 +81,35 @@ jobs:
     with:
       every: true
 
+  # Nearly every page once more, as people would see it in the lamp.
+  lamp:
+    uses: ./.github/workflows/browser.yml
+    with:
+      every: true
+      design: web-lamp
+
   # What Release asks how many tests went well. It answers only when every part did, and said so.
   regression:
     name: regression
-    needs: [tests, checks, browser]
+    needs: [tests, checks, browser, lamp]
     # Without this it would be skipped when another job fails.
     if: always()
     runs-on: ubuntu-latest
     timeout-minutes: 5
     outputs:
       tests: ${{ steps.sum.outputs.tests }}
+      lamp: ${{ needs.lamp.result }}
     steps:
       - name: Did every one of them succeed?
         id: sum
         shell: bash
         env:
-          RESULTS: ${{ needs.tests.result }} ${{ needs.checks.result }} ${{ needs.browser.result }}
+          RESULTS: ${{ needs.tests.result }} ${{ needs.checks.result }} ${{ needs.browser.result }} ${{ needs.lamp.result }}
           PARTS: ${{ needs.tests.outputs.tests-1 }}+${{ needs.tests.outputs.tests-2 }}+${{ needs.tests.outputs.tests-3 }}+${{ needs.tests.outputs.tests-4 }}+${{ needs.tests.outputs.tests-5 }}
         run: |
-          echo "tests, checks, browser: $RESULTS"
+          echo "tests, checks, browser, lamp: $RESULTS"
           echo "Went well in each part: $PARTS"
-          if [ "$RESULTS" != 'success success success' ]; then exit 1; fi
+          if [ "$RESULTS" != 'success success success success' ]; then exit 1; fi
           if ! [[ "$PARTS" =~ ^[1-9][0-9]*(\+[1-9][0-9]*){4}$ ]]; then exit 1; fi
           echo "tests=$((PARTS))" >> "$GITHUB_OUTPUT"
 

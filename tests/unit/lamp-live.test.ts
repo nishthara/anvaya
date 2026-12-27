@@ -38,6 +38,14 @@ describe('web-lamp, as it goes online', () => {
     expect(page).toMatch(/name="description" content="\S/u)
   })
 
+  it('asks for no file that is not there', () => {
+    const asked = [...textOf('.html').matchAll(/\s(?:href|src)="([^"]+)"/gu)].map(([, file = '']) => file.slice(1))
+    const isThere = (file: string) =>
+      files.some(({ fileName }) => fileName === file) || existsSync(join(LAMP, 'public', file))
+    expect(asked.length).toBeGreaterThan(5)
+    expect(asked.filter((file) => !isThere(file))).toEqual([])
+  })
+
   it('holds nothing that the live page may not show or run', () => {
     const page = textOf('.html')
     expect(page).not.toMatch(/<style|<script(?![^>]*\bsrc=)|\sstyle=|\son\w+=/u)

@@ -27,7 +27,10 @@ const lineOfTheFirst = `(() => {
   const button = document.querySelector('[data-step="somebody-new.card"] button')
   button.focus({ focusVisible: true })
   const { outlineStyle, outlineColor } = getComputedStyle(button)
-  return [outlineStyle, outlineColor, getComputedStyle(button.closest('.on-paper')).backgroundColor]
+  const isClear = (one) => getComputedStyle(one).backgroundColor === 'rgba(0, 0, 0, 0)'
+  let under = button.parentElement
+  while (under.parentElement && isClear(under)) under = under.parentElement
+  return [outlineStyle, outlineColor, getComputedStyle(under).backgroundColor]
 })()`
 
 it('Whoever’s sign-in ran out is asked about somebody new once they signed in again on that page', async () => {

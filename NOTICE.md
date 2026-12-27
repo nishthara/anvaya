@@ -19,7 +19,7 @@ If you own one of these marks and would like it changed or removed, [open an iss
 
 The lettering in the pictures is drawn from [Anton](https://fonts.google.com/specimen/Anton) and [Oswald](https://fonts.google.com/specimen/Oswald), both shared under the SIL Open Font License 1.1.
 
-The design in `web-lamp` sends Anton and Oswald along, and [Anek](https://github.com/EkType/Anek) by Ek Type for everything that is read, in Latin, Tamil, Devanagari and Telugu. Anek has the same licence. The files are the unchanged subsets that [Fontsource](https://fontsource.org) offers, and the licence lies [beside them](web-lamp/src/look/fonts/OFL.txt).
+The design in `web-lamp` sends Oswald along, a copy of Anton that has a capital in the place of each small letter and is called Anvaya Capitals, and [Anek](https://github.com/EkType/Anek) by Ek Type for everything that is read, in Latin, Tamil, Devanagari and Telugu. Anek has the same licence. The files of Oswald and Anek are the unchanged subsets that [Fontsource](https://fontsource.org) offers, and the licence of all of them, with the credit for Anton, lies [beside them](web-lamp/src/look/fonts/OFL.txt).
 
 ## Code from others
 

@@ -8,7 +8,7 @@ import { Opens } from './calm'
 import { Captions } from './captions'
 import { CheckNote } from './check-note'
 import { DeleteMine } from './delete-mine'
-import { Face } from './face'
+import { Face, whoJoined } from './face'
 import { HiddenAtFirst } from './hidden-stories'
 import { PutIntoAMemory } from './memory'
 import { isPlayed } from './opens-with'
@@ -102,6 +102,11 @@ function Question({ part: { question }, page: { me, sound, doing }, flow }: Pick
 
 const playsAt = (sound: GatheringPage['sound'], { id }: Turn) =>
   sound.is === 'playing' && sound.what === id ? sound.atMs : null
+
+const seenAs = (members: GatheringPage['members'], { personId }: Turn['author']) => ({
+  who: whoJoined(members, personId),
+  picture: pictureIn(members, personId),
+})
 
 type ToldProps = Props & { story: Turn }
 
@@ -201,7 +206,7 @@ function Teller({
   const side = thread.teller.personId === me.id ? copy.gathering.yourSide : copy.gathering.side({ name })
   return (
     <div className="row teller">
-      <Face name={name} picture={pictureIn(members, thread.teller.personId)} size={isMain ? undefined : 'small-face'} />
+      <Face {...seenAs(members, thread.teller)} name={name} size={isMain ? undefined : 'small-face'} />
       <span className="grow">
         <b>{thread.sideOf === undefined ? name : side}</b>
         <br />
@@ -268,7 +273,7 @@ function Reply({ reply, isMine, page, flow }: { reply: Turn; isMine: boolean } &
   return (
     <div className="card">
       <div className="row">
-        <Face name={name} picture={pictureIn(members, reply.author.personId)} size="small-face" />
+        <Face {...seenAs(members, reply.author)} name={name} size="small-face" />
         <span className="grow">
           <b>{name}</b>
           {text !== null && <p>{text}</p>}
