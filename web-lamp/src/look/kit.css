@@ -275,3 +275,16 @@ summary {
   min-height: 48px;
   align-content: center;
 }
+/* The word below a name is larger than in grey. It has its room from the start too, so that a new name moves nobody. */
+.people .small {
+  line-height: 1.15;
+}
+.people li {
+  --word: calc(1.15 * 1.125rem);
+  min-height: calc(72px + 2.3em + var(--word));
+}
+@media (max-width: 380px) {
+  .people li {
+    min-height: calc(72px + 2.3em + 2 * var(--word));
+  }
+}
