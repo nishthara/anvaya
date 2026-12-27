@@ -18,7 +18,11 @@ it('Arjun sees only what nobody else sees, and shares with two circles at an hou
   must(await createMemory(call, { circleIds: [], title: 'Her first word' }))
   const words = () => arjun.tab.run('document.body.innerText')
   const where = () => arjun.tab.run('location.pathname')
-  const goesBack = () => arjun.tab.run(`document.querySelector('.top a[aria-label="Back"]').click()`)
+  const goesBack = async () => {
+    // While a page loads, it has only its title.
+    await expect.poll(() => arjun.tab.run(`document.querySelector('.top a[aria-label="Back"]') !== null`)).toBe(true)
+    await arjun.tab.run(`document.querySelector('.top a[aria-label="Back"]').click()`)
+  }
 
   await arjun.taps('me.open')
   await arjun.taps('timeline.open')
