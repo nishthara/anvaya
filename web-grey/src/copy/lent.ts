@@ -65,7 +65,7 @@ export const lent = {
         signed_out: 'You were signed out. Please load this page again.',
         not_found: "It isn't here any more.",
         failed: FAILED,
-      } satisfies Record<StoryAloudTrouble, string>,
+      } satisfies Record<Exclude<StoryAloudTrouble, 'needs_my_yes'>, string>,
     },
     trouble: {
       offline: 'No connection. Please try again once you are online.',

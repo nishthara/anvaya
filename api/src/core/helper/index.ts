@@ -178,8 +178,10 @@ export function createHelper(needs: HelperNeeds) {
       : can({ kind: 'member', personId }, 'hear', { kind: 'turn', id })
 
   return {
-    async isThereFor(personId: PersonId): Promise<boolean> {
-      return aiFor !== null && (await holdAiConsent(db, personId))
+    /** Why there is none is said only when their own yes is all that is missing. */
+    async isThereFor(personId: PersonId): Promise<Output<'seeHelper'>> {
+      if (!aiFor) return { isThere: false }
+      return (await holdAiConsent(db, personId)) ? { isThere: true } : { isThere: false, needsYes: true }
     },
 
     async start({ personId, sessionToken }: Talker): Promise<Output<'startHelper'> | ErrorCode> {

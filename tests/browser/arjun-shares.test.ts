@@ -83,8 +83,9 @@ it('Arjun shares his voice, a picture and words, changes them, and takes back wh
   await arjun.tab.run(choosesPicture('post.choose-page'))
   await arjun.taps('post.read')
   await arjun.taps('post.allow-ai')
+  // The field is there at once, and what AI has read comes into it.
   await arjun.sees('post.words')
-  expect(await arjun.reads('post.words')).not.toBe('')
+  await expect.poll(() => arjun.reads('post.words'), { timeout: 30_000 }).not.toBe('')
   await told('Arjun', 'has paper typed out')
   await arjun.types('post.words', DOUBTFUL)
   await arjun.taps('post.send')

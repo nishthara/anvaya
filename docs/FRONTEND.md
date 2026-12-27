@@ -60,7 +60,7 @@ For a circle's page:
 - `isNew` stays until something was opened, or heard. `useThing` and `useGathering` say that by themselves, and an open timeline, circle or first page then looks again. Never show or hint to anybody that it was seen.
 - `useCare(circleId)` is for "Look after this circle". `people` says for each one what the person looking `may` do: let them run it, no longer run it, or take them out. Whoever doesn't run it can only `leave()`. Ask before each with the words of `care`. Say `care.takeOut.ourChild` for each name in `ourChildren`, and never say to anybody else that there is a child. Say `care.leave.shelf` only while `hasChild`. While `isOnlyOne`, say `care.trouble.nobody_else_runs` instead of asking whether to leave. At `left`, lead them home.
 - `useSayTo(threadId)` is for a word about a story that only one person hears: whoever told it, or whoever asked. `maySayTo` of each part says whom, or null. Name that person on the way in and on the button, and keep it away from adding a side, which everybody hears. While `hasJoined` is false, say before and after that they can hear it once they have joined, and with `mayInvite` offer to invite them.
-- `useStoriesAloud(circleId)` has the stories of a page read by AI. `readableOf(part, members, me.id)` is what to give to `ask`, or null: then offer nothing. It costs money, so call `ask` only after a tap, never by yourself, and don't offer what is in `readings` already. Offer `ask(story, 'own')` only while `isMine` and `hasLent`. On each reading say all the time that AI made it, with the words of `aloud.made`. Have one button there from the start, and open the rest only after a tap on it, so that nothing moves under a finger when the answer comes. At `offline` or `failed`, the same button tries again with `open()`. Keep it quiet while the story itself plays, and the story while this does.
+- `useStoriesAloud(circleId)` has the stories of a page read by AI. `readableOf(part, members, me.id)` is what to give to `ask`, or null: then offer nothing. It costs money, so call `ask` only after a tap, never by yourself, and don't offer what is in `readings` already. Offer `ask(story, 'own')` only while `isMine` and `hasLent`. On each reading say all the time that AI made it, with the words of `aloud.made`. Have one button there from the start, and open the rest only after a tap on it, so that nothing moves under a finger when the answer comes. At `offline` or `failed`, the same button tries again with `open()`. While a recording's words are still coming, `soonReadableOf(part, members, me.id)` is `coming`: show the button already, and after a tap say "One moment…" where the choice will stand, switched off, so that nothing moves. But ask for nothing by yourself once they are there. At `never`, show it only if it was there before, and say that this story can't be read aloud. When `ask` is refused with `needs_my_yes`, whoever told it hasn't said yes to AI: say `aloud.here.trouble.needs_my_yes` with the way to their own page, where they can. Only the teller ever gets that. Anybody else gets `not_this_one`, so say nothing there that hints at why, nor that it depends on somebody's yes. Keep it quiet while the story itself plays, and the story while this does.
 - `useShow(turnId, as)` has the puppets of a story. While `is` is `none`, say nothing about any. Whoever asked for the story chooses the scenes with `turn(n)` and then says yes with `approve()`, and nobody else can tell before that there are any. `playing` stands beside the story, with `sceneAt` for the one of the moment: say that AI made it, and that it is an early version. Offer `turnOff()` to whoever told the story while `mayEnd`, and say before that it is for good. On the page for a shelf, `to_look_at` means that nobody has looked at them yet.
 - `useCircleSettings(circleId)` is for the same page, and only while `runsIt`: the open invitations, the name, and `keepChildrenOut`. Say `care.withoutChildren.text` and `care.withoutChildren.shelf` before they say yes to that one.
 - `useRecovery()` is for "I have a recovery code", with the words of `comeBack`. While `canPasskey` is false, say that the code doesn't work on this phone, and ask for nothing. Until `isKnown`, which takes two seconds at most, show only that it is loading, so that nothing moves under a finger. At `recovery_code`, show the next code: that is the only time. At `maybe_back` the answer got lost, so never call the code wrong.
@@ -110,10 +110,10 @@ For sharing something, `usePosting({ circleId })`, where a circle is only what t
 
 - `keepForMe()` is "Only me", among the circles, also for somebody who is in none. While `onlyMe`, nobody else gets it: leave out whom it is for, when it goes and what others learn of a child, say `memory.forYou`, and say "Keep it" on the button. A circle leaves it out, and it leaves out every circle. Coming from their own timeline, at `/post?only=me`, start with `usePosting({ onlyMe: true })` and open the field for words. Afterwards its `circleIds` are empty: say "Only you have this", and lead to their timeline. From there it can be shared later, like any post of theirs.
 - One screen can have it all: words, a recording, up to nine pictures or films with `add(files, 'picture')`, and paper with `add(files, 'page')`. They go together. Show what is in it, also what isn't on the part they look at. `FILE_TYPES` is for `accept`.
-- `when` is `now`, a `day`, or `slow_post`. Now makes one post for all `chosen` circles. The other two make a letter for each circle, which its people see as an envelope until it lands. `happened` counts only for a post, so ask for it only when `isPost(state)`.
+- `when` is `now`, a `day`, or `slow_post`. Now makes one post for all `chosen` circles. The other two make a letter for each circle, which its people see as an envelope until it lands. A letter needs somebody who can open it: `nobodyIn(state)` are the chosen circles where nobody else is yet. Say so beside the choice. It goes only to the others, and nowhere when there are none. `happened` counts only for a post, so ask for it only when `isPost(state)`.
 - `sendTo('one')` and `chooseReader(personId)` send it to one person in one circle, always as a letter, also when it goes now. Coming from somebody, start with `usePosting({ circleId, personId })`. `readers` are all the others there. Those who are `not_joined` stand there too but can't be chosen, and `instead` says what works. The button names `reader`, never the circle, and so does the page afterwards: each thing then has `only`, which says how far it is.
 - When `reader.may` is `ask`, it can go, and it waits. Ask there whether it is them, before and after, and give the answer to `isThem`. At `no` and `blocked` it can't be sent: say why. While `wasNoHere`, offer a small yes, because it may have been a slip.
-- `read('voice')` and `read('page')` have AI write down the recording or type out the paper, only when they ask. At `may_we`, ask for their yes and call `allowAi()`. The words come into `words`: ask them to check, show what is `doubtful`, and keep the paper beside it.
+- `read('voice')` and `read('page')` have AI write down the recording or type out the paper, only when they ask. At `may_we`, ask for their yes and call `allowAi()`. The words come into `words`: ask them to check, show what is `doubtful` and say that it was left out, and keep the paper beside it, whole, from when they ask.
 - `isReadyToPost(state)` is for the button. Every trouble leaves everything as it was. While it is `sending`, nothing that goes can change, so disable what chooses it. What AI writes meanwhile comes into `words` afterwards, and then they press "Send" once more. At `signed_out`, call `signedIn()` once they are in again, never `send()`. At `check_needed`, say what is checked and call `agree()`. At `city_needed`, name those in `cityNeeded`. Those in `sentTo` have their letter already, and `send()` goes on with the others.
 - At `shared`, look at each `check`, first at its `help`. While it is `checking`, `waiting`, `held` or `too_long`, nobody else sees the thing, so don't say that it is shared.
 - What goes to a circle goes through `web/src/flows/sharing.ts` and nowhere else.
@@ -131,6 +131,7 @@ What became of it is `useThing`:
 `useHome` also has:
 
 - `whatsNew`: `first`, the one thing to show large, `others`, at most three more, and `isMore`, when there is more on their own timeline, or may be. **Say "nothing new" only at `isNothing`.** Name who it is from and the circle, or that a letter is only for them, and never what is in it: somebody may be looking on. No numbers.
+  `all` is for keeping the page still: **while home is open, nothing comes in or goes by itself**, or a finger lands on something else. Offer a button that takes no place in the page, and bring in what is new only at a tap. What has gone leaves its place empty until home is opened again. `web-grey/src/as-opened.ts` does it.
 - `envelopes`: letters on their way to them, with who each is from and the day.
 - `sentOnTheWay`: how many of their own haven't arrived everywhere. `useLettersOut` has them.
 - `circles`, the oldest first, so that each can keep its place. `circlesInOrder(circles)` has the pinned ones first, and then the one where something arrived last.
@@ -150,7 +151,7 @@ For the way in:
 
 A step is `data-step="..."` on the element itself. The names are the same in every design, so one test and one film can play them all. Home is at `/`, and what comes back from `ask` is at `/answer#token`.
 
-Every page has a way on, so that nobody is stuck and a test can tap its way anywhere: `go.home`, `go.circles` and `go.back`, wherever a design has them.
+Every page has a way on, so that nobody is stuck and a test can tap its way anywhere: `go.home`, `go.circles` and `go.back`. No design may leave these out. A page needs only the ones that fit it, but from every page they lead home, except where a child holds the phone.
 
 | Step                                                                    | On what                                                                                                         |
 | ----------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------- |
@@ -176,6 +177,7 @@ Every page has a way on, so that nobody is stuck and a test can tap its way anyw
 | `home.new-answer`                                                       | A story that whoever asked hasn't heard yet. It opens listening                                                 |
 | `home.new-question`                                                     | A question that somebody asked the person looking. It opens telling, or the question with `listen.tell`         |
 | `home.new-letter`, `home.new-post`, `home.new-memory`                   | Something shared that they haven't opened. It opens it                                                          |
+| `home.show-new`                                                         | Optional. While home is open, something new has come, and a tap brings it in                                    |
 | `home.more`                                                             | To their own timeline, when home doesn't show all that is new                                                   |
 | `listen.title`                                                          | The title of a story, when it has one                                                                           |
 | `title.open`, `title.words`, `title.save`, `title.saved`, `title.check` | For the two who talk: giving a title, changing it or taking it away, that it is saved, and how far its check is |
@@ -185,6 +187,7 @@ Every page has a way on, so that nobody is stuck and a test can tap its way anyw
 | `story.read`                                                            | Having it read by AI, there from the start. The rest opens below it                                             |
 | `story.read-standard`, `story.read-own`                                 | Which voice, where there is a choice. Then `aloud.play`                                                         |
 | `story.trouble`                                                         | Why that didn't work                                                                                            |
+| `story.say-yes`                                                         | Below that, only for the teller, who hasn't said yes to AI: to their own page, where they can                   |
 | `listen.yes-its-them`                                                   | "Yes, that's them", which lets the circle hear it. Only for whoever asked, and only once                        |
 | `check.help`                                                            | Where to find help, wherever a `check` with `help: true` is shown, also when its status is `fine`               |
 | `help.call`                                                             | Each button in that card that calls, at once in sight                                                           |
@@ -222,14 +225,15 @@ The next flow, "A family begins", opens an account, starts a circle, and invites
 
 The page of a circle, at `/circles/:circleId`, and what is on it, at `/posts/:postId`, `/letters/:letterId`, `/memories/:memoryId` and `/threads/:threadId`:
 
-| Step             | On what                                                                      |
-| ---------------- | ---------------------------------------------------------------------------- |
-| `circle.card`    | What opens one thing on the timeline, on each of them                        |
-| `circle.older`   | What shows what came before. Only while there is something                   |
-| `circle.picture` | Optional. The first picture of a post, on its card                           |
-| `thing.words`    | The words of a post or letter, on its own page. Left out when there are none |
-| `thing.play`     | Playing a voice in it, on each                                               |
-| `thing.file`     | A picture or film in it that can be seen, on each                            |
+| Step             | On what                                                                                                       |
+| ---------------- | ------------------------------------------------------------------------------------------------------------- |
+| `circle.card`    | What opens one thing on the timeline, on each of them                                                         |
+| `circle.older`   | What shows what came before. Only while there is something                                                    |
+| `circle.picture` | Optional. The first picture of a post, on its card                                                            |
+| `thing.words`    | The words of a post or letter, on its own page. Left out when there are none                                  |
+| `thing.play`     | Playing a voice in it, on each                                                                                |
+| `thing.file`     | A picture or film in it that can be seen, on each                                                             |
+| `thing.show-it`  | Optional. Somebody else changed it while it was open. The old one is gone at once, and this shows the new one |
 
 A question that gathers the family, at `/threads/:threadId`, for each of its threads. The `listen.*` steps are on it too, `listen.play` first on the story itself, and `listen.ask-next` is asking one more thing, or a new story for whoever didn't ask:
 
@@ -352,6 +356,7 @@ Sharing something, at `/post?circle=...`, and what its writer can do with it aft
 | `post.words`                                                          | The field                                                                                                     |
 | `post.choose-picture`, `post.choose-page`                             | The fields for files, which may be out of sight. The first one takes films too                                |
 | `post.file`                                                           | Each file that was chosen                                                                                     |
+| `post.page`                                                           | Optional. Each page of paper, whole, right above the words that AI typed out                                  |
 | `post.read`, `post.allow-ai`                                          | Having AI write it down or type it out, and saying yes to AI                                                  |
 | `post.circle`                                                         | Each circle                                                                                                   |
 | `post.only-me`, `post.for-me`                                         | "Only me" beside the circles, and what that means                                                             |
@@ -362,6 +367,7 @@ Sharing something, at `/post?circle=...`, and what its writer can do with it aft
 | `post.is-them`, `post.not-them`                                       | Whether it is really them, before it goes and afterwards while it waits                                       |
 | `post.when-now`, `post.when-slow`, `post.when-day`, `post.day`        | When, and the field for the day                                                                               |
 | `post.hour`                                                           | Optional. The hour of that day, where whoever sends it is                                                     |
+| `post.nobody-yet`                                                     | Optional. Under "When", that nobody else is in a chosen circle yet                                            |
 | `post.happened`, `post.year`                                          | Optional. Opening the date when it happened, and its year                                                     |
 | `post.send`, `post.agree`                                             | Sharing it, and agreeing to the check first                                                                   |
 | `post.my-city`                                                        | Only when their own city is missing: to saying where they live, without losing what they wrote                |
@@ -378,6 +384,8 @@ Sharing something, at `/post?circle=...`, and what its writer can do with it aft
 | `calm.gone`                                                           | Instead of a page whose thing was taken away while somebody looked at it                                      |
 | `circles.circle`                                                      | That circle, in the list of circles                                                                           |
 | `circles.start-another`                                               | Below that list. It opens the form with `circle.name` and `circle.start`, and then the page of the new circle |
+| `circle.see-circles`                                                  | Beside "it was started already": back to the list, or to it from home                                         |
+| `circle.not-now`                                                      | Closes the form for another circle again                                                                      |
 | `circle.pin`                                                          | Pins that circle, or takes the pin away. In the list of circles, on each                                      |
 | `home.envelope`                                                       | Each letter on its way to them                                                                                |
 
@@ -999,7 +1007,9 @@ A child has no account. A core member keeps a profile for their own child, choos
 
 One large button on the home screen, for anybody who finds screens hard. Whatever it does can also be done without it. [API.md](API.md#the-voice-helper) has every step.
 
-- `seeHelper` says whether to show the button. Only somebody who has said yes to AI gets it.
+- **For now it sends nothing.** `useHelper` never records a message, though the requests below can. It gives `offer`: whom or what it understood, for a tap that opens the ordinary page. Never open one without a tap. `useHelperThere` is for the way to it: `yes` shows it, at `needs_yes` say beside the question about AI that there could be one, and at `no` show nothing. To leave the helper out of a design, leave out that way and the page.
+- `press` is the one big button. The first press says hello and then listens, and a press while it speaks listens at once. Show each of `is` differently, and `says` large. At `ways`, `trouble` or `off`, offer the ordinary pages. At `may_we`, ask for the yes to AI, and say that the voice goes to Sarvam.
+- `seeHelper` says whether to show the button. Only somebody who has said yes to AI gets it. `needsYes` says that only this yes is missing.
 - `startHelper` opens a conversation, for 10 minutes on this phone. Show `says` and play `speech`, if there is any.
 - `web/src/helper/listening.ts` listens after a press, until the next press or a silence. Always show that it is listening. Never listen while something plays.
 - `tellHelper` sends what they said, recorded, chose or tapped. `wants` says what to show next.
@@ -1091,6 +1101,6 @@ These differ from the first design, because they changed while it was being made
 
 Tests come first here too. Put the logic in plain files and test it in `tests/unit/`. What needs the real backend goes in `tests/integration/` or `tests/behaviour/`, with the real router: `tests/behaviour/stage-08-come-back.test.ts` shows how. What only a real browser can show goes in `tests/browser/`, which `npm run test:browser` runs. It isn't part of `npm run verify`.
 
-`tests/browser/family-week-*.test.ts` are a family’s week, in chapters: several phones, one backend, and days that go by. Everybody opens Anvaya once, or taps a link that somebody sent them, and then only taps. No page is opened by its address and nothing is asked of the backend, so it fails when nothing leads to a page. Every design has to pass exactly the same chapters: `DESIGN=web-lamp npm run test:browser -- family-week`. With `PHOTOS=folder` it keeps how each phone looks at the end of each chapter.
+`tests/browser/family-week-*.test.ts` are a family’s week, in chapters: several phones, one backend, and days that go by. Everybody opens Anvaya once, or taps a link that somebody sent them, and then only taps. Only the admin opens `/admin` by its address, because nothing leads there on purpose. Nothing is asked of the backend, but for the id of that admin, which the settings need. So a chapter fails when nothing leads to a page. Every design has to pass exactly the same chapters: `DESIGN=web-lamp npm run test:browser -- family-week`. So what they tap isn’t optional, whatever the tables above say. `web-lamp` can’t pass yet, because it has no `go.home`, `go.circles` or `circles.start-another`. With `PHOTOS=folder` it keeps how each phone looks at the end of each chapter.
 
 Then try it on a real iPhone and a real Android phone. Phones allow the microphone and passkeys only on a secure address, so that part waits until the site is live.

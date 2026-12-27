@@ -10,7 +10,43 @@ interface ReadForMeProps {
 }
 
 /** AI writes it down or types it out, only when they ask for it. */
-export function ReadForMe({ reading, way, flow }: ReadForMeProps) {
+export function ReadForMe(props: ReadForMeProps) {
+  const { is } = props.reading
+  if (is === 'none' || is === 'may_we') return <Says {...props} />
+  return (
+    <div className="same-place">
+      <AsHigh way={props.way} />
+      <div className="col">
+        <Says {...props} />
+      </div>
+    </div>
+  )
+}
+
+/** Keeps the room that the answer needs, whichever it is, so what stands below doesn't move when it comes. */
+function AsHigh({ way }: { way: 'say' | 'page' }) {
+  const { post } = useWords()
+  return (
+    <>
+      <div className="card" aria-hidden>
+        <p>{post.check.pages}</p>
+        <p>
+          {post.doubtful}
+          <br />
+          &nbsp;
+        </p>
+        <p>{post.leftOut.more}</p>
+      </div>
+      <div className="col" aria-hidden>
+        <p>{post.notRead.failed}</p>
+        <span className="big quiet">{post.read[way]}</span>
+        <p className="small soft">{post.readNote}</p>
+      </div>
+    </>
+  )
+}
+
+function Says({ reading, way, flow }: ReadForMeProps) {
   const [{ words: copy, langs }] = useLanguage()
   switch (reading.is) {
     case 'sending':
@@ -21,17 +57,22 @@ export function ReadForMe({ reading, way, flow }: ReadForMeProps) {
           <StillSending />
         </>
       )
-    case 'ready':
+    case 'ready': {
+      const howMany = reading.doubtful.length === 1 ? 'one' : 'more'
       return (
         <div className="card" role="status">
           <p>{copy.post.check[reading.from]}</p>
           {reading.doubtful.length > 0 && (
-            <p>
-              {copy.post.doubtful} <b>{reading.doubtful.join(', ')}</b>
-            </p>
+            <>
+              <p>
+                {copy.post.doubtful} <b>{reading.doubtful.join(', ')}</b>
+              </p>
+              <p lang={langs.post.leftOut[howMany]}>{copy.post.leftOut[howMany]}</p>
+            </>
           )}
         </div>
       )
+    }
     case 'may_we':
       return (
         <div className="card">

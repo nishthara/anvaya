@@ -1,6 +1,6 @@
 import type { Member, PersonId } from '@anvaya/shared'
 import { useState } from 'react'
-import { isPost, isReadyToPost, nameIn, usePosting } from '../../../web/src/flows'
+import { isPost, isReadyToPost, nameIn, nobodyIn, usePosting } from '../../../web/src/flows'
 import type { PostingState } from '../../../web/src/flows'
 import { useLanguage, useWords } from '../copy'
 import type { Said } from '../copy'
@@ -212,6 +212,8 @@ const isStuck = ({ trouble, notAllowed }: Writing) =>
 function Send({ state, flow }: Props) {
   const [{ words: copy, langs }] = useLanguage()
   const { trouble, circles, chosen, sending, sentTo, cityNeeded } = state
+  const nobody = nobodyIn(state)
+  const theirs = chosen.filter((id) => !nobody.includes(id))
   const names = (ids: typeof chosen) => circles.filter(({ id }) => ids.includes(id)).map(({ name }) => name)
   return (
     <div className="stack act">
@@ -249,7 +251,7 @@ function Send({ state, flow }: Props) {
             onClick={() => void flow.send()}
             data-step="post.send"
           >
-            {sending ? (state.onlyMe ? copy.memory.keeping : copy.post.sending) : sendTo(names(chosen), state, copy)}
+            {sending ? (state.onlyMe ? copy.memory.keeping : copy.post.sending) : sendTo(names(theirs), state, copy)}
           </button>
         )
       )}

@@ -17,7 +17,7 @@ export const aQuestionForPaati: Chapter = {
     await arjun.goesHome()
 
     tells('Paati finds it at home, in Tamil. She just talks, and has nothing to type.')
-    await paati.goesHome()
+    await paati.seesAtHome('home.new-question')
     await paati.taps('home.new-question')
     await paati.sees('answer.question')
     await talks(paati, 'answer')
@@ -26,6 +26,7 @@ export const aQuestionForPaati: Chapter = {
     await paati.sees('answer.thanks')
 
     tells('Arjun hears her own voice, with her words beside it.')
+    await arjun.seesAtHome('home.new-answer')
     await arjun.taps('home.new-answer')
     await arjun.taps('listen.play')
     await arjun.sees('listen.words')

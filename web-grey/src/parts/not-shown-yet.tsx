@@ -1,19 +1,30 @@
 import type { Named, Newcomer } from '@anvaya/shared'
 import type { NewHerePage, useNewHere } from '../../../web/src/flows'
+import { useState } from 'react'
 import { useLanguage, useWords } from '../copy'
+import { cameThen, useAtFirst } from './at-first'
+import type { AtFirst, Came } from './at-first'
 
 interface Props {
   child: { name: string }
   /** A yes here works with one tap, so it must never push in under a finger. It rests a moment when they come back. */
-  people: ReturnType<typeof useNewHere>
+  people: Readonly<ReturnType<typeof useNewHere>>
+  atFirst: AtFirst<string>['atFirst']
+  came: Came
 }
 
+type People = Props['people']
+export const useNewAtFirst = ([state]: People) =>
+  useAtFirst(state, ({ asks, others }) => [...asks, ...others].map(({ id }) => id))
+
 /** On the child's page: who came to a circle later, and doesn't see this child yet. */
-export function NotShownYet({ child: { name }, people: [state, flow] }: Props) {
+export function NotShownYet({ child: { name }, people: [state, flow], atFirst, came }: Props) {
   const [{ words: copy, langs }] = useLanguage()
+  /** What became of a yes is said where it was given. */
+  const [isAnswered, setIsAnswered] = useState(false)
   if (state.show !== 'ready') return null
   const { asks, others, isWorking, trouble, did } = state.data
-  const all = [...asks, ...others]
+  const all = [...asks, ...others].filter(({ id }) => cameThen(atFirst, id) === came)
   const words = copy.newHere
   const called = (one: Named) => one.name ?? copy.somebody
   return (
@@ -29,7 +40,10 @@ export function NotShownYet({ child: { name }, people: [state, flow] }: Props) {
               <button
                 className="big quiet"
                 disabled={isWorking}
-                onClick={() => void flow.letSee(id)}
+                onClick={() => {
+                  setIsAnswered(true)
+                  void flow.letSee(id)
+                }}
                 data-step="child.let-see"
               >
                 {words.yes({ who: called(person), name })}
@@ -39,10 +53,10 @@ export function NotShownYet({ child: { name }, people: [state, flow] }: Props) {
         </section>
       ))}
       <p role="alert" lang={trouble ? langs.newHere.trouble[trouble] : undefined}>
-        {trouble && words.trouble[trouble]}
+        {isAnswered && trouble && words.trouble[trouble]}
       </p>
       <p role="status" lang={langs.newHere.done}>
-        {did && <Said did={did} name={name} />}
+        {isAnswered && did && <Said did={did} name={name} />}
       </p>
     </>
   )

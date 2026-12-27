@@ -1,6 +1,6 @@
 import type { CircleId, Member, PersonId, ReadingId, Turn, TurnId } from '@anvaya/shared'
 import { expect, it, vi } from 'vitest'
-import { createStoriesAloud, readableOf } from '../../web/src/flows/story-aloud'
+import { createStoriesAloud, readableOf, soonReadableOf } from '../../web/src/flows/story-aloud'
 import { fakeSound, no, scripted, yes } from '../support/flows'
 
 const circleId = 'family' as CircleId
@@ -16,6 +16,7 @@ const reading = (more: object = {}) => ({
   ...{ url: 'https://files.test/read', expiresAt: null, ...more },
 })
 const list = (...items: unknown[]) => yes({ items, next: null })
+const answered = (granted: boolean) => yes({ items: [{ kind: 'ai_processing', granted, changedAt: '' }] })
 const TALE = reading({ id: 'tale', what: { kind: 'tale', taleId: 'squirrel' } })
 
 async function open(answers = {}) {
@@ -87,6 +88,28 @@ it.each([
   flow.close()
 })
 
+it.each([
+  ['they never answered about AI', mine, yes({ items: [] }), 'needs_my_yes'],
+  ['they said no to AI', mine, answered(false), 'needs_my_yes'],
+  ['they said yes, so it is something else', mine, answered(true), 'not_this_one'],
+  ['nobody can tell just now', mine, no('offline'), 'not_this_one'],
+])('tells only the teller that their own yes is missing: %s', async (_, whose, seeConsents, why) => {
+  const { flow, page, times } = await open({ askForReading: no('invalid_request'), seeConsents })
+  expect(times('seeConsents')).toBe(0)
+  await flow.ask(whose, 'standard')
+  expect(page().doing).toEqual({ is: 'refused', turnId: 'story', why })
+  flow.close()
+})
+
+it('never hints to anybody else that the teller hasn’t said yes to AI', async () => {
+  // Whoever looks hasn’t said yes either. That says nothing about this story, so it isn’t even looked up.
+  const { flow, page, times } = await open({ askForReading: no('invalid_request'), seeConsents: answered(false) })
+  await flow.ask(story, 'standard')
+  expect(page().doing).toEqual({ is: 'refused', turnId: 'story', why: 'not_this_one' })
+  expect(times('seeConsents')).toBe(0)
+  flow.close()
+})
+
 it('still shows what was asked for here when the list doesn’t reach that far, until it is deleted', async () => {
   const { flow, page, answers } = await open()
   await flow.ask(story, 'standard')
@@ -151,4 +174,21 @@ it('offers a story that has words, is open, and whose teller is still here', () 
   expect(readableOf({ story: held, words: none }, members, me)).toBeNull()
   expect(readableOf({ story: told, words: none }, [], me)).toBeNull()
   expect(readableOf({ story: null, words: none }, members, me)).toBeNull()
+})
+
+it('knows a recording whose words are still coming, and one whose words never came', () => {
+  const told = { id: 'story', author: { personId: paati, name: 'Kamala' }, text: null } as unknown as Turn
+  const members = [{ id: paati, language: 'ta-IN' }] as Member[]
+  const is = (words: object, more: object = {}) =>
+    soonReadableOf({ story: { ...told, ...more }, words: words as never }, members, me)
+  expect(is({ is: 'waiting' })).toEqual({ is: 'coming' })
+  expect(is({ is: 'ready', language: 'ta-IN', lines: [{}] })).toEqual({ is: 'ready', story })
+  expect(is({ is: 'not_allowed' }, { text: 'It rained.' })).toEqual({ is: 'ready', story })
+  for (const why of ['failed', 'daily_limit', 'too_long', 'unknown_length', 'not_allowed'])
+    expect(is({ is: why })).toEqual({ is: 'never' })
+  expect(is({ is: 'ready', language: 'ta-IN', lines: [] })).toEqual({ is: 'never' })
+  // Not open yet, or its teller has left: nothing about it, whatever its words do.
+  expect(is({ is: 'waiting' }, { check: { status: 'held' } })).toBeNull()
+  expect(soonReadableOf({ story: told, words: { is: 'waiting' } }, [], me)).toBeNull()
+  expect(soonReadableOf({ story: null, words: { is: 'waiting' } }, members, me)).toBeNull()
 })

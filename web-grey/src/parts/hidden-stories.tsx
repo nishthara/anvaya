@@ -9,8 +9,31 @@ import { PartNotNow } from './opens'
 
 type Page = Pick<GatheringPage, 'me' | 'members' | 'circleId' | 'circleName'>
 
+interface HiddenProps {
+  id: TurnId
+  page: Page
+  again: () => void
+}
+
+/** It can be shown again while they read this, and then that is said in the same place. */
+export function HiddenAtFirst({ isBack, ...rest }: HiddenProps & { isBack: boolean }) {
+  const [{ words: copy, langs }] = useLanguage()
+  return (
+    <div className="one-place">
+      <div className={isBack ? 'only-room' : undefined}>
+        <StoryIsHidden {...rest} />
+      </div>
+      {isBack && (
+        <p role="status" className="card" lang={langs.takenDown.story.back} data-step="story.back">
+          {copy.takenDown.story.back}
+        </p>
+      )}
+    </div>
+  )
+}
+
 /** For whoever told it, and only for them. Never who hid it, but everybody who can show it again. */
-export function StoryIsHidden({ id, page, again }: { id: TurnId; page: Page; again: () => void }) {
+export function StoryIsHidden({ id, page, again }: HiddenProps) {
   const [{ words: copy, langs }] = useLanguage()
   const { me, members, circleId, circleName } = page
   const words = copy.takenDown.story

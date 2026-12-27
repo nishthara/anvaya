@@ -19,7 +19,7 @@ it('Arjun looks at the puppets of a story, takes a scene out, and then they stan
   const show = async () => must(await call('seeShow', { turnId: story.id }))
   await expect.poll(async () => (await show()).status, { timeout: 15_000 }).toBe('preview')
 
-  // The page for a shelf says first that nobody has looked at them.
+  // The page for a shelf says that nobody has looked at them.
   await arjun.open(`${origin}/children/${child.id}/stories/${story.id}`)
   await arjun.sees('puppets.first')
   await told('Arjun', 'is told about the puppets before the shelf')

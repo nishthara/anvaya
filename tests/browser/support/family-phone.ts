@@ -33,6 +33,8 @@ export interface FamilyPhone extends Omit<Person, 'open' | 'holds' | 'needsLette
   choosesPicture: (step: string, svg: string) => Promise<void>
   /** Taps until they are at home. Fails on a page without a way there. */
   goesHome: () => Promise<void>
+  /** Something new at home. What came while home was open waits there until they ask for it. */
+  seesAtHome: (step: string, words?: string) => Promise<void>
   goesToCircle: (name: string) => Promise<void>
 }
 
@@ -136,6 +138,15 @@ export async function givesAPhone(
       await on(CHOOSES, step, svg)
     },
     goesHome,
+    async seesAtHome(step, some) {
+      await goesHome()
+      const comes = async () => {
+        if (await person.isThere(step, some)) return true
+        if (await person.isThere('home.show-new')) await person.taps('home.show-new')
+        return false
+      }
+      await vi.waitUntil(comes, { timeout: 20_000, interval: 100 })
+    },
     async goesToCircle(circle) {
       const isThere = async () =>
         (await person.isThere('post.open')) && String(await run('document.querySelector("h1").innerText')) === circle

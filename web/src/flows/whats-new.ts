@@ -12,6 +12,8 @@ export interface WhatsNew {
   others: NewThing[]
   /** There is more on their own timeline, or there may be. */
   isMore: boolean
+  /** Everything new, for a page that keeps its shape while it is open. */
+  all: NewThing[]
   /** Say "nothing new" only then. It is false too when nobody could look, or not far enough back. */
   isNothing: boolean
 }
@@ -29,14 +31,15 @@ interface Seen {
 
 export function whatsNew({ me, circles, news, timeline }: Seen): WhatsNew {
   const said = news.map((one): NewThing => ({ is: 'said', key: one.turnId, at: one.arrivedAt, said: one }))
-  const [first = null, ...rest] = [...said, ...sharedIn(timeline)].sort(
+  const all = [...said, ...sharedIn(timeline)].sort(
     (one, other) => rankOf(one, me) - rankOf(other, me) || other.at.localeCompare(one.at),
   )
+  const [first = null, ...rest] = all
   const isAll = timeline.ok && timeline.data.next === null
   // A circle says that something is new, and it isn't here.
   const isMissing = first === null && circles.some(({ hasNew }) => hasNew)
   return {
-    first,
+    ...{ first, all },
     others: rest.slice(0, MOST_OTHERS),
     isMore: rest.length > MOST_OTHERS || !isAll || isMissing,
     isNothing: first === null && isAll && !isMissing,

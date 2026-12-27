@@ -44,9 +44,8 @@ export const nowOnADayAndSlowly: Chapter = {
     await sends(suresh, 'post', 'post.done')
 
     tells('Paati sees that something is coming, and from whom. Not what is in it.')
-    await paati.goesHome()
-    await paati.sees('home.envelope', 'Arjun')
-    await paati.sees('home.envelope', 'Suresh')
+    await paati.seesAtHome('home.envelope', 'Arjun')
+    await paati.seesAtHome('home.envelope', 'Suresh')
     await paati.findsNothingOf('it snowed today')
     await timeGoesBy({ until: '2027-01-14T10:00:00+05:30' })
 

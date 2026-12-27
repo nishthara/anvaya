@@ -1,3 +1,4 @@
+import { useState } from 'react'
 import type { PlayerState } from '../../../web/src/flows'
 import { useWords } from '../copy'
 import { Icon } from './icons'
@@ -32,13 +33,20 @@ export function PlayButton({ sound, what, label, play, stop, step, round = false
   )
 }
 
-/** Why nothing is heard yet, or at all. */
+/** Why nothing is heard yet, or at all. Once it has said something it keeps its room, because it goes by itself. */
 export function SoundTrouble({ sound, what }: { sound: PlayerState; what?: string }) {
   const copy = useWords()
   const why = whySilent(sound, what)
+  const [hasSpoken, setHasSpoken] = useState(false)
+  if (why && !hasSpoken) setHasSpoken(true)
   return (
-    <p role="status" className="small">
-      {why && copy.sound[why]}
+    <p role="status" className="small one-place">
+      {hasSpoken &&
+        Object.entries(copy.sound).map(([reason, words]) => (
+          <span key={reason} className={reason === why ? undefined : 'only-room'}>
+            {words}
+          </span>
+        ))}
     </p>
   )
 }
