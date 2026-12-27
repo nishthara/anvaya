@@ -98,6 +98,7 @@ function Question({ part: { question }, page: { me, sound, doing }, flow }: Pick
   )
 }
 
+const isPlayed = (sound: GatheringPage['sound'], { id }: Turn) => sound.is !== 'quiet' && sound.what === id
 const playsAt = (sound: GatheringPage['sound'], { id }: Turn) =>
   sound.is === 'playing' && sound.what === id ? sound.atMs : null
 
@@ -120,6 +121,7 @@ function Told(props: ToldProps) {
             circleId={page.circleId}
             words={part.words}
             atMs={playsAt(page.sound, story)}
+            isPlayed={isPlayed(page.sound, story)}
             isMain={isMain}
             quiet={flow.quiet}
           />

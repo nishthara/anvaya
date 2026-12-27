@@ -1,8 +1,8 @@
 import type { TurnId } from '@anvaya/shared'
-import { useState } from 'react'
 import { useShow } from '../../../web/src/flows'
 import type { PlayerState, ShowPage, Watching } from '../../../web/src/flows'
 import { useWords } from '../copy'
+import { useOpensWith } from './opens-with'
 import { Puppets, StageOf } from './puppets'
 import { Sure } from './sure'
 
@@ -49,22 +49,6 @@ export function PuppetShow({ storyId, as, name, sound }: PuppetShowProps) {
 }
 
 const hasPuppets = (page: ShowPage | null) => page !== null && page.playing.length > 0
-
-/** What turns up after they have tapped waits for the next tap. */
-function useOpensWith(isPlaying: boolean, isThere: boolean) {
-  const [isOpen, setIsOpen] = useState(false)
-  const [wasPlaying, setWasPlaying] = useState(isPlaying)
-  if (isPlaying !== wasPlaying) {
-    setWasPlaying(isPlaying)
-    if (isPlaying && isThere) setIsOpen(true)
-  }
-  return {
-    open: isOpen,
-    onToggle: ({ currentTarget }: { currentTarget: HTMLDetailsElement }) => {
-      setIsOpen(currentTarget.open)
-    },
-  }
-}
 
 function ForThem({ page, flow, name }: Props & { name: string }) {
   return (

@@ -3,6 +3,7 @@ import { useState } from 'react'
 import { lineAt, useStoryWords } from '../../../web/src/flows'
 import type { StoryWords, Words } from '../../../web/src/flows'
 import { useWords } from '../copy'
+import { useOpensWith } from './opens-with'
 import { SoundTrouble } from './sound'
 
 interface CaptionsProps {
@@ -11,16 +12,18 @@ interface CaptionsProps {
   words: Words
   /** Where the story is, or null while it doesn't play. */
   atMs: number | null
+  /** From the tap on, also while it isn't heard yet. */
+  isPlayed: boolean
   isMain: boolean
   /** Stops the story, so that a word can be heard. */
   quiet: () => void
 }
 
 /** Folded for what was added, so that nobody has to read a whole family to reach the end. */
-export function Captions({ isMain, ...rest }: CaptionsProps) {
+export function Captions({ isMain, isPlayed, ...rest }: CaptionsProps) {
   const copy = useWords()
   const [isLate] = useState(rest.words.is === 'waiting')
-  if (isMain) return isLate ? <LateLines {...rest} /> : <Lines {...rest} />
+  if (isMain) return isLate ? <LateLines {...rest} isPlayed={isPlayed} /> : <Lines {...rest} />
   return (
     <details className="help">
       <summary>{copy.gathering.words}</summary>
@@ -31,13 +34,14 @@ export function Captions({ isMain, ...rest }: CaptionsProps) {
   )
 }
 
-type LinesProps = Omit<CaptionsProps, 'isMain'>
+type LinesProps = Omit<CaptionsProps, 'isMain' | 'isPlayed'>
 
 /** They come while somebody reads the page, so they wait behind a line that has its place already. */
-function LateLines(props: LinesProps) {
+function LateLines({ isPlayed, ...rest }: Omit<CaptionsProps, 'isMain'>) {
   const copy = useWords()
-  const { words } = props
+  const { words } = rest
   const isReady = words.is === 'ready'
+  const fold = useOpensWith(isPlayed, isReady)
   return (
     <div className="one-place">
       <p role="status" className="soft one-place" data-step={isReady ? undefined : 'listen.words'}>
@@ -47,9 +51,13 @@ function LateLines(props: LinesProps) {
           </span>
         ))}
       </p>
-      <details className={`help ${isReady ? '' : 'only-room'}`} data-step={isReady ? 'listen.words' : undefined}>
+      <details
+        className={`help ${isReady ? '' : 'only-room'}`}
+        data-step={isReady ? 'listen.words' : undefined}
+        {...fold}
+      >
         <summary data-step="listen.open-words">{copy.gathering.words}</summary>
-        {isReady && <Lines {...props} />}
+        {isReady && <Lines {...rest} />}
       </details>
     </div>
   )

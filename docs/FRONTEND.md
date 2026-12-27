@@ -184,7 +184,7 @@ Every page has a way on, so that nobody is stuck and a test can tap its way anyw
 | `listen.tell`                                                           | Optional. What opens telling. There, the names from `answer.question` to `answer.thanks` are the same           |
 | `listen.play`                                                           | Playing the original story                                                                                      |
 | `listen.words`                                                          | The captions, or why there are none                                                                             |
-| `listen.open-words`                                                     | Opens the captions, where they came while the page was open                                                     |
+| `listen.open-words`                                                     | Opens the captions, where they came while the page was open. Playing the story does too                         |
 | `story.read`                                                            | Having it read by AI, there from the start. The rest opens below it                                             |
 | `story.read-standard`, `story.read-own`                                 | Which voice, where there is a choice. Then `aloud.play`                                                         |
 | `story.trouble`                                                         | Why that didn't work                                                                                            |
