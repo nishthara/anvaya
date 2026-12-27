@@ -52,18 +52,20 @@ function missingOf(shown: string[]) {
   return shown.every((show) => show === 'ready') ? null : 'failed'
 }
 
-interface Working {
+type Off = Pick<NewHerePage, 'isWorking' | 'isResting'>
+interface Seen {
   show: string
-  data?: { isWorking: boolean }
+  data?: Off
 }
-const isWorking = (seen: Working) => seen.data?.isWorking === true
-const working = <S extends Working>(seen: S): S =>
-  seen.data ? { ...seen, data: { ...seen.data, isWorking: true } } : seen
+const offWith = <S extends Seen>(seen: S, off: Off): S =>
+  seen.data ? { ...seen, data: { ...seen.data, ...off } } : seen
 
 /** Each stands beside the other, and pushes it when it comes. So while one of them takes no tap, neither does. */
 export function workTogether(
   places: ChildCirclesState,
   newHere: PageState<NewHerePage>,
 ): [ChildCirclesState, PageState<NewHerePage>] {
-  return isWorking(places) || isWorking(newHere) ? [working(places), working(newHere)] : [places, newHere]
+  const is = (what: keyof Off) => [places, newHere].some((seen: Seen) => seen.data?.[what] === true)
+  const off = { isWorking: is('isWorking'), isResting: is('isResting') }
+  return [offWith(places, off), offWith(newHere, off)]
 }

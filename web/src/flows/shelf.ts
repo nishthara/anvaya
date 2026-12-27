@@ -4,8 +4,9 @@ import { hold, madeOf } from './held'
 import { createPage, troubleWith } from './page'
 import type { KeptPage, PageState, PageTrouble } from './page'
 import { restsWhenMoved } from './second-tap'
+import type { Resting } from './second-tap'
 
-export interface Shelf {
+export interface Shelf extends Resting {
   /** One that isn't open has changed. The child can't open it until their adult has looked at it again. */
   stories: OnShelf[]
   isBusy: boolean
@@ -20,11 +21,11 @@ export function createShelf(call: Call, childId: ChildId): ShelfFlow {
   const did = hold<Pick<Shelf, 'isBusy' | 'trouble'>>({ isBusy: false, trouble: null })
   const page = createPage(() => call('seeShelf', { childId }))
   const rests = restsWhenMoved(page, ({ items }) => items.map(({ turnId }) => turnId))
-  const isBusy = () => did.now().isBusy || rests.now()
+  const isOff = () => did.now().isBusy || rests.now()
   const now = (): PageState<Shelf> => {
     const seen = page.now()
     return seen.show === 'ready'
-      ? { show: 'ready', data: { stories: seen.data.items, ...did.now(), isBusy: isBusy() } }
+      ? { show: 'ready', data: { stories: seen.data.items, ...did.now(), isResting: rests.now() } }
       : seen
   }
   const state = madeOf([rests, page, did], now)
@@ -35,7 +36,7 @@ export function createShelf(call: Call, childId: ChildId): ShelfFlow {
     close: page.close,
     kept: page.kept,
     async takeOff(turnId) {
-      if (isBusy()) return
+      if (isOff()) return
       did.set({ isBusy: true, trouble: null })
       const done = await call('takeOffShelf', { childId, turnId })
       if (done.ok) await page.open()

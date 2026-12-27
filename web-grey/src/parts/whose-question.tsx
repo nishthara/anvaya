@@ -1,5 +1,5 @@
 import type { WhoseChild, WhoseChildId } from '@anvaya/shared'
-import { useWhoseChild } from '../../../web/src/flows'
+import { offWhile, useWhoseChild } from '../../../web/src/flows'
 import { useLanguage } from '../copy'
 import { cameThen, useAtFirst } from './at-first'
 import type { AtFirst, Came } from './at-first'
@@ -22,7 +22,7 @@ export function WhoseQuestions({ whose: { asked, atFirst, answeredIn, answers },
   const [state, flow] = asked
   const isHere = answeredIn === came
   if (state.show !== 'ready') return null
-  const { isAnswered, isWorking, trouble } = state.data
+  const { isAnswered, isWorking, isResting, trouble } = state.data
   const questions = state.data.questions.filter(({ id }) => cameThen(atFirst, id) === came)
   const { thanks, trouble: why } = copy.whose
   return (
@@ -32,6 +32,7 @@ export function WhoseQuestions({ whose: { asked, atFirst, answeredIn, answers },
           key={question.id}
           question={question}
           isWorking={isWorking}
+          isResting={isResting}
           answer={(isTheirs) => {
             answers(came)
             void flow.answer(question.id, isTheirs)
@@ -55,9 +56,10 @@ export function WhoseQuestions({ whose: { asked, atFirst, answeredIn, answers },
 interface QuestionProps {
   question: WhoseChild
   isWorking: boolean
+  isResting: boolean
   answer: (isTheirs: boolean) => void
 }
-function Question({ question: { child: name, circle, askedBy }, isWorking, answer }: QuestionProps) {
+function Question({ question: { child: name, circle, askedBy }, isWorking, isResting, answer }: QuestionProps) {
   const [{ words: copy, langs }] = useLanguage()
   const words = copy.whose
   const who = askedBy.name ?? copy.somebody
@@ -70,7 +72,7 @@ function Question({ question: { child: name, circle, askedBy }, isWorking, answe
       {/* Both look the same, so that no answer seems the right one. */}
       <button
         className="big quiet"
-        disabled={isWorking}
+        {...offWhile({ isWorking, isResting })}
         onClick={() => {
           answer(true)
         }}
@@ -80,7 +82,7 @@ function Question({ question: { child: name, circle, askedBy }, isWorking, answe
       </button>
       <button
         className="big quiet"
-        disabled={isWorking}
+        {...offWhile({ isWorking, isResting })}
         onClick={() => {
           answer(false)
         }}

@@ -2,6 +2,15 @@ import { hold } from './held'
 import type { Flow } from './held'
 import type { PageState } from './page'
 
+/** For the page of a flow whose list may move. */
+export interface Resting {
+  /**
+   * A line may just have moved under a finger. Its buttons take no tap, but stay where a keyboard is, and nothing else
+   * changes, or that would move too.
+   */
+  isResting: boolean
+}
+
 const NO_SECOND_TAP_MS = 500
 
 /**
