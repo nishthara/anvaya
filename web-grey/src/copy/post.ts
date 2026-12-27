@@ -36,6 +36,8 @@ export const post = {
       pages: 'AI typed this out. Please check it, and change what is wrong. The paper stays with it.',
     },
     doubtful: 'AI is not sure about:',
+    /** One word, or more. */
+    leftOut: { one: 'We left it out of the words below.', more: 'We left them out of the words below.' },
     notRead: {
       offline: 'No connection. Try again.',
       signed_out: 'You were signed out. Sign in below, and try again.',

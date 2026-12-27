@@ -83,7 +83,20 @@ export function Take({ name, accept, camera = false, isOne = false, disabled = f
   )
 }
 
-function Preview({ kind, file }: Picked) {
+/** The paper itself, whole and as wide as the phone, to check the words against. Several lie beside each other. */
+export function WholePages({ files }: { files: Picked[] }) {
+  return (
+    <ul className="whole-pages">
+      {files.map((one) => (
+        <li key={one.key}>
+          <Preview {...one} step="post.page" />
+        </li>
+      ))}
+    </ul>
+  )
+}
+
+function Preview({ kind, file, step }: Picked & { step?: string }) {
   const copy = useWords()
   const shown = useRef<HTMLImageElement & HTMLVideoElement>(null)
   useEffect(() => {
@@ -97,6 +110,6 @@ function Preview({ kind, file }: Picked) {
   return kind === 'video' ? (
     <video ref={shown} controls playsInline aria-label={label} />
   ) : (
-    <img ref={shown} alt={label} />
+    <img ref={shown} alt={label} data-step={step} />
   )
 }

@@ -35,6 +35,7 @@ function AsHigh({ way }: { way: 'say' | 'page' }) {
           <br />
           &nbsp;
         </p>
+        <p>{post.leftOut.more}</p>
       </div>
       <div className="col" aria-hidden>
         <p>{post.notRead.failed}</p>
@@ -56,17 +57,22 @@ function Says({ reading, way, flow }: ReadForMeProps) {
           <StillSending />
         </>
       )
-    case 'ready':
+    case 'ready': {
+      const howMany = reading.doubtful.length === 1 ? 'one' : 'more'
       return (
         <div className="card" role="status">
           <p>{copy.post.check[reading.from]}</p>
           {reading.doubtful.length > 0 && (
-            <p>
-              {copy.post.doubtful} <b>{reading.doubtful.join(', ')}</b>
-            </p>
+            <>
+              <p>
+                {copy.post.doubtful} <b>{reading.doubtful.join(', ')}</b>
+              </p>
+              <p lang={langs.post.leftOut[howMany]}>{copy.post.leftOut[howMany]}</p>
+            </>
           )}
         </div>
       )
+    }
     case 'may_we':
       return (
         <div className="card">
