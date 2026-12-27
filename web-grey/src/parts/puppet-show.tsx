@@ -2,7 +2,7 @@ import type { TurnId } from '@anvaya/shared'
 import { useShow } from '../../../web/src/flows'
 import type { PlayerState, ShowPage, Watching } from '../../../web/src/flows'
 import { useWords } from '../copy'
-import { useOpensWith } from './opens-with'
+import { isPlayed, useOpensWith } from './opens-with'
 import { Puppets, StageOf } from './puppets'
 import { Sure } from './sure'
 
@@ -29,7 +29,7 @@ export function PuppetShow({ storyId, as, name, sound }: PuppetShowProps) {
   const [state, flow] = useShow(storyId, as)
   const page = state.show === 'ready' && state.data.is !== 'none' ? state.data : null
   const ofThis = sound.is !== 'quiet' && sound.what === storyId ? sound : null
-  const fold = useOpensWith(ofThis !== null, hasPuppets(page))
+  const fold = useOpensWith(isPlayed(sound, storyId), hasPuppets(page))
   return (
     <details className={`help ${page ? '' : 'only-room'}`} {...fold}>
       <summary data-step="puppets.open">{page?.is === 'off' ? words.again : words.title}</summary>

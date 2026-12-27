@@ -120,6 +120,17 @@ const HELD_BACK = `{
   }
 }`
 
+/** A phone that plays only right after a tap. */
+const REFUSES_ONCE = `{
+  const { prototype } = HTMLMediaElement
+  const real = prototype.play
+  window.ready = true
+  prototype.play = () => {
+    prototype.play = real
+    return Promise.reject(new DOMException('No', 'NotAllowedError'))
+  }
+}`
+
 it('the words of a new story come while Arjun looks at it, and what is below stays', async () => {
   const { origin, arjun, told } = played()
   await arjun.tab.ask('Page.enable')
@@ -129,13 +140,15 @@ it('the words of a new story come while Arjun looks at it, and what is below sta
   await arjun.tab.run('sessionStorage.withoutWords = 1')
   await arjun.open(`${origin}/threads/${recorded.threadId}`)
   await expect.poll(() => readsOn(arjun.tab), SOON).toContain('being written down')
+  await arjun.tab.run(REFUSES_ONCE)
+  await arjun.taps('listen.play')
+  await expect.poll(() => readsOn(arjun.tab), SOON).toContain('Tap once more')
   const waiting = await places(arjun.tab)
   await arjun.tab.run('window.written = true')
   await expect.poll(() => readsOn(arjun.tab), SOON).not.toContain('being written down')
   expect(await expectStill(arjun.tab, waiting)).toEqual(expect.arrayContaining(['story.read 0', 'say-to.open 0']))
   await told('Arjun', 'can read along now, and nothing has moved')
   expect(await arjun.isThere('words.word')).toBe(false)
-  await arjun.tab.run('window.ready = true')
   await arjun.taps('listen.play')
   await arjun.sees('words.word')
   await told('Arjun', 'plays it, and the words with it')
@@ -156,6 +169,7 @@ it('the words of a story stay where they are once its sound is ready, and a shel
   await arjun.taps('listen.play')
   await expect.poll(() => readsOn(arjun.tab), SOON).toContain('is being made ready')
   await arjun.sees('words.word')
+  await arjun.sees('shelf.choose')
   const waiting = await places(arjun.tab)
   await arjun.tab.run('window.ready = true')
   await expect.poll(() => readsOn(arjun.tab), SOON).not.toContain('is being made ready')
