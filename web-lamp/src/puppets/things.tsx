@@ -165,7 +165,7 @@ const THINGS: Record<Exclude<Thing, 'rain'>, { drawn: ReactNode; wide: number }>
 export const thingOf = (thing: Exclude<Thing, 'rain'>) => THINGS[thing]
 
 /** High up, so that no drop hangs on a chin like a tear. */
-const DROPS = [40, 78, 112, 146, 184, 218, 254, 290]
+const DROPS = [40, 78, 114, 146, 184, 218, 254, 290]
 
 export const RAIN = (
   <path
