@@ -196,6 +196,17 @@ describe('telling a story from an account', () => {
     expect(flow.now()).toMatchObject({ show: 'question', late: null })
   })
 
+  it('offers nothing that he reads already, when it was saved just before the work was called done', async () => {
+    const { backend, flow } = await opened({
+      seeThread: threadOf({ ...question, understanding: { status: 'waiting' } }),
+    })
+    await vi.advanceTimersByTimeAsync(4000)
+    expect(flow.now()).toMatchObject({ question: { readAloud: question.readAloud }, late: null })
+    backend.answers.seeThread = threadOf({ ...question, understanding: { status: 'ready' } })
+    await vi.advanceTimersByTimeAsync(4000)
+    expect(flow.now()).toMatchObject({ late: null })
+  })
+
   it.each(['sign_in_required', 'not_found'])('looks no further at %s, but goes on while offline', async (error) => {
     const { backend, flow } = await opened({ seeThread: threadOf(being('waiting')) })
     backend.answers.seeThread = no('offline')

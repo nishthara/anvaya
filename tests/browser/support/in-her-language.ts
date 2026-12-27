@@ -26,6 +26,11 @@ const MADE_LATER = `{
     return new Response(said, { status: answer.status, headers: { 'content-type': 'application/json' } })
   }
 }`
+/** Where the focus is, which a screen reader reads, and whether all of it is in sight. */
+const READ_NOW = `(() => {
+  const { top, bottom } = document.activeElement.getBoundingClientRect()
+  return [document.activeElement.innerText, top >= 0 && bottom <= innerHeight]
+})()`
 const SOON = { timeout: 20_000 }
 /** Long enough for another look, and for a frame after it. What comes just after a touch would count as its result. */
 const rests = (ms = 1000) => new Promise((resolve) => setTimeout(resolve, ms))
@@ -65,8 +70,12 @@ export function readsInHerLanguage(design: string): void {
     const looked = await looks()
     await rests(5000)
     expect(await looks()).toBe(looked)
+    // So little fits on this phone that the question is out of sight where the button is.
+    await phone().holds(390, 480)
     await phone().taps('theirs.show')
     await expect.poll(reads).toContain(IN_TAMIL[QUESTION])
+    await expect.poll(() => phone().tab.run(READ_NOW)).toEqual([IN_TAMIL[QUESTION], true])
+    await phone().holds(390, 844)
     expect(await phone().isThere('theirs.show')).toBe(false)
     expect(await phone().isThere('theirs.by-ai')).toBe(true)
     await phone().taps('theirs.original')

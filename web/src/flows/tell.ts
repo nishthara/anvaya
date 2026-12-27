@@ -159,7 +159,7 @@ export function createTell({ call, threadId, drafts, put, listen, sound }: TellN
   async function lookForTheirWords(): Promise<void> {
     const goesOn = () => watching.length > 0 && state.now().show === 'question'
     const now = state.now()
-    if (isLooking || now.show !== 'question' || now.late || !isBeingMade(now.question)) return
+    if (isLooking || now.show !== 'question' || now.question.readAloud || now.late || !isBeingMade(now.question)) return
     isLooking = true
     const seen = await untilReady(() => call('seeThread', { threadId }), {
       ...{ goesOn, notYet: () => undefined },
