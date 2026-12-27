@@ -1,6 +1,6 @@
 import type { CircleId, Member, PersonId, ReadingId, Turn, TurnId } from '@anvaya/shared'
 import { expect, it, vi } from 'vitest'
-import { createStoriesAloud, readableOf } from '../../web/src/flows/story-aloud'
+import { createStoriesAloud, readableOf, soonReadableOf } from '../../web/src/flows/story-aloud'
 import { fakeSound, no, scripted, yes } from '../support/flows'
 
 const circleId = 'family' as CircleId
@@ -151,4 +151,21 @@ it('offers a story that has words, is open, and whose teller is still here', () 
   expect(readableOf({ story: held, words: none }, members, me)).toBeNull()
   expect(readableOf({ story: told, words: none }, [], me)).toBeNull()
   expect(readableOf({ story: null, words: none }, members, me)).toBeNull()
+})
+
+it('knows a recording whose words are still coming, and one whose words never came', () => {
+  const told = { id: 'story', author: { personId: paati, name: 'Kamala' }, text: null } as unknown as Turn
+  const members = [{ id: paati, language: 'ta-IN' }] as Member[]
+  const is = (words: object, more: object = {}) =>
+    soonReadableOf({ story: { ...told, ...more }, words: words as never }, members, me)
+  expect(is({ is: 'waiting' })).toEqual({ is: 'coming' })
+  expect(is({ is: 'ready', language: 'ta-IN', lines: [{}] })).toEqual({ is: 'ready', story })
+  expect(is({ is: 'not_allowed' }, { text: 'It rained.' })).toEqual({ is: 'ready', story })
+  for (const why of ['failed', 'daily_limit', 'too_long', 'unknown_length', 'not_allowed'])
+    expect(is({ is: why })).toEqual({ is: 'never' })
+  expect(is({ is: 'ready', language: 'ta-IN', lines: [] })).toEqual({ is: 'never' })
+  // Not open yet, or its teller has left: nothing about it, whatever its words do.
+  expect(is({ is: 'waiting' }, { check: { status: 'held' } })).toBeNull()
+  expect(soonReadableOf({ story: told, words: { is: 'waiting' } }, [], me)).toBeNull()
+  expect(soonReadableOf({ story: null, words: { is: 'waiting' } }, members, me)).toBeNull()
 })

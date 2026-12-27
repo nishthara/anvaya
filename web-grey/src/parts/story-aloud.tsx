@@ -1,10 +1,11 @@
 import type { CircleId, ReadingId } from '@anvaya/shared'
 import { useState } from 'react'
-import { readableOf, useStoriesAloud } from '../../../web/src/flows'
+import { soonReadableOf, useStoriesAloud } from '../../../web/src/flows'
 import type {
   GatheringPage,
   Part,
   ReadableStory,
+  SoonReadable,
   StoriesAloudPage,
   StoryAloudTrouble,
   useGathering,
@@ -46,16 +47,26 @@ interface StoryAloudProps {
   aloud: StoriesAloud
 }
 
+/** Whether it was so at any time since this came into sight. */
+function useEver(isSo: boolean): boolean {
+  const [wasSo, setWasSo] = useState(isSo)
+  if (isSo && !wasSo) setWasSo(true)
+  return isSo || wasSo
+}
+
 /**
  * Having a story read by AI. The button is there from the start and stays where it is, whatever we hear later, so nothing
- * moves under a finger. The rest opens below it after a tap. It costs money, so nothing is asked for without one.
+ * moves under a finger. The rest opens below it after a tap. It costs money, so nothing is asked for without one, also
+ * when the words of a recording come only after they tapped.
  */
 export function StoryAloud({ part, page: { me, members }, aloud }: StoryAloudProps) {
   const [{ words: copy, langs }] = useLanguage()
-  const [isOpen, setIsOpen] = useState(false)
-  const story = readableOf(part, members, me.id)
-  if (!story) return null
   const [state, flow] = aloud
+  const [isOpen, setIsOpen] = useState(false)
+  const soon = soonReadableOf(part, members, me.id)
+  const wasComing = useEver(soon?.is === 'coming')
+  const hadOne = useEver(soon?.is === 'ready' && hasReading(state, soon.story))
+  if (!soon || (soon.is === 'never' && !wasComing)) return null
   const isCutOff = state.show === 'offline' || state.show === 'failed'
   const tap = () => {
     if (isCutOff) {
@@ -65,22 +76,24 @@ export function StoryAloud({ part, page: { me, members }, aloud }: StoryAloudPro
     }
     setIsOpen(!isOpen)
     if (isOpen) flow.quiet()
-    // With only one way to have it read, that is what they asked for.
-    else if (state.show === 'ready' && hasOneWay(state.data, story)) void flow.ask(story, 'standard')
+    // With only one way to have it read, that is what they asked for. Not once one was deleted: a new one costs again.
+    else if (!hadOne && soon.is === 'ready' && hasOneWay(state, soon.story)) void flow.ask(soon.story, 'standard')
   }
   const { read } = copy.aloud.here
+  const again = `${read} · ${copy.tryAgain}`
   return (
     <section className="col" data-step="story.aloud">
       <button
-        className="big quiet"
+        className="big quiet keeps-room"
         aria-expanded={isOpen}
         onClick={tap}
         lang={langs.aloud.here.read}
+        data-room={again}
         data-step="story.read"
       >
-        {isCutOff ? `${read} · ${copy.tryAgain}` : read}
+        <span>{isCutOff ? again : read}</span>
       </button>
-      {isOpen && <Opened story={story} members={members} me={me} aloud={aloud} />}
+      {isOpen && <Opened soon={soon} members={members} me={me} aloud={aloud} />}
     </section>
   )
 }
@@ -88,19 +101,30 @@ export function StoryAloud({ part, page: { me, members }, aloud }: StoryAloudPro
 const itemsOf = ({ readings }: StoriesAloudPage, { turnId }: ReadableStory) =>
   readings.filter(({ reading: { what } }) => what.kind === 'story' && what.turnId === turnId)
 
-const hasOneWay = (page: StoriesAloudPage, story: ReadableStory) =>
-  itemsOf(page, story).length === 0 && !(story.isMine && page.hasLent)
+const hasReading = (state: StoriesAloud[0], story: ReadableStory) =>
+  state.show === 'ready' && itemsOf(state.data, story).length > 0
+
+const hasOneWay = (state: StoriesAloud[0], story: ReadableStory) =>
+  state.show === 'ready' && !hasReading(state, story) && !(story.isMine && state.data.hasLent)
 
 interface OpenedProps extends Pick<GatheringPage, 'me' | 'members'> {
-  story: ReadableStory
+  soon: SoonReadable
   aloud: StoriesAloud
 }
 
-function Opened({ story, members, me, aloud: [state, flow] }: OpenedProps) {
+function Opened({ soon, members, me, aloud: [state, flow] }: OpenedProps) {
   const copy = useWords()
-  if (state.show === 'loading') return <p role="status">{copy.aloud.going}</p>
-  if (state.show !== 'ready') return <Trouble why={state.show === 'gone' ? 'not_found' : state.show} />
-  const page = state.data
+  if (soon.is === 'never') return <Trouble why="not_this_one" />
+  if (state.show !== 'ready' && state.show !== 'loading')
+    return <Trouble why={state.show === 'gone' ? 'not_found' : state.show} />
+  if (state.show === 'loading' || soon.is === 'coming') return <p role="status">{copy.aloud.going}</p>
+  return <Ways story={soon.story} members={members} me={me} page={state.data} flow={flow} />
+}
+
+type WaysProps = Pick<OffersProps, 'story' | 'page' | 'flow'> & Pick<GatheringPage, 'me' | 'members'>
+
+function Ways({ story, members, me, page, flow }: WaysProps) {
+  const copy = useWords()
   const { doing } = page
   const items = itemsOf(page, story)
   const isAbout = 'turnId' in doing && doing.turnId === story.turnId

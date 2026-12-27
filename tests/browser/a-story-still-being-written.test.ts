@@ -1,0 +1,88 @@
+import { expect, it } from 'vitest'
+import { addSide, asks, says } from '../support/gatherings'
+import { must } from '../support/people'
+import { readingsIn } from '../support/readings'
+import { arjunAndPaati } from './support/family'
+import { playsWithTwoPhones } from './support/two-phones'
+
+const played = playsWithTwoPhones('writing')
+const SIDE = 'The mango tree had one more nest in it that year.'
+/** There before the page is. What was added is a recording, and `window.words` says how far its words are. */
+const RECORDED = `{
+  const real = window.fetch
+  window.words = 'waiting'
+  const nothing = { transcript: null, translation: [], wordsWorthKeeping: [], nextQuestion: null }
+  const words = ${JSON.stringify(SIDE)}.split(' ').map((text, n) => ({ text, startMs: n * 400, endMs: n * 400 + 300 }))
+  window.fetch = async (...asked) => {
+    const answer = await real(...asked)
+    if (!new URL(asked[0].url ?? asked[0], location.href).pathname.endsWith('/gathering')) return answer
+    const told = await answer.json()
+    for (const { turns } of told.threads ?? []) {
+      for (const turn of turns.filter(({ text }) => text === ${JSON.stringify(SIDE)})) {
+        const transcript = window.words === 'ready' ? { language: 'en-IN', words } : null
+        Object.assign(turn, { text: null, hasAudio: true })
+        turn.understanding = { ...nothing, status: window.words, transcript }
+      }
+    }
+    return Response.json(told, { status: answer.status })
+  }
+}`
+/** The words are asked for every few seconds. */
+const SOON = { timeout: 15_000 }
+
+it('keeps its place for the button while the words of a recording are still coming', async () => {
+  const all = played()
+  const { origin, arjun, told } = all
+  const { call, circle, paati } = await arjunAndPaati(all)
+  const { id } = must(await paati('seeProfile', {}))
+  const { thread } = must(await asks(call, circle, { id }, 'What was it like after the rain?'))
+  const story = await says(paati, thread.id, 'It rained all night.')
+  must(await call('confirmSpeaker', { turnId: story.id }))
+  must(await addSide(call, thread.id, SIDE))
+  await arjun.tab.ask('Page.enable')
+  await arjun.tab.ask('Page.addScriptToEvaluateOnNewDocument', { source: RECORDED })
+
+  /** The story has a button of its own, above the one of what was added. */
+  const button = `[...document.querySelectorAll('[data-step="story.read"]')][1]`
+  const section = () => arjun.tab.run(`${button}.closest('section').innerText`)
+  const opens = async () => {
+    await arjun.open(`${origin}/threads/${thread.id}`)
+    await arjun.sees('mine.delete')
+  }
+  const below = () =>
+    arjun.tab.run(
+      `Math.round(document.querySelector('[data-step="mine.delete"]').getBoundingClientRect().top + scrollY)`,
+    )
+  const hasWords = () => arjun.tab.run(`document.body.textContent.includes('nest')`)
+
+  await opens()
+  await expect.poll(() => arjun.tab.run(`Boolean(${button})`), SOON).toBe(true)
+  const before = await below()
+  expect(await hasWords()).toBe(false)
+  await arjun.tab.run(`window.words = 'ready'`)
+  await expect.poll(hasWords, SOON).toBe(true)
+  expect(await below()).toBe(before)
+
+  // Tapped too early, it waits, and still asks for nothing by itself.
+  await opens()
+  await arjun.tab.run(`${button}.click()`)
+  await expect.poll(section, SOON).toContain('One moment…')
+  await arjun.tab.run(`${button}.scrollIntoView({ block: 'center' })`)
+  await told('Arjun', 'waits for the words')
+  await arjun.tab.run(`window.words = 'ready'`)
+  await arjun.sees('story.read-standard')
+  expect(await section()).not.toContain('One moment…')
+  expect(await readingsIn(call, circle)).toEqual([])
+
+  // The words never come. The button stays where it is, and says no more than it has to.
+  await opens()
+  await arjun.tab.run(`${button}.click()`)
+  await expect.poll(section, SOON).toContain('One moment…')
+  await arjun.tab.run(`window.words = 'failed'`)
+  await arjun.sees('story.trouble')
+  expect(await arjun.says('story.trouble')).toBe("This story can't be read aloud.")
+  expect(await section()).toContain('Read it to me')
+  expect(await arjun.isThere('story.read-standard')).toBe(false)
+  await told('Arjun', 'learns that it can’t be read')
+  expect(await readingsIn(call, circle)).toEqual([])
+}, 120_000)
