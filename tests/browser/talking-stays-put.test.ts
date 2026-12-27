@@ -39,11 +39,11 @@ it('the way to talk to Anvaya comes last, and moves nothing on home or beside th
   await phone.sees('children.open')
   await settles()
   expect(await phone.isThere('talking.with-a-yes')).toBe(false)
-  const before = (await movesIn(phone.tab)).length
+  expect(await movesIn(phone.tab)).toEqual([])
   await phone.tab.run('window.helperAnswers()')
   await phone.sees('talking.with-a-yes')
   await settles()
-  expect((await movesIn(phone.tab)).slice(before)).toEqual([])
+  expect(await movesIn(phone.tab)).toEqual([])
 
   must(await paati('setConsent', { kind: 'ai_processing', granted: true }))
   await phone.open(`${origin}/`)
@@ -52,11 +52,11 @@ it('the way to talk to Anvaya comes last, and moves nothing on home or beside th
   must(await askParent(arjun, must(await createChild(arjun, circle)).id, her))
   await expect.poll(() => phone.isThere('parent.request'), { timeout: 30_000 }).toBe(true)
   expect(await phone.isThere('talking.open')).toBe(false)
-  const beforeItCame = (await movesIn(phone.tab)).length
+  expect(await movesIn(phone.tab)).toEqual([])
   await phone.tab.run('window.helperAnswers()')
   await phone.sees('talking.open')
   await settles()
   expect(await phone.tab.run(PLACES)).toEqual(['circle.open', 'talking.open', 'parent.request'])
-  expect((await movesIn(phone.tab)).slice(beforeItCame)).toEqual([])
+  expect(await movesIn(phone.tab)).toEqual([])
   await told('Kamala', 'has both')
 }, 180_000)

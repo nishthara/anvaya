@@ -83,3 +83,10 @@ it('what may still move for now is let through only on its page, and only when n
   expect(on('/threads/:id', { what: 'mine.delete', changed: waits })).toBe(false)
   expect(on('/threads/:id', { what: 'gathering.add-side', changed: waits.slice(1) })).toBe(false)
 })
+
+it('nobody has touched a page that has just come, so what its own first answers push down is noticed', async () => {
+  // In its first frames it asks for something, as a page does whose parts come one after the other.
+  await opens(`requestAnimationFrame(() => requestAnimationFrame(async () => {
+    await fetch('data:text/plain,soon'); setTimeout(() => grows(40), 100) }))`)
+  expect(await what()).toEqual([['one', 40]])
+})

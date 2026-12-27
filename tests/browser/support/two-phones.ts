@@ -90,6 +90,12 @@ export function playsWithTwoPhones(name: string, { admin, settings }: More = {})
     played = { aWeekGoesBy, printed, origin, local, arjun, other, told }
   }, 90_000)
 
+  const photosOfRed = async () => {
+    if (!PHOTOS || !played) return
+    for (const [who, phone] of Object.entries({ arjun: played.arjun, other: played.other }))
+      await phone.photo(join(PHOTOS, pictureName(`${name} red ${who} ${String(Date.now())}`))).catch(() => undefined)
+  }
+
   // Whatever a test is about, nothing may move under a finger.
   afterEach(async ({ task }) => {
     const isRed = task.result?.state === 'fail'
@@ -102,14 +108,13 @@ export function playsWithTwoPhones(name: string, { admin, settings }: More = {})
         if (!isRed) throw reason
       }
     }
+    if (moved.length > 0 && !isRed) await photosOfRed()
     expect(moved, 'Something to tap moved by itself, perhaps under a finger').toEqual([])
   })
 
   // What both saw when it went wrong. The phone may be what broke, and then the test has said so already.
   afterEach(async ({ task }) => {
-    if (!PHOTOS || !played || task.result?.state !== 'fail') return
-    for (const [who, phone] of Object.entries({ arjun: played.arjun, other: played.other }))
-      await phone.photo(join(PHOTOS, pictureName(`${name} red ${who} ${String(Date.now())}`))).catch(() => undefined)
+    if (task.result?.state === 'fail') await photosOfRed()
   })
 
   return () => {

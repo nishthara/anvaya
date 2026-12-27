@@ -34,7 +34,7 @@ const MOST_TOLD = 12
  */
 const WATCHES = `(() => {
   if (window.top !== window || window.isTouched) return
-  let touched = -Infinity, frames = 0, page = '', places = new Map(), changed = []
+  let touched = -Infinity, frames = Infinity, page = '', places = new Map(), changed = []
   let last = { what: 'nothing yet', at: 0 }
   const plain = (path) => path.replace(/[0-9a-f]{8}-[0-9a-f-]{27}/g, ':id')
   const touch = () => { touched = performance.now(); frames = 0 }
@@ -76,7 +76,7 @@ const WATCHES = `(() => {
     requestAnimationFrame(look)
     const now = performance.now()
     frames += 1
-    if (location.pathname !== page) { page = location.pathname; touched = -Infinity; places = new Map(); }
+    if (location.pathname !== page) { page = location.pathname; touched = -Infinity; frames = Infinity; places = new Map(); }
     const next = new Map(), moved = []
     for (const one of document.querySelectorAll('button, a[href], input, select, textarea, summary')) {
       if (!one.checkVisibility({ visibilityProperty: true, opacityProperty: true })) continue
@@ -137,9 +137,13 @@ const STILL_MOVES: { page: string; came: string[]; along: string[]; first?: stri
 export const mayStillMove = ({ page, what, changed }: Moved): boolean =>
   STILL_MOVES.some(({ page: there, came, along, first }) => {
     const isOneOf = (starts: string[]) => (one: string) => starts.some((start) => one.startsWith(start))
-    const isMeant = (one: string) => isOneOf([...came, ...along])(one) || one.endsWith(' ""')
     if (first !== undefined) return page === there && what === first && changed.some(isOneOf(came))
-    return page === there && changed.length < MOST_TOLD && changed.some(isOneOf(came)) && changed.every(isMeant)
+    return (
+      page === there &&
+      changed.length < MOST_TOLD &&
+      changed.some(isOneOf(came)) &&
+      changed.every(isOneOf([...came, ...along]))
+    )
   })
 
 const noticed = new WeakMap<Tab, Moved[]>()
