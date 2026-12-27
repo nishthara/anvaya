@@ -4,6 +4,7 @@ import { holdAiConsent } from '../core/consent'
 import type { Trash } from '../core/trash'
 import { AiFailed } from '../integrations/ports'
 import type { AiPorts, Beside, DatabasePort, FilesPort, Judgement } from '../integrations/ports'
+import { patient } from '../patient'
 import { createLetterWork } from './letters'
 import { whyNoAi } from './length'
 import { createPaidAi, NoLongerAllowed } from './paid-ai'
@@ -117,8 +118,11 @@ const AFTER_FAILURE = { retry: retryJob, give_up: giveUpJob, wait_for_credits: w
 
 /** Runs the AI steps, retries them and respects the daily limit. Owns: job, spending, spending_share, served, derived, letter_job, letter_made, reading_job. */
 export function createJobs(given: JobsNeeds): Jobs {
-  const { db, files, ai, trash, tales, report, background } = given
+  const { files, ai, trash, tales, report, background } = given
+  const db = patient(given.db)
   const aiFor = createPaidAi(db, ai, given)
+  /** For somebody who waits for it. */
+  const aiNowFor = createPaidAi(given.db, ai, given)
   const needs = { db, files, trash, aiFor }
   const workOnLetters = createLetterWork({ ...needs, report })
   const workOnReadings = createReadingWork({ ...needs, tales, report })
@@ -190,13 +194,13 @@ export function createJobs(given: JobsNeeds): Jobs {
   }
 
   function helperFor(person: PersonId): HelperAi {
-    const { helper, readAloud } = aiFor({ pays: person, allows: person })
+    const { helper, readAloud } = aiNowFor({ pays: person, allows: person })
     if (!helper) throw new Error('There is no voice helper')
     return { ...helper, readAloud }
   }
 
   const soundsLikeItsOwn = (writer: PersonId, input: Beside) =>
-    aiFor({ pays: writer, allows: writer })
+    aiNowFor({ pays: writer, allows: writer })
       .judgeSide(input)
       .catch((error: unknown) => {
         const isUsual = error instanceof DailyLimitReached || error instanceof NoLongerAllowed

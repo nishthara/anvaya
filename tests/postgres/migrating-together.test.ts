@@ -56,15 +56,20 @@ it(
     await oneAtATime(async () => {
       const first = await migrate()
       expect(first.code, first.output).toBe(0)
-      const byHand = `alter role ${APP_ROLE} set jit = off`
+      const byHand = {
+        jit: `alter role ${APP_ROLE} set jit = 'off'`,
+        lock_timeout: `alter role ${APP_ROLE} set lock_timeout = '5s'`,
+        idle_in_transaction_session_timeout: `alter role ${APP_ROLE} set idle_in_transaction_session_timeout = '30s'`,
+      }
       try {
-        await pool.query(`alter role ${APP_ROLE} reset jit`)
+        for (const name of Object.keys(byHand)) await pool.query(`alter role ${APP_ROLE} reset ${name}`)
         const without = await migrate()
         expect(without.code, without.output).toBe(1)
-        expect(without.output).toContain(`${byHand};`)
+        for (const sql of Object.values(byHand)) expect(without.output).toContain(`${sql};`)
+        expect(without.output).not.toContain('statement_timeout')
         expect(without.output).not.toContain('up to date')
       } finally {
-        await pool.query(byHand)
+        for (const sql of Object.values(byHand)) await pool.query(sql)
       }
       expect((await migrate()).code).toBe(0)
     })

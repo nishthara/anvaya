@@ -3,6 +3,7 @@ import { Pool } from 'pg'
 import type { PGlite } from '@electric-sql/pglite'
 import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, it } from 'vitest'
 import type { DatabasePort } from '../../api/src/integrations/ports'
+import { limitsOf } from '../../api/src/limits'
 import { relativeIn } from '../support/circles'
 import { CLOUDFLARE, standInCloudflare } from '../support/cloudflare-api'
 import { closeAccount, closeCircle } from '../support/closing'
@@ -120,6 +121,12 @@ describe("the live app's own login", () => {
       [APP_ROLE],
     )
     expect(groups).toEqual([])
+  })
+
+  it('never waits without an end, once it has signed in', async () => {
+    const app = signedIn()
+    const query = async <Row>(sql: string) => (await app.query(sql)).rows as Row[]
+    expect(await limitsOf({ query })).toBe('5s 20s 30s')
   })
 
   it('may read and change what is in every table of the app, and nothing more', async () => {

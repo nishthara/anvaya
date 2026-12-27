@@ -203,6 +203,23 @@ describe('releasing', () => {
   })
 
   it(
+    "warns when the app's own connection has no limits on waiting, and leaves it live",
+    async () => {
+      const health = { ok: true, version: 'v0.2.0', deployment: '123-1' }
+      const right = await release({ health: { ...health, limits: '5s 20s 30s' } })
+      expect(right.code, right.output).toBe(0)
+      expect(right.output).toContain('5s 20s 30s')
+      expect(right.output).not.toContain('::warning::')
+      for (const wrong of [health, { ...health, limits: '0 0 0' }]) {
+        const { code, output } = await release({ health: wrong })
+        expect(code, output).toBe(0)
+        expect(output).toContain("::warning::The app's connection doesn't have its limits on waiting")
+      }
+    },
+    SLOW,
+  )
+
+  it(
     'leaves the database as it is when it goes back to an older release',
     async () => {
       const { code, output, at } = await release({ chosen: { back: 'v0.3.0' } })
