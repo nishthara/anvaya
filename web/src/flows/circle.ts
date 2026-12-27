@@ -4,6 +4,8 @@ import { hold, madeOf } from './held'
 import type { Flow } from './held'
 import { asList } from './looking'
 import type { KeptList } from './looking'
+import { createNaming } from './naming'
+import type { Named, Naming } from './naming'
 import { arrivedAt, createOlder, timelineOf } from './older'
 import type { TimelineShown } from './older'
 import { createPage, troubleWith } from './page'
@@ -22,11 +24,13 @@ export interface CirclePage extends TimelineShown {
   /** Those whose every parent has said yes. They aren't members: show them with their parents, as in "with Meera". */
   children: ChildHere[]
   tagOff: TagOff | null
+  /** What they changed last with `callThem` or `correct`, and how it went. */
+  named: Named | null
   /** They run it, so offer `useDeleteCircle`. */
   mayDelete: boolean
 }
 
-export interface CircleFlow extends Flow<PageState<CirclePage>> {
+export interface CircleFlow extends Flow<PageState<CirclePage>>, Pick<Naming, 'callThem' | 'correct'> {
   open: () => Promise<void>
   close: () => void
   more: () => Promise<void>
@@ -59,12 +63,14 @@ export function createCircle({ call, circleId, everyMs }: CircleNeeds): CircleFl
 
   const page = createPage(load, everyMs)
   const tagOff = hold<TagOff | null>(null)
-  const state = madeOf([page, older, tagOff], (): PageState<CirclePage> => {
+  const naming = createNaming(call, circleId, page.open)
+  const state = madeOf([page, older, tagOff, naming], (): PageState<CirclePage> => {
     const now = page.now()
     if (now.show !== 'ready') return now
     const { me, circle } = now.data
     const mayDelete = circle.members.some(({ id, role }) => id === me.id && role === 'core')
-    return { show: 'ready', data: { ...now.data, ...timelineOf(older), tagOff: tagOff.now(), mayDelete } }
+    const said = { tagOff: tagOff.now(), named: naming.now() }
+    return { show: 'ready', data: { ...now.data, ...timelineOf(older), ...said, mayDelete } }
   })
 
   async function takeOffTag(personId: PersonId): Promise<boolean> {
@@ -78,6 +84,7 @@ export function createCircle({ call, circleId, everyMs }: CircleNeeds): CircleFl
   }
 
   const { open, close } = page
+  const { callThem, correct } = naming
   const kept = asList(page.kept)
-  return { now: state.now, watch: state.watch, open, close, kept, more: older.more, takeOffTag }
+  return { now: state.now, watch: state.watch, open, close, kept, more: older.more, takeOffTag, callThem, correct }
 }

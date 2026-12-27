@@ -3,9 +3,11 @@ import { useState } from 'react'
 import { useCircle, useSomebodyNew } from '../../../web/src/flows'
 import type { CirclePage } from '../../../web/src/flows'
 import { useLanguage, useWords } from '../copy'
+import { CameBack } from '../parts/came-back'
 import { CheckNote } from '../parts/check-note'
 import { CirclesChildren } from '../parts/circles-children'
 import { Face } from '../parts/face'
+import { NamingThem } from '../parts/naming'
 import { Older } from '../parts/older'
 import { NotNow, Page } from '../parts/page'
 import { WrongName } from '../parts/something-wrong'
@@ -24,22 +26,23 @@ export function CircleScreen({ circleId }: { circleId: CircleId }) {
   if (state.show !== 'ready') return <NotNow show={state.show} again={again} />
   // All at once, or a card pushes in where another button just was.
   if (newPeople[0].show === 'loading') return <NotNow show="loading" again={() => undefined} />
-  const { me, circle, children, timeline, more, tagOff, mayDelete } = state.data
+  const { me, circle, children, timeline, more, mayDelete } = state.data
   return (
     <Page title={circle.name} back="/" bar>
       <CheckNote check={circle.check} what={{ kind: 'circle', id: circle.id }} again={() => void flow.open()} />
       <SomebodyNew people={newPeople} />
-      <People circle={circle} me={me.id} tagOff={tagOff} takeOffTag={(id) => void flow.takeOffTag(id)} />
+      <People page={state.data} flow={flow} />
       <CirclesChildren circle={circle} items={children} me={me.id} />
       <section className="col">
         <h2>{copy.circle.happened}</h2>
         {timeline.length === 0 && <p className="soft">{copy.circle.none}</p>}
         <ol className="col roomy">
           {timeline.map((item) => (
-            <TimelineCard key={item.entry.id} item={item} circle={circle} me={me.id} />
+            <TimelineCard key={item.entry.id} list={`/circles/${circle.id}`} item={item} circle={circle} me={me.id} />
           ))}
         </ol>
         <Older more={more} show={() => void flow.more()} />
+        <CameBack more={more} show={() => void flow.more()} />
       </section>
       <WrongName kind="circle" id={circle.id} />
       {mayDelete && (
@@ -56,11 +59,13 @@ export function CircleScreen({ circleId }: { circleId: CircleId }) {
   )
 }
 
-interface PeopleProps extends Pick<CirclePage, 'circle' | 'tagOff'> {
-  me: PersonId
-  takeOffTag: (personId: PersonId) => void
+interface PeopleProps {
+  page: CirclePage
+  flow: ReturnType<typeof useCircle>[1]
 }
-function People({ circle: { id: circleId, members }, me, tagOff, takeOffTag }: PeopleProps) {
+function People({ page, flow }: PeopleProps) {
+  const { id: circleId, members } = page.circle
+  const me = page.me.id
   const copy = useWords()
   const [chosen, setChosen] = useState<PersonId | null>(null)
   const tapped = members.find(({ id }) => id === chosen)
@@ -91,10 +96,17 @@ function People({ circle: { id: circleId, members }, me, tagOff, takeOffTag }: P
       {tapped && (
         <div className="card outlined">
           <b>{tapped.callName ?? tapped.name}</b>
-          <SomebodysTag key={tapped.id} one={tapped} isCore={isCore} tagOff={tagOff} takeOff={takeOffTag} />
+          <SomebodysTag
+            key={tapped.id}
+            one={tapped}
+            isCore={isCore}
+            tagOff={page.tagOff}
+            takeOff={(id) => void flow.takeOffTag(id)}
+          />
           <Link to={`/post?circle=${circleId}&person=${tapped.id}`} className="big quiet" data-step="post.open-to-one">
             {copy.toOne.write({ name: tapped.callName ?? tapped.name })}
           </Link>
+          <NamingThem key={`naming-${tapped.id}`} one={tapped} isCore={isCore} named={page.named} flow={flow} />
           <WrongName kind="person" id={tapped.id} />
         </div>
       )}

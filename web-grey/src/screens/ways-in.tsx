@@ -9,6 +9,7 @@ import { arrived } from '../dates'
 import { Field } from '../parts/fields'
 import { NotNow, Page } from '../parts/page'
 import { RecoveryCode } from '../parts/passkey'
+import { useWayBack } from '../way-back'
 
 type Flow = ReturnType<typeof useWaysIn>[1]
 type Ways = Extract<WaysInState, { show: 'ways' }>
@@ -29,6 +30,7 @@ export function WaysInScreen() {
 function All({ state, flow }: Props) {
   const [{ words: copy, tag }] = useLanguage()
   const [wish, setWish] = useState<Wish | null>(null)
+  const back = useWayBack('/me')
   // Done, so its fields go.
   const now = state.did === null ? wish : null
   const wants = (one: Wish) => () => {
@@ -51,7 +53,7 @@ function All({ state, flow }: Props) {
     )
   }
   return (
-    <Page title={words.title} back="/me">
+    <Page title={words.title} back={back}>
       <p role="alert">{state.trouble && words.trouble[state.trouble]}</p>
       <p role="status" data-step="ways-in.done">
         {state.did && <b>{words.did[state.did]}</b>}

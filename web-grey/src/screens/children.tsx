@@ -7,16 +7,18 @@ import { ChildFields, ChildTroubleNote } from '../parts/child-fields'
 import { NotNow, Page } from '../parts/page'
 import { ParentRequests } from '../parts/parent-requests'
 import { goTo, Link } from '../router'
+import { cameFrom } from '../way-back'
 
 type Flow = ReturnType<typeof useChildren>[1]
 
 /** The children somebody looks after. `from`: the circle they come from. */
-export function ChildrenScreen({ from }: { from: string | undefined }) {
+export function ChildrenScreen({ from }: { from: CircleId | undefined }) {
   const [{ words: copy, langs }] = useLanguage()
   const [state, flow] = useChildren()
   const [isAdding, setIsAdding] = useState(false)
   if (state.show !== 'ready') return <NotNow show={state.show} again={() => void flow.open()} />
   const { children, homes } = state.data
+  const here = from === undefined ? '/children' : `/children?circle=${from}`
   const close = () => {
     setIsAdding(false)
   }
@@ -25,7 +27,7 @@ export function ChildrenScreen({ from }: { from: string | undefined }) {
     <Page
       title={copy.children.title}
       heading={<span lang={langs.children.title}>{copy.children.title}</span>}
-      back="/me"
+      back={from === undefined ? '/me' : `/circles/${from}`}
       bar
     >
       <p className="soft" lang={langs.children.text}>
@@ -40,7 +42,7 @@ export function ChildrenScreen({ from }: { from: string | undefined }) {
       <ul className="lines">
         {children.map(({ id, name, ageBand }) => (
           <li key={id}>
-            <Link to={`/children/${id}`} className="row" data-step="children.child">
+            <Link to={cameFrom(`/children/${id}`, here)} className="row" data-step="children.child">
               <b className="grow">{name}</b>
               <span className="small soft">{copy.children.ages[ageBand]}</span>
             </Link>
@@ -71,11 +73,12 @@ interface AddProps {
   page: ChildrenPage
   flow: Flow
   close: () => void
-  from: string | undefined
+  from: CircleId | undefined
 }
 function Add({ page, flow, close, from }: AddProps) {
   const [{ words: copy, langs }] = useLanguage()
   const { circles, doing, trouble } = page
+  const here = from === undefined ? '/children' : `/children?circle=${from}`
   const [about, setAbout] = useState<AboutChild>({ name: '', ageBand: '0-3' })
   const [begun] = useState(() => newChildFrom(page, from))
   const [allowedIn, setAllowedIn] = useState<readonly CircleId[]>(begun?.allowedIn ?? [])
@@ -83,7 +86,7 @@ function Add({ page, flow, close, from }: AddProps) {
   const send = () => {
     if (!begun) return
     void flow.make({ ...about, circleId: begun.circleId, allowedIn, isGuardian }).then((id) => {
-      if (id !== null) goTo(`/children/${id}`, { instead: true })
+      if (id !== null) goTo(cameFrom(`/children/${id}`, here), { instead: true })
     })
   }
   return (

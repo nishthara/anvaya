@@ -6,6 +6,7 @@ import { useLanguage, useWords } from '../copy'
 import { NotNow, Page } from '../parts/page'
 import { SignInForm } from '../parts/sign-in-form'
 import { Talk } from '../parts/talk'
+import { useWayBack } from '../way-back'
 
 type Flow = ReturnType<typeof useMyVoice>[1]
 interface Props {
@@ -17,10 +18,11 @@ interface Props {
 export function MyVoiceScreen() {
   const [{ words: copy, langs }] = useLanguage()
   const [state, flow] = useMyVoice()
+  const back = useWayBack('/me')
   if (state.show !== 'voice') return <NotNow show={state.show} again={() => void flow.open()} />
   const { lent, circles, doing, trouble } = state
   return (
-    <Page title={copy.lend.title} back="/me">
+    <Page title={copy.lend.title} back={back}>
       <p lang={langs.lend.text}>{copy.lend.text}</p>
       {doing === 'taken_back' && (
         <p role="status" className="card" lang={langs.lend.takenBack} data-step="voice.taken-back">

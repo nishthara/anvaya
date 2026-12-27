@@ -1,0 +1,81 @@
+import { expect, it } from 'vitest'
+import { arjunAndPaati, fitsLargeLetters } from './support/family'
+import { must } from '../support/people'
+import { playsWithTwoPhones } from './support/two-phones'
+
+const played = playsWithTwoPhones('naming')
+
+const face = (name: string) =>
+  `[...document.querySelectorAll('[data-step="circle.person"]')].find((one) => one.innerText.includes('${name}'))`
+
+it('Arjun says what he calls Paati, which only he sees, and corrects who Appa is until he has joined', async () => {
+  const all = played()
+  const { arjun, other, told } = all
+  const { circle, paati } = await arjunAndPaati(all)
+  const taps = async (name: string) => {
+    await expect.poll(() => arjun.tab.run(`${face(name)} !== undefined`), { timeout: 10_000 }).toBe(true)
+    await arjun.tab.run(`${face(name)}.click()`)
+  }
+  const empties = (step: string) => arjun.tab.run(`document.querySelector('[data-step="${step}"]').select()`)
+
+  await arjun.taps('circle.open')
+  await taps('Paati')
+  await arjun.taps('circle.call')
+  // She has joined, so who she is is hers to say.
+  expect(await arjun.isThere('circle.about')).toBe(false)
+  expect(await arjun.reads('circle.call-name')).toBe('Paati')
+  await empties('circle.call-name')
+  await arjun.types('circle.call-name', 'Ammamma')
+  await told('Arjun', 'writes what he calls her')
+  await fitsLargeLetters(arjun)
+  await arjun.taps('circle.call-save')
+  await arjun.sees('circle.call-saved')
+  await expect.poll(() => arjun.tab.run(`${face('Ammamma')} !== undefined`)).toBe(true)
+
+  await taps('Appa')
+  await arjun.taps('circle.about')
+  expect(await arjun.reads('circle.their-name')).toBe('Raman')
+  expect(await arjun.reads('circle.their-language')).toBe('ta-IN')
+  await empties('circle.their-name')
+  await arjun.types('circle.their-name', 'Raman Iyer')
+  await told('Arjun', 'corrects who Appa is')
+  await fitsLargeLetters(arjun)
+  await arjun.taps('circle.about-save')
+  await arjun.sees('circle.about-saved')
+
+  await other.taps('circle.open')
+  await expect.poll(() => other.tab.run('document.body.innerText'), { timeout: 10_000 }).toContain('Raman Iyer')
+  expect(await other.tab.run('document.body.innerText')).not.toContain('Ammamma')
+  await other.tab.run(`${face('Raman Iyer')}.click()`)
+  await other.sees('circle.call')
+  expect(await other.isThere('circle.about')).toBe(false)
+  await told('Kamala', 'sees his name, and not what Arjun calls her')
+  const { members } = must(await paati('seeCircle', { circleId: circle.id }))
+  expect(members.map(({ callName }) => callName)).not.toContain('Ammamma')
+}, 120_000)
+
+it('Arjun reads since when AI may write down what he says', async () => {
+  const { arjun } = played()
+  await arjun.open(`${played().origin}/`)
+  await arjun.taps('me.open')
+  await arjun.sees('me.ai-yes')
+  expect(await arjun.isThere('me.ai-since')).toBe(false)
+  await arjun.taps('me.ai-yes')
+  await expect.poll(() => arjun.isThere('me.ai-since'), { timeout: 10_000 }).toBe(true)
+  const today = new Intl.DateTimeFormat('en-IN', { dateStyle: 'long' }).format(new Date())
+  expect(await arjun.says('me.ai-since')).toBe(`You said yes on: ${today}`)
+  await arjun.taps('me.ai-no')
+  await arjun.taps('me.ai-yes-no')
+  await expect.poll(() => arjun.says('me.ai-since'), { timeout: 10_000 }).toBe(`You said no on: ${today}`)
+
+  // And he likes to read in another language.
+  await arjun.sees('me.language')
+  await arjun.tab.run(`(() => {
+    const field = document.querySelector('[data-step="me.language"]')
+    Object.getOwnPropertyDescriptor(HTMLSelectElement.prototype, 'value').set.call(field, 'hi-IN')
+    field.dispatchEvent(new Event('change', { bubbles: true }))
+  })()`)
+  await arjun.taps('me.save')
+  await expect.poll(() => arjun.says('me.saved'), { timeout: 10_000 }).toBe('Saved.')
+  expect(await arjun.reads('me.language')).toBe('hi-IN')
+}, 60_000)

@@ -130,6 +130,7 @@ export const begin = {
       title: 'This invitation is closed',
       text: 'Perhaps it was used already, or it is too old. Please ask for a new one.',
     },
+    home: 'To Anvaya',
     trouble: {
       ...entry,
       too_many_tries:

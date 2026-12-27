@@ -79,7 +79,7 @@ For a question that gathers the family:
 
 For somebody's own page:
 
-- `useProfile` has `save`, `allowAi` and `signOut`. A country is one of `countriesIn(language)`. Never choose one for them: leave it open until they have. A no to AI deletes at once what AI made of what they said. After a yes, ask once more before that, and say what goes and that their recordings stay. While something is `working`, their answer waits and is sent right after it, so never switch those two buttons off, and pass on every tap. Pass on a no always, also when the page shows one: after a lost answer their yes may have been kept. At `left`, go to where people sign in.
+- `useProfile` has `save`, `allowAi` and `signOut`. A country is one of `countriesIn(language)`. Never choose one for them: leave it open until they have. A no to AI deletes at once what AI made of what they said. After a yes, ask once more before that, and say what goes and that their recordings stay. While something is `working`, their answer waits and is sent right after it, so never switch those two buttons off, and pass on every tap. Pass on a no always, also when the page shows one: after a lost answer their yes may have been kept. At `left`, go to where people sign in. `aiAnsweredAt` is when they last answered.
 - A letter has `circles`, as a post has: the circle where everybody has it, for whoever is in there. It is empty for a letter to one person, and for somebody who has left. So lead back to a circle only from there.
 - `useLettersOut` has the letters they sent that haven't arrived everywhere. On home, lead to them only while `sentOnTheWay` of `useHome` isn't 0: it counts exactly these, without a request of its own. Each opens as any letter does, and can be taken back there while `canTakeBack` says so.
 - When `me.openedAgainAt` is there on the first page, an admin had closed their account and opened it again, perhaps because somebody else was in it. Show it with a way to `useWaysIn`: "Your account is open again. Please look at how one can sign in, and take away what isn't yours." It goes after 30 days, and one phone can't make it go on another. `home.ways-in` is its step.
@@ -175,26 +175,27 @@ A step is `data-step="..."` on the element itself. The names are the same in eve
 
 The next flow, "A family begins", opens an account, starts a circle, and invites somebody who joins. An optional one may be missing.
 
-| Step                                                                     | On what                                                                                     |
-| ------------------------------------------------------------------------ | ------------------------------------------------------------------------------------------- |
-| `sign-in.with-password`, `sign-up.with-password`, `join.with-password`   | Optional. Choosing the password, where a passkey is offered first                           |
-| `sign-in.forgotten`                                                      | Opens the form for a forgotten password. It is there only while `useForgotten` offers it    |
-| `forgotten.email`, `forgotten.send`, `forgotten.sent`, `forgotten.again` | The field, the button, that an email comes if there is an account, and trying another email |
-| `new-password.words`, `new-password.save`                                | At `/reset-password`                                                                        |
-| `new-password.done`, `new-password.unusable`                             | Leads to signing in, once it is chosen, or when the link is no good                         |
-| `sign-up.open`                                                           | Optional. What opens the form for a new account, on `/`                                     |
-| `sign-up.name`, `sign-up.email`, `sign-up.password`                      | The fields                                                                                  |
-| `sign-up.go`                                                             | The button. Afterwards `/` shows home                                                       |
-| `circle.name`, `circle.start`                                            | The field and the button, on a home without a circle                                        |
-| `circle.open`                                                            | Optional. What opens the circle's page, when inviting is there and not on home              |
-| `invite.open`                                                            | Optional. What opens inviting                                                               |
-| `invite.name`, `invite.go`                                               | The field and the button. No email is given, so a link comes back                           |
-| `invite.link`                                                            | The address to pass on, as for `ask.link`                                                   |
-| `ask.add`, `ask.add-name`, `ask.add-go`                                  | Optional. Opening the form for somebody who isn't in the circle, its field, and its button  |
-| `sign-up.with-passkey`, `join.with-passkey`, `sign-in.with-passkey`      | Optional. Seen only where the phone can keep a passkey                                      |
-| `recovery.code`, `recovery.written-down`                                 | After a new passkey: the code, and "I have written it down"                                 |
-| `join.email`                                                             | Optional. Only when the invitation needs one                                                |
-| `join.password`, `join.go`                                               | The field and the button. Afterwards `home.ask` is there for whoever joined                 |
+| Step                                                                     | On what                                                                                              |
+| ------------------------------------------------------------------------ | ---------------------------------------------------------------------------------------------------- |
+| `sign-in.with-password`, `sign-up.with-password`, `join.with-password`   | Optional. Choosing the password, where a passkey is offered first                                    |
+| `sign-in.forgotten`                                                      | Opens the form for a forgotten password. It is there only while `useForgotten` offers it             |
+| `forgotten.email`, `forgotten.send`, `forgotten.sent`, `forgotten.again` | The field, the button, that an email comes if there is an account, and trying another email          |
+| `new-password.words`, `new-password.save`                                | At `/reset-password`                                                                                 |
+| `new-password.done`, `new-password.unusable`                             | Leads to signing in, once it is chosen, or when the link is no good                                  |
+| `sign-up.open`                                                           | Optional. What opens the form for a new account, on `/`                                              |
+| `sign-up.name`, `sign-up.email`, `sign-up.password`                      | The fields                                                                                           |
+| `sign-up.go`                                                             | The button. Afterwards `/` shows home                                                                |
+| `circle.name`, `circle.start`                                            | The field and the button, on a home without a circle                                                 |
+| `circle.open`                                                            | Optional. What opens the circle's page, when inviting is there and not on home                       |
+| `invite.open`                                                            | Optional. What opens inviting                                                                        |
+| `invite.name`, `invite.go`                                               | The field and the button. No email is given, so a link comes back                                    |
+| `invite.link`                                                            | The address to pass on, as for `ask.link`                                                            |
+| `ask.add`, `ask.add-name`, `ask.add-go`                                  | Optional. Opening the form for somebody who isn't in the circle, its field, and its button           |
+| `sign-up.with-passkey`, `join.with-passkey`, `sign-in.with-passkey`      | Optional. Seen only where the phone can keep a passkey                                               |
+| `recovery.code`, `recovery.written-down`                                 | After a new passkey: the code, and "I have written it down"                                          |
+| `join.email`                                                             | Optional. Only when the invitation needs one                                                         |
+| `join.password`, `join.go`                                               | The field and the button. Afterwards `home.ask` is there for whoever joined                          |
+| `join.decline`, `join.home`                                              | Saying no to an invitation, and the way to `/` from there or from an invitation that no longer works |
 
 The page of a circle, at `/circles/:circleId`, and what is on it, at `/posts/:postId`, `/letters/:letterId`, `/memories/:memoryId` and `/threads/:threadId`:
 
@@ -259,6 +260,7 @@ Somebody's own page, at `/me`, and how they sign in, at `/me/ways-in`:
 | `me.save`, `me.saved`                             | Saving, and seen once it is                                                     |
 | `me.ai-yes`, `me.ai-no`                           | Their answer about AI                                                           |
 | `me.ai-yes-no`, `me.ai-keep`                      | Only after a yes: sure about the no, or leaving it                              |
+| `me.ai-since`                                     | When they last answered                                                         |
 | `me.ways-in`                                      | To how they sign in                                                             |
 | `me.sign-out`                                     | Signing out on this phone                                                       |
 | `ways-in.add-passkey`, `ways-in.new-password`     | Beginning either                                                                |
@@ -375,39 +377,41 @@ The page of one child has everything about them, in this order: nickname and age
 | `parent.ask`, `parent.yes-ask`, `parent.take-back`, `parent.step-back`, `parent.yes-step-back`       | Asking somebody to be the other parent, once they know what that means. Taking that back. Stepping back oneself                            |
 | `parent.request`, `parent.circle`, `parent.guardian`, `parent.yes`, `parent.no`                      | For whoever is asked, at home and at `/children`: the question, each circle, that they are the parent or guardian, and their answer        |
 | `post.allow-child`, `ask.allow-child`                                                                | Their own yes to a circle where the child isn't allowed yet                                                                                |
-| `circle.child`                                                                                       | Each child on a circle's page                                                                                                              |
+| `circle.child`                                                                                       | Each child on a circle's page. For their parents it leads to the child's page, and for nobody else                                         |
 | `tag.open`, `tag.agree`, `tag.words`, `tag.whose`, `tag.what`, `tag.save`, `tag.remove`, `tag.saved` | Who they are in this circle: yes to a suggestion, their own words, or whose and what                                                       |
 | `child.remove`, `child.yes-remove`, `child.removed`                                                  | Removing it, the yes once they know what goes, and what comes after                                                                        |
 
 Saying that something is wrong, on anything that somebody else shared. What they reported is at `/me/reports`, and whom they blocked at `/me/blocked`:
 
-| Step                                                      | On what                                                                                            |
-| --------------------------------------------------------- | -------------------------------------------------------------------------------------------------- |
-| `report.open`                                             | "Something is wrong here", or `openQuestion` and `openStory` where both are                        |
-| `circle.person`                                           | Somebody else on the page of a circle. A tap shows what can be done about them                     |
-| `report.person`, `report.circle`, `report.thread`         | "Something is wrong with this name", of somebody, of a circle and of a story's title               |
-| `report.kind`                                             | Each kind of harm to choose                                                                        |
-| `report.only-an-admin`                                    | Seen for `child_sexual` before they send it: only an admin can open it again                       |
-| `report.send`, `report.done`                              | Sending it, and seen once it arrived                                                               |
-| `report.take-back`, `report.taken-back`                   | Right afterwards or in the list, and seen once it was done                                         |
-| `reports.open`, `reports.report`                          | From their own page to the list, and each of them                                                  |
-| `taking.child`, `taking.runs`                             | "My child is in this", and "Take it out of this circle", on somebody else's post or memory         |
-| `taking.sure`, `taking.circle`, `taking.yes`, `taking.no` | What it does, each circle to choose when there are several, and the two answers                    |
-| `taking.done`                                             | On from there, once it is out                                                                      |
-| `taken.open`, `taken.thing`, `taken.asked`, `taken.allow` | From their own page to what they took out, each of them, that its author asks, and letting it back |
-| `taken.trouble`                                           | Why letting it back did not work                                                                   |
-| `out.line`, `out.may-return`                              | For its author, one for each circle, and that they can share it there again                        |
-| `out.ask`, `out.asked`                                    | Asking whoever took it out, and seen once they have                                                |
-| `out.ask-admins`, `out.yes-ask-admins`, `out.admins`      | Asking an admin, the yes to them seeing it, and how that stands                                    |
-| `blocking.open`                                           | From their own page to whom they blocked                                                           |
-| `blocking.who`                                            | Each person who can be blocked                                                                     |
-| `blocking.means`, `blocking.yes`, `blocking.keep`         | After what it does was said: blocking them, or not                                                 |
-| `blocking.blocked`, `blocking.unblock`                    | Each person they blocked, and the button in it                                                     |
-| `blocking.done`                                           | Seen once either was done                                                                          |
-| `dispute.open`                                            | "Ask somebody to look", on what is held                                                            |
-| `dispute.yes`, `dispute.no`                               | After what an admin sees was said                                                                  |
-| `dispute.waits`, `dispute.answered`                       | Seen while they wait, and once an admin looked and it stays closed                                 |
-| `dispute.changing`                                        | "If you change it, we look again", under whatever is held and can be changed                       |
+| Step                                                                                                    | On what                                                                                            |
+| ------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------- |
+| `report.open`                                                                                           | "Something is wrong here", or `openQuestion` and `openStory` where both are                        |
+| `circle.person`                                                                                         | Somebody else on the page of a circle. A tap shows what can be done about them                     |
+| `circle.call`, `circle.call-name`, `circle.call-save`, `circle.call-saved`                              | There: what they call this person, the field, saving it, and seen once it is saved                 |
+| `circle.about`, `circle.their-name`, `circle.their-language`, `circle.about-save`, `circle.about-saved` | There, for a core member about somebody who has not joined: the name and the language              |
+| `report.person`, `report.circle`, `report.thread`                                                       | "Something is wrong with this name", of somebody, of a circle and of a story's title               |
+| `report.kind`                                                                                           | Each kind of harm to choose                                                                        |
+| `report.only-an-admin`                                                                                  | Seen for `child_sexual` before they send it: only an admin can open it again                       |
+| `report.send`, `report.done`                                                                            | Sending it, and seen once it arrived                                                               |
+| `report.take-back`, `report.taken-back`                                                                 | Right afterwards or in the list, and seen once it was done                                         |
+| `reports.open`, `reports.report`                                                                        | From their own page to the list, and each of them                                                  |
+| `taking.child`, `taking.runs`                                                                           | "My child is in this", and "Take it out of this circle", on somebody else's post or memory         |
+| `taking.sure`, `taking.circle`, `taking.yes`, `taking.no`                                               | What it does, each circle to choose when there are several, and the two answers                    |
+| `taking.done`                                                                                           | On from there, once it is out                                                                      |
+| `taken.open`, `taken.thing`, `taken.asked`, `taken.allow`                                               | From their own page to what they took out, each of them, that its author asks, and letting it back |
+| `taken.trouble`                                                                                         | Why letting it back did not work                                                                   |
+| `out.line`, `out.may-return`                                                                            | For its author, one for each circle, and that they can share it there again                        |
+| `out.ask`, `out.asked`                                                                                  | Asking whoever took it out, and seen once they have                                                |
+| `out.ask-admins`, `out.yes-ask-admins`, `out.admins`                                                    | Asking an admin, the yes to them seeing it, and how that stands                                    |
+| `blocking.open`                                                                                         | From their own page to whom they blocked                                                           |
+| `blocking.who`                                                                                          | Each person who can be blocked                                                                     |
+| `blocking.means`, `blocking.yes`, `blocking.keep`                                                       | After what it does was said: blocking them, or not                                                 |
+| `blocking.blocked`, `blocking.unblock`                                                                  | Each person they blocked, and the button in it                                                     |
+| `blocking.done`                                                                                         | Seen once either was done                                                                          |
+| `dispute.open`                                                                                          | "Ask somebody to look", on what is held                                                            |
+| `dispute.yes`, `dispute.no`                                                                             | After what an admin sees was said                                                                  |
+| `dispute.waits`, `dispute.answered`                                                                     | Seen while they wait, and once an admin looked and it stays closed                                 |
+| `dispute.changing`                                                                                      | "If you change it, we look again", under whatever is held and can be changed                       |
 
 The pages of the two admins, at `/admin`. Nothing in the app leads there:
 
@@ -928,6 +932,7 @@ A child has no account. A core member keeps a profile for their own child, choos
   - `usePosting` and `useAsk` say `child_not_allowed`, with `notAllowed`: for each circle whether `needsMyYes`, and who else it `waitsFor`. `allowChild()` is their yes, and then it goes. When whoever is asked came after the yes, `isNew` is them: then say "Suresh can't see Kuttima here yet.", and `allowChild()` lets this one person see the child. With `isUnconfirmed` nobody there has said yet whose child it is: say so, and lead to the child's page, where they can ask somebody. Without `needsMyYes` there is nothing to press, but they can choose another circle, or nobody.
   - `useMyTag(circleId)` is who they are in one circle. `agree()` is yes to what was suggested. A child in `children` that isn't `isKnownHere` can't be named there: the server says `child_not_allowed_here` until every parent has said yes. For one of theirs offer `allowChild(id)` first, and say that everybody there will read the nickname. At `child_not_allowed` the other parent's yes is still missing. `useInvite` takes a suggestion as a second thing: `invite(who, tag)`.
   - `useCircle` has the `children` of a circle. For a core member, `takeOffTag(personId)` takes off what somebody is called there. Ask once before, and don't offer it to others: they can report it. `tagOff` says how it went, and for whom.
+  - `callThem(personId, typed)` keeps what they call somebody, and an empty one takes it away. Only they see it, so say so. `correct(personId, { name, language })` is for a core member, and only while `joined` is false. `named` says for whom it was, which of the two, and how it went.
 - **"My child is in this", and "Take it out of this circle".** A parent can take somebody else's post or memory out where their child is allowed, and whoever runs the circle can too. Both are no report. Keep "Something is wrong here" beside them, and never write that anybody did something wrong. The words are in `takenDown`, the same for every design. For people it is always "take out".
   - `useTakingDown(what, circleIds)` goes on somebody else's post or memory. `circleIds` is where the page shows it: the one circle of a timeline, or `Entry.circles`. Its own page doesn't know, so take them along in the address, as `/posts/:id?in=…` does in grey. Offer it only when `places` isn't empty, ask once, and then `take(circleId)`. `since` says which words to use: `child` for "My child is in this", `runs` for "Take it out of this circle". A story has neither: there, whoever runs the circle uses `takeOutStory`.
   - The author's own post or memory has `takenDown`, one line for each circle. Show it on the thing: with `mayReturn` they can share it there again, and otherwise the words are `takenDown.mine`: "Somebody here would rather not have this in the circle." Say `againWithout` in place of `again` when there is no picture or film in it. **Never write that a parent or a child is behind it:** they may not know that there is one. It is the same line when whoever runs the circle took it out. Sharing it anyway is `taken_out`. A letter to everyone there with the same picture has the same line for its sender, because nobody can open it.

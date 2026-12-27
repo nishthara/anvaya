@@ -4,6 +4,7 @@ import { useKept, useTimeline, whoHas } from '../../../web/src/flows'
 import type { TimelineItem, TimelinePage } from '../../../web/src/flows'
 import { useLanguage, useWords } from '../copy'
 import { happenedOn } from '../dates'
+import { CameBack } from '../parts/came-back'
 import { Icon } from '../parts/icons'
 import { Older } from '../parts/older'
 import { NotNow, Page } from '../parts/page'
@@ -29,6 +30,7 @@ export function TimelineScreen() {
       <Find find={(search) => void flow.find(search)} />
       <Shown page={state.data} flow={flow} />
       <Older more={more} show={() => void flow.more()} />
+      <CameBack more={more} show={() => void flow.more()} />
     </Page>
   )
 }
@@ -146,7 +148,14 @@ function Mine({ item, by, seen }: MineProps) {
   const { entry } = item
   const when = by === 'happened' && entry.happened ? { when: happenedOn(entry.happened, tag, 'short') } : {}
   return (
-    <TimelineCard {...seen} {...when} item={item} isPrivate={whoHas(entry) !== 'shared'} who={<Who entry={entry} />} />
+    <TimelineCard
+      {...seen}
+      {...when}
+      list="/me/timeline"
+      item={item}
+      isPrivate={whoHas(entry) !== 'shared'}
+      who={<Who entry={entry} />}
+    />
   )
 }
 

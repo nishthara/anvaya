@@ -1,13 +1,16 @@
 import { useLanguage } from '../copy'
+import { wholeDayOf } from '../dates'
 
 interface MayAiProps {
   allowed: boolean | null
   choose: (allowed: boolean) => void
   part?: 'answer' | 'side' | 'say-to' | 'me'
+  /** When they answered. */
+  since?: string | null
 }
 
 /** Neither is chosen for them. */
-export function MayAi({ allowed, choose, part = 'answer' }: MayAiProps) {
+export function MayAi({ allowed, choose, part = 'answer', since = null }: MayAiProps) {
   const [{ words: copy, langs }] = useLanguage()
   const { ai, aiNote } = part === 'me' ? copy.me : copy.answer
   const inEnglish = part === 'me' ? langs.me : langs.answer
@@ -35,6 +38,11 @@ export function MayAi({ allowed, choose, part = 'answer' }: MayAiProps) {
           </button>
         ))}
       </div>
+      {allowed !== null && since !== null && (
+        <p className="small soft" lang={langs.me.aiSince[allowed ? 'yes' : 'no']} data-step="me.ai-since">
+          {copy.me.aiSince[allowed ? 'yes' : 'no']({ day: wholeDayOf(since) })}
+        </p>
+      )}
     </div>
   )
 }
