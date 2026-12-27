@@ -1,7 +1,8 @@
 import { beforeAll, expect, it } from 'vitest'
 import { startsChrome } from './support/chrome'
 import type { Tab } from './support/chrome'
-import { movesIn, watchesMoves } from './support/moves'
+import { mayStillMove, movesIn, watchesMoves } from './support/moves'
+import type { Moved } from './support/moves'
 import { holdsPhone } from './support/steps'
 import type { Person } from './support/steps'
 
@@ -60,4 +61,21 @@ it('nor about scrolling, larger letters, another size of the phone, or a pixel o
   await tab.run('grows(2)')
   await rests()
   expect(await what()).toEqual([])
+})
+
+it('what may still move for now is let through only on its page, and only when nothing else changed with it', async () => {
+  await opens()
+  await tab.run(`{ const shelf = Object.assign(document.createElement('a'), { textContent: 'For the shelf', href: '#', className: 'big' })
+    shelf.dataset.step = 'shelf.choose'; shelf.style.display = 'block'; above.after(shelf) }`)
+  await rests()
+  const [moved] = await movesIn(tab)
+  if (!moved) throw new Error('Nothing was noticed')
+  const on = (page: string, more: Partial<Moved> = {}) => mayStillMove({ ...moved, page, ...more })
+  expect(on('/threads/:id')).toBe(true)
+  expect(on('/circles/:id')).toBe(false)
+  expect(on('/threads/:id', { changed: [...moved.changed, '+p.soft "Something else"'] })).toBe(false)
+  expect(on('/threads/:id', { changed: ['-a.big[shelf.choose] "For the shelf"'] })).toBe(false)
+  expect(on('/threads/:id', { changed: [] })).toBe(false)
+  expect(on('/circles/:id', { changed: ['~"Raman Subramaniam"', '~"Write a letter to Raman Subramaniam"'] })).toBe(true)
+  expect(on('/circles/:id', { changed: ['~"Raman Subramaniam"'] })).toBe(false)
 })

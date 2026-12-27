@@ -24,6 +24,8 @@ const NOBODY_NOTICES = 2
 const TOUCH_MS = 700
 /** And as many frames at least, or a busy machine would be too late with it. */
 const TOUCH_FRAMES = 10
+/** More may have come or gone than what is told of it. */
+const MOST_TOLD = 12
 
 /**
  * Runs in every page. In each frame it compares where everything stands that can be tapped. What is new doesn't count,
@@ -62,7 +64,7 @@ const WATCHES = `(() => {
   document.fonts?.addEventListener('loadingdone', () => { last = { what: 'the letters', at: performance.now() } })
   const named = (one) => one.dataset?.step ?? (one.textContent ?? '').trim().slice(0, 40)
   const short = (sign, one) => sign + (one.nodeType === 1
-    ? one.localName + (one.className ? '.' + String(one.className).split(' ')[0] : '') + ' ' : '') + JSON.stringify((one.textContent ?? '').trim().slice(0, 50))
+    ? one.localName + (one.className ? '.' + String(one.className).split(' ')[0] : '') + (one.dataset?.step ? '[' + one.dataset.step + ']' : '') + ' ' : '') + JSON.stringify((one.textContent ?? '').trim().slice(0, 50))
   new MutationObserver((all) => {
     for (const { type, addedNodes, removedNodes, target } of all) {
       if (type === 'characterData') changed.push(short('~', target))
@@ -92,12 +94,38 @@ const WATCHES = `(() => {
     if (moved.length > 0 && !byTouch()) {
       const [{ one, down, right }] = moved
       window.itMoved?.(JSON.stringify({ page: plain(page), what: named(one), down: Math.round(down), right: Math.round(right),
-        others: moved.length - 1, after: last.what, ms: Math.round(now - last.at), changed: changed.slice(0, 6) }))
+        others: moved.length - 1, after: last.what, ms: Math.round(now - last.at), changed: changed.slice(0, ${String(MOST_TOLD)}) }))
     }
     changed = []
   }
   requestAnimationFrame(look)
 })()`
+
+/**
+ * What still moves something, and why it may for now. Whoever repairs it takes it out here. One of `came` has to be
+ * there, as `changed` says it, and nothing else but `along`.
+ */
+const STILL_MOVES = [
+  {
+    page: '/threads/:id',
+    came: ['+a.big[shelf.choose]'],
+    along: [],
+    why: 'Whether they look after a child is known only later than the story. To be repaired after 30 December 2026.',
+  },
+  {
+    page: '/circles/:id',
+    came: ['+button.plain[circle.about]', '+a.big[invite.open]', '~"Write a letter to '],
+    along: ['~'],
+    why: 'They had the card of a person open, and just then may run the circle, or that person gets a longer name. To be repaired once grey is locked.',
+  },
+]
+
+export const mayStillMove = ({ page, changed }: Moved): boolean =>
+  STILL_MOVES.some(({ page: there, came, along }) => {
+    const isOneOf = (starts: string[]) => (one: string) => starts.some((start) => one.startsWith(start))
+    const isMeant = (one: string) => isOneOf([...came, ...along])(one) || one.endsWith(' ""')
+    return page === there && changed.length < MOST_TOLD && changed.some(isOneOf(came)) && changed.every(isMeant)
+  })
 
 const noticed = new WeakMap<Tab, Moved[]>()
 

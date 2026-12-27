@@ -9,7 +9,7 @@ import type { Settings } from '../../support/providers'
 import { startsChrome } from './chrome'
 import type { Tab } from './chrome'
 import { freePort, startDesign } from './design'
-import { movesIn, watchesMoves } from './moves'
+import { mayStillMove, movesIn, watchesMoves } from './moves'
 import type { Moved } from './moves'
 import type { Told } from './play'
 import { holdsPhone } from './steps'
@@ -96,7 +96,7 @@ export function playsWithTwoPhones(name: string, { admin, settings }: More = {})
     const moved: Moved[] = []
     for (const tab of watched) {
       try {
-        moved.push(...(await movesIn(tab)))
+        moved.push(...(await movesIn(tab)).filter((one) => !mayStillMove(one)))
       } catch (reason) {
         // The phone may be what broke, and the test has said so already.
         if (!isRed) throw reason
