@@ -35,6 +35,15 @@ const TAKES_A_TAP = `new Promise((said) => {
   }
   look()
 })`
+/** What was read is answered only once the test says so. */
+const READINGS_LAST = `{
+  const real = window.fetch
+  const said = new Promise((resolve) => { window.readingsAnswer = resolve })
+  window.fetch = async (...asked) => {
+    if (new URL(asked[0].url ?? asked[0], location.href).pathname.endsWith('/readings')) await said
+    return real(...asked)
+  }
+}`
 const STORY = 'It rained all night, and in the morning the mango tree was full of birds.'
 
 it('Arjun has a story read aloud, and only Paati, who told it, can have it in her own voice', async () => {
@@ -171,11 +180,14 @@ it('Arjun has a story read aloud, and only Paati, who told it, can have it in he
 
 it('what comes after Paati tapped early takes no tap for a moment, because it comes under a finger', async () => {
   const { origin, other: paati } = played()
+  await paati.tab.ask('Page.addScriptToEvaluateOnNewDocument', { source: READINGS_LAST })
   await paati.open(`${origin}/`)
   await paati.taps('circle.open')
   await paati.taps('circle.card')
   await paati.taps('story.read')
-  // The list of what was read is not here yet.
-  expect(await paati.isThere('aloud.delete')).toBe(false)
-  expect(await paati.tab.run(TAKES_A_TAP)).toBe('false,true')
+  // Switched off, until it is known what was read.
+  const isOff = `document.querySelector('[data-step="story.read-standard"]')?.disabled`
+  await expect.poll(() => paati.tab.run(isOff)).toBe(true)
+  await paati.tab.run(`window.tookATap = ${TAKES_A_TAP}; window.readingsAnswer()`)
+  expect(await paati.tab.run('window.tookATap')).toBe('false,true')
 }, 60_000)
