@@ -14,8 +14,14 @@ const RECORDED = `{
   const nothing = { transcript: null, translation: [], wordsWorthKeeping: [], nextQuestion: null }
   const words = ${JSON.stringify(SIDE)}.split(' ').map((text, n) => ({ text, startMs: n * 400, endMs: n * 400 + 300 }))
   window.fetch = async (...asked) => {
+    const { pathname } = new URL(asked[0].url ?? asked[0], location.href)
+    // Arjun has lent a voice, so there are two ways to choose from.
+    if (window.lentTo && pathname.endsWith('/me/voice')) {
+      const voice = { mediaId: crypto.randomUUID(), circles: [window.lentTo], agreedAt: new Date().toISOString() }
+      return Response.json({ voice })
+    }
     const answer = await real(...asked)
-    if (!new URL(asked[0].url ?? asked[0], location.href).pathname.endsWith('/gathering')) return answer
+    if (!pathname.endsWith('/gathering')) return answer
     const told = await answer.json()
     for (const { turns } of told.threads ?? []) {
       for (const turn of turns.filter(({ text }) => text === ${JSON.stringify(SIDE)})) {
@@ -40,11 +46,18 @@ it('keeps its place for the button while the words of a recording are still comi
   must(await call('confirmSpeaker', { turnId: story.id }))
   must(await addSide(call, thread.id, SIDE))
   await arjun.tab.ask('Page.enable')
-  await arjun.tab.ask('Page.addScriptToEvaluateOnNewDocument', { source: RECORDED })
+  await arjun.tab.ask('Page.addScriptToEvaluateOnNewDocument', {
+    source: `window.lentTo = ${JSON.stringify({ id: circle.id, name: circle.name })};${RECORDED}`,
+  })
 
   /** The story has a button of its own, above the one of what was added. */
   const button = `[...document.querySelectorAll('[data-step="story.read"]')][1]`
   const section = () => arjun.tab.run(`${button}.closest('section').innerText`)
+  /** What a screen reader says by itself. */
+  const isSaid = () =>
+    arjun.tab.run(
+      `[...${button}.closest('section').querySelectorAll('[role="status"]')].map((one) => one.innerText).join()`,
+    )
   const opens = async () => {
     await arjun.open(`${origin}/threads/${thread.id}`)
     await arjun.sees('mine.delete')
@@ -68,21 +81,32 @@ it('keeps its place for the button while the words of a recording are still comi
   await arjun.tab.run(`${button}.click()`)
   await expect.poll(section, SOON).toContain('One moment…')
   await arjun.tab.run(`${button}.scrollIntoView({ block: 'center' })`)
+  await expect.poll(section, SOON).toContain('In my own voice')
+  expect(await isSaid()).toBe('One moment…')
   await told('Arjun', 'waits for the words')
+  const whileWaiting = await below()
+  // Both ways stand there already, and nothing happens when they are tapped.
+  expect(await arjun.isThere('story.read-standard')).toBe(false)
+  expect(await arjun.isThere('story.read-own')).toBe(false)
   await arjun.tab.run(`window.words = 'ready'`)
   await arjun.sees('story.read-standard')
+  await arjun.sees('story.read-own')
   expect(await section()).not.toContain('One moment…')
+  expect(await below()).toBe(whileWaiting)
   expect(await readingsIn(call, circle)).toEqual([])
 
   // The words never come. The button stays where it is, and says no more than it has to.
   await opens()
   await arjun.tab.run(`${button}.click()`)
-  await expect.poll(section, SOON).toContain('One moment…')
+  await expect.poll(section, SOON).toContain('In my own voice')
+  const beforeTrouble = await below()
   await arjun.tab.run(`window.words = 'failed'`)
   await arjun.sees('story.trouble')
   expect(await arjun.says('story.trouble')).toBe("This story can't be read aloud.")
   expect(await section()).toContain('Read it to me')
+  expect(await section()).not.toContain('voice')
   expect(await arjun.isThere('story.read-standard')).toBe(false)
+  expect(await below()).toBe(beforeTrouble)
   await told('Arjun', 'learns that it can’t be read')
   expect(await readingsIn(call, circle)).toEqual([])
 }, 120_000)

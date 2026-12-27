@@ -1,13 +1,13 @@
 import type { Member, PersonId } from '@anvaya/shared'
 import { useState } from 'react'
-import { isPost, isReadyToPost, nameIn, usePosting } from '../../../web/src/flows'
+import { isPost, isReadyToPost, isWithAi, nameIn, nobodyIn, usePosting } from '../../../web/src/flows'
 import type { PostingState } from '../../../web/src/flows'
 import { useLanguage, useWords } from '../copy'
 import type { Said } from '../copy'
 import { Icon } from '../parts/icons'
 import { NotYet } from '../parts/not-yet'
 import { NotNow, Page } from '../parts/page'
-import { Picker } from '../parts/picker'
+import { Picker, WholePages } from '../parts/picker'
 import { ReadForMe } from '../parts/read-for-me'
 import { ForWhom, When } from '../parts/for-whom'
 import { SeeSent, StillSending, useLeftWhileSending } from '../parts/sending'
@@ -110,25 +110,37 @@ function isInIt(way: Way, { recorder, words, files }: Writing): boolean {
 
 function Panel({ way, state, flow }: Props & { way: Way }) {
   const copy = useWords()
+  const [shapes, setShapes] = useState<Record<string, number>>({})
   if (way === 'write') return <Words way={way} state={state} flow={flow} />
   const files = state.files.filter((one) => isOn(way, one))
-  // What AI makes of it has to stand beside where it comes from.
-  const hasWords = way === 'picture' ? files.length > 0 : state.reading.is === 'ready'
+  // What AI makes of it has to stand beside where it comes from. The field and the paper are there from when they ask for
+  // it, so nothing below moves when the words come.
+  const hasWords = way === 'picture' ? files.length > 0 : isWithAi(state)
   return (
     <>
       {way === 'say' ? (
         <Talk {...state} part="post" idle={copy.post.idle} flow={flow} />
       ) : (
-        <Picker kind={way} files={files} add={flow.add} remove={flow.remove} />
+        <Picker
+          kind={way}
+          files={files}
+          add={flow.add}
+          remove={flow.remove}
+          hasShape={(key, shape) => {
+            setShapes((all) => ({ ...all, [key]: shape }))
+          }}
+        />
       )}
       {way !== 'picture' && isInIt(way, state) && <ReadForMe reading={state.reading} way={way} flow={flow} />}
+      {hasWords && way === 'page' && <WholePages files={files} shapes={shapes} />}
       {hasWords && <Words way={way} state={state} flow={flow} />}
     </>
   )
 }
 
-function Words({ way, state: { words, sending }, flow }: Props & { way: Way }) {
+function Words({ way, state: { words, sending, reading }, flow }: Props & { way: Way }) {
   const copy = useWords()
+  const comes = way !== 'write' && (reading.is === 'sending' || reading.is === 'waiting')
   return (
     <label className="col tight">
       <span className="small soft">{way === 'picture' ? copy.post.caption : copy.post.words}</span>
@@ -136,7 +148,7 @@ function Words({ way, state: { words, sending }, flow }: Props & { way: Way }) {
         className="field"
         placeholder={way === 'write' ? copy.post.placeholder : ''}
         value={words}
-        readOnly={sending}
+        readOnly={sending || comes}
         onChange={({ target }) => {
           flow.write(target.value)
         }}
@@ -200,6 +212,8 @@ const isStuck = ({ trouble, notAllowed }: Writing) =>
 function Send({ state, flow }: Props) {
   const [{ words: copy, langs }] = useLanguage()
   const { trouble, circles, chosen, sending, sentTo, cityNeeded } = state
+  const nobody = nobodyIn(state)
+  const theirs = chosen.filter((id) => !nobody.includes(id))
   const names = (ids: typeof chosen) => circles.filter(({ id }) => ids.includes(id)).map(({ name }) => name)
   return (
     <div className="col end">
@@ -239,7 +253,7 @@ function Send({ state, flow }: Props) {
             onClick={() => void flow.send()}
             data-step="post.send"
           >
-            {sending ? (state.onlyMe ? copy.memory.keeping : copy.post.sending) : sendTo(names(chosen), state, copy)}
+            {sending ? (state.onlyMe ? copy.memory.keeping : copy.post.sending) : sendTo(names(theirs), state, copy)}
           </button>
         )
       )}

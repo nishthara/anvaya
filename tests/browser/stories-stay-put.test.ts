@@ -126,6 +126,7 @@ it('the words of a story stay where they are once its sound is ready, and a shel
   await arjun.taps('listen.play')
   await expect.poll(() => readsOn(arjun.tab), SOON).toContain('is being made ready')
   await arjun.sees('words.word')
+  await arjun.sees('shelf.choose')
   const waiting = await places(arjun.tab)
   await arjun.tab.run('window.ready = true')
   await expect.poll(() => readsOn(arjun.tab), SOON).not.toContain('is being made ready')

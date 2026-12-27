@@ -16,6 +16,8 @@ export const paatiTalksToAnvaya: Chapter = {
     await arjun.goesHome()
     await arjun.taps('home.ask')
     await asks(arjun, 'Paati', QUESTION)
+    // It has to be there before Paati speaks: what is heard is rehearsed, and comes only once.
+    await paati.seesAtHome('home.new-question')
 
     tells('Paati doesn’t look for anything. She presses one button and asks: “Any new messages?”')
     await talksToAnvaya(paati)
@@ -39,7 +41,7 @@ export const paatiTalksToAnvaya: Chapter = {
     await paati.types('post.words', LETTER)
     await sends(paati, 'post', 'post.done')
     tells('Arjun finds it at home, and opens it.')
-    await arjun.goesHome()
+    await arjun.seesAtHome('home.new-letter')
     await arjun.taps('home.new-letter')
     await arjun.finds(LETTER)
 
@@ -49,7 +51,7 @@ export const paatiTalksToAnvaya: Chapter = {
     await paati.sees('talking.write')
     await paati.taps('talking.ask')
     await asks(paati, 'Arjun', ASKED)
-    await arjun.goesHome()
+    await arjun.seesAtHome('home.new-question')
     await arjun.taps('home.new-question')
     await arjun.finds(ASKED)
   },

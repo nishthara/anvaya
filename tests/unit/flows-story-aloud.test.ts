@@ -16,6 +16,7 @@ const reading = (more: object = {}) => ({
   ...{ url: 'https://files.test/read', expiresAt: null, ...more },
 })
 const list = (...items: unknown[]) => yes({ items, next: null })
+const answered = (granted: boolean) => yes({ items: [{ kind: 'ai_processing', granted, changedAt: '' }] })
 const TALE = reading({ id: 'tale', what: { kind: 'tale', taleId: 'squirrel' } })
 
 async function open(answers = {}) {
@@ -84,6 +85,28 @@ it.each([
   const { flow, page } = await open({ askForReading: no(error) })
   await flow.ask(story, 'standard')
   expect(page().doing).toEqual({ is: 'refused', turnId: 'story', why })
+  flow.close()
+})
+
+it.each([
+  ['they never answered about AI', mine, yes({ items: [] }), 'needs_my_yes'],
+  ['they said no to AI', mine, answered(false), 'needs_my_yes'],
+  ['they said yes, so it is something else', mine, answered(true), 'not_this_one'],
+  ['nobody can tell just now', mine, no('offline'), 'not_this_one'],
+])('tells only the teller that their own yes is missing: %s', async (_, whose, seeConsents, why) => {
+  const { flow, page, times } = await open({ askForReading: no('invalid_request'), seeConsents })
+  expect(times('seeConsents')).toBe(0)
+  await flow.ask(whose, 'standard')
+  expect(page().doing).toEqual({ is: 'refused', turnId: 'story', why })
+  flow.close()
+})
+
+it('never hints to anybody else that the teller hasn’t said yes to AI', async () => {
+  // Whoever looks hasn’t said yes either. That says nothing about this story, so it isn’t even looked up.
+  const { flow, page, times } = await open({ askForReading: no('invalid_request'), seeConsents: answered(false) })
+  await flow.ask(story, 'standard')
+  expect(page().doing).toEqual({ is: 'refused', turnId: 'story', why: 'not_this_one' })
+  expect(times('seeConsents')).toBe(0)
   flow.close()
 })
 

@@ -11,6 +11,7 @@ import type {
   useGathering,
 } from '../../../web/src/flows'
 import { useLanguage, useWords } from '../copy'
+import { Link } from '../router'
 import { ReadAloud } from './read-aloud'
 
 export type StoriesAloud = ReturnType<typeof useStoriesAloud>
@@ -93,10 +94,12 @@ export function StoryAloud({ part, page: { me, members }, aloud }: StoryAloudPro
       >
         <span>{isCutOff ? again : read}</span>
       </button>
-      {isOpen && <Opened soon={soon} members={members} me={me} aloud={aloud} />}
+      {isOpen && <Opened soon={soon} isMine={isBy(part, me)} members={members} me={me} aloud={aloud} />}
     </section>
   )
 }
+
+const isBy = ({ story }: Part, { id }: GatheringPage['me']) => story?.author.personId === id
 
 const itemsOf = ({ readings }: StoriesAloudPage, { turnId }: ReadableStory) =>
   readings.filter(({ reading: { what } }) => what.kind === 'story' && what.turnId === turnId)
@@ -109,15 +112,18 @@ const hasOneWay = (state: StoriesAloud[0], story: ReadableStory) =>
 
 interface OpenedProps extends Pick<GatheringPage, 'me' | 'members'> {
   soon: SoonReadable
+  isMine: boolean
   aloud: StoriesAloud
 }
 
-function Opened({ soon, members, me, aloud: [state, flow] }: OpenedProps) {
-  const copy = useWords()
-  if (soon.is === 'never') return <Trouble why="not_this_one" />
-  if (state.show !== 'ready' && state.show !== 'loading')
+function Opened({ soon, isMine, members, me, aloud: [state, flow] }: OpenedProps) {
+  if (state.show !== 'ready' && state.show !== 'loading' && soon.is !== 'never')
     return <Trouble why={state.show === 'gone' ? 'not_found' : state.show} />
-  if (state.show === 'loading' || soon.is === 'coming') return <p role="status">{copy.aloud.going}</p>
+  // Whoever tapped early may tap again, so what they can choose stands in its place already, switched off.
+  if (state.show !== 'ready' || soon.is !== 'ready') {
+    const hasOwn = isMine && state.show === 'ready' && state.data.hasLent
+    return <Choice hasStandard hasOwn={hasOwn} isOff is={soon.is === 'never' ? 'never' : 'busy'} />
+  }
   return <Ways story={soon.story} members={members} me={me} page={state.data} flow={flow} />
 }
 
@@ -169,32 +175,59 @@ interface OffersProps {
 
 /** Only what isn't there yet. One that didn't work can be asked for again. */
 function Offers({ story, items, page: { hasLent, doing, isResting }, flow }: OffersProps) {
-  const [{ words: copy, langs }] = useLanguage()
   const isThere = (kind: 'standard' | 'copied') =>
     items.some(({ reading: { voice, status } }) => voice.kind === kind && status !== 'failed')
   const isWorking = doing.is === 'working'
+  return (
+    <Choice
+      hasStandard={!isThere('standard')}
+      hasOwn={story.isMine && hasLent && !isThere('copied')}
+      isOff={isResting || isWorking}
+      is={isWorking && doing.turnId === story.turnId ? 'busy' : 'open'}
+      ask={(voice) => void flow.ask(story, voice)}
+    />
+  )
+}
+
+interface ChoiceProps {
+  hasStandard: boolean
+  hasOwn: boolean
+  isOff: boolean
+  /** `never`: there is nothing to read. It says so, and takes no less room. */
+  is: 'open' | 'busy' | 'never'
+  ask?: (voice: 'standard' | 'own') => void
+}
+
+function Choice({ hasStandard, hasOwn, isOff, is, ask }: ChoiceProps) {
+  const [{ words: copy, langs }] = useLanguage()
   const { standard, own, ownText } = copy.aloud.here
+  const look = `big quiet ${is === 'busy' ? 'in-a-moment' : ''}`
   return (
     <>
-      {!isThere('standard') && (
+      {is === 'busy' && (
+        <p role="status" className="unseen">
+          {copy.aloud.going}
+        </p>
+      )}
+      {is === 'never' && (
+        <div className="where-a-button-was">
+          <Trouble why="not_this_one" />
+        </div>
+      )}
+      {hasStandard && is !== 'never' && (
         <button
-          className="big quiet"
-          disabled={isResting || isWorking}
-          onClick={() => void flow.ask(story, 'standard')}
+          className={look}
+          disabled={isOff}
+          onClick={() => ask?.('standard')}
           lang={langs.aloud.here.standard}
           data-step="story.read-standard"
         >
-          {isWorking && doing.turnId === story.turnId ? copy.aloud.going : standard}
+          {is === 'busy' ? copy.aloud.going : standard}
         </button>
       )}
-      {story.isMine && hasLent && !isThere('copied') && (
-        <div className="col tight" lang={langs.aloud.here.own}>
-          <button
-            className="big quiet"
-            disabled={isResting || isWorking}
-            onClick={() => void flow.ask(story, 'own')}
-            data-step="story.read-own"
-          >
+      {hasOwn && (
+        <div className={`col tight ${is === 'never' ? 'only-room' : ''}`} lang={langs.aloud.here.own}>
+          <button className={look} disabled={isOff} onClick={() => ask?.('own')} data-step="story.read-own">
             {own}
           </button>
           <span className="small soft middle">{ownText}</span>
@@ -207,8 +240,15 @@ function Offers({ story, items, page: { hasLent, doing, isResting }, flow }: Off
 function Trouble({ why }: { why: StoryAloudTrouble }) {
   const [{ words: copy, langs }] = useLanguage()
   return (
-    <p role="alert" lang={langs.aloud.here.trouble[why]} data-step="story.trouble">
-      {copy.aloud.here.trouble[why]}
-    </p>
+    <>
+      <p role="alert" lang={langs.aloud.here.trouble[why]} data-step="story.trouble">
+        {copy.aloud.here.trouble[why]}
+      </p>
+      {why === 'needs_my_yes' && (
+        <Link to="/me" className="big quiet" data-step="story.say-yes">
+          {copy.me.open}
+        </Link>
+      )}
+    </>
   )
 }
