@@ -1,5 +1,7 @@
 import { beforeAll, expect, it, vi } from 'vitest'
+import { linkTokenIn } from '../support/browser'
 import { setRole } from '../support/circles'
+import { joins } from '../support/invitations'
 import { finishMedia, startMedia } from '../support/media'
 import { changeMemory, createMemory, put } from '../support/memories'
 import { must } from '../support/people'
@@ -26,6 +28,9 @@ beforeAll(async () => {
 const says = () => played().other.tab.run('document.body.innerText')
 const moved = () => movesIn(played().other.tab)
 const opens = (path: string) => played().other.open(played().origin + path)
+
+/** What comes just after a touch counts as its result, so nothing would be seen moving then. */
+const restsAFinger = () => new Promise((resolve) => setTimeout(resolve, 1000))
 
 /** Whether the button for the new one is whole in sight where she is, without scrolling, and inside the place of the old one. */
 const SHOWS_IT = `(() => {
@@ -148,6 +153,56 @@ it('nothing on the page of a circle moves when Paati comes back to a card, nor w
   await paati.holds(390, 844)
 }, 120_000)
 
+it("nothing on somebody's open card moves when Paati may run the circle meanwhile, nor when she may not any more", async () => {
+  const { other: paati } = played()
+  const { call, circle, paati: paatiCall } = family
+  const appa = circle.members.find(({ joined }) => !joined)?.id ?? ''
+  const calledNow = (name: string) => call('changeMember', { circleId: circle.id, personId: appa, name })
+  const runs = async (role: 'core' | 'member') =>
+    must(await setRole(call, circle, must(await paatiCall('seeProfile', {})).id, role))
+  const card = `[...document.querySelectorAll('[data-step="circle.person"]')].find((one) => one.innerText.includes('Raman')).click()`
+  const isAbove = `document.querySelector('[data-step="invite.open"]').compareDocumentPosition(document.querySelector('[data-step="tag.open"]')) === 4`
+  /** What she sees once the page has asked again: only the name says that it has. */
+  const asksAgain = async (name: string) => {
+    must(await calledNow(name))
+    await expect.poll(says, WAITS).toContain(name)
+  }
+  must(await calledNow('Raman'))
+  await opens(`/circles/${circle.id}`)
+  await paati.sees('circle.person')
+  await paati.tab.run(card)
+  await paati.sees('report.person')
+  await restsAFinger()
+  await runs('core')
+  await expect
+    .poll(() => paati.tab.run(`document.querySelector('[data-step="invite.open"]') !== null`), WAITS)
+    .toBe(true)
+  expect(await moved()).toEqual([])
+  expect(await paati.tab.run(isAbove)).toBe(false)
+  expect(await paati.isThere('circle.about')).toBe(false)
+
+  await paati.tab.run(card)
+  await paati.tab.run(card)
+  await paati.sees('circle.about')
+  await opens(`/circles/${circle.id}`)
+  await paati.sees('circle.person')
+  expect(await paati.tab.run(isAbove)).toBe(true)
+  await paati.tab.run(card)
+  await paati.sees('circle.about')
+  await restsAFinger()
+  await runs('member')
+  await asksAgain('Ramana')
+  expect(await moved()).toEqual([])
+  // She reads why it isn't possible any more, and not that something went wrong.
+  await paati.taps('circle.about')
+  await paati.types('circle.their-name', ' Iyer')
+  await paati.taps('circle.about-save')
+  await expect.poll(says).toContain('Only somebody who runs the circle can do this.')
+  await opens(`/circles/${circle.id}`)
+  await paati.sees('circle.person')
+  expect(await paati.isThere('invite.open')).toBe(false)
+}, 120_000)
+
 it('"Leave this circle" stays where it is when Paati may run the circle meanwhile', async () => {
   const { other: paati, told } = played()
   const { call, circle, paati: paatiCall } = family
@@ -157,4 +212,30 @@ it('"Leave this circle" stays where it is when Paati may run the circle meanwhil
   await expect.poll(() => paati.isThere('care.person'), WAITS).toBe(true)
   await told('Kamala', 'may run the circle now')
   expect(await moved()).toEqual([])
+}, 120_000)
+
+it("nothing on Appa's open card moves when he joins meanwhile, and Arjun reads why he can't correct his name", async () => {
+  const { origin, local, arjun } = played()
+  const { call, circle } = family
+  const hears = () => arjun.tab.run('document.body.innerText')
+  const { members } = must(await call('seeCircle', { circleId: circle.id }))
+  const personId = members.find(({ joined }) => !joined)?.id
+  if (!personId) throw new Error('Appa has joined already')
+  const { linkUrl } = must(await call('invite', { circleId: circle.id, who: { kind: 'already_here', personId } }))
+  await watchesMoves(arjun.tab)
+  await arjun.open(`${origin}/circles/${circle.id}`)
+  await arjun.sees('circle.person')
+  await arjun.tab.run(
+    `[...document.querySelectorAll('[data-step="circle.person"]')].find((one) => one.innerText.includes('Not joined')).click()`,
+  )
+  await arjun.sees('circle.about')
+  await restsAFinger()
+  const appa = { email: 'appa@example.com', password: 'filter-coffee-7' }
+  must(await joins(local.browser(), linkTokenIn(linkUrl ?? ''), appa))
+  await expect.poll(hears, WAITS).not.toContain('Not joined')
+  expect(await movesIn(arjun.tab)).toEqual([])
+  await arjun.taps('circle.about')
+  await arjun.types('circle.their-name', ' Iyer')
+  await arjun.taps('circle.about-save')
+  await expect.poll(hears).toContain('They have joined since')
 }, 120_000)

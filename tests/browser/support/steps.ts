@@ -33,7 +33,7 @@ export interface Person {
 /** The first one that can be seen, scrolled to the middle. Null while there is none, or something lies on top of it. */
 const FIND = `(step, named = '') => {
   const all = [...document.querySelectorAll('[data-step="' + step + '"]')]
-  const seen = all.filter((one) => one.checkVisibility({ visibilityProperty: true }) && !one.disabled)
+  const seen = all.filter((one) => one.checkVisibility({ visibilityProperty: true }) && !one.disabled && one.ariaDisabled !== 'true')
   const says = (one) => one !== null && one.textContent.includes(named)
   const element =
     seen.find(says) ?? seen.find((one) => says(one.closest('label'))) ?? seen.find((one) => says(one.closest('[data-step="gathering.side"], [data-step="aloud.reading"]')))

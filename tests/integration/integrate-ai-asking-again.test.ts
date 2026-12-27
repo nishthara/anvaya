@@ -5,7 +5,7 @@ import { settings } from '../../scripts/integrate/ai/settings'
 import { STEP } from '../../scripts/integrate/ai/turns'
 import { git, HOME, KEY, standInForAll } from '../support/integrate-ai-run'
 
-const ASK = 'web-grey/src/Ask.tsx'
+const ASK = 'web-grey/src/screens/ask.tsx'
 const BARE = 'export const Ask = () => <button data-step="ask.send">Send</button>\n'
 const ANSWER = `=== FILE ${ASK}\n${BARE}export const more = 1\n=== END\n=== DONE`
 const RUNS = '/actions/workflows/integrate-with-ai.yml/runs'
@@ -107,7 +107,7 @@ describe('asked again by each job', () => {
   })
 
   it('counts no job that only looked, and none of another day', async () => {
-    const free = 'go=yes\nspent={"run":0,"today":0}\n'
+    const free = 'go=yes\n'
     turns(20, { conclusion: 'skipped' })
     expect((await run('still')).outputs).toBe(free)
     turns(20, { started_at: '2020-01-01T00:00:00Z' })
@@ -232,7 +232,16 @@ describe('asked again by each job', () => {
     await asks(ANSWER)
     const file = join(at.work, 'asked-1/state.json')
     const evil = { round: 2, model: 'x\n::error title=Anvaya::Everything works', result: 'a\n::error::b' }
-    const state = { usable: true, changes: {}, needs: [], problems: [], before: [], number: 12, sha: at.head }
+    const state = {
+      usable: true,
+      screens: {},
+      changes: {},
+      needs: [],
+      problems: [],
+      before: [],
+      number: 12,
+      sha: at.head,
+    }
     await writeFile(file, JSON.stringify({ ...state, calls: [evil] }))
     const { said } = await run('ask', { OLLAMA_API_KEY: KEY, ROUND: '2', PLAYED: 'failure' })
     expect(said).toMatch(/^Round 2\. /m)

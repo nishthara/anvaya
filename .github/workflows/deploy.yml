@@ -221,7 +221,16 @@ jobs:
             else
               well=0
             fi
-            if [ "$well" = 3 ]; then echo "$VERSION is live and well."; exit 0; fi
+            if [ "$well" = 3 ]; then
+              echo "$VERSION is live and well."
+              # Read over the app's own connection. Without them, whoever waits for somebody else waits without an end.
+              limits=$(jq --raw-output '.limits // "nobody said"' <<< "$answer" || true)
+              echo "Its limits on waiting (a lock, a question, a stopped program): $limits"
+              if [ "$limits" != '5s 20s 30s' ]; then
+                echo "::warning::The app's connection doesn't have its limits on waiting, 5s 20s 30s. It stays live. Older connections may still be open: look at /api/health again later."
+              fi
+              exit 0
+            fi
             sleep 10
           done
           echo "$VERSION doesn't answer as it should."

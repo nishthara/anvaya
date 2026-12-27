@@ -2,6 +2,7 @@ import type { PersonId } from '@anvaya/shared'
 import { signedWith } from '../../access/secret-token'
 import { AiFailed, STILL_LISTENING } from '../../integrations/ports'
 import type { CopiesPort, DatabasePort, FilesPort, Part, SafetyPort, TemporaryPicture } from '../../integrations/ports'
+import { patient } from '../../patient'
 import { createClosedFiles } from './closed-files'
 import { createLengths } from './lengths'
 import type { MostSeconds } from './lengths'
@@ -55,7 +56,8 @@ const FILM_BYTES_A_MINUTE = 8_000_000
 /** Looks at each part of a thing, and pays for each only once. Stops at the first that isn't fine. */
 export function createLooking(needs: LookingNeeds) {
   const { db, files, safety, copies, linkSecret } = needs
-  const looks = createLooks(db)
+  // They keep what was paid for.
+  const looks = createLooks(patient(db))
   const closed = createClosedFiles(db)
   const money = createSafetyMoney(db, needs)
   const { prices } = safety

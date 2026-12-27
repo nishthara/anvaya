@@ -237,7 +237,7 @@ video.seen {
   border-color: var(--night);
   color: var(--night);
 }
-.night .on-paper .press:disabled {
+.night .on-paper .press:is(:disabled, [aria-disabled='true']) {
   border-color: var(--soft);
   color: var(--soft);
 }

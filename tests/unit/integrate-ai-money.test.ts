@@ -1,14 +1,14 @@
 import { describe, expect, it } from 'vitest'
 import { chooseAsker } from '../../scripts/integrate/ai/asker'
 import { highestCost, realCost, recordedIn, recordOf } from '../../scripts/integrate/ai/money'
-import { askRound, newState } from '../../scripts/integrate/ai/round'
 import { settings } from '../../scripts/integrate/ai/settings'
+import { roundOf } from '../support/integrate-ai-plan'
 import { standInOllama } from '../support/stand-in-ollama'
 import { factoryStream, listOf, standInTokenFactory, USAGE } from '../support/stand-in-token-factory'
 
 const [KEY, OTHER] = ['a-made-up-factory-key', 'a-made-up-ollama-key']
 const { model, second, most, answerTokens, address } = settings.tokenFactory
-const ASK = 'web-grey/src/Ask.tsx'
+const ASK = 'web-grey/src/screens/ask.tsx'
 const BARE = 'export const Ask = () => <button data-step="ask.send">Send</button>\n'
 const GOOD = `=== FILE ${ASK}\n// connected\n${BARE}=== END\n=== DONE`
 const MESSAGES = [{ role: 'user', content: 'Connect it.' }]
@@ -18,15 +18,11 @@ const ONE = 1.465
 const NOTHING = { run: 0, today: 0 }
 type Spent = typeof NOTHING | null
 function asker(send: typeof fetch, spent: Spent = NOTHING, keys: object = { tokenFactory: KEY, ollama: OTHER }) {
-  const chosen = chooseAsker({ keys, send, spent })
+  const chosen = chooseAsker({ keys, send, spent, provider: 'tokenFactory' })
   if (!chosen) throw new Error('Nobody to ask')
   return chosen
 }
-const round = (one: ReturnType<typeof asker>, more: object = {}) =>
-  askRound({
-    ...{ asker: one, state: newState(70, 'a'.repeat(40)), reading: [], tried: null },
-    ...{ design: { files: { [ASK]: BARE }, others: [], folders: ['web-grey/src/'] }, ...more },
-  })
+const round = (one: ReturnType<typeof asker>) => roundOf(one, { [ASK]: BARE })
 
 describe('who is asked', () => {
   it('is Token Factory with its key, in its own words, and nobody else', async () => {
@@ -53,16 +49,16 @@ describe('who is asked', () => {
     expect(one.paid()).toBe(0)
   })
 
-  it('is Ollama when the settings say so, whatever keys there are', () => {
+  it('is only Ollama by our settings, whatever keys there are', () => {
     const { send } = standInOllama()
-    const one = chooseAsker({ keys: { tokenFactory: KEY, ollama: OTHER }, send, spent: NOTHING, provider: 'ollama' })
+    const one = chooseAsker({ keys: { tokenFactory: KEY, ollama: OTHER }, send, spent: NOTHING })
     expect([one?.models, one?.note]).toEqual([[settings.ollama.model, settings.ollama.second], ''])
   })
 
   it('is nobody without a key for either', () => {
     const { send } = standInOllama()
     expect(chooseAsker({ keys: { tokenFactory: ' ', ollama: '' }, send, spent: NOTHING })).toBeNull()
-    expect(chooseAsker({ keys: { tokenFactory: KEY, ollama: '' }, send, spent: null, provider: 'ollama' })).toBeNull()
+    expect(chooseAsker({ keys: { tokenFactory: KEY, ollama: '' }, send, spent: NOTHING })).toBeNull()
   })
 
   it('never keeps an answer that has either key in it', async () => {

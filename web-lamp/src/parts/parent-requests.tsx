@@ -1,6 +1,6 @@
 import type { ParentRequest } from '@anvaya/shared'
 import { useState } from 'react'
-import { useParentRequests } from '../../../web/src/flows'
+import { offWhile, useParentRequests } from '../../../web/src/flows'
 import { useLanguage } from '../copy'
 import { goTo } from '../../../web-grey/src/router'
 
@@ -11,11 +11,11 @@ export function ParentRequests() {
   const [{ words: copy, langs }] = useLanguage()
   const [state, flow] = useParentRequests()
   if (state.show !== 'ready') return null
-  const { requests, did, trouble, isWorking } = state.data
+  const { requests, did, trouble, isWorking, isResting } = state.data
   return (
     <>
       {requests.map((request) => (
-        <Request key={request.childId} request={request} isWorking={isWorking} flow={flow} />
+        <Request key={request.childId} request={request} isWorking={isWorking} isResting={isResting} flow={flow} />
       ))}
       <p role="alert" lang={trouble ? langs.request.trouble[trouble] : undefined}>
         {trouble && copy.request.trouble[trouble]}
@@ -30,10 +30,11 @@ export function ParentRequests() {
 interface RequestProps {
   request: ParentRequest
   isWorking: boolean
+  isResting: boolean
   flow: Flow
 }
 
-function Request({ request: { childId, name, askedBy, circles }, isWorking, flow }: RequestProps) {
+function Request({ request: { childId, name, askedBy, circles }, isWorking, isResting, flow }: RequestProps) {
   const [{ words: copy, langs }] = useLanguage()
   const words = copy.request
   const [isGuardian, setIsGuardian] = useState(false)
@@ -68,10 +69,15 @@ function Request({ request: { childId, name, askedBy, circles }, isWorking, flow
         </>
       )}
       <Tick says={copy.children.guardian} isOn={isGuardian} turn={setIsGuardian} step="parent.guardian" />
-      <button className="press" disabled={isWorking} onClick={agree} data-step="parent.yes">
+      <button className="press" {...offWhile({ isWorking, isResting })} onClick={agree} data-step="parent.yes">
         {words.yes}
       </button>
-      <button className="word" disabled={isWorking} onClick={() => void flow.refuse(childId)} data-step="parent.no">
+      <button
+        className="word"
+        {...offWhile({ isWorking, isResting })}
+        onClick={() => void flow.refuse(childId)}
+        data-step="parent.no"
+      >
         {words.no}
       </button>
     </section>

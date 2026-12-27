@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { useTakenDown } from '../../../web/src/flows'
+import { offWhile, useTakenDown } from '../../../web/src/flows'
 import type { TakenDownPage } from '../../../web/src/flows'
 import { useLanguage } from '../copy'
 import { arrived } from '../dates'
@@ -27,7 +27,8 @@ export function TakenOutScreen() {
           <Out
             key={one.id}
             one={one}
-            isOver={one.isOver || isResting || doing === 'working'}
+            isOver={one.isOver || doing === 'working'}
+            isResting={isResting}
             trouble={trouble && one.id === tapped ? words.trouble[trouble] : null}
             allow={() => {
               allow(one)
@@ -42,11 +43,12 @@ export function TakenOutScreen() {
 interface OutProps {
   one: Line
   isOver: boolean
+  isResting: boolean
   /** Below its button, so it moves nothing that they are tapping. */
   trouble: string | null
   allow: () => void
 }
-function Out({ one, isOver, trouble, allow }: OutProps) {
+function Out({ one, isOver, isResting, trouble, allow }: OutProps) {
   const [{ words: copy, tag }] = useLanguage()
   const words = copy.takenDown.list
   const name = one.author.name ?? copy.somebody
@@ -62,7 +64,12 @@ function Out({ one, isOver, trouble, allow }: OutProps) {
           <p className="small soft">{words.allowHint({ name })}</p>
         </>
       )}
-      <button className="big quiet" disabled={isOver} onClick={allow} data-step="taken.allow">
+      <button
+        className="big quiet"
+        {...offWhile({ isWorking: isOver, isResting })}
+        onClick={allow}
+        data-step="taken.allow"
+      >
         {one.adminsLetItBack ? words.put : words.allow}
       </button>
       <p role="alert">{trouble && <span data-step="taken.trouble">{trouble}</span>}</p>
