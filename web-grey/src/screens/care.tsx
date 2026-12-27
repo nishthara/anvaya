@@ -1,5 +1,5 @@
 import type { CircleId } from '@anvaya/shared'
-import { useCare } from '../../../web/src/flows'
+import { useCare, useCircleSettings } from '../../../web/src/flows'
 import type { CarePage, CarePerson } from '../../../web/src/flows'
 import { useLanguage, useWords } from '../copy'
 import type { Said } from '../copy'
@@ -19,6 +19,7 @@ interface Props {
 export function CareScreen({ circleId }: { circleId: CircleId }) {
   const copy = useWords()
   const [state, flow] = useCare(circleId)
+  const [settings, settingsFlow] = useCircleSettings(circleId)
   if (state.show === 'left') {
     return (
       <Page title={copy.care.leave.left({ circle: state.name })}>
@@ -30,11 +31,13 @@ export function CareScreen({ circleId }: { circleId: CircleId }) {
   }
   if (state.show !== 'ready') return <NotNow show={state.show} again={() => void flow.open()} />
   const { circle, runsIt } = state.data
+  // All at once, or "Leave this circle" would come to lie where something else was.
+  if (runsIt && settings.show === 'loading') return <NotNow show="loading" again={() => void settingsFlow.open()} />
   return (
     <Page title={copy.care.title} back={`/circles/${circleId}`} bar>
       <p className="soft">{circle.name}</p>
       {runsIt && <People page={state.data} flow={flow} />}
-      {runsIt && <CircleSettingsPart circleId={circleId} />}
+      {runsIt && <CircleSettingsPart state={settings} flow={settingsFlow} />}
       <Leave page={state.data} flow={flow} />
       {runsIt && <DeleteIt circleId={circleId} />}
     </Page>

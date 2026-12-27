@@ -20,7 +20,7 @@ describe('coming back with a recovery code', () => {
 
   it('puts a passkey on this phone, and shows a new code once', async () => {
     const { backend, flow } = await open()
-    expect(flow.now()).toEqual({ show: 'form', canPasskey: true, sending: false, trouble: null })
+    expect(flow.now()).toEqual({ show: 'form', canPasskey: true, isKnown: true, sending: false, trouble: null })
     await flow.use('  filter-coffee-12 ')
     const code = 'filter-coffee-12'
     expect(backend.asked).toEqual([
@@ -33,6 +33,11 @@ describe('coming back with a recovery code', () => {
     expect(flow.now()).toMatchObject({ show: 'recovery_code' })
     flow.writtenDown()
     expect(flow.now()).toEqual({ show: 'signed_in' })
+  })
+
+  it('says whether it knows already what this phone can do', () => {
+    const { call } = scripted({})
+    expect(createRecovery(call, PHONE).now()).toMatchObject({ show: 'form', isKnown: false })
   })
 
   it('says before anything is typed that an old phone can’t do it', async () => {

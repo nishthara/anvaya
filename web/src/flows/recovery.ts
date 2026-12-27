@@ -16,8 +16,11 @@ export type RecoveryTrouble =
   | 'failed'
 
 export type RecoveryState =
-  /** While `canPasskey` is false, say that the code doesn't work on this phone, and ask for nothing. */
-  | { show: 'form'; canPasskey: boolean; sending: boolean; trouble: RecoveryTrouble | null }
+  /**
+   * While `canPasskey` is false, say that the code doesn't work on this phone, and ask for nothing. Before `isKnown`, show
+   * neither, or what was there makes room for the other.
+   */
+  | { show: 'form'; canPasskey: boolean; isKnown: boolean; sending: boolean; trouble: RecoveryTrouble | null }
   /** The code they used is gone. This is the next one, and it is shown only now. */
   | { show: 'recovery_code'; code: string }
   | { show: 'signed_in' }
@@ -45,7 +48,7 @@ function whyNot(error: Refused | 'no_passkey', wasLost: boolean): RecoveryTroubl
 
 /** For somebody who has lost every other way in, but not the code on paper. */
 export function createRecovery(call: Call, passkeys: Passkeys): RecoveryFlow {
-  const state = hold<RecoveryState>({ show: 'form', canPasskey: true, sending: false, trouble: null })
+  const state = hold<RecoveryState>({ show: 'form', canPasskey: true, isKnown: false, sending: false, trouble: null })
   const change = (more: Partial<Extract<RecoveryState, { show: 'form' }>>) => {
     const before = state.now()
     if (before.show === 'form') state.set({ ...before, ...more })
@@ -56,7 +59,7 @@ export function createRecovery(call: Call, passkeys: Passkeys): RecoveryFlow {
     now: state.now,
     watch: state.watch,
     async open() {
-      change({ canPasskey: await passkeys.possible() })
+      change({ canPasskey: await passkeys.possible(), isKnown: true })
     },
     async use(typed) {
       const before = state.now()
