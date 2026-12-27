@@ -37,5 +37,5 @@ export function holdPosting(call: Call) {
     change((before) => oneIfNeeded({ ...before, ...make(before), trouble: null, cityNeeded: [], notAllowed: [] }))
     lookInstead()
   }
-  return { state, whom, writing, change, changeIt, isSending, lookInstead, pickAnew }
+  return { state, whom, writing, change, changeIt, isSending, pickAnew }
 }

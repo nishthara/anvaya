@@ -23,7 +23,11 @@ export interface WhoseChildFlow extends KeptPage<WhoseChildPage> {
 /** Somebody in their circle says that a child is theirs, and asks them to say so too. */
 export function createWhoseChild(call: Call): WhoseChildFlow {
   const said = hold<Did>({ isWorking: false, trouble: null, isAnswered: false })
-  const page = createPage(() => call('seeWhoseChild', {}))
+  // A new one rings. Only while nobody could be reached does it have to ask again by itself.
+  const page = createPage(
+    () => call('seeWhoseChild', {}),
+    () => undefined,
+  )
   const rests = restsWhenMoved(page, ({ items }) => items.map(({ id }) => id))
   const isWorking = () => said.now().isWorking || rests.now()
   const state = madeOf([rests, page, said], (): PageState<WhoseChildPage> => {
