@@ -1,6 +1,6 @@
-import type { ThreadCard, ThreadId } from '@anvaya/shared'
+import type { CircleId, ReadingId, ThreadCard, ThreadId } from '@anvaya/shared'
 import { useEffect, useRef } from 'react'
-import { hasPrivateLink, isKnown, nameIn, useGathering } from '../../../web/src/flows'
+import { hasPrivateLink, isKnown, nameIn, useGathering, useStoriesAloud } from '../../../web/src/flows'
 import type { GatheringPage, Part } from '../../../web/src/flows'
 import { useLanguage, useWords } from '../copy'
 import type { Said } from '../copy'
@@ -10,6 +10,7 @@ import { NotNow, Page } from '../parts/page'
 import { StopLink } from '../parts/private-link'
 import { WrongName } from '../parts/something-wrong'
 import { Story } from '../parts/story'
+import type { StoriesAloud } from '../parts/story-aloud'
 import { Link } from '../router'
 import { StoppedScreen } from './sent'
 
@@ -34,9 +35,10 @@ export function GatheringScreen({ threadId, isNew = false }: { threadId: ThreadI
 }
 
 type AllProps = Props & { main: Part; added: Part[]; newOne: ThreadId | null }
-function Gathering({ main, added, page, flow, newOne }: AllProps) {
+function Gathering({ main, added, page, flow: told, newOne }: AllProps) {
   const copy = useWords()
   const { me, members, parts, circleId } = page
+  const { flow, aloud } = useOneSound(told, circleId)
   const to = nameIn(members, main.thread.teller) ?? copy.somebody
   const from = main.thread.askedBy.personId === me.id ? null : (nameIn(members, main.thread.askedBy) ?? copy.somebody)
   return (
@@ -44,7 +46,7 @@ function Gathering({ main, added, page, flow, newOne }: AllProps) {
       <WaitsForMe page={page} />
       {main.thread.id === newOne && <Done text={copy.side.done.itsOwn} />}
       <Title thread={main.thread} />
-      <One part={main} page={page} flow={flow} isMain />
+      <One part={main} page={page} flow={flow} aloud={aloud} isMain />
       {added.map((part) => (
         <div
           key={part.thread.id}
@@ -55,7 +57,14 @@ function Gathering({ main, added, page, flow, newOne }: AllProps) {
           {main.story && isRepeated(part, parts) && part.isWaiting && !part.question?.opensAt ? (
             <AlsoWaiting part={part} page={page} />
           ) : (
-            <One part={part} page={page} flow={flow} isMain={false} isRepeated={isRepeated(part, parts)} />
+            <One
+              part={part}
+              page={page}
+              flow={flow}
+              aloud={aloud}
+              isMain={false}
+              isRepeated={isRepeated(part, parts)}
+            />
           )}
         </div>
       ))}
@@ -64,6 +73,31 @@ function Gathering({ main, added, page, flow, newOne }: AllProps) {
       <Links page={page} />
     </Page>
   )
+}
+
+/** Whatever somebody plays, the other is quiet: the people themselves, or AI. */
+function useOneSound(told: Flow, circleId: CircleId): { flow: Flow; aloud: StoriesAloud } {
+  const [state, read] = useStoriesAloud(circleId)
+  const quiet = () => {
+    told.quiet()
+    read.quiet()
+  }
+  const flow: Flow = {
+    ...told,
+    quiet,
+    play(id) {
+      read.quiet()
+      return told.play(id)
+    },
+  }
+  const aloud = {
+    ...read,
+    play(id: ReadingId) {
+      told.quiet()
+      return read.play(id)
+    },
+  }
+  return { flow, aloud: [state, aloud] }
 }
 
 /** Only when somebody gave it one. */
@@ -143,13 +177,20 @@ function KeptBack() {
   )
 }
 
-function One({ part, page, flow, isMain, isRepeated }: Props & { part: Part; isMain: boolean; isRepeated?: boolean }) {
+interface OneProps extends Props {
+  part: Part
+  aloud: StoriesAloud
+  isMain: boolean
+  isRepeated?: boolean
+}
+
+function One({ part, page, flow, aloud, isMain, isRepeated }: OneProps) {
   const copy = useWords()
   const { thread, question, story, mayTell } = part
   const isMine = page.waitsForMe?.threadId === thread.id
   return (
     <>
-      <Story part={part} page={page} flow={flow} isMain={isMain} isRepeated={isRepeated} />
+      <Story part={part} page={page} flow={flow} aloud={aloud} isMain={isMain} isRepeated={isRepeated} />
       {mayTell && !isMine && (
         <Link to={`/threads/${thread.id}/tell`} className="big quiet" data-step="listen.tell">
           {copy.gathering.tellToo}

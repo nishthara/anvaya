@@ -12,12 +12,15 @@ import { PuppetShow } from './puppet-show'
 import { OntoAShelf } from './shelf'
 import { SomethingWrong } from './something-wrong'
 import { PlayButton, SoundTrouble } from './sound'
+import { StoryAloud } from './story-aloud'
+import type { StoriesAloud } from './story-aloud'
 
 type Flow = ReturnType<typeof useGathering>[1]
 interface Props {
   part: Part
   page: GatheringPage
   flow: Flow
+  aloud: StoriesAloud
   /** The one that everything here began with. */
   isMain: boolean
   /** The question stands above already. */
@@ -54,7 +57,7 @@ export function Story(props: Props) {
   )
 }
 
-function Question({ part: { question }, page: { me, sound, doing }, flow }: Omit<Props, 'isMain'>) {
+function Question({ part: { question }, page: { me, sound, doing }, flow }: Omit<Props, 'isMain' | 'aloud'>) {
   const copy = useWords()
   if (!question) return null
   const { id, hasAudio, text, readAloud, forChild, check, opensAt } = question
@@ -95,7 +98,7 @@ type ToldProps = Props & { story: Turn }
 
 function Told(props: ToldProps) {
   const copy = useWords()
-  const { story, part, page, flow, isMain } = props
+  const { story, part, page, flow, aloud, isMain } = props
   const name = nameIn(page.members, part.thread.teller) ?? copy.somebody
   return (
     <>
@@ -117,6 +120,7 @@ function Told(props: ToldProps) {
         )}
       </section>
       <Show story={story} part={part} page={page} name={name} />
+      <StoryAloud part={part} page={page} aloud={aloud} />
       <SomethingWrong what={{ kind: 'turn', id: story.id }} by={story.author} me={page.me} says="openStory" />
       <CheckNote
         check={story.check}

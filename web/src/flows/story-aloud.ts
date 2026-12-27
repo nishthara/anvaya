@@ -1,0 +1,161 @@
+import type { CircleId, Language, Member, PersonId, Reading, ReadingId, Turn, TurnId } from '@anvaya/shared'
+import type { Call, Result } from '../api/client'
+import { createReadingPlayer, isTheirs } from './aloud'
+import type { AloudItem } from './aloud'
+import { hold, madeOf } from './held'
+import type { Flow } from './held'
+import type { Words } from './listen'
+import type { Kept } from './looking'
+import { createPage, quietWithout, troubleWith } from './page'
+import type { PageState, PageTrouble, Refused } from './page'
+import type { PlayerState, Sound } from './player'
+import { together } from './together'
+
+/** `not_this_one`: AI may not read it, such as when its teller said no to AI. */
+export type StoryAloudTrouble = PageTrouble | 'not_this_one'
+
+export type StoryAloudDoing =
+  | { is: 'nothing' }
+  /** Without a `turnId`, it is about deleting a reading. */
+  | { is: 'working'; turnId: TurnId | null }
+  /** `inStandard`: they wanted their own voice, and it isn't lent here any more. */
+  | { is: 'asked'; turnId: TurnId; inStandard: boolean }
+  | { is: 'refused'; turnId: TurnId | null; why: StoryAloudTrouble }
+
+export interface StoriesAloudPage {
+  /** Of stories only. Always say that AI made it, and whose voice it copies. */
+  readings: AloudItem[]
+  /** Whether the person looking has lent their own voice to this circle. */
+  hasLent: boolean
+  doing: StoryAloudDoing
+  /** `what` is the id of a reading. */
+  sound: PlayerState
+}
+
+/** A story as it can be read: in the language of whoever told it. */
+export interface ReadableStory {
+  turnId: TurnId
+  language: Language
+  /** Whoever is looking told it. Nobody else can have it read in the teller's voice. */
+  isMine: boolean
+}
+
+/** Null when there is nothing to offer: no words, not open yet, or its teller isn't in the circle any more. */
+export function readableOf(
+  { story, words }: { story: Turn | null; words: Words },
+  members: Member[],
+  me: PersonId,
+): ReadableStory | null {
+  if (!story || (story.check && story.check.status !== 'fine')) return null
+  const hasWords = story.text !== null ? story.text.trim() !== '' : words.is === 'ready' && words.lines.length > 0
+  const teller = members.find(({ id }) => id === story.author.personId)
+  return hasWords && teller ? { turnId: story.id, language: teller.language, isMine: teller.id === me } : null
+}
+
+export interface StoriesAloudFlow extends Flow<PageState<StoriesAloudPage>> {
+  open: () => Promise<void>
+  close: () => void
+  /** Costs money, so only after a tap. Whoever asks for the same gets the one there is. */
+  ask: (story: ReadableStory, voice: 'standard' | 'own') => Promise<void>
+  play: (readingId: ReadingId) => Promise<void>
+  quiet: () => void
+  remove: (readingId: ReadingId) => Promise<void>
+  kept: Kept
+}
+
+interface Needs {
+  call: Call
+  circleId: CircleId
+  sound: () => Sound
+}
+
+const whyNot = (error: Refused): StoryAloudTrouble =>
+  error === 'invalid_request' ? 'not_this_one' : troubleWith(error)
+
+const READ_SOON_MS = 3000
+const MOST_READINGS = 50
+
+/** The stories of one page read aloud by AI, in the standard voice or in their teller's own. */
+export function createStoriesAloud({ call, circleId, sound }: Needs): StoriesAloudFlow {
+  const player = createReadingPlayer(call, sound)
+  const doing = hold<StoryAloudDoing>({ is: 'nothing' })
+  /** Asked for on this page. The list may be too short to reach back to one that somebody else had asked for. */
+  const asked = new Set<ReadingId>()
+  let isClosed = false
+
+  async function notListed(listed: Reading[]): Promise<Reading[]> {
+    const missing = [...asked].filter((id) => !listed.some((one) => one.id === id))
+    const seen = await Promise.all(missing.map((readingId) => call('seeReading', { readingId })))
+    return seen.flatMap((one) => (one.ok ? [one.data] : []))
+  }
+
+  const page = createPage(
+    async () => {
+      const all = await together(
+        ...[call('seeProfile', {}), call('seeVoice', {}), call('seeReadings', { circleId, limit: MOST_READINGS })],
+      )
+      if (!all.ok) return all
+      const [me, { voice }, { items }] = all.data
+      const readings = [...items, ...(await notListed(items))]
+        .filter(({ what }) => what.kind === 'story')
+        .map((reading) => ({ reading, mayDelete: isTheirs(reading, me.id) }))
+      const hasLent = voice?.circles.some(({ id }) => id === circleId) ?? false
+      return { ok: true, data: { me: me.id, readings, hasLent } }
+    },
+    ({ readings }) => (readings.some(({ reading }) => reading.status === 'waiting') ? READ_SOON_MS : undefined),
+  )
+  // It was deleted, or its voice was taken back, so it is quiet at once.
+  quietWithout(page, player, ({ readings }, what) => readings.some(({ reading }) => reading.id === what))
+  const state = madeOf([page, player, doing], (): PageState<StoriesAloudPage> => {
+    const now = page.now()
+    if (now.show !== 'ready') return now
+    const { readings, hasLent } = now.data
+    return { show: 'ready', data: { readings, hasLent, doing: doing.now(), sound: player.now() } }
+  })
+
+  /** What is shown afterwards is what the backend has. */
+  async function does<T>(turnId: TurnId | null, what: () => Promise<Result<T>>, done: (data: T) => StoryAloudDoing) {
+    if (doing.now().is === 'working') return
+    doing.set({ is: 'working', turnId })
+    const result = await what()
+    const next = result.ok ? done(result.data) : ({ is: 'refused', turnId, why: whyNot(result.error) } as const)
+    if (result.ok && !isClosed) await page.open()
+    doing.set(next)
+  }
+
+  return {
+    ...{ now: state.now, watch: state.watch, quiet: player.stop, kept: page.kept },
+    open() {
+      isClosed = false
+      return page.open()
+    },
+    close() {
+      isClosed = true
+      page.close()
+      player.stop()
+    },
+    async ask({ turnId, language, isMine }, voice) {
+      const seen = page.now()
+      if (seen.show !== 'ready' || (voice === 'own' && !isMine)) return
+      const voiceOf = voice === 'own' ? seen.data.me : null
+      await does(
+        turnId,
+        () => call('askForReading', { circleId, what: { kind: 'story', turnId }, language, voiceOf }),
+        ({ id, voice: made }) => {
+          asked.add(id)
+          return { is: 'asked', turnId, inStandard: voiceOf !== null && made.kind === 'standard' }
+        },
+      )
+    },
+    play: player.playReading,
+    remove: (readingId) =>
+      does(
+        null,
+        () => call('deleteReading', { readingId }),
+        () => {
+          asked.delete(readingId)
+          return { is: 'nothing' }
+        },
+      ),
+  }
+}

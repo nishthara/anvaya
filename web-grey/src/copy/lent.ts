@@ -1,4 +1,4 @@
-import type { VoiceTrouble } from '../../../web/src/flows'
+import type { StoryAloudTrouble, VoiceTrouble } from '../../../web/src/flows'
 import { say } from '../../../web/src/flows/say'
 
 const FAILED = "That didn't work. Please try again in a moment."
@@ -52,6 +52,20 @@ export const lent = {
       daily_limit: 'That is all AI can read today. It comes on another day.',
     },
     delete: 'Delete it for everybody',
+    /** Beside the story itself. */
+    here: {
+      read: 'Read it to me',
+      own: 'In my own voice',
+      ownText: 'AI reads your words in a copy of your voice. Whoever may hear this story and your voice can play it.',
+      title: 'Read aloud by AI',
+      trouble: {
+        not_this_one: "AI can't read this story aloud.",
+        offline: 'No connection. Please try again once you are online.',
+        signed_out: 'You were signed out. Please load this page again.',
+        not_found: "It isn't here any more.",
+        failed: FAILED,
+      } satisfies Record<StoryAloudTrouble, string>,
+    },
     trouble: {
       offline: 'No connection. Please try again once you are online.',
       signed_out: 'You were signed out. Please load this page again.',

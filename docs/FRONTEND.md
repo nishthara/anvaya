@@ -59,6 +59,7 @@ For a circle's page:
 - `isNew` stays until something was opened, or heard. `useThing` and `useGathering` say that by themselves, and an open timeline, circle or first page then looks again. Never show or hint to anybody that it was seen.
 - `useCare(circleId)` is for "Look after this circle". `people` says for each one what the person looking `may` do: let them run it, no longer run it, or take them out. Whoever doesn't run it can only `leave()`. Ask before each with the words of `care`. Say `care.takeOut.ourChild` for each name in `ourChildren`, and never say to anybody else that there is a child. Say `care.leave.shelf` only while `hasChild`. While `isOnlyOne`, say `care.trouble.nobody_else_runs` instead of asking whether to leave. At `left`, lead them home.
 - `useSayTo(threadId)` is for a word about a story that only one person hears: whoever told it, or whoever asked. `maySayTo` of each part says whom, or null. Name that person on the way in and on the button, and keep it away from adding a side, which everybody hears. While `hasJoined` is false, say before and after that they can hear it once they have joined, and with `mayInvite` offer to invite them.
+- `useStoriesAloud(circleId)` has the stories of a page read by AI. `readableOf(part, members, me.id)` is what to give to `ask`, or null: then offer nothing. It costs money, so call `ask` only after a tap, never by yourself, and don't offer what is in `readings` already. Offer `ask(story, 'own')` only while `isMine` and `hasLent`. On each reading say all the time that AI made it, with the words of `aloud.made`. Keep it quiet while the story itself plays, and the story while this does.
 - `useShow(turnId, as)` has the puppets of a story. While `is` is `none`, say nothing about any. Whoever asked for the story chooses the scenes with `turn(n)` and then says yes with `approve()`, and nobody else can tell before that there are any. `playing` stands beside the story, with `sceneAt` for the one of the moment: say that AI made it, and that it is an early version. Offer `turnOff()` to whoever told the story while `mayEnd`, and say before that it is for good. On the page for a shelf, `to_look_at` means that nobody has looked at them yet.
 - `useCircleSettings(circleId)` is for the same page, and only while `runsIt`: the open invitations, the name, and `keepChildrenOut`. Say `care.withoutChildren.text` and `care.withoutChildren.shelf` before they say yes to that one.
 - `useRecovery()` is for "I have a recovery code", with the words of `comeBack`. While `canPasskey` is false, say that the code doesn't work on this phone, and ask for nothing. At `recovery_code`, show the next code: that is the only time. At `maybe_back` the answer got lost, so never call the code wrong.
@@ -142,38 +143,39 @@ For the way in:
 
 A step is `data-step="..."` on the element itself. The names are the same in every design, so one test and one film can play them all. Home is at `/`, and what comes back from `ask` is at `/answer#token`.
 
-| Step                                               | On what                                                                                                 |
-| -------------------------------------------------- | ------------------------------------------------------------------------------------------------------- |
-| `sign-in.email`, `sign-in.password`                | The two fields                                                                                          |
-| `sign-in.go`                                       | The button. `/` shows the form to whoever is signed out                                                 |
-| `home.ask`                                         | What opens asking, on the home screen                                                                   |
-| `ask.who`                                          | One person to choose, on each of them. Left out when somebody is chosen already                         |
-| `ask.question`                                     | The field for typing a question. It may appear only after choosing to write                             |
-| `ask.record`, `ask.stop`                           | Starting and stopping a recording. It can be the same button, with the other name                       |
-| `ask.play-back`                                    | Hearing one's own recording                                                                             |
-| `ask.write`                                        | Optional. Going from saying a question to writing it, where `ask.question` isn't there yet              |
-| `ask.send`                                         | Sending it                                                                                              |
-| `ask.link`                                         | The address to pass on. It has the whole address as its value, its `href` or its text                   |
-| `answer.open`                                      | What Appa sees first, and taps: the question then plays                                                 |
-| `answer.what-is-checked`                           | The words about the check, in sight before he can record                                                |
-| `answer.hear-page`                                 | Optional. "Hear this page", only where `pageToHear` gives something                                     |
-| `answer.question`                                  | The question, seen while it plays                                                                       |
-| `answer.record`, `answer.stop`, `answer.play-back` | As for asking                                                                                           |
-| `answer.ai-yes`, `answer.ai-no`                    | "May Anvaya write this down and translate it?" Neither is chosen for him, and he can't send before      |
-| `answer.send`                                      | Sending his story                                                                                       |
-| `answer.thanks`                                    | Seen once it has arrived. Never while it is still only on his phone                                     |
-| `home.new-answer`                                  | A story that whoever asked hasn't heard yet. It opens listening                                         |
-| `home.new-question`                                | A question that somebody asked the person looking. It opens telling, or the question with `listen.tell` |
-| `listen.title`                                     | The title of a story, when it has one                                                                   |
-| `listen.tell`                                      | Optional. What opens telling. There, the names from `answer.question` to `answer.thanks` are the same   |
-| `listen.play`                                      | Playing the original story                                                                              |
-| `listen.words`                                     | The captions, or why there are none                                                                     |
-| `listen.yes-its-them`                              | "Yes, that's them", which lets the circle hear it. Only for whoever asked, and only once                |
-| `check.help`                                       | Where to find help, wherever a `check` with `help: true` is shown, also when its status is `fine`       |
-| `help.call`                                        | Each button in that card that calls, at once in sight                                                   |
-| `help.more`                                        | What opens the rest of that card                                                                        |
-| `help.need`                                        | "Need help?", which is always there and opens every number                                              |
-| `listen.ask-next`                                  | Asking the same person something more                                                                   |
+| Step                                               | On what                                                                                                                                     |
+| -------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------- |
+| `sign-in.email`, `sign-in.password`                | The two fields                                                                                                                              |
+| `sign-in.go`                                       | The button. `/` shows the form to whoever is signed out                                                                                     |
+| `home.ask`                                         | What opens asking, on the home screen                                                                                                       |
+| `ask.who`                                          | One person to choose, on each of them. Left out when somebody is chosen already                                                             |
+| `ask.question`                                     | The field for typing a question. It may appear only after choosing to write                                                                 |
+| `ask.record`, `ask.stop`                           | Starting and stopping a recording. It can be the same button, with the other name                                                           |
+| `ask.play-back`                                    | Hearing one's own recording                                                                                                                 |
+| `ask.write`                                        | Optional. Going from saying a question to writing it, where `ask.question` isn't there yet                                                  |
+| `ask.send`                                         | Sending it                                                                                                                                  |
+| `ask.link`                                         | The address to pass on. It has the whole address as its value, its `href` or its text                                                       |
+| `answer.open`                                      | What Appa sees first, and taps: the question then plays                                                                                     |
+| `answer.what-is-checked`                           | The words about the check, in sight before he can record                                                                                    |
+| `answer.hear-page`                                 | Optional. "Hear this page", only where `pageToHear` gives something                                                                         |
+| `answer.question`                                  | The question, seen while it plays                                                                                                           |
+| `answer.record`, `answer.stop`, `answer.play-back` | As for asking                                                                                                                               |
+| `answer.ai-yes`, `answer.ai-no`                    | "May Anvaya write this down and translate it?" Neither is chosen for him, and he can't send before                                          |
+| `answer.send`                                      | Sending his story                                                                                                                           |
+| `answer.thanks`                                    | Seen once it has arrived. Never while it is still only on his phone                                                                         |
+| `home.new-answer`                                  | A story that whoever asked hasn't heard yet. It opens listening                                                                             |
+| `home.new-question`                                | A question that somebody asked the person looking. It opens telling, or the question with `listen.tell`                                     |
+| `listen.title`                                     | The title of a story, when it has one                                                                                                       |
+| `listen.tell`                                      | Optional. What opens telling. There, the names from `answer.question` to `answer.thanks` are the same                                       |
+| `listen.play`                                      | Playing the original story                                                                                                                  |
+| `listen.words`                                     | The captions, or why there are none                                                                                                         |
+| `story.read`, `story.read-own`                     | Having a story read by AI: in the standard voice, and their own story in their own voice. Then `aloud.play` and `aloud.made-voice` as below |
+| `listen.yes-its-them`                              | "Yes, that's them", which lets the circle hear it. Only for whoever asked, and only once                                                    |
+| `check.help`                                       | Where to find help, wherever a `check` with `help: true` is shown, also when its status is `fine`                                           |
+| `help.call`                                        | Each button in that card that calls, at once in sight                                                                                       |
+| `help.more`                                        | What opens the rest of that card                                                                                                            |
+| `help.need`                                        | "Need help?", which is always there and opens every number                                                                                  |
+| `listen.ask-next`                                  | Asking the same person something more                                                                                                       |
 
 The next flow, "A family begins", opens an account, starts a circle, and invites somebody who joins. An optional one may be missing.
 

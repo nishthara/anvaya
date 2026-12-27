@@ -1,0 +1,128 @@
+import type { CircleId, Member, PersonId, ReadingId, Turn, TurnId } from '@anvaya/shared'
+import { expect, it } from 'vitest'
+import { createStoriesAloud, readableOf } from '../../web/src/flows/story-aloud'
+import { fakeSound, no, scripted, yes } from '../support/flows'
+
+const circleId = 'family' as CircleId
+const me = 'me' as PersonId
+const paati = 'paati' as PersonId
+const story = { turnId: 'story' as TurnId, language: 'ta-IN' as const, isMine: false }
+const mine = { ...story, isMine: true }
+const READ = 'read' as ReadingId
+
+const reading = (more: object = {}) => ({
+  ...{ id: 'read', circleId, what: { kind: 'story', turnId: 'story' }, language: 'ta-IN', status: 'ready' },
+  ...{ voice: { kind: 'standard' }, askedBy: { personId: me, name: 'Arjun' }, madeByAi: true },
+  ...{ url: 'https://files.test/read', expiresAt: null, ...more },
+})
+const list = (...items: unknown[]) => yes({ items, next: null })
+const TALE = reading({ id: 'tale', what: { kind: 'tale', taleId: 'squirrel' } })
+
+async function open(answers = {}) {
+  const backend = scripted({
+    ...{ seeProfile: yes({ id: me }), seeVoice: yes({ voice: null }), seeReadings: list(TALE) },
+    ...{ askForReading: yes(reading()), seeReading: yes(reading()), deleteReading: yes({}), ...answers },
+  })
+  const sound = fakeSound()
+  const flow = createStoriesAloud({ call: backend.call, circleId, sound: () => sound })
+  await flow.open()
+  const page = () => {
+    const now = flow.now()
+    if (now.show !== 'ready') throw new Error(now.show)
+    return now.data
+  }
+  const sent = () => backend.asked.find(({ name }) => name === 'askForReading')?.input
+  return { ...backend, flow, page, sent, sound }
+}
+
+it('asks for nothing by itself, and shows only what was made of stories', async () => {
+  const { flow, page, times } = await open({ seeReadings: list(TALE, reading()) })
+  expect(page().readings.map(({ reading: { id } }) => id)).toEqual(['read'])
+  expect(page()).toMatchObject({ hasLent: false, doing: { is: 'nothing' } })
+  flow.kept.look(false)
+  expect(times('askForReading')).toBe(0)
+  flow.close()
+})
+
+it('has it read in the standard voice, in the language of its teller, once for two taps', async () => {
+  const { flow, page, sent, answers, times } = await open()
+  answers.seeReadings = list(reading())
+  await Promise.all([flow.ask(story, 'standard'), flow.ask(story, 'standard')])
+  expect(times('askForReading')).toBe(1)
+  expect(sent()).toEqual({ circleId, what: { kind: 'story', turnId: 'story' }, language: 'ta-IN', voiceOf: null })
+  expect(page()).toMatchObject({ doing: { is: 'asked', turnId: 'story', inStandard: false } })
+  expect(page().readings).toHaveLength(1)
+  flow.close()
+})
+
+it('has only one’s own story read in one’s own voice, and says when it came in the standard one', async () => {
+  const { flow, page, sent, times } = await open()
+  await flow.ask(story, 'own')
+  expect(times('askForReading')).toBe(0)
+  await flow.ask(mine, 'own')
+  expect(sent()).toMatchObject({ voiceOf: me })
+  expect(page().doing).toEqual({ is: 'asked', turnId: 'story', inStandard: true })
+  flow.close()
+})
+
+it.each([
+  ['family', true],
+  ['work', false],
+])('knows whether one’s voice is lent to this circle: lent to %s', async (id, hasLent) => {
+  const voice = { mediaId: 'sample', circles: [{ id, name: 'A' }], agreedAt: '' }
+  const { flow, page } = await open({ seeVoice: yes({ voice }) })
+  expect(page().hasLent).toBe(hasLent)
+  flow.close()
+})
+
+it.each([
+  ['invalid_request', 'not_this_one'],
+  ['offline', 'offline'],
+  ['not_found', 'not_found'],
+  ['internal', 'failed'],
+])('says beside the story why it can’t be read: %s', async (error, why) => {
+  const { flow, page } = await open({ askForReading: no(error) })
+  await flow.ask(story, 'standard')
+  expect(page().doing).toEqual({ is: 'refused', turnId: 'story', why })
+  flow.close()
+})
+
+it('still shows what was asked for here when the list doesn’t reach that far, until it is deleted', async () => {
+  const { flow, page, answers } = await open()
+  await flow.ask(story, 'standard')
+  expect(page().readings).toMatchObject([{ reading: { id: 'read' }, mayDelete: true }])
+  answers.seeReading = no('not_found')
+  await flow.remove(READ)
+  expect(page().readings).toEqual([])
+  expect(page().doing).toEqual({ is: 'nothing' })
+  flow.close()
+})
+
+it('plays it, and is quiet at once when it is gone', async () => {
+  const { flow, page, answers, sound } = await open({ seeReadings: list(reading()) })
+  void flow.play(READ)
+  await expect.poll(() => page().sound.is).toBe('playing')
+  expect(sound.src).toBe('https://files.test/read')
+  answers.seeReadings = list()
+  await flow.open()
+  expect(page().sound).toEqual({ is: 'quiet' })
+  expect(sound.isPlaying).toBe(false)
+  flow.close()
+})
+
+it('offers a story that has words, is open, and whose teller is still here', () => {
+  const told = { id: 'story', author: { personId: paati, name: 'Kamala' }, text: 'It rained.' } as unknown as Turn
+  const members = [{ id: paati, language: 'ta-IN' }] as Member[]
+  const none = { is: 'not_allowed' } as const
+  const spoken = { ...told, text: null }
+  const ready = (...lines: never[]) => ({ is: 'ready' as const, language: 'ta-IN', lines })
+  expect(readableOf({ story: told, words: none }, members, me)).toEqual(story)
+  expect(readableOf({ story: told, words: none }, members, paati)).toEqual(mine)
+  expect(readableOf({ story: spoken, words: ready({} as never) }, members, me)).toEqual(story)
+  for (const words of [none, { is: 'waiting' } as const, ready()])
+    expect(readableOf({ story: spoken, words }, members, me)).toBeNull()
+  const held = { ...told, check: { status: 'held' } } as Turn
+  expect(readableOf({ story: held, words: none }, members, me)).toBeNull()
+  expect(readableOf({ story: told, words: none }, [], me)).toBeNull()
+  expect(readableOf({ story: null, words: none }, members, me)).toBeNull()
+})
