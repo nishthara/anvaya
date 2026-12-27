@@ -11,6 +11,7 @@ import type {
   useGathering,
 } from '../../../web/src/flows'
 import { useLanguage, useWords } from '../copy'
+import { Link } from '../router'
 import { ReadAloud } from './read-aloud'
 
 export type StoriesAloud = ReturnType<typeof useStoriesAloud>
@@ -239,8 +240,15 @@ function Choice({ hasStandard, hasOwn, isOff, is, ask }: ChoiceProps) {
 function Trouble({ why }: { why: StoryAloudTrouble }) {
   const [{ words: copy, langs }] = useLanguage()
   return (
-    <p role="alert" lang={langs.aloud.here.trouble[why]} data-step="story.trouble">
-      {copy.aloud.here.trouble[why]}
-    </p>
+    <>
+      <p role="alert" lang={langs.aloud.here.trouble[why]} data-step="story.trouble">
+        {copy.aloud.here.trouble[why]}
+      </p>
+      {why === 'needs_my_yes' && (
+        <Link to="/me" className="big quiet" data-step="story.say-yes">
+          {copy.me.open}
+        </Link>
+      )}
+    </>
   )
 }
