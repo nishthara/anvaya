@@ -117,6 +117,10 @@ function First() {
   )
 }
 
+/** One after the other, also by itself after the hello. */
+const SAYS = ['ready', 'greeting', 'opening', 'listening', 'thinking'] as const
+
+/** All that it may say has its room from the start, so the button stays where it is while somebody is about to press it. */
 function TheButton({ is, press }: { is: Talking['is']; press: () => void }) {
   const copy = useWords()
   const isListening = is === 'listening'
@@ -133,8 +137,15 @@ function TheButton({ is, press }: { is: Talking['is']; press: () => void }) {
         <Icon name={isListening ? 'stop' : 'microphone'} />
       </button>
       <div role="status" data-step={`talking.${is}`}>
-        <b>{wordsFor(is, copy)}</b>
-        {isListening && <p className="small soft">{copy.talking.listeningNote}</p>}
+        <div className="one-place">
+          <b>{wordsFor(is, copy)}</b>
+          {SAYS.map((other) => (
+            <b key={other} className="only-room" aria-hidden>
+              {wordsFor(other, copy)}
+            </b>
+          ))}
+        </div>
+        <p className={`small soft ${isListening ? '' : 'only-room'}`}>{copy.talking.listeningNote}</p>
       </div>
     </>
   )

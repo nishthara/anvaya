@@ -5,7 +5,8 @@ import type { Flow } from './held'
 import type { Kept } from './looking'
 import { createPage, troubleWith } from './page'
 import type { PageState, PageTrouble, Refused } from './page'
-import { noSecondTap } from './second-tap'
+import { noSecondTap, restsWhenMoved } from './second-tap'
+import type { Resting } from './second-tap'
 import { together } from './together'
 
 export type CareTrouble =
@@ -34,7 +35,7 @@ export interface CarePerson {
   ourChildren: string[]
 }
 
-export interface CarePage {
+export interface CarePage extends Resting {
   me: Profile
   circle: Circle
   /** Whether they run it. Everybody else can only leave. */
@@ -72,7 +73,7 @@ function mayWith({ role, joined }: Member): CarePerson['may'] {
   return joined ? ['let_run', 'take_out'] : ['take_out']
 }
 
-type Seen = Omit<CarePage, 'doing'>
+type Seen = Omit<CarePage, 'doing' | 'isResting'>
 function pageOf(me: Profile, circle: Circle, children: ChildHere[]): Omit<Seen, 'hasChild'> {
   const run = circle.members.filter(({ role }) => role === 'core')
   const runsIt = run.some(({ id }) => id === me.id)
@@ -100,15 +101,18 @@ export function createCare({ call, circleId }: { call: Call; circleId: CircleId 
     const [me, circle, children, mine] = all.data
     return { ok: true, data: { ...pageOf(me, circle, children.items), hasChild: mine.items.length > 0 } }
   })
-  const state = madeOf([page, doing, left], (): CareState => {
+  // Whoever joins or runs it meanwhile gets another button, and what is below it moves.
+  const rests = restsWhenMoved(page, ({ people }) => people.map(({ member, may }) => [member.id, ...may].join(' ')))
+  const state = madeOf([rests, page, doing, left], (): CareState => {
     const name = left.now()
     if (name !== null) return { show: 'left', name }
     const seen = page.now()
-    return seen.show === 'ready' ? { show: 'ready', data: { ...seen.data, doing: doing.now() } } : seen
+    if (seen.show !== 'ready') return seen
+    return { show: 'ready', data: { ...seen.data, doing: doing.now(), isResting: rests.now() } }
   })
 
   async function does(what: With, personId: PersonId, ask: () => Promise<Result<unknown>>): Promise<boolean> {
-    if (doing.now().is === 'working') return false
+    if (doing.now().is === 'working' || rests.now()) return false
     doing.set({ is: 'working', what, personId })
     const done = await ask()
     // At `not_found` they have gone already, or somebody else runs it now.
