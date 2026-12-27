@@ -207,6 +207,18 @@ svg {
   text-decoration: underline;
   text-underline-offset: 4px;
 }
+/* Takes its room, and nobody can see or tap it. */
+.only-room {
+  visibility: hidden;
+}
+/* Only one of these shows, in the room of the largest. */
+.one-place {
+  display: grid;
+}
+.one-place > * {
+  grid-area: 1 / 1;
+  min-width: 0;
+}
 /* For one button below, which may come in a moment later. */
 .kept-free {
   min-height: 48px;

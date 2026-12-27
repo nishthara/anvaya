@@ -1,4 +1,4 @@
-import type { PersonId, Turn } from '@anvaya/shared'
+import type { PersonId, Turn, TurnId } from '@anvaya/shared'
 import { nameIn, pictureIn, whoTold } from '../../../web/src/flows'
 import type { GatheringPage, Part, useGathering, Watching } from '../../../web/src/flows'
 import { useLanguage, useWords } from '../copy'
@@ -9,7 +9,7 @@ import { Captions } from './captions'
 import { CheckNote } from './check-note'
 import { DeleteMine } from './delete-mine'
 import { Face } from './face'
-import { StoryIsHidden } from './hidden-stories'
+import { HiddenAtFirst } from './hidden-stories'
 import { PutIntoAMemory } from './memory'
 import { PuppetShow } from './puppet-show'
 import { OntoAShelf } from './shelf'
@@ -26,6 +26,8 @@ interface Props {
   aloud: StoriesAloud
   /** The one that everything here began with. */
   isMain: boolean
+  /** Those of their stories that were hidden here when the page opened. */
+  hiddenAtFirst: TurnId[]
   /** Somebody who runs the circle has just hidden this story there. */
   isOut: () => void
   /** The question stands above already. */
@@ -103,7 +105,8 @@ type ToldProps = Props & { story: Turn }
 
 function Told(props: ToldProps) {
   const copy = useWords()
-  const { story, part, page, flow, aloud, isMain, isOut } = props
+  const { story, part, page, flow, aloud, isMain, isOut, hiddenAtFirst } = props
+  const isHidden = story.isHiddenHere === true
   const name = nameIn(page.members, part.thread.teller) ?? copy.somebody
   return (
     <>
@@ -136,20 +139,23 @@ function Told(props: ToldProps) {
         again={() => void flow.open()}
       />
       {part.mayConfirm && <Confirm story={story} name={name} page={page} flow={flow} />}
-      {story.isHiddenHere && <StoryIsHidden id={story.id} page={page} again={() => void flow.open()} />}
-      {isHeard(story) && <Confirmed story={story} isSaid={isMain && part.isHeardByAll} />}
+      {hiddenAtFirst.includes(story.id) && (
+        <HiddenAtFirst id={story.id} page={page} again={() => void flow.open()} isBack={!isHidden} />
+      )}
+      {isHeard(story) && <Confirmed story={story} isSaid={isMain && (part.isHeardByAll || isHidden)} />}
       <SayTo part={part} page={page} />
       {part.mine.includes(story.id) && <DeleteMine id={story.id} isStory={isMain} page={page} flow={flow} />}
     </>
   )
 }
 
+/** The line for all keeps its room while the story is hidden. */
 function Confirmed({ story, isSaid }: Pick<ToldProps, 'story'> & { isSaid: boolean }) {
   const [{ words: copy, langs }] = useLanguage()
   return (
     <>
       {isSaid && (
-        <p className="small soft" lang={langs.listen.confirm.done}>
+        <p className={`small soft ${story.isHiddenHere ? 'only-room' : ''}`} lang={langs.listen.confirm.done}>
           {copy.listen.confirm.done}
         </p>
       )}
