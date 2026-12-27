@@ -4,7 +4,7 @@ import type { Handlers } from './types'
 
 /** Agreeing, reporting, blocking, and taking things out of a circle. */
 export function createSafetyHandlers(safety: Safety, sendsEmail: boolean) {
-  const { reports, blocks, takingOut } = safety
+  const { reports, blocks, hiding } = safety
   return {
     seeLimits: () => Promise.resolve({ ...safety.limits, ...(sendsEmail && { newPasswordByEmail: true as const }) }),
     seeAgreement: (_input, { caller }) => safety.agreement(caller.personId),
@@ -31,7 +31,12 @@ export function createSafetyHandlers(safety: Safety, sendsEmail: boolean) {
     },
 
     takeOutStory: async ({ circleId, turnId }, { caller }) => {
-      allow(await takingOut(caller.personId, circleId, { kind: 'turn', id: turnId }), 'removed')
+      allow(await hiding.hide(caller.personId, circleId, turnId), 'done')
+      return DONE
+    },
+    seeHiddenStories: async (input, { caller }) => orInvalid(await hiding.hiddenIn(caller.personId, input)),
+    showStoryAgain: async ({ circleId, turnId }, { caller }) => {
+      allow(await hiding.showAgain(caller.personId, circleId, turnId), 'done')
       return DONE
     },
   } satisfies Handlers

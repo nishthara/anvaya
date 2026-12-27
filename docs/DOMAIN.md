@@ -339,20 +339,22 @@ The home screen has no address, because it is a screen: `/me`, `/circles` and `/
 
 ### Keeping safe
 
-|        | Address                     |                                | Name             |
-| ------ | --------------------------- | ------------------------------ | ---------------- |
-| GET    | /me/agreement               |                                | `seeAgreement`   |
-| PUT    | /me/agreement               | Opening an account does it too | `agree`          |
-| POST   | /disputes                   | Says that an admin will see it | `dispute`        |
-| POST   | /reports                    |                                | `report`         |
-| GET    | /reports                    |                                | `seeReports`     |
-| DELETE | /reports/{id}               |                                | `takeBackReport` |
-| GET    | /blocks                     |                                | `seeBlocked`     |
-| PUT    | /blocks/{personId}          | They are never told            | `block`          |
-| DELETE | /blocks/{personId}          |                                | `unblock`        |
-| DELETE | /circles/{id}/posts/{id}    | Core member                    | `takeOutPost`    |
-| DELETE | /circles/{id}/memories/{id} | Core member                    | `takeOutMemory`  |
-| DELETE | /circles/{id}/turns/{id}    | Core member                    | `takeOutStory`   |
+|        | Address                      |                                | Name               |
+| ------ | ---------------------------- | ------------------------------ | ------------------ |
+| GET    | /me/agreement                |                                | `seeAgreement`     |
+| PUT    | /me/agreement                | Opening an account does it too | `agree`            |
+| POST   | /disputes                    | Says that an admin will see it | `dispute`          |
+| POST   | /reports                     |                                | `report`           |
+| GET    | /reports                     |                                | `seeReports`       |
+| DELETE | /reports/{id}                |                                | `takeBackReport`   |
+| GET    | /blocks                      |                                | `seeBlocked`       |
+| PUT    | /blocks/{personId}           | They are never told            | `block`            |
+| DELETE | /blocks/{personId}           |                                | `unblock`          |
+| DELETE | /circles/{id}/posts/{id}     | Core member                    | `takeOutPost`      |
+| DELETE | /circles/{id}/memories/{id}  | Core member                    | `takeOutMemory`    |
+| DELETE | /circles/{id}/turns/{id}     | Core member                    | `takeOutStory`     |
+| GET    | /circles/{id}/hidden-stories | Core member                    | `seeHiddenStories` |
+| PUT    | /circles/{id}/turns/{id}     | Core member                    | `showStoryAgain`   |
 
 ### Admins
 

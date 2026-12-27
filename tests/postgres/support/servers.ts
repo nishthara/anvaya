@@ -18,6 +18,7 @@ import { createStorage } from '../../support/storage'
 import type { Storage } from '../../support/storage'
 import type { WorldOptions } from '../../support/world'
 import type { RealDatabase } from './database'
+import type { Stoppable } from './stopping'
 
 export interface Server {
   /** Everybody is at an address of their own unless a test says where. */
@@ -115,7 +116,11 @@ export function createOutside({ port }: Pick<RealDatabase, 'port'>, signIn: Sign
         webOrigin: WEB_ORIGIN,
         linkSecret: LINK_SECRET,
         report: (error: unknown) => problems.push(error),
-        background: (work: Promise<void>) => working.push(begins(work)),
+        background: (work: Promise<void>) => {
+          // Not the work itself, or this would look as if the request waited for it.
+          working.push(begins(work.then(() => undefined)))
+          if ('leaves' in port) (port as Stoppable).leaves(work)
+        },
       }
       // Held by a name, so that what isn't used yet still compiles.
       const outward = { email: sendsEmail ? email : null, live: live ?? null }
