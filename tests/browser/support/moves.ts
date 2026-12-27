@@ -21,7 +21,7 @@ export interface Moved {
 /** A line of text may settle by a pixel when its box is rounded anew. Nobody misses a button for that. */
 const NOBODY_NOTICES = 2
 /** As long after a touch as Chrome too takes what moves for its result. */
-const TOUCH_MS = 500
+const TOUCH_MS = 700
 /** And as many frames at least, or a busy machine would be too late with it. */
 const TOUCH_FRAMES = 10
 
