@@ -7,6 +7,7 @@ import { Face } from '../parts/face'
 import { ReadAloud } from '../parts/read-aloud'
 import { NotNow, Page } from '../parts/page'
 import { Link } from '../router'
+import { cameFrom } from '../way-back'
 
 export type AloudFlow = ReturnType<typeof useAloud>[1]
 export interface AloudProps {
@@ -96,7 +97,7 @@ function Voices({ page: { voices, circle, me } }: Pick<AloudProps, 'page'>) {
         })}
       </ul>
       {!isMine && (
-        <Link to="/me/voice" className="big quiet">
+        <Link to={cameFrom('/me/voice', `/circles/${circle.id}/aloud`)} className="big quiet" data-step="voice.open">
           {copy.lend.open}
         </Link>
       )}

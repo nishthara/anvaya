@@ -1,4 +1,5 @@
 import { expect, it, vi } from 'vitest'
+import type { Call } from '../../web/src/api/client'
 import { leaveCircle, PASSWORD, relativeIn, send, setRole } from '../support/circles'
 import { closeAccount } from '../support/closing'
 import { seeNews } from '../support/home'
@@ -17,9 +18,12 @@ import {
 import { must } from '../support/people'
 import { BAD, block, holdBack, NOT_FOUND, report } from '../support/safety'
 import { recordsFor } from '../support/sounds'
+import type { World } from '../support/world'
 
 vi.setConfig({ testTimeout: 30_000 })
 const refused = (error: string) => ({ ok: false, error })
+const newFor = async ({ db }: World, personId: string) =>
+  (await db.query("select 1 from change where person_id = $1 and what = 'new'", [personId])).rows.length
 
 it('a side is a thread of its own, by whoever added it, and says which one it belongs to', async () => {
   const { arjun, meera, appa, paati, threadId } = await gatheredFamily()
@@ -192,6 +196,26 @@ it('a core member can take a side out of the circle, and the story stays', async
   must(await arjun.call('takeOutStory', { circleId: circle.id, turnId }))
   expect(await wordsIn(meera.call, threadId)).toEqual([ASKED, TOLD])
   expect(await wordsIn(paati.call, threadId)).toContain('I had no umbrella.')
+})
+
+it('only whoever told a story reads that it is hidden, and never who hid it', async () => {
+  const { world, arjun, meera, appa, paati, circle, threadId, storyId } = await gatheredFamily()
+  must(await setRole(arjun.call, circle, meera.id, 'core'))
+  const storyFor = async (call: Call) =>
+    must(await seeGathering(call, threadId)).threads[0]?.turns.find(({ id }) => id === storyId)
+  expect(await storyFor(appa.call)).not.toHaveProperty('isHiddenHere')
+  const isNew = await newFor(world, appa.id)
+  must(await meera.call('takeOutStory', { circleId: circle.id, turnId: storyId }))
+  expect(await newFor(world, appa.id)).toBe(isNew + 1)
+
+  const his = await storyFor(appa.call)
+  expect(his).toMatchObject({ text: TOLD, isHiddenHere: true })
+  expect(JSON.stringify(his)).not.toContain('Meera')
+  expect(must(await appa.call('seeThread', { threadId })).turns.at(-1)).toMatchObject({ isHiddenHere: true })
+  // Who asked keeps it too, and nothing tells them.
+  expect(await storyFor(arjun.call)).toMatchObject({ text: TOLD })
+  expect(await storyFor(arjun.call)).not.toHaveProperty('isHiddenHere')
+  for (const { call } of [meera, paati]) expect(await seeGathering(call, threadId)).toEqual(NOT_FOUND)
 })
 
 it('deleting the story takes no side along, and deleting a side takes no other', async () => {

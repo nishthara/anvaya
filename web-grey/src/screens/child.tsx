@@ -22,6 +22,7 @@ import { OtherParent } from '../parts/other-parent'
 import { NotNow, Page } from '../parts/page'
 import { ShelfOf } from '../parts/shelf'
 import { Link } from '../router'
+import { useWayBack } from '../way-back'
 
 type Flow = ReturnType<typeof useChild>[1]
 interface Props {
@@ -32,6 +33,7 @@ interface Props {
 /** The one page about a child, for whoever looks after them. Each part that doesn't come leaves the others there. */
 export function ChildScreen({ childId }: { childId: ChildId }) {
   const [state, flow] = useChild(childId)
+  const back = useWayBack('/children')
   const phones = useChildPhones(childId)
   const [seenNew, newFlow] = useNewHere(childId)
   const shelf = useShelf(childId)
@@ -49,7 +51,7 @@ export function ChildScreen({ childId }: { childId: ChildId }) {
   if (parts.is !== 'there') return <NotNow show={parts.is} again={again} />
   const { child } = state.data
   return (
-    <Page title={child.name} back="/children" bar>
+    <Page title={child.name} back={back} bar>
       <Profile page={state.data} flow={flow} />
       <ChildsPhones child={child} phones={phones} />
       <GiveThePhone child={child} />

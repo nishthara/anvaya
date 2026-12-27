@@ -6,7 +6,7 @@ import { Field } from '../parts/fields'
 import { NotNow, Page } from '../parts/page'
 import { PasskeyInstead, RecoveryCode } from '../parts/passkey'
 import { SignInForm } from '../parts/sign-in-form'
-import { goTo } from '../router'
+import { goTo, Link } from '../router'
 
 type Flow = ReturnType<typeof useJoin>[1]
 type Invited = Extract<JoinState, { show: 'invitation' }>
@@ -14,12 +14,19 @@ type Invited = Extract<JoinState, { show: 'invitation' }>
 export function JoinScreen() {
   const copy = useWords()
   const secret = useSecret()
-  return secret === null ? <Says {...copy.join.unusable} /> : <Join key={secret} secret={secret} />
+  return secret === null ? (
+    <Says {...copy.join.unusable} home={copy.join.home} />
+  ) : (
+    <Join key={secret} secret={secret} />
+  )
 }
 
-const Says = ({ title, text }: { title: string; text: string }) => (
+const Says = ({ title, text, home }: { title: string; text: string; home: string }) => (
   <Page title={title}>
     <p>{text}</p>
+    <Link to="/" className="big end" data-step="join.home">
+      {home}
+    </Link>
   </Page>
 )
 
@@ -30,9 +37,9 @@ function Join({ secret }: { secret: string }) {
     case 'joined':
       return <Joined />
     case 'declined':
-      return <Says {...copy.join.declined} />
+      return <Says {...copy.join.declined} home={copy.join.home} />
     case 'link_unusable':
-      return <Says {...copy.join.unusable} />
+      return <Says {...copy.join.unusable} home={copy.join.home} />
     case 'recovery_code':
       return <RecoveryCode code={state.code} done={flow.writtenDown} />
     case 'invitation':
@@ -74,7 +81,7 @@ function Invitation({ state, flow }: { state: Invited; flow: Flow }) {
             {hasAccount ? copy.join.noAccount : copy.join.haveAccount}
           </button>
         )}
-        <button className="plain" disabled={state.sending} onClick={() => void flow.decline()}>
+        <button className="plain" disabled={state.sending} onClick={() => void flow.decline()} data-step="join.decline">
           {copy.join.decline}
         </button>
       </div>

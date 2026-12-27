@@ -43,7 +43,10 @@ it('Arjun writes Paati a letter that only Paati reads, and is asked who somebody
   await expect.poll(words, { timeout: 15_000 }).toContain('Paati has it')
   expect(await words()).not.toContain(circle.name)
   await told('Arjun', 'learns that she has it')
-  await paati.open(`${origin}/me/timeline`)
+  // As she finds it herself, from home.
+  await paati.open(`${origin}/`)
+  await paati.taps('me.open')
+  await paati.taps('timeline.open')
   await expect
     .poll(() => paati.tab.run('document.body.innerText'), { timeout: 15_000 })
     .toContain('Happy birthday, Paati')

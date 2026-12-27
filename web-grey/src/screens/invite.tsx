@@ -18,13 +18,22 @@ export function InviteScreen({ circleId }: { circleId: CircleId }) {
   const [state, flow] = useInvite(circleId)
   if (state.show === 'form') return <Whom state={state} flow={flow} />
   if (state.show !== 'invited') return <NotNow show={state.show} again={() => void flow.open()} />
-  const { name, linkUrl } = state
+  const { circle, name, linkUrl, email } = state
   return (
     <Page title={linkUrl === null ? name : copy.invite.done.title({ name })}>
       {linkUrl === null ? (
-        <p role="status" data-step="invite.emailed">
-          {copy.invite.emailed}
-        </p>
+        <>
+          <div role="status" className="col tight">
+            <p data-step="invite.emailed">{copy.invite.emailed}</p>
+            <b className="address" data-step="invite.address">
+              {email}
+            </b>
+          </div>
+          <p>{copy.invite.wrongEmail}</p>
+          <Link to={`/circles/${circle.id}/care`} className="big quiet" data-step="invite.take-back">
+            {copy.care.invited.takeBack}
+          </Link>
+        </>
       ) : (
         <ShareLink url={linkUrl} text={copy.invite.shareText({ name })} by="invite" step="invite.link" />
       )}
@@ -76,11 +85,11 @@ function Whom({ state, flow }: WhomProps) {
           {!chosen && <h2>{copy.invite.somebodyNew}</h2>}
         </section>
       )}
-      {chosen ? (
-        <ToTheirPlace key={chosen.personId} state={state} flow={flow} who={chosen} />
-      ) : (
-        <SomebodyNew state={state} flow={flow} />
-      )}
+      {chosen && <ToTheirPlace key={chosen.personId} state={state} flow={flow} who={chosen} />}
+      {/* It stays, or what was typed there would be gone after a tap on somebody else. */}
+      <div className={chosen ? '' : 'in-place'} hidden={chosen !== null}>
+        <SomebodyNew state={chosen ? { ...state, trouble: null } : state} flow={flow} />
+      </div>
     </Page>
   )
 }

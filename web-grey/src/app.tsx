@@ -108,7 +108,9 @@ function Place() {
     }
     return <AskScreen key={address} start={start} />
   }
-  if (pathname === '/children') return <ChildrenScreen key={address} from={given('circle')} />
+  if (pathname === '/children') {
+    return <ChildrenScreen key={address} from={CircleId.safeParse(given('circle')).data} />
+  }
   if (pathname === '/post') {
     const from = { circleId: given('circle'), childId: given('child'), personId: given('person') }
     return <PostScreen key={address} {...from} onlyMe={given('only') === 'me'} />

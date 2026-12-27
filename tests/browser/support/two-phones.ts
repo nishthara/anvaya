@@ -1,6 +1,6 @@
 import { mkdir } from 'node:fs/promises'
 import { join } from 'node:path'
-import { beforeAll } from 'vitest'
+import { afterEach, beforeAll } from 'vitest'
 import type { RequestInput } from '@anvaya/shared'
 import { must } from '../../support/people'
 import { startsLocally, watchTerminal } from '../../support/local'
@@ -75,6 +75,13 @@ export function playsWithTwoPhones(name: string, { admin }: { admin?: NewAccount
     }
     played = { aWeekGoesBy, printed, origin, local, arjun, other, told }
   }, 90_000)
+
+  // What both saw when it went wrong. The phone may be what broke, and then the test has said so already.
+  afterEach(async ({ task }) => {
+    if (!PHOTOS || !played || task.result?.state !== 'fail') return
+    for (const [who, phone] of Object.entries({ arjun: played.arjun, other: played.other }))
+      await phone.photo(join(PHOTOS, `${name}-red-${who}-${String(Date.now())}.png`)).catch(() => undefined)
+  })
 
   return () => {
     if (!played) throw new Error('Nothing has started yet')

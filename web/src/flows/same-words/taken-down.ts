@@ -30,6 +30,24 @@ export const takenDown = {
       done: 'It is out of this circle.',
       trouble: TROUBLE,
     }),
+    /** A story is only hidden there, and whoever runs the circle can show it again. */
+    story: byPeople({
+      hide: 'Hide it in this circle',
+      stays: say('{name} keeps it, and reads that it is hidden here and whom to contact. Not who hid it.'),
+      shownAgain: 'Everybody who runs this circle can show it here again.',
+      yes: 'Yes, hide it',
+      done: 'It is hidden in this circle.',
+      /** For whoever runs the circle. */
+      title: 'Stories hidden here',
+      from: say('A story from {name}'),
+      show: 'Show it here again',
+      back: 'It is back in this circle.',
+      /** For whoever told it. Never say who hid it, or that somebody did. */
+      mine: say('This story is hidden in {circle}. You did nothing wrong, and it stays yours.'),
+      contactOne: say('To have it back there, contact {name}, who looks after this circle.'),
+      contact: say('To have it back there, contact {names}, who look after this circle.'),
+      trouble: TROUBLE,
+    }),
     /** For whoever took it out. */
     list: byPeople({
       title: 'What you took out',

@@ -7,16 +7,21 @@ interface LabelledProps {
   label: string
   labelLang?: string | undefined
   hint?: string | undefined
+  hintLang?: string | undefined
   children: ReactNode
 }
-function Labelled({ label, labelLang, hint, children }: LabelledProps) {
+function Labelled({ label, labelLang, hint, hintLang, children }: LabelledProps) {
   return (
     <label className="col tight">
       <span className="small soft" lang={labelLang}>
         {label}
       </span>
       {children}
-      {hint && <span className="small soft">{hint}</span>}
+      {hint && (
+        <span className="small soft" lang={hintLang}>
+          {hint}
+        </span>
+      )}
     </label>
   )
 }
@@ -26,14 +31,15 @@ interface FieldProps extends Omit<ComponentProps<'input'>, 'onChange' | 'value' 
   /** For words that only a person translates, so that a screen reader says them right. */
   labelLang?: string | undefined
   hint?: string
+  hintLang?: string | undefined
   value: string
   change: (value: string) => void
   step?: string
 }
 
-export function Field({ label, labelLang, hint, change, step, ...rest }: FieldProps) {
+export function Field({ label, labelLang, hint, hintLang, change, step, ...rest }: FieldProps) {
   return (
-    <Labelled label={label} labelLang={labelLang} hint={hint}>
+    <Labelled label={label} labelLang={labelLang} hint={hint} hintLang={hintLang}>
       <input
         className="field"
         {...rest}

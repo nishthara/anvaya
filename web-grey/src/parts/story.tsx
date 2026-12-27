@@ -3,11 +3,13 @@ import { nameIn, pictureIn, whoTold } from '../../../web/src/flows'
 import type { GatheringPage, Part, useGathering, Watching } from '../../../web/src/flows'
 import { useLanguage, useWords } from '../copy'
 import { Link } from '../router'
+import { BesideStory } from './beside-story'
 import { Opens } from './calm'
 import { Captions } from './captions'
 import { CheckNote } from './check-note'
 import { DeleteMine } from './delete-mine'
 import { Face } from './face'
+import { StoryIsHidden } from './hidden-stories'
 import { PuppetShow } from './puppet-show'
 import { OntoAShelf } from './shelf'
 import { SomethingWrong } from './something-wrong'
@@ -20,6 +22,8 @@ interface Props {
   flow: Flow
   /** The one that everything here began with. */
   isMain: boolean
+  /** Somebody who runs the circle has just hidden this story there. */
+  isOut: () => void
   /** The question stands above already. */
   isRepeated?: boolean
 }
@@ -54,7 +58,7 @@ export function Story(props: Props) {
   )
 }
 
-function Question({ part: { question }, page: { me, sound, doing }, flow }: Omit<Props, 'isMain'>) {
+function Question({ part: { question }, page: { me, sound, doing }, flow }: Pick<Props, 'part' | 'page' | 'flow'>) {
   const copy = useWords()
   if (!question) return null
   const { id, hasAudio, text, readAloud, forChild, check, opensAt } = question
@@ -95,7 +99,7 @@ type ToldProps = Props & { story: Turn }
 
 function Told(props: ToldProps) {
   const copy = useWords()
-  const { story, part, page, flow, isMain } = props
+  const { story, part, page, flow, isMain, isOut } = props
   const name = nameIn(page.members, part.thread.teller) ?? copy.somebody
   return (
     <>
@@ -117,7 +121,7 @@ function Told(props: ToldProps) {
         )}
       </section>
       <Show story={story} part={part} page={page} name={name} />
-      <SomethingWrong what={{ kind: 'turn', id: story.id }} by={story.author} me={page.me} says="openStory" />
+      <BesideStory key={story.id} story={story} page={page} name={name} isOut={isOut} />
       <CheckNote
         check={story.check}
         about="story"
@@ -126,18 +130,19 @@ function Told(props: ToldProps) {
         again={() => void flow.open()}
       />
       {part.mayConfirm && <Confirm story={story} name={name} page={page} flow={flow} />}
-      {isHeard(story) && <Confirmed story={story} isMain={isMain} />}
+      {story.isHiddenHere && <StoryIsHidden id={story.id} page={page} again={() => void flow.open()} />}
+      {isHeard(story) && <Confirmed story={story} isSaid={isMain && part.isHeardByAll} />}
       <SayTo part={part} page={page} />
       {part.mine.includes(story.id) && <DeleteMine id={story.id} isStory={isMain} page={page} flow={flow} />}
     </>
   )
 }
 
-function Confirmed({ story, isMain }: Pick<ToldProps, 'story' | 'isMain'>) {
+function Confirmed({ story, isSaid }: Pick<ToldProps, 'story'> & { isSaid: boolean }) {
   const [{ words: copy, langs }] = useLanguage()
   return (
     <>
-      {isMain && (
+      {isSaid && (
         <p className="small soft" lang={langs.listen.confirm.done}>
           {copy.listen.confirm.done}
         </p>
