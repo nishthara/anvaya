@@ -12,6 +12,7 @@ import { createStill } from './still'
 import type { Still } from './still'
 import { together } from './together'
 
+export type { CanBeTakenDown }
 export interface TakingDownPage {
   /**
    * Where they may take it out: `child` when a child of theirs is allowed there, or else `runs` when they run the circle.

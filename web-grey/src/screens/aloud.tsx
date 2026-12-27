@@ -1,5 +1,5 @@
 import type { CircleId } from '@anvaya/shared'
-import { nameIn, useAloud } from '../../../web/src/flows'
+import { nameIn, pictureIn, useAloud } from '../../../web/src/flows'
 import type { AloudPage } from '../../../web/src/flows'
 import { useLanguage, useWords } from '../copy'
 import { ChooseTale } from '../parts/choose-tale'
@@ -7,6 +7,7 @@ import { Face } from '../parts/face'
 import { ReadAloud } from '../parts/read-aloud'
 import { NotNow, Page } from '../parts/page'
 import { Link } from '../router'
+import { cameFrom } from '../way-back'
 
 export type AloudFlow = ReturnType<typeof useAloud>[1]
 export interface AloudProps {
@@ -89,14 +90,14 @@ function Voices({ page: { voices, circle, me } }: Pick<AloudProps, 'page'>) {
           const name = one.personId === me.id ? copy.aloud.you : (nameIn(circle.members, one) ?? copy.somebody)
           return (
             <li key={one.personId} data-step="aloud.lent">
-              <Face name={name} size="large" />
+              <Face name={name} picture={pictureIn(circle.members, one.personId)} size="large" />
               <b>{name}</b>
             </li>
           )
         })}
       </ul>
       {!isMine && (
-        <Link to="/me/voice" className="big quiet">
+        <Link to={cameFrom('/me/voice', `/circles/${circle.id}/aloud`)} className="big quiet" data-step="voice.open">
           {copy.lend.open}
         </Link>
       )}

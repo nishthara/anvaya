@@ -37,7 +37,7 @@ export const isKeptFrom = (teller: Viewer, by?: Clock) => `exists (
       and not exists (select 1 from turn told where told.thread_id = thread.id and told.kind = 'story'))))`
 
 /** As SQL over a turn under this name, and `thread`. */
-const isTakenOut = (turn: string) => `exists (
+export const isTakenOut = (turn: string) => `exists (
   select 1 from taken_out join safety_check story_check on story_check.id = taken_out.check_id
    where story_check.turn_id = ${turn}.id and taken_out.circle_id = thread.circle_id)`
 
@@ -72,14 +72,19 @@ const isAboutAHiddenChild = (viewer: Viewer) => `exists (
  * it was looked at, or while it waits, but for whoever said it. The same goes for a question for a child who may be there
  * no more, and for what its asker added to it.
  */
-export function mayHear(viewer: Viewer, by?: Clock): string {
+export const mayHear = (viewer: Viewer, by?: Clock): string => hears(viewer, isTakenOut('turn'), by)
+
+/** The same as if a story that is hidden in its circle weren't, for whoever may show it again. */
+export const mayHearOnceShown = (viewer: Viewer): string => hears(viewer, 'false')
+
+function hears(viewer: Viewer, isHidden: string, by?: Clock): string {
   return `(
     exists (select 1 from circle_member viewer
              where viewer.circle_id = thread.circle_id and viewer.person_id = ${viewer} and viewer.removed_at is null)
     and (
       ${isTheirOwn(viewer)}
       or ${isTalking(viewer)}
-      or (((turn.speaker_confirmed_by is not null and not ${isTakenOut('turn')})
+      or (((turn.speaker_confirmed_by is not null and not ${isHidden})
           or (turn.kind = 'question' and ${hasOpenStory}))
         and not ${isAboutAHiddenChild(viewer)})
     )

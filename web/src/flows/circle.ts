@@ -1,10 +1,13 @@
-import type { ChildHere, Circle, CircleId, PersonId, Profile } from '@anvaya/shared'
-import type { Call, Result } from '../api/client'
+import type { ChildHere, Circle, CircleId, PersonId } from '@anvaya/shared'
+import type { Call } from '../api/client'
+import { createFinding } from './finding'
+import type { Found, Search } from './finding'
 import { hold, madeOf } from './held'
 import type { Flow } from './held'
 import { asList } from './looking'
 import type { KeptList } from './looking'
-import { arrivedAt, createOlder, timelineOf } from './older'
+import { createNaming } from './naming'
+import type { Named, Naming } from './naming'
 import type { TimelineShown } from './older'
 import { createPage, troubleWith } from './page'
 import type { PageState, PageTrouble } from './page'
@@ -16,20 +19,22 @@ interface TagOff {
   is: 'working' | 'done' | PageTrouble
 }
 
-/** The last to arrive comes first. */
-export interface CirclePage extends TimelineShown {
+/** The last to arrive comes first, until they look for a day. */
+export interface CirclePage extends TimelineShown, Found {
   circle: Circle
   /** Those whose every parent has said yes. They aren't members: show them with their parents, as in "with Meera". */
   children: ChildHere[]
   tagOff: TagOff | null
-  /** They run it, so offer `useDeleteCircle`. */
-  mayDelete: boolean
+  /** What they changed last with `callThem` or `correct`, and how it went. */
+  named: Named | null
 }
 
-export interface CircleFlow extends Flow<PageState<CirclePage>> {
+export interface CircleFlow extends Flow<PageState<CirclePage>>, Pick<Naming, 'callThem' | 'correct'> {
   open: () => Promise<void>
   close: () => void
   more: () => Promise<void>
+  /** Shows only those days, or everything in another order. */
+  find: (search: Search) => Promise<void>
   /** For a core member: what somebody is called there goes for everybody, at once. Ask before. */
   takeOffTag: (personId: PersonId) => Promise<boolean>
   kept: KeptList
@@ -42,29 +47,26 @@ interface CircleNeeds {
 }
 
 export function createCircle({ call, circleId, everyMs }: CircleNeeds): CircleFlow {
-  const older = createOlder((before) => call('seeCircleTimeline', { circleId, before }), arrivedAt)
+  const finding = createFinding((asked) => call('seeCircleTimeline', { circleId, ...asked }))
 
-  async function load(mayStay: () => boolean): Promise<Result<{ me: Profile; circle: Circle; children: ChildHere[] }>> {
-    const coming = call('seeCircleChildren', { circleId })
-    const begin = older.begin()
-    const all = await together(
-      ...[call('seeProfile', {}), call('seeCircle', { circleId }), call('seeCircleTimeline', { circleId })],
-    )
-    if (!all.ok) return all
-    const [me, circle, first] = all.data
-    await begin(first, mayStay)
-    const children = await coming
-    return { ok: true, data: { me, circle, children: children.ok ? children.data.items : [] } }
-  }
+  const load = (mayStay: () => boolean) =>
+    finding.load(mayStay, async (days) => {
+      const coming = call('seeCircleChildren', { circleId })
+      const all = await together(...[call('seeProfile', {}), call('seeCircle', { circleId }), days])
+      if (!all.ok) return all
+      const [me, circle, first] = all.data
+      const children = await coming
+      return { ok: true, data: { first, rest: { me, circle, children: children.ok ? children.data.items : [] } } }
+    })
 
   const page = createPage(load, everyMs)
   const tagOff = hold<TagOff | null>(null)
-  const state = madeOf([page, older, tagOff], (): PageState<CirclePage> => {
+  const naming = createNaming(call, circleId, page.open)
+  const state = madeOf([page, finding, tagOff, naming], (): PageState<CirclePage> => {
     const now = page.now()
     if (now.show !== 'ready') return now
-    const { me, circle } = now.data
-    const mayDelete = circle.members.some(({ id, role }) => id === me.id && role === 'core')
-    return { show: 'ready', data: { ...now.data, ...timelineOf(older), tagOff: tagOff.now(), mayDelete } }
+    const said = { tagOff: tagOff.now(), named: naming.now() }
+    return { show: 'ready', data: { ...now.data, ...finding.now(), ...said } }
   })
 
   async function takeOffTag(personId: PersonId): Promise<boolean> {
@@ -77,7 +79,16 @@ export function createCircle({ call, circleId, everyMs }: CircleNeeds): CircleFl
     return done.ok
   }
 
-  const { open, close } = page
-  const kept = asList(page.kept)
-  return { now: state.now, watch: state.watch, open, close, kept, more: older.more, takeOffTag }
+  return {
+    ...{ now: state.now, watch: state.watch, close: page.close, kept: asList(page.kept), more: finding.more },
+    open() {
+      finding.lookAgain()
+      return page.open()
+    },
+    find(wanted) {
+      finding.lookFor(wanted)
+      return page.open()
+    },
+    ...{ takeOffTag, callThem: naming.callThem, correct: naming.correct },
+  }
 }

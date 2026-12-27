@@ -14,7 +14,7 @@ import { isoTime } from '../time'
 
 export const CHANGED_AT = isoTime('memory.changed_at')
 
-type Card = MemoryCard & Pick<Memory, 'changedAt'>
+type Card = MemoryCard & Pick<Memory, 'changed' | 'changedAt'>
 
 /** Memories as one person may see them, in no particular order and without what is in them. Any they may not see are left out. */
 export async function readMemories(db: DatabasePort, viewer: PersonId, memoryIds: string[]): Promise<Card[]> {
@@ -23,6 +23,7 @@ export async function readMemories(db: DatabasePort, viewer: PersonId, memoryIds
             ${sharedCheck('memory', '$1')} as check, ${happened('memory')} as happened,
             case when memory.owner_id = $1 then ${isoTime('memory.created_at')} end as "createdAt",
             ${waitsOf('memory', 'memory.owner_id = $1')} as waits,
+            memory.changed_at > memory.created_at as changed,
             case when memory.owner_id = $1 then ${CHANGED_AT} end as "changedAt",
             case when memory.owner_id = $1 then
               ${circlesWith('memory')} end as circles,

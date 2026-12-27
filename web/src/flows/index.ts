@@ -43,9 +43,14 @@ export { TimeLimit } from './hand-over'
 export type { HandOver } from './hand-over'
 export { countriesIn } from './countries'
 export type { Country } from './countries'
+export { pictureIn } from './faces'
 export type { FileState } from './file'
+export { pictureOnCard, savesData } from './picture-on-card'
+export type { PictureOnCard } from './picture-on-card'
 export { FILE_TYPES } from './files-up'
 export { circlesInOrder, nameIn } from './home'
+export { isOnlyFor } from './whats-new'
+export type { NewThing, WhatsNew } from './whats-new'
 export {
   useAdmin,
   useAloud,
@@ -70,6 +75,7 @@ export {
   useDeleteCircle,
   useDeletedCircles,
   useDispute,
+  useFace,
   useFile,
   useHome,
   useInvite,
@@ -80,9 +86,12 @@ export {
   useHandOver,
   useLettersOut,
   useListen,
+  useMyPicture,
   useMyVoice,
   useMyTag,
+  useChangingMemory,
   useNewMemory,
+  usePuttingIn,
   useNewHere,
   useNewPassword,
   useOurWords,
@@ -91,7 +100,6 @@ export {
   useWhoseChild,
   usePosting,
   usePreview,
-  useSecret,
   useProfile,
   useRecovery,
   useReport,
@@ -106,6 +114,9 @@ export {
   useSignUp,
   useSounds,
   useStartCircle,
+  useHiddenStories,
+  useHidingStory,
+  useShowingMine,
   useTakenDown,
   useTakingDown,
   useTell,
@@ -114,6 +125,7 @@ export {
   useSuggestedIn,
   useThing,
 } from './hooks'
+export { useSecret } from './secret-hook'
 export { usePartsOfChild } from './childs-page-hook'
 export type { InviteState, NotJoined } from './invite'
 export type { JoinState } from './join'
@@ -122,9 +134,13 @@ export { speakIn } from './language-hooks'
 export { countryIn } from './languages'
 export type { ListenState, Words } from './listen'
 export type { MyTagPage, NamedChild, TagTrouble } from './my-tag'
+export type { MyPictureFlow, MyPictureState, PictureTrouble } from './my-picture'
 export { isReadyToLend, isVoiceBusy } from './my-voice'
 export type { MyVoice, MyVoiceState, VoiceTrouble } from './my-voice'
+export { mayBeSaved } from './changing-memory'
+export type { ChangingMemory, MemoryTrouble } from './changing-memory'
 export { isReadyToKeep } from './new-memory'
+export type { CanBePutIn, PuttingInPage } from './putting-in'
 export type { NewMemoryState, WritingMemory } from './new-memory'
 export type { NewHerePage, NewHereTrouble } from './new-here'
 export type { Newcomer, NewcomerTrouble } from './newcomer'
@@ -157,6 +173,8 @@ export type { SideState, SideTrouble } from './side'
 export type { ForgottenFlow, ForgottenState, NewPasswordState } from './new-password'
 export type { SignInState, SignInTrouble } from './sign-in'
 export { whatToAsk } from './taking-down'
+export { oneOf, whomToContact } from './hidden-stories'
+export type { HiddenStoriesPage } from './hidden-stories'
 export type { AskingBackState, TakenDownPage, TakingDownPage } from './taking-down'
 export type { SignUpState } from './sign-up'
 export type { StartCircleState, StartCircleTrouble } from './start-circle'
@@ -165,7 +183,8 @@ export type { ChangeDraft } from './change-draft'
 export { canTakeBack } from './thing'
 export type { ChangeTrouble, Doing, Thing, ThingPage, Which } from './thing'
 export { whoHas } from './timeline'
-export type { Search, TimelinePage } from './timeline'
+export type { TimelinePage } from './timeline'
+export type { Found, Search } from './finding'
 export type { TranslationState } from './translation'
 export type { Stopped, Stopping, StopTrouble } from './waiting'
 export type { Did, WaysInState, WaysInTrouble } from './ways-in'

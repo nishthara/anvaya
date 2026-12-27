@@ -15,10 +15,12 @@ export type ProfileState =
   | { show: PageTrouble | 'gone' }
   | {
       show: 'profile'
-      /** With `me.check`, others go on seeing the name and city from before. */
+      /** With `me.check`, others go on seeing the name, city and picture from before. */
       me: Profile
       /** "May AI write down and translate what you say?" Null while they never answered. */
       aiAllowed: boolean | null
+      /** When they said so. Null while they never did. */
+      aiAnsweredAt: string | null
       doing: 'nothing' | 'working' | 'saved'
       trouble: ProfileTrouble | null
       /** While they sign out. Nothing about AI can be chosen there until it is done. */
@@ -64,7 +66,7 @@ export function createProfile(call: Call): ProfileFlow {
       if (!all.ok) return all
       const [me, consents] = all.data
       const answered = consents.items.find(({ kind }) => kind === 'ai_processing')
-      return { ok: true, data: { me, aiAllowed: answered?.granted ?? null } }
+      return { ok: true, data: { me, aiAllowed: answered?.granted ?? null, aiAnsweredAt: answered?.changedAt ?? null } }
     },
     ({ me }) => (me.check && ['checking', 'waiting'].includes(me.check.status) ? LOOK_EVERY_MS : undefined),
   )
@@ -128,10 +130,14 @@ export function createProfile(call: Call): ProfileFlow {
       const city = country === '' ? null : { name: cityName.trim(), country }
       // Without a time zone of their own, it is the one of their city.
       const timeZone = isSame(me.city, city) ? me.timeZone : null
-      const { pictureId } = me
-      await does(() => call('updateProfile', { name: newName.data, language, city, timeZone, pictureId }), {
-        doing: 'saved',
-      })
+      const save = async (): Promise<Result<unknown>> => {
+        // Maybe chosen or taken away since, on another phone.
+        const kept = await call('seeProfile', {})
+        if (!kept.ok) return kept
+        const { pictureId } = kept.data
+        return call('updateProfile', { name: newName.data, language, city, timeZone, pictureId })
+      }
+      await does(save, { doing: 'saved' })
     },
     async allowAi(granted) {
       if (said.now().doing === 'working') waiting = granted

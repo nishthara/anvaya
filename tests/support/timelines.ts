@@ -62,6 +62,8 @@ export interface Paging {
   /** Days such as 1974-06-02, both included. */
   from?: string
   to?: string
+  /** Only what is new to them, without what was said. */
+  unopened?: boolean
 }
 type Home = Pick<Circle, 'id'>
 

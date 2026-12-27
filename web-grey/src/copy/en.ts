@@ -68,7 +68,7 @@ export const en = withSameWords({
   somebody: 'Somebody',
   /** Beside whoever asked, and never in their place. */
   forChild: say('for {name}'),
-  bar: { label: 'Main', home: 'Home', ask: 'Ask', circles: 'Circles' },
+  bar: { label: 'Main', home: 'Home', ask: 'Ask', share: 'Share', circles: 'Circles' },
 
   trouble: {
     offline: {
@@ -117,6 +117,12 @@ export const en = withSameWords({
     hasNews: 'something new',
     noCircles: "You aren't in a circle yet.",
     alsoNew: 'Also new',
+    /** To their own timeline, when home doesn't show everything. */
+    more: 'See everything on your timeline',
+    shared: say('{name} shared something'),
+    /** Beside a letter that nobody else can open. */
+    onlyForYou: 'Only for you',
+    open: 'Open it',
     news: {
       question: say('{name} has a question'),
       story: say('{name} has told a story'),

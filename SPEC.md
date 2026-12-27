@@ -249,7 +249,7 @@ A memory gathers pictures, videos, stories and letters under a title. People cho
 - **15.1** A memory starts private, and its owner chooses which circles see it.
 - **15.2** Sharing a memory never shares something its owner couldn't share by itself.
 - **15.3** If something in it is deleted, it disappears from the memory too.
-- **15.4** Whoever changes a memory on two phones never loses a picture without meaning it. The phone that is behind has to look again first.
+- **15.4** Whoever changes a memory on two phones never loses a picture without meaning it. The phone that is behind has to look again first. A new title, new words or another day change nothing in it, and what they can't open just now stays in it.
 
 ### 16. A story in someone's voice
 
@@ -422,7 +422,7 @@ Whatever somebody shares is looked at before anybody else sees it. Why, what it 
 - **21.16** Two people close it for everybody, and so does one with something serious, but nobody is told by whom. Serious is anything sexual with a child, and intimate pictures shared without a yes. What was reported as sexual with a child stays closed until an admin decides. So does the same file, for its author everywhere and for everybody in the circles where it was reported. For strangers elsewhere it is looked at again at once, and is open only if it is clearly fine by the strictest mark. It closes everywhere, for good, when a look finds it, a second person says so, or an admin agrees. Taking such a report back changes nothing until an admin decides. An intimate picture or film stays closed while it is still in there, whatever the words beside it say, until the report is taken back. Whoever reported something can still say that it is more serious, but not less. Only words reported as intimate open again for the others, when the first look finds nothing at all of that in them. Names, the title of a conversation, and the picture of a person always need two.
 - **21.17** Reports are no weapon: only for what reached you, once each, and at most 10 a day.
 - **21.18** Whoever is blocked reaches nobody directly, and never finds out. Directly means a letter, a question or a reply. What they share with the circle is hidden from whoever blocked them.
-- **21.19** A core member can take a post, memory or story out of their circle, and its author keeps it. A post or a memory can come back when the core member who took it out says so, or an admin whom its author asked. A story can't, nor can what was taken out before there was a way to ask.
+- **21.19** A core member can take a post, memory or story out of their circle, and its author keeps it. A post or a memory can come back when the core member who took it out says so, or an admin whom its author asked. What was taken out before there was a way to ask can't. A story is only hidden there, and any core member can show it again. Its teller reads that it is hidden, that they did nothing wrong, and whom to contact, which is everybody who runs the circle, and never who hid it. Nobody asks through the app, and no admin decides.
 
 **In detail**
 

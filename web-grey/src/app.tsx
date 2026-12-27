@@ -2,6 +2,7 @@ import { ChildId, CircleId, LetterId, MemoryId, PostId, ThreadId, TurnId } from 
 import { Fragment } from 'react'
 import type { ReactNode } from 'react'
 import { isAnybodys, useChildsPhone, useWhoIsHere } from '../../web/src/flows'
+import type { CanBePutIn } from '../../web/src/flows'
 import { useLanguage } from './copy'
 import { NothingHere } from './parts/nothing-here'
 import { useAddress } from './router'
@@ -12,6 +13,7 @@ import { AskScreen } from './screens/ask'
 import { BlockingScreen } from './screens/blocking'
 import { ChildViewScreen } from './screens/child-view'
 import { CareScreen } from './screens/care'
+import { ChangeMemoryScreen } from './screens/change-memory'
 import { ChildScreen } from './screens/child'
 import { ChildrenScreen } from './screens/children'
 import { CloseAccountScreen } from './screens/close-account'
@@ -33,6 +35,7 @@ import { NewMemoryScreen } from './screens/new-memory'
 import { NewPasswordScreen } from './screens/new-password'
 import { OurWordsScreen } from './screens/our-words'
 import { PostScreen } from './screens/post'
+import { PutInMemoryScreen } from './screens/put-in-memory'
 import { ReportScreen } from './screens/report'
 import { ReportsScreen } from './screens/reports'
 import { SayToScreen } from './screens/say-to'
@@ -97,6 +100,8 @@ function TheirPlace() {
 function Place() {
   const address = useAddress()
   const { pathname, searchParams } = new URL(address, window.location.origin)
+  const putIn = pathname === '/me/memory' ? whatToPutIn(searchParams) : null
+  if (putIn) return <PutInMemoryScreen key={address} what={putIn} />
   const place = PLACES.get(pathname)
   if (place) return place
   const given = (name: string) => searchParams.get(name) ?? undefined
@@ -108,10 +113,12 @@ function Place() {
     }
     return <AskScreen key={address} start={start} />
   }
-  if (pathname === '/children') return <ChildrenScreen key={address} from={given('circle')} />
+  if (pathname === '/children') {
+    return <ChildrenScreen key={address} from={CircleId.safeParse(given('circle')).data} />
+  }
   if (pathname === '/post') {
     const from = { circleId: given('circle'), childId: given('child'), personId: given('person') }
-    return <PostScreen key={address} {...from} />
+    return <PostScreen key={address} {...from} onlyMe={given('only') === 'me'} />
   }
   if (pathname === '/report') return <ReportScreen key={address} asked={searchParams} />
   return <OneOf pathname={pathname} asked={searchParams} />
@@ -152,9 +159,10 @@ const ONE = new Map<string, Show>([
   ['letters', withId(LetterId, (id) => <ThingScreen key={id} which={{ kind: 'letter', id }} />)],
   [
     'memories',
-    withId(MemoryId, (id, { circleIds }) => (
-      <ThingScreen key={id} which={{ kind: 'memory', id }} circleIds={circleIds} />
-    )),
+    withId(MemoryId, (id, { then, circleIds }) => {
+      if (then === 'change') return <ChangeMemoryScreen key={id} memoryId={id} />
+      return <ThingScreen key={id} which={{ kind: 'memory', id }} circleIds={circleIds} />
+    }),
   ],
   [
     'children',
@@ -175,6 +183,19 @@ function withId<T>(kind: Reads<T>, show: (id: T, more: More) => ReactNode): Show
     const id = kind.safeParse(given)
     return id.success ? show(id.data, more) : null
   }
+}
+
+/** As in `/me/memory?post=…`. */
+function whatToPutIn(asked: URLSearchParams): CanBePutIn | null {
+  for (const [kind, Id] of [
+    ['post', PostId],
+    ['turn', TurnId],
+    ['letter', LetterId],
+  ] as const) {
+    const id = Id.safeParse(asked.get(kind))
+    if (id.success) return { kind, id: id.data }
+  }
+  return null
 }
 
 function OneOf({ pathname, asked }: { pathname: string; asked: URLSearchParams }) {

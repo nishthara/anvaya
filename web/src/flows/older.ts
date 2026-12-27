@@ -20,7 +20,7 @@ export interface TimelineShown {
   more: More
 }
 
-interface Some<T> {
+export interface Some<T> {
   items: T[]
   next: string | null
 }

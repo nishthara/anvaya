@@ -59,7 +59,8 @@ export const memories = endpoints({
     output: Memory,
   },
   /**
-   * Everything at once: what is left out here is taken out of the memory. A file that is left out is deleted. So
+   * Everything at once. Without `things`, what is in it stays. With them, what they can see in it and leave out here is
+   * taken out of the memory, and what they can't open just now stays where it is. A file that is left out is deleted. So
    * `changedAt` says which one they saw, and it is `look_again` when that isn't the last any more.
    */
   changeMemory: {
@@ -69,7 +70,7 @@ export const memories = endpoints({
     tag: 'Memories',
     statuses: [200],
     access: member('change_memory', 'memory'),
-    input: Words.extend({ memoryId: MemoryId, changedAt: Timestamp }),
+    input: Words.extend({ memoryId: MemoryId, changedAt: Timestamp, things: Words.shape.things.optional() }),
     output: Memory,
   },
   deleteMemory: {

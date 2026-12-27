@@ -27,15 +27,24 @@ interface Maybe {
   takenDown?: DownHere[] | null
   opensAt?: string | null
   isKeptBack?: true | null
+  isHiddenHere?: true | null
 }
 /** As the database gives it. The contract leaves out what isn't there. */
 export type Found<Thing> = Omit<Thing, keyof Maybe> & Maybe
 
-export function leaveOutNulls<Row extends Maybe>({ forChild: child, textFrom, opensAt, isKeptBack, ...row }: Row) {
+export function leaveOutNulls<Row extends Maybe>({
+  forChild: child,
+  textFrom,
+  opensAt,
+  isKeptBack,
+  isHiddenHere,
+  ...row
+}: Row) {
   return {
     ...leaveOutCheck(row),
     ...(opensAt && { opensAt }),
     ...(isKeptBack && { isKeptBack }),
+    ...(isHiddenHere && { isHiddenHere }),
     ...(child && { forChild: child }),
     ...(textFrom && { textFrom }),
   }

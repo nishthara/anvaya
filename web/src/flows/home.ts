@@ -9,6 +9,8 @@ import type { KeptPage, PageTrouble } from './page'
 import { newPeopleIn } from './somebody-new'
 import type { NewPerson } from './somebody-new'
 import { together } from './together'
+import { keepUnopened, seeUnopened, whatsNew } from './whats-new'
+import type { WhatsNew } from './whats-new'
 
 export interface Home {
   me: Profile
@@ -16,6 +18,8 @@ export interface Home {
   circles: CircleAtHome[]
   /** What they haven't heard yet, the last to reach them first. */
   news: NewsItem[]
+  /** What to show of all that is new: what was said, and every post, letter and memory they haven't opened. */
+  whatsNew: WhatsNew
   /** Letters to them that haven't landed. Only who each is from, and the day it comes. */
   envelopes: Envelope[]
   /** Somebody asks them to look after a child together: `useParentRequests`. */
@@ -26,20 +30,23 @@ export interface Home {
   sentOnTheWay: number
 }
 
-export async function loadHome(call: Call): Promise<Result<Home>> {
+export async function loadHome(call: Call, unopened = () => seeUnopened(call)): Promise<Result<Home>> {
   const coming = call('seeEnvelopes', {})
   const asking = call('seeParentRequests', {})
   const arriving = call('seeNewcomers', {})
+  const shared = unopened()
   const all = await together(call('seeProfile', {}), call('seeCircles', {}), call('seeNews', {}))
   if (!all.ok) return all
   const envelopes = await coming
   const requests = await asking
   const newcomers = await arriving
+  const timeline = await shared
   const [me, circles, news] = all.data
   return {
     ok: true,
     data: {
       ...{ me, circles: circles.items, news: news.items },
+      whatsNew: whatsNew({ me: me.id, circles: circles.items, news: news.items, timeline }),
       envelopes: envelopes.ok ? envelopes.data.items : [],
       sentOnTheWay: envelopes.ok ? (envelopes.data.sentOnTheWay ?? 0) : 0,
       parentRequests: requests.ok ? requests.data.items : [],
@@ -78,7 +85,8 @@ export interface HomeFlow extends KeptPage<HomePage> {
 }
 
 export function createHome(call: Call, everyMs?: number): HomeFlow {
-  const page = createPage(() => loadHome(call), everyMs)
+  const unopened = keepUnopened(call)
+  const page = createPage(() => loadHome(call, unopened.now), everyMs)
   const pinning = hold<Pinning>({ is: 'idle' })
   const state = madeOf([page, pinning], () => {
     const seen = page.now()
@@ -88,9 +96,22 @@ export function createHome(call: Call, everyMs?: number): HomeFlow {
   return {
     now: state.now,
     watch: state.watch,
-    open: page.open,
+    open() {
+      unopened.changed()
+      return page.open()
+    },
     close: page.close,
-    kept: asList(page.kept),
+    kept: asList({
+      ...page.kept,
+      look(isLess) {
+        unopened.changed()
+        page.kept.look(isLess)
+      },
+      cover() {
+        unopened.changed()
+        page.kept.cover()
+      },
+    }),
     async pin(circleId, pinned) {
       const seen = page.now()
       if (seen.show !== 'ready' || pinning.now().is === 'working') return

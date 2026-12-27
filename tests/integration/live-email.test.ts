@@ -14,7 +14,8 @@ const WITH_EMAIL = { EMAIL: 'resend', ...RESEND_SETTINGS }
 it('with EMAIL=resend the live app sends its invitations and password links itself', async () => {
   const live = await deploy(WITH_EMAIL)
   const { arjun, circle } = await arjunStartsACircle(live)
-  expect(must(await invite(arjun, circle, 'Meera'))).toEqual({ done: true, linkUrl: null })
+  const answer = must(await invite(arjun, circle, 'Meera'))
+  expect(answer).toEqual({ done: true, invitationId: expect.any(String) as string, linkUrl: null })
   await live.settle()
   const invited = live.resend.delivered[0]
   expect(invited).toMatchObject({ from: RESEND.from, to: 'meera@example.com' })

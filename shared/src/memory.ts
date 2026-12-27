@@ -29,6 +29,8 @@ export const Memory = MemoryCard.extend({
   things: z.array(Thing),
   /** The owner can see something here that the person looking can't. Never says what, or how much. Says nothing of what was made for a child. */
   someForOthers: z.boolean(),
+  /** Its owner has changed it since they made it. */
+  changed: z.boolean(),
   /** What `changeMemory` has to be given back. Null for everyone but its owner. */
   changedAt: Timestamp.nullable(),
 })

@@ -69,6 +69,10 @@ function Bar() {
           <Icon name="microphone" />
           {copy.bar.ask}
         </Link>
+        <Link to="/post" data-step="home.share">
+          <Icon name="pen" />
+          {copy.bar.share}
+        </Link>
         <Link to="/circles">
           <Icon name="circles" />
           {copy.bar.circles}
