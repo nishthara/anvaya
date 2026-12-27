@@ -1,4 +1,5 @@
 import type { CircleId, MediaId } from '@anvaya/shared'
+import { holdAlone } from '../../access/in-line'
 import type { DatabasePort, FilesPort, StoredFile } from '../../integrations/ports'
 import { READING_PLACE } from '../../access/seeing-readings'
 import { asDays } from '../days'
@@ -169,7 +170,7 @@ function circlesWhere(isOver: string, since: string): Way {
   async function clear({ db, closeCircle, days, batch, listing, note }: Round): Promise<void> {
     const closeOne = (id: CircleId) =>
       db.transaction(async (tx) => {
-        await tx.query('select 1 from circle where id = $1 for update', [id])
+        await holdAlone(tx, [id], 'update')
         // Asked again while holding on to it, because somebody may just have opened it.
         const still = await tx.query(`select 1 from circle where ${isOver} and id = $2`, [asDays(days), id])
         if (still.length === 0) return null

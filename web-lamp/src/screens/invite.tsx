@@ -2,7 +2,7 @@ import type { CircleId } from '@anvaya/shared'
 import { useState } from 'react'
 import { useInvite } from '../../../web/src/flows'
 import type { InviteState } from '../../../web/src/flows'
-import { useWords } from '../copy'
+import { useLanguage, useWords } from '../copy'
 import { NewcomerForm } from '../parts/newcomer'
 import { NotNow, Page } from '../parts/page'
 import { ShareLink } from '../parts/share-link'
@@ -38,7 +38,7 @@ export function InviteScreen({ circleId }: { circleId: CircleId }) {
 }
 
 function Whom({ state, flow }: { state: Extract<InviteState, { show: 'form' }>; flow: Flow }) {
-  const copy = useWords()
+  const [{ words: copy, langs }] = useLanguage()
   const { circle, notJoined, sending, trouble } = state
   const [typed, setTyped] = useState(NO_TAG)
   const tag = tagFrom(typed)
@@ -75,7 +75,11 @@ function Whom({ state, flow }: { state: Extract<InviteState, { show: 'form' }>; 
         send={(who) => void flow.invite(who, tag)}
       >
         <TagFields tag={typed} change={setTyped} label={copy.tag.theirs} others={circle.members} />
-        {tag && <p className="small soft">{copy.tag.theySay}</p>}
+        {tag && (
+          <p className="small soft" lang={langs.tag.theySay}>
+            {copy.tag.theySay}
+          </p>
+        )}
       </NewcomerForm>
     </Page>
   )

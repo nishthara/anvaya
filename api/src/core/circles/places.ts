@@ -1,4 +1,5 @@
 import type { CircleId, Input, PersonId } from '@anvaya/shared'
+import { holdBeside } from '../../access/in-line'
 import { AccountClosed } from '../../access/still-in'
 import type { DatabasePort } from '../../integrations/ports'
 
@@ -14,7 +15,7 @@ export interface CircleLimits {
  * the last free place, or both see another core member who is about to go. Asking and reading are not held up.
  */
 export async function lockCircle(tx: DatabasePort, circleId: CircleId): Promise<void> {
-  await tx.query('select 1 from circle where id = $1 for no key update', [circleId])
+  await holdBeside(tx, [circleId], 'no key update')
 }
 
 export async function hasRoom(db: DatabasePort, circleId: CircleId, limits: CircleLimits): Promise<boolean> {

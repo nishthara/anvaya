@@ -237,7 +237,9 @@ function Choice({ hasStandard, hasOwn, isOff, isResting = false, is, ask }: Choi
           >
             {own}
           </button>
-          <span className="small soft middle">{ownText}</span>
+          <span className="small soft middle" lang={langs.aloud.here.ownText}>
+            {ownText}
+          </span>
         </div>
       )}
     </>

@@ -4,11 +4,11 @@ import { Icon } from './icons'
 
 /** On every page. It shows the name of the language in its own letters, for whoever is lost in another one. */
 export function Globe() {
-  const [{ options, language, loading, isByAi, trouble, words }, flow] = useLanguage()
+  const [{ options, language, loading, isByAi, trouble, words, langs }, flow] = useLanguage()
   const [isOpen, setIsOpen] = useState(false)
   if (options.length < 2) return null
   const now = options.find((one) => one.language === language)
-  const { choose, alsoStories, byAi, trouble: troubles } = words.language
+  const { choose, alsoStories, mark, byAi, trouble: troubles } = words.language
   return (
     <div className="globe-place">
       <div
@@ -49,6 +49,11 @@ export function Globe() {
           </div>
         )}
       </div>
+      {isByAi && (
+        <p className="mark" lang={langs.language.mark}>
+          {mark}
+        </p>
+      )}
       <p role="status" className="small">
         {trouble && troubles[trouble]}
       </p>

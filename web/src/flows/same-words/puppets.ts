@@ -4,8 +4,10 @@ import { byPeople, say } from '../say'
 export const puppets = {
   puppets: {
     title: 'A puppet show for this story',
-    byAi: say(
-      "AI made it from {name}'s words. It is an early version and can be wrong. Nobody else sees it before you say yes.",
+    byAi: byPeople(
+      say(
+        "AI made it from {name}'s words. It is an early version and can be wrong. Nobody else sees it before you say yes.",
+      ),
     ),
     takeOut: 'Take this scene out',
     putBack: 'Put it back',

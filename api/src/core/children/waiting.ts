@@ -1,4 +1,5 @@
 import type { ChildId, CircleId, PersonId } from '@anvaya/shared'
+import { holdBeside, holdChildren } from '../../access/in-line'
 import { isAllowedIn, isKnownIn, whoKnows } from '../../access/children-here'
 import type { Named } from '../../access/children-here'
 import { tellNew } from '../../access/sight'
@@ -164,8 +165,8 @@ export async function askAdmins({ db, now, tellDoubt }: WaitingNeeds): Promise<v
   for (const place of silent) {
     await db.transaction(async (tx) => {
       // As everybody holds them who changes where a child may be. A yes may have come meanwhile.
-      await tx.query('select 1 from circle where id = $1 for share', [place.circleId])
-      const child = await tx.query('select 1 from child where id = $1 for update', [place.childId])
+      await holdBeside(tx, [place.circleId], 'share')
+      const child = await holdChildren(tx, 'id = $1', [place.childId])
       if (child.length > 0 && !(await settle(tx, place))) await waitForAdmin(tx, place)
     })
   }

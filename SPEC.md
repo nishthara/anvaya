@@ -728,7 +728,7 @@ Sarvam's product list has no image or video generation. Sarvam directs the scene
 
 A person is separate from a login, so Appa can exist before he joins. Link and invitation tokens are stored only as fingerprints made with our own secret, so after a new `LINK_SECRET` none works that was sent before. So are recovery codes and what a phone is asked to sign. Of a passkey, only the public half is kept. Passwords are handled by Supabase, never by Anvaya.
 
-When a change has to wait five seconds for somebody else's, it ends as if it had never begun, and whoever made it is asked to try again.
+When a change has to wait too long for somebody else's, it ends as if it had never begun, and whoever made it is asked to try again.
 
 ## Technology
 
@@ -818,4 +818,4 @@ WhatsApp integration, phone apps, AI-generated images or video, live call record
 - How well Sarvam copies an older person's voice from 15 seconds. It is in beta.
 - The tales on the shelf, in English and Hindi, must be checked by a family before real families hear them. More languages too.
 - Whether a 5-minute recording streams within Cloudflare's free limits.
-- Tamil wording needs a check by a fluent speaker.
+- Tamil wording needs a check by a fluent speaker. Since 26 December 2026 the app is offered in a Tamil that nobody has read, and every page in it says "Translated by AI". Help, consent, privacy, reporting and what is said about children stay English in it, and so does the page behind a private link.

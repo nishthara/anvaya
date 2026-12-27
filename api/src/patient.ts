@@ -1,3 +1,4 @@
+import { noTransaction } from './access/sight'
 import type { DatabasePort } from './integrations/ports'
 
 /** How Postgres says that somebody else held for too long what this needed. Nothing of the try is kept then. */
@@ -10,10 +11,10 @@ const MOST_TRIES = 8
  * paid for: giving up on keeping it would mean paying twice. What is done in a transaction may only ask the database.
  */
 export function patient(db: DatabasePort): DatabasePort {
-  return {
+  return noTransaction({
     query: (sql, params) => again(() => db.query(sql, params)),
     transaction: (work) => again(() => db.transaction(work)),
-  }
+  })
 }
 
 async function again<T>(ask: () => Promise<T>): Promise<T> {

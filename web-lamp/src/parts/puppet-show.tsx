@@ -1,7 +1,7 @@
 import type { PersonId, Turn } from '@anvaya/shared'
 import { useShow } from '../../../web/src/flows'
 import type { GatheringPage, Part, ShowPage, Watching } from '../../../web/src/flows'
-import { useWords } from '../copy'
+import { useLanguage, useWords } from '../copy'
 import { Stage, StageOf } from './show'
 import { Sure } from './sure'
 
@@ -72,7 +72,8 @@ function Trouble({ page: { trouble } }: Pick<Props, 'page'>) {
 
 /** Every scene with the words it stands for. */
 export function ChooseShow({ page, flow, name }: Props & { name?: string }) {
-  const { puppets: words } = useWords()
+  const [{ words: copy, langs }] = useLanguage()
+  const words = copy.puppets
   const { is, mayApprove, isBusy } = page
   return (
     <details className="fold wide">
@@ -83,7 +84,9 @@ export function ChooseShow({ page, flow, name }: Props & { name?: string }) {
             {words.shown}
           </p>
         ) : (
-          <p className="soft">{name === undefined ? words.early : words.byAi({ name })}</p>
+          <p className="soft" lang={name === undefined ? langs.puppets.early : langs.puppets.byAi}>
+            {name === undefined ? words.early : words.byAi({ name })}
+          </p>
         )}
         <Scenes page={page} flow={flow} />
         <Trouble page={page} />

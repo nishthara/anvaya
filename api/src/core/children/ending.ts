@@ -1,4 +1,5 @@
 import type { ChildId, CircleId, PersonId } from '@anvaya/shared'
+import { holdChildren } from '../../access/in-line'
 import { isAllowedInAll, isUnanswered, KEEPS_PLACE, whoKnows } from '../../access/children-here'
 import { startAnew } from '../../access/sight'
 import type { DatabasePort } from '../../integrations/ports'
@@ -84,7 +85,7 @@ const IS_NAMED_THERE = `child.id in (select child_id from child_circle where cir
  * for it, so nothing of the circle may be held before this. The circle itself is locked already.
  */
 export function holdChildrenOf(tx: DatabasePort, circleId: CircleId): Promise<{ id: ChildId }[]> {
-  return tx.query<{ id: ChildId }>(`select id from child where ${IS_NAMED_THERE} order by id for update`, [[circleId]])
+  return holdChildren(tx, IS_NAMED_THERE, [[circleId]])
 }
 
 /**
@@ -96,15 +97,14 @@ export async function holdBeforeTheyGo(
   tx: DatabasePort,
   { circleIds, parent }: { circleIds: CircleId[]; parent: PersonId | null },
 ): Promise<void> {
-  await tx.query(
-    `select 1 from child
-      where circle_id = any($1::uuid[]) or ${IS_NAMED_THERE}
+  await holdChildren(
+    tx,
+    `circle_id = any($1::uuid[]) or ${IS_NAMED_THERE}
          or id in (select child_id from guardian where person_id = $2 and agreed_at is not null
                    union select child_id from whose_child where circle_id = any($1::uuid[])
                    union select child_id from child_known where circle_id = any($1::uuid[])
                    union select child_id from child_asked where circle_id = any($1::uuid[])
-                   union select child_id from child_doubt where circle_id = any($1::uuid[]))
-      order by id for update`,
+                   union select child_id from child_doubt where circle_id = any($1::uuid[]))`,
     [circleIds, parent],
   )
 }

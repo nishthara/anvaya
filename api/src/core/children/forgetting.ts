@@ -1,10 +1,14 @@
 import type { ChildId, CircleId, PersonId } from '@anvaya/shared'
+import { holdChildren } from '../../access/in-line'
 import { allowedCircles, IS_HEARD, isAllowedIn, isHiddenFrom, whoKnows } from '../../access/children-here'
 import { peopleWhoSee, startAnew, tellNew } from '../../access/sight'
 import type { Seen } from '../../access/sight'
 import type { DatabasePort } from '../../integrations/ports'
 import { endWithoutParents, takeBackYes } from './ending'
 import { keepFromWhoIsNew } from './showing'
+
+/** As SQL over `child`: they are its parent. */
+const IS_THEIRS = 'id in (select child_id from guardian where person_id = $1 and agreed_at is not null)'
 
 interface Going {
   person: PersonId
@@ -88,11 +92,7 @@ async function whoKnowsAnywhere(tx: DatabasePort, childId: ChildId): Promise<Per
  * shelves they filled. They stay a parent: the profile belongs to its parents, and never to a circle.
  */
 export async function takeChildrenAlong(tx: DatabasePort, circleId: CircleId, going: Going): Promise<void> {
-  const theirs = await tx.query<{ id: ChildId }>(
-    `select id from child where id in (select child_id from guardian where person_id = $1 and agreed_at is not null)
-      order by id for update`,
-    [going.person],
-  )
+  const theirs = await holdChildren(tx, IS_THEIRS, [going.person])
   for (const { id: childId } of theirs) {
     await takeBackYes(tx, { childId, circleId, now: going.now }, going.person)
     await endWithoutParents(tx, childId, going.now)
@@ -111,11 +111,7 @@ export async function emptyShelves(tx: DatabasePort, circleId: CircleId, putBy: 
 
 /** When they close their account. After that, none of their phones is signed in as anybody. */
 export async function forgetEveryChildOf(tx: DatabasePort, going: Going): Promise<void> {
-  const theirs = await tx.query<{ id: ChildId }>(
-    `select id from child where id in (select child_id from guardian where person_id = $1 and agreed_at is not null)
-      order by id for update`,
-    [going.person],
-  )
+  const theirs = await holdChildren(tx, IS_THEIRS, [going.person])
   // Only once they are held: the other may just have stepped back.
   const shared = await tx.query<{ id: ChildId }>(
     `select distinct child_id as id from guardian where child_id = any($1::uuid[]) and person_id <> $2 and agreed_at is not null`,
