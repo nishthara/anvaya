@@ -219,15 +219,15 @@ The next flow, "A family begins", opens an account, starts a circle, and invites
 
 The page of a circle, at `/circles/:circleId`, and what is on it, at `/posts/:postId`, `/letters/:letterId`, `/memories/:memoryId` and `/threads/:threadId`:
 
-| Step             | On what                                                                                             |
-| ---------------- | --------------------------------------------------------------------------------------------------- |
-| `circle.card`    | What opens one thing on the timeline, on each of them                                               |
-| `circle.older`   | What shows what came before. Only while there is something                                          |
-| `circle.picture` | Optional. The first picture of a post, on its card                                                  |
-| `thing.words`    | The words of a post or letter, on its own page. Left out when there are none                        |
-| `thing.play`     | Playing a voice in it, on each                                                                      |
-| `thing.file`     | A picture or film in it that can be seen, on each                                                   |
-| `thing.show-it`  | Somebody else changed it while it was open. The old one is gone at once, and this shows the new one |
+| Step             | On what                                                                                                       |
+| ---------------- | ------------------------------------------------------------------------------------------------------------- |
+| `circle.card`    | What opens one thing on the timeline, on each of them                                                         |
+| `circle.older`   | What shows what came before. Only while there is something                                                    |
+| `circle.picture` | Optional. The first picture of a post, on its card                                                            |
+| `thing.words`    | The words of a post or letter, on its own page. Left out when there are none                                  |
+| `thing.play`     | Playing a voice in it, on each                                                                                |
+| `thing.file`     | A picture or film in it that can be seen, on each                                                             |
+| `thing.show-it`  | Optional. Somebody else changed it while it was open. The old one is gone at once, and this shows the new one |
 
 A question that gathers the family, at `/threads/:threadId`, for each of its threads. The `listen.*` steps are on it too, `listen.play` first on the story itself, and `listen.ask-next` is asking one more thing, or a new story for whoever didn't ask:
 

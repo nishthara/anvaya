@@ -216,7 +216,12 @@ svg {
   display: flex;
   flex-direction: column;
   gap: 22px;
-  min-height: 56px;
+  min-height: 4.75rem;
+}
+/* However far down somebody was in it. */
+.stays-in-sight {
+  position: sticky;
+  top: 16px;
 }
 .held-title {
   display: block;

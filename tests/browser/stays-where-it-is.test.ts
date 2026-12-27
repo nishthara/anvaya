@@ -27,6 +27,13 @@ const says = () => played().other.tab.run('document.body.innerText')
 const moved = () => movesIn(played().other.tab)
 const opens = (path: string) => played().other.open(played().origin + path)
 
+/** Whether the button for the new one is whole in sight where she is, without scrolling, and inside the place of the old one. */
+const SHOWS_IT = `(() => {
+  const button = document.querySelector('[data-step="thing.show-it"]')
+  const [one, place] = [button, button.closest('.held')].map((box) => box.getBoundingClientRect())
+  return [one.top >= 0 && one.bottom <= innerHeight, one.bottom <= place.bottom + 1, scrollY > 1000]
+})()`
+
 /** A real picture, taller than it is wide, as most from a phone. */
 async function takesAPicture(): Promise<string> {
   const made = await played().arjun.tab.run(`(() => {
@@ -65,6 +72,30 @@ it('nothing below a post moves when its picture comes, nor when Arjun changes it
   expect(await says()).toContain('Changed since')
 }, 120_000)
 
+it('Paati is far down in a long post when Arjun changes it, and sees that at once, also with large letters', async () => {
+  const { other: paati, told } = played()
+  const { call, circle } = family
+  const long = (what: string) => Array.from({ length: 60 }, () => what).join('\n\n')
+  const { id: postId } = must(await createPost(call, { circleIds: [circle.id], text: long('It rained on the way') }))
+  await opens(`/posts/${postId}`)
+  await expect.poll(says, WAITS).toContain('It rained')
+  await paati.tab.run('window.scrollTo(0, document.body.scrollHeight / 2)')
+  // Long enough after her scrolling.
+  await new Promise((done) => setTimeout(done, 1000))
+  must(await changePost(call, postId, { text: long('And then the sun came') }))
+  await expect.poll(says, WAITS).toContain('This has changed')
+  expect(await paati.tab.run(SHOWS_IT)).toEqual([true, true, true])
+  expect(await moved()).toEqual([])
+  await told('Kamala', 'sees far down that it has changed')
+  await paati.needsLetters(24)
+  await paati.holds(360, 640)
+  expect(await paati.tab.run(SHOWS_IT)).toEqual([true, true, true])
+  await paati.needsLetters(16)
+  await paati.holds(390, 844)
+  await paati.taps('thing.show-it')
+  await expect.poll(says).toContain('the sun came')
+}, 120_000)
+
 it('nothing below a memory moves when Arjun changes it, and not when it had next to nothing in it', async () => {
   const { other: paati } = played()
   const { call, circle } = family
@@ -77,6 +108,11 @@ it('nothing below a memory moves when Arjun changes it, and not when it had next
   must(await changeMemory(call, id, { title, text: 'We swam until noon', happened: { year: 1962 }, things }))
   await expect.poll(says, WAITS).toMatch(/This has changed|until noon/u)
   expect(await moved()).toEqual([])
+  await paati.holds(360, 640)
+  await paati.needsLetters(24)
+  expect(await paati.tab.run(SHOWS_IT)).toEqual([true, true, false])
+  await paati.needsLetters(16)
+  await paati.holds(390, 844)
   await paati.taps('thing.show-it')
   await paati.sees('thing.file')
   expect(await says()).toContain('until noon')
@@ -95,12 +131,21 @@ it('nothing on the page of a circle moves when Paati comes back to a card, nor w
   await expect.poll(() => paati.isThere('report.circle'), WAITS).toBe(true)
   expect(await moved()).toEqual([])
 
-  await opens(`/circles/${circle.id}`)
-  await paati.sees('circle.person')
+  // Also on a small phone, where a name has less room.
   const appa = circle.members.find(({ joined }) => !joined)?.id ?? ''
-  must(await call('changeMember', { circleId: circle.id, personId: appa, name: 'Raman Subramaniam' }))
-  await expect.poll(says, WAITS).toContain('Subramaniam')
-  expect(await moved()).toEqual([])
+  for (const [width, name] of [
+    [390, 'Raman Subramaniam'],
+    [360, 'Raman Venkataraman'],
+  ] as const) {
+    must(await call('changeMember', { circleId: circle.id, personId: appa, name: 'Raman' }))
+    await paati.holds(width, 700)
+    await opens(`/circles/${circle.id}`)
+    await paati.sees('circle.person')
+    must(await call('changeMember', { circleId: circle.id, personId: appa, name }))
+    await expect.poll(says, WAITS).toContain(name)
+    expect(await moved()).toEqual([])
+  }
+  await paati.holds(390, 844)
 }, 120_000)
 
 it('"Leave this circle" stays where it is when Paati may run the circle meanwhile', async () => {
