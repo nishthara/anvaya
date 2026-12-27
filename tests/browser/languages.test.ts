@@ -20,6 +20,7 @@ async function opens(design: string) {
   await person.sees('sign-up.name')
   /** What is tapped to get there: the globe, and then the language. */
   const chooses = async (tag: string) => {
+    await person.taps('language.open')
     await person.sees('language.choose')
     await tab.run(`document.querySelector('[data-step="language.choose"][lang="${tag}"]').click()`)
   }
@@ -30,11 +31,13 @@ describe.each(['web-grey', 'web-lamp'])('%s, in Tamil, which AI translated and n
   it('can be chosen by everybody, says who translated it, and goes back to English', async () => {
     const { person, tab, title, chooses } = await opens(design)
     const english = await title()
-    await person.taps('language.open')
     await chooses('ta-IN')
     await expect.poll(title, { timeout: 10_000 }).toMatch(/\p{Script=Tamil}/u)
+    // The title takes the focus with its new words, and that closes the list.
+    await person.taps('language.open')
     const { sentences } = (await import('../../web-grey/src/copy/languages/ta-IN.json')).default.byAi
     expect(await tab.run(OPEN_LIST)).toContain(sentences['language.byAi'].to)
+    await person.taps('language.open')
     await chooses('en-IN')
     await expect.poll(title, { timeout: 10_000 }).toBe(english)
   }, 90_000)

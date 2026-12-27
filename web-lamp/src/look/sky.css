@@ -193,6 +193,10 @@
 .first .shout {
   --shout: min(13.4cqi, 6.5rem, 12svh);
 }
+/* In our other languages a single word can be as long as the whole line. */
+.first .shout:not(:lang(en)) {
+  --shout: min(9.2cqi, 5rem, 10svh);
+}
 .first .stack {
   position: relative;
   margin-top: -6px;

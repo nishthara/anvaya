@@ -1,6 +1,6 @@
 import { expect, it } from 'vitest'
 import { ask, must, QUESTION } from '../support/people'
-import { arjunAndPaati } from './support/family'
+import { arjunAndPaati, fitsLargeLetters } from './support/family'
 import { playsWithTwoPhones } from './support/two-phones'
 
 const played = playsWithTwoPhones('labels')
@@ -11,6 +11,19 @@ const LABELS = `['delete.name', 'delete.password'].map((step) => {
   const label = document.querySelector('[data-step="' + step + '"]').closest('label').querySelector('span')
   return label.closest('[lang]').lang
 })`
+
+it('The first page fits a small phone in Tamil, whose words are longer', async () => {
+  const { origin, other } = played()
+  await other.open(`${origin}/`)
+  // Its title takes the focus once the page is there, and that closes the list.
+  await other.sees('sign-in.go')
+  await other.taps('language.open')
+  await other.sees('language.choose')
+  await other.tab.run(TAMIL)
+  await expect.poll(() => other.tab.run('document.documentElement.lang'), { timeout: 10_000 }).toMatch(/^ta/)
+  await other.sees('sign-in.go')
+  await fitsLargeLetters(other)
+}, 60_000)
 
 it('A label that only a person translates says that it is English, on a page in Tamil', async () => {
   const play = played()
