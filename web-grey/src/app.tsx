@@ -4,6 +4,7 @@ import type { ReactNode } from 'react'
 import { isAnybodys, useChildsPhone, useWhoIsHere } from '../../web/src/flows'
 import type { CanBePutIn } from '../../web/src/flows'
 import { useLanguage } from './copy'
+import { NeedHelp } from './parts/help'
 import { NothingHere } from './parts/nothing-here'
 import { useAddress } from './router'
 import { AdminScreen } from './screens/admin'
@@ -84,8 +85,22 @@ export function App() {
   const [{ isReady }] = useLanguage()
   const isAChilds = useChildsPhone()
   // Or English is there for a moment, before the words of another language.
-  if (!isReady) return null
-  return isAChilds ? <ChildViewScreen /> : <TheirPlace />
+  const page = isReady && (isAChilds ? <ChildViewScreen /> : <TheirPlace />)
+  return (
+    <>
+      {!isAChilds && <WhomToCall />}
+      {page}
+    </>
+  )
+}
+
+/**
+ * Above every page and not in it, so that it is there before anything has loaded, stays in its place, and stays open while
+ * the page below is drawn anew. On another page it is closed again.
+ */
+function WhomToCall() {
+  const { pathname } = new URL(useAddress(), window.location.origin)
+  return <NeedHelp key={pathname} />
 }
 
 /** What somebody typed into a page goes with them. */
