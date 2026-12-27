@@ -9,7 +9,7 @@ import type {
   StoryAloudTrouble,
   useGathering,
 } from '../../../web/src/flows'
-import { useLanguage } from '../copy'
+import { useLanguage, useWords } from '../copy'
 import { ReadAloud } from './read-aloud'
 
 export type StoriesAloud = ReturnType<typeof useStoriesAloud>
@@ -97,7 +97,7 @@ interface OpenedProps extends Pick<GatheringPage, 'me' | 'members'> {
 }
 
 function Opened({ story, members, me, aloud: [state, flow] }: OpenedProps) {
-  const [{ words: copy, langs }] = useLanguage()
+  const copy = useWords()
   if (state.show === 'loading') return <p role="status">{copy.aloud.going}</p>
   if (state.show !== 'ready') return <Trouble why={state.show === 'gone' ? 'not_found' : state.show} />
   const page = state.data
@@ -120,13 +120,19 @@ function Opened({ story, members, me, aloud: [state, flow] }: OpenedProps) {
         </ul>
       )}
       <Offers story={story} items={items} page={page} flow={flow} />
-      {isAbout && doing.is === 'asked' && doing.inStandard && (
-        <p role="status" className="card" lang={langs.aloud.inStandard}>
-          {copy.aloud.inStandard}
-        </p>
-      )}
-      <Trouble why={isAbout && doing.is === 'refused' ? doing.why : null} />
+      {isAbout && <WhatCameOfIt doing={doing} />}
     </>
+  )
+}
+
+function WhatCameOfIt({ doing }: Pick<StoriesAloudPage, 'doing'>) {
+  const [{ words: copy, langs }] = useLanguage()
+  if (doing.is === 'refused') return <Trouble why={doing.why} />
+  if (doing.is !== 'asked' || !doing.inStandard) return null
+  return (
+    <p role="status" className="card" lang={langs.aloud.inStandard}>
+      {copy.aloud.inStandard}
+    </p>
   )
 }
 
@@ -174,15 +180,11 @@ function Offers({ story, items, page: { hasLent, doing }, flow }: OffersProps) {
   )
 }
 
-function Trouble({ why }: { why: StoryAloudTrouble | null }) {
+function Trouble({ why }: { why: StoryAloudTrouble }) {
   const [{ words: copy, langs }] = useLanguage()
   return (
-    <p
-      role="alert"
-      lang={why ? langs.aloud.here.trouble[why] : undefined}
-      data-step={why ? 'story.trouble' : undefined}
-    >
-      {why && copy.aloud.here.trouble[why]}
+    <p role="alert" lang={langs.aloud.here.trouble[why]} data-step="story.trouble">
+      {copy.aloud.here.trouble[why]}
     </p>
   )
 }

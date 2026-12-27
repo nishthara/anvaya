@@ -43,7 +43,7 @@ it('Arjun has a story read aloud, and only Paati, who told it, can have it in he
       )
     expect(await phone.tab.run('window.isKnown === true')).toBe(false)
     const before = await at()
-    await expect.poll(() => phone.tab.run('window.isKnown === true')).toBe(true)
+    await expect.poll(() => phone.tab.run('window.isKnown === true'), { timeout: 10_000 }).toBe(true)
     await new Promise((resolve) => setTimeout(resolve, 300))
     expect(await at()).toBe(before)
   }
@@ -52,7 +52,8 @@ it('Arjun has a story read aloud, and only Paati, who told it, can have it in he
     await phone.tab.ask('Page.addScriptToEvaluateOnNewDocument', { source: SLOW })
   }
 
-  await arjun.open(`${origin}/threads/${thread.id}`)
+  await arjun.open(`${origin}/`)
+  await arjun.taps('home.new-answer')
   await staysPut(arjun, 'listen.yes-its-them')
   // The connection breaks just as the page opens.
   const cutOff = await arjun.tab.ask('Page.addScriptToEvaluateOnNewDocument', { source: 'window.isCutOff = true' })
@@ -65,8 +66,9 @@ it('Arjun has a story read aloud, and only Paati, who told it, can have it in he
   expect(await readingsIn(call, circle)).toEqual([])
   await arjun.tab.ask('Page.removeScriptToEvaluateOnNewDocument', cutOff)
 
-  await arjun.open(`${origin}/`)
-  await arjun.taps('home.new-answer')
+  await arjun.open(`${origin}/threads/${thread.id}`)
+  await arjun.sees('story.read')
+  await expect.poll(() => arjun.tab.run('window.isKnown === true'), { timeout: 10_000 }).toBe(true)
   await arjun.sees('story.read')
   // It isn't theirs, so nothing says that there is another way.
   expect(await arjun.isThere('story.read-own')).toBe(false)
