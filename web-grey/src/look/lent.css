@@ -1,4 +1,12 @@
 /* ONE'S OWN TIME, AND LENT VOICES */
+/* Stands there already, and can be tapped in a moment. */
+.big.quiet.in-a-moment {
+  color: var(--soft);
+}
+/* Takes its room, and nobody can see or tap it. */
+.only-room {
+  visibility: hidden;
+}
 /* What a button may say later has its place from the start, on one line or two, in any language and size of letters. */
 .keeps-room > *,
 .keeps-room::after {
