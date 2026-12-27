@@ -19,7 +19,8 @@ interface CaptionsProps {
 /** Folded for what was added, so that nobody has to read a whole family to reach the end. */
 export function Captions({ isMain, ...rest }: CaptionsProps) {
   const copy = useWords()
-  if (isMain) return <Lines {...rest} />
+  const [isLate] = useState(rest.words.is === 'waiting')
+  if (isMain) return isLate ? <LateLines {...rest} /> : <Lines {...rest} />
   return (
     <details className="help">
       <summary>{copy.gathering.words}</summary>
@@ -31,6 +32,29 @@ export function Captions({ isMain, ...rest }: CaptionsProps) {
 }
 
 type LinesProps = Omit<CaptionsProps, 'isMain'>
+
+/** They come while somebody reads the page, so they wait behind a line that has its place already. */
+function LateLines(props: LinesProps) {
+  const copy = useWords()
+  const { words } = props
+  const isReady = words.is === 'ready'
+  return (
+    <div className="one-place">
+      <p role="status" className="soft one-place" data-step={isReady ? undefined : 'listen.words'}>
+        {Object.entries(copy.listen.words).map(([is, said]) => (
+          <span key={is} className={is === words.is ? undefined : 'only-room'}>
+            {said}
+          </span>
+        ))}
+      </p>
+      <details className={`help ${isReady ? '' : 'only-room'}`} data-step={isReady ? 'listen.words' : undefined}>
+        <summary data-step="listen.open-words">{copy.gathering.words}</summary>
+        {isReady && <Lines {...props} />}
+      </details>
+    </div>
+  )
+}
+
 function Lines({ words, ...rest }: LinesProps) {
   const copy = useWords()
   if (words.is !== 'ready') {
