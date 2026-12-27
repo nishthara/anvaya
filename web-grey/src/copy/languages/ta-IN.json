@@ -41,12 +41,12 @@
       },
       "answer.readAloud": {
         "en": "Hear it read by AI",
-        "to": "AI வாசிப்பதைப் கேளுங்கள்",
+        "to": "AI வாசிப்பதைக் கேளுங்கள்",
         "unread": true
       },
       "answer.byAi": {
         "en": "Written or read by AI",
-        "to": "எழுத்து வடிவிலோ அல்லது AI வாசிப்பிலோ",
+        "to": "AI எழுதியது அல்லது வாசித்தது",
         "unread": true
       },
       "answer.onlySpoken": {
