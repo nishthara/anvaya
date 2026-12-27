@@ -1,6 +1,14 @@
-import type { CircleId, ReadingId, TurnId } from '@anvaya/shared'
+import type { CircleId, ReadingId } from '@anvaya/shared'
+import { useState } from 'react'
 import { readableOf, useStoriesAloud } from '../../../web/src/flows'
-import type { GatheringPage, Part, ReadableStory, StoriesAloudPage, useGathering } from '../../../web/src/flows'
+import type {
+  GatheringPage,
+  Part,
+  ReadableStory,
+  StoriesAloudPage,
+  StoryAloudTrouble,
+  useGathering,
+} from '../../../web/src/flows'
 import { useLanguage } from '../copy'
 import { ReadAloud } from './read-aloud'
 
@@ -38,18 +46,66 @@ interface StoryAloudProps {
   aloud: StoriesAloud
 }
 
-/** A story read by AI: what there is, and having it read. It costs money, so nothing is asked for without a tap. */
-export function StoryAloud({ part, page: { me, members }, aloud: [state, flow] }: StoryAloudProps) {
+/**
+ * Having a story read by AI. The button is there from the start and stays where it is, whatever we hear later, so nothing
+ * moves under a finger. The rest opens below it after a tap. It costs money, so nothing is asked for without one.
+ */
+export function StoryAloud({ part, page: { me, members }, aloud }: StoryAloudProps) {
   const [{ words: copy, langs }] = useLanguage()
-  if (state.show !== 'ready' || !part.story) return null
-  const turnId = part.story.id
-  const page = state.data
-  const items = page.readings.filter(({ reading: { what } }) => what.kind === 'story' && what.turnId === turnId)
-  const readable = readableOf(part, members, me.id)
-  if (items.length === 0 && !readable) return null
-  const { doing } = page
+  const [isOpen, setIsOpen] = useState(false)
+  const story = readableOf(part, members, me.id)
+  if (!story) return null
+  const [state, flow] = aloud
+  const isCutOff = state.show === 'offline' || state.show === 'failed'
+  const tap = () => {
+    if (isCutOff) {
+      setIsOpen(true)
+      void flow.open()
+      return
+    }
+    setIsOpen(!isOpen)
+    if (isOpen) flow.quiet()
+    // With only one way to have it read, that is what they asked for.
+    else if (state.show === 'ready' && hasOneWay(state.data, story)) void flow.ask(story, 'standard')
+  }
+  const { read } = copy.aloud.here
   return (
     <section className="col" data-step="story.aloud">
+      <button
+        className="big quiet"
+        aria-expanded={isOpen}
+        onClick={tap}
+        lang={langs.aloud.here.read}
+        data-step="story.read"
+      >
+        {isCutOff ? `${read} · ${copy.tryAgain}` : read}
+      </button>
+      {isOpen && <Opened story={story} members={members} me={me} aloud={aloud} />}
+    </section>
+  )
+}
+
+const itemsOf = ({ readings }: StoriesAloudPage, { turnId }: ReadableStory) =>
+  readings.filter(({ reading: { what } }) => what.kind === 'story' && what.turnId === turnId)
+
+const hasOneWay = (page: StoriesAloudPage, story: ReadableStory) =>
+  itemsOf(page, story).length === 0 && !(story.isMine && page.hasLent)
+
+interface OpenedProps extends Pick<GatheringPage, 'me' | 'members'> {
+  story: ReadableStory
+  aloud: StoriesAloud
+}
+
+function Opened({ story, members, me, aloud: [state, flow] }: OpenedProps) {
+  const [{ words: copy, langs }] = useLanguage()
+  if (state.show === 'loading') return <p role="status">{copy.aloud.going}</p>
+  if (state.show !== 'ready') return <Trouble why={state.show === 'gone' ? 'not_found' : state.show} />
+  const page = state.data
+  const { doing } = page
+  const items = itemsOf(page, story)
+  const isAbout = 'turnId' in doing && doing.turnId === story.turnId
+  return (
+    <>
       {items.length > 0 && (
         <ul className="col">
           {items.map((item) => (
@@ -63,14 +119,14 @@ export function StoryAloud({ part, page: { me, members }, aloud: [state, flow] }
           ))}
         </ul>
       )}
-      {readable && <Offers story={readable} items={items} page={page} flow={flow} />}
-      {doing.is === 'asked' && doing.turnId === turnId && doing.inStandard && (
+      <Offers story={story} items={items} page={page} flow={flow} />
+      {isAbout && doing.is === 'asked' && doing.inStandard && (
         <p role="status" className="card" lang={langs.aloud.inStandard}>
           {copy.aloud.inStandard}
         </p>
       )}
-      <Trouble doing={doing} turnId={turnId} />
-    </section>
+      <Trouble why={isAbout && doing.is === 'refused' ? doing.why : null} />
+    </>
   )
 }
 
@@ -87,7 +143,7 @@ function Offers({ story, items, page: { hasLent, doing }, flow }: OffersProps) {
   const isThere = (kind: 'standard' | 'copied') =>
     items.some(({ reading: { voice, status } }) => voice.kind === kind && status !== 'failed')
   const isWorking = doing.is === 'working'
-  const { read, own, ownText } = copy.aloud.here
+  const { standard, own, ownText } = copy.aloud.here
   return (
     <>
       {!isThere('standard') && (
@@ -95,10 +151,10 @@ function Offers({ story, items, page: { hasLent, doing }, flow }: OffersProps) {
           className="big quiet"
           disabled={isWorking}
           onClick={() => void flow.ask(story, 'standard')}
-          lang={langs.aloud.here.read}
-          data-step="story.read"
+          lang={langs.aloud.here.standard}
+          data-step="story.read-standard"
         >
-          {isWorking && doing.turnId === story.turnId ? copy.aloud.going : read}
+          {isWorking && doing.turnId === story.turnId ? copy.aloud.going : standard}
         </button>
       )}
       {story.isMine && hasLent && !isThere('copied') && (
@@ -118,11 +174,14 @@ function Offers({ story, items, page: { hasLent, doing }, flow }: OffersProps) {
   )
 }
 
-function Trouble({ doing, turnId }: { doing: StoriesAloudPage['doing']; turnId: TurnId }) {
+function Trouble({ why }: { why: StoryAloudTrouble | null }) {
   const [{ words: copy, langs }] = useLanguage()
-  const why = doing.is === 'refused' && doing.turnId === turnId ? doing.why : null
   return (
-    <p role="alert" lang={why ? langs.aloud.here.trouble[why] : undefined}>
+    <p
+      role="alert"
+      lang={why ? langs.aloud.here.trouble[why] : undefined}
+      data-step={why ? 'story.trouble' : undefined}
+    >
       {why && copy.aloud.here.trouble[why]}
     </p>
   )

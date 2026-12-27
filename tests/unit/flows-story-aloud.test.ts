@@ -98,6 +98,14 @@ it('still shows what was asked for here when the list doesn’t reach that far, 
   flow.close()
 })
 
+it('says beside its story when a reading couldn’t be deleted', async () => {
+  const { flow, page } = await open({ seeReadings: list(reading()), deleteReading: no('offline') })
+  await flow.remove(READ)
+  expect(page().doing).toEqual({ is: 'refused', turnId: 'story', why: 'offline' })
+  expect(page().readings).toHaveLength(1)
+  flow.close()
+})
+
 it('plays it, and is quiet at once when it is gone', async () => {
   const { flow, page, answers, sound } = await open({ seeReadings: list(reading()) })
   void flow.play(READ)

@@ -16,7 +16,7 @@ export type StoryAloudTrouble = PageTrouble | 'not_this_one'
 
 export type StoryAloudDoing =
   | { is: 'nothing' }
-  /** Without a `turnId`, it is about deleting a reading. */
+  /** `turnId` is the story it is about, also when a reading of it is deleted. Null when that was gone already. */
   | { is: 'working'; turnId: TurnId | null }
   /** `inStandard`: they wanted their own voice, and it isn't lent here any more. */
   | { is: 'asked'; turnId: TurnId; inStandard: boolean }
@@ -113,6 +113,12 @@ export function createStoriesAloud({ call, circleId, sound }: Needs): StoriesAlo
     return { show: 'ready', data: { readings, hasLent, doing: doing.now(), sound: player.now() } }
   })
 
+  function storyOf(readingId: ReadingId): TurnId | null {
+    const seen = page.now()
+    const one = seen.show === 'ready' ? seen.data.readings.find(({ reading }) => reading.id === readingId) : undefined
+    return one?.reading.what.kind === 'story' ? one.reading.what.turnId : null
+  }
+
   /** What is shown afterwards is what the backend has. */
   async function does<T>(turnId: TurnId | null, what: () => Promise<Result<T>>, done: (data: T) => StoryAloudDoing) {
     if (doing.now().is === 'working') return
@@ -150,7 +156,7 @@ export function createStoriesAloud({ call, circleId, sound }: Needs): StoriesAlo
     play: player.playReading,
     remove: (readingId) =>
       does(
-        null,
+        storyOf(readingId),
         () => call('deleteReading', { readingId }),
         () => {
           asked.delete(readingId)

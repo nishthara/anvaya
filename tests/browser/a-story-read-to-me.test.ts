@@ -8,6 +8,18 @@ import { playsWithTwoPhones } from './support/two-phones'
 const played = playsWithTwoPhones('read')
 /** A copy needs at least three seconds. */
 const talksLonger = () => new Promise((resolve) => setTimeout(resolve, 4500))
+/** There before the page is. What was read aloud is known long after the story is shown, if ever. */
+const SLOW = `{
+  const real = window.fetch
+  window.fetch = async (...asked) => {
+    const { pathname } = new URL(asked[0].url ?? asked[0], location.href)
+    if (window.isCutOff && pathname.includes('/readings')) throw new TypeError('No connection')
+    if (pathname.endsWith('/readings')) await new Promise((resolve) => setTimeout(resolve, 1500))
+    const answer = await real(...asked)
+    if (pathname.endsWith('/readings')) window.isKnown = true
+    return answer
+  }
+}`
 const STORY = 'It rained all night, and in the morning the mango tree was full of birds.'
 
 it('Arjun has a story read aloud, and only Paati, who told it, can have it in her own voice', async () => {
@@ -22,6 +34,38 @@ it('Arjun has a story read aloud, and only Paati, who told it, can have it in he
     phone.tab.run(`[...document.querySelectorAll('[data-step="aloud.made-voice"]')].map((one) => one.innerText).join()`)
   const playing = () => arjun.tab.run(`document.querySelector('[data-step="aloud.play"]').ariaLabel`)
 
+  /** Where the first button below it stands, before and after everything is known. */
+  const staysPut = async (phone: typeof arjun, below: string) => {
+    await phone.sees('story.read')
+    const at = () =>
+      phone.tab.run(
+        `Math.round(document.querySelector('[data-step="${below}"]').getBoundingClientRect().top + scrollY)`,
+      )
+    expect(await phone.tab.run('window.isKnown === true')).toBe(false)
+    const before = await at()
+    await expect.poll(() => phone.tab.run('window.isKnown === true')).toBe(true)
+    await new Promise((resolve) => setTimeout(resolve, 300))
+    expect(await at()).toBe(before)
+  }
+  for (const phone of [arjun, paati]) {
+    await phone.tab.ask('Page.enable')
+    await phone.tab.ask('Page.addScriptToEvaluateOnNewDocument', { source: SLOW })
+  }
+
+  await arjun.open(`${origin}/threads/${thread.id}`)
+  await staysPut(arjun, 'listen.yes-its-them')
+  // The connection breaks just as the page opens.
+  const cutOff = await arjun.tab.ask('Page.addScriptToEvaluateOnNewDocument', { source: 'window.isCutOff = true' })
+  await arjun.open(`${origin}/threads/${thread.id}`)
+  await expect.poll(() => arjun.says('story.read')).toContain('Try again')
+  await arjun.tab.run('window.isCutOff = false')
+  await arjun.taps('story.read')
+  await arjun.sees('story.read-standard')
+  expect(await arjun.says('story.read')).toBe('Read it to me')
+  expect(await readingsIn(call, circle)).toEqual([])
+  await arjun.tab.ask('Page.removeScriptToEvaluateOnNewDocument', cutOff)
+
+  await arjun.open(`${origin}/`)
   await arjun.taps('home.new-answer')
   await arjun.sees('story.read')
   // It isn't theirs, so nothing says that there is another way.
@@ -31,7 +75,7 @@ it('Arjun has a story read aloud, and only Paati, who told it, can have it in he
   await arjun.taps('story.read')
   await arjun.sees('aloud.play')
   expect(await labels(arjun)).toContain('Read by AI in a standard voice')
-  expect(await arjun.isThere('story.read')).toBe(false)
+  expect(await arjun.isThere('story.read-standard')).toBe(false)
   await arjun.taps('aloud.play')
   await expect.poll(playing).toBe('Stop')
   await arjun.sees('aloud.made-voice')
@@ -39,12 +83,22 @@ it('Arjun has a story read aloud, and only Paati, who told it, can have it in he
   await fitsLargeLetters(arjun)
   expect(await readingsIn(call, circle)).toHaveLength(1)
 
+  await arjun.tab.run('window.isCutOff = true')
+  await arjun.taps('aloud.delete')
+  await arjun.sees('story.trouble')
+  expect(await arjun.says('story.trouble')).toContain('No connection')
+  await arjun.tab.run('window.isCutOff = false')
+
   // Before the voice is lent, nothing offers it. What Arjun had read is there without paying again.
   await paati.open(`${origin}/`)
   await paati.taps('circle.open')
   await paati.taps('circle.card')
+  await paati.sees('story.read')
+  await staysPut(paati, 'turn.delete')
+  expect(await paati.isThere('aloud.play')).toBe(false)
+  await paati.taps('story.read')
   await paati.sees('aloud.play')
-  expect(await paati.isThere('story.read')).toBe(false)
+  expect(await paati.isThere('story.read-standard')).toBe(false)
   expect(await paati.isThere('story.read-own')).toBe(false)
   await paati.open(`${origin}/`)
   await paati.taps('me.open')
@@ -62,6 +116,7 @@ it('Arjun has a story read aloud, and only Paati, who told it, can have it in he
   await paati.open(`${origin}/`)
   await paati.taps('circle.open')
   await paati.taps('circle.card')
+  await paati.taps('story.read')
   await paati.sees('story.read-own')
   await told('Kamala', 'can have it in a copy of her voice')
   await fitsLargeLetters(paati)
