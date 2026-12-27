@@ -5,14 +5,15 @@ import { languagesIn } from '../../../web-grey/src/languages'
 
 interface LabelledProps {
   label: string
+  labelLang?: string | undefined
   hint?: string | undefined
   hintLang?: string | undefined
   children: ReactNode
 }
-function Labelled({ label, hint, hintLang, children }: LabelledProps) {
+function Labelled({ label, labelLang, hint, hintLang, children }: LabelledProps) {
   return (
     <label className="asked">
-      <span>{label}</span>
+      <span lang={labelLang}>{label}</span>
       {children}
       {hint && (
         <span className="small soft" lang={hintLang}>
@@ -50,15 +51,16 @@ export function Field({ label, hint, hintLang, change, step, ...rest }: FieldPro
 
 interface ChoiceProps<T extends string> {
   label: string
+  labelLang?: string | undefined
   value: T
   options: { value: T; name: string }[]
   change: (value: T) => void
   step?: string
 }
 
-export function Choice<T extends string>({ label, value, options, change, step }: ChoiceProps<T>) {
+export function Choice<T extends string>({ label, labelLang, value, options, change, step }: ChoiceProps<T>) {
   return (
-    <Labelled label={label}>
+    <Labelled label={label} labelLang={labelLang}>
       <select
         className="field"
         value={value}

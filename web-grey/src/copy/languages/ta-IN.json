@@ -859,11 +859,6 @@
         "to": "செல்லப் பெயர்",
         "unread": true
       },
-      "children.age": {
-        "en": "How old are they?",
-        "to": "அவர்களுக்கு வயது என்ன?",
-        "unread": true
-      },
       "children.ages.0-3": {
         "en": "Up to 3 years",
         "to": "3 வயது வரை",
@@ -1295,11 +1290,6 @@
         "to": "உங்கள் பக்கத்தைச் சேர்க்கவும்",
         "unread": true
       },
-      "gathering.addSideText": {
-        "en": "Everybody in the circle hears it.",
-        "to": "வட்டத்தில் உள்ள அனைவரும் இதைக் கேட்பார்கள்.",
-        "unread": true
-      },
       "gathering.askFurther": {
         "en": "Ask one more thing",
         "to": "இன்னொரு விஷயத்தைக் கேளுங்கள்",
@@ -1358,11 +1348,6 @@
       "side.title": {
         "en": "Add your side",
         "to": "உங்கள் பக்கத்தைச் சேர்க்கவும்",
-        "unread": true
-      },
-      "side.to": {
-        "en": "To the story that {name} told. Everybody in the circle hears it.",
-        "to": "{name} அவர்கள் சொன்ன கதைக்கு. வட்டத்தில் உள்ள அனைவரும் இதைக் கேட்பார்கள்.",
         "unread": true
       },
       "side.words": {
@@ -3465,11 +3450,6 @@
         "to": "நீங்கள் இங்கே யார்?",
         "unread": true
       },
-      "tag.text": {
-        "en": "Everybody in {circle} sees it beside your name, and nobody in another circle.",
-        "to": "{circle} குழுவில் உள்ள அனைவரும் இதை உங்கள் பெயருக்கு அருகில் காண்பார்கள், மற்ற குழுவில் உள்ளவர்களுக்கு இது தெரியாது.",
-        "unread": true
-      },
       "tag.is": {
         "en": "Now it says: {tag}",
         "to": "இப்போது இது இவ்வாறு உள்ளது: {tag}",
@@ -3503,11 +3483,6 @@
       "tag.theirs": {
         "en": "Who are they here? You can leave it out.",
         "to": "அவர்கள் இங்கே யார்? இதை நீங்கள் விட்டுவிடலாம்.",
-        "unread": true
-      },
-      "tag.theySay": {
-        "en": "Only they see it, and they decide whether it stays.",
-        "to": "அவர்கள் மட்டுமே இதைப் பார்ப்பார்கள், இது இருக்க வேண்டுமா என்று அவர்களே முடிவு செய்வார்கள்.",
         "unread": true
       },
       "tag.nobody": {
@@ -4542,11 +4517,6 @@
         "to": "உங்கள் கணக்கை நிரந்தரமாக மூட வேண்டுமா?",
         "unread": true
       },
-      "closeAccount.text": {
-        "en": "Everything you told, shared and recorded goes. Only a question that somebody has answered stays with their answer, also when you asked it aloud, but without your name. A circle with nobody else in it goes too. This can't be undone.",
-        "to": "நீங்கள் சொன்ன, பகிர்ந்த மற்றும் பதிவு செய்த அனைத்தும் நீக்கப்படும். யாராவது பதில் அளித்த கேள்வி மட்டும் அவர்களின் பதிலுடன் இருக்கும், நீங்கள் அதை வாய்மொழியாகக் கேட்டிருந்தாலும் உங்கள் பெயர் இல்லாமல் இருக்கும். வேறு யாரும் இல்லாத ஒரு வட்டம் மற்றும் நீக்கப்படும். இதை மாற்ற முடியாது.",
-        "unread": true
-      },
       "closeAccount.yes": {
         "en": "Yes, close it for good",
         "to": "ஆம், நிரந்தரமாக மூடுங்கள்",
@@ -4859,7 +4829,7 @@
       },
       "naming.about.open": {
         "en": "Correct the name or language of {name}",
-        "to": "{name} அவர்களின் பெயர் அல்லது மொழையைத் திருத்துங்கள்",
+        "to": "{name} அவர்களின் பெயர் அல்லது மொழியைத் திருத்துங்கள்",
         "unread": true
       },
       "naming.about.hasJoined": {
@@ -4945,11 +4915,6 @@
       "ourWords.keep": {
         "en": "Keep this word",
         "to": "இந்த வார்த்தையைச் சேமியுங்கள்",
-        "unread": true
-      },
-      "ourWords.everybody": {
-        "en": "Everybody in {circle} sees it among your words.",
-        "to": "{circle} குழுவில் உள்ள அனைவரும் இதை உங்கள் வார்த்தைகளில் காண்பார்கள்.",
         "unread": true
       },
       "ourWords.kept": {
@@ -5142,16 +5107,6 @@
         "to": "{name} அவர்களிடம் மட்டும் சொல்லுங்கள்",
         "unread": true
       },
-      "sayTo.only": {
-        "en": "Only {name} hears it.",
-        "to": "இதை {name} மட்டுமே கேட்பார்கள்.",
-        "unread": true
-      },
-      "sayTo.later": {
-        "en": "{name} can hear it after joining.",
-        "to": "{name} அவர்கள் இணைந்த பிறகு இதைக் கேட்கலாம்.",
-        "unread": true
-      },
       "sayTo.invite": {
         "en": "Invite {name}",
         "to": "{name} அவர்களை அழையுங்கள்",
@@ -5180,16 +5135,6 @@
       "sayTo.sending": {
         "en": "Sending…",
         "to": "அனுப்பப்படுகிறது…",
-        "unread": true
-      },
-      "sayTo.sent": {
-        "en": "Sent. Only {name} hears it.",
-        "to": "அனுப்பப்பட்டது. இதை {name} மட்டும் கேட்பார்கள்.",
-        "unread": true
-      },
-      "sayTo.kept": {
-        "en": "It is kept for {name}, who can hear it after joining. Nobody else can.",
-        "to": "இது {name} அவர்களுக்காக வைக்கப்பட்டுள்ளது, அவர்கள் இணைந்த பிறகு இதைக் கேட்கலாம். மற்றவர்களால் முடியாது.",
         "unread": true
       },
       "sayTo.back": {
@@ -5482,6 +5427,10 @@
         "en": "Your story is safe with us. It is longer than we can share for now, so your family can't hear it yet.",
         "to": null
       },
+      "children.age": {
+        "en": "How old are they?",
+        "to": null
+      },
       "children.trouble.guardian": {
         "en": "Say first that you are the parent or guardian.",
         "to": null
@@ -5592,6 +5541,14 @@
       },
       "thing.nothingForYou": {
         "en": "There is nothing here for you to open yet.",
+        "to": null
+      },
+      "gathering.addSideText": {
+        "en": "Everybody in the circle hears it.",
+        "to": null
+      },
+      "side.to": {
+        "en": "To the story that {name} told. Everybody in the circle hears it.",
         "to": null
       },
       "lend.text": {
@@ -5940,6 +5897,14 @@
       },
       "memory.forYou": {
         "en": "Only you will have it. If you want to share it later, you first see who would get it.",
+        "to": null
+      },
+      "tag.text": {
+        "en": "Everybody in {circle} sees it beside your name, and nobody in another circle.",
+        "to": null
+      },
+      "tag.theySay": {
+        "en": "Only they see it, and they decide whether it stays.",
         "to": null
       },
       "tag.trouble.without_children": {
@@ -8058,6 +8023,10 @@
         "en": "or",
         "to": null
       },
+      "closeAccount.text": {
+        "en": "Everything you told, shared and recorded goes. Only a question that somebody has answered stays with their answer, also when you asked it aloud, but without your name. A circle with nobody else in it goes too. This can't be undone.",
+        "to": null
+      },
       "closeAccount.child": {
         "en": "The page of a child whom only you look after goes too.",
         "to": null
@@ -8102,12 +8071,32 @@
         "en": "Once they have joined, only they can change it. Others see a new name as soon as it is checked.",
         "to": null
       },
+      "ourWords.everybody": {
+        "en": "Everybody in {circle} sees it among your words.",
+        "to": null
+      },
       "puppets.byAi": {
         "en": "AI made it from {name}'s words. It is an early version and can be wrong. Nobody else sees it before you say yes.",
         "to": null
       },
       "puppets.forShelf": {
         "en": "There is a puppet show for this story. Look at it first, and then {child} can see it too.",
+        "to": null
+      },
+      "sayTo.only": {
+        "en": "Only {name} hears it.",
+        "to": null
+      },
+      "sayTo.later": {
+        "en": "{name} can hear it after joining.",
+        "to": null
+      },
+      "sayTo.sent": {
+        "en": "Sent. Only {name} hears it.",
+        "to": null
+      },
+      "sayTo.kept": {
+        "en": "It is kept for {name}, who can hear it after joining. Nobody else can.",
         "to": null
       },
       "sayTo.trouble.being_checked": {

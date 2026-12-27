@@ -29,7 +29,9 @@ export const backAndGone = {
   closeAccount: {
     open: 'Close my account',
     title: 'Close your account for good?',
-    text: "Everything you told, shared and recorded goes. Only a question that somebody has answered stays with their answer, also when you asked it aloud, but without your name. A circle with nobody else in it goes too. This can't be undone.",
+    text: byPeople(
+      "Everything you told, shared and recorded goes. Only a question that somebody has answered stays with their answer, also when you asked it aloud, but without your name. A circle with nobody else in it goes too. This can't be undone.",
+    ),
     child: byPeople('The page of a child whom only you look after goes too.'),
     yes: 'Yes, close it for good',
     no: 'No, keep it',

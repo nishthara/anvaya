@@ -226,7 +226,7 @@ const askLink = (page: GatheringPage, more: Record<string, string>) =>
 
 /** What can come next. Only one of them is loud, and it keeps its room while their own story is hidden here. */
 function Next({ main, page }: { main: Part; page: GatheringPage }) {
-  const copy = useWords()
+  const [{ words: copy, langs }] = useLanguage()
   const { mayAddSide, mayAskFurther } = page
   if (!main.story && !mayAddSide) return null
   return (
@@ -236,7 +236,9 @@ function Next({ main, page }: { main: Part; page: GatheringPage }) {
           <Link to={`/threads/${main.thread.id}/side`} className="big" data-step="gathering.add-side">
             {copy.gathering.addSide}
           </Link>
-          <span className="small soft middle">{copy.gathering.addSideText}</span>
+          <span className="small soft middle" lang={langs.gathering.addSideText}>
+            {copy.gathering.addSideText}
+          </span>
         </div>
       )}
       {mayAskFurther && <AskFurther main={main} page={page} />}

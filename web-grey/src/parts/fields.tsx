@@ -54,15 +54,16 @@ export function Field({ label, labelLang, hint, hintLang, change, step, ...rest 
 
 interface ChoiceProps<T extends string> {
   label: string
+  labelLang?: string | undefined
   value: T
   options: { value: T; name: string }[]
   change: (value: T) => void
   step?: string
 }
 
-export function Choice<T extends string>({ label, value, options, change, step }: ChoiceProps<T>) {
+export function Choice<T extends string>({ label, labelLang, value, options, change, step }: ChoiceProps<T>) {
   return (
-    <Labelled label={label}>
+    <Labelled label={label} labelLang={labelLang}>
       <select
         className="field"
         value={value}

@@ -2,7 +2,7 @@ import type { CircleId } from '@anvaya/shared'
 import { useState } from 'react'
 import { useInvite } from '../../../web/src/flows'
 import type { InviteState, NotJoined } from '../../../web/src/flows'
-import { useWords } from '../copy'
+import { useLanguage, useWords } from '../copy'
 import { Field } from '../parts/fields'
 import { NewcomerForm } from '../parts/newcomer'
 import { NotNow, Page } from '../parts/page'
@@ -137,7 +137,7 @@ function Whom({ state, flow }: WhomProps) {
 }
 
 function SomebodyNew({ state: { circle, byEmail, sending, trouble }, flow }: WhomProps) {
-  const copy = useWords()
+  const [{ words: copy, langs }] = useLanguage()
   const [typed, setTyped] = useState(NO_TAG)
   const [email, setEmail] = useState('')
   const tag = tagFrom(typed)
@@ -151,7 +151,11 @@ function SomebodyNew({ state: { circle, byEmail, sending, trouble }, flow }: Who
     >
       {byEmail && <TheirEmail value={email} change={setEmail} />}
       <TagFields tag={typed} change={setTyped} label={copy.tag.theirs} others={circle.members} />
-      {tag && <p className="small soft">{copy.tag.theySay}</p>}
+      {tag && (
+        <p className="small soft" lang={langs.tag.theySay}>
+          {copy.tag.theySay}
+        </p>
+      )}
     </NewcomerForm>
   )
 }

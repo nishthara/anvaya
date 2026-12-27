@@ -20,7 +20,9 @@ export function MyTagScreen({ circleId }: { circleId: CircleId }) {
   const { circle, suggested, doing, trouble } = state.data
   return (
     <Page title={copy.tag.title} back={`/circles/${circleId}`} bar>
-      <p className="soft">{copy.tag.text({ circle: circle.name })}</p>
+      <p className="soft" lang={langs.tag.text}>
+        {copy.tag.text({ circle: circle.name })}
+      </p>
       {suggested ? <Suggested page={state.data} flow={flow} /> : <Mine page={state.data} flow={flow} />}
       <p role="alert" lang={trouble ? langs.tag.trouble[trouble] : undefined}>
         {trouble && copy.tag.trouble[trouble]}

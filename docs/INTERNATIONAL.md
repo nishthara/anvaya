@@ -17,7 +17,7 @@ People choose with the globe. English, Tamil, Hindi, Telugu, Kannada and Malayal
 - `checked`: a fluent reader has read all of it.
 - `offeredUnread`: the owners let people use it although nobody has read it yet. Under the globe it says "Translated by AI" on every page, in sight without opening anything, and the list says that nobody has checked it. Every `unread` stays. It is never written under `byPeople`, and a test refuses it there.
 
-`UNCHECKED_LANGUAGES=yes` shows the others too, and `no` leaves out what is unread. Both are for a film or a test, and never belong in what people use.
+`UNCHECKED_LANGUAGES=yes` shows the others too, and `no` leaves out what is unread. Both are for a film or a test, and never belong in what people use. The films of `integrate-it` build with `no`, unless it is set to something else.
 
 **Tamil is offered unread since 26 December 2026,** in the grey design and in the lamp, which share one file. Nobody has read it yet. What only people may translate is still English in it. A phone set to Tamil opens in Tamil the first time, and English is in the list of the globe.
 
@@ -29,6 +29,7 @@ People choose with the globe. English, Tamil, Hindi, Telugu, Kannada and Malayal
 - consent, also "May Anvaya write this down?" with its yes and no
 - what is checked for harm, and what is held
 - privacy, reporting, and what children may do
+- who sees or hears something, where somebody decides by it, and what goes for good with an account
 
 In `en.ts` they stand inside `byPeople(...)`. The script leaves them out, and the app shows no machine's words in their place. A test also looks for words such as "harm" or "agree" outside of it. It knows only those words, so whoever writes the copy has to think too.
 
