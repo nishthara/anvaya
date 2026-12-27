@@ -8,7 +8,7 @@ import { TALES } from '../../support/readings'
 import { realDatabase } from './database'
 import { createOutside } from './servers'
 import type { Outside, Server } from './servers'
-import { tellsWhenSlow } from './slow'
+import { empties, tellsWhenSlow } from './slow'
 import { endsAlone, stoppable } from './stopping'
 import { aFamily, CORE_WRITES, JOINING, UNDOINGS, WRITES } from './writes'
 import type { Family, People, Write } from './writes'
@@ -59,7 +59,7 @@ export function meetings(database = realDatabase()) {
     // Their names are still being looked at, and the tables are emptied next.
     await outside.settle()
   })
-  beforeEach(() => database().pool.query('truncate circle, post, memory, letter cascade'))
+  beforeEach(() => empties(database(), 'circle, post, memory, letter'))
   afterEach(async () => {
     await outside.settle()
     outside.problems.length = 0
