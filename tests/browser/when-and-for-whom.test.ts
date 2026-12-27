@@ -1,4 +1,5 @@
 import { expect, it } from 'vitest'
+import { addMember } from '../support/circles'
 import { createMemory } from '../support/memories'
 import { must } from '../support/people'
 import { createPost } from '../support/timelines'
@@ -13,12 +14,19 @@ it('Arjun sees only what nobody else sees, and shares with two circles at an hou
   const { arjun, other: paati, told, origin } = play
   const { call, circle, paati: paatiCall } = await arjunAndPaati(play)
   const cousins = must(await call('startCircle', { name: 'Cousins' }))
+  must(await addMember(call, cousins, { name: 'Suresh', callName: 'Suresh', language: 'en-IN' }))
   must(await createPost(call, { circleIds: [circle.id], text: 'Mangoes for everybody' }))
   must(await createPost(call, { circleIds: [], text: 'A hard day' }))
   must(await createMemory(call, { circleIds: [], title: 'Her first word' }))
   const words = () => arjun.tab.run('document.body.innerText')
   const where = () => arjun.tab.run('location.pathname')
-  const goesBack = () => arjun.tab.run(`document.querySelector('.top a[aria-label="Back"]').click()`)
+  const goesBack = async () => {
+    // While a page loads, it has only its title.
+    await expect
+      .poll(() => arjun.tab.run(`document.querySelector('.top a[aria-label="Back"]') !== null`), SOON)
+      .toBe(true)
+    await arjun.tab.run(`document.querySelector('.top a[aria-label="Back"]').click()`)
+  }
 
   await arjun.taps('me.open')
   await arjun.taps('timeline.open')
@@ -52,6 +60,7 @@ it('Arjun sees only what nobody else sees, and shares with two circles at an hou
   if (((await chosen()) as string[]).length === 0) await press(circle.name)
   await press('Cousins')
   await expect.poll(chosen).toHaveLength(2)
+  await arjun.taps('post.way-write')
   await arjun.types('post.words', 'See you at the wedding')
   await arjun.taps('post.when-day')
   expect(await arjun.reads('post.hour')).toBe('9')

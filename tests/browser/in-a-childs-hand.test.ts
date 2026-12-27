@@ -60,7 +60,7 @@ it('Arjun gives his phone to his child, who hears Appa and gets nowhere else, un
   // Not for a moment either, while the page begins.
   await arjun.tab.ask('Page.enable')
   await arjun.tab.ask('Page.addScriptToEvaluateOnNewDocument', { source: SEES_HELP })
-  await arjun.open(`${origin}/`)
+  await arjun.open(`${origin}/children`)
   await arjun.sees('view.story')
   expect(await arjun.tab.run('window.hadHelp')).toBe(false)
 
