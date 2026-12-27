@@ -252,6 +252,17 @@
           "better": "5 பேர் ஏற்கனவே இந்தக் குழுவை நிர்வகிக்கிறார்கள். அதற்கு மேல் முடியாது."
         }
       ]
+    },
+    "toOne.inviteFirst": {
+      "to": "{name} இன்னும் இணையவில்லை, அதனால் கடிதங்களைத் திறக்க முடியாது. முதலில் {name} அவர்களை அழையுங்கள்.",
+      "by": "another free AI",
+      "doubts": [
+        {
+          "kind": "who",
+          "why": "The second clause leaves unclear that the person who has not joined is the one who cannot open letters.",
+          "better": "{name} இன்னும் இணையவில்லை, அதனால் அவர்களால் கடிதங்களைத் திறக்க முடியாது. முதலில் {name} அவர்களை அழையுங்கள்."
+        }
+      ]
     }
   },
   "changed": {
@@ -1050,6 +1061,174 @@
       "was": "முக்கியமான மூன்றை மட்டும் மேலே வைக்கலாம். இதை நீங்கள் மட்டுமே பார்ப்பீர்கள்.",
       "why": [
         "It adds 'important' and says 'only three' rather than 'up to three'."
+      ]
+    },
+    "invite.emailHint": {
+      "to": "நாங்கள் அவர்களுக்கு அழைப்பை அனுப்புவோம். ஒரு இணைப்பை மட்டும் பெற விரும்பினால் இதைக் காலியாக விடுங்கள்.",
+      "was": "நாங்கள் அவர்களுக்கு அழைப்பை அனுப்புவோம். ஒரு இணைப்பை மட்டும் பெற விரும்பினால் இதை காலியாக விடவும்.",
+      "why": [
+        "The accusative இதை needs the linking க் before காலியாக."
+      ]
+    },
+    "invite.takeBack.trouble.not_found": {
+      "to": "இந்த அழைப்பு ஏற்கனவே மூடப்பட்டுவிட்டது. ஒருவேளை நீங்கள் இதை முன்பே திரும்பப் பெற்றிருக்கலாம், அல்லது யாராவது இதன் மூலம் இணைந்து இருக்கலாம். இப்போது குழுவில் யார் இருக்கிறார்கள் என்று பாருங்கள்.",
+      "was": "இந்த அழைப்பு ஏற்கனவே மூடப்பட்டுவிட்டது. ஒருவேளை நீங்கள் இதை முன்பே திரும்பப் பெற்றிருக்கலாம், அல்லது யாராவது இதன் மூலம் இணைந்து இருக்கலாம். இப்போது குழுவில் யார் இருக்கிறார்கள் என்று பார்க்கவும்.",
+      "why": [
+        "பார்க்கவும் is a formal written instruction; everyday respectful Tamil uses பாருங்கள்."
+      ]
+    },
+    "invite.takeBack.trouble.offline": {
+      "to": "இணைய இணைப்பு இல்லை, அதனால் இது திரும்பப் பெறப்பட்டதா என்று எங்களுக்குத் தெரியவில்லை. தயவுசெய்து ஆன்லைனில் வந்த பிறகு மீண்டும் முயற்சி செய்யுங்கள்.",
+      "was": "இணைய இணைப்பு இல்லை, அதனால் இது திரும்பப் பெறப்பட்டதா என்று எங்களுக்குத் தெரியவில்லை. தயவுசெய்து ஆன்லைனில் வந்த பிறகு மீண்டும் முயற்சிக்கவும்.",
+      "why": [
+        "முயற்சிக்கவும் is formal; say முயற்சி செய்யுங்கள் in everyday respectful Tamil."
+      ]
+    },
+    "invite.takeBack.trouble.failed": {
+      "to": "அது வேலை செய்யவில்லை. அழைப்பு இன்னும் வேலை செய்யக்கூடும். தயவுசெய்து சிறிது நேரம் கழித்து மீண்டும் முயற்சி செய்யுங்கள்.",
+      "was": "அது வேலை செய்யவில்லை. அழைப்பு இன்னும் வேலை செய்யக்கூடும். தயவுசெய்து சிறிது நேரம் கழித்து மீண்டும் முயற்சிக்கவும்.",
+      "why": [
+        "முயற்சிக்கவும் is formal; use the everyday respectful முயற்சி செய்யுங்கள்."
+      ]
+    },
+    "aloud.here.ownText": {
+      "to": "AI உங்கள் குரலின் நகலில் உங்கள் வார்த்தைகளை வாசிக்கும். இந்தக் கதையையும் உங்கள் குரலையும் கேட்க விரும்பும் எவரும் இதை இயக்கலாம்.",
+      "was": "AI உங்கள் குரலைப் போலவே உங்கள் வார்த்தைகளை வாசிக்கும். இந்தக் கதையையும் உங்கள் குரலையும் கேட்க விரும்பும் எவரும் இதை இயக்கலாம்.",
+      "why": [
+        "It says AI reads like your voice, not in a copy of your voice."
+      ]
+    },
+    "aloud.here.title": {
+      "to": "AI உரக்க வாசிக்கிறது",
+      "was": "AI-ஆல் உரக்க வாசிக்கப்படுகிறது",
+      "why": [
+        "The passive வாசிக்கப்படுகிறது is an official form; everyday Tamil uses the active AI உரக்க வாசிக்கிறது."
+      ]
+    },
+    "myPicture.trouble.not_readable": {
+      "to": "இந்தப் போனால் அந்தப் புகைப்படத்தைத் தயார் செய்ய முடியாது, அதனால் எதுவும் அனுப்பப்படவில்லை. தயவுசெய்து வேறொன்றைத் தேர்வு செய்யுங்கள் அல்லது புதிய புகைப்படம் எடுங்கள்.",
+      "was": "இந்த போனால் அந்தப் புகைப்படத்தைத் தயார் செய்ய முடியாது, அதனால் எதுவும் அனுப்பப்படவில்லை. தயவுசெய்து வேறொன்றைத் தேர்வு செய்யுங்கள் அல்லது புதிய புகைப்படம் எடுங்கள்.",
+      "why": [
+        "இந்த before போனால் needs the linking ப்: இந்தப் போனால்."
+      ]
+    },
+    "myPicture.trouble.storage_full": {
+      "to": "உங்கள் கோப்புகளுக்கு இனி இடம் இல்லை. முதலில் ஒன்றை நீக்குங்கள்.",
+      "was": "உங்கள் கோப்புகளுக்கு இனி இடம் இல்லை. முதலில் ஒன்றினை நீக்குங்கள்.",
+      "why": [
+        "ஒன்றினை is a literary accusative; everyday standard Tamil uses ஒன்றை."
+      ]
+    },
+    "talking.examples.0": {
+      "to": "புதிய செய்திகள் ஏதாவது இருக்கிறதா?",
+      "was": "புதிய செய்திகள் ஏதேனும் உள்ளனவா?",
+      "why": [
+        "The verb is a formal written form, not the everyday spoken word."
+      ]
+    },
+    "talking.examples.1": {
+      "to": "புதிய ஒன்றை இயக்குங்கள்",
+      "was": "புதிய ஒன்றை ஒலிக்கச் செய்யுங்கள்",
+      "why": [
+        "The phrase is a literary way to say play, not everyday speech."
+      ]
+    },
+    "talking.greeting": {
+      "to": "இப்போது பேச அழுத்துங்கள்",
+      "was": "இப்போது பேச அழுத்தவும்",
+      "why": [
+        "The imperative is an official written form, not respectful everyday speech."
+      ]
+    },
+    "talking.listeningNote": {
+      "to": "சொல்லி முடித்த பிறகு மீண்டும் அழுத்துங்கள்.",
+      "was": "சொல்லி முடித்த பிறகு மீண்டும் அழுத்தவும்.",
+      "why": [
+        "The imperative is an official written form, not respectful everyday speech."
+      ]
+    },
+    "talking.trouble.over": {
+      "to": "நாம் சிறிது நேரத்திற்கு முன்பு பேசுவதை நிறுத்தினோம். பட்டனை அழுத்துங்கள், நாம் மீண்டும் தொடங்குவோம்.",
+      "was": "நாங்கள் சிறிது நேரத்திற்கு முன்பு பேசுவதை நிறுத்தினோம். பட்டனை அழுத்தவும், நாம் மீண்டும் தொடங்குவோம்.",
+      "why": [
+        "நாங்கள் leaves the reader out, but the English we includes the reader."
+      ]
+    },
+    "memory.put": {
+      "to": "இதை ஒரு நினைவில் சேர்க்கவும்.",
+      "was": "இதை ஒரு நினைவாக மாற்றவும்",
+      "why": [
+        "It says make it a memory, not put it into a memory."
+      ]
+    },
+    "memory.isIn": {
+      "to": "இது இப்போது “{title}” என்ற நினைவில் உள்ளது.",
+      "was": "இது இப்போது “{title}”-இல் உள்ளது",
+      "why": [
+        "The ending -இல் is attached to {title}."
+      ]
+    },
+    "bar.share": {
+      "to": "பகிருங்கள்",
+      "was": "பகிர்",
+      "why": [
+        "பகிர் is a singular informal command, not respectful."
+      ]
+    },
+    "home.shared": {
+      "to": "{name} ஒன்றைப் பகிர்ந்திருக்கிறார்",
+      "was": "{name} ஒன்றை பகிர்ந்திருக்கிறார்",
+      "why": [
+        "The accusative ஒன்றை needs a ப் before பகிர்ந்திருக்கிறார்."
+      ]
+    },
+    "deleteMine.title": {
+      "to": "இதை எல்லோருக்கும் நீக்க வேண்டுமா?",
+      "was": "அனைவருக்கும் தெரியும்படி இதை நீக்க வேண்டுமா?",
+      "why": [
+        "தெரியும்படி means so everyone knows, not for everyone."
+      ]
+    },
+    "ourWords.keep": {
+      "to": "இந்த வார்த்தையைச் சேமியுங்கள்",
+      "was": "இந்த வார்த்தையை சேமிக்கவும்",
+      "why": [
+        "சேமிக்கவும் is an official written imperative, not the everyday respectful form."
+      ]
+    },
+    "ourWords.stays": {
+      "to": "மற்றொருவர் இதைச் சேமித்து வைத்திருக்கும் வரை, இது உங்கள் வார்த்தைகளில் இருக்கும்.",
+      "was": "மற்றொருவர் இதை சேமித்துள்ளதால், இது உங்கள் வார்த்தைகளில் இருக்கும்.",
+      "why": [
+        "It says 'because somebody else has kept it' instead of 'as long as somebody else keeps it'."
+      ]
+    },
+    "puppets.end.text": {
+      "to": "இதை மீண்டும் யாரும் இயக்க முடியாது, உங்களால் கூட முடியாது.",
+      "was": "உங்களால் கூட இதை மீண்டும் இயக்க முடியாது.",
+      "why": [
+        "It drops 'nobody can' and says only that even you cannot turn it on again."
+      ]
+    },
+    "titling.change": {
+      "to": "தலைப்பை மாற்றுங்கள்",
+      "was": "தலைப்பை மாற்றவும்",
+      "why": [
+        "The form மாற்றவும் is official written Tamil, not the everyday polite speech the app uses."
+      ]
+    },
+    "titling.is.title": {
+      "to": "இதைத் தலைப்பாக வைக்க முடியாது. தயவுசெய்து இன்னும் சுருக்கமாக எழுதுங்கள்.",
+      "was": "இதை தலைப்பாக வைக்க முடியாது. தயவுசெய்து இன்னும் சுருக்கமாக எழுதுங்கள்.",
+      "why": [
+        "The accusative இதை needs the sandhi consonant த் before தலைப்பாக."
+      ]
+    },
+    "toOne.inviteFirst": {
+      "to": "{name} இன்னும் இணையவில்லை, அதனால் கடிதங்களைத் திறக்க முடியாது. முதலில் {name} அவர்களை அழையுங்கள்.",
+      "was": "{name} இன்னும் இணையவில்லை, அதனால் கடிதங்களைத் திறக்க முடியாது. முதலில் {name} அவர்களை அழைப்பதே நல்லது.",
+      "why": [
+        "It says inviting {name} is good, not the direct instruction to invite {name} first."
       ]
     }
   },
