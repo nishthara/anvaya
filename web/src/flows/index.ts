@@ -109,6 +109,7 @@ export {
   useSounds,
   useStartCircle,
   useHiddenStories,
+  useHidingStory,
   useTakenDown,
   useTakingDown,
   useTell,

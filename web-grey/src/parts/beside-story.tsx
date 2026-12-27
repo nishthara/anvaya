@@ -1,12 +1,12 @@
 import type { CircleId, Turn } from '@anvaya/shared'
-import { useTakingDown } from '../../../web/src/flows'
+import { useHidingStory } from '../../../web/src/flows'
 import type { GatheringPage } from '../../../web/src/flows'
 import { SomethingWrong } from './something-wrong'
 import { TakingOut } from './taking-out'
 
 interface Props {
   story: Turn
-  page: Pick<GatheringPage, 'me' | 'members' | 'circleId'>
+  page: Pick<GatheringPage, 'me' | 'members' | 'circleId' | 'circleName'>
   /** Whoever told it, as they call them. */
   name: string
   /** It is gone for them now, so the page has to say so. */
@@ -26,11 +26,10 @@ const Wrong = ({ story, page: { me } }: Props) => (
   <SomethingWrong what={{ kind: 'turn', id: story.id }} by={story.author} me={me} says="openStory" />
 )
 
-/** Both at once, so that nothing moves under a finger. */
+/** Both are there from the start, so nothing moves under a finger. */
 function ForWhoRunsIt(props: Props) {
   const { story, page, name, isOut } = props
-  const [state, flow] = useTakingDown({ kind: 'story', id: story.id }, [page.circleId])
-  if (state.show === 'loading') return null
+  const [hiding, flow] = useHidingStory(story.id, { id: page.circleId, name: page.circleName ?? '' })
   const take = (circleId: CircleId) => {
     void flow.take(circleId).then((isGone) => {
       if (isGone) isOut()
@@ -38,7 +37,7 @@ function ForWhoRunsIt(props: Props) {
   }
   return (
     <>
-      {state.show === 'ready' && <TakingOut page={state.data} take={take} name={name} isStory />}
+      <TakingOut page={hiding} take={take} name={name} isStory />
       <Wrong {...props} />
     </>
   )

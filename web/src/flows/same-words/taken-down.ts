@@ -34,7 +34,7 @@ export const takenDown = {
     story: byPeople({
       hide: 'Hide it in this circle',
       stays: say('{name} keeps it, and reads that it is hidden here and whom to contact. Not who hid it.'),
-      shownAgain: 'You can show it here again.',
+      shownAgain: 'Everybody who runs this circle can show it here again.',
       yes: 'Yes, hide it',
       done: 'It is hidden in this circle.',
       /** For whoever runs the circle. */

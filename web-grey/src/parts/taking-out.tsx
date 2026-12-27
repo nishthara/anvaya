@@ -1,7 +1,7 @@
 import type { CircleId } from '@anvaya/shared'
 import { useState } from 'react'
 import type { TakingDownPage, useTakingDown } from '../../../web/src/flows'
-import { useLanguage } from '../copy'
+import { useLanguage, useWords } from '../copy'
 import { Link } from '../router'
 import { Page } from './page'
 
@@ -69,7 +69,6 @@ function Asked({ places, page, take, name, isStory, no }: Props & { places: Plac
   const [chosen, setChosen] = useState(onlyOne(places))
   const { take: words, story } = copy.takenDown
   const place = places.find(({ circleId }) => circleId === chosen)
-  const isChilds = places[0]?.since === 'child'
   return (
     <section
       className="card outlined"
@@ -83,12 +82,7 @@ function Asked({ places, page, take, name, isStory, no }: Props & { places: Plac
           <p>{story.shownAgain}</p>
         </>
       ) : (
-        <>
-          <h2>{place ? words.title({ circle: place.name }) : isChilds ? words.open : words.openToRun}</h2>
-          {places.length > 1 && <Circles places={places} chosen={chosen} choose={setChosen} />}
-          <p>{words.goes}</p>
-          <p>{isChilds ? words.stays({ name }) : words.staysToRun({ name })}</p>
-        </>
+        <WhatGoes places={places} chosen={chosen} choose={setChosen} name={name} />
       )}
       <p className="soft" lang={langs.takenDown.take.other}>
         {words.other}
@@ -108,6 +102,22 @@ function Asked({ places, page, take, name, isStory, no }: Props & { places: Plac
         {words.no}
       </button>
     </section>
+  )
+}
+
+/** The same for a post or a memory, in the words of a parent or of whoever runs the circle. */
+function WhatGoes({ name, ...circles }: CirclesProps & { name: string }) {
+  const { take: words } = useWords().takenDown
+  const { places, chosen } = circles
+  const place = places.find(({ circleId }) => circleId === chosen)
+  const isChilds = places[0]?.since === 'child'
+  return (
+    <>
+      <h2>{place ? words.title({ circle: place.name }) : isChilds ? words.open : words.openToRun}</h2>
+      {places.length > 1 && <Circles {...circles} />}
+      <p>{words.goes}</p>
+      <p>{isChilds ? words.stays({ name }) : words.staysToRun({ name })}</p>
+    </>
   )
 }
 

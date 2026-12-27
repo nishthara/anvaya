@@ -34,7 +34,7 @@ export function createSafetyHandlers(safety: Safety, sendsEmail: boolean) {
       allow(await hiding.hide(caller.personId, circleId, turnId), 'done')
       return DONE
     },
-    seeHiddenStories: async ({ circleId }, { caller }) => whole(await hiding.hiddenIn(caller.personId, circleId)),
+    seeHiddenStories: async (input, { caller }) => orInvalid(await hiding.hiddenIn(caller.personId, input)),
     showStoryAgain: async ({ circleId, turnId }, { caller }) => {
       allow(await hiding.showAgain(caller.personId, circleId, turnId), 'done')
       return DONE

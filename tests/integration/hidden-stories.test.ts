@@ -102,6 +102,29 @@ it('says nothing of a story that was told for a child whom they don’t know of'
   expect(await shows(suresh.call, id)).toEqual(NOT_FOUND)
 })
 
+it('lists them a page at a time, each once', async () => {
+  const { arjun, meera, paati, circle, storyId } = family
+  const { thread } = must(await asks(arjun.call, circle, paati, 'Which bus did you take?'))
+  const { id } = await says(paati.call, thread.id, 'The number 12.')
+  must(await arjun.call('confirmSpeaker', { turnId: id }))
+  await family.world.settle()
+  for (const one of [storyId, id]) must(await hides(arjun.call, one))
+  const page = async (more: object) =>
+    must(
+      await send<Output<'seeHiddenStories'>>(meera.call, 'seeHiddenStories', {
+        circleId: circle.id,
+        limit: 1,
+        ...more,
+      }),
+    )
+  const first = await page({})
+  const second = await page({ before: first.next })
+  expect([first, second].map(({ items }) => items.map(({ turnId }) => turnId))).toEqual([[id], [storyId]])
+  expect(second.next).toBeNull()
+  const wrong = { circleId: circle.id, before: 'nowhere' }
+  expect(await send(meera.call, 'seeHiddenStories', wrong)).toEqual({ ok: false, error: 'invalid_request' })
+})
+
 it('nothing but a hidden story of this circle can be shown', async () => {
   const { arjun, paati, threadId, storyId } = family
   must(await hides(arjun.call))

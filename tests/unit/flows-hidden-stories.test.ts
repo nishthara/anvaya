@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { createHiddenStories, oneOf, whomToContact } from '../../web/src/flows/hidden-stories'
+import { createHiddenStories, createHidingStory, oneOf, whomToContact } from '../../web/src/flows/hidden-stories'
 import { no, scripted, yes } from '../support/flows'
 
 const told = (turnId: string, toldAt: string) => ({ turnId, toldAt, teller: { personId: 'suresh', name: 'Suresh' } })
@@ -18,6 +18,39 @@ async function opened(showStoryAgain: object) {
 }
 
 describe('stories hidden in a circle', () => {
+  it('shows those told before when asked, and one shown again there keeps its place', async () => {
+    const { call, asked, answers } = scripted({
+      seeHiddenStories: yes({ items: items.slice(0, 1), next: 'then' }),
+      showStoryAgain: yes({ done: true }),
+    })
+    const flow = createHiddenStories(call, 'home' as never)
+    await flow.open()
+    expect(flow.now()).toMatchObject({ data: { stories: [{ turnId: 'late' }], more: 'there' } })
+    answers.seeHiddenStories = yes({ items: items.slice(1), next: null })
+    await flow.more()
+    expect(asked.at(-1)?.input).toEqual({ circleId: 'home', before: 'then' })
+    await flow.showAgain('early' as never)
+    const stories = [
+      { turnId: 'late', isBack: false },
+      { turnId: 'early', isBack: true },
+    ]
+    expect(flow.now()).toMatchObject({ data: { stories, more: 'none' } })
+    flow.close()
+  })
+
+  it('hiding one is there at once, asks nobody first, and says why when it didn’t work', async () => {
+    const { call, asked, answers } = scripted({ takeOutStory: no('offline') })
+    const flow = createHidingStory(call, 'late' as never, { id: 'home' as never, name: 'Raman family' })
+    expect(flow.now()).toMatchObject({ places: [{ circleId: 'home', since: 'runs' }], doing: 'nothing' })
+    expect(asked).toEqual([])
+    expect(await flow.take('home' as never)).toBe(false)
+    expect(flow.now().trouble).toBe('offline')
+    answers.takeOutStory = yes({ done: true })
+    expect(await flow.take('home' as never)).toBe(true)
+    expect(flow.now()).toMatchObject({ trouble: null, takenFrom: 'home' })
+    expect(asked.at(-1)).toEqual({ name: 'takeOutStory', input: { circleId: 'home', turnId: 'late' } })
+  })
+
   it('one that is shown again stays where it is until the list is opened anew', async () => {
     const { flow, seen, asked } = await opened(yes({ done: true }))
     expect(await flow.showAgain('late' as never)).toBe(true)

@@ -139,7 +139,7 @@ export const safety = endpoints({
     tag: 'Safety',
     statuses: [200],
     access: member('take_out', 'circle'),
-    input: z.object({ circleId: CircleId }),
+    input: Paging.extend({ circleId: CircleId }),
     output: listOf(z.object({ turnId: TurnId, teller: Named, toldAt: Timestamp })),
   },
   /** Whoever hid it. What is held, reported or kept from somebody stays so. */

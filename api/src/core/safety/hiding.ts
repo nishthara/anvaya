@@ -1,9 +1,11 @@
-import type { CircleId, Output, PersonId, TurnId } from '@anvaya/shared'
+import type { CircleId, Input, Output, PersonId, TurnId } from '@anvaya/shared'
 import { isStillCore } from '../../access/core-member'
 import { mayHearOnceShown } from '../../access/hearing'
 import { tellNew, whileWatched } from '../../access/sight'
 import type { DatabasePort } from '../../integrations/ports'
 import { named } from '../named'
+import { microseconds, pageFrom, placeIn } from '../page'
+import type { Place } from '../page'
 import { isoTime } from '../time'
 import { holdThing } from './things'
 
@@ -14,6 +16,7 @@ interface Story {
   turnId: TurnId
 }
 
+const AT = microseconds('turn.created_at')
 const IS_STORY = `turn.kind = 'story' and turn.speaker_confirmed_by is not null`
 const IN_CIRCLE = 'turn join thread on thread.id = turn.thread_id'
 
@@ -60,18 +63,27 @@ export function createHiding(db: DatabasePort) {
       })
     },
 
-    /** The last one told first. Only those that this person could hear if they weren't hidden. */
-    hiddenIn: (viewer: PersonId, circleId: CircleId): Promise<Hidden[]> =>
-      db.query<Hidden>(
-        `select turn.id as "turnId", ${isoTime('turn.created_at')} as "toldAt",
+    /** The last one told first. Only those that this person could hear if they weren't hidden. Null as in `placeIn`. */
+    async hiddenIn(
+      viewer: PersonId,
+      { circleId, before, limit }: Input<'seeHiddenStories'>,
+    ): Promise<Output<'seeHiddenStories'> | null> {
+      const from = placeIn(before)
+      if (from === undefined) return null
+      const rows = await db.query<Hidden & Place>(
+        `select turn.id, turn.id as "turnId", ${AT}::text as at, ${isoTime('turn.created_at')} as "toldAt",
                 ${named('person')} as teller
            from ${IN_CIRCLE} join person on person.id = turn.author_id
           where thread.circle_id = $2 and ${IS_STORY} and ${mayHearOnceShown('$1')}
             and exists (select 1 from taken_out join safety_check looked on looked.id = taken_out.check_id
                          where looked.turn_id = turn.id and taken_out.circle_id = $2)
-          order by turn.created_at desc, turn.id`,
-        [viewer, circleId],
-      ),
+            and ($3::bigint is null or (${AT}, turn.id) < ($3::bigint, $4::uuid))
+          order by ${AT} desc, turn.id desc limit $5`,
+        [viewer, circleId, from?.at ?? null, from?.id ?? null, limit + 1],
+      )
+      const { shown, next } = pageFrom(rows, limit)
+      return { items: shown.map(({ turnId, teller, toldAt }) => ({ turnId, teller, toldAt })), next }
+    },
   }
 }
 

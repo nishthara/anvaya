@@ -71,21 +71,6 @@ describe('taking something out of a circle', () => {
     expect(memory.asked).toContainEqual({ name: 'takeOutMemory', input: { circleId: 'office', memoryId: 'thing' } })
   })
 
-  it('a story is only for whoever runs the circle, and nobody is asked about children there', async () => {
-    const { flow, asked } = await looksAt({ takeOutStory: done }, 'story')
-    expect(flow.now()).toMatchObject({
-      data: {
-        places: [
-          { circleId: 'family', since: 'runs' },
-          { circleId: 'office', since: 'runs' },
-        ],
-      },
-    })
-    expect(await flow.take('family' as never)).toBe(true)
-    expect(asked).toContainEqual({ name: 'takeOutStory', input: { circleId: 'family', turnId: 'thing' } })
-    expect(asked.map(({ name }) => name)).not.toContain('seeCircleChildren')
-  })
-
   it.each(['too_many_tries', 'not_found', 'offline'])('says why it is still there: %s', async (error) => {
     const { flow } = await looksAt({ takeDown: no(error) })
     expect(await flow.take('family' as never)).toBe(false)

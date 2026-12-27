@@ -4,6 +4,7 @@ import type { GatheringPage, HiddenStoriesPage } from '../../../web/src/flows'
 import { useLanguage } from '../copy'
 import { dayOf } from '../dates'
 import { Link } from '../router'
+import { Older } from './older'
 
 type Page = Pick<GatheringPage, 'me' | 'members' | 'circleId' | 'circleName'>
 
@@ -65,13 +66,15 @@ function Show({ id, page: { doing, trouble }, show }: ShowProps) {
 
 function ShowMine({ id, circleId, again }: { id: TurnId; circleId: CircleId; again: () => void }) {
   const [state, flow] = useHiddenStories(circleId)
-  if (state.show !== 'ready') return null
+  // There from the start, so nothing moves under a finger. It needs no list.
+  const page: HiddenStoriesPage =
+    state.show === 'ready' ? state.data : { stories: [], more: 'none', doing: 'nothing', trouble: null }
   const show = () => {
     void flow.showAgain(id).then((isBack) => {
       if (isBack) again()
     })
   }
-  return <Show id={id} page={state.data} show={show} />
+  return <Show id={id} page={page} show={show} />
 }
 
 /** On "Look after this circle", and nothing when none is hidden. */
@@ -98,6 +101,7 @@ export function HiddenStories({ circle: { id, members } }: { circle: Circle }) {
           </li>
         ))}
       </ul>
+      <Older more={state.data.more} show={() => void flow.more()} />
     </section>
   )
 }

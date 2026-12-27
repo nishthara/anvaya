@@ -121,7 +121,7 @@ function Told(props: ToldProps) {
         )}
       </section>
       <Show story={story} part={part} page={page} name={name} />
-      <BesideStory story={story} page={page} name={name} isOut={isOut} />
+      <BesideStory key={story.id} story={story} page={page} name={name} isOut={isOut} />
       <CheckNote
         check={story.check}
         about="story"

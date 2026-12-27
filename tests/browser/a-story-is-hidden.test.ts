@@ -7,6 +7,18 @@ import { must } from '../support/people'
 import { arjunAndPaati, fitsLargeLetters } from './support/family'
 import { playsWithTwoPhones } from './support/two-phones'
 
+/** Every question about circles after the page itself is answered only at `letGo()`, as on a slow phone. */
+const HELD_BACK = `(() => {
+  const real = window.fetch
+  const until = new Promise((letGo) => { window.letGo = letGo })
+  window.fetch = async (...what) => {
+    const url = what[0] instanceof Request ? what[0].url : String(what[0])
+    if (/\\/circles(\\?|$)|\\/children|hidden-stories/.test(url)) await until
+    return real(...what)
+  }
+})()`
+const TOP = `document.querySelector('[data-step="gathering.add-side"]').getBoundingClientRect().top + window.scrollY`
+
 const played = playsWithTwoPhones('story-out')
 let family: Awaited<ReturnType<typeof arjunAndPaati>>
 let meera: Awaited<ReturnType<typeof newPerson>>
@@ -40,7 +52,7 @@ it('Arjun hides a story, Paati reads whom to contact, and he shows it again', as
   await arjun.taps('taking.runs')
   const said = await arjun.says('taking.sure')
   expect(said).toContain('Paati keeps it, and reads that it is hidden here and whom to contact. Not who hid it.')
-  expect(said).toContain('You can show it here again.')
+  expect(said).toContain('Everybody who runs this circle can show it here again.')
   await told('Arjun', 'reads what hiding does')
   await fitsLargeLetters(arjun)
   await arjun.taps('taking.no')
@@ -75,3 +87,24 @@ it('Arjun hides a story, Paati reads whom to contact, and he shows it again', as
   await expect.poll(all, { timeout: 15_000 }).toContain('Everybody in the circle can hear this story.')
   expect(await paati.isThere('story.hidden')).toBe(false)
 }, 120_000)
+
+it('"Add your side" never moves under Arjun’s finger, however late the rest of the page comes in', async () => {
+  const { origin, arjun } = played()
+  const { paati: hers, circle } = family
+  const { id } = must(await hers('seeProfile', {}))
+  const { thread } = must(await asks(meera.call, circle, { id }, 'Who took you to school?'))
+  const { id: turnId } = await says(hers, thread.id, 'My sister, on her bicycle.')
+  must(await meera.call('confirmSpeaker', { turnId }))
+
+  await arjun.tab.ask('Page.enable')
+  await arjun.tab.ask('Page.addScriptToEvaluateOnNewDocument', { source: HELD_BACK })
+  await arjun.open(`${origin}/threads/${thread.id}`)
+  await arjun.sees('gathering.add-side')
+  const before = await arjun.tab.run(TOP)
+  expect(await arjun.isThere('taking.runs')).toBe(true)
+  await arjun.tab.run('window.letGo()')
+  await new Promise((done) => setTimeout(done, 1000))
+  expect(await arjun.tab.run(TOP)).toBe(before)
+  await arjun.taps('gathering.add-side')
+  await arjun.sees('side.record')
+}, 60_000)
