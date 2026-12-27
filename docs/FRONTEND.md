@@ -80,6 +80,8 @@ For a question that gathers the family:
 For somebody's own page:
 
 - `useProfile` has `save`, `allowAi` and `signOut`. A country is one of `countriesIn(language)`. Never choose one for them: leave it open until they have. A no to AI deletes at once what AI made of what they said. After a yes, ask once more before that, and say what goes and that their recordings stay. While something is `working`, their answer waits and is sent right after it, so never switch those two buttons off, and pass on every tap. Pass on a no always, also when the page shows one: after a lost answer their yes may have been kept. At `left`, go to where people sign in.
+- `useMyPicture(profile)` is for the picture beside their name, with the flow of `useProfile` of the same page: `choose(file)` and `takeAway()`. Switch these and `save` off while the other one is working. After `kept`, look at `me.check` as well: until the new one was looked at, others see the one from before. Nobody has to have one.
+- `useFace(mediaId)` shows somebody's picture wherever their first letter stands. Draw the letter first and the picture over it, so nobody without one looks unfinished, and nothing moves. Take the id from a member's `pictureId`, or with `pictureIn(members, personId)` where there is only a name. Null means the letter, and never say why. A child has none, and neither does anybody on a page behind a private link.
 - A letter has `circles`, as a post has: the circle where everybody has it, for whoever is in there. It is empty for a letter to one person, and for somebody who has left. So lead back to a circle only from there.
 - `useLettersOut` has the letters they sent that haven't arrived everywhere. On home, lead to them only while `sentOnTheWay` of `useHome` isn't 0: it counts exactly these, without a request of its own. Each opens as any letter does, and can be taken back there while `canTakeBack` says so.
 - When `me.openedAgainAt` is there on the first page, an admin had closed their account and opened it again, perhaps because somebody else was in it. Show it with a way to `useWaysIn`: "Your account is open again. Please look at how one can sign in, and take away what isn't yours." It goes after 30 days, and one phone can't make it go on another. `home.ways-in` is its step.
@@ -252,22 +254,25 @@ A question that gathers the family, at `/threads/:threadId`, for each of its thr
 
 Somebody's own page, at `/me`, and how they sign in, at `/me/ways-in`:
 
-| Step                                              | On what                                                                         |
-| ------------------------------------------------- | ------------------------------------------------------------------------------- |
-| `me.open`                                         | From home to it                                                                 |
-| `me.name`, `me.language`, `me.city`, `me.country` | The fields                                                                      |
-| `me.save`, `me.saved`                             | Saving, and seen once it is                                                     |
-| `me.ai-yes`, `me.ai-no`                           | Their answer about AI                                                           |
-| `me.ai-yes-no`, `me.ai-keep`                      | Only after a yes: sure about the no, or leaving it                              |
-| `me.ways-in`                                      | To how they sign in                                                             |
-| `me.sign-out`                                     | Signing out on this phone                                                       |
-| `ways-in.add-passkey`, `ways-in.new-password`     | Beginning either                                                                |
-| `ways-in.proof`                                   | The password they have now                                                      |
-| `ways-in.email`, `ways-in.password`               | Only the first password needs an email                                          |
-| `ways-in.save`                                    | Doing it                                                                        |
-| `ways-in.passkey`                                 | Each passkey                                                                    |
-| `letters.open`, `letters.letter`                  | At `/letters`: from home to the letters that are on their way, and each of them |
-| `ways-in.done`                                    | Seen once it was done                                                           |
+| Step                                                      | On what                                                                         |
+| --------------------------------------------------------- | ------------------------------------------------------------------------------- |
+| `me.open`                                                 | From home to it                                                                 |
+| `me.name`, `me.language`, `me.city`, `me.country`         | The fields                                                                      |
+| `me.save`, `me.saved`                                     | Saving, and seen once it is                                                     |
+| `picture`, `picture.choose`                               | The part for one's own picture, and choosing one from the phone                 |
+| `picture.kept`, `picture.take-away`, `picture.taken-away` | Seen once it is saved, taking it away, and seen once it is gone                 |
+| `face.picture`                                            | Seen wherever somebody's picture stands in place of their first letter          |
+| `me.ai-yes`, `me.ai-no`                                   | Their answer about AI                                                           |
+| `me.ai-yes-no`, `me.ai-keep`                              | Only after a yes: sure about the no, or leaving it                              |
+| `me.ways-in`                                              | To how they sign in                                                             |
+| `me.sign-out`                                             | Signing out on this phone                                                       |
+| `ways-in.add-passkey`, `ways-in.new-password`             | Beginning either                                                                |
+| `ways-in.proof`                                           | The password they have now                                                      |
+| `ways-in.email`, `ways-in.password`                       | Only the first password needs an email                                          |
+| `ways-in.save`                                            | Doing it                                                                        |
+| `ways-in.passkey`                                         | Each passkey                                                                    |
+| `letters.open`, `letters.letter`                          | At `/letters`: from home to the letters that are on their way, and each of them |
+| `ways-in.done`                                            | Seen once it was done                                                           |
 
 Somebody's own timeline, at `/me/timeline`, and a new memory, at `/me/memory`:
 

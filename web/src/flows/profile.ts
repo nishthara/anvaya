@@ -15,7 +15,7 @@ export type ProfileState =
   | { show: PageTrouble | 'gone' }
   | {
       show: 'profile'
-      /** With `me.check`, others go on seeing the name and city from before. */
+      /** With `me.check`, others go on seeing the name, city and picture from before. */
       me: Profile
       /** "May AI write down and translate what you say?" Null while they never answered. */
       aiAllowed: boolean | null

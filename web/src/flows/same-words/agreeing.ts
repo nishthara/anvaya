@@ -110,9 +110,9 @@ export const agreeing = {
   }),
   me: {
     check: byPeople({
-      checking: 'Your name and city are being checked. Until then, others see the ones from before.',
-      waiting: "We can't check your name and city right now. Until we could, others see the ones from before.",
-      held: "Others go on seeing your name and city from before. We weren't sure that the new ones are safe to show.",
+      checking: 'Your name, city and picture are being checked. Until then, others see the ones from before.',
+      waiting: "We can't check your name, city and picture right now. Until we could, others see the ones from before.",
+      held: "Others go on seeing your name, city and picture from before. We weren't sure that the new ones are safe to show.",
       disputed: 'A person will look at the new ones. Until then, others see the ones from before.',
       too_long: 'That is too long to show.',
     }),

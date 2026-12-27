@@ -43,6 +43,7 @@ export { TimeLimit } from './hand-over'
 export type { HandOver } from './hand-over'
 export { countriesIn } from './countries'
 export type { Country } from './countries'
+export { pictureIn } from './faces'
 export type { FileState } from './file'
 export { FILE_TYPES } from './files-up'
 export { circlesInOrder, nameIn } from './home'
@@ -70,6 +71,7 @@ export {
   useDeleteCircle,
   useDeletedCircles,
   useDispute,
+  useFace,
   useFile,
   useHome,
   useInvite,
@@ -80,6 +82,7 @@ export {
   useHandOver,
   useLettersOut,
   useListen,
+  useMyPicture,
   useMyVoice,
   useMyTag,
   useNewMemory,
@@ -91,7 +94,6 @@ export {
   useWhoseChild,
   usePosting,
   usePreview,
-  useSecret,
   useProfile,
   useRecovery,
   useReport,
@@ -114,6 +116,7 @@ export {
   useSuggestedIn,
   useThing,
 } from './hooks'
+export { useSecret } from './secret-hook'
 export { usePartsOfChild } from './childs-page-hook'
 export type { InviteState, NotJoined } from './invite'
 export type { JoinState } from './join'
@@ -122,6 +125,7 @@ export { speakIn } from './language-hooks'
 export { countryIn } from './languages'
 export type { ListenState, Words } from './listen'
 export type { MyTagPage, NamedChild, TagTrouble } from './my-tag'
+export type { MyPictureFlow, MyPictureState, PictureTrouble } from './my-picture'
 export { isReadyToLend, isVoiceBusy } from './my-voice'
 export type { MyVoice, MyVoiceState, VoiceTrouble } from './my-voice'
 export { isReadyToKeep } from './new-memory'

@@ -3967,15 +3967,15 @@
         "to": null
       },
       "me.check.checking": {
-        "en": "Your name and city are being checked. Until then, others see the ones from before.",
+        "en": "Your name, city and picture are being checked. Until then, others see the ones from before.",
         "to": null
       },
       "me.check.waiting": {
-        "en": "We can't check your name and city right now. Until we could, others see the ones from before.",
+        "en": "We can't check your name, city and picture right now. Until we could, others see the ones from before.",
         "to": null
       },
       "me.check.held": {
-        "en": "Others go on seeing your name and city from before. We weren't sure that the new ones are safe to show.",
+        "en": "Others go on seeing your name, city and picture from before. We weren't sure that the new ones are safe to show.",
         "to": null
       },
       "me.check.too_long": {

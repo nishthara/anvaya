@@ -35,6 +35,7 @@ import { createChild, createChildren } from './children'
 import { createCircle } from './circle'
 import { createDeleteCircle, createDeletedCircles } from './delete-circle'
 import { createDispute } from './dispute'
+import { createFaces } from './faces'
 import { createFile } from './file'
 import { createGathering } from './gathering'
 import { createHandOver } from './hand-over'
@@ -44,6 +45,7 @@ import { createInvite } from './invite'
 import { createJoin } from './join'
 import { createLettersOut } from './letters-out'
 import { createListen } from './listen'
+import { createMyPicture } from './my-picture'
 import { createMyVoice } from './my-voice'
 import { createNewMemory } from './new-memory'
 import { createForgotten, createNewPassword } from './new-password'
@@ -51,7 +53,6 @@ import { PAGE_WORDS } from './page-aloud'
 import { PAGE_ADDRESSES } from './page-addresses'
 import { browserPasskeys } from './passkeys'
 import type { Sound } from './player'
-import { takeSecret } from './private-link'
 import { createMyTag } from './my-tag'
 import { createNewHere } from './new-here'
 import { createParentRequests } from './parent-requests'
@@ -60,6 +61,7 @@ import { createPosting } from './posting'
 import type { PostingNeeds } from './posting-flow'
 import { createPreview } from './preview'
 import { createProfile } from './profile'
+import type { ProfileFlow } from './profile'
 import { createPrivateLink } from './stop-link'
 import { createOurWords, createStoryWords } from './kept-words'
 import { createRecovery } from './recovery'
@@ -163,6 +165,9 @@ export const useCloseAccount = () => useFlow((call) => createCloseAccount(call, 
 export const useNewPassword = (secret: string | null) => useAnybodys(() => createNewPassword(call, secret))
 export const useLettersOut = () => useFlow((call) => createLettersOut(call))
 export const useProfile = () => useFlow((call) => createProfile(call))
+/** The picture beside their name. With the profile of the same page. */
+export const useMyPicture = (profile: ProfileFlow) =>
+  useFlow((call) => createMyPicture({ call, put: phone.put, profile }))
 export const useWaysIn = () => useFlow((call) => createWaysIn(call, browserPasskeys))
 /** "Something is wrong here". Give the screen a `key` with the id. */
 export const useReport = (what: SafetyThing) => useFlow((call) => createReport(call, what))
@@ -237,6 +242,9 @@ export const usePosting = (start?: PostingNeeds['start']) =>
   useFlow((call) => createPosting({ call, ...phone, ...(start && { start }) }))
 /** A picture or a film. Give what shows it a `key` with its id. */
 export const useFile = (mediaId: MediaId) => useFlow((call) => createFile(call, mediaId))
+const faceOf = createFaces({ call, join: keepTrue, turn: whoIsHere.now })
+/** Somebody's picture beside their name, however often it stands on the page. Give what shows it a `key` with its id. */
+export const useFace = (mediaId: MediaId) => useFlow(() => faceOf(mediaId))
 /** One for each page, so that only one voice plays at a time. */
 export const useSounds = () => useFlow((call) => createSounds(call, phone.sound))
 export const useAsk = (start?: AskNeeds['start']) =>
@@ -250,22 +258,6 @@ export const useSide = (threadId: ThreadId) => useFlow((call) => createSide({ ca
 export const useSayTo = (threadId: ThreadId) => useFlow((call) => createSayTo({ call, threadId, ...phone }))
 export const useTell = (threadId: ThreadId) =>
   useFlow((call) => createTell({ call, threadId, drafts: createPhoneDrafts(), ...phone }))
-
-/** The secret of the private link or invitation that opened this page. Null without one. */
-export function useSecret(): string | null {
-  const [secret, setSecret] = useState(() => takeSecret(window))
-  useEffect(() => {
-    // Another link, opened in the same tab.
-    const look = () => {
-      setSecret(takeSecret(window))
-    }
-    window.addEventListener('hashchange', look)
-    return () => {
-      window.removeEventListener('hashchange', look)
-    }
-  }, [])
-  return secret
-}
 
 export const useAnswer = (secret: string) =>
   useAnybodys(() =>

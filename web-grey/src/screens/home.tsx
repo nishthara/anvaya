@@ -1,11 +1,11 @@
 import type { Circle, NewsItem } from '@anvaya/shared'
-import { nameIn, useHome, useSomebodyNew, useWhoseChild } from '../../../web/src/flows'
+import { nameIn, pictureIn, useHome, useSomebodyNew, useWhoseChild } from '../../../web/src/flows'
 import type { Home } from '../../../web/src/flows'
 import { useLanguage, useWords } from '../copy'
 import type { Said } from '../copy'
 import { onDay } from '../dates'
 import { Ball } from '../parts/ball'
-import { Face, initialOf } from '../parts/face'
+import { Face, initialOf, Picture } from '../parts/face'
 import { NotNow, Page } from '../parts/page'
 import { SomebodyNew } from '../parts/somebody-new'
 import { ParentRequests } from '../parts/parent-requests'
@@ -29,7 +29,7 @@ export function HomeScreen() {
   const others = news.filter((one) => one !== first)
 
   return (
-    <Page title={copy.home.hello({ name: me.name })} corner={<ToMe name={me.name} />} bar>
+    <Page title={copy.home.hello({ name: me.name })} corner={<ToMe me={me} />} bar>
       <OpenedAgain at={me.openedAgainAt} />
       {circles.length === 0 && <StartCircle done={() => void flow.open()} />}
       <Requests {...state.data} />
@@ -40,13 +40,14 @@ export function HomeScreen() {
       {circles.length > 0 && <Ring {...state.data} />}
       <Envelopes envelopes={state.data.envelopes} circles={circles} />
       {state.data.sentOnTheWay > 0 && <ToLetters />}
-      <AlsoNew news={others} />
+      <AlsoNew news={others} circles={circles} />
     </Page>
   )
 }
 
-function AlsoNew({ news }: { news: NewsItem[] }) {
+function AlsoNew({ news, circles }: { news: NewsItem[]; circles: Circle[] }) {
   const copy = useWords()
+  const membersOf = (one: NewsItem) => circles.find(({ id }) => id === one.circleId)?.members ?? []
   if (news.length === 0) return null
   return (
     <section className="col">
@@ -56,7 +57,11 @@ function AlsoNew({ news }: { news: NewsItem[] }) {
           <li key={one.turnId}>
             <Link to={addressOf(one)} className="card" data-step={STEPS[one.kind]}>
               <span className="row">
-                <Face name={one.from.name ?? '?'} size="small-face" />
+                <Face
+                  name={one.from.name ?? '?'}
+                  picture={pictureIn(membersOf(one), one.from.personId)}
+                  size="small-face"
+                />
                 <b className="grow">{newsOf(one, copy)}</b>
               </span>
               <span className="small soft">{one.circleName}</span>
@@ -94,11 +99,11 @@ function ToLetters() {
   )
 }
 
-function ToMe({ name }: { name: string }) {
+function ToMe({ me: { name, pictureId } }: Pick<Home, 'me'>) {
   const copy = useWords()
   return (
     <Link to="/me" aria-label={copy.me.open} data-step="me.open">
-      <Face name={name} />
+      <Face name={name} picture={pictureId} />
     </Link>
   )
 }
@@ -180,6 +185,7 @@ function Ring({ me, circles }: Home) {
       <span className="planet" style={{ left: '50%', top: '47%' }}>
         <span className="ball you" aria-hidden="true">
           {initialOf(me.name)}
+          {me.pictureId && <Picture key={me.pictureId} id={me.pictureId} />}
         </span>
         <span className="name">{copy.home.you}</span>
       </span>

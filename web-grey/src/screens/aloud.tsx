@@ -1,5 +1,5 @@
 import type { CircleId } from '@anvaya/shared'
-import { nameIn, useAloud } from '../../../web/src/flows'
+import { nameIn, pictureIn, useAloud } from '../../../web/src/flows'
 import type { AloudPage } from '../../../web/src/flows'
 import { useLanguage, useWords } from '../copy'
 import { ChooseTale } from '../parts/choose-tale'
@@ -89,7 +89,7 @@ function Voices({ page: { voices, circle, me } }: Pick<AloudProps, 'page'>) {
           const name = one.personId === me.id ? copy.aloud.you : (nameIn(circle.members, one) ?? copy.somebody)
           return (
             <li key={one.personId} data-step="aloud.lent">
-              <Face name={name} size="large" />
+              <Face name={name} picture={pictureIn(circle.members, one.personId)} size="large" />
               <b>{name}</b>
             </li>
           )

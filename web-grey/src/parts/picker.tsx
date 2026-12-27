@@ -54,11 +54,14 @@ interface TakeProps {
   name: string
   accept: string
   camera?: boolean
+  /** Only one can be chosen, not several. */
+  isOne?: boolean
+  disabled?: boolean
   take: (files: File[]) => void
   step?: string
 }
 
-function Take({ name, accept, camera = false, take, step }: TakeProps) {
+export function Take({ name, accept, camera = false, isOne = false, disabled = false, take, step }: TakeProps) {
   return (
     <label className="chip take">
       {name}
@@ -66,7 +69,8 @@ function Take({ name, accept, camera = false, take, step }: TakeProps) {
         type="file"
         className="unseen"
         accept={accept}
-        {...(camera ? { capture: 'environment' } : { multiple: true })}
+        {...(camera ? { capture: 'environment' } : { multiple: !isOne })}
+        disabled={disabled}
         onChange={({ target }) => {
           take([...(target.files ?? [])])
           // So that the same one can be chosen again.
