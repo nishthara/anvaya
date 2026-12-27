@@ -1,5 +1,6 @@
 import { expect, it, vi } from 'vitest'
-import { arjunStartsACircle, PAATI, PAATI_LOGIN } from '../support/people'
+import { joins } from '../support/invitations'
+import { arjunStartsACircle, must, PAATI, PAATI_LOGIN } from '../support/people'
 import { fitsLargeLetters } from './support/family'
 import { signsIn } from './support/play'
 import { playsWithTwoPhones } from './support/two-phones'
@@ -72,12 +73,31 @@ it('Arjun invites Kamala by email, and Appa with a link or an email', async () =
   await kamala.open(wrong)
   await expect.poll(shows, WAITS).toContain('Arjun invites you')
   await arjun.taps('invite.take-back')
-  await arjun.sees('care.invited')
-  const open = `[...document.querySelectorAll('[data-step="care.invited"]')]`
-  await arjun.tab.run(`${open}.find((one) => one.innerText.includes('Meera')).querySelector('button').click()`)
-  await arjun.sees('care.taken-back')
+  await arjun.sees('invite.yes-take-back')
+  await told('Arjun', 'is asked once')
+  await fitsLargeLetters(arjun)
+  await arjun.taps('invite.yes-take-back')
+  await arjun.sees('invite.taken-back')
   await told('Arjun', 'has taken it back')
   await kamala.open(`${origin}/`)
   await kamala.open(wrong)
   await expect.poll(shows, WAITS).toContain('This invitation is closed')
+
+  // Meera joins before Arjun takes hers back.
+  await arjun.open(page)
+  await arjun.types('invite.name', 'Meera')
+  await arjun.types('invite.email', 'meera@example.com')
+  await arjun.taps('invite.go')
+  await arjun.sees('invite.emailed')
+  await expect.poll(() => links().length, WAITS).toBe(4)
+  const token = String(links()[3]).split('#')[1] ?? ''
+  must(await joins(local.browser(), token, { password: PAATI_LOGIN.password }))
+  await arjun.taps('invite.take-back')
+  await arjun.taps('invite.yes-take-back')
+  await arjun.sees('invite.not-taken-back')
+  expect(await arjun.isThere('invite.taken-back')).toBe(false)
+  await told('Arjun', 'learns that somebody may have joined')
+  await fitsLargeLetters(arjun)
+  await arjun.taps('invite.look-after')
+  await expect.poll(text, WAITS).toContain('Meera')
 }, 120_000)

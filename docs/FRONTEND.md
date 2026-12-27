@@ -176,28 +176,29 @@ A step is `data-step="..."` on the element itself. The names are the same in eve
 
 The next flow, "A family begins", opens an account, starts a circle, and invites somebody who joins. An optional one may be missing.
 
-| Step                                                                     | On what                                                                                               |
-| ------------------------------------------------------------------------ | ----------------------------------------------------------------------------------------------------- |
-| `sign-in.with-password`, `sign-up.with-password`, `join.with-password`   | Optional. Choosing the password, where a passkey is offered first                                     |
-| `sign-in.forgotten`                                                      | Opens the form for a forgotten password. It is there only while `useForgotten` offers it              |
-| `forgotten.email`, `forgotten.send`, `forgotten.sent`, `forgotten.again` | The field, the button, that an email comes if there is an account, and trying another email           |
-| `new-password.words`, `new-password.save`                                | At `/reset-password`                                                                                  |
-| `new-password.done`, `new-password.unusable`                             | Leads to signing in, once it is chosen, or when the link is no good                                   |
-| `sign-up.open`                                                           | Optional. What opens the form for a new account, on `/`                                               |
-| `sign-up.name`, `sign-up.email`, `sign-up.password`                      | The fields                                                                                            |
-| `sign-up.go`                                                             | The button. Afterwards `/` shows home                                                                 |
-| `circle.name`, `circle.start`                                            | The field and the button, on a home without a circle                                                  |
-| `circle.open`                                                            | Optional. What opens the circle's page, when inviting is there and not on home                        |
-| `invite.open`                                                            | Optional. What opens inviting                                                                         |
-| `invite.name`, `invite.go`                                               | The field and the button. No email is given, so a link comes back                                     |
-| `invite.their-place`, `invite.email`, `invite.emailed`                   | Optional. Somebody who is there without an account, the field for an email, and that it is on its way |
-| `invite.address`, `invite.take-back`                                     | Optional. Where that email goes, and the way to `care.take-back`                                      |
-| `invite.link`                                                            | The address to pass on, as for `ask.link`                                                             |
-| `ask.add`, `ask.add-name`, `ask.add-go`                                  | Optional. Opening the form for somebody who isn't in the circle, its field, and its button            |
-| `sign-up.with-passkey`, `join.with-passkey`, `sign-in.with-passkey`      | Optional. Seen only where the phone can keep a passkey                                                |
-| `recovery.code`, `recovery.written-down`                                 | After a new passkey: the code, and "I have written it down"                                           |
-| `join.email`                                                             | Optional. Only when the invitation needs one                                                          |
-| `join.password`, `join.go`                                               | The field and the button. Afterwards `home.ask` is there for whoever joined                           |
+| Step                                                                              | On what                                                                                               |
+| --------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------- |
+| `sign-in.with-password`, `sign-up.with-password`, `join.with-password`            | Optional. Choosing the password, where a passkey is offered first                                     |
+| `sign-in.forgotten`                                                               | Opens the form for a forgotten password. It is there only while `useForgotten` offers it              |
+| `forgotten.email`, `forgotten.send`, `forgotten.sent`, `forgotten.again`          | The field, the button, that an email comes if there is an account, and trying another email           |
+| `new-password.words`, `new-password.save`                                         | At `/reset-password`                                                                                  |
+| `new-password.done`, `new-password.unusable`                                      | Leads to signing in, once it is chosen, or when the link is no good                                   |
+| `sign-up.open`                                                                    | Optional. What opens the form for a new account, on `/`                                               |
+| `sign-up.name`, `sign-up.email`, `sign-up.password`                               | The fields                                                                                            |
+| `sign-up.go`                                                                      | The button. Afterwards `/` shows home                                                                 |
+| `circle.name`, `circle.start`                                                     | The field and the button, on a home without a circle                                                  |
+| `circle.open`                                                                     | Optional. What opens the circle's page, when inviting is there and not on home                        |
+| `invite.open`                                                                     | Optional. What opens inviting                                                                         |
+| `invite.name`, `invite.go`                                                        | The field and the button. No email is given, so a link comes back                                     |
+| `invite.their-place`, `invite.email`, `invite.emailed`                            | Optional. Somebody who is there without an account, the field for an email, and that it is on its way |
+| `invite.address`, `invite.take-back`, `invite.yes-take-back`, `invite.taken-back` | Optional. Where that email goes, and taking that very invitation back after one question              |
+| `invite.not-taken-back`, `invite.look-after`                                      | Optional. Why it isn't taken back, and the way to who is in the circle, at `not_found`                |
+| `invite.link`                                                                     | The address to pass on, as for `ask.link`                                                             |
+| `ask.add`, `ask.add-name`, `ask.add-go`                                           | Optional. Opening the form for somebody who isn't in the circle, its field, and its button            |
+| `sign-up.with-passkey`, `join.with-passkey`, `sign-in.with-passkey`               | Optional. Seen only where the phone can keep a passkey                                                |
+| `recovery.code`, `recovery.written-down`                                          | After a new passkey: the code, and "I have written it down"                                           |
+| `join.email`                                                                      | Optional. Only when the invitation needs one                                                          |
+| `join.password`, `join.go`                                                        | The field and the button. Afterwards `home.ask` is there for whoever joined                           |
 
 The page of a circle, at `/circles/:circleId`, and what is on it, at `/posts/:postId`, `/letters/:letterId`, `/memories/:memoryId` and `/threads/:threadId`:
 
@@ -620,7 +621,7 @@ Changing one of these breaks links that people hold. Whatever follows `#` is a s
 
 Opening an account can answer `too_many_tries`, from `signUp`, `startPasskeyAccount` or `finishPasskeyAccount`. Say "Too many new accounts today. Please try again tomorrow." With a good invitation, `join`, `startPasskeyJoin` and `finishPasskeyJoin` answer it only when too many accounts came from the same internet connection. Then say that the invitation is still good, and that it may work now over another connection, such as mobile data.
 
-Without an email, or an email service, `invite` gives back `linkUrl`, once. The inviter passes it on, so show it with a share button. `useInvite` says with `byEmail` whether emails are sent here: ask for one only then, and never make it a must. Whether there is an account with that email isn't said to anybody. Then show `email` large, with the way to take the invitation back: whoever gets it by mistake could join with it.
+Without an email, or an email service, `invite` gives back `linkUrl`, once. The inviter passes it on, so show it with a share button. `useInvite` says with `byEmail` whether emails are sent here: ask for one only then, and never make it a must. Whether there is an account with that email isn't said to anybody. Then show `email` large, with `takeBack` after one question: whoever gets it by mistake could join with it. It takes back only the invitation that was just made, also when another has the same name. `takingBack` says how that went. At `not_found` somebody may have joined with it already, so say so and lead to who is in the circle now.
 
 Before anything that can't be undone, and before a change to a way in, ask for a `proof`: `{ password }` or `{ passkey }`. `closeAccount`, `closeCircle`, `startPasskey`, `removePasskey`, `addPassword` and `newRecoveryCode` all take the same one. For a passkey, ask `startProof` first, `for` just that thing.
 
@@ -1009,7 +1010,7 @@ All of it in `/v1`, before anybody used it. The types in `shared/` have it alrea
 | `finishPasswordReset`                                                                                                               | Signs out every phone                                                | Also ends every passkey and the recovery code                                                                                                         |
 | Choosing a password                                                                                                                 | Up to 128 characters                                                 | Up to 72 bytes. New refusal `password_too_long`                                                                                                       |
 | Choosing a name, for anybody or a circle                                                                                            | Any text                                                             | No web address and no new line: `invalid_request`                                                                                                     |
-| `invite`                                                                                                                            |                                                                      | Can be `too_many_tries`, after 30 in a day                                                                                                            |
+| `invite`                                                                                                                            |                                                                      | New: `invitationId`. Can be `too_many_tries`, after 30 in a day                                                                                       |
 | `join`                                                                                                                              |                                                                      | Can be `wrong_credentials` or `too_many_tries`, exactly as `signIn`                                                                                   |
 | **Circles at home**                                                                                                                 |                                                                      |                                                                                                                                                       |
 | `seeCircles`                                                                                                                        |                                                                      | New for each: `pinned`, `lastArrivedAt` and `hasNew`                                                                                                  |

@@ -5232,6 +5232,9 @@
                       "type": "boolean",
                       "const": true
                     },
+                    "invitationId": {
+                      "$ref": "#/components/schemas/InvitationId"
+                    },
                     "linkUrl": {
                       "anyOf": [
                         {
@@ -5246,6 +5249,7 @@
                   },
                   "required": [
                     "done",
+                    "invitationId",
                     "linkUrl"
                   ]
                 }
