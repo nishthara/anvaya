@@ -37,6 +37,7 @@ import { lendVoice } from '../support/readings'
 import { changePost, createPost, joins, seeChildPosts, seePost, seeTimeline, writes } from '../support/timelines'
 import { createWorld } from '../support/world'
 import type { World } from '../support/world'
+import { withoutIds } from '../support/without-ids'
 import { WEBM } from '../support/made/voices'
 
 vi.setConfig({ testTimeout: 30_000 })
@@ -134,7 +135,7 @@ describe('17. Children', () => {
     const seen = [must(await seePost(arjun.call, id)), must(await seeLetter(arjun.call, letter.id))]
     expect(seen).toMatchObject([{ author: { name: 'Meera' } }, { from: { name: 'Meera' } }])
     for (const one of seen) expect(one.forChild).toEqual({ name: 'Kuttima' })
-    for (const one of seen) expect(JSON.stringify(one.forChild)).not.toContain(child.ageBand)
+    for (const one of seen) expect(withoutIds(one.forChild)).not.toContain(child.ageBand)
     expect(await createPost(arjun.call, forHer)).toEqual(NOT_FOUND)
   })
 

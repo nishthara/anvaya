@@ -2,6 +2,7 @@ import { expect, it } from 'vitest'
 import { linkTokenIn } from '../support/browser'
 import { createChild } from '../support/children'
 import { joins } from '../support/invitations'
+import { confirms } from '../support/parents'
 import { arjunStartsACircle, must, PAATI, PAATI_LOGIN } from '../support/people'
 import { createPost, writes } from '../support/timelines'
 import { signsIn } from './support/play'
@@ -17,14 +18,17 @@ it('Arjun is told who will see it, can stop it before it opens, and what he take
       circleId: circle.id,
       who: { kind: 'new', language: 'ta-IN', ...who },
     } as never)
-    return joins(local.browser(), linkTokenIn(must(invited).linkUrl ?? ''), login)
+    const phone = local.browser()
+    must(await joins(phone, linkTokenIn(must(invited).linkUrl ?? ''), login))
+    return phone
   }
-  must(await invites(PAATI, PAATI_LOGIN))
+  const paatiCall = await invites(PAATI, PAATI_LOGIN)
   const opened = await writes(call, 'The mango tree is in flower', [circle])
   const { id: secret } = must(
     await createPost(call, { text: 'I miss the sea', mediaIds: [], happened: null, circleIds: [] }),
   )
-  must(await createChild(call, circle))
+  const child = must(await createChild(call, circle))
+  await confirms(call, child.id, circle, paatiCall)
   await signsIn({ origin, arjun })
 
   await arjun.open(`${origin}/posts/${secret}`)
@@ -40,7 +44,7 @@ it('Arjun is told who will see it, can stop it before it opens, and what he take
   // Somebody joins while he reads who will see it.
   await arjun.taps('thing.circle')
   await arjun.sees('calm.share')
-  must(await invites({ name: 'Lakshmi', callName: 'Amma' }, { email: 'amma@example.com', password: 'jasmine-1996' }))
+  await invites({ name: 'Lakshmi', callName: 'Amma' }, { email: 'amma@example.com', password: 'jasmine-1996' })
   await arjun.taps('calm.share')
   await expect.poll(() => arjun.says('calm.warning'), { timeout: 10_000 }).toContain('Amma')
   await told('Arjun', 'is asked anew because somebody joined')
