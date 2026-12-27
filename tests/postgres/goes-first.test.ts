@@ -94,6 +94,7 @@ const GOES_FIRST: Record<string, (home: Home) => Promise<() => Promise<Result<un
   },
   'hiding a story': ({ arjun, circle, sideStoryId }) =>
     now(() => send(arjun.call, 'takeOutStory', { circleId: circle.id, turnId: sideStoryId })),
+  // These two never waited for long. They are here so that it stays like that.
   'a report': ({ meera, ravisPostId }) => now(() => report(meera.call, postOf(ravisPostId))),
   'taking a yes back': ({ meera, circle, childId }) => now(() => keepChildOut(meera.call, childId, circle)),
 }

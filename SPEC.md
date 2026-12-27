@@ -728,7 +728,7 @@ Sarvam's product list has no image or video generation. Sarvam directs the scene
 
 A person is separate from a login, so Appa can exist before he joins. Link and invitation tokens are stored only as fingerprints made with our own secret, so after a new `LINK_SECRET` none works that was sent before. So are recovery codes and what a phone is asked to sign. Of a passkey, only the public half is kept. Passwords are handled by Supabase, never by Anvaya.
 
-When a change has to wait too long for somebody else's, twenty seconds at most, it ends as if it had never begun, and whoever made it is asked to try again.
+When a change has to wait too long for somebody else's, it ends as if it had never begun, and whoever made it is asked to try again.
 
 ## Technology
 

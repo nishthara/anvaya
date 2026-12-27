@@ -77,15 +77,14 @@ function paidAi(ai: AiPorts, spending: Spending, mayStill: () => Promise<boolean
   async function pay<T>(paise: number, work: () => Promise<T>, wasFree = surelyFree): Promise<T> {
     if (!(await mayStill())) throw new NoLongerAllowed()
     await spending.reserve(paise)
-    // They may have said no while this waited for the money.
-    if (!(await mayStill())) {
-      await spending.correct(-paise)
-      throw new NoLongerAllowed()
-    }
+    let isAsked = false
     try {
+      // They may have said no while this waited for the money.
+      if (!(await mayStill())) throw new NoLongerAllowed()
+      isAsked = true
       return await work()
     } catch (error) {
-      if (wasFree(error)) await spending.correct(-paise)
+      if (!isAsked || wasFree(error)) await spending.correct(-paise)
       throw error
     }
   }

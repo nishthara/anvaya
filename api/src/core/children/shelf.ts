@@ -88,7 +88,7 @@ export function createShelf({ db, read, stories, jobs, linkSecret }: ShelfNeeds)
       if (mark !== (await markOf(input, good))) return 'look_again'
       return db.transaction(async (tx) => {
         if (!(await staysInReach(tx, guardianId, input.turnId))) return 'not_found'
-        // It holds the story before the child, as when a circle closes, so the two can't wait for each other.
+        // The circle is held by now, so whoever closes it can't wait for the child or the story while this waits for them.
         const put = await tx.query(
           `with line as ${lineFor('child', 'id = $1', 'beside_others')},
               told as (select id from turn where id = $2 for key share),

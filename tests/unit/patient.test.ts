@@ -80,12 +80,15 @@ it('is no transaction, so nobody is told anything there', async () => {
   await expect(tellNew(db, [SOMEBODY])).rejects.toThrow('only changes in a transaction')
 })
 
-it('asks for the yes once more after waiting for the money, and gives the money back after a no', async () => {
-  const said = [true, false]
+it.each([
+  ['they said no', () => Promise.resolve([]), NoLongerAllowed],
+  ['nobody could say', () => Promise.reject(failed('55P03')), /The database failed/],
+])('asks for the yes once more after waiting for the money, and gives it back when %s', async (_how, then, says) => {
+  const said = [() => Promise.resolve([{}]), then]
   const paid: unknown[] = []
   const db: DatabasePort = {
     query: <Row>(sql: string, params: readonly unknown[] = []) => {
-      if (sql.includes('from consent')) return Promise.resolve((said.shift() ? [{}] : []) as Row[])
+      if (sql.includes('from consent')) return (said.shift() ?? then)() as Promise<Row[]>
       if (sql.includes('spending')) paid.push(params.find((one) => typeof one === 'number'))
       return Promise.resolve([{}] as Row[])
     },
@@ -95,7 +98,7 @@ it('asks for the yes once more after waiting for the money, and gives the money 
   const spelling = { transliterate: () => Promise.resolve(String((asked += 1))) }
   const ai = { spelling, prices: { transliteratePerThousandCharacters: 1000 } } as unknown as AiPorts
   const its = createPaidAi(db, ai, { dailyLimitPaise: 100, dailySharePaise: 100 })({ pays: null, allows: SOMEBODY })
-  await expect(its.transliterate({ text: 'பல்', from: 'ta-IN', to: 'en-IN' })).rejects.toThrow(NoLongerAllowed)
+  await expect(its.transliterate({ text: 'பல்', from: 'ta-IN', to: 'en-IN' })).rejects.toThrow(says)
   expect(asked).toBe(0)
   expect(paid.at(-1)).toBe(-3)
 })
