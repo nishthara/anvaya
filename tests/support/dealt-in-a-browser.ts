@@ -6,6 +6,7 @@ import { longestFirst, partsOf } from './parts'
 const LONG: Record<string, number> = {
   'family-week-safety.test.ts': 166,
   'a-minute-without-a-connection.test.ts': 155,
+  'family-week-helper.test.ts': 154, // Here.
   'integrate-tour.test.ts': 148,
   'family-week-circles.test.ts': 144,
   'family-week-stories.test.ts': 137,
