@@ -270,3 +270,8 @@ svg.cut-out {
   border-width: 2px;
   padding-block: 1px;
 }
+/* As high as a thumb, also where grey lets the browser draw it. */
+summary {
+  min-height: 48px;
+  align-content: center;
+}
