@@ -1,10 +1,11 @@
 import { useEffect, useRef, useState } from 'react'
 import type { ReactNode } from 'react'
 import { useChildView } from '../../../web/src/flows'
-import type { ChildViewState } from '../../../web/src/flows'
+import type { ChildViewState, PageTrouble } from '../../../web/src/flows'
 import { useLanguage, useWords } from '../copy'
 import { Field } from '../parts/fields'
 import { Icon } from '../parts/icons'
+import { IfItBreaks } from '../parts/if-it-breaks'
 import { ShowOf } from '../parts/puppets'
 import { PlayButton, SoundTrouble } from '../parts/sound'
 
@@ -13,18 +14,48 @@ type At<Show> = Extract<ChildViewState, { show: Show }>
 
 /** All there is while a child holds the phone. No link leads away from here. */
 export function ChildViewScreen() {
-  const copy = useWords()
   const [state, flow] = useChildView()
+  const reload = () => {
+    window.location.reload()
+  }
+  // With the key, whatever comes next is tried again, such as the page for a grown-up.
+  return (
+    <IfItBreaks
+      key={state.show}
+      // Nothing would be left to stop the voice with.
+      onBreak={flow.quiet}
+      instead={<ItBroke again={reload} flow={flow} />}
+    >
+      <Now state={state} flow={flow} />
+    </IfItBreaks>
+  )
+}
+
+function Now({ state, flow }: { state: ChildViewState; flow: Flow }) {
+  const copy = useWords()
   if (state.show === 'shelf') return <Shelf state={state} flow={flow} />
   if (state.show === 'story') return <Story state={state} flow={flow} />
   if (state.show === 'leaving') return <Leaving state={state} flow={flow} />
   if (state.show === 'good_night') return <GoodNight name={state.name} flow={flow} />
   if (state.show === 'loading' || state.show === 'left') return <Room title={copy.loading} />
-  const { title, text } = copy.trouble[state.show === 'signed_out' ? 'failed' : state.show]
+  return (
+    <ItBroke why={state.show === 'signed_out' ? 'failed' : state.show} again={() => void flow.open()} flow={flow} />
+  )
+}
+
+interface ItBrokeProps {
+  why?: Exclude<PageTrouble, 'signed_out'>
+  again: () => void
+  flow: Flow
+}
+/** Calm words, and a grown-up still gets the phone back. */
+function ItBroke({ why = 'failed', again, flow }: ItBrokeProps) {
+  const copy = useWords()
+  const { title, text } = copy.trouble[why]
   return (
     <Room title={title}>
       <p className="soft">{text}</p>
-      <button className="big" onClick={() => void flow.open()}>
+      <button className="big" onClick={again}>
         {copy.tryAgain}
       </button>
       <ForGrownUps flow={flow} />
