@@ -45,7 +45,7 @@ Who looks like whom comes from what you call somebody: Paati is a grandmother. E
 
 ## Where you are
 
-The bar at the bottom is grey's. Home is a landscape: the newest thing in the light, then what else is new, then a hill for each circle with its people on it.
+The bar at the bottom is grey's. Home is a landscape: the newest thing in the light, then what else is new, then a hill for you alone, then one for each circle with its people on it.
 
 ## How much room there is
 

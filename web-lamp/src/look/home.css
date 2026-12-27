@@ -74,15 +74,24 @@ html:not(:lang(en)) .stage > .shout {
 .hill:nth-child(even) {
   border-radius: 66% 34% 0 0 / 52px 34px 0 0;
 }
-.hill:nth-child(3n + 1) {
-  --far-hill: var(--berry);
+/* What is only yours is the closest to the night. */
+.hill.you {
+  --far-hill: var(--plum);
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  padding-bottom: 64px;
   color: var(--cream);
 }
 .hill:nth-child(3n + 2) {
+  --far-hill: var(--berry);
+  color: var(--cream);
+}
+.hill:nth-child(3n) {
   --far-hill: var(--red);
   color: var(--night);
 }
-.hill:nth-child(3n) {
+.hill:nth-child(3n + 1):not(.you) {
   --far-hill: var(--ember);
   color: var(--night);
 }

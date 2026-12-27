@@ -1,4 +1,5 @@
 import type { CircleAtHome, Member } from '@anvaya/shared'
+import type { Home } from '../../../web/src/flows'
 import type { Gone } from '../../../web-grey/src/as-opened'
 import { useWords } from '../../../web-grey/src/copy'
 import { onRing } from '../../../web-grey/src/ring'
@@ -11,12 +12,23 @@ import { itsPlace } from './stage'
 /** More of them wouldn't fit on one hill. */
 const MOST = 6
 
-/** Each circle stands on a hill of its own. */
-export function Hills({ circles, gone }: { circles: CircleAtHome[]; gone: Gone }) {
+interface HillsProps {
+  me: Home['me']
+  circles: CircleAtHome[]
+  gone: Gone
+}
+
+/** Whoever looks stands on the first hill, alone in a light. Behind it each circle has a hill of its own. */
+export function Hills({ me, circles, gone }: HillsProps) {
   const copy = useWords()
   const { shown, more } = onRing(circles)
   return (
     <nav className="hills" aria-label={copy.circles.title}>
+      <Link to="/just-me" className="hill you" data-step="just-me.open">
+        <Face who={{ id: me.id, callName: null }} name={me.name} picture={me.pictureId} size="large" />
+        <b>{copy.justMe.you}</b>
+        <span className="unseen"> · {copy.justMe.title}</span>
+      </Link>
       {shown.map(({ id, name, hasNew, members }) => (
         <Link
           key={id}

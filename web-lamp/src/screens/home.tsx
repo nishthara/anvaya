@@ -76,7 +76,7 @@ function AsOpened({ now, flow, newPeople, whose, requests }: Props) {
       <SomebodyNew people={newPeople} first={now.newPeople} only={only} most={3} />
       <WhoseQuestions whose={whose} came="first" />
       <New {...home} gone={gone} hasCome={hasCome} />
-      {circles.length > 0 && <Hills circles={circles} gone={gone} />}
+      <Hills me={now.me} circles={circles} gone={gone} />
       <Envelopes envelopes={home.envelopes} circles={circles} gone={gone} />
       {home.sentOnTheWay > 0 && <ToLetters />}
       <ToTalking />
