@@ -33,7 +33,7 @@ export function Page(props: PageProps) {
       <main className={`page ${bar ? 'with-bar' : ''} ${className}`}>
         <div className="top">
           {back !== undefined && (
-            <Link to={back} className="icon" aria-label={copy.back}>
+            <Link to={back} className="icon" aria-label={copy.back} data-step="go.back">
               <Icon name="back" />
             </Link>
           )}
@@ -57,7 +57,7 @@ function Bar() {
   return (
     <nav className="bar" aria-label={copy.bar.label}>
       <div>
-        <Link to="/">
+        <Link to="/" data-step="go.home">
           <Icon name="home" />
           {copy.bar.home}
         </Link>
@@ -69,7 +69,7 @@ function Bar() {
           <Icon name="pen" />
           {copy.bar.share}
         </Link>
-        <Link to="/circles">
+        <Link to="/circles" data-step="go.circles">
           <Icon name="circles" />
           {copy.bar.circles}
         </Link>
@@ -87,7 +87,7 @@ function Gone() {
       <p className="soft" lang={langs.calm.gone.text} data-step="calm.gone">
         {text}
       </p>
-      <Link to="/" className="big end">
+      <Link to="/" className="big end" data-step="go.home">
         {copy.sent.done}
       </Link>
     </Page>

@@ -36,7 +36,7 @@ function IsIn({ memory: { id, title } }: { memory: NonNullable<PuttingInPage['is
       <Link to={`/memories/${id}`} className="big end" data-step="memory.see">
         {copy.memory.see}
       </Link>
-      <Link to="/" className="plain">
+      <Link to="/" className="plain" data-step="go.home">
         {copy.sent.done}
       </Link>
     </Page>

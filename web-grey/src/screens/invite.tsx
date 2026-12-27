@@ -28,10 +28,10 @@ export function InviteScreen({ circleId }: { circleId: CircleId }) {
         <ShareLink url={linkUrl} text={copy.invite.shareText({ name })} by="invite" step="invite.link" />
       )}
       <div className="col tight">
-        <button className="plain" disabled={takingBack === 'working'} onClick={flow.another}>
+        <button className="plain" disabled={takingBack === 'working'} onClick={flow.another} data-step="invite.another">
           {copy.invite.another}
         </button>
-        <Link to="/" className="plain">
+        <Link to="/" className="plain" data-step="go.home">
           {copy.sent.done}
         </Link>
       </div>
