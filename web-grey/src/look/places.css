@@ -27,6 +27,8 @@
   gap: 16px 6px;
 }
 .people li,
+.people li a,
+.people li > div,
 .people li button {
   display: flex;
   flex-direction: column;
@@ -36,6 +38,10 @@
   font-size: 0.9375rem;
   line-height: 1.15;
   overflow-wrap: anywhere;
+}
+/* What can be tapped looks like it: underlined, never only by its colour. */
+.people li a b {
+  text-decoration: underline;
 }
 .people li button {
   width: 100%;

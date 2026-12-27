@@ -19,6 +19,7 @@ import { IsOut, TakingOut } from '../parts/taking-out'
 import type { Taking } from '../parts/taking-out'
 import { WhoSees } from '../parts/who-sees'
 import { Link } from '../router'
+import { useWayBack } from '../way-back'
 
 type Seen = Pick<ThingPage, 'me' | 'members' | 'circles'> & {
   sounds: Sounds
@@ -130,8 +131,9 @@ function toWhom({ to }: Letter, seen: Seen, copy: Said): string {
 function PostPage({ post, seen, children }: { post: Post; seen: Seen; children: ReactNode }) {
   const [{ words: copy, tag }] = useLanguage()
   const { happened, changed, circles, forChild } = post
+  const back = useWayBack(circleOr(circles?.[0]))
   return (
-    <Page title={whoIs(seen, post.author, copy) ?? copy.thing.yours} back={backTo(circles?.[0])}>
+    <Page title={whoIs(seen, post.author, copy) ?? copy.thing.yours} back={back}>
       <About forChild={forChild}>
         {happened && <span>{happenedOn(happened, tag)}</span>}
         {changed && <span>{copy.thing.changed}</span>}
@@ -148,8 +150,9 @@ function PostPage({ post, seen, children }: { post: Post; seen: Seen; children: 
 
 function LetterPage({ letter, seen, children }: { letter: Letter; seen: Seen; children: ReactNode }) {
   const copy = useWords()
+  const back = useWayBack(circleOr(letter.circles[0]))
   return (
-    <Page title={fromWhom(whoIs(seen, letter.from, copy), copy.thing)} back={backTo(letter.circles[0])}>
+    <Page title={fromWhom(whoIs(seen, letter.from, copy), copy.thing)} back={back}>
       <About forChild={letter.forChild}>
         <span>{toWhom(letter, seen, copy)}</span>
       </About>
@@ -176,8 +179,9 @@ function MemoryPage({ memory, seen, children }: { memory: Memory; seen: Seen; ch
   const [{ words: copy, tag }] = useLanguage()
   const { title, owner, happened, text, things, someForOthers, circles } = memory
   const by = whoIs(seen, owner, copy)
+  const back = useWayBack(circleOr(circles?.[0]))
   return (
-    <Page title={title} back={backTo(circles?.[0])}>
+    <Page title={title} back={back}>
       <About>
         <span>{by === null ? copy.thing.yourMemory : copy.thing.memoryBy({ name: by })}</span>
         {happened && <span>{happenedOn(happened, tag)}</span>}
@@ -209,7 +213,8 @@ function Beside({ what, by, seen }: { what: SafetyThing; by: Named; seen: Seen }
   )
 }
 
-const backTo = (circleId: string | undefined) => (circleId === undefined ? '/' : `/circles/${circleId}`)
+/** Where it belongs, for whoever comes from nowhere else. */
+const circleOr = (circleId: string | undefined) => (circleId === undefined ? '/' : `/circles/${circleId}`)
 
 function Inside({ thing: { post, letter, media, turn }, sounds }: { thing: Memory['things'][number]; sounds: Sounds }) {
   const copy = useWords()

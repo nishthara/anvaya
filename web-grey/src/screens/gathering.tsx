@@ -12,6 +12,7 @@ import { WrongName } from '../parts/something-wrong'
 import { Story } from '../parts/story'
 import { IsOut } from '../parts/taking-out'
 import { Link } from '../router'
+import { useWayBack } from '../way-back'
 import { StoppedScreen } from './sent'
 
 type Flow = ReturnType<typeof useGathering>[1]
@@ -48,10 +49,11 @@ type AllProps = Props & { main: Part; added: Part[]; newOne: ThreadId | null }
 function Gathering({ main, added, page, flow, isOut, newOne }: AllProps) {
   const copy = useWords()
   const { me, members, parts, circleId } = page
+  const back = useWayBack(`/circles/${circleId}`)
   const to = nameIn(members, main.thread.teller) ?? copy.somebody
   const from = main.thread.askedBy.personId === me.id ? null : (nameIn(members, main.thread.askedBy) ?? copy.somebody)
   return (
-    <Page title={titleOf(main, from, to, copy)} back={`/circles/${circleId}`}>
+    <Page title={titleOf(main, from, to, copy)} back={back}>
       <WaitsForMe page={page} />
       {main.thread.id === newOne && <Done text={copy.side.done.itsOwn} />}
       <Title thread={main.thread} />

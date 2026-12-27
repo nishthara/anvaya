@@ -95,13 +95,6 @@
         "The object ending ஒன்றை needs the standard த் before தேர்வு."
       ]
     },
-    "newcomer.callNameHint": {
-      "to": "உதாரணமாக அப்பா அல்லது பாட்டி. இதை நீங்கள் மட்டும் தான் பார்ப்பீர்கள். இதைக் காலியாக விடலாம்.",
-      "was": "உதாரணமாக அப்பா அல்லது பாட்டி. இதை நீங்கள் மட்டும் தான் பார்ப்பீர்கள். இதை காலியாகவும் விடலாம்.",
-      "why": [
-        "It needs the standard sandhi இதைக் before காலியாக, and the added உம் says \"also\", which is not in the English."
-      ]
-    },
     "newcomer.trouble.circle_full": {
       "to": "இந்தக் குழு நிரம்பிவிட்டது.",
       "was": "இந்தக் குழு நிறைவடைந்துவிட்டது.",

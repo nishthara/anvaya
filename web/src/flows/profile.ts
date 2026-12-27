@@ -19,6 +19,8 @@ export type ProfileState =
       me: Profile
       /** "May AI write down and translate what you say?" Null while they never answered. */
       aiAllowed: boolean | null
+      /** When they said so. Null while they never did. */
+      aiAnsweredAt: string | null
       doing: 'nothing' | 'working' | 'saved'
       trouble: ProfileTrouble | null
       /** While they sign out. Nothing about AI can be chosen there until it is done. */
@@ -64,7 +66,7 @@ export function createProfile(call: Call): ProfileFlow {
       if (!all.ok) return all
       const [me, consents] = all.data
       const answered = consents.items.find(({ kind }) => kind === 'ai_processing')
-      return { ok: true, data: { me, aiAllowed: answered?.granted ?? null } }
+      return { ok: true, data: { me, aiAllowed: answered?.granted ?? null, aiAnsweredAt: answered?.changedAt ?? null } }
     },
     ({ me }) => (me.check && ['checking', 'waiting'].includes(me.check.status) ? LOOK_EVERY_MS : undefined),
   )
