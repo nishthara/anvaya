@@ -1,7 +1,6 @@
 import { useOnlyMine } from '../../../web/src/flows'
 import { useLanguage } from '../copy'
-import { CameBack } from '../parts/came-back'
-import { Older } from '../parts/older'
+import { OlderOnceBack } from '../parts/came-back'
 import { NotNow, Page } from '../parts/page'
 import { TimelineCard } from '../parts/timeline'
 
@@ -34,8 +33,7 @@ export function OnlyMineScreen() {
           />
         ))}
       </ol>
-      <Older more={more} show={show} />
-      <CameBack more={more} show={show} />
+      <OlderOnceBack timeline={timeline} more={more} show={show} />
     </Page>
   )
 }

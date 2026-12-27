@@ -30,6 +30,9 @@ export const circle = {
     toAll: 'To everybody in the circle',
     to: say('To {name}'),
     changed: 'Changed since',
+    /** Somebody else changed it while it was open. In place of its title, and of what it says. */
+    hasChanged: 'This has changed',
+    showIt: 'Show it',
     private: 'Only you see this',
     /** Only for its owner. Everybody else reads `nothingForYou`. */
     empty: 'Nothing is in it yet.',
