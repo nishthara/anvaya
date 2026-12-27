@@ -8,8 +8,8 @@ import { StoppedNote, StopTroubleNote } from '../parts/calm'
 import { DeletedNote, DeletedScreen } from '../parts/delete-mine'
 import { NotNow, Page } from '../parts/page'
 import { StopLink } from '../parts/private-link'
-import { WrongName } from '../parts/something-wrong'
 import { Story } from '../parts/story'
+import { Title } from '../parts/title'
 import { Link } from '../router'
 import { useWayBack } from '../way-back'
 import { StoppedScreen } from './sent'
@@ -45,7 +45,7 @@ function Gathering({ main, added, page, flow, newOne }: AllProps) {
     <Page title={titleOf(main, from, to, copy)} back={back}>
       <WaitsForMe page={page} />
       {main.thread.id === newOne && <Done text={copy.side.done.itsOwn} />}
-      <Title thread={main.thread} />
+      <Title thread={main.thread} titled={page.titled} flow={flow} />
       <One part={main} page={page} flow={flow} isMain />
       {added.map((part) => (
         <div
@@ -65,17 +65,6 @@ function Gathering({ main, added, page, flow, newOne }: AllProps) {
       <Next main={main} page={page} />
       <Links page={page} />
     </Page>
-  )
-}
-
-/** Only when somebody gave it one. */
-function Title({ thread: { id, title } }: Pick<Part, 'thread'>) {
-  if (title === undefined) return null
-  return (
-    <section className="col tight">
-      <h2 data-step="listen.title">{title}</h2>
-      <WrongName kind="thread" id={id} />
-    </section>
   )
 }
 

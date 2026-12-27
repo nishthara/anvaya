@@ -80,6 +80,8 @@ For a question that gathers the family:
 For somebody's own page:
 
 - `useProfile` has `save`, `allowAi` and `signOut`. A country is one of `countriesIn(language)`. Never choose one for them: leave it open until they have. A no to AI deletes at once what AI made of what they said. After a yes, ask once more before that, and say what goes and that their recordings stay. While something is `working`, their answer waits and is sent right after it, so pass on every tap, and switch those two buttons off only while `isLeaving`. Pass on a no always, also when the page shows one: after a lost answer their yes may have been kept. At `left`, go to where people sign in. `aiAnsweredAt` is when they last answered.
+- `useOnlyMine` has their posts and memories that are shared with nobody, as cards of a timeline, the last one made first. `more` is as on a timeline.
+- Where a thread of `useGathering` has `changedAt`, the person looking is one of the two who talk, and can give it a title: `entitle(thread, typed)`. An empty one takes it away. `titled` says how it went. A new title is checked first, and until then others see the one from before. `thread.check` says so to whoever gave it, and nobody else has it.
 - A letter has `circles`, as a post has: the circle where everybody has it, for whoever is in there. It is empty for a letter to one person, and for somebody who has left. So lead back to a circle only from there.
 - `useLettersOut` has the letters they sent that haven't arrived everywhere. On home, lead to them only while `sentOnTheWay` of `useHome` isn't 0: it counts exactly these, without a request of its own. Each opens as any letter does, and can be taken back there while `canTakeBack` says so.
 - When `me.openedAgainAt` is there on the first page, an admin had closed their account and opened it again, perhaps because somebody else was in it. Show it with a way to `useWaysIn`: "Your account is open again. Please look at how one can sign in, and take away what isn't yours." It goes after 30 days, and one phone can't make it go on another. `home.ways-in` is its step.
@@ -141,38 +143,39 @@ For the way in:
 
 A step is `data-step="..."` on the element itself. The names are the same in every design, so one test and one film can play them all. Home is at `/`, and what comes back from `ask` is at `/answer#token`.
 
-| Step                                               | On what                                                                                                 |
-| -------------------------------------------------- | ------------------------------------------------------------------------------------------------------- |
-| `sign-in.email`, `sign-in.password`                | The two fields                                                                                          |
-| `sign-in.go`                                       | The button. `/` shows the form to whoever is signed out                                                 |
-| `home.ask`                                         | What opens asking, on the home screen                                                                   |
-| `ask.who`                                          | One person to choose, on each of them. Left out when somebody is chosen already                         |
-| `ask.question`                                     | The field for typing a question. It may appear only after choosing to write                             |
-| `ask.record`, `ask.stop`                           | Starting and stopping a recording. It can be the same button, with the other name                       |
-| `ask.play-back`                                    | Hearing one's own recording                                                                             |
-| `ask.write`                                        | Optional. Going from saying a question to writing it, where `ask.question` isn't there yet              |
-| `ask.send`                                         | Sending it                                                                                              |
-| `ask.link`                                         | The address to pass on. It has the whole address as its value, its `href` or its text                   |
-| `answer.open`                                      | What Appa sees first, and taps: the question then plays                                                 |
-| `answer.what-is-checked`                           | The words about the check, in sight before he can record                                                |
-| `answer.hear-page`                                 | Optional. "Hear this page", only where `pageToHear` gives something                                     |
-| `answer.question`                                  | The question, seen while it plays                                                                       |
-| `answer.record`, `answer.stop`, `answer.play-back` | As for asking                                                                                           |
-| `answer.ai-yes`, `answer.ai-no`                    | "May Anvaya write this down and translate it?" Neither is chosen for him, and he can't send before      |
-| `answer.send`                                      | Sending his story                                                                                       |
-| `answer.thanks`                                    | Seen once it has arrived. Never while it is still only on his phone                                     |
-| `home.new-answer`                                  | A story that whoever asked hasn't heard yet. It opens listening                                         |
-| `home.new-question`                                | A question that somebody asked the person looking. It opens telling, or the question with `listen.tell` |
-| `listen.title`                                     | The title of a story, when it has one                                                                   |
-| `listen.tell`                                      | Optional. What opens telling. There, the names from `answer.question` to `answer.thanks` are the same   |
-| `listen.play`                                      | Playing the original story                                                                              |
-| `listen.words`                                     | The captions, or why there are none                                                                     |
-| `listen.yes-its-them`                              | "Yes, that's them", which lets the circle hear it. Only for whoever asked, and only once                |
-| `check.help`                                       | Where to find help, wherever a `check` with `help: true` is shown, also when its status is `fine`       |
-| `help.call`                                        | Each button in that card that calls, at once in sight                                                   |
-| `help.more`                                        | What opens the rest of that card                                                                        |
-| `help.need`                                        | "Need help?", which is always there and opens every number                                              |
-| `listen.ask-next`                                  | Asking the same person something more                                                                   |
+| Step                                                                    | On what                                                                                                         |
+| ----------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------- |
+| `sign-in.email`, `sign-in.password`                                     | The two fields                                                                                                  |
+| `sign-in.go`                                                            | The button. `/` shows the form to whoever is signed out                                                         |
+| `home.ask`                                                              | What opens asking, on the home screen                                                                           |
+| `ask.who`                                                               | One person to choose, on each of them. Left out when somebody is chosen already                                 |
+| `ask.question`                                                          | The field for typing a question. It may appear only after choosing to write                                     |
+| `ask.record`, `ask.stop`                                                | Starting and stopping a recording. It can be the same button, with the other name                               |
+| `ask.play-back`                                                         | Hearing one's own recording                                                                                     |
+| `ask.write`                                                             | Optional. Going from saying a question to writing it, where `ask.question` isn't there yet                      |
+| `ask.send`                                                              | Sending it                                                                                                      |
+| `ask.link`                                                              | The address to pass on. It has the whole address as its value, its `href` or its text                           |
+| `answer.open`                                                           | What Appa sees first, and taps: the question then plays                                                         |
+| `answer.what-is-checked`                                                | The words about the check, in sight before he can record                                                        |
+| `answer.hear-page`                                                      | Optional. "Hear this page", only where `pageToHear` gives something                                             |
+| `answer.question`                                                       | The question, seen while it plays                                                                               |
+| `answer.record`, `answer.stop`, `answer.play-back`                      | As for asking                                                                                                   |
+| `answer.ai-yes`, `answer.ai-no`                                         | "May Anvaya write this down and translate it?" Neither is chosen for him, and he can't send before              |
+| `answer.send`                                                           | Sending his story                                                                                               |
+| `answer.thanks`                                                         | Seen once it has arrived. Never while it is still only on his phone                                             |
+| `home.new-answer`                                                       | A story that whoever asked hasn't heard yet. It opens listening                                                 |
+| `home.new-question`                                                     | A question that somebody asked the person looking. It opens telling, or the question with `listen.tell`         |
+| `listen.title`                                                          | The title of a story, when it has one                                                                           |
+| `title.open`, `title.words`, `title.save`, `title.saved`, `title.check` | For the two who talk: giving a title, changing it or taking it away, that it is saved, and how far its check is |
+| `listen.tell`                                                           | Optional. What opens telling. There, the names from `answer.question` to `answer.thanks` are the same           |
+| `listen.play`                                                           | Playing the original story                                                                                      |
+| `listen.words`                                                          | The captions, or why there are none                                                                             |
+| `listen.yes-its-them`                                                   | "Yes, that's them", which lets the circle hear it. Only for whoever asked, and only once                        |
+| `check.help`                                                            | Where to find help, wherever a `check` with `help: true` is shown, also when its status is `fine`               |
+| `help.call`                                                             | Each button in that card that calls, at once in sight                                                           |
+| `help.more`                                                             | What opens the rest of that card                                                                                |
+| `help.need`                                                             | "Need help?", which is always there and opens every number                                                      |
+| `listen.ask-next`                                                       | Asking the same person something more                                                                           |
 
 The next flow, "A family begins", opens an account, starts a circle, and invites somebody who joins. An optional one may be missing.
 
@@ -275,21 +278,22 @@ Somebody's own page, at `/me`, and how they sign in, at `/me/ways-in`:
 
 Somebody's own timeline, at `/me/timeline`, and a new memory, at `/me/memory`:
 
-| Step                                              | On what                                                                      |
-| ------------------------------------------------- | ---------------------------------------------------------------------------- |
-| `timeline.open`                                   | From their own page to it                                                    |
-| `circle.card`, `circle.older`                     | As on the page of a circle                                                   |
-| `timeline.who`                                    | On each card: only they have it, nobody else sees it yet, or where it is     |
-| `timeline.find`                                   | What opens finding a day                                                     |
-| `timeline.by-happened`, `timeline.by-arrived`     | When it happened, or when it reached them                                    |
-| `timeline.year`, `timeline.month`, `timeline.day` | The fields. The last two may stay open, and appear only after the one before |
-| `timeline.go`, `timeline.all`                     | Finding it, and going back to everything                                     |
-| `timeline.found`                                  | Which days they are looking at, once those are there                         |
-| `memory.open`                                     | From the timeline to a new memory                                            |
-| `post.open-only-me`                               | From the timeline: something only for themselves, with "Only me" chosen      |
-| `memory.title`, `memory.words`                    | The fields                                                                   |
-| `memory.year`, `memory.month`, `memory.day`       | When it was. As for finding a day                                            |
-| `memory.keep`                                     | Keeping it. Afterwards comes the page of that memory                         |
+| Step                                              | On what                                                                            |
+| ------------------------------------------------- | ---------------------------------------------------------------------------------- |
+| `timeline.open`                                   | From their own page to it                                                          |
+| `circle.card`, `circle.older`                     | As on the page of a circle                                                         |
+| `timeline.who`                                    | On each card: only they have it, nobody else sees it yet, or where it is           |
+| `timeline.find`                                   | What opens finding a day                                                           |
+| `timeline.by-happened`, `timeline.by-arrived`     | When it happened, or when it reached them                                          |
+| `timeline.year`, `timeline.month`, `timeline.day` | The fields. The last two may stay open, and appear only after the one before       |
+| `timeline.go`, `timeline.all`                     | Finding it, and going back to everything                                           |
+| `timeline.only-mine`, `only-mine.none`            | Optional. What nobody else sees, at `/me/only-mine`, and that there is nothing yet |
+| `timeline.found`                                  | Which days they are looking at, once those are there                               |
+| `memory.open`                                     | From the timeline to a new memory                                                  |
+| `post.open-only-me`                               | From the timeline: something only for themselves, with "Only me" chosen            |
+| `memory.title`, `memory.words`                    | The fields                                                                         |
+| `memory.year`, `memory.month`, `memory.day`       | When it was. As for finding a day                                                  |
+| `memory.keep`                                     | Keeping it. Afterwards comes the page of that memory                               |
 
 Lending one's voice, at `/me/voice`, and stories read aloud, at `/circles/:circleId/aloud`:
 
@@ -333,6 +337,7 @@ Sharing something, at `/post?circle=...`, and what its writer can do with it aft
 | `post.only`, `post.not-to-them`                                       | That nobody else learns of it (not beside `post.allow-child`), or why it can't go to them      |
 | `post.is-them`, `post.not-them`                                       | Whether it is really them, before it goes and afterwards while it waits                        |
 | `post.when-now`, `post.when-slow`, `post.when-day`, `post.day`        | When, and the field for the day                                                                |
+| `post.hour`                                                           | Optional. The hour of that day, where whoever sends it is                                      |
 | `post.happened`, `post.year`                                          | Optional. Opening the date when it happened, and its year                                      |
 | `post.send`, `post.agree`                                             | Sharing it, and agreeing to the check first                                                    |
 | `post.my-city`                                                        | Only when their own city is missing: to saying where they live, without losing what they wrote |

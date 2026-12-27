@@ -16,8 +16,11 @@ import { asForChild } from './for-child'
 import { newId } from './new-id'
 import type { Stopping } from './waiting'
 
-/** Now is a post, but to one person it is a letter. On a day, or by slow post, it always is one. */
-export type When = { is: 'now' } | { is: 'day'; day: string } | { is: 'slow_post' }
+/**
+ * Now is a post, but to one person it is a letter. On a day, or by slow post, it always is one. `hour` is from 0 to 23, where whoever sends it is, so say that. In the morning when
+ * it is left out.
+ */
+export type When = { is: 'now' } | { is: 'day'; day: string; hour?: number } | { is: 'slow_post' }
 
 export interface Written {
   text: string | null
@@ -55,18 +58,19 @@ export type Showable = { kind: 'post'; id: PostId } | { kind: 'memory'; id: Memo
 const YEAR_MS = 365 * 24 * 60 * 60 * 1000
 const SOONEST_MS = 60_000
 
-/** In the morning of that day on this phone. Null for a day that is over, or more than a year away. */
-export function morningOf(day: string): string | null {
-  const morning = new Date(`${day}T09:00`)
-  const wait = morning.getTime() - Date.now()
-  return wait > SOONEST_MS && wait < YEAR_MS ? morning.toISOString() : null
+export const MORNING = 9
+/** That hour of that day on this phone. Null for one that is over, or more than a year away. */
+export function hourOf(day: string, hour = MORNING): string | null {
+  const at = new Date(`${day}T${String(hour).padStart(2, '0')}:00`)
+  const wait = at.getTime() - Date.now()
+  return wait > SOONEST_MS && wait < YEAR_MS ? at.toISOString() : null
 }
 
 export type SendAs = Input<'sendLetter'>['sendAs']
 /** Null for a day that can't be one. */
 export function sendAsOf(when: When): SendAs | null {
   if (when.is !== 'day') return when.is === 'now' ? 'now' : 'post'
-  const at = morningOf(when.day)
+  const at = hourOf(when.day, when.hour)
   return at === null ? null : { at }
 }
 

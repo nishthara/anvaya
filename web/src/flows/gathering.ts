@@ -23,6 +23,8 @@ import { createPlayer, voiceOf } from './player'
 import type { PlayerState, Sound } from './player'
 import { together } from './together'
 import { whomToTell } from './say-to'
+import { createTitling } from './titling'
+import type { Titled, Titling } from './titling'
 import { stopTurn } from './waiting'
 import type { Stopped, StopTrouble } from './waiting'
 
@@ -76,9 +78,11 @@ export interface GatheringPage {
   /** `what` is the id of a turn. */
   sound: PlayerState
   doing: Doing
+  /** The last title they gave, and how it went. */
+  titled: Titled | null
 }
 
-export interface GatheringFlow extends Flow<PageState<GatheringPage>> {
+export interface GatheringFlow extends Flow<PageState<GatheringPage>>, Pick<Titling, 'entitle'> {
   open: () => Promise<void>
   close: () => void
   play: (turnId: TurnId) => Promise<void>
@@ -147,7 +151,7 @@ function rightsIn(
   }
 }
 
-function pageOf(gathering: Gathering, me: Profile, members: Member[]): Omit<GatheringPage, 'sound' | 'doing'> {
+function pageOf(gathering: Gathering, me: Profile, members: Member[]): Omit<GatheringPage, 'sound' | 'doing' | 'titled'> {
   const { id: gatheringId, circleId, waitingFor, startedFrom, ledTo } = gathering
   const parts = partsOf(gathering, me.id)
   return {
@@ -184,12 +188,14 @@ export function createGathering({ call, threadId, sound }: GatheringNeeds): Gath
     ({ parts }) => (parts.some(({ words }) => words.is === 'waiting') ? WORDS_EVERY_MS : LOOK_EVERY_MS),
   )
 
+  const titling = createTitling(call, page.open)
+
   function now(): PageState<GatheringPage> {
     const state = page.now()
     if (state.show !== 'ready') return state
-    return { show: 'ready', data: { ...state.data, sound: player.now(), doing: doing.now() } }
+    return { show: 'ready', data: { ...state.data, sound: player.now(), doing: doing.now(), titled: titling.now() } }
   }
-  const state = madeOf([page, player, doing], now)
+  const state = madeOf([page, player, doing, titling], now)
   quietWithout(page, player, ({ parts }, what) => partWith(parts, what) !== undefined)
 
   /** Once all of this page has gone, nothing asks for it any more, so nothing else would stop its voice. */
@@ -208,7 +214,7 @@ export function createGathering({ call, threadId, sound }: GatheringNeeds): Gath
   }
 
   return {
-    ...{ now: state.now, watch: state.watch, kept: page.kept },
+    ...{ now: state.now, watch: state.watch, kept: page.kept, entitle: titling.entitle },
     open() {
       isClosed = false
       return page.open()
