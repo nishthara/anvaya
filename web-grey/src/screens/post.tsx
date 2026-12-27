@@ -44,10 +44,10 @@ export function PostScreen({ circleId, childId, personId, onlyMe }: From) {
 
 /** What only one person gets is never in the circle, nor is what they keep for themselves. */
 const whereItGoes = ({ to, onlyMe, chosen: [first] }: Pick<Writing, 'to' | 'onlyMe' | 'chosen'>) =>
-  onlyMe || to === 'one' ? '/me/timeline' : first === undefined ? '/' : `/circles/${first}`
+  onlyMe ? '/just-me' : to === 'one' ? '/me/timeline' : first === undefined ? '/' : `/circles/${first}`
 
 function backTo({ circleId, childId, onlyMe }: Omit<From, 'personId'>): string {
-  if (onlyMe) return '/me/timeline'
+  if (onlyMe) return '/just-me'
   if (childId !== undefined) return `/children/${childId}`
   return circleId === undefined ? '/' : `/circles/${circleId}`
 }

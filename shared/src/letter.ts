@@ -53,6 +53,8 @@ export const Letter = z.object({
   deliveries: z.array(Delivery).nullable(),
   /** Until then its reader doesn't even hear that it is on its way. Left out for everyone but its sender, and after it. */
   opensAt: Timestamp.optional(),
+  /** It is in the Just me of whoever is looking. Left out otherwise, and nobody else is ever told. */
+  inJustMe: z.literal(true).optional(),
   check: Check.optional(),
   /** Only for its sender. Somebody would rather not have what is in it in that circle, so nobody there can open it. */
   takenDown: z.array(DownHere).optional(),

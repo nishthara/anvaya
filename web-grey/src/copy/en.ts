@@ -115,7 +115,6 @@ export const en = withSameWords({
     hearQuestion: 'Hear it',
     nothingNew: 'Nothing new right now.',
     askIdea: 'Is there something you always wanted to ask?',
-    you: 'You',
     all: say({ other: 'All {count}' }),
     hasNews: 'something new',
     noCircles: "You aren't in a circle yet.",

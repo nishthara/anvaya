@@ -49,7 +49,7 @@ In a show everybody of the scene stands in one row in front of the lamp, as larg
 
 ## Where you are
 
-The bar at the bottom is grey's. Home is a landscape: the newest thing in the light, then what else is new, then a hill for each circle with its people on it.
+The bar at the bottom is grey's. Home is a landscape: the newest thing in the light, then what else is new, then a hill for you alone, then one for each circle with its people on it.
 
 ## How much room there is
 

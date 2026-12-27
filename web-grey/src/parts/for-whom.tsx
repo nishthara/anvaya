@@ -28,14 +28,14 @@ export function ForWhom({ state, flow }: { state: Writing; flow: PostingFlow }) 
         ))}
         <button
           className="chip"
-          lang={langs.post.onlyMe.name}
+          lang={langs.justMe.title}
           aria-pressed={onlyMe}
           // Some have it as a letter already.
           disabled={sentTo.length > 0}
           onClick={flow.keepForMe}
           data-step="post.only-me"
         >
-          {copy.post.onlyMe.name}
+          {copy.justMe.title}
         </button>
       </div>
       {onlyMe && (

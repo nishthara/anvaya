@@ -21,6 +21,7 @@ import {
 } from '../support/timelines'
 import { allowAi, catchUp, draftWorld, showsPage, startDraft, WRITTEN } from '../support/letter-drafts'
 import { twoWriters } from '../support/letters'
+import { addToJustMe, inJustMe, isMarked, mine, takeOutOfJustMe } from '../support/just-me'
 import { createMemory, seeMemories } from '../support/memories'
 import { createWorld } from '../support/world'
 import type { World } from '../support/world'
@@ -209,5 +210,36 @@ describe('13. Timelines', () => {
       'The house',
       'The house',
     ])
+  })
+
+  it('13.12 Everybody has Just me, a page that nobody else sees. It isn’t a circle. It has what is theirs and in no circle where they are now, and what they added themselves. Nothing from a circle comes in by itself.', async () => {
+    await writes(arjun, 'The house by the sea', [family])
+    const own = await writes(meera.call, 'My journal')
+    expect([await inJustMe(meera.call), await inJustMe(arjun)]).toEqual([[own], []])
+  })
+
+  it('13.13 Somebody can add any post, story, letter or memory that they can see, and take it out again. Where it was shared it stays, and nobody ever learns of either.', async () => {
+    const post = await writes(arjun, 'The house by the sea', [family])
+    must(await addToJustMe(meera.call, mine('post', post)))
+    expect([await inJustMe(meera.call), await isMarked(arjun, mine('post', post))]).toEqual([[post], false])
+    must(await takeOutOfJustMe(meera.call, mine('post', post)))
+    expect([await inJustMe(meera.call), (await seePost(meera.call, post)).ok]).toEqual([[], true])
+  })
+
+  it('13.14 Adding opens nothing. What they can’t see any more, because it was deleted, hidden or taken back, or because they left, is gone from Just me at the next look, and is there again once they can see it again.', async () => {
+    const post = await writes(arjun, 'The house by the sea', [family])
+    must(await addToJustMe(meera.call, mine('post', post)))
+    must(await unsharePost(arjun, post, family))
+    expect(await inJustMe(meera.call)).toEqual([])
+    must(await sharePost(arjun, post, family))
+    expect(await inJustMe(meera.call)).toEqual([post])
+  })
+
+  it('13.15 A page of their journal that they share stays in Just me, until they take it out.', async () => {
+    const page = await writes(meera.call, 'My journal')
+    must(await sharePost(meera.call, page, family))
+    expect(await inJustMe(meera.call)).toEqual([page])
+    must(await takeOutOfJustMe(meera.call, mine('post', page)))
+    expect(await inJustMe(meera.call)).toEqual([])
   })
 })

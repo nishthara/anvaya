@@ -13,6 +13,7 @@ import { filesLeftOut, filesOf, homesOfThings, mayPut, putIn, withUnseen } from 
 import type { MediaNeeds } from './things'
 
 export { readMemories } from './reading'
+export { mayPut } from './things'
 
 export interface MemoriesNeeds {
   db: DatabasePort

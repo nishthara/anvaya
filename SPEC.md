@@ -226,8 +226,14 @@ Everything that happens is an entry on a timeline. Each circle has one, and each
 - **13.9** A post can start as something spoken or handwritten, by the same rules as a letter (14.6 and 14.7).
 - **13.10** Whatever is posted, for oneself or for a child, is found by exactly those it was shared with, file and all, and by nobody else once it is taken back or they have left.
 - **13.11** Somebody can look at certain days only, by when things arrived or by when they happened. What happened in "June 1974" or "1974" is found on any day of it.
+- **13.12** Everybody has **Just me**, a page that nobody else sees. It isn't a circle. It has what is theirs and in no circle where they are now, and what they added themselves. Nothing from a circle comes in by itself.
+- **13.13** Somebody can add any post, story, letter or memory that they can see, and take it out again. Where it was shared it stays, and nobody ever learns of either.
+- **13.14** Adding opens nothing. What they can't see any more, because it was deleted, hidden or taken back, or because they left, is gone from Just me at the next look, and is there again once they can see it again.
+- **13.15** A page of their journal that they share stays in Just me, until they take it out.
 
 **Days.** The first and the last day are both included, and either can be left out. A day when something arrived begins and ends in the time zone of whoever is looking, or in UTC if they never said. By when things happened, what nobody can date is left out, as always. Pages go on as before, and where one ended is good only for the same days.
+
+**In Just me,** one's own keeps the day on which it was made, also after it is shared. What somebody else made stands where it was added. A conversation is there once, whatever was added of it, and opens as it is now. One's own stories go with their circle, as before, so a story from a circle they left isn't there.
 
 **Only what nobody else sees** (13.8) is a list of its own, one tap from their timeline. Whatever they share from anywhere goes from it by itself.
 
@@ -709,7 +715,7 @@ Sarvam's product list has no image or video generation. Sarvam directs the scene
 | Memories     | memory, memory_circle, memory_thing                                                                                                            |
 | Voices       | voice, voice_circle                                                                                                                            |
 | Readings     | reading                                                                                                                                        |
-| Timelines    | timeline_key, seen                                                                                                                             |
+| Timelines    | timeline_key, seen, just_me                                                                                                                    |
 | Theatre      | show_choice                                                                                                                                    |
 | Words        | kept_word, word_keeper                                                                                                                         |
 | Consent      | consent                                                                                                                                        |

@@ -25,6 +25,7 @@ interface Maybe {
   check?: Check | null
   waits?: Wait[] | null
   takenDown?: DownHere[] | null
+  inJustMe?: true | null
   opensAt?: string | null
   isKeptBack?: true | null
   isHiddenHere?: true | null
@@ -51,14 +52,21 @@ export function leaveOutNulls<Row extends Maybe>({
 }
 
 /** The same, when only these may be missing. */
-export type Unchecked<Thing> = Omit<Thing, 'check' | 'waits' | 'takenDown'> &
-  Pick<Maybe, 'check' | 'waits' | 'takenDown'>
+export type Unchecked<Thing> = Omit<Thing, 'check' | 'waits' | 'takenDown' | 'inJustMe'> &
+  Pick<Maybe, 'check' | 'waits' | 'takenDown' | 'inJustMe'>
 
-export function leaveOutCheck<Row extends Pick<Maybe, 'check' | 'waits' | 'takenDown'>>({
+export function leaveOutCheck<Row extends Pick<Maybe, 'check' | 'waits' | 'takenDown' | 'inJustMe'>>({
   check,
   waits,
   takenDown,
+  inJustMe,
   ...rest
 }: Row) {
-  return { ...rest, ...(check && { check }), ...(waits && { waits }), ...(takenDown && { takenDown }) }
+  return {
+    ...rest,
+    ...(check && { check }),
+    ...(waits && { waits }),
+    ...(takenDown && { takenDown }),
+    ...(inJustMe && { inJustMe }),
+  }
 }

@@ -79,6 +79,8 @@ describe('the contract', () => {
     ['seeNews', 'GET', '/me/news', { who: 'signed_in' }],
     ['markHeard', 'PUT', '/me/news/:threadId', { who: 'member', thing: 'thread' }],
     ['seeCircles', 'GET', '/circles', { who: 'signed_in' }],
+    ['addToJustMe', 'PUT', '/me/just-me/things', { who: 'signed_in' }],
+    ['takeOutOfJustMe', 'DELETE', '/me/just-me/things/:kind/:id', { who: 'signed_in' }],
     ['markSeen', 'PUT', '/me/seen', { who: 'signed_in' }],
     ['pinCircles', 'PUT', '/me/pinned-circles', { who: 'signed_in' }],
     ['seeMembers', 'GET', '/circles/:circleId/members', { who: 'member', action: 'see_circle' }],
@@ -125,6 +127,7 @@ describe('the contract', () => {
     )
     expect(left.toSorted()).toEqual([
       'addSide.said',
+      'addToJustMe.what',
       'allowChild.circleId',
       'answer.audioId',
       'answerWhoseChild.questionId',

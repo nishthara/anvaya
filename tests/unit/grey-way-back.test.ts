@@ -5,7 +5,7 @@ const ID = '0197f0a0-0000-7000-8000-000000000001'
 
 it.each([
   ['/me/timeline', `/posts/${ID}`],
-  [`/me/only-mine?at=${ID}`, `/posts/${ID}`],
+  [`/just-me?at=${ID}`, `/posts/${ID}`],
   [`/me/timeline?at=${ID}`, `/memories/${ID}?in=${ID}`],
   [`/circles/${ID}`, `/children/${ID}`],
   [`/circles/${ID}?at=${ID}`, `/letters/${ID}`],

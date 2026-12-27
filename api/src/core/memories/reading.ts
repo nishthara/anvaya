@@ -1,4 +1,5 @@
 import type { Media, Memory, MemoryCard, MemoryId, PersonId, Put, Thing } from '@anvaya/shared'
+import { inJustMe } from '../../access/just-me'
 import { maySeeMemory, maySeeThing, waitsForThem } from '../../access/seeing-memories'
 import { sharedCheck } from '../../access/safe'
 import { takenDownOf } from '../../access/taken-down'
@@ -27,7 +28,7 @@ export async function readMemories(db: DatabasePort, viewer: PersonId, memoryIds
             case when memory.owner_id = $1 then ${CHANGED_AT} end as "changedAt",
             case when memory.owner_id = $1 then
               ${circlesWith('memory')} end as circles,
-            ${takenDownOf('memory', 'memory.owner_id = $1')} as "takenDown"
+            ${takenDownOf('memory', 'memory.owner_id = $1')} as "takenDown", ${inJustMe('memory', 'memory.id', '$1')}
        from memory join person owner on owner.id = memory.owner_id
       where memory.id = any($2::uuid[]) and ${maySeeMemory('$1')}`,
     [viewer, memoryIds],

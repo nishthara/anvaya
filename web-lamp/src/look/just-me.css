@@ -1,0 +1,6 @@
+/* JUST ME: the sky is of the same colour as the hill "You" on home, which leads here. */
+.just-me > .top,
+.just-me > .top + .row,
+.above-all:has(~ .just-me) {
+  --field: var(--plum);
+}

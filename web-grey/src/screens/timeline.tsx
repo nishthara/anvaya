@@ -28,8 +28,8 @@ export function TimelineScreen() {
       <Link to="/me/memory" className="big quiet" data-step="memory.open">
         {copy.memory.open}
       </Link>
-      <Link to="/me/only-mine" className="plain" lang={langs.time.onlyMine.open} data-step="timeline.only-mine">
-        {copy.time.onlyMine.open}
+      <Link to="/just-me" className="plain" lang={langs.justMe.title} data-step="just-me.open">
+        {copy.justMe.title}
       </Link>
       <FindDay find={(search) => void flow.find(search)} />
       <Shown page={state.data} flow={flow} />

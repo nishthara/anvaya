@@ -75,6 +75,13 @@ export async function livesIn(one: FamilyPhone, city: string, country: string): 
   await one.sees('me.saved', '.')
 }
 
+/** What is theirs alone, and what they added. The door stands in the middle of home. */
+export async function goesToJustMe(one: FamilyPhone): Promise<void> {
+  await one.goesHome()
+  await one.taps('just-me.open')
+  await one.sees('post.open-only-me')
+}
+
 /** Everything that reached them, and what they keep for themselves. */
 export async function goesToTheirTime(one: FamilyPhone): Promise<void> {
   await one.goesHome()

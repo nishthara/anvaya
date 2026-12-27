@@ -1,5 +1,5 @@
 import { expect } from 'vitest'
-import { appaTells, posts, theRamans, writes } from './support/doings'
+import { appaTells, posts, shares, theRamans, writes } from './support/doings'
 import { journey } from './support/journey'
 import type { Person } from './support/person'
 
@@ -66,5 +66,47 @@ journey(
     await ravi.cannot('seeCircleTimeline', { circleId: circle.id })
     const left = (await ravi.does('seeTimeline')).items.map(({ from }) => from.personId)
     expect(left.filter((id) => id !== ravi.id)).toEqual([])
+  },
+)
+
+journey(
+  'Meera keeps something for herself, and nobody learns of it',
+  { rules: ['13.12', '13.13', '13.14', '13.15'] },
+  async (all) => {
+    const { say, place, onlyTheseSee } = all
+    const { arjun, meera, nila, circle } = await theRamans(all)
+    const justMeOf = async (person: Person) =>
+      (await person.does('seeTimeline', { justMe: true })).items.map(({ post }) => post?.text)
+
+    say('Arjun posts about the rain, and Meera writes in her journal. Only her journal is in her Just me.')
+    const rain = await posts(arjun, 'Rain, at last', [circle])
+    await place.eventually(() => meera.does('seePost', { postId: rain.id }))
+    const journal = await posts(meera, 'Dear diary')
+    expect(await justMeOf(meera)).toEqual(['Dear diary'])
+
+    say('Nila can’t see the post, so she can’t add it either.')
+    const what = { kind: 'post', id: rain.id } as const
+    await nila.cannot('addToJustMe', { what })
+
+    say('Meera adds it. Arjun sees his post just as before, and nothing in his own Just me.')
+    const before = await arjun.does('seePost', { postId: rain.id })
+    await meera.does('addToJustMe', { what })
+    expect(await justMeOf(meera)).toEqual(['Rain, at last', 'Dear diary'])
+    expect((await meera.does('seePost', { postId: rain.id })).inJustMe).toBe(true)
+    expect(await arjun.does('seePost', { postId: rain.id })).toEqual(before)
+    expect(await justMeOf(arjun)).toEqual([])
+
+    say(
+      'She shares the page of her journal, and it stays with her as well. Then she takes it out. For ten minutes nobody else sees it yet.',
+    )
+    await shares(meera, { postId: journal.id }, circle)
+    expect(await justMeOf(meera)).toEqual(['Rain, at last', 'Dear diary'])
+    await onlyTheseSee({ kind: 'post', id: journal.id }, [meera])
+    await meera.does('takeOutOfJustMe', { kind: 'post', id: journal.id })
+    expect(await justMeOf(meera)).toEqual(['Rain, at last'])
+
+    say('Arjun takes his post back. It is gone from her Just me at once.')
+    await arjun.does('unsharePost', { postId: rain.id, circleId: circle.id })
+    expect(await justMeOf(meera)).toEqual([])
   },
 )

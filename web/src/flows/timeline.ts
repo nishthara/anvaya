@@ -25,9 +25,16 @@ export interface TimelineFlow extends Flow<PageState<TimelinePage>> {
   kept: KeptList
 }
 
+interface TimelineNeeds {
+  call: Call
+  everyMs: number
+  /** Only what stands in their Just me. */
+  justMe?: true
+}
+
 /** Somebody's own timeline, across all their circles, with what they keep for themselves. */
-export function createTimeline({ call, everyMs }: { call: Call; everyMs: number }): TimelineFlow {
-  const finding = createFinding((asked) => call('seeTimeline', asked))
+export function createTimeline({ call, everyMs, justMe }: TimelineNeeds): TimelineFlow {
+  const finding = createFinding((asked) => call('seeTimeline', { ...asked, ...(justMe && { justMe }) }))
 
   const load = (mayStay: () => boolean) =>
     finding.load(mayStay, async (days) => {
