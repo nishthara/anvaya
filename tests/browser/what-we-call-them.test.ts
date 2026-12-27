@@ -1,6 +1,7 @@
 import { expect, it } from 'vitest'
 import { arjunAndPaati, empties, fitsLargeLetters } from './support/family'
-import { must } from '../support/people'
+import { setRole } from '../support/circles'
+import { must, PAATI_LOGIN } from '../support/people'
 import { playsWithTwoPhones } from './support/two-phones'
 
 const played = playsWithTwoPhones('naming')
@@ -8,7 +9,7 @@ const played = playsWithTwoPhones('naming')
 const face = (name: string) =>
   `[...document.querySelectorAll('[data-step="circle.person"]')].find((one) => one.innerText.includes('${name}'))`
 
-it('Arjun says what he calls Paati, which only he sees, and corrects who Appa is until he has joined', async () => {
+it('Arjun says what he calls Paati, which nobody else in the circle sees, and corrects who Appa is until he has joined', async () => {
   const all = played()
   const { arjun, other, told } = all
   const { circle, paati } = await arjunAndPaati(all)
@@ -53,6 +54,43 @@ it('Arjun says what he calls Paati, which only he sees, and corrects who Appa is
   const { members } = must(await paati('seeCircle', { circleId: circle.id }))
   expect(members.map(({ callName }) => callName)).not.toContain('Ammamma')
 }, 120_000)
+
+it('Arjun corrects only the language, and the name that Paati has just corrected stays', async () => {
+  const { arjun, origin, local, told } = played()
+  const signedIn = async (login: { email: string; password: string }) => {
+    const call = local.browser()
+    must(await call('signIn', login))
+    return call
+  }
+  const call = await signedIn({ email: 'arjun@example.com', password: 'murukku-1996' })
+  const paati = await signedIn(PAATI_LOGIN)
+  const [circle] = must(await call('seeCircles', {})).items
+  if (!circle) throw new Error('The circle is not here')
+  must(await setRole(call, circle, must(await paati('seeProfile', {})).id, 'core'))
+  const appa = async () => {
+    const { members } = must(await call('seeCircle', { circleId: circle.id }))
+    return members.find(({ joined }) => !joined)
+  }
+  const personId = (await appa())?.id
+  if (!personId) throw new Error('Appa is not here')
+
+  await arjun.open(`${origin}/`)
+  await arjun.taps('circle.open')
+  await expect.poll(() => arjun.tab.run(`${face('Appa')} !== undefined`), { timeout: 10_000 }).toBe(true)
+  await arjun.tab.run(`${face('Appa')}.click()`)
+  await arjun.taps('circle.about')
+  must(await paati('changeMember', { circleId: circle.id, personId, name: 'Raman Subramaniam' }))
+  await arjun.tab.run(`(() => {
+    const list = document.querySelector('[data-step="circle.their-language"]')
+    Object.getOwnPropertyDescriptor(HTMLSelectElement.prototype, 'value').set.call(list, 'en-IN')
+    list.dispatchEvent(new Event('change', { bubbles: true }))
+  })()`)
+  await arjun.taps('circle.about-save')
+  await arjun.sees('circle.about-saved')
+  await told('Arjun', 'has corrected only the language')
+  await expect.poll(async () => (await appa())?.name, { timeout: 10_000 }).toBe('Raman Subramaniam')
+  expect((await appa())?.language).toBe('en-IN')
+}, 60_000)
 
 it('Arjun reads since when AI may write down what he says', async () => {
   const { arjun } = played()

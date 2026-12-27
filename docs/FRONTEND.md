@@ -124,6 +124,7 @@ What became of it is `useThing`:
 
 `useHome` also has:
 
+- `whatsNew`: `first`, the one thing to show large, `others`, at most three more, and `isMore`, when there is more on their own timeline, or may be. **Say "nothing new" only at `isNothing`.** Name who it is from and the circle, or that a letter is only for them, and never what is in it: somebody may be looking on. No numbers.
 - `envelopes`: letters on their way to them, with who each is from and the day.
 - `sentOnTheWay`: how many of their own haven't arrived everywhere. `useLettersOut` has them.
 - `circles`, the oldest first, so that each can keep its place. `circlesInOrder(circles)` has the pinned ones first, and then the one where something arrived last.
@@ -148,6 +149,7 @@ A step is `data-step="..."` on the element itself. The names are the same in eve
 | `sign-in.email`, `sign-in.password`                                     | The two fields                                                                                                  |
 | `sign-in.go`                                                            | The button. `/` shows the form to whoever is signed out                                                         |
 | `home.ask`                                                              | What opens asking, on the home screen                                                                           |
+| `home.share`                                                            | What opens sharing at `/post`, with nothing chosen. Also for somebody without a circle                          |
 | `ask.who`                                                               | One person to choose, on each of them. Left out when somebody is chosen already                                 |
 | `ask.question`                                                          | The field for typing a question. It may appear only after choosing to write                                     |
 | `ask.record`, `ask.stop`                                                | Starting and stopping a recording. It can be the same button, with the other name                               |
@@ -165,6 +167,8 @@ A step is `data-step="..."` on the element itself. The names are the same in eve
 | `answer.thanks`                                                         | Seen once it has arrived. Never while it is still only on his phone                                             |
 | `home.new-answer`                                                       | A story that whoever asked hasn't heard yet. It opens listening                                                 |
 | `home.new-question`                                                     | A question that somebody asked the person looking. It opens telling, or the question with `listen.tell`         |
+| `home.new-letter`, `home.new-post`, `home.new-memory`                   | Something shared that they haven't opened. It opens it                                                          |
+| `home.more`                                                             | To their own timeline, when home doesn't show all that is new                                                   |
 | `listen.title`                                                          | The title of a story, when it has one                                                                           |
 | `title.open`, `title.words`, `title.save`, `title.saved`, `title.check` | For the two who talk: giving a title, changing it or taking it away, that it is saved, and how far its check is |
 | `listen.tell`                                                           | Optional. What opens telling. There, the names from `answer.question` to `answer.thanks` are the same           |
@@ -641,7 +645,7 @@ Before anything that can't be undone, and before a change to a way in, ask for a
 
 ### Home
 
-No single request gives the whole screen. `openPage` asks for `seeProfile`, `seeCircles` and `seeNews` together. News comes a page at a time, the last to reach them first. `markHeard` takes the `turnId` of the last turn the screen showed them, so a reply that comes while they listen is still new. `seeEnvelopes` has the letters on their way.
+No single request gives the whole screen. `openPage` asks for `seeProfile`, `seeCircles` and `seeNews` together, and `useHome` for `seeTimeline` too: a letter to them alone is new only there, and `seeNews` has only what was said. News comes a page at a time, the last to reach them first. `markHeard` takes the `turnId` of the last turn the screen showed them, so a reply that comes while they listen is still new. `seeEnvelopes` has the letters on their way.
 
 For the ring of circles, each one from `seeCircles` has:
 
@@ -941,7 +945,7 @@ A child has no account. A core member keeps a profile for their own child, choos
   - `usePosting` and `useAsk` say `child_not_allowed`, with `notAllowed`: for each circle whether `needsMyYes`, and who else it `waitsFor`. `allowChild()` is their yes, and then it goes. When whoever is asked came after the yes, `isNew` is them: then say "Suresh can't see Kuttima here yet.", and `allowChild()` lets this one person see the child. With `isUnconfirmed` nobody there has said yet whose child it is: say so, and lead to the child's page, where they can ask somebody. Without `needsMyYes` there is nothing to press, but they can choose another circle, or nobody.
   - `useMyTag(circleId)` is who they are in one circle. `agree()` is yes to what was suggested. A child in `children` that isn't `isKnownHere` can't be named there: the server says `child_not_allowed_here` until every parent has said yes. For one of theirs offer `allowChild(id)` first, and say that everybody there will read the nickname. At `child_not_allowed` the other parent's yes is still missing. `useInvite` takes a suggestion as a second thing: `invite(who, tag)`.
   - `useCircle` has the `children` of a circle. For a core member, `takeOffTag(personId)` takes off what somebody is called there. Ask once before, and don't offer it to others: they can report it. `tagOff` says how it went, and for whom.
-  - `callThem(personId, typed)` keeps what they call somebody, and an empty one takes it away. Only they see it, so say so. `correct(personId, { name, language })` is for a core member, and only while `joined` is false. `named` says for whom it was, which of the two, and how it went.
+  - `callThem(personId, typed)` keeps what they call somebody, and an empty one takes it away. The others in the circle don't see it, but whoever opens a private link from them is greeted with it, so say both. `correct(personId, { name, language })` gets only what was changed. It is for a core member, and only while `joined` is false. `named` says for whom it was, which of the two, and how it went.
 - **"My child is in this", and "Take it out of this circle".** A parent can take somebody else's post or memory out where their child is allowed, and whoever runs the circle can too. Both are no report. Keep "Something is wrong here" beside them, and never write that anybody did something wrong. The words are in `takenDown`, the same for every design. For people it is always "take out".
   - `useTakingDown(what, circleIds)` goes on somebody else's post or memory. `circleIds` is where the page shows it: the one circle of a timeline, or `Entry.circles`. Its own page doesn't know, so take them along in the address, as `/posts/:id?in=…` does in grey. Offer it only when `places` isn't empty, ask once, and then `take(circleId)`. `since` says which words to use: `child` for "My child is in this", `runs` for "Take it out of this circle". A story has neither: there, whoever runs the circle uses `takeOutStory`.
   - The author's own post or memory has `takenDown`, one line for each circle. Show it on the thing: with `mayReturn` they can share it there again, and otherwise the words are `takenDown.mine`: "Somebody here would rather not have this in the circle." Say `againWithout` in place of `again` when there is no picture or film in it. **Never write that a parent or a child is behind it:** they may not know that there is one. It is the same line when whoever runs the circle took it out. Sharing it anyway is `taken_out`. A letter to everyone there with the same picture has the same line for its sender, because nobody can open it.

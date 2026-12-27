@@ -6,7 +6,9 @@ export const naming = {
   naming: {
     call: {
       open: say('What do you call {name}?'),
-      hint: byPeople('Only you see this. You can leave it empty.'),
+      hint: byPeople(
+        "The others in the circle don't see this. A private link you send them greets them with it. You can leave it empty.",
+      ),
     },
     about: {
       open: say('Correct the name or language of {name}'),
