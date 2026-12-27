@@ -23,6 +23,7 @@ const LONG: Record<string, number> = {
   'gatherings-attacked.test.ts': 143,
   'lock-order-parents.test.ts': 140,
   'disputes-attacks.test.ts': 138,
+  'lock-order-letters.test.ts': 105, // From its time here, not yet measured there.
   'child-cases-wait-at-once.test.ts': 98,
   'only-a-reply-at-once.test.ts': 64,
   'admins-at-once.test.ts': 53,

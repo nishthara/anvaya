@@ -3,7 +3,7 @@ import { DatabaseFailed } from '../../api/src/integrations/supabase'
 import type { Result } from '../../web/src/api/client'
 import { leaveCircle, newPerson, send } from '../support/circles'
 import { readLetterIn } from '../support/letter-drafts'
-import { writeTo } from '../support/letters'
+import { removeLetter, writeTo } from '../support/letters'
 import { changeMemory, createMemory, put } from '../support/memories'
 import { becomeParent, keepChildOut } from '../support/parents'
 import { must } from '../support/people'
@@ -64,7 +64,7 @@ async function sampleOf(person: string): Promise<string> {
 
 type Ask = () => Promise<Result<unknown>>
 type Does = (home: Family) => Promise<Ask> | Ask
-const keeps = (kind: 'post' | 'turn', id: string, { ravi }: Family) =>
+const keeps = (kind: 'post' | 'turn' | 'letter', id: string, { ravi }: Family) =>
   createMemory(ravi.call, { title: 'Ours', things: [put(kind, id)] })
 
 /** What Ravi does with what is somebody else's. */
@@ -84,6 +84,9 @@ const readsItInTamil: Does = async ({ ravi, meera, circle }) => {
 const keepsThePost: Does = (all) => () => keeps('post', all.postId, all)
 const keepsHerPost: Does = (all) => () => keeps('post', all.meerasPostId, all)
 const keepsHerStory: Does = (all) => () => keeps('turn', all.storyId, all)
+/** The one Meera wrote to him. */
+let letterId = ''
+const keepsHerLetter: Does = (all) => () => keeps('letter', letterId, all)
 /** He keeps it in memories of his own, and isn't in the circle any more. */
 const keepsItElsewhere =
   (kind: 'post' | 'turn', which: (all: Family) => string): Does =>
@@ -119,6 +122,15 @@ const takesHerPostOut: Does =
   ({ meera, meerasPostId, circle }) =>
   () =>
     unsharePost(meera.call, meerasPostId, circle)
+const writesHim =
+  (does: (all: Family) => Promise<Result<unknown>>): Does =>
+  async (all) => {
+    letterId = must(await writeTo(all.meera.call, all.circle, all.ravi, 'The rain')).id
+    await outside.settle()
+    return () => does(all)
+  }
+const removesHerLetter = writesHim(({ meera }) => removeLetter(meera.call, letterId))
+const removesTheLetterHeGot = writesHim(({ ravi }) => removeLetter(ravi.call, letterId))
 
 it.each<[string, Does, Does]>([
   ['a yes to AI is taken back while the story is read aloud', takesTheYesToAiBack, hasItRead],
@@ -139,6 +151,8 @@ it.each<[string, Does, Does]>([
     keepsItElsewhere('post', ({ meerasPostId }) => meerasPostId),
   ],
   ['a post is taken out while it is kept', takesHerPostOut, keepsHerPost],
+  ['a letter is removed by its sender while it is kept', removesHerLetter, keepsHerLetter],
+  ['a letter is removed by its reader while it is kept', removesTheLetterHeGot, keepsHerLetter],
 ])(
   "%s, and doesn't wait for others",
   async (_what, does, others) => {
