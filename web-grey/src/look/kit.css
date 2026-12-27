@@ -211,6 +211,17 @@ svg {
 .kept-free {
   min-height: 48px;
 }
+/* What somebody else may change while it is open. There is always room for the button that shows the new one. */
+.held {
+  display: flex;
+  flex-direction: column;
+  gap: 22px;
+  min-height: 56px;
+}
+.held-title {
+  display: block;
+  overflow: hidden;
+}
 .icon {
   width: 48px;
   height: 48px;

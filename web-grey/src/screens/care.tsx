@@ -1,4 +1,6 @@
 import type { CircleId } from '@anvaya/shared'
+import { Fragment, useState } from 'react'
+import type { ReactNode } from 'react'
 import { useCare, useCircleSettings, useHiddenStories } from '../../../web/src/flows'
 import type { CarePage, CarePerson } from '../../../web/src/flows'
 import { useLanguage, useWords } from '../copy'
@@ -36,16 +38,34 @@ export function CareScreen({ circleId }: { circleId: CircleId }) {
   // All at once, or "Leave this circle" would come to lie where something else was.
   if (runsIt && [settings, hidden].some(({ show }) => show === 'loading'))
     return <NotNow show="loading" again={() => void Promise.all([settingsFlow.open(), hiddenFlow.open()])} />
+  const people = runsIt && <People key="people" page={state.data} flow={flow} />
+  const others = runsIt && (
+    <Fragment key="others">
+      <CircleSettingsPart state={settings} flow={settingsFlow} />
+      <HiddenStories circle={circle} state={hidden} flow={hiddenFlow} />
+    </Fragment>
+  )
   return (
     <Page title={copy.care.title} back={`/circles/${circleId}`} bar>
       <p className="soft">{circle.name}</p>
-      {runsIt && <People page={state.data} flow={flow} />}
-      {runsIt && <CircleSettingsPart state={settings} flow={settingsFlow} />}
-      {runsIt && <HiddenStories circle={circle} state={hidden} flow={hiddenFlow} />}
-      <Leave page={state.data} flow={flow} />
-      {runsIt && <DeleteIt circleId={circleId} />}
+      <InOrder ranIt={runsIt} {...{ people, others }} leave={<Leave key="leave" page={state.data} flow={flow} />}>
+        {runsIt && <DeleteIt key="delete" circleId={circleId} />}
+      </InOrder>
     </Page>
   )
+}
+
+interface InOrderProps {
+  ranIt: boolean
+  people: ReactNode
+  others: ReactNode
+  leave: ReactNode
+  children: ReactNode
+}
+/** Leaving comes last. For whoever was asked to run it while they were here, it stays where it was. */
+function InOrder({ ranIt, people, others, leave, children }: InOrderProps) {
+  const [ranItAtFirst] = useState(ranIt)
+  return ranItAtFirst ? [people, others, leave, children] : [leave, people, others, children]
 }
 
 function People({ page, flow }: Props) {
@@ -131,15 +151,16 @@ function WhatCame({ doing, care }: { doing: Exclude<CarePage['doing'], { is: 'no
   )
 }
 
-function Leave({ page: { circle, isOnlyOne, hasChild, doing }, flow }: Props) {
+function Leave({ page: { circle, runsIt, isOnlyOne, hasChild, doing }, flow }: Props) {
   const [{ words: copy, langs }] = useLanguage()
+  const [isLast] = useState(runsIt)
   const { leave, trouble } = copy.care
   // Whoever was taken out isn't in the list any more, so what came of it stands here.
   const isAboutLeaving = doing.is !== 'nothing' && doing.what === 'leave'
   const hasGone =
     doing.is === 'done' && doing.what === 'takeOut' && !circle.members.some(({ id }) => id === doing.personId)
   return (
-    <section className="col end">
+    <section className={isLast ? 'col end' : 'col'}>
       {(isAboutLeaving || hasGone) && <WhatCame doing={doing} care={copy.care} />}
       {isOnlyOne ? (
         <p className="soft" data-step="care.only-one">
