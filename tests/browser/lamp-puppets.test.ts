@@ -28,6 +28,19 @@ const STAGE = `(() => {
   }
 })()`
 
+/** Where a child begins who comes in: how far their right hand is inside the stage, and whether anything moves. */
+const COMES_IN = `(() => {
+  const stage = document.querySelector('[data-step="puppets.stage"] svg.show')
+  stage.classList.replace('vanish', 'enter')
+  const puppet = stage.querySelector('.puppet')
+  const steps = puppet.getAnimations()
+  for (const step of steps) {
+    step.pause()
+    step.currentTime = 0
+  }
+  return { steps: steps.length, inside: puppet.getBoundingClientRect().right - stage.getBoundingClientRect().left }
+})()`
+
 it('Arjun sees Kuttima and the tooth as cut puppets in front of the lamp, and they stand still if his phone asks', async () => {
   const { origin, local, arjun, other: appa, told } = played()
   const { arjun: call, circle } = await arjunStartsACircle(local)
@@ -53,10 +66,15 @@ it('Arjun sees Kuttima and the tooth as cut puppets in front of the lamp, and th
   await opens()
   // The child sways, and the tooth goes.
   expect(await arjun.tab.run(STAGE)).toEqual({ ...there, moving: 2 })
+  // They look to the right, and would else come in backwards.
+  const { steps, inside } = (await arjun.tab.run(COMES_IN)) as { steps: number; inside: number }
+  expect(steps).toBe(1)
+  expect(inside).toBeLessThanOrEqual(0)
 
   await asksFor('reduce')
   await opens()
   expect(await arjun.tab.run(STAGE)).toEqual({ ...there, moving: 0 })
+  expect(await arjun.tab.run(COMES_IN)).toMatchObject({ steps: 0 })
   await told('Arjun', 'sees the puppets in front of the lamp')
   const { words, bad } = await readsEverything(arjun.tab, '[data-step="puppets.stage"]')
   expect(words).toContain('Made by AI, an early version')

@@ -62,3 +62,14 @@ svg.show {
   --moon: var(--dream);
   --crater: var(--dream-crater);
 }
+/* They look to the right, so they come from the left. That far, because a full row is drawn smaller. */
+@media (prefers-reduced-motion: no-preference) {
+  .show.enter .puppet {
+    animation: from-the-left 1.8s ease-out;
+  }
+}
+@keyframes from-the-left {
+  from {
+    transform: translateX(-420px);
+  }
+}
