@@ -9,14 +9,16 @@ import {
   useShelf,
   workTogether,
 } from '../../../web/src/flows'
-import type { ChildPage } from '../../../web/src/flows'
+import type { ChildPage, PartsOfChild } from '../../../web/src/flows'
 import { useLanguage, useWords } from '../copy'
 import { ChildFields, ChildTroubleNote } from '../parts/child-fields'
 import { ForThisChild, SharedFor } from '../parts/child-posts'
 import { ChildsPhones } from '../parts/childs-phones'
 import { ChildsPlaces } from '../parts/childs-places'
+import { useAtFirst } from '../parts/at-first'
 import { GiveThePhone } from '../parts/hand-over'
-import { NotShownYet } from '../parts/not-shown-yet'
+import { Holds } from '../parts/holds'
+import { NotShownYet, useNewAtFirst } from '../parts/not-shown-yet'
 import { PartNotNow } from '../parts/opens'
 import { OtherParent } from '../parts/other-parent'
 import { NotNow, Page } from '../parts/page'
@@ -49,24 +51,49 @@ export function ChildScreen({ childId }: { childId: ChildId }) {
   if (state.show === 'removed') return <Removed name={state.name} />
   if (state.show !== 'ready') return <NotNow show={state.show} again={again} />
   if (parts.is !== 'there') return <NotNow show={parts.is} again={again} />
-  const { child } = state.data
+  const all = { phones, shelf, places: [places, placesFlow], newHere: [newHere, newFlow] } as const
+  return <All page={state.data} flow={flow} back={back} parts={parts} again={again} {...all} />
+}
+
+interface AllProps extends Props {
+  back: string
+  parts: Extract<PartsOfChild, { is: 'there' }>
+  again: () => void
+  phones: ReturnType<typeof useChildPhones>
+  shelf: ReturnType<typeof useShelf>
+  places: Readonly<ReturnType<typeof useChildCircles>>
+  newHere: Readonly<ReturnType<typeof useNewHere>>
+}
+function All({ page, flow, back, parts, again, phones, shelf, places: [places, placesFlow], newHere }: AllProps) {
+  // Whatever comes while the page is open stands at its end, where it pushes nothing down under a finger.
+  const { atFirst: openAtFirst } = useAtFirst(phones[0], ({ openOn }) => openOn.slice(0, 1))
+  const { atFirst: newAtFirst } = useNewAtFirst(newHere)
+  const { child } = page
+  const wasOpen = openAtFirst.length > 0
+  const newToThem = { child, people: newHere, atFirst: newAtFirst }
   return (
     <Page title={child.name} back={back} bar>
-      <Profile page={state.data} flow={flow} />
-      <ChildsPhones child={child} phones={phones} />
+      <Profile page={page} flow={flow} />
+      {wasOpen && (
+        <Holds>
+          <ChildsPhones child={child} phones={phones} />
+        </Holds>
+      )}
       <GiveThePhone child={child} />
       {parts.missing && <PartNotNow show={parts.missing} again={again} />}
       {places.show === 'ready' && (
-        <>
+        <Holds>
           <ChildsPlaces page={places.data} flow={placesFlow} />
-          <NotShownYet child={child} people={[newHere, newFlow]} />
-        </>
+          <NotShownYet {...newToThem} came="first" />
+        </Holds>
       )}
       <ForThisChild child={child} />
       <ShelfOf child={child} shelf={shelf} />
       <SharedFor child={child} />
       {places.show === 'ready' && parts.otherParent && <OtherParent page={places.data} flow={placesFlow} />}
-      {parts.end === 'remove' && <Remove page={state.data} flow={flow} />}
+      {parts.end === 'remove' && <Remove page={page} flow={flow} />}
+      {!wasOpen && <ChildsPhones child={child} phones={phones} />}
+      {places.show === 'ready' && <NotShownYet {...newToThem} came="later" />}
     </Page>
   )
 }

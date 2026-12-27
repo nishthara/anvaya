@@ -1,3 +1,4 @@
+import { isWithAi, nobodyIn } from '../../../web/src/flows'
 import type { When as Chosen } from '../../../web/src/flows'
 import { useLanguage } from '../copy'
 import type { PostingFlow, Writing } from '../screens/post'
@@ -6,7 +7,7 @@ import { Field } from './fields'
 /** Their circles, or only themselves. Nothing is chosen before they choose. */
 export function ForWhom({ state, flow }: { state: Writing; flow: PostingFlow }) {
   const [{ words: copy, langs }] = useLanguage()
-  const { circles, chosen, onlyMe, sentTo, when, reading } = state
+  const { circles, chosen, onlyMe, sentTo, when } = state
   return (
     <div role="group" aria-label={copy.post.circles} className="stack">
       <h2>{copy.post.circles}</h2>
@@ -43,18 +44,13 @@ export function ForWhom({ state, flow }: { state: Writing; flow: PostingFlow }) 
         </p>
       )}
       {circles.length === 0 && !onlyMe && <p className="small soft">{copy.post.nobody.text}</p>}
-      {when.is !== 'now' && reading.is === 'ready' && <p className="small soft">{copy.post.onlyOne}</p>}
+      {when.is !== 'now' && isWithAi(state) && <p className="small soft">{copy.post.onlyOne}</p>}
     </div>
   )
 }
 
-export function When({
-  state: { when, sentTo, forChild },
-  choose,
-}: {
-  state: Writing
-  choose: (when: Chosen) => void
-}) {
+export function When({ state, choose }: { state: Writing; choose: (when: Chosen) => void }) {
+  const { when, sentTo, forChild } = state
   const [{ words: copy, langs }] = useLanguage()
   const now =
     forChild === null
@@ -86,6 +82,7 @@ export function When({
           </span>
         </button>
       ))}
+      <NobodyYet state={state} />
       {when.is === 'day' && (
         <Field
           label={copy.post.whichDay}
@@ -98,5 +95,26 @@ export function When({
         />
       )}
     </div>
+  )
+}
+
+/** A letter needs somebody who can open it. Said before they send it, beside the choice. */
+function NobodyYet({ state }: { state: Writing }) {
+  const [{ words: copy, langs }] = useLanguage()
+  const nobody = nobodyIn(state)
+  if (nobody.length === 0) return null
+  if (nobody.length === state.chosen.length) {
+    const which = nobody.length === 1 ? 'one' : 'more'
+    return (
+      <p role="status" lang={langs.toOne.nobodyYet[which]} data-step="post.nobody-yet">
+        {copy.toOne.nobodyYet[which]}
+      </p>
+    )
+  }
+  const names = state.circles.filter(({ id }) => nobody.includes(id)).map(({ name }) => name)
+  return (
+    <p role="status" lang={langs.toOne.notThereYet} data-step="post.nobody-yet">
+      {copy.toOne.notThereYet({ names })}
+    </p>
   )
 }
