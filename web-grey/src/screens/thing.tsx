@@ -25,8 +25,8 @@ import { useWayBack } from '../way-back'
 type Seen = Pick<ThingPage, 'me' | 'members' | 'circles'> & {
   sounds: Sounds
   again: () => void
-  /** What they can take out of a circle here. `loading` until that is known, or null when they can't. */
-  taking: Taking | 'loading' | null
+  /** What they can take out of a circle here. `not_known` as long as it isn't, or null where they come from no circle. */
+  taking: Taking | 'not_known' | null
 }
 interface ThingProps {
   which: Which
@@ -48,10 +48,8 @@ function Takeable({ what, circleIds }: { what: Exclude<Which, { kind: 'letter' }
   const take = (circleId: CircleId) => {
     void flow.take(circleId).then(setIsOut)
   }
-  const known = state.show === 'ready' ? { page: state.data, take } : null
-  return (
-    <OneThing which={what} taking={state.show === 'loading' ? 'loading' : known} alsoOpen={() => void flow.open()} />
-  )
+  const taking = state.show === 'ready' ? { page: state.data, take } : 'not_known'
+  return <OneThing which={what} taking={taking} alsoOpen={() => void flow.open()} />
 }
 
 interface OneThingProps extends Pick<Seen, 'taking'> {
@@ -211,15 +209,17 @@ function MemoryPage({ memory, seen, children }: { memory: Memory; seen: Seen; ch
   )
 }
 
-/** Below somebody else's. It waits until all of it is known, so that nothing moves under a finger. */
+/** Below somebody else's. What needs an answer first comes last, into a place kept free, so nothing moves under a finger. */
 function Beside({ what, by, seen }: { what: SafetyThing; by: Named; seen: Seen }) {
   const copy = useWords()
   const name = whoIs(seen, by, copy)
-  if (name === null || seen.taking === 'loading') return null
+  if (name === null) return null
   return (
     <>
-      {seen.taking && <TakingOut {...seen.taking} name={name} />}
       <SomethingWrong what={what} by={by} me={seen.me} />
+      {seen.taking && (
+        <div className="col kept-free">{seen.taking !== 'not_known' && <TakingOut {...seen.taking} name={name} />}</div>
+      )}
     </>
   )
 }
