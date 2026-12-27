@@ -34,7 +34,7 @@ async function ask() {
     ...newState(Number(setting('NUMBER')), setting('HEAD')),
     ...begunWith(repository, setting('EARLIER'), { design, plan }),
   }
-  const state = { ...begun, ...(tried ? settle(begun, tried.problems, plan.parts, design.files) : {}), before }
+  const state = { ...begun, ...(tried ? settle(begun, tried, plan.parts, design.files) : {}), before }
   // The first round also puts what an earlier run did on top of what is new.
   if (last && nextOf(plan.parts, state.screens, triesNow(state)) === null) return 'There is nothing more to ask.'
   const next = await askRound({ asker, state, design, plan })

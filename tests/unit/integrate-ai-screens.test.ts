@@ -1,65 +1,11 @@
 import { describe, expect, it } from 'vitest'
 import { chooseAsker } from '../../scripts/integrate/ai/asker'
-import { nextOf, settle } from '../../scripts/integrate/ai/progress'
-import { keptOf, recordIn, recordOfScreens } from '../../scripts/integrate/ai/record'
+import { nextOf } from '../../scripts/integrate/ai/progress'
 import { askRound, newState } from '../../scripts/integrate/ai/round'
 import { settings } from '../../scripts/integrate/ai/settings'
-import { planOf } from '../support/integrate-ai-plan'
+import { ASK, BUTTON, JOINING, LISTEN, MAIN, MORE, SIGN_UP, STUB, app, names } from '../support/integrate-ai-design'
 import { standInOllama } from '../support/stand-in-ollama'
 
-const [SIGN_UP, ASK, LISTEN, STUB, BUTTON, MAIN] = [
-  'web/src/screens/home/SignUpScreen.tsx',
-  'web/src/screens/ask/AskScreen.tsx',
-  'web/src/screens/listen/ListenScreen.tsx',
-  'web/src/screens/later/LaterScreen.tsx',
-  'web/src/components/ui/Button.tsx',
-  'web/src/main.tsx',
-]
-const screen = (name: string) => `import { Button } from '../../components/ui/Button'
-export const ${name} = () => <Button onClick={() => {}} />
-`
-const FILES = {
-  [ASK]: screen('AskScreen'),
-  [LISTEN]: screen('ListenScreen'),
-  [SIGN_UP]: screen('SignUpScreen'),
-  [STUB]: 'export const LaterScreen = () => <h1>Later</h1>\n',
-  [BUTTON]: 'export const Button = (props: object) => <button {...props} />\n',
-  [MAIN]: "import { SignUpScreen } from './screens/home/SignUpScreen'\nexport const all = [SignUpScreen]\n",
-}
-const plain = (hook: string, step: string) =>
-  `import { ${hook} } from '../../../web/src/flows'\nexport const Plain = () => <i data-step="${step}">{${hook}()}</i>\n`
-/** The plain design, and the flows with their documents. */
-const MORE = {
-  'docs/FRONTEND.md': `### Rules of thumb for a design
-
-Keep it calm.
-
-### Asking
-
-| Step       | What          |
-| ---------- | ------------- |
-| \`ask.who\`  | Who is asked  |
-| \`say.play\` | It plays      |
-`,
-  'web/src/flows/hooks.ts': `import { createAsk } from './ask'
-import { createGathering } from './gathering'
-export const useAsk = () => createAsk()
-export const useGathering = () => createGathering()
-`,
-  'web/src/flows/ask.ts': "export const createAsk = () => call('askQuestion', {})\n",
-  'web/src/flows/gathering.ts': "export const createGathering = () => call('seeThread', {})\n",
-  'shared/src/contract/stories.ts':
-    "  askQuestion: {\n    method: 'POST',\n  },\n  seeThread: {\n    method: 'GET',\n  },\n",
-  'web-grey/src/screens/ask.tsx': plain('useAsk', 'ask.who'),
-  'web-grey/src/screens/gathering.tsx': plain('useGathering', 'say.play'),
-}
-const app = (more: { files?: Record<string, string>; flows?: object; changed?: string[] } = {}) =>
-  planOf(
-    { ...FILES, ...more.files },
-    { name: 'app', more: { ...MORE, ...more.flows }, ...(more.changed ? { changed: more.changed } : {}) },
-  )
-const names = (all: { name: string }[]) => all.map(({ name }) => name)
-const JOINING = 'What joins the screens'
 const answer = (path: string, line = '// connected') =>
   `=== CHANGE ${path}\n<<<<<<< SEARCH\nexport const\n=======\n${line}\nexport const\n>>>>>>> REPLACE\n=== END\n=== DONE`
 
@@ -182,80 +128,5 @@ describe('a round', () => {
     expect(asked).toHaveLength(2)
     expect(Object.values(state.screens).map(({ tries }) => tries)).toEqual([0])
     expect(state.problems.join()).toContain('No model answered')
-  })
-})
-
-describe('how far a screen is', () => {
-  const progress = (more: object = {}) => ({
-    ...{ is: 'asked' as const, tries: 1, mark: 'x', wrote: [ASK], trouble: [], ...more },
-  })
-  const { parts } = app().plan
-  const changes = { [ASK]: '<i data-step="ask.who" />', [LISTEN]: '<i data-step="say.play" />' }
-  const stop = 'The flow "x" stopped after 2 steps. It waited for data-step="ask.who" (y), which was not on the page.'
-  const both = { 'ask/AskScreen': progress(), 'listen/ListenScreen': progress({ wrote: [LISTEN] }) }
-
-  it('is done when nothing is wrong with it, whatever is wrong with another', () => {
-    const lint = ['Rules for code:', LISTEN, '  3:1  error  Too long']
-    const { screens } = settle({ changes, screens: both }, lint, parts, FILES)
-    expect(screens['ask/AskScreen']?.is).toBe('done')
-    expect(screens['listen/ListenScreen']).toMatchObject({ is: 'mend', trouble: [LISTEN, '  3:1  error  Too long'] })
-  })
-
-  it('is not held against it that a flow stops before the screens are joined', () => {
-    const before = settle({ changes, screens: both }, [stop], parts, FILES)
-    expect(before.screens['ask/AskScreen']?.is).toBe('done')
-    const joined = { ...both, [JOINING]: progress({ wrote: [] }) }
-    const after = settle({ changes, screens: joined }, [stop], parts, FILES)
-    expect(after.screens['ask/AskScreen']).toMatchObject({ is: 'mend', trouble: [stop] })
-    expect(after.screens['listen/ListenScreen']?.is).toBe('done')
-  })
-
-  it('ends after its last try: as it was drawn when its code is wrong, and as far as it came when a flow stops', () => {
-    const tries = settings.triesForAScreen.all
-    const over = { ...both, 'ask/AskScreen': progress({ tries }), [JOINING]: progress({ wrote: [] }) }
-    const wrong = settle({ changes, screens: over }, [`${ASK}(1,1): error TS1: x`], parts, FILES)
-    expect(wrong.screens['ask/AskScreen']?.is).toBe('given_up')
-    expect(Object.keys(wrong.changes)).toEqual([LISTEN])
-    const stopped = settle({ changes, screens: over }, [stop], parts, FILES)
-    expect(stopped.screens['ask/AskScreen']?.is).toBe('given_up')
-    expect(Object.keys(stopped.changes)).toEqual([ASK, LISTEN])
-  })
-})
-
-describe('what the next run goes on from', () => {
-  const { design, plan } = app()
-  const screens = Object.fromEntries(
-    plan.parts.map(({ name, mark, owns }) => [
-      name,
-      { is: 'done' as const, tries: 1, mark, wrote: owns.slice(0, 1), trouble: [] },
-    ]),
-  )
-  const changes = { [ASK]: 'a', [LISTEN]: 'b', [SIGN_UP]: 'c', [MAIN]: 'd' }
-
-  it('is one line in our commit, and nothing else is one', () => {
-    expect(recordIn(`Connect\n\n${recordOfScreens(screens, ['x'])}\n`)).toEqual({ left: ['x'], screens })
-    for (const other of ['Connect', 'Progress: []', 'Progress: {"left":[1],"screens":{}}']) {
-      expect(recordIn(other)).toBeNull()
-    }
-    expect(recordIn('Progress: {"left":[],"screens":{"a":{"is":"fine"}}}')).toEqual({ left: [], screens: {} })
-  })
-
-  it('is every screen, when nothing changed', () => {
-    expect(keptOf({ screens, changes }, plan.parts, design.files)).toEqual({ screens, changes })
-  })
-
-  it('is every screen but one that was drawn anew', () => {
-    const now = app({ files: { [LISTEN]: `${screen('ListenScreen')}// new\n` } })
-    const kept = keptOf({ screens, changes }, now.plan.parts, now.design.files)
-    expect(Object.keys(kept.changes)).not.toContain(LISTEN)
-    expect(Object.keys(kept.screens)).toHaveLength(3)
-  })
-
-  it('and but one whose flow is another by now', () => {
-    const flows = { 'web/src/flows/ask.ts': "export const createAsk = () => call('askQuestion', { a: 1 })\n" }
-    const now = app({ flows })
-    expect(Object.keys(keptOf({ screens, changes }, now.plan.parts, now.design.files).screens)).not.toContain(
-      'ask/AskScreen',
-    )
   })
 })

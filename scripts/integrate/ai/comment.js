@@ -18,12 +18,15 @@ const MOST_LETTERS = 60_000
 /** @param {Round['state']} state */
 const hasSomething = ({ usable, changes }) => usable && Object.keys(changes).length > 0
 
-/** The one that got furthest, and the later one when two got as far. @type {(rounds: Round[]) => Round | null} */
+/**
+ * The last one, because it has the most screens, and what is wrong with one of them is told of that one. Only when
+ * nothing plays there any more, and something did before, it is the last one that played.
+ * @type {(rounds: Round[]) => Round | null} */
 export function bestRound(rounds) {
-  const worth = (/** @type {Round} */ { tried }) => (tried === null ? -1 : tried.played + (tried.ok ? 1000 : 0))
-  return rounds
-    .filter(({ state }) => hasSomething(state))
-    .reduce((/** @type {Round | null} */ best, one) => (best === null || worth(one) >= worth(best) ? one : best), null)
+  const some = rounds.filter(({ state }) => hasSomething(state))
+  const isPlayed = (/** @type {Round} */ { tried }) => (tried?.played ?? 0) > 0
+  const last = some.at(-1) ?? null
+  return last?.tried?.isChecked && !isPlayed(last) ? (some.findLast(isPlayed) ?? last) : last
 }
 
 /**
@@ -66,27 +69,34 @@ function aboutScreens({ screens, left, refused = [], empty }, questions) {
     Object.entries(screens).flatMap(([name, { is }]) => (states.includes(is) ? [name] : []))
   const list = (/** @type {string} */ title, /** @type {string[]} */ names) =>
     names.length === 0 ? [] : [`- ${title}: ${names.map(plain).join(', ')}`]
+  const untried = namesOf(['asked'])
+  const open = left.filter((name) => !untried.includes(name))
   const lines = [
-    ...list('Connected', namesOf(['done', 'asked'])),
+    ...list('Connected', namesOf(['done'])),
+    ...list('Connected, but nobody could try it', untried),
     ...list('Given up, after enough tries', namesOf(['given_up'])),
-    ...list('Not finished', left),
+    ...list('Not finished', open),
     ...list('Nothing to connect, because nothing on it does anything', empty),
   ]
   const gone = refused.length > 0 ? [GONE] : []
-  return [`### The screens\n\n${lines.join('\n')}`, howMany(questions, left.length), ...gone]
+  return [`### The screens\n\n${lines.join('\n')}`, howMany(questions, open.length, untried.length), ...gone]
 }
 const GONE =
   'Some files were taken out again after they were played, because the types or the rules for code refused them. There the design is as it was drawn.'
 
-/** Each screen that is left takes one at least, and most need no second. @param {number} asked @param {number} left */
-function howMany(asked, left) {
+/** Each open screen takes one at least, and most need no second. @type {(asked: number, open: number, untried: number) => string} */
+function howMany(asked, open, untried) {
   const questions = (/** @type {number} */ n) => (n === 1 ? '1 question' : `${String(n)} questions`)
   const inARun = settings.rounds * settings.questionsInARound
   const next =
-    left === 0
-      ? 'None are left.'
-      : `At least ${questions(left)} ${left === 1 ? 'is' : 'are'} left, and one more for each answer that has to be mended. A run asks at most ${String(inARun)}. To go on, start "Integrate with a model" by hand, with the number of this pull request.`
-  return `This run asked ${questions(asked)}. ${next}`
+    open === 0
+      ? `None are left.${untried === 0 ? '' : ' Somebody still has to try what nobody could.'}`
+      : `At least ${questions(open)} ${open === 1 ? 'is' : 'are'} left, and one more for each answer that has to be mended. A run asks at most ${String(inARun)}.`
+  const how =
+    open + untried === 0
+      ? ''
+      : ' To go on, start "Integrate with a model" by hand, with the number of this pull request.'
+  return `This run asked ${questions(asked)}. ${next}${how}`
 }
 
 /** @param {Backend} backend */

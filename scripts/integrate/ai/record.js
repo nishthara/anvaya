@@ -15,7 +15,7 @@ const isText = (/** @type {unknown} */ one) => typeof one === 'string'
 export function recordOfScreens(screens, left) {
   const all = Object.entries(screens).map(([name, { is, tries, mark, wrote, trouble }]) => {
     const why = trouble.slice(0, LINES).map((line) => plain(line).slice(0, LETTERS))
-    return [name, { is: is === 'asked' ? 'done' : is, tries, mark, wrote, trouble: is === 'mend' ? why : [] }]
+    return [name, { is, tries, mark, wrote, trouble: is === 'mend' ? why : [] }]
   })
   return `Progress: ${JSON.stringify({ left, screens: Object.fromEntries(all) })}`
 }

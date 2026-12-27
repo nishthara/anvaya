@@ -38,11 +38,11 @@ export function begunWith(repository, sha, { design, plan }) {
 }
 
 /**
- * What a run ends with: the files of its best round without those that a check refuses, and how far each screen is.
+ * What a run ends with: the files of the round that is offered without those that a check refuses, and how far each screen is.
  * @param {State['before'][number]} best @param {State} last @param {{ design: Design, plan: Plan }} now
  */
 export function endOf({ state, tried }, last, { design, plan }) {
-  const end = settle(state, tried?.problems ?? null, plan.parts, design.files, { isEnd: true })
+  const end = settle(state, tried, plan.parts, design.files, { isEnd: true })
   // A later round may have tried more, although it came less far.
   const screens = Object.fromEntries(
     Object.entries({ ...last.screens, ...end.screens }).map(([name, one]) => {

@@ -49,9 +49,9 @@ function workOf(state) {
 /** @param {any} tried @returns {import('./tried.js').Tried | null} */
 function triedOf(tried) {
   if (tried === null) return null
-  const { ok, played, flows, problems } = tried ?? refuse()
+  const { ok, isChecked, played, flows, problems } = tried ?? refuse()
   return {
-    ...{ ok: ok === true, played: count(played), problems: listOf(problems, textOf) },
+    ...{ ok: ok === true, isChecked: isChecked === true, played: count(played), problems: listOf(problems, textOf) },
     flows: listOf(flows, (flow) => ({
       name: textOf(flow?.name),
       ok: flow.ok === true,

@@ -21,7 +21,13 @@ describe('what a round left for the next job', () => {
   it('comes back as it was', () => {
     const { number, sha, usable, screens, changes, needs, problems } = good
     const state = { number, sha, usable, screens, changes, needs, problems, round: 1, calls: [call] }
-    const tried = { ok: false, played: 2, flows: [{ name: 'a', ok: false, stopped: 'b' }], problems: ['c'] }
+    const tried = {
+      ok: false,
+      isChecked: true,
+      played: 2,
+      flows: [{ name: 'a', ok: false, stopped: 'b' }],
+      problems: ['c'],
+    }
     const before = [{ state, tried }]
     expect(read({ calls: [call], before })).toEqual({ ...state, before })
   })

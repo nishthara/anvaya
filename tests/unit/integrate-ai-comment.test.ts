@@ -24,6 +24,7 @@ const state = {
 }
 const tried = {
   ok: false,
+  isChecked: true,
   played: 1,
   flows: [
     { name: 'Asking', ok: true },
@@ -75,14 +76,20 @@ describe('what the pull request is told', () => {
     expect(kept).not.toMatch(/No model could connect|\/tree\//)
   })
 
-  it('offers the round that played the most, and the later one when they are the same', () => {
+  it('offers the last round, but not when nothing plays there any more', () => {
     const rounds = [
       { state: { ...state, round: 1 }, tried: { ...tried, played: 3 } },
       { state: { ...state, round: 2 }, tried: { ...tried, played: 3 } },
-      { state: { ...state, round: 3 }, tried: { ...tried, played: 1 } },
+      { state: { ...state, round: 3 }, tried: { ...tried, played: 0 } },
       { state: { ...state, round: 3, usable: false }, tried: null },
     ]
     expect(bestRound(rounds)?.state.round).toBe(2)
+    // One screen of it may break an early step. The others are not thrown away for that.
+    const less = { state: { ...state, round: 3 }, tried: { ...tried, played: 1 } }
+    expect(bestRound([...rounds.slice(0, 2), less])?.state.round).toBe(3)
+    // When nobody could look, that says nothing about the round.
+    const unknown = { state: { ...state, round: 3 }, tried: { ...tried, isChecked: false, played: 0 } }
+    expect(bestRound([...rounds.slice(0, 2), unknown])?.state.round).toBe(3)
     expect(bestRound([{ state: { ...state, usable: false, changes: {} }, tried: null }])).toBeNull()
     expect(bestRound([{ state, tried: null }])?.state.round).toBe(1)
   })

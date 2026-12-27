@@ -123,6 +123,26 @@ describe('going on where a run stopped', () => {
     expect(await readFile(join(at.work, 'asked-1/state.json'), 'utf8')).not.toContain('fetch')
   })
 
+  it('never calls a screen connected that nobody could check, and tries it again without a question', async () => {
+    await round(1, NAMES.slice(0, 4).map(connected))
+    await checked(1, [])
+    await round(2, NAMES.slice(4).map(connected))
+    // The checks of the second round left nothing.
+    await run('publish', { PLAYS: 'success success skipped' })
+    expect(comment()).toContain('Connected: a, b, c, d')
+    expect(comment()).toContain('Connected, but nobody could try it: e, f')
+    await newRun()
+    const was = (await earlier()) ?? ''
+    expect(was).not.toBe('')
+    await round(1, [], { EARLIER: was })
+    expect(await asked()).toEqual([])
+    await checked(1, [])
+    await run('publish', { PLAYS: 'success skipped skipped' })
+    expect(comment()).toContain('Connected: a, b, c, d, e, f')
+    expect(comment()).toContain('This run asked 0 questions. None are left.')
+    expect((await run('begin')).outputs).toBe('go=no\n')
+  })
+
   it('takes out at the end what the checks refuse, and says so', async () => {
     await round(1, NAMES.slice(0, 4).map(connected))
     await checked(1, [`${pathOf('b')}(1,1): error TS1: Wrong.`])
