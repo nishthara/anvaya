@@ -63,5 +63,11 @@ it("nothing on a child's page moves when somebody else answers, comes, or gives 
   await arjun.sees('child.not-shown')
   expect((await steps()).slice(-2)).toEqual(['child.phones', 'child.not-shown'])
   await told('Arjun', 'learns who is new and does not see the child yet')
+  must(await call('changeRelationship', { circleId: circle.id, personId, isThem: true }))
+  await arjun.sees('child.let-see')
+  // It ends elsewhere, and the yes below stays where it is.
+  must(await call('endChildViews', { childId: child.id }))
+  await expect.poll(() => arjun.isThere('child.phones'), SOON).toBe(false)
+  await told('Arjun', 'has the other phone back')
   expect(await movesIn(arjun.tab)).toEqual([])
 }, 180_000)

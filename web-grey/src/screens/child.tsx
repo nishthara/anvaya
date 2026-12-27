@@ -92,7 +92,11 @@ function All({ page, flow, back, parts, again, phones, shelf, places: [places, p
       <SharedFor child={child} />
       {places.show === 'ready' && parts.otherParent && <OtherParent page={places.data} flow={placesFlow} />}
       {parts.end === 'remove' && <Remove page={page} flow={flow} />}
-      {!wasOpen && <ChildsPhones child={child} phones={phones} />}
+      {!wasOpen && (
+        <Holds>
+          <ChildsPhones child={child} phones={phones} />
+        </Holds>
+      )}
       {places.show === 'ready' && <NotShownYet {...newToThem} came="later" />}
     </Page>
   )
