@@ -116,6 +116,7 @@ export const begin = {
     going: 'Making it…',
     done: { title: say('Now send it to {name}') },
     emailed: 'The invitation is on its way.',
+    wrongEmail: 'Is this the right address? If not, take the invitation back at once, and send a new one.',
     shareText: say('{name}, come and join us on Anvaya:'),
     another: 'Invite somebody else',
   },

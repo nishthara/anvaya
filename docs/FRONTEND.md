@@ -191,6 +191,7 @@ The next flow, "A family begins", opens an account, starts a circle, and invites
 | `invite.open`                                                            | Optional. What opens inviting                                                                         |
 | `invite.name`, `invite.go`                                               | The field and the button. No email is given, so a link comes back                                     |
 | `invite.their-place`, `invite.email`, `invite.emailed`                   | Optional. Somebody who is there without an account, the field for an email, and that it is on its way |
+| `invite.address`, `invite.take-back`                                     | Optional. Where that email goes, and the way to `care.take-back`                                      |
 | `invite.link`                                                            | The address to pass on, as for `ask.link`                                                             |
 | `ask.add`, `ask.add-name`, `ask.add-go`                                  | Optional. Opening the form for somebody who isn't in the circle, its field, and its button            |
 | `sign-up.with-passkey`, `join.with-passkey`, `sign-in.with-passkey`      | Optional. Seen only where the phone can keep a passkey                                                |
@@ -619,7 +620,7 @@ Changing one of these breaks links that people hold. Whatever follows `#` is a s
 
 Opening an account can answer `too_many_tries`, from `signUp`, `startPasskeyAccount` or `finishPasskeyAccount`. Say "Too many new accounts today. Please try again tomorrow." With a good invitation, `join`, `startPasskeyJoin` and `finishPasskeyJoin` answer it only when too many accounts came from the same internet connection. Then say that the invitation is still good, and that it may work now over another connection, such as mobile data.
 
-Without an email, or an email service, `invite` gives back `linkUrl`, once. The inviter passes it on, so show it with a share button. `useInvite` says with `byEmail` whether emails are sent here: ask for one only then, and never make it a must. Whether there is an account with that email isn't said to anybody.
+Without an email, or an email service, `invite` gives back `linkUrl`, once. The inviter passes it on, so show it with a share button. `useInvite` says with `byEmail` whether emails are sent here: ask for one only then, and never make it a must. Whether there is an account with that email isn't said to anybody. Then show `email` large, with the way to take the invitation back: whoever gets it by mistake could join with it.
 
 Before anything that can't be undone, and before a change to a way in, ask for a `proof`: `{ password }` or `{ passkey }`. `closeAccount`, `closeCircle`, `startPasskey`, `removePasskey`, `addPassword` and `newRecoveryCode` all take the same one. For a passkey, ask `startProof` first, `for` just that thing.
 

@@ -21,3 +21,9 @@
   background: var(--strong);
   color: var(--on-strong);
 }
+/* Large enough to notice a typing mistake, and whole on a small phone. */
+.address {
+  font-size: 1.6rem;
+  line-height: 1.3;
+  overflow-wrap: anywhere;
+}
