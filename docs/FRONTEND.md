@@ -81,6 +81,8 @@ For a question that gathers the family:
 For somebody's own page:
 
 - `useProfile` has `save`, `allowAi` and `signOut`. A country is one of `countriesIn(language)`. Never choose one for them: leave it open until they have. A no to AI deletes at once what AI made of what they said. After a yes, ask once more before that, and say what goes and that their recordings stay. While something is `working`, their answer waits and is sent right after it, so pass on every tap, and switch those two buttons off only while `isLeaving`. Pass on a no always, also when the page shows one: after a lost answer their yes may have been kept. At `left`, go to where people sign in. `aiAnsweredAt` is when they last answered.
+- `useMyPicture(profile)` is for the picture beside their name, with the flow of `useProfile` of the same page: `choose(file)` and `takeAway()`. Switch these and `save` off while the other one is working. Only a small square from the middle leaves the phone, and at `not_readable` nothing did. After `kept`, look at `me.check` as well, with the words of `me.checkWithPicture` while `me.pictureId` is there: until the new one was looked at, others see the one from before. One that was taken away is gone at once, so never say then that others still see it. Nobody has to have one.
+- `useFace(mediaId)` shows somebody's picture wherever their first letter stands. Draw the letter first and the picture over it, so nobody without one looks unfinished, and nothing moves. Take the id from a member's `pictureId`, or with `pictureIn(members, personId)` where there is only a name. Null means the letter, and never say why. A child has none, and neither does anybody on a page behind a private link.
 - A letter has `circles`, as a post has: the circle where everybody has it, for whoever is in there. It is empty for a letter to one person, and for somebody who has left. So lead back to a circle only from there.
 - `useLettersOut` has the letters they sent that haven't arrived everywhere. On home, lead to them only while `sentOnTheWay` of `useHome` isn't 0: it counts exactly these, without a request of its own. Each opens as any letter does, and can be taken back there while `canTakeBack` says so.
 - When `me.openedAgainAt` is there on the first page, an admin had closed their account and opened it again, perhaps because somebody else was in it. Show it with a way to `useWaysIn`: "Your account is open again. Please look at how one can sign in, and take away what isn't yours." It goes after 30 days, and one phone can't make it go on another. `home.ways-in` is its step.
@@ -183,29 +185,30 @@ A step is `data-step="..."` on the element itself. The names are the same in eve
 
 The next flow, "A family begins", opens an account, starts a circle, and invites somebody who joins. An optional one may be missing.
 
-| Step                                                                     | On what                                                                                               |
-| ------------------------------------------------------------------------ | ----------------------------------------------------------------------------------------------------- |
-| `sign-in.with-password`, `sign-up.with-password`, `join.with-password`   | Optional. Choosing the password, where a passkey is offered first                                     |
-| `sign-in.forgotten`                                                      | Opens the form for a forgotten password. It is there only while `useForgotten` offers it              |
-| `forgotten.email`, `forgotten.send`, `forgotten.sent`, `forgotten.again` | The field, the button, that an email comes if there is an account, and trying another email           |
-| `new-password.words`, `new-password.save`                                | At `/reset-password`                                                                                  |
-| `new-password.done`, `new-password.unusable`                             | Leads to signing in, once it is chosen, or when the link is no good                                   |
-| `sign-up.open`                                                           | Optional. What opens the form for a new account, on `/`                                               |
-| `sign-up.name`, `sign-up.email`, `sign-up.password`                      | The fields                                                                                            |
-| `sign-up.go`                                                             | The button. Afterwards `/` shows home                                                                 |
-| `circle.name`, `circle.start`                                            | The field and the button, on a home without a circle                                                  |
-| `circle.open`                                                            | Optional. What opens the circle's page, when inviting is there and not on home                        |
-| `invite.open`                                                            | Optional. What opens inviting                                                                         |
-| `invite.name`, `invite.go`                                               | The field and the button. No email is given, so a link comes back                                     |
-| `invite.their-place`, `invite.email`, `invite.emailed`                   | Optional. Somebody who is there without an account, the field for an email, and that it is on its way |
-| `invite.address`, `invite.take-back`                                     | Optional. Where that email goes, and the way to `care.take-back`                                      |
-| `invite.link`                                                            | The address to pass on, as for `ask.link`                                                             |
-| `ask.add`, `ask.add-name`, `ask.add-go`                                  | Optional. Opening the form for somebody who isn't in the circle, its field, and its button            |
-| `sign-up.with-passkey`, `join.with-passkey`, `sign-in.with-passkey`      | Optional. Seen only where the phone can keep a passkey                                                |
-| `recovery.code`, `recovery.written-down`                                 | After a new passkey: the code, and "I have written it down"                                           |
-| `join.email`                                                             | Optional. Only when the invitation needs one                                                          |
-| `join.password`, `join.go`                                               | The field and the button. Afterwards `home.ask` is there for whoever joined                           |
-| `join.decline`, `join.home`                                              | Saying no to an invitation, and the way to `/` from there or from an invitation that no longer works  |
+| Step                                                                              | On what                                                                                               |
+| --------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------- |
+| `sign-in.with-password`, `sign-up.with-password`, `join.with-password`            | Optional. Choosing the password, where a passkey is offered first                                     |
+| `sign-in.forgotten`                                                               | Opens the form for a forgotten password. It is there only while `useForgotten` offers it              |
+| `forgotten.email`, `forgotten.send`, `forgotten.sent`, `forgotten.again`          | The field, the button, that an email comes if there is an account, and trying another email           |
+| `new-password.words`, `new-password.save`                                         | At `/reset-password`                                                                                  |
+| `new-password.done`, `new-password.unusable`                                      | Leads to signing in, once it is chosen, or when the link is no good                                   |
+| `sign-up.open`                                                                    | Optional. What opens the form for a new account, on `/`                                               |
+| `sign-up.name`, `sign-up.email`, `sign-up.password`                               | The fields                                                                                            |
+| `sign-up.go`                                                                      | The button. Afterwards `/` shows home                                                                 |
+| `circle.name`, `circle.start`                                                     | The field and the button, on a home without a circle                                                  |
+| `circle.open`                                                                     | Optional. What opens the circle's page, when inviting is there and not on home                        |
+| `invite.open`                                                                     | Optional. What opens inviting                                                                         |
+| `invite.name`, `invite.go`                                                        | The field and the button. No email is given, so a link comes back                                     |
+| `invite.their-place`, `invite.email`, `invite.emailed`                            | Optional. Somebody who is there without an account, the field for an email, and that it is on its way |
+| `invite.address`, `invite.take-back`, `invite.yes-take-back`, `invite.taken-back` | Optional. Where that email goes, and taking that very invitation back after one question              |
+| `invite.not-taken-back`, `invite.look-after`                                      | Optional. Why it isn't taken back, and the way to who is in the circle, at `not_found`                |
+| `invite.link`                                                                     | The address to pass on, as for `ask.link`                                                             |
+| `ask.add`, `ask.add-name`, `ask.add-go`                                           | Optional. Opening the form for somebody who isn't in the circle, its field, and its button            |
+| `sign-up.with-passkey`, `join.with-passkey`, `sign-in.with-passkey`               | Optional. Seen only where the phone can keep a passkey                                                |
+| `recovery.code`, `recovery.written-down`                                          | After a new passkey: the code, and "I have written it down"                                           |
+| `join.email`                                                                      | Optional. Only when the invitation needs one                                                          |
+| `join.password`, `join.go`                                                        | The field and the button. Afterwards `home.ask` is there for whoever joined                           |
+| `join.decline`, `join.home`                                                       | Saying no to an invitation, and the way to `/` from there or from an invitation that no longer works  |
 
 The page of a circle, at `/circles/:circleId`, and what is on it, at `/posts/:postId`, `/letters/:letterId`, `/memories/:memoryId` and `/threads/:threadId`:
 
@@ -264,23 +267,26 @@ A question that gathers the family, at `/threads/:threadId`, for each of its thr
 
 Somebody's own page, at `/me`, and how they sign in, at `/me/ways-in`:
 
-| Step                                              | On what                                                                         |
-| ------------------------------------------------- | ------------------------------------------------------------------------------- |
-| `me.open`                                         | From home to it                                                                 |
-| `me.name`, `me.language`, `me.city`, `me.country` | The fields                                                                      |
-| `me.save`, `me.saved`                             | Saving, and seen once it is                                                     |
-| `me.ai-yes`, `me.ai-no`                           | Their answer about AI                                                           |
-| `me.ai-yes-no`, `me.ai-keep`                      | Only after a yes: sure about the no, or leaving it                              |
-| `me.ai-since`                                     | When they last answered                                                         |
-| `me.ways-in`                                      | To how they sign in                                                             |
-| `me.sign-out`                                     | Signing out on this phone                                                       |
-| `ways-in.add-passkey`, `ways-in.new-password`     | Beginning either                                                                |
-| `ways-in.proof`                                   | The password they have now                                                      |
-| `ways-in.email`, `ways-in.password`               | Only the first password needs an email                                          |
-| `ways-in.save`                                    | Doing it                                                                        |
-| `ways-in.passkey`                                 | Each passkey                                                                    |
-| `letters.open`, `letters.letter`                  | At `/letters`: from home to the letters that are on their way, and each of them |
-| `ways-in.done`                                    | Seen once it was done                                                           |
+| Step                                                      | On what                                                                         |
+| --------------------------------------------------------- | ------------------------------------------------------------------------------- |
+| `me.open`                                                 | From home to it                                                                 |
+| `me.name`, `me.language`, `me.city`, `me.country`         | The fields                                                                      |
+| `me.save`, `me.saved`                                     | Saving, and seen once it is                                                     |
+| `picture`, `picture.choose`                               | The part for one's own picture, and choosing one from the phone                 |
+| `picture.kept`, `picture.take-away`, `picture.taken-away` | Seen once it is saved, taking it away, and seen once it is gone                 |
+| `face.picture`                                            | Seen wherever somebody's picture stands in place of their first letter          |
+| `me.ai-yes`, `me.ai-no`                                   | Their answer about AI                                                           |
+| `me.ai-yes-no`, `me.ai-keep`                              | Only after a yes: sure about the no, or leaving it                              |
+| `me.ai-since`                                             | When they last answered                                                         |
+| `me.ways-in`                                              | To how they sign in                                                             |
+| `me.sign-out`                                             | Signing out on this phone                                                       |
+| `ways-in.add-passkey`, `ways-in.new-password`             | Beginning either                                                                |
+| `ways-in.proof`                                           | The password they have now                                                      |
+| `ways-in.email`, `ways-in.password`                       | Only the first password needs an email                                          |
+| `ways-in.save`                                            | Doing it                                                                        |
+| `ways-in.passkey`                                         | Each passkey                                                                    |
+| `letters.open`, `letters.letter`                          | At `/letters`: from home to the letters that are on their way, and each of them |
+| `ways-in.done`                                            | Seen once it was done                                                           |
 
 Somebody's own timeline, at `/me/timeline`, and a new memory, at `/me/memory`:
 
@@ -635,7 +641,7 @@ Changing one of these breaks links that people hold. Whatever follows `#` is a s
 
 Opening an account can answer `too_many_tries`, from `signUp`, `startPasskeyAccount` or `finishPasskeyAccount`. Say "Too many new accounts today. Please try again tomorrow." With a good invitation, `join`, `startPasskeyJoin` and `finishPasskeyJoin` answer it only when too many accounts came from the same internet connection. Then say that the invitation is still good, and that it may work now over another connection, such as mobile data.
 
-Without an email, or an email service, `invite` gives back `linkUrl`, once. The inviter passes it on, so show it with a share button. `useInvite` says with `byEmail` whether emails are sent here: ask for one only then, and never make it a must. Whether there is an account with that email isn't said to anybody. Then show `email` large, with the way to take the invitation back: whoever gets it by mistake could join with it.
+Without an email, or an email service, `invite` gives back `linkUrl`, once. The inviter passes it on, so show it with a share button. `useInvite` says with `byEmail` whether emails are sent here: ask for one only then, and never make it a must. Whether there is an account with that email isn't said to anybody. Then show `email` large, with `takeBack` after one question: whoever gets it by mistake could join with it. It takes back only the invitation that was just made, also when another has the same name. `takingBack` says how that went. At `not_found` somebody may have joined with it already, so say so and lead to who is in the circle now.
 
 Before anything that can't be undone, and before a change to a way in, ask for a `proof`: `{ password }` or `{ passkey }`. `closeAccount`, `closeCircle`, `startPasskey`, `removePasskey`, `addPassword` and `newRecoveryCode` all take the same one. For a passkey, ask `startProof` first, `for` just that thing.
 
@@ -647,7 +653,7 @@ Before anything that can't be undone, and before a change to a way in, ask for a
 
 ### Home
 
-No single request gives the whole screen. `openPage` asks for `seeProfile`, `seeCircles` and `seeNews` together, and `useHome` for `seeTimeline` too: a letter to them alone is new only there, and `seeNews` has only what was said. News comes a page at a time, the last to reach them first. `markHeard` takes the `turnId` of the last turn the screen showed them, so a reply that comes while they listen is still new. `seeEnvelopes` has the letters on their way.
+No single request gives the whole screen. `openPage` asks for `seeProfile`, `seeCircles` and `seeNews` together, and `useHome` for `seeTimeline` with `unopened` too: every post, letter and memory that they haven't opened, however old. `seeNews` has only what was said. It asks for that only when home opens and when a change rings, not each time the page looks again. News comes a page at a time, the last to reach them first. `markHeard` takes the `turnId` of the last turn the screen showed them, so a reply that comes while they listen is still new. `seeEnvelopes` has the letters on their way.
 
 For the ring of circles, each one from `seeCircles` has:
 
@@ -1030,7 +1036,7 @@ All of it in `/v1`, before anybody used it. The types in `shared/` have it alrea
 | `finishPasswordReset`                                                                                                               | Signs out every phone                                                | Also ends every passkey and the recovery code                                                                                                         |
 | Choosing a password                                                                                                                 | Up to 128 characters                                                 | Up to 72 bytes. New refusal `password_too_long`                                                                                                       |
 | Choosing a name, for anybody or a circle                                                                                            | Any text                                                             | No web address and no new line: `invalid_request`                                                                                                     |
-| `invite`                                                                                                                            |                                                                      | Can be `too_many_tries`, after 30 in a day                                                                                                            |
+| `invite`                                                                                                                            |                                                                      | New: `invitationId`. Can be `too_many_tries`, after 30 in a day                                                                                       |
 | `join`                                                                                                                              |                                                                      | Can be `wrong_credentials` or `too_many_tries`, exactly as `signIn`                                                                                   |
 | **Circles at home**                                                                                                                 |                                                                      |                                                                                                                                                       |
 | `seeCircles`                                                                                                                        |                                                                      | New for each: `pinned`, `lastArrivedAt` and `hasNew`                                                                                                  |

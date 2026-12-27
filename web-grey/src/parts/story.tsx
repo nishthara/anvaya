@@ -1,5 +1,5 @@
 import type { PersonId, Turn } from '@anvaya/shared'
-import { nameIn, whoTold } from '../../../web/src/flows'
+import { nameIn, pictureIn, whoTold } from '../../../web/src/flows'
 import type { GatheringPage, Part, useGathering, Watching } from '../../../web/src/flows'
 import { useLanguage, useWords } from '../copy'
 import { Link } from '../router'
@@ -169,12 +169,19 @@ function watchingAs({ thread: { askedBy, teller } }: Part, me: PersonId): Watchi
   return teller.personId === me ? 'teller' : 'other'
 }
 
-function Teller({ story, part: { thread }, page: { sound, me }, flow, isMain, name }: ToldProps & { name: string }) {
+function Teller({
+  story,
+  part: { thread },
+  page: { sound, me, members },
+  flow,
+  isMain,
+  name,
+}: ToldProps & { name: string }) {
   const copy = useWords()
   const side = thread.teller.personId === me.id ? copy.gathering.yourSide : copy.gathering.side({ name })
   return (
     <div className="row teller">
-      <Face name={name} size={isMain ? undefined : 'small-face'} />
+      <Face name={name} picture={pictureIn(members, thread.teller.personId)} size={isMain ? undefined : 'small-face'} />
       <span className="grow">
         <b>{thread.sideOf === undefined ? name : side}</b>
         <br />
@@ -240,7 +247,7 @@ function Reply({ reply, isMine, page, flow }: { reply: Turn; isMine: boolean } &
   return (
     <div className="card">
       <div className="row">
-        <Face name={name} size="small-face" />
+        <Face name={name} picture={pictureIn(members, reply.author.personId)} size="small-face" />
         <span className="grow">
           <b>{name}</b>
           {reply.text !== null && <p>{reply.text}</p>}

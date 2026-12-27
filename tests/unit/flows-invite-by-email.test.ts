@@ -1,4 +1,4 @@
-import { describe, expect, it } from 'vitest'
+import { describe, expect, it, vi } from 'vitest'
 import { createInvite } from '../../web/src/flows/invite'
 import { no, scripted, yes } from '../support/flows'
 
@@ -48,4 +48,38 @@ describe('inviting by email', () => {
     expect(backend.asked.at(-1)?.input).not.toHaveProperty('email')
     expect(flow.now()).toMatchObject({ show: 'invited', email: null })
   })
+
+  const sentTo = async (answers: object) => {
+    const { backend, flow } = await inviting({ seeLimits: yes({ newPasswordByEmail: true }), ...answers })
+    backend.answers.invite = yes({ done: true, invitationId: 'i2', linkUrl: null })
+    await flow.invite(MEERA, undefined, 'mera@example.com')
+    return { backend, flow }
+  }
+
+  it('takes back the very invitation that was just sent', async () => {
+    vi.useFakeTimers()
+    const { backend, flow } = await sentTo({ takeBackInvitation: yes({ done: true }) })
+    expect(flow.now()).toMatchObject({ show: 'invited', takingBack: 'no' })
+    const taking = flow.takeBack()
+    void flow.takeBack()
+    expect(flow.now()).toMatchObject({ show: 'invited', takingBack: 'working' })
+    await vi.runAllTimersAsync()
+    await taking
+    vi.useRealTimers()
+    expect(backend.times('takeBackInvitation')).toBe(1)
+    expect(backend.asked.at(-1)?.input).toEqual({ circleId: 'circle', invitationId: 'i2' })
+    expect(flow.now()).toMatchObject({ show: 'invited', takingBack: 'done', email: 'mera@example.com' })
+    flow.another()
+    expect(flow.now()).toMatchObject({ show: 'form', byEmail: true })
+  })
+
+  it.each(['not_found', 'offline', 'sign_in_required', 'internal_error'])(
+    'never says that it was taken back at %s',
+    async (error) => {
+      const { flow } = await sentTo({ takeBackInvitation: no(error) })
+      await flow.takeBack()
+      const why = { not_found: 'not_found', offline: 'offline', sign_in_required: 'signed_out' }[error] ?? 'failed'
+      expect(flow.now()).toMatchObject({ show: 'invited', takingBack: why, email: 'mera@example.com' })
+    },
+  )
 })

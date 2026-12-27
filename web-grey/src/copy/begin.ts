@@ -1,4 +1,4 @@
-import type { EntryTrouble, NewcomerTrouble, StartCircleTrouble } from '../../../web/src/flows'
+import type { EntryTrouble, NewcomerTrouble, PageTrouble, StartCircleTrouble } from '../../../web/src/flows'
 import { byPeople, say } from '../../../web/src/flows/say'
 
 const FAILED = "That didn't work. Please try again in a moment."
@@ -119,6 +119,20 @@ export const begin = {
     done: { title: say('Now send it to {name}') },
     emailed: 'The invitation is on its way.',
     wrongEmail: 'Is this the right address? If not, take the invitation back at once, and send a new one.',
+    takeBack: {
+      title: 'Take this invitation back?',
+      text: 'The link in that email stops working at once.',
+      yes: 'Yes, take it back',
+      no: 'No, keep it',
+      done: 'Taken back. The link in that email no longer works.',
+      trouble: {
+        not_found:
+          'This invitation is closed already. Perhaps you took it back before, or somebody has joined with it. Please look at who is in the circle now.',
+        offline: "No connection, so we don't know whether it was taken back. Please try again once you are online.",
+        signed_out: 'You were signed out, and the invitation still works. Sign in, and then take it back.',
+        failed: "That didn't work. The invitation may still work. Please try again in a moment.",
+      } satisfies Record<PageTrouble, string>,
+    },
     shareText: say('{name}, come and join us on Anvaya:'),
     another: 'Invite somebody else',
   },
