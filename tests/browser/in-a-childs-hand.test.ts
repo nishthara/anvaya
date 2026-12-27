@@ -13,6 +13,15 @@ const SEES_HELP = `{
   new MutationObserver(look).observe(document, { childList: true, subtree: true })
 }`
 
+/** A mistake of ours, made up: the shelf can't be drawn, because the title of a story can't. */
+const NO_SHELF = `{
+  const real = document.createElement.bind(document)
+  document.createElement = (name, ...more) => {
+    if (name === 'b' && !sessionStorage.getItem('has-shelf')) throw new Error('Made up')
+    return real(name, ...more)
+  }
+}`
+
 it('Arjun gives his phone to his child, who hears Appa and gets nowhere else, until Arjun takes it back', async () => {
   const { origin, local, arjun, other: appa, told } = played()
   const { arjun: call, circle } = await arjunStartsACircle(local)
@@ -63,6 +72,20 @@ it('Arjun gives his phone to his child, who hears Appa and gets nowhere else, un
   await arjun.open(`${origin}/children`)
   await arjun.sees('view.story')
   expect(await arjun.tab.run('window.hadHelp')).toBe(false)
+
+  // When the shelf can't be drawn, a child reads calm words, and a grown-up still gets the phone back.
+  await arjun.tab.ask('Page.addScriptToEvaluateOnNewDocument', { source: NO_SHELF })
+  await arjun.open(`${origin}/`)
+  await arjun.sees('view.leave')
+  expect(await arjun.tab.run('document.body.innerText')).toContain('Something went wrong')
+  expect(await arjun.tab.run('document.querySelectorAll("a[href], nav").length')).toBe(0)
+  expect(await arjun.tab.run('window.hadHelp')).toBe(false)
+  await told('Arjun', 'can still take his phone back when the shelf breaks')
+  await arjun.taps('view.leave')
+  await arjun.sees('view.password')
+  await arjun.tab.run(`sessionStorage.setItem('has-shelf', 'yes')`)
+  await arjun.open(`${origin}/children`)
+  await arjun.sees('view.story')
 
   await arjun.taps('view.leave')
   await arjun.types('view.password', 'a guess of a child')
