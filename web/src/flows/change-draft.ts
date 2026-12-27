@@ -1,6 +1,7 @@
 import type { ChildId, Happened, PersonId, Post, RequestInput } from '@anvaya/shared'
 import { hold } from './held'
 import type { Flow } from './held'
+import { hasBeen } from './still-to-come'
 import type { ThingPage } from './thing'
 
 /** What they are changing a post of theirs to. As they typed it. */
@@ -18,7 +19,7 @@ interface ChangeDrafts extends Pick<Flow<unknown>, 'watch'> {
   begin: (seen: Seen) => void
   write: (part: Partial<ChangeDraft>) => void
   forget: () => void
-  /** What to send, and what to call once it has arrived. For whom it is, is left out when it stays as it was. */
+  /** Null too while its day is still to come. What to send, and what to call once it has arrived. For whom it is, is left out when it stays as it was. */
   toSend: (seen: Seen) => { what: Omit<RequestInput<'changePost'>, 'postId'>; arrived: () => void } | null
 }
 
@@ -57,7 +58,7 @@ export function createChangeDrafts(): ChangeDrafts {
     },
     toSend(seen) {
       const now = mine(seen)
-      if (!now) return null
+      if (!now || !hasBeen(now.draft.happened)) return null
       const { draft, wasFor } = now
       const { text, happened, forChildId } = draft
       return {
