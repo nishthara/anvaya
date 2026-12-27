@@ -55,8 +55,9 @@ function Open({ since, isStory, open }: { since: Place['since']; isStory: boolea
   const [{ words: copy, langs }] = useLanguage()
   const which = since === 'child' ? 'open' : 'openToRun'
   const label = isStory ? copy.takenDown.story.hide : copy.takenDown.take[which]
+  const lang = isStory ? langs.takenDown.story.hide : langs.takenDown.take[which]
   return (
-    <button className="plain small" onClick={open} lang={langs.takenDown.take[which]} data-step={`taking.${since}`}>
+    <button className="plain small" onClick={open} lang={lang} data-step={`taking.${since}`}>
       {label}
     </button>
   )
@@ -70,7 +71,11 @@ function Asked({ places, page, take, name, isStory, no }: Props & { places: Plac
   const place = places.find(({ circleId }) => circleId === chosen)
   const isChilds = places[0]?.since === 'child'
   return (
-    <section className="card outlined" lang={langs.takenDown.take.goes} data-step="taking.sure">
+    <section
+      className="card outlined"
+      lang={isStory ? langs.takenDown.story.stays : langs.takenDown.take.goes}
+      data-step="taking.sure"
+    >
       {isStory ? (
         <>
           <h2>{story.hide}</h2>
@@ -85,7 +90,9 @@ function Asked({ places, page, take, name, isStory, no }: Props & { places: Plac
           <p>{isChilds ? words.stays({ name }) : words.staysToRun({ name })}</p>
         </>
       )}
-      <p className="soft">{words.other}</p>
+      <p className="soft" lang={langs.takenDown.take.other}>
+        {words.other}
+      </p>
       <p role="alert">{page.trouble && words.trouble[page.trouble]}</p>
       <button
         className="big"
@@ -97,7 +104,7 @@ function Asked({ places, page, take, name, isStory, no }: Props & { places: Plac
       >
         {isStory ? story.yes : words.yes}
       </button>
-      <button className="plain" onClick={no} data-step="taking.no">
+      <button className="plain" onClick={no} lang={langs.takenDown.take.no} data-step="taking.no">
         {words.no}
       </button>
     </section>
@@ -134,9 +141,11 @@ function Circles({ places, chosen, choose }: CirclesProps) {
 /** In place of the thing, which is gone for them there. */
 export function IsOut({ isStory = false }: { isStory?: boolean }) {
   const [{ words: copy, langs }] = useLanguage()
-  const { done } = isStory ? copy.takenDown.story : copy.takenDown.take
+  const [words, lang] = isStory
+    ? [copy.takenDown.story.done, langs.takenDown.story.done]
+    : [copy.takenDown.take.done, langs.takenDown.take.done]
   return (
-    <Page title={done} heading={<span lang={langs.takenDown.take.done}>{done}</span>}>
+    <Page title={words} heading={<span lang={lang}>{words}</span>}>
       <Link to="/" className="big end" data-step="taking.done">
         {copy.sent.done}
       </Link>

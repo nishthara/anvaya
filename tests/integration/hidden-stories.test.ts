@@ -28,7 +28,7 @@ const isNewFor = async (call: Call) => must(await seeNews(call)).items.some(({ t
 
 it('is shown again by anybody who runs the circle, whoever hid it, and by nobody else', async () => {
   const { arjun, meera, appa, paati, circle, threadId, storyId } = family
-  must(await paati.call('markHeard', { threadId, turnId: storyId as never }))
+  must(await paati.call('markHeard', { threadId, turnId: storyId }))
   const before = must(await seeGathering(paati.call, threadId))
   expect(await hiddenFor(meera.call)).toEqual([])
   must(await hides(arjun.call))

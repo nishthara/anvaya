@@ -6,7 +6,7 @@ const told = (turnId: string, toldAt: string) => ({ turnId, toldAt, teller: { pe
 const items = [told('late', '2026-12-20T10:00:00Z'), told('early', '2026-12-01T10:00:00Z')]
 
 async function opened(showStoryAgain: object) {
-  const backend = scripted({ seeHiddenStories: yes({ items, next: null }), showStoryAgain } as never)
+  const backend = scripted({ seeHiddenStories: yes({ items, next: null }), showStoryAgain })
   const flow = createHiddenStories(backend.call, 'home' as never)
   await flow.open()
   const seen = () => {
