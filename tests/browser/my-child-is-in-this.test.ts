@@ -104,11 +104,12 @@ it('Paati takes out a post and a memory because she runs the circle, and says no
   // The other reason still goes its own way, in the same circle, and what went wrong with one isn't said of the other.
   await paati.open(`${origin}/posts/${other}?in=${circle.id}`)
   await paati.taps('taking.runs')
-  await paati.tab.run('(window.before = window.fetch, window.fetch = () => Promise.reject(new TypeError()), 0)')
+  await paati.tab.ask('Network.enable')
+  await paati.tab.ask('Network.setBlockedURLs', { urls: ['*/posts/*'] })
   await paati.taps('taking.yes')
   const wrong = `document.querySelector('[data-step="taking.sure"] [role="alert"]').innerText`
   await expect.poll(() => paati.tab.run(wrong)).not.toBe('')
-  await paati.tab.run('(window.fetch = window.before, 0)')
+  await paati.tab.ask('Network.setBlockedURLs', { urls: [] })
   await paati.taps('taking.no')
   await paati.taps('taking.child')
   expect(await paati.tab.run(wrong)).toBe('')
