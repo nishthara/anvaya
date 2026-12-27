@@ -163,10 +163,12 @@ it('Arjun asks Paati something else while she has her story open', async () => {
   expect(await waitsAbove(paati.tab)).toBe(true)
   await told('Kamala', 'finds it above everything else when she comes back')
 
-  // Two waited when she opened it. Once one is asked of Appa instead, the other has its place.
+  // Two waited when she opened it. Once the first is asked of Appa instead, the second has its place.
   const leadsTo = () => paati.tab.run(`document.querySelector('[data-step="gathering.waits"] a').pathname`)
   expect(await leadsTo()).toBe(`/threads/${paid.id}/tell`)
   must(await handOver(arjuns, paid.id, { id: appaIn(circle) }, true))
+  // Her page isn't told of that, and looks once a minute. A third question makes it look now.
+  must(await asks(arjuns, circle, { id }, 'Which bus was it?', { gatheringId }))
   await expect.poll(leadsTo, SOON).toBe(`/threads/${rained.id}/tell`)
   expect(await waitsAbove(paati.tab)).toBe(true)
 }, 120_000)
