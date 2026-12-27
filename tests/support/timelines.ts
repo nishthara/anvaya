@@ -64,6 +64,8 @@ export interface Paging {
   to?: string
   /** Only what is new to them, without what was said. */
   unopened?: boolean
+  /** Only what stands in their own Just me. */
+  justMe?: boolean
 }
 type Home = Pick<Circle, 'id'>
 

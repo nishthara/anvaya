@@ -1,5 +1,6 @@
 import type { CircleId, PersonId, Sharing } from '@anvaya/shared'
 import { holdWhereItIsAlone } from '../../access/in-line'
+import { staysInJustMe } from '../../access/just-me'
 import { noteWhenItOpens } from '../../access/opened'
 import { isSignedWith, signedWith } from '../../access/secret-token'
 import { whileWatched } from '../../access/sight'
@@ -70,6 +71,7 @@ export function createSharing(needs: SharingNeeds) {
         if (!found) return 'invalid_request'
         if (found.isShared) return 'shared'
         if (!(await isSignedWith(linkSecret, await saidOf(tx, author, which, found), mark))) return 'look_again'
+        await staysInJustMe(tx, author, thing)
         await shareWith(tx, thing, [circleId], found.opensAt !== null)
         await tx.query(`update ${thing.kind} set shared_before = shared_before || $2::uuid where id = $1`, [
           thing.id,

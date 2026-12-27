@@ -171,6 +171,8 @@ The last column has the name each request goes by in the contract.
 | POST   | /me/passkeys/{id}/closure |                                                              | `removePasskey`    |
 | PUT    | /me/password              |                                                              | `addPassword`      |
 | GET    | /me/timeline              |                                                              | `seeTimeline`      |
+| PUT    | /me/just-me               | Something they can see, for themselves. Nobody else is told  | `addToJustMe`      |
+| DELETE | /me/just-me/{kind}/{id}   | It stays where it was shared                                 | `takeOutOfJustMe`  |
 | GET    | /me/changes               | `?since=` what the last answer gave. Asked every few seconds | `seeChanges`       |
 | GET    | /me/news                  |                                                              | `seeNews`          |
 | PUT    | /me/news/{threadId}       | Up to which turn one has heard it. That much isn't news      | `markHeard`        |

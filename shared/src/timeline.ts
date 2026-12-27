@@ -68,6 +68,8 @@ export const Post = z.object({
   takenDown: z.array(DownHere).optional(),
   /** Null for everyone but its author: something old may have been shared only now. */
   createdAt: Timestamp.nullable(),
+  /** It is in the Just me of whoever is looking. Left out otherwise, and nobody else is ever told. */
+  inJustMe: z.literal(true).optional(),
   check: Check.optional(),
 })
 export type Post = z.infer<typeof Post>
@@ -87,6 +89,8 @@ export const MemoryCard = z.object({
   takenDown: z.array(DownHere).optional(),
   /** Null for everyone but its owner. */
   createdAt: Timestamp.nullable(),
+  /** It is in the Just me of whoever is looking. Left out otherwise, and nobody else is ever told. */
+  inJustMe: z.literal(true).optional(),
   check: Check.optional(),
 })
 export type MemoryCard = z.infer<typeof MemoryCard>

@@ -1,5 +1,6 @@
 import type { ChildId, CircleId, Entry, Input, PersonId } from '@anvaya/shared'
 import { heardSince, mayHear } from '../../access/hearing'
+import { isAdded, isLetterFromElsewhere, isTheirsAlone } from '../../access/just-me'
 import { maySeeLetter } from '../../access/seeing-letters'
 import { maySeeMemory } from '../../access/seeing-memories'
 import { isMemoryOpenIn, isPostOpenIn, maySeePost } from '../../access/seeing-posts'
@@ -102,11 +103,11 @@ const UP_TO_THAT_DAY = `($4::date is null or arrived_at < ${MIDNIGHT('$4::date +
  * Where the last thing in it that they may hear, up to the last of these days, brought it. Every thread of a gathering
  * has the same asker and circle.
  */
-const GATHERINGS = (circle: string) => `
+const GATHERINGS = (circle: string, { since, only } = { since: heardSince('$1'), only: 'true' }) => `
   select gathering_id, 'gathering', max(arrived_at), null::json, null::integer, asked_by, circle_id
-    from (select thread.gathering_id, thread.asked_by, thread.circle_id, ${heardSince('$1')} as arrived_at
+    from (select thread.gathering_id, thread.asked_by, thread.circle_id, ${since} as arrived_at
             from turn join thread on thread.id = turn.thread_id
-           where ${mayHear('$1')} and (${circle} is null or thread.circle_id = ${circle})) heard
+           where ${mayHear('$1')} and ${only} and (${circle} is null or thread.circle_id = ${circle})) heard
    where ($5::timestamptz is null or arrived_at <= $5) and ${UP_TO_THAT_DAY}
    group by gathering_id, asked_by, circle_id`
 
@@ -116,7 +117,29 @@ const OWN_POSTS = `${POSTS(ASKED)} and post.author_id = $1`
 const everythingIn = (circle: string) =>
   [POSTS, MEMORIES, GATHERINGS, LETTERS].map((of) => of(circle)).join(' union all ')
 
+/** One's own keeps its day, also once it is shared. What somebody else made stands where they added it. */
+const added = (kind: 'post' | 'memory' | 'letter', of: string) => `
+  select id, kind, case when from_id = $1 then arrived_at else coalesce(
+           (select added_at from just_me where just_me.${kind}_id = theirs.id and just_me.person_id = $1), arrived_at) end as arrived_at,
+         happened, happened_on, from_id, circle_id from (${of}) theirs`
+
+/** Theirs alone, or added by themselves. The card of a conversation shows all of it, whatever they added there. */
+const JUST_ME = [
+  added('post', `${POSTS(ASKED)} and (${isTheirsAlone('post', '$1')} or ${isAdded('post', 'post.id', '$1')})`),
+  added(
+    'memory',
+    `${MEMORIES(ASKED)} and (${isTheirsAlone('memory', '$1')} or ${isAdded('memory', 'memory.id', '$1')})`,
+  ),
+  added('letter', `${LETTERS(ASKED)} and (${isLetterFromElsewhere('$1')} or ${isAdded('letter', 'letter.id', '$1')})`),
+  GATHERINGS(ASKED, {
+    since: `case when turn.author_id = $1 then ${heardSince('$1')} else (
+      select added_at from just_me where just_me.turn_id = turn.id and just_me.person_id = $1) end`,
+    only: isAdded('turn', 'turn.id', '$1'),
+  }),
+].join(' union all ')
+
 const SHOWN = {
+  just_me: JUST_ME,
   everything: everythingIn(ASKED),
   unopened: `select * from (${[POSTS, MEMORIES, LETTERS].map((of) => of(ASKED)).join(' union all ')}) shared
     where ${isNewEntry('shared', '$1')}`,

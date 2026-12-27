@@ -1,5 +1,5 @@
 import { z } from 'zod'
-import { LetterId, MediaId, PostId, ThreadId, TurnId } from './ids'
+import { LetterId, MemoryId, MediaId, PostId, ThreadId, TurnId } from './ids'
 import { Letter } from './letter'
 import { Media, Timestamp } from './models'
 import { MemoryCard, Post } from './timeline'
@@ -12,6 +12,15 @@ export const Put = z.discriminatedUnion('kind', [
   z.object({ kind: z.literal('media'), id: MediaId }),
 ])
 export type Put = z.infer<typeof Put>
+
+/** What somebody can add to their Just me. */
+export const AddedThing = z.discriminatedUnion('kind', [
+  z.object({ kind: z.literal('post'), id: PostId }),
+  z.object({ kind: z.literal('turn'), id: TurnId }),
+  z.object({ kind: z.literal('letter'), id: LetterId }),
+  z.object({ kind: z.literal('memory'), id: MemoryId }),
+])
+export type AddedThing = z.infer<typeof AddedThing>
 
 /** The same as when it is opened by itself. All but the one it is are null. */
 export const Thing = z.object({

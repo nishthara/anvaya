@@ -193,6 +193,14 @@ export function createHandlers({
       allow(await timelines.markSeen(caller.personId, seen), 'seen')
       return DONE
     },
+    addToJustMe: async (input, { caller }) => {
+      allow(await timelines.add(caller.personId, input), 'added')
+      return DONE
+    },
+    takeOutOfJustMe: async (which, { caller }) => {
+      await timelines.takeOut(caller.personId, which)
+      return DONE
+    },
     seeTimeline: async (paging, { caller }) => orInvalid(await timelines.own(caller.personId, paging)),
     seeCircleTimeline: async (input, { caller }) => {
       circles.noteOpened(input.circleId)

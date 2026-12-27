@@ -1,4 +1,5 @@
 import type { PersonId, Post } from '@anvaya/shared'
+import { inJustMe } from '../../access/just-me'
 import { maySeePost } from '../../access/seeing-posts'
 import { takenDownOf } from '../../access/taken-down'
 import type { DatabasePort } from '../../integrations/ports'
@@ -24,7 +25,7 @@ export async function readPosts(db: DatabasePort, viewer: PersonId, postIds: str
             ) as media,
             case when post.author_id = $1 then
               ${circlesWith('post')} end as circles,
-            ${takenDownOf('post', 'post.author_id = $1')} as "takenDown"
+            ${takenDownOf('post', 'post.author_id = $1')} as "takenDown", ${inJustMe('post', 'post.id', '$1')}
        from post join person author on author.id = post.author_id
       where post.id = any($2::uuid[]) and ${maySeePost('$1')}`,
     [viewer, postIds],
