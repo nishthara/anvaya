@@ -25,6 +25,8 @@
 }
 .above-all .card,
 .globe > .card {
+  /* Also for the chosen language, whose letters take the colour of the ground. */
+  --ground: var(--cream);
   background: var(--cream);
 }
 .page,
