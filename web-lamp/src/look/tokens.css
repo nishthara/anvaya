@@ -57,6 +57,8 @@
   --white: #fffaf1;
   --cream: #fff1d9;
   --sand: #f6d9b4;
+  /* In a field, which is light on every page. */
+  --hint: #6a3a4c;
   --ground: #fff1d9;
   --raised: #f6d9b4;
   --sunk: #ffe3b0;

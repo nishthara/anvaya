@@ -19,7 +19,7 @@ h1,
   font-synthesis: none;
 }
 html:not(:lang(en)) h1 {
-  font-size: 2rem;
+  font-size: min(2rem, 10vw);
   font-weight: 800;
   line-height: 1.3;
 }
@@ -43,6 +43,15 @@ h2 {
 .big {
   border: 3px solid var(--edge);
   font: 600 1.375rem/1.2 var(--sign);
+  /* Round ends, and room in the corners when there are three lines. */
+  border-radius: 36px;
+}
+/* Tamil words are long, and don't break. */
+html:not(:lang(en)) .big {
+  font-size: min(1.375rem, 7vw);
+}
+html:not(:lang(en)) .people .small {
+  font-size: min(1.125rem, 5.4vw);
 }
 .big.quiet,
 .big.on-strong {
@@ -166,7 +175,11 @@ h2 {
   overflow-wrap: normal;
 }
 html:not(:lang(en)) .bar a {
-  font-size: min(0.9375rem, 4.3vw);
+  font-size: min(0.9375rem, 3.7vw);
+}
+html:not(:lang(en)) .bar .ask {
+  min-width: 0;
+  padding-inline: 10px;
 }
 .page.with-bar {
   padding-bottom: max(124px, 5.6rem);
@@ -193,7 +206,7 @@ html:not(:lang(en)) .bar a {
   border: 3px solid var(--edge);
 }
 .field::placeholder {
-  color: var(--soft);
+  color: var(--hint);
   opacity: 1;
 }
 select.field {

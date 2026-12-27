@@ -36,18 +36,18 @@ body:has(.landscape) {
 .stage > .shout {
   font-synthesis: none;
   margin-top: 8px;
-  font: 400 clamp(2.4rem, 13vw, 4rem) / 1.08 var(--loud);
+  font: 400 min(13vw, 4rem) / 1.08 var(--loud);
   text-wrap: balance;
   overflow-wrap: anywhere;
 }
 html:not(:lang(en)) .stage > .shout {
-  font-size: 2.2rem;
+  font-size: min(2.2rem, 9vw);
   font-weight: 800;
   line-height: 1.3;
 }
 /* A question to think about, and no news: it is longer, and not as loud. */
 .stage > p.shout {
-  font-size: clamp(1.9rem, 9vw, 2.4rem);
+  font-size: clamp(min(1.9rem, 12vw), 9vw, 2.4rem);
 }
 .stage > .big {
   width: auto;
