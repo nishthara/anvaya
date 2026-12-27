@@ -64,7 +64,7 @@ async function asks(one: FamilyPhone, whom: string, question: string): Promise<v
   await one.sees('go.home')
 }
 
-/** From home. The first time it says hello, and then it listens by itself. */
+/** From home. Nothing speaks or listens until this one press: then it says hello, and after that it listens by itself. */
 async function talksToAnvaya(one: FamilyPhone): Promise<void> {
   await one.goesHome()
   await one.taps('talking.open')
