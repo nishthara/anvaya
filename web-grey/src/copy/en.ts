@@ -144,6 +144,7 @@ export const en = withSameWords({
       failed: FAILED,
     } satisfies Record<'three_pinned' | PageTrouble, string>,
     people: say({ one: 'Only you', other: '{count} people' }),
+    another: 'Start another circle',
     new: 'Something new',
   },
   recording: {
