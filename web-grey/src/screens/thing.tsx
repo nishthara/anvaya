@@ -9,6 +9,7 @@ import { happenedOn } from '../dates'
 import { StoppedNote } from '../parts/calm'
 import { CheckNote } from '../parts/check-note'
 import type { Sounds } from '../parts/files'
+import { HeldPage, HeldWhile, useHeld } from '../parts/has-changed'
 import { Inside, Said } from '../parts/inside'
 import { AboutLetter } from '../parts/letter'
 import { PutIntoAMemory } from '../parts/memory'
@@ -135,20 +136,25 @@ function PostPage({ post, seen, children }: { post: Post; seen: Seen; children: 
   const [{ words: copy, tag }] = useLanguage()
   const { happened, changed, circles, forChild } = post
   const back = useWayBack(circleOr(circles?.[0]))
+  const by = whoIs(seen, post.author, copy)
+  const title = by ?? copy.thing.yours
+  const held = useHeld(title, post, by === null, seen.sounds)
   return (
-    <Page title={whoIs(seen, post.author, copy) ?? copy.thing.yours} back={back}>
-      <About forChild={forChild}>
-        {happened && <span>{happenedOn(happened, tag)}</span>}
-        {changed && <span>{copy.thing.changed}</span>}
-        {circles?.length === 0 && <span>{copy.thing.private}</span>}
-      </About>
-      <Checked thing={post} what={{ kind: 'post', id: post.id }} again={seen.again} />
-      <OutOfCircle lines={post.takenDown} media={post.media} {...seen} />
-      <Said thing={post} sounds={seen.sounds} />
+    <HeldPage held={held} title={title} back={back}>
+      <HeldWhile held={held}>
+        <About forChild={forChild}>
+          {happened && <span>{happenedOn(happened, tag)}</span>}
+          {changed && <span>{copy.thing.changed}</span>}
+          {circles?.length === 0 && <span>{copy.thing.private}</span>}
+        </About>
+        <Checked thing={post} what={{ kind: 'post', id: post.id }} again={seen.again} />
+        <OutOfCircle lines={post.takenDown} media={post.media} {...seen} />
+        <Said thing={post} sounds={seen.sounds} />
+      </HeldWhile>
       {children}
       <PutIntoAMemory what={{ kind: 'post', id: post.id }} />
       <Beside what={{ kind: 'post', id: post.id }} by={post.author} seen={seen} />
-    </Page>
+    </HeldPage>
   )
 }
 
@@ -188,24 +194,27 @@ function MemoryPage({ memory, seen, children }: { memory: Memory; seen: Seen; ch
   const { title, owner, happened, changed, text, things, someForOthers, circles } = memory
   const by = whoIs(seen, owner, copy)
   const back = useWayBack(circleOr(circles?.[0]))
+  const held = useHeld(title, [by, memory], by === null, seen.sounds)
   return (
-    <Page title={title} back={back}>
-      <About>
-        <span>{by === null ? copy.thing.yourMemory : copy.thing.memoryBy({ name: by })}</span>
-        {happened && <span>{happenedOn(happened, tag)}</span>}
-        {changed && <span>{copy.thing.changed}</span>}
-      </About>
-      <Checked thing={memory} what={{ kind: 'memory', id: memory.id }} again={seen.again} />
-      <OutOfCircle lines={memory.takenDown} media={things.flatMap(({ media }) => media ?? [])} {...seen} />
-      {text && <p className="quote">{text}</p>}
-      {!text && things.length === 0 && !someForOthers && <Nothing isMine={by === null} />}
-      {things.map((thing) => (
-        <Inside key={thing.id} thing={thing} sounds={seen.sounds} />
-      ))}
-      {someForOthers && <p className="soft">{copy.thing.more}</p>}
+    <HeldPage held={held} title={title} back={back}>
+      <HeldWhile held={held}>
+        <About>
+          <span>{by === null ? copy.thing.yourMemory : copy.thing.memoryBy({ name: by })}</span>
+          {happened && <span>{happenedOn(happened, tag)}</span>}
+          {changed && <span>{copy.thing.changed}</span>}
+        </About>
+        <Checked thing={memory} what={{ kind: 'memory', id: memory.id }} again={seen.again} />
+        <OutOfCircle lines={memory.takenDown} media={things.flatMap(({ media }) => media ?? [])} {...seen} />
+        {text && <p className="quote">{text}</p>}
+        {!text && things.length === 0 && !someForOthers && <Nothing isMine={by === null} />}
+        {things.map((thing) => (
+          <Inside key={thing.id} thing={thing} sounds={seen.sounds} />
+        ))}
+        {someForOthers && <p className="soft">{copy.thing.more}</p>}
+      </HeldWhile>
       {children}
       <Beside what={{ kind: 'memory', id: memory.id }} by={owner} seen={seen} />
-    </Page>
+    </HeldPage>
   )
 }
 

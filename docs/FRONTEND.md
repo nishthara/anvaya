@@ -131,6 +131,7 @@ What became of it is `useThing`:
 `useHome` also has:
 
 - `whatsNew`: `first`, the one thing to show large, `others`, at most three more, and `isMore`, when there is more on their own timeline, or may be. **Say "nothing new" only at `isNothing`.** Name who it is from and the circle, or that a letter is only for them, and never what is in it: somebody may be looking on. No numbers.
+  `all` is for keeping the page still: **while home is open, nothing comes in or goes by itself**, or a finger lands on something else. Offer a button that takes no place in the page, and bring in what is new only at a tap. What has gone leaves its place empty until home is opened again. `web-grey/src/as-opened.ts` does it.
 - `envelopes`: letters on their way to them, with who each is from and the day.
 - `sentOnTheWay`: how many of their own haven't arrived everywhere. `useLettersOut` has them.
 - `circles`, the oldest first, so that each can keep its place. `circlesInOrder(circles)` has the pinned ones first, and then the one where something arrived last.
@@ -176,6 +177,7 @@ Every page has a way on, so that nobody is stuck and a test can tap its way anyw
 | `home.new-answer`                                                       | A story that whoever asked hasn't heard yet. It opens listening                                                 |
 | `home.new-question`                                                     | A question that somebody asked the person looking. It opens telling, or the question with `listen.tell`         |
 | `home.new-letter`, `home.new-post`, `home.new-memory`                   | Something shared that they haven't opened. It opens it                                                          |
+| `home.show-new`                                                         | Optional. While home is open, something new has come, and a tap brings it in                                    |
 | `home.more`                                                             | To their own timeline, when home doesn't show all that is new                                                   |
 | `listen.title`                                                          | The title of a story, when it has one                                                                           |
 | `title.open`, `title.words`, `title.save`, `title.saved`, `title.check` | For the two who talk: giving a title, changing it or taking it away, that it is saved, and how far its check is |
@@ -222,14 +224,15 @@ The next flow, "A family begins", opens an account, starts a circle, and invites
 
 The page of a circle, at `/circles/:circleId`, and what is on it, at `/posts/:postId`, `/letters/:letterId`, `/memories/:memoryId` and `/threads/:threadId`:
 
-| Step             | On what                                                                      |
-| ---------------- | ---------------------------------------------------------------------------- |
-| `circle.card`    | What opens one thing on the timeline, on each of them                        |
-| `circle.older`   | What shows what came before. Only while there is something                   |
-| `circle.picture` | Optional. The first picture of a post, on its card                           |
-| `thing.words`    | The words of a post or letter, on its own page. Left out when there are none |
-| `thing.play`     | Playing a voice in it, on each                                               |
-| `thing.file`     | A picture or film in it that can be seen, on each                            |
+| Step             | On what                                                                                                       |
+| ---------------- | ------------------------------------------------------------------------------------------------------------- |
+| `circle.card`    | What opens one thing on the timeline, on each of them                                                         |
+| `circle.older`   | What shows what came before. Only while there is something                                                    |
+| `circle.picture` | Optional. The first picture of a post, on its card                                                            |
+| `thing.words`    | The words of a post or letter, on its own page. Left out when there are none                                  |
+| `thing.play`     | Playing a voice in it, on each                                                                                |
+| `thing.file`     | A picture or film in it that can be seen, on each                                                             |
+| `thing.show-it`  | Optional. Somebody else changed it while it was open. The old one is gone at once, and this shows the new one |
 
 A question that gathers the family, at `/threads/:threadId`, for each of its threads. The `listen.*` steps are on it too, `listen.play` first on the story itself, and `listen.ask-next` is asking one more thing, or a new story for whoever didn't ask:
 

@@ -4,13 +4,13 @@ import { useCircle, useSomebodyNew } from '../../../web/src/flows'
 import type { CirclePage } from '../../../web/src/flows'
 import { useLanguage, useWords } from '../copy'
 import { whenOf } from '../dates'
-import { CameBack } from '../parts/came-back'
+import { useCameBack } from '../parts/came-back'
+import { Older } from '../parts/older'
 import { CheckNote } from '../parts/check-note'
 import { CirclesChildren } from '../parts/circles-children'
 import { Face } from '../parts/face'
 import { DaysFound, FindDay, NoDays } from '../parts/find-day'
 import { NamingThem } from '../parts/naming'
-import { Older } from '../parts/older'
 import { NotNow, Page } from '../parts/page'
 import { WrongName } from '../parts/something-wrong'
 import { tagOf } from '../parts/tag'
@@ -20,7 +20,6 @@ import { TimelineCard } from '../parts/timeline'
 import { Link } from '../router'
 
 export function CircleScreen({ circleId }: { circleId: CircleId }) {
-  const [{ words: copy, tag }] = useLanguage()
   const [state, flow] = useCircle(circleId)
   const newPeople = useSomebodyNew(circleId)
   // Whoever was signed out is asked about them only now.
@@ -28,18 +27,35 @@ export function CircleScreen({ circleId }: { circleId: CircleId }) {
   if (state.show !== 'ready') return <NotNow show={state.show} again={again} />
   // All at once, or a card pushes in where another button just was.
   if (newPeople[0].show === 'loading') return <NotNow show="loading" again={() => undefined} />
-  const { me, circle, children, timeline, more, search } = state.data
+  const { me, circle, children } = state.data
   return (
     <Page title={circle.name} back="/" bar>
       <CheckNote check={circle.check} what={{ kind: 'circle', id: circle.id }} again={() => void flow.open()} />
       <SomebodyNew people={newPeople} />
       <People page={state.data} flow={flow} />
       <CirclesChildren circle={circle} items={children} me={me.id} />
+      <Days page={state.data} flow={flow} />
+    </Page>
+  )
+}
+
+interface PeopleProps {
+  page: CirclePage
+  flow: ReturnType<typeof useCircle>[1]
+}
+/** What has happened there, and what stands below it once somebody who comes back is where they were. */
+function Days({ page, flow }: PeopleProps) {
+  const [{ words: copy, tag }] = useLanguage()
+  const { me, circle, timeline, more, search } = page
+  const show = () => void flow.more()
+  const isComingBack = useCameBack({ timeline, more, show })
+  return (
+    <>
       <section className="col">
         <h2>{copy.circle.happened}</h2>
         <FindDay find={(wanted) => void flow.find(wanted)} />
-        <DaysFound page={state.data} flow={flow} />
-        <NoDays page={state.data} none={copy.circle.none} />
+        <DaysFound page={page} flow={flow} />
+        <NoDays page={page} none={copy.circle.none} />
         <ol className="col roomy">
           {timeline.map((item) => (
             <TimelineCard
@@ -49,18 +65,13 @@ export function CircleScreen({ circleId }: { circleId: CircleId }) {
             />
           ))}
         </ol>
-        <Older more={more} show={() => void flow.more()} />
-        <CameBack more={more} show={() => void flow.more()} />
+        {!isComingBack && <Older more={more} show={show} />}
       </section>
-      <WrongName kind="circle" id={circle.id} />
-    </Page>
+      {!isComingBack && <WrongName kind="circle" id={circle.id} />}
+    </>
   )
 }
 
-interface PeopleProps {
-  page: CirclePage
-  flow: ReturnType<typeof useCircle>[1]
-}
 function People({ page, flow }: PeopleProps) {
   const { id: circleId, members } = page.circle
   const me = page.me.id

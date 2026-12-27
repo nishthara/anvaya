@@ -78,24 +78,32 @@ function IsItThem({ page: { toConfirm, doing, isResting }, flow }: AloudProps) {
   })
 }
 
+/** The last voice may be taken back while they look, and the first one lent, so there is room for either from the start. */
 function Voices({ page: { voices, circle, me } }: Pick<AloudProps, 'page'>) {
   const copy = useWords()
+  const isNobody = voices.length === 0
   const isMine = voices.some(({ personId }) => personId === me.id)
   return (
     <section className="col">
       <h2>{copy.aloud.voices}</h2>
-      {voices.length === 0 && <p className="soft">{copy.aloud.noVoices}</p>}
-      <ul className="people">
-        {voices.map((one) => {
-          const name = one.personId === me.id ? copy.aloud.you : (nameIn(circle.members, one) ?? copy.somebody)
-          return (
-            <li key={one.personId} data-step="aloud.lent">
-              <Face name={name} picture={pictureIn(circle.members, one.personId)} size="large" />
-              <b>{name}</b>
+      <div className="one-place">
+        <p className={isNobody ? 'soft' : 'only-room'}>{copy.aloud.noVoices}</p>
+        <ul className={isNobody ? 'people only-room' : 'people'}>
+          {isNobody && (
+            <li>
+              <Somebody name={copy.somebody} />
             </li>
-          )
-        })}
-      </ul>
+          )}
+          {voices.map((one) => {
+            const name = one.personId === me.id ? copy.aloud.you : (nameIn(circle.members, one) ?? copy.somebody)
+            return (
+              <li key={one.personId} data-step="aloud.lent">
+                <Somebody name={name} picture={pictureIn(circle.members, one.personId)} />
+              </li>
+            )
+          })}
+        </ul>
+      </div>
       {!isMine && (
         <Link to={cameFrom('/me/voice', `/circles/${circle.id}/aloud`)} className="big quiet" data-step="voice.open">
           {copy.lend.open}
@@ -104,3 +112,10 @@ function Voices({ page: { voices, circle, me } }: Pick<AloudProps, 'page'>) {
     </section>
   )
 }
+
+const Somebody = ({ name, picture }: { name: string; picture?: ReturnType<typeof pictureIn> }) => (
+  <>
+    <Face name={name} picture={picture} size="large" />
+    <b>{name}</b>
+  </>
+)

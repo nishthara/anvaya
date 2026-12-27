@@ -3,10 +3,9 @@ import { useTimeline, whoHas } from '../../../web/src/flows'
 import type { TimelineItem, TimelinePage } from '../../../web/src/flows'
 import { useLanguage, useWords } from '../copy'
 import { whenOf } from '../dates'
-import { CameBack } from '../parts/came-back'
+import { OlderOnceBack } from '../parts/came-back'
 import { DaysFound, FindDay, NoDays } from '../parts/find-day'
 import { Icon } from '../parts/icons'
-import { Older } from '../parts/older'
 import { NotNow, Page } from '../parts/page'
 import { TimelineCard } from '../parts/timeline'
 import { Link } from '../router'
@@ -19,7 +18,7 @@ export function TimelineScreen() {
   const [{ words: copy, langs }] = useLanguage()
   const [state, flow] = useTimeline()
   if (state.show !== 'ready') return <NotNow show={state.show} again={() => void flow.open()} />
-  const { more } = state.data
+  const { timeline, more } = state.data
   return (
     <Page title={copy.time.title} back="/me" bar>
       <p className="soft">{copy.time.text}</p>
@@ -34,8 +33,7 @@ export function TimelineScreen() {
       </Link>
       <FindDay find={(search) => void flow.find(search)} />
       <Shown page={state.data} flow={flow} />
-      <Older more={more} show={() => void flow.more()} />
-      <CameBack more={more} show={() => void flow.more()} />
+      <OlderOnceBack timeline={timeline} more={more} show={() => void flow.more()} />
     </Page>
   )
 }

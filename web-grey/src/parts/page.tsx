@@ -16,11 +16,13 @@ interface PageProps {
   /** Beside the title. */
   corner?: ReactNode
   className?: string
+  /** Right above the bar, over the page. */
+  aboveBar?: ReactNode
   children?: ReactNode
 }
 
 export function Page(props: PageProps) {
-  const { title, heading = title, back, bar = false, corner, className = '', children } = props
+  const { title, heading = title, back, bar = false, corner, className = '', aboveBar, children } = props
   const copy = useWords()
   const top = useRef<HTMLHeadingElement>(null)
   // A screen reader then says where they are, as it does for a new page.
@@ -47,15 +49,16 @@ export function Page(props: PageProps) {
         </div>
         {children}
       </main>
-      {bar && <Bar />}
+      {bar && <Bar above={aboveBar} />}
     </>
   )
 }
 
-function Bar() {
+function Bar({ above }: { above: ReactNode }) {
   const copy = useWords()
   return (
     <nav className="bar" aria-label={copy.bar.label}>
+      {above}
       <div>
         <Link to="/" data-step="go.home">
           <Icon name="home" />
