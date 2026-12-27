@@ -44,19 +44,24 @@ const IMPORT = /(?:\bfrom|\bimport)\s*(["'])(.*?)\1/g
  *   before: Record<string, string>, after: Record<string, string>, rest?: Record<string, string>, folders: string[],
  *   joins: string[], others: string[], only?: { files: string[], folders: string[] }, there?: string[],
  * }} work `after` is what is judged, and `rest` what was judged before. `others` is what else lies in these folders and
- *   is no ordinary code: links, pictures. `only` is what one question may change, and where it may add something that
- *   isn't `there`. Without it, this is all that goes into the branch.
+ *   is no ordinary code: links, pictures. `only` is what one question may change, and the folders right in which it may
+ *   add something that isn't `there`. Without it, this is all that goes into the branch.
  */
 export function problemsWith({ before, after, rest = {}, folders, joins, others, only, there = [] }) {
   const paths = Object.keys(after)
-  const around = { files: [...Object.keys(before), ...there], folders, joins, others }
+  const known = [...Object.keys(before), ...there]
+  const around = { files: known, folders, joins, others }
   const mayTouch = (/** @type {string} */ path) =>
-    !only || only.files.includes(path) || (!there.includes(path) && only.folders.some((one) => path.startsWith(one)))
+    !only || only.files.includes(path) || (!there.includes(path) && only.folders.includes(folderOf(path)))
   const refused = paths.filter((path) => !mayWrite(path, around) || !mayTouch(path))
   if (refused.length > 0) {
     const where = only ? [...only.files, ...only.folders.map((folder) => `new files in ${folder}`)] : folders
     return refused.map((path) => `You may not write ${JSON.stringify(path)}. Only .ts and .tsx: ${where.join(', ')}.`)
   }
+  const taken = paths
+    .filter((path) => !known.includes(path))
+    .flatMap((path) => sameName(path, [...known, ...others, ...paths]))
+  if (taken.length > 0) return taken
   return [
     ...tooMuch(after, only ? 'answer' : 'branch'),
     ...paths.flatMap((path) =>
@@ -65,6 +70,18 @@ export function problemsWith({ before, after, rest = {}, folders, joins, others,
     ...lost(before, after, rest),
   ]
 }
+
+const folderOf = (/** @type {string} */ path) => path.slice(0, path.lastIndexOf('/') + 1)
+
+const CODE_ENDS = /(?:\/index)?\.(?:[cm]?[jt]sx?|json)$/i
+/** As an import names it. Some disks know no capitals. @param {string} path */
+const importedAs = (path) => (CODE_ENDS.test(path) ? path.replace(CODE_ENDS, '').toLowerCase() : null)
+
+/** A new file with the name of another would be imported in its place. @param {string} path @param {string[]} all */
+const sameName = (path, all) =>
+  all
+    .filter((other) => other !== path && importedAs(other) === importedAs(path))
+    .map((other) => `${path} has the name of ${other}, but for its ending. Give it another name.`)
 
 /** @param {{ files: string[], folders: string[], joins: string[], others: string[] }} around @param {string} path */
 function mayWrite(path, { files, folders, joins, others }) {

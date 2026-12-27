@@ -36,7 +36,7 @@ How to connect:
 - What a file exports, and the props of a component, stay as they are, because other screens use them. A new prop has to be optional.
 - When a screen shows something that neither the flows nor the backend can do, leave it as it looks, give it data-needs-backend="what the screen needs, in plain words", and say it in your answer too. Never invent a request, a field or a result.
 
-What you may change: only ${mayChange.join(', ')}${room.length > 0 ? `, and new .ts and .tsx files in ${room.join(' and ')}` : ''}. Everything else you can only read.
+What you may change: only ${mayChange.join(', ')}${room.length > 0 ? `, and new .ts and .tsx files right in ${room.join(' and ')}, each with a name that no other has there` : ''}. Everything else you can only read.
 - Import only 'react', '@anvaya/shared', files of the design, and web/src/{flows,api,copy,recording,listening,navigation}.
 - No fetch, no web address (a page of the app's own, such as '/', is none), no HTML as text, no eval, no storage, no environment, no switched-off check.
 - The types are strict: noUncheckedIndexedAccess, no \`any\`, no \`!\`, no unhandled promise (write \`void flow.send()\`), no unused names. A function has a complexity of 10 at most, and each \`?:\`, \`&&\`, \`??\` and \`if\` in it counts, so make a small component for each state and each part. A file has 300 lines at most. A handler that gives back nothing needs braces: \`onClick={() => { flow.stop() }}\`.

@@ -30,7 +30,7 @@ export function bestRound(rounds) {
 }
 
 /**
- * @typedef {{ commit: string, branch: string }} Pushed
+ * @typedef {{ commit: string, branch: string, spared?: string[] }} Pushed `spared` are branches that we may not replace
  * What a model, a design or a program said goes through `plain`, so nobody is called and nothing opens.
  * @typedef {{ remarks: import('./remarks.js').Remark[] | null, isWhole: boolean }} Backend
  * @typedef {{ run: number, isExact: boolean }} Paid what this run paid, in rupees, as GitHub has it
@@ -49,7 +49,7 @@ function aboutDesign({ repository, pushed, best, last, why, progress }) {
   const address = `https://github.com/${repository}`
   const from = last.sha.slice(0, 7)
   const what = pushed
-    ? `A model connected the screens at ${from} to the backend. Its work is in [\`${pushed.branch}\`](${address}/tree/${pushed.branch}): see [what it changed](${address}/commit/${pushed.commit}). Nothing was merged, and this pull request is as it was. The owners decide.`
+    ? `A model connected the screens at ${from} to the backend. Its work is in [\`${pushed.branch}\`](${address}/tree/${pushed.branch}): see [what it changed](${address}/commit/${pushed.commit}). Nothing was merged, and this pull request is as it was. The owners decide.${(pushed.spared ?? []).map((name) => ` Somebody works with \`${name}\`, so it was left alone.`).join('')}`
     : `${why || `No model could connect the screens at ${from}.`} This pull request is as it was.`
   const problems = best ? (best.tried?.problems ?? []) : last.problems
   return [

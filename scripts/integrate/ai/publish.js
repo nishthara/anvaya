@@ -73,7 +73,7 @@ async function publish(last) {
     process.exitCode = 1
     return { pushed: null, best, progress, why: `${KEPT} GitHub didn’t take the branch ${place.name}.` }
   }
-  return { pushed: { commit, branch: place.name }, best, progress, why: '' }
+  return { pushed: { commit, branch: place.name, spared: place.spared }, best, progress, why: '' }
 }
 
 async function tell() {

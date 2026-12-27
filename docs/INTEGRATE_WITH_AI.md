@@ -6,7 +6,7 @@ After [`integrate-it`](INTEGRATE_IT.md) has filmed a pull request, `integrate-wi
 2. The model is asked [screen by screen](#screen-by-screen). It answers with files, and has no tools.
 3. Our code checks each answer. Only code in the design's own folder may change, and no step name or class may go.
 4. After each round the result is played and checked for types and lint. What went wrong goes back to the model with the next question about that screen. There are at most 3 rounds.
-5. The last round becomes one commit in the branch `integrated/<number>`, on top of the designer's, with a comment that links to it. Nothing is merged, and the designer's branch stays as it is. If somebody has worked in that branch, or opened a pull request from it, it is left alone and the new work goes to `integrated/<number>-2`, up to `-9`. If the pull request was closed, lost its label or got a newer commit meanwhile, nothing is written.
+5. The last round becomes one commit in the branch `integrated/<number>`, on top of the designer's, with a comment that links to it. Nothing is merged, and the designer's branch stays as it is. Read the branch before you merge it, whoever wrote it. If somebody has worked in that branch, or opened a pull request from it, it is left alone, the new work goes to `integrated/<number>-2`, up to `-9`, and the comment says so. If the pull request was closed, lost its label or got a newer commit meanwhile, nothing is written.
 
 **What the backend part gets is advice only.** When the pull request also changes `api/`, `db/` or `shared/`, the model compares that once with our rules as they are on `main`. The comment has at most 5 remarks, each with a file, a line that was changed, a rule that is really written down, and why. It approves, blocks and changes nothing, and a person still has to read the code.
 
@@ -16,7 +16,7 @@ A whole design is too much for one question, so each question is about one scree
 
 - **What a question holds:** the screen with its parts, its flow with the types, the backend requests, what [FRONTEND.md](FRONTEND.md) says about its steps, and how the grey design connects the same screen. A question has at most 120,000 letters. What matters least is left out when there is no room.
 - **The same screen in grey** is found by its step names, its requests and its name. Where that goes wrong, `sameAs` in the settings says which it is.
-- **What an answer may change:** the files of that screen, and new files beside them. A part that several screens use belongs to the first one that is asked about.
+- **What an answer may change:** the files of that screen, and new files right beside them. A new file never has the name of another with only another ending. A part that several screens use belongs to the first one that is asked about.
 - **The last question** is about what joins the screens: the addresses and `web/src/main.tsx`, or `app.tsx` and `main.tsx` of grey. It comes when no other screen is open, and nothing else may change these files. Until then, a flow that stops isn't held against a screen, because nobody can be sure to reach it.
 - **Only what the pull request changes** is asked about. A screen on which there is nothing to tap or to fill in is only named in the comment.
 
@@ -27,7 +27,7 @@ A round asks at most 4 questions, so a run asks at most 12. First comes what wen
 
 The others go on either way. The comment says which screens are connected, given up or not finished, how many questions the run asked, and how many are left at least.
 
-**To go on,** start "Integrate with a model" by hand, with the number of the pull request. How far each screen is stands in the message of our commit in `integrated/<number>`, and only a commit that our own workflow pushed counts. After a new commit in the pull request, a screen keeps its result if its own files and its flow are as they were. Only the others are asked about again. If nobody could check a screen, because a job broke off, it stays open, and the next run tries it without a new question.
+**To go on,** start "Integrate with a model" by hand, with the number of the pull request. How far each screen is stands in the message of our commit in `integrated/<number>`. After a new commit in the pull request, a screen keeps its result if its own files and its flow are as they were. Only the others are asked about again. If nobody could check a screen, because a job broke off, it stays open, and the next run tries it without a new question.
 
 Three things to know:
 

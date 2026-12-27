@@ -18,18 +18,19 @@ async function branchesOf(number) {
   )
 }
 
-/** Whether we wrote this commit, and what it says about the screens. @param {string} sha */
-async function lookAt(sha) {
+/** Whether we wrote and pushed what a branch ends in, and what it says about the screens. @param {string} name @param {string} sha */
+async function lookAt(name, sha) {
   const commit = await must('GET', `/git/commits/${sha}`)
-  return { commit, isOurs: isOurCommit(commit), record: isOurCommit(commit) ? recordIn(String(commit.message)) : null }
+  const isOurs = isOurCommit(commit) && (await isPushedByUs(name, sha))
+  return { commit, isOurs, record: isOurs ? recordIn(String(commit.message)) : null }
 }
 
 /** Our newest work for a pull request, for any commit of it, so that the next run can go on from there. @param {number} number */
 export async function earlierOf(number) {
   const found = []
   for (const [name, sha] of await branchesOf(number)) {
-    const { commit, record } = await lookAt(sha)
-    if (record && (await isPushedByUs(name, sha))) found.push({ sha, date: String(commit.committer.date) })
+    const { commit, record } = await lookAt(name, sha)
+    if (record) found.push({ sha, date: String(commit.committer.date) })
   }
   return found.sort((one, other) => one.date.localeCompare(other.date)).at(-1)?.sha ?? null
 }
@@ -52,7 +53,7 @@ export async function doneIn(number, sha) {
     const { status, body } = await ask('GET', `/compare/${encodeURIComponent(sha)}...${end}`)
     if (status !== 200 && status !== 404) throw new Said(`GitHub answered ${String(status)} about a branch`)
     const isOnTop = status === 200 && body.merge_base_commit?.sha === sha && body.ahead_by > 0
-    if (isOnTop && !(await lookAt(end)).record?.left.length) return name
+    if (isOnTop && !(await lookAt(name, end)).record?.left.length) return name
   }
   return null
 }
@@ -61,18 +62,21 @@ export async function doneIn(number, sha) {
  * Where a commit may go without taking away anybody's work: a new branch, or one that ends in a commit of ours that
  * nobody has built on or opened a pull request from. Null when there is none left.
  * @param {number} number
- * @returns {Promise<{ name: string, was: string } | null>} `was` is empty for a new one
+ * @returns {Promise<{ name: string, was: string, spared: string[] } | null>} `was` is empty for a new one, and `spared`
+ *   are those before it
  */
 export async function placeFor(number) {
   const there = await branchesOf(number)
-  for (const name of namesOf(number)) {
+  const names = namesOf(number)
+  for (const [i, name] of names.entries()) {
     const was = there.get(name)
-    if (was === undefined) return { name, was: '' }
-    if (!(await lookAt(was)).isOurs) continue
+    const spared = names.slice(0, i)
+    if (was === undefined) return { name, was: '', spared }
+    if (!(await lookAt(name, was)).isOurs) continue
     const [owner = ''] = setting('GITHUB_REPOSITORY').split('/')
     const head = encodeURIComponent(`${owner}:${name}`)
     const pulls = await must('GET', `/pulls?state=open&head=${head}`)
-    if (pulls.length === 0) return { name, was }
+    if (pulls.length === 0) return { name, was, spared }
   }
   return null
 }

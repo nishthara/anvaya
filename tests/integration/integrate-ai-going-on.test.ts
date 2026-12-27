@@ -100,12 +100,32 @@ describe('going on where a run stopped', () => {
     await round(1, [connected('a'), 'nonsense', 'nonsense', connected('c')])
     await run('publish')
     github.pusher = 'ravi'
-    expect(await earlier()).toBe('')
+    expect((await run('begin')).outputs).toBe('go=no\n')
     github.pusher = 'github-actions[bot]'
     git(at.pull, 'checkout', '-q', 'integrated/12')
     await commit({ [pathOf('a')]: `// mended by an owner\n${drawn('a')}` })
     git(at.pull, 'checkout', '-q', 'main')
     expect((await run('begin')).outputs).toBe('go=no\n')
+  })
+
+  it('leaves a branch alone that somebody else pushed to, and says so', async () => {
+    await round(1, [connected('a'), 'nonsense', 'nonsense', connected('c')])
+    await run('publish')
+    const theirs = git(at.pull, 'rev-parse', 'integrated/12')
+    github.pusher = 'arjun'
+    expect((await run('begin')).outputs).toBe('go=no\n')
+
+    git(at.pull, 'checkout', '-q', 'design')
+    at.head = await commit({ [pathOf('c')]: `// drawn anew\n${drawn('c')}` })
+    git(at.pull, 'checkout', '-q', 'main')
+    github.known['/pulls/12'] = pull()
+    github.known['/activity'] = [{ after: at.head, actor: { login: 'arjun' } }]
+    await newRun()
+    await round(1, [connected('a')])
+    await run('publish')
+    expect(git(at.pull, 'rev-parse', 'integrated/12')).toBe(theirs)
+    expect(branches()).toEqual(['integrated/12', 'integrated/12-2'])
+    expect(comment()).toContain('Somebody works with `integrated/12`, so it was left alone.')
   })
 
   it('takes nothing from an earlier commit that the rules refuse', async () => {

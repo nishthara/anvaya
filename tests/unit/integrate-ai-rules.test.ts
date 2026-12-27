@@ -62,6 +62,36 @@ describe('where the model may write', () => {
   })
 })
 
+describe('what is there already', () => {
+  const there = ['web-grey/src/screens/listen.tsx', 'web-grey/src/parts/index.ts', 'web-grey/src/old.js']
+  const only = { files: [ASK], folders: ['web-grey/src/screens/', 'web-grey/src/'] }
+
+  it.each([
+    'web-grey/src/screens/listen.ts',
+    'web-grey/src/screens/Listen.tsx',
+    'web-grey/src/parts.ts',
+    'web-grey/src/old.ts',
+  ])('keeps its name: %s', (path) => {
+    const wanted = { [path]: 'export const a = 1\n' }
+    expect(check(wanted, { only, there })).toContain('Give it another name')
+    expect(check(wanted, { before: Object.fromEntries(there.map((one) => [one, ''])) })).toContain('another name')
+  })
+
+  it('and two new files never have the same name', () => {
+    expect(check({ 'web-grey/src/a.ts': '', 'web-grey/src/a.tsx': '' })).toContain('another name')
+  })
+
+  it('but a file may be written again, and stand beside its looks', () => {
+    const more = { only: { ...only, files: ['web-grey/src/a.ts'] }, there: ['web-grey/src/a.ts', 'web-grey/src/b.css'] }
+    expect(check({ 'web-grey/src/a.ts': '', 'web-grey/src/b.ts': '' }, more)).toBe('')
+  })
+
+  it('and an answer adds files only beside those of its own screen', () => {
+    expect(check({ 'web-grey/src/screens/sent.ts': '' }, { only })).toBe('')
+    expect(check({ 'web-grey/src/parts/sent.ts': '' }, { only })).toContain('may not write')
+  })
+})
+
 describe('how much', () => {
   const { fileLetters, files, allLetters, branchFiles, branchLetters } = settings.size
   it('one file, all of them, and how many', () => {
