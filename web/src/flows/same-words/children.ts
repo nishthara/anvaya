@@ -24,7 +24,7 @@ export const children = {
     nameHint: byPeople("What you call them at home. Please don't give their full name."),
     circles: byPeople('Who may see them?'),
     circlesHint: byPeople(
-      'Everybody in a chosen circle will see the nickname. For things that only you should see, or only you and the other parent, make a small circle of your own. You can change this later.',
+      'Everybody in a chosen circle will see the nickname. What only you should see belongs in Just me. For you and the other parent, make a small circle. You can change this later.',
     ),
     circlesNone: byPeople('Only you see them for now.'),
     guardian: byPeople('I am the parent or guardian of this child.'),

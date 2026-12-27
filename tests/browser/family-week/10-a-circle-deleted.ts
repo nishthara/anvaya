@@ -1,5 +1,5 @@
 import type { Chapter } from '../support/family-week'
-import { comesIn, goesToTheirTime, invites, PASSWORD, sends, startsAnotherCircle } from './together'
+import { comesIn, goesToJustMe, invites, PASSWORD, sends, startsAnotherCircle } from './together'
 
 const UNKIND = 'Nila failed her driving test again'
 
@@ -26,7 +26,7 @@ export const aCircleDeleted: Chapter = {
     await arjun.taps('taking.yes')
     await arjun.taps('taking.done')
     await paati.losesSightOf(UNKIND)
-    await goesToTheirTime(suresh)
+    await goesToJustMe(suresh)
     await suresh.finds(UNKIND)
 
     tells('Arjun starts a third circle, for the cousins.')

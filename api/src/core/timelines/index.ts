@@ -6,6 +6,7 @@ import { readPosts } from '../posts'
 import { readGatherings } from '../stories'
 import { readEntries } from './entries'
 import type { Days, EntryRow, Place, Shown } from './entries'
+import { addToJustMe, takeOutOfJustMe } from './just-me'
 import { markSeen } from './new'
 import { createPlaces } from './places'
 
@@ -21,7 +22,7 @@ interface Asked {
   now: Date
 }
 
-/** Everything someone can see, in order and a page at a time. Owns: timeline_key, seen. */
+/** Everything someone can see, in order and a page at a time. Owns: timeline_key, seen, just_me. */
 export function createTimelines(db: DatabasePort, now: () => Date) {
   const places = createPlaces(db)
 
@@ -72,7 +73,9 @@ export function createTimelines(db: DatabasePort, now: () => Date) {
   ) {
     const asked = { viewer, circleId, order: 'arrived', show, days: [null, null], now: now(), ...of } as const
     const page = await readPage(asked, paging)
-    return page && { items: await open(page.rows, viewer, asked.now, page.upTo), next: page.next }
+    // In Just me a conversation stands where it was added, which says nothing about what has come since.
+    const upTo = show === 'just_me' ? undefined : page?.upTo
+    return page && { items: await open(page.rows, viewer, asked.now, upTo), next: page.next }
   }
 
   async function memoriesIn(...asked: Parameters<typeof listed>): Promise<Output<'seeMemories'> | null> {
@@ -83,13 +86,19 @@ export function createTimelines(db: DatabasePort, now: () => Date) {
   return {
     markSeen: (viewer: PersonId, { what }: Input<'markSeen'>) => markSeen(db, viewer, what, now()),
 
+    add: (viewer: PersonId, { what }: Input<'addToJustMe'>) => addToJustMe(db, viewer, what, now()),
+    takeOut: (viewer: PersonId, which: Input<'takeOutOfJustMe'>) => takeOutOfJustMe(db, viewer, which),
+
     /** One circle's. Null, here and below, when `before` isn't a place in this very timeline. */
     ofCircle: (viewer: PersonId, { circleId, order, from, to, ...paging }: Input<'seeCircleTimeline'>) =>
       listed('everything', viewer, circleId, paging, { order, days: [from ?? null, to ?? null] }),
 
     /** Everything the viewer can see. */
-    own: (viewer: PersonId, { order, from, to, unopened, ...paging }: Input<'seeTimeline'>) =>
-      listed(unopened ? 'unopened' : 'everything', viewer, null, paging, { order, days: [from ?? null, to ?? null] }),
+    own: (viewer: PersonId, { order, from, to, unopened, justMe, ...paging }: Input<'seeTimeline'>) =>
+      listed(unopened ? 'unopened' : justMe ? 'just_me' : 'everything', viewer, null, paging, {
+        order,
+        days: [from ?? null, to ?? null],
+      }),
 
     async letters(viewer: PersonId, paging: Input<'seeLetters'>): Promise<Output<'seeLetters'> | null> {
       const page = await listed('letters', viewer, null, paging)
@@ -124,6 +133,7 @@ export function createTimelines(db: DatabasePort, now: () => Date) {
 }
 
 export { lastArrivedIn } from './entries'
+export { forgetJustMeIn, forgetJustMeOf } from './just-me'
 export { circlesWithNewThings, forgetSeenBy, forgetSeenIn } from './new'
 
 /** What an entry is about has the same id as the entry. */

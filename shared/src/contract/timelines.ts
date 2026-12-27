@@ -1,6 +1,7 @@
 import { z } from 'zod'
 import { endpoints } from '../endpoint'
 import { ChildId, CircleId, LetterDraftId, PostId, SendId } from '../ids'
+import { AddedThing } from '../memory'
 import { Entry, Happened, Post, SeenThing, Sharing } from '../timeline'
 import { Done, listOf, Mark, MediaIds, member, MOST_CIRCLES, Only, Paging, signedIn, Text } from './parts'
 
@@ -147,6 +148,28 @@ export const timelines = endpoints({
     input: z.object({ what: SeenThing }),
     output: Done,
   },
+  /** It stays where it is, and nobody is told. This opens nothing: once they may not see it any more, it is gone here too. */
+  addToJustMe: {
+    method: 'PUT',
+    path: '/me/just-me/things',
+    summary: 'Add something that you can see to your Just me',
+    tag: 'Timelines',
+    statuses: [204],
+    access: signedIn,
+    input: z.object({ what: AddedThing }),
+    output: Done,
+  },
+  /** What is theirs and in no circle stays there. The same answer whether it was there or not. */
+  takeOutOfJustMe: {
+    method: 'DELETE',
+    path: '/me/just-me/things/:kind/:id',
+    summary: 'Take something out of your Just me',
+    tag: 'Timelines',
+    statuses: [204],
+    access: signedIn,
+    input: z.object({ kind: z.enum(['post', 'turn', 'letter', 'memory']), id: z.uuid() }),
+    output: Done,
+  },
   seeTimeline: {
     method: 'GET',
     path: '/me/timeline',
@@ -154,8 +177,13 @@ export const timelines = endpoints({
     tag: 'Timelines',
     statuses: [200],
     access: signedIn,
-    /** `unopened` has only the posts, letters and memories that are new to them. What was said is in `seeNews`. */
-    input: Ordered.extend({ unopened: Only }).refine(isForwards),
+    /**
+     * `unopened` has only the posts, letters and memories that are new to them. What was said is in `seeNews`. `justMe`
+     * has what is theirs and in no circle where they are, and what they added themselves, as long as they may see it.
+     */
+    input: Ordered.extend({ unopened: Only, justMe: Only })
+      .refine(isForwards)
+      .refine(({ unopened, justMe }) => !(unopened && justMe)),
     output: Page,
   },
   seeCircleTimeline: {

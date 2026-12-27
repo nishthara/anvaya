@@ -28,13 +28,13 @@ import { CirclesScreen } from './screens/circles'
 import { HomeScreen } from './screens/home'
 import { InviteScreen } from './screens/invite'
 import { JoinScreen } from './screens/join'
+import { JustMeScreen } from './screens/just-me'
 import { LettersScreen } from './screens/letters'
 import { MeScreen } from './screens/me'
 import { MyTagScreen } from './screens/my-tag'
 import { MyVoiceScreen } from './screens/my-voice'
 import { NewMemoryScreen } from './screens/new-memory'
 import { NewPasswordScreen } from './screens/new-password'
-import { OnlyMineScreen } from './screens/only-mine'
 import { OurWordsScreen } from './screens/our-words'
 import { PostScreen } from './screens/post'
 import { PutInMemoryScreen } from './screens/put-in-memory'
@@ -52,10 +52,10 @@ import { WaysInScreen } from './screens/ways-in'
 
 const PLACES = new Map<string, ReactNode>([
   ['/', <HomeScreen key="/" />],
+  ['/just-me', <JustMeScreen key="/just-me" />],
   ['/circles', <CirclesScreen key="/circles" />],
   ['/me', <MeScreen key="/me" />],
   ['/me/timeline', <TimelineScreen key="/me/timeline" />],
-  ['/me/only-mine', <OnlyMineScreen key="/me/only-mine" />],
   ['/me/memory', <NewMemoryScreen key="/me/memory" />],
   ['/me/voice', <MyVoiceScreen key="/me/voice" />],
   ['/talk', <TalkingScreen key="/talk" />],

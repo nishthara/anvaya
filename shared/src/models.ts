@@ -215,6 +215,8 @@ export const Turn = z.object({
   isKeptBack: z.literal(true).optional(),
   /** For whoever told this story alone: somebody would rather not have it in this circle. Never who, or when. */
   isHiddenHere: z.literal(true).optional(),
+  /** It is in the Just me of whoever is looking. Left out otherwise, and nobody else is ever told. */
+  inJustMe: z.literal(true).optional(),
   check: Check.optional(),
 })
 export type Turn = z.infer<typeof Turn>

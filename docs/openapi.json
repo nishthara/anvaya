@@ -17214,6 +17214,174 @@
         }
       }
     },
+    "/v1/me/just-me/things": {
+      "put": {
+        "operationId": "addToJustMe",
+        "summary": "Add something that you can see to your Just me",
+        "tags": [
+          "Timelines"
+        ],
+        "security": [
+          {
+            "session": []
+          }
+        ],
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/person"
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "what": {
+                    "$ref": "#/components/schemas/AddedThing"
+                  }
+                },
+                "required": [
+                  "what"
+                ]
+              }
+            }
+          }
+        },
+        "responses": {
+          "204": {
+            "description": "Done. There is nothing more to say."
+          },
+          "400": {
+            "$ref": "#/components/responses/BadRequest"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          },
+          "404": {
+            "$ref": "#/components/responses/NotFound"
+          },
+          "405": {
+            "$ref": "#/components/responses/MethodNotAllowed"
+          },
+          "409": {
+            "$ref": "#/components/responses/Conflict"
+          },
+          "410": {
+            "$ref": "#/components/responses/Gone"
+          },
+          "413": {
+            "$ref": "#/components/responses/ContentTooLarge"
+          },
+          "415": {
+            "$ref": "#/components/responses/UnsupportedMediaType"
+          },
+          "429": {
+            "$ref": "#/components/responses/TooManyRequests"
+          },
+          "500": {
+            "$ref": "#/components/responses/InternalServerError"
+          },
+          "501": {
+            "$ref": "#/components/responses/NotImplemented"
+          },
+          "503": {
+            "$ref": "#/components/responses/ServiceUnavailable"
+          }
+        }
+      }
+    },
+    "/v1/me/just-me/things/{kind}/{id}": {
+      "delete": {
+        "operationId": "takeOutOfJustMe",
+        "summary": "Take something out of your Just me",
+        "tags": [
+          "Timelines"
+        ],
+        "security": [
+          {
+            "session": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "kind",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "enum": [
+                "post",
+                "turn",
+                "letter",
+                "memory"
+              ]
+            }
+          },
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+            }
+          },
+          {
+            "$ref": "#/components/parameters/person"
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "Done. There is nothing more to say."
+          },
+          "400": {
+            "$ref": "#/components/responses/BadRequest"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          },
+          "404": {
+            "$ref": "#/components/responses/NotFound"
+          },
+          "405": {
+            "$ref": "#/components/responses/MethodNotAllowed"
+          },
+          "409": {
+            "$ref": "#/components/responses/Conflict"
+          },
+          "410": {
+            "$ref": "#/components/responses/Gone"
+          },
+          "413": {
+            "$ref": "#/components/responses/ContentTooLarge"
+          },
+          "415": {
+            "$ref": "#/components/responses/UnsupportedMediaType"
+          },
+          "429": {
+            "$ref": "#/components/responses/TooManyRequests"
+          },
+          "500": {
+            "$ref": "#/components/responses/InternalServerError"
+          },
+          "501": {
+            "$ref": "#/components/responses/NotImplemented"
+          },
+          "503": {
+            "$ref": "#/components/responses/ServiceUnavailable"
+          }
+        }
+      }
+    },
     "/v1/me/timeline": {
       "get": {
         "operationId": "seeTimeline",
@@ -17283,6 +17451,25 @@
           },
           {
             "name": "unopened",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "boolean"
+                },
+                {
+                  "type": "string",
+                  "enum": [
+                    "true",
+                    "false"
+                  ]
+                }
+              ]
+            }
+          },
+          {
+            "name": "justMe",
             "in": "query",
             "required": false,
             "schema": {
@@ -18343,6 +18530,74 @@
   },
   "components": {
     "schemas": {
+      "AddedThing": {
+        "oneOf": [
+          {
+            "type": "object",
+            "properties": {
+              "kind": {
+                "type": "string",
+                "const": "post"
+              },
+              "id": {
+                "$ref": "#/components/schemas/PostId"
+              }
+            },
+            "required": [
+              "kind",
+              "id"
+            ]
+          },
+          {
+            "type": "object",
+            "properties": {
+              "kind": {
+                "type": "string",
+                "const": "turn"
+              },
+              "id": {
+                "$ref": "#/components/schemas/TurnId"
+              }
+            },
+            "required": [
+              "kind",
+              "id"
+            ]
+          },
+          {
+            "type": "object",
+            "properties": {
+              "kind": {
+                "type": "string",
+                "const": "letter"
+              },
+              "id": {
+                "$ref": "#/components/schemas/LetterId"
+              }
+            },
+            "required": [
+              "kind",
+              "id"
+            ]
+          },
+          {
+            "type": "object",
+            "properties": {
+              "kind": {
+                "type": "string",
+                "const": "memory"
+              },
+              "id": {
+                "$ref": "#/components/schemas/MemoryId"
+              }
+            },
+            "required": [
+              "kind",
+              "id"
+            ]
+          }
+        ]
+      },
       "AdminCase": {
         "type": "object",
         "properties": {
@@ -20252,6 +20507,10 @@
           "opensAt": {
             "$ref": "#/components/schemas/Timestamp"
           },
+          "inJustMe": {
+            "type": "boolean",
+            "const": true
+          },
           "check": {
             "$ref": "#/components/schemas/Check"
           },
@@ -20662,6 +20921,10 @@
               }
             ]
           },
+          "inJustMe": {
+            "type": "boolean",
+            "const": true
+          },
           "check": {
             "$ref": "#/components/schemas/Check"
           },
@@ -20764,6 +21027,10 @@
                 "type": "null"
               }
             ]
+          },
+          "inJustMe": {
+            "type": "boolean",
+            "const": true
           },
           "check": {
             "$ref": "#/components/schemas/Check"
@@ -21333,6 +21600,10 @@
                 "type": "null"
               }
             ]
+          },
+          "inJustMe": {
+            "type": "boolean",
+            "const": true
           },
           "check": {
             "$ref": "#/components/schemas/Check"
@@ -22352,6 +22623,10 @@
             "const": true
           },
           "isHiddenHere": {
+            "type": "boolean",
+            "const": true
+          },
+          "inJustMe": {
             "type": "boolean",
             "const": true
           },

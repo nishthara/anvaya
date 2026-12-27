@@ -13,7 +13,7 @@ import { goTo } from '../router'
 export function NewMemoryScreen() {
   const [{ words: copy, langs }] = useLanguage()
   const [state, flow] = useNewMemory()
-  useLeftWhileSending(state.show !== 'kept' && state.keeping, '/me/timeline')
+  useLeftWhileSending(state.show !== 'kept' && state.keeping, '/just-me')
   const kept = state.show === 'kept' ? state.memoryId : null
   useEffect(() => {
     if (kept !== null) goTo(`/memories/${kept}`, { instead: true })
@@ -21,7 +21,7 @@ export function NewMemoryScreen() {
   if (state.show === 'kept') return null
   const { title, words, happened, files, keeping, trouble } = state
   return (
-    <Page title={copy.memory.title} back="/me/timeline">
+    <Page title={copy.memory.title} back="/just-me">
       <Field
         label={copy.memory.name}
         placeholder={copy.memory.example}
@@ -47,7 +47,7 @@ export function NewMemoryScreen() {
       <div className="col end">
         <p lang={langs.memory.forYou}>{copy.memory.forYou}</p>
         <p role="alert">{trouble && copy.post.trouble[trouble]}</p>
-        {trouble === 'already_sent' && <SeeSent to="/me/timeline" />}
+        {trouble === 'already_sent' && <SeeSent to="/just-me" />}
         {keeping && <StillSending />}
         {trouble === 'signed_out' && <SignInForm done={() => void flow.keep()} />}
         {trouble !== 'already_sent' && (

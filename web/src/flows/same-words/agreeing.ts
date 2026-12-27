@@ -146,9 +146,8 @@ export const agreeing = {
     /** Instead of the note of `now`. */
     nowForChild: byPeople('It opens in ten minutes.'),
     agree: byPeople('I agree. Share it'),
-    /** Nobody else gets it. Beside the circles, `memory.forYou` says what that means. */
+    /** Nobody else gets it. Beside the circles it is `justMe.title`, and `memory.forYou` says what that means. */
     onlyMe: byPeople({
-      name: 'Only me',
       /** From their own timeline, and the title of the page while it is chosen. */
       open: 'Keep something for myself',
       /** Instead of those in `post.trouble`, which speak of sharing. */
@@ -183,12 +182,6 @@ export const agreeing = {
       not_yet: 'Nobody else sees it yet',
       shared: say('In {names}'),
       left: 'Shared with others',
-    }),
-    /** The list of what somebody shares with nobody. */
-    onlyMine: byPeople({
-      open: 'Only what nobody else sees',
-      text: 'These posts and memories are shared with nobody.',
-      none: 'There is nothing yet that only you have.',
     }),
   },
   memory: {

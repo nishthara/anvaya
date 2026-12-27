@@ -53,7 +53,7 @@ export function SharedScreen({ state, flow, back }: Props) {
           )}
         </section>
       ))}
-      <Link to={things.every(isOnlyMine) ? '/me/timeline' : back} className="big end" data-step="post.back">
+      <Link to={things.every(isOnlyMine) ? '/just-me' : back} className="big end" data-step="post.back">
         {copy.post.shared.done}
       </Link>
     </Page>

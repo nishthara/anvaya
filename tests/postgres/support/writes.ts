@@ -7,6 +7,7 @@ import { createChild, removeChild } from '../../support/children'
 import { invite, leaveCircle, PASSWORD, removeMember, send, setRole } from '../../support/circles'
 import type { Someone } from '../../support/circles'
 import { pinCircles } from '../../support/circles-at-home'
+import { addToJustMe, mine } from '../../support/just-me'
 import { markSeen } from '../../support/seen'
 import { closeCircle } from '../../support/closing'
 import { LINK_SECRET } from '../../support/live'
@@ -197,6 +198,8 @@ export const WRITES: Record<string, Write> = {
     send(ravi.call, 'lendVoice', { mediaId: mySampleId, circleIds: [circle.id], understood: [...VOICE_PROMISES] }),
   askForReading: ({ ravi, circle }) => askFor(ravi.call, circle),
   markSeen: ({ ravi, meerasPostId }) => markSeen(ravi.call, 'post', meerasPostId),
+  addToJustMe: ({ ravi, meerasPostId }) => addToJustMe(ravi.call, mine('post', meerasPostId)),
+  addStoryToJustMe: ({ ravi, openStoryId }) => addToJustMe(ravi.call, mine('turn', openStoryId)),
   pinCircles: ({ ravi, circle }) => pinCircles(ravi.call, [circle.id]),
   changeRelationship: ({ ravi, meera, circle }) =>
     send(ravi.call, 'changeRelationship', { circleId: circle.id, personId: meera.id, callName: 'Akka' }),

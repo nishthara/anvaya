@@ -1,8 +1,9 @@
 import type { CircleAtHome, PersonId } from '@anvaya/shared'
 import { useState } from 'react'
 import { circlesInOrder, useHome, useKept } from '../../../web/src/flows'
-import { useWords } from '../copy'
+import { useLanguage, useWords } from '../copy'
 import { Ball } from '../parts/ball'
+import { Icon } from '../parts/icons'
 import { NotNow, Page } from '../parts/page'
 import { StartCircle } from '../parts/start-circle'
 import { goTo, Link } from '../router'
@@ -28,6 +29,7 @@ function Circles({ me, circles, pinning, flow }: Seen & { flow: Flow }) {
       <p className="soft">{shown.length === 0 ? copy.home.noCircles : copy.circles.order}</p>
       <p role="alert">{pinning.is === 'refused' && copy.circles.trouble[pinning.why]}</p>
       <ul className="lines">
+        <Myself />
         {circlesInOrder(shown).map((circle) => (
           <OneCircle key={circle.id} circle={circle} me={me.id} flow={flow} isBusy={pinning.is === 'working'} />
         ))}
@@ -56,6 +58,27 @@ function Circles({ me, circles, pinning, flow }: Seen & { flow: Flow }) {
         </button>
       )}
     </Page>
+  )
+}
+
+/** Always first. It is no circle, so there is nothing to pin. */
+function Myself() {
+  const [{ words, langs }] = useLanguage()
+  return (
+    <li className="row">
+      <Link to="/just-me" className="row grow" data-step="just-me.open">
+        <span className="ball" aria-hidden="true">
+          <Icon name="lock" />
+        </span>
+        <span className="grow">
+          <b lang={langs.justMe.title}>{words.justMe.title}</b>
+          <br />
+          <span className="small soft" lang={langs.justMe.onlyYou}>
+            {words.justMe.onlyYou}
+          </span>
+        </span>
+      </Link>
+    </li>
   )
 }
 
