@@ -150,6 +150,8 @@ For the way in:
 
 A step is `data-step="..."` on the element itself. The names are the same in every design, so one test and one film can play them all. Home is at `/`, and what comes back from `ask` is at `/answer#token`.
 
+Every page has a way on, so that nobody is stuck and a test can tap its way anywhere: `go.home`, `go.circles` and `go.back`, wherever a design has them.
+
 | Step                                                                    | On what                                                                                                         |
 | ----------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------- |
 | `sign-in.email`, `sign-in.password`                                     | The two fields                                                                                                  |
@@ -210,6 +212,7 @@ The next flow, "A family begins", opens an account, starts a circle, and invites
 | `invite.address`, `invite.take-back`, `invite.yes-take-back`, `invite.taken-back` | Optional. Where that email goes, and taking that very invitation back after one question              |
 | `invite.not-taken-back`, `invite.look-after`                                      | Optional. Why it isn't taken back, and the way to who is in the circle, at `not_found`                |
 | `invite.link`                                                                     | The address to pass on, as for `ask.link`                                                             |
+| `invite.another`                                                                  | Optional. After that, back to the form for the next one                                               |
 | `ask.add`, `ask.add-name`, `ask.add-go`                                           | Optional. Opening the form for somebody who isn't in the circle, its field, and its button            |
 | `sign-up.with-passkey`, `join.with-passkey`, `sign-in.with-passkey`               | Optional. Seen only where the phone can keep a passkey                                                |
 | `recovery.code`, `recovery.written-down`                                          | After a new passkey: the code, and "I have written it down"                                           |
@@ -341,40 +344,42 @@ Lending one's voice, at `/me/voice`, and stories read aloud, at `/circles/:circl
 
 Sharing something, at `/post?circle=...`, and what its writer can do with it afterwards, where it is opened:
 
-| Step                                                                  | On what                                                                                        |
-| --------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------- |
-| `post.open`                                                           | "Share something", on the page of a circle                                                     |
-| `post.way-say`, `post.way-write`, `post.way-picture`, `post.way-page` | The ways. Optional when all of them are in sight                                               |
-| `post.record`, `post.stop`, `post.play-back`                          | As for asking                                                                                  |
-| `post.words`                                                          | The field                                                                                      |
-| `post.choose-picture`, `post.choose-page`                             | The fields for files, which may be out of sight. The first one takes films too                 |
-| `post.file`                                                           | Each file that was chosen                                                                      |
-| `post.read`, `post.allow-ai`                                          | Having AI write it down or type it out, and saying yes to AI                                   |
-| `post.circle`                                                         | Each circle                                                                                    |
-| `post.only-me`, `post.for-me`                                         | "Only me" beside the circles, and what that means                                              |
-| `post.open-to-one`                                                    | On the card of a person in a circle: to this page, with that person chosen                     |
-| `post.to-everybody`, `post.to-one`                                    | Whom it is for, once a circle with somebody else in it is chosen                               |
-| `post.reader`, `post.instead`                                         | Each person there. For somebody who hasn't joined, what works instead                          |
-| `post.only`, `post.not-to-them`                                       | That nobody else learns of it (not beside `post.allow-child`), or why it can't go to them      |
-| `post.is-them`, `post.not-them`                                       | Whether it is really them, before it goes and afterwards while it waits                        |
-| `post.when-now`, `post.when-slow`, `post.when-day`, `post.day`        | When, and the field for the day                                                                |
-| `post.hour`                                                           | Optional. The hour of that day, where whoever sends it is                                      |
-| `post.happened`, `post.year`                                          | Optional. Opening the date when it happened, and its year                                      |
-| `post.send`, `post.agree`                                             | Sharing it, and agreeing to the check first                                                    |
-| `post.my-city`                                                        | Only when their own city is missing: to saying where they live, without losing what they wrote |
-| `post.done`                                                           | Each thing that was made, afterwards. A tap opens it                                           |
-| `thing.change`, `thing.new-words`, `thing.save`                       | Changing a post: the button, the field, and keeping it                                         |
-| `thing.circle`                                                        | Each circle, for sharing it there or taking it back                                            |
-| `thing.take-away`, `thing.yes-take-away`, `thing.gone`                | Deleting, taking back or removing it, the question whether they are sure, and what comes after |
-| `thing.delivery`                                                      | Whom a letter goes to, and how it is getting on, on each                                       |
-| `thing.translate`                                                     | Having a letter translated                                                                     |
-| `calm.opens`                                                          | When something opens, for whoever shared it. Nobody else ever sees this                        |
-| `calm.stop`, `calm.stopped`                                           | Stopping it before that, and what is said afterwards                                           |
-| `calm.warning`, `calm.share`, `calm.not`                              | Who would see it, before it goes to one more circle, with the yes and the no                   |
-| `calm.take-out`                                                       | The yes to taking it out of a circle where it is open, once they were asked                    |
-| `calm.gone`                                                           | Instead of a page whose thing was taken away while somebody looked at it                       |
-| `circle.pin`                                                          | Pins that circle, or takes the pin away. In the list of circles, on each                       |
-| `home.envelope`                                                       | Each letter on its way to them                                                                 |
+| Step                                                                  | On what                                                                                                       |
+| --------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------- |
+| `post.open`                                                           | "Share something", on the page of a circle                                                                    |
+| `post.way-say`, `post.way-write`, `post.way-picture`, `post.way-page` | The ways. Optional when all of them are in sight                                                              |
+| `post.record`, `post.stop`, `post.play-back`                          | As for asking                                                                                                 |
+| `post.words`                                                          | The field                                                                                                     |
+| `post.choose-picture`, `post.choose-page`                             | The fields for files, which may be out of sight. The first one takes films too                                |
+| `post.file`                                                           | Each file that was chosen                                                                                     |
+| `post.read`, `post.allow-ai`                                          | Having AI write it down or type it out, and saying yes to AI                                                  |
+| `post.circle`                                                         | Each circle                                                                                                   |
+| `post.only-me`, `post.for-me`                                         | "Only me" beside the circles, and what that means                                                             |
+| `post.open-to-one`                                                    | On the card of a person in a circle: to this page, with that person chosen                                    |
+| `post.to-everybody`, `post.to-one`                                    | Whom it is for, once a circle with somebody else in it is chosen                                              |
+| `post.reader`, `post.instead`                                         | Each person there. For somebody who hasn't joined, what works instead                                         |
+| `post.only`, `post.not-to-them`                                       | That nobody else learns of it (not beside `post.allow-child`), or why it can't go to them                     |
+| `post.is-them`, `post.not-them`                                       | Whether it is really them, before it goes and afterwards while it waits                                       |
+| `post.when-now`, `post.when-slow`, `post.when-day`, `post.day`        | When, and the field for the day                                                                               |
+| `post.hour`                                                           | Optional. The hour of that day, where whoever sends it is                                                     |
+| `post.happened`, `post.year`                                          | Optional. Opening the date when it happened, and its year                                                     |
+| `post.send`, `post.agree`                                             | Sharing it, and agreeing to the check first                                                                   |
+| `post.my-city`                                                        | Only when their own city is missing: to saying where they live, without losing what they wrote                |
+| `post.done`                                                           | Each thing that was made, afterwards. A tap opens it                                                          |
+| `thing.change`, `thing.new-words`, `thing.save`                       | Changing a post: the button, the field, and keeping it                                                        |
+| `thing.circle`                                                        | Each circle, for sharing it there or taking it back                                                           |
+| `thing.take-away`, `thing.yes-take-away`, `thing.gone`                | Deleting, taking back or removing it, the question whether they are sure, and what comes after                |
+| `thing.delivery`                                                      | Whom a letter goes to, and how it is getting on, on each                                                      |
+| `thing.translate`                                                     | Having a letter translated                                                                                    |
+| `calm.opens`                                                          | When something opens, for whoever shared it. Nobody else ever sees this                                       |
+| `calm.stop`, `calm.stopped`                                           | Stopping it before that, and what is said afterwards                                                          |
+| `calm.warning`, `calm.share`, `calm.not`                              | Who would see it, before it goes to one more circle, with the yes and the no                                  |
+| `calm.take-out`                                                       | The yes to taking it out of a circle where it is open, once they were asked                                   |
+| `calm.gone`                                                           | Instead of a page whose thing was taken away while somebody looked at it                                      |
+| `circles.circle`                                                      | That circle, in the list of circles                                                                           |
+| `circles.start-another`                                               | Below that list. It opens the form with `circle.name` and `circle.start`, and then the page of the new circle |
+| `circle.pin`                                                          | Pins that circle, or takes the pin away. In the list of circles, on each                                      |
+| `home.envelope`                                                       | Each letter on its way to them                                                                                |
 
 Children, at `/children`, and one of them at `/children/:childId`:
 
@@ -954,7 +959,7 @@ A child has no account. A core member keeps a profile for their own child, choos
   - Each of the `places` says in `parentIs` whether others see the child there. `known`: write nothing. `to_ask`: offer `askWhoseChild(circleId, personId)` with `mayBeAsked`, in the same step as the yes to that circle. With `isOtherThere` both parents are there and have said yes, and somebody else has to confirm it all the same, because somebody was asked there before. Say `whose.other.thisTime`, and never why. `asked`: "Suresh has been asked." With nobody in `asked` it was the other parent who asked, so say "Somebody has been asked." `nobody_to_ask`: nothing to press. `from_before`: others see the child, so ask calmly or not at all.
   - `useWhoseChild` is for whoever is asked, on the home: `questions`, `answer(id, isTheirs)`, and then `isAnswered`. The words stand in `same-words` as `children.whose` and `children.places.whose`.
   - `other` is the second parent, who may not have answered yet: "Meera has been asked." Without one, `mayAsk` has whom to ask, and `askParent` asks. Say before that they decide as much as this one then, that the child goes from every circle they don't say yes to, and that nobody can put them out again.
-  - `useParentRequests` is for whoever is asked. `useHome` has the same as `parentRequests`, because they may never have opened `/children`. Begin with every circle off, and say that the child goes from those that stay off. At `look_again` it was taken back or has changed.
+  - `useParentRequests` is for whoever is asked. `useHome` has the same as `parentRequests`, because they may never have opened `/children`. Begin with every circle off, and say that the child goes from those that stay off. Keep what they tick with `tick(request, …)`, and read it with `tickedOn(page, request)`: it outlasts a minute without a connection, and nobody else finds it. At `look_again` it was taken back or has changed.
   - `useSomebodyNew()` is for the home and `useSomebodyNew(circleId)` for the circle's page: one card for each new person, with everything that is asked about them. Show at most three on the home, and the others behind "More people are new". One answer, and nobody asks again. When only half of it arrives, the card stays, and still says what a yes opens. Say that they see the child only when `did.is` is `yes` and `waitsFor` is empty. With `sent` only their answer about the child has surely arrived, so only say thanks. The same goes for `useNewHere`.
     - `isKept`: they took a kept place. Say `kept`. `children`: those who are hidden from them, all named together. Say `not` and `means`.
     - `answer(key, what)`. With both: `yes` ("Yes, and Suresh may see Kuttima"), `only_them` ("Yes, but not Kuttima yet"), `not_them`. Only `isKept`: `yes` ("Yes, that's Suresh"), `not_them`. Only `children`: `yes` ("Let Suresh see Kuttima"), `not_now`. Nothing is chosen beforehand. Wait with the page until this is there, so that no card pushes in where another button just was. The flow sends the answer about the child first.
@@ -1087,5 +1092,7 @@ These differ from the first design, because they changed while it was being made
 ## Tests for screens
 
 Tests come first here too. Put the logic in plain files and test it in `tests/unit/`. What needs the real backend goes in `tests/integration/` or `tests/behaviour/`, with the real router: `tests/behaviour/stage-08-come-back.test.ts` shows how. What only a real browser can show goes in `tests/browser/`, which `npm run test:browser` runs. It isn't part of `npm run verify`.
+
+`tests/browser/family-week-*.test.ts` are a family’s week, in chapters: several phones, one backend, and days that go by. Everybody opens Anvaya once, or taps a link that somebody sent them, and then only taps. No page is opened by its address and nothing is asked of the backend, so it fails when nothing leads to a page. Every design has to pass exactly the same chapters: `DESIGN=web-lamp npm run test:browser -- family-week`. With `PHOTOS=folder` it keeps how each phone looks at the end of each chapter.
 
 Then try it on a real iPhone and a real Android phone. Phones allow the microphone and passkeys only on a secure address, so that part waits until the site is live.

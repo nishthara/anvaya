@@ -116,7 +116,7 @@ function Reported({ state: { needsAdmin, isWorking, trouble }, takeBack }: Repor
       >
         {copy.report.takeBack}
       </button>
-      <Link to="/" className="big end">
+      <Link to="/" className="big end" data-step="go.home">
         {copy.sent.done}
       </Link>
     </Page>
