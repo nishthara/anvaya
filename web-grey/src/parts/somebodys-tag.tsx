@@ -48,10 +48,17 @@ export function SomebodysTag({
 }
 
 type Did = NonNullable<CirclePage['tagOff']>['is']
+interface Came<T> {
+  done: T
+  trouble: Record<Exclude<Did, 'working' | 'done'>, T>
+}
+/** Of the words, and of their languages. */
+const whatCame = <T,>({ done, trouble }: Came<T>, did: Did | null) =>
+  did === null || did === 'working' ? undefined : { done, ...trouble }[did]
+
 /** Whoever may not run it any more reads that, and not that something went wrong. */
 function WhatCame({ did, runsItNow }: { did: Did | null; runsItNow: boolean }) {
   const [{ words, langs }] = useLanguage()
-  const { done, trouble } = words.tag.takeOff
   if (did === 'not_found' && !runsItNow)
     return (
       <p role="status" lang={langs.newcomer.trouble.not_allowed}>
@@ -59,8 +66,8 @@ function WhatCame({ did, runsItNow }: { did: Did | null; runsItNow: boolean }) {
       </p>
     )
   return (
-    <p role="status" lang={langs.tag.takeOff.text}>
-      {did && did !== 'working' && { done, ...trouble }[did]}
+    <p role="status" lang={whatCame(langs.tag.takeOff, did)}>
+      {whatCame(words.tag.takeOff, did)}
     </p>
   )
 }

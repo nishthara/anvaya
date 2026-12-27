@@ -16,10 +16,20 @@ export function Opens({ at, circle, isStopping, stop }: OpensProps) {
   const [{ words: copy, langs }] = useLanguage()
   const time = atTime(at)
   return (
-    <section className="card outlined" lang={langs.calm.opens} data-step="calm.opens">
-      <h2>{circle === undefined ? copy.calm.opens({ time }) : copy.calm.opensIn({ time, circle })}</h2>
-      <p className="soft">{copy.calm.until}</p>
-      <button className="big" disabled={isStopping} onClick={stop} data-step="calm.stop">
+    <section className="card outlined" data-step="calm.opens">
+      <h2 lang={circle === undefined ? langs.calm.opens : langs.calm.opensIn}>
+        {circle === undefined ? copy.calm.opens({ time }) : copy.calm.opensIn({ time, circle })}
+      </h2>
+      <p className="soft" lang={langs.calm.until}>
+        {copy.calm.until}
+      </p>
+      <button
+        className="big"
+        disabled={isStopping}
+        onClick={stop}
+        lang={isStopping ? langs.calm.stopping : langs.calm.stop}
+        data-step="calm.stop"
+      >
         {isStopping ? copy.calm.stopping : copy.calm.stop}
       </button>
     </section>
@@ -30,7 +40,12 @@ export function Opens({ at, circle, isStopping, stop }: OpensProps) {
 export function StoppedNote({ how, circle }: { how: Stopped; circle?: string | undefined }) {
   const [{ words: copy, langs }] = useLanguage()
   return (
-    <p role="status" className="card" lang={langs.calm.stopped[how]} data-step="calm.stopped">
+    <p
+      role="status"
+      className="card"
+      lang={circle === undefined ? langs.calm.stopped[how] : langs.calm.stoppedIn[how]}
+      data-step="calm.stopped"
+    >
       {circle === undefined ? copy.calm.stopped[how] : copy.calm.stoppedIn[how]({ circle })}
     </p>
   )

@@ -43,9 +43,13 @@ function Place({ place, page, flow }: Props & { place: ChildPlace }) {
   return (
     <div className="card" data-step="child.place">
       <b>{circle}</b>
-      <p className="small" lang={langs.places.is[is]}>
-        {!isHiddenThere(place) && howItIs(place, { name: child.name, who: other?.name ?? copy.somebody }, copy)}
-        {!amIn && ` ${notMine}`}
+      <p className="small">
+        {!isHiddenThere(place) && (
+          <span lang={langs.places.is[is]}>
+            {howItIs(place, { name: child.name, who: other?.name ?? copy.somebody }, copy)}
+          </span>
+        )}
+        {!amIn && <span lang={langs.places.notMine}> {notMine}</span>}
       </p>
       <WhoseChildHere page={page} flow={flow} place={place} />
       {isOpenToMe(place) && (

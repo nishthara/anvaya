@@ -70,11 +70,13 @@ interface ShowProps {
   show: () => void
 }
 function Show({ id, page: { doing, trouble }, show }: ShowProps) {
-  const [{ words: copy, langs }] = useLanguage()
+  const [{ words: copy, langs, tag }] = useLanguage()
   const words = copy.takenDown.story
   return (
     <>
-      <p role="alert">{trouble?.of === id && words.trouble[trouble.why]}</p>
+      <p role="alert" lang={trouble ? (langs.takenDown.story.trouble[trouble.why] ?? tag) : undefined}>
+        {trouble?.of === id && words.trouble[trouble.why]}
+      </p>
       <button
         className="big quiet"
         disabled={doing === 'working'}
@@ -122,7 +124,7 @@ export function HiddenStories({ circle: { members }, state, flow }: HiddenStorie
             <b>{words.from({ name: nameIn(members, teller) ?? copy.somebody })}</b>
             <span className="small soft">{dayOf(toldAt)(langs.takenDown.story.title ?? tag)}</span>
             {isBack ? (
-              <p role="status" data-step="hidden.back">
+              <p role="status" lang={langs.takenDown.story.back} data-step="hidden.back">
                 {words.back}
               </p>
             ) : (

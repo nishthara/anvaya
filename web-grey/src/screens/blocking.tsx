@@ -22,10 +22,10 @@ export function BlockingScreen() {
   const words = copy.blocking
   return (
     <Page title={words.title} heading={<span lang={langs.blocking.title}>{words.title}</span>} back="/me">
-      <p className="soft" lang={langs.blocking.text}>
+      <p className="soft" lang={blocked.length === 0 ? langs.blocking.none : langs.blocking.text}>
         {blocked.length === 0 ? words.none : words.text}
       </p>
-      <p role="status" lang={langs.blocking.did.blocked} data-step={did ? 'blocking.done' : undefined}>
+      <p role="status" lang={did ? langs.blocking.did[did] : undefined} data-step={did ? 'blocking.done' : undefined}>
         {did && <b>{words.did[did]}</b>}
       </p>
       <SafetyTroubleNote why={trouble} again={() => void flow.open()} />

@@ -43,13 +43,18 @@ export function WhoseChildHere({ page, flow, place }: Props) {
 }
 
 function Nobody({ place: { circleId, name: circle, amIn }, name }: { place: ChildPlace; name: string }) {
-  const [{ words: copy }] = useLanguage()
+  const [{ words: copy, langs, tag }] = useLanguage()
   const { nobody_to_ask, invite } = copy.places.whose
   return (
     <>
       <p>{nobody_to_ask({ circle, name })}</p>
       {amIn && (
-        <Link to={`/circles/${circleId}/invite`} className="big quiet" data-step="whose.invite">
+        <Link
+          to={`/circles/${circleId}/invite`}
+          className="big quiet"
+          lang={langs.places.whose.invite ?? tag}
+          data-step="whose.invite"
+        >
           {invite}
         </Link>
       )}
@@ -94,7 +99,7 @@ function WithOther({ page, flow, place }: Props) {
 
 /** Two parents who are both there and both say yes need nobody else. What is chosen here is kept nowhere. */
 function ToAsk({ page, flow, place }: Props) {
-  const [{ words: copy }] = useLanguage()
+  const [{ words: copy, langs, tag }] = useLanguage()
   const [way, setWay] = useState<'both' | 'alone' | null>(null)
   const { other, child, places } = page
   const { first } = copy.places.whose
@@ -153,6 +158,7 @@ function ToAsk({ page, flow, place }: Props) {
           onClick={() => {
             setWay(null)
           }}
+          lang={langs.back ?? tag}
           data-step="whose.back"
         >
           {copy.back}

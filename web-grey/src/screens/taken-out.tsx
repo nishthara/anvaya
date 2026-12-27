@@ -21,8 +21,12 @@ export function TakenOutScreen() {
   }
   return (
     <Page title={words.title} heading={<span lang={langs.takenDown.list.title}>{words.title}</span>} back="/me">
-      <div className="col roomy" lang={langs.takenDown.list.title}>
-        {things.length === 0 && <p className="soft">{words.none}</p>}
+      <div className="col roomy">
+        {things.length === 0 && (
+          <p className="soft" lang={langs.takenDown.list.none}>
+            {words.none}
+          </p>
+        )}
         {things.map((one) => (
           <Out
             key={one.id}
@@ -49,25 +53,32 @@ interface OutProps {
   allow: () => void
 }
 function Out({ one, isOver, isResting, trouble, allow }: OutProps) {
-  const [{ words: copy, tag }] = useLanguage()
-  const words = copy.takenDown.list
+  const [{ words: copy, langs, tag }] = useLanguage()
+  const [words, lang] = [copy.takenDown.list, langs.takenDown.list]
   const name = one.author.name ?? copy.somebody
   return (
     <section className="card outlined" data-step="taken.thing">
-      <h2>{words[one.kind]({ name })}</h2>
+      <h2 lang={lang[one.kind]}>{words[one.kind]({ name })}</h2>
       <p className="small soft">{arrived(one.takenAt, copy.dates, tag)}</p>
       {one.adminsLetItBack ? (
-        <p>{words.admins({ name })}</p>
+        <p lang={lang.admins}>{words.admins({ name })}</p>
       ) : (
         <>
-          {one.isAskedFor && <p data-step="taken.asked">{words.asked({ name })}</p>}
-          <p className="small soft">{words.allowHint({ name })}</p>
+          {one.isAskedFor && (
+            <p lang={lang.asked} data-step="taken.asked">
+              {words.asked({ name })}
+            </p>
+          )}
+          <p className="small soft" lang={lang.allowHint}>
+            {words.allowHint({ name })}
+          </p>
         </>
       )}
       <button
         className="big quiet"
         {...offWhile({ isWorking: isOver, isResting })}
         onClick={allow}
+        lang={one.adminsLetItBack ? lang.put : lang.allow}
         data-step="taken.allow"
       >
         {one.adminsLetItBack ? words.put : words.allow}

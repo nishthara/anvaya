@@ -28,7 +28,7 @@ People choose with the globe. English, Tamil, Hindi, Telugu, Kannada and Malayal
 - help and helplines
 - consent, also "May Anvaya write this down?" with its yes and no
 - what is checked for harm, and what is held
-- privacy, reporting, and what children may do
+- privacy, what a report does, and what children may do
 - who sees or hears something, where somebody decides by it, and what goes for good with an account
 
 In `en.ts` they stand inside `byPeople(...)`. The script leaves them out, and the app shows no machine's words in their place. A test also looks for words such as "harm" or "agree" outside of it. It knows only those words, so whoever writes the copy has to think too.

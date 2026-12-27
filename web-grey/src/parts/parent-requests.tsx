@@ -65,7 +65,7 @@ interface RequestProps {
 function Request({ request, isWorking, isResting, ticked, flow, answers }: RequestProps) {
   const { childId, name, askedBy, circles } = request
   const { isGuardian, on } = ticked
-  const [{ words: copy, langs }] = useLanguage()
+  const [{ words: copy, langs, tag }] = useLanguage()
   const words = copy.request
   // Only what is shown now. A circle may have gone since they switched it on.
   const circleIds = circles.map(({ circleId }) => circleId).filter((id) => on.includes(id))
@@ -90,6 +90,7 @@ function Request({ request, isWorking, isResting, ticked, flow, answers }: Reque
             <Tick
               key={circleId}
               says={circle ?? words.closed}
+              lang={circle === null ? (langs.request.closed ?? tag) : undefined}
               isOn={on.includes(circleId)}
               turn={(isOn) => {
                 flow.tick(request, { isGuardian, on: isOn ? [...on, circleId] : on.filter((id) => id !== circleId) })
@@ -121,11 +122,13 @@ function Request({ request, isWorking, isResting, ticked, flow, answers }: Reque
 
 interface TickProps {
   says: string
+  /** When it isn't that of the card around it. */
+  lang?: string | undefined
   isOn: boolean
   turn: (isOn: boolean) => void
   step: string
 }
-const Tick = ({ says, isOn, turn, step }: TickProps) => (
+const Tick = ({ says, lang, isOn, turn, step }: TickProps) => (
   <label className="tick-box">
     <input
       type="checkbox"
@@ -135,6 +138,8 @@ const Tick = ({ says, isOn, turn, step }: TickProps) => (
       }}
       data-step={step}
     />
-    <span className="grow">{says}</span>
+    <span className="grow" lang={lang}>
+      {says}
+    </span>
   </label>
 )

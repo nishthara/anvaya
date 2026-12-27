@@ -14,7 +14,7 @@ interface NotYetProps extends ForOne {
 
 /** Something for a child can't go to a circle yet. It says whose yes is missing, and takes their own. */
 export function NotYet({ children, forChild, notAllowed, circleName, callOf, sending, allow, step }: NotYetProps) {
-  const [{ words: copy, langs }] = useLanguage()
+  const [{ words: copy, langs, tag }] = useLanguage()
   const child = children.find(({ id }) => id === forChild)
   if (!child || notAllowed.length === 0) return null
   const { instead, yes } = copy.notYet
@@ -24,7 +24,12 @@ export function NotYet({ children, forChild, notAllowed, circleName, callOf, sen
         <Missing key={one.circleId} one={one} child={child.name} circleName={circleName} callOf={callOf} />
       ))}
       {notAllowed.some(({ isUnconfirmed }) => isUnconfirmed) && (
-        <Link to={`/children/${child.id}`} className="big quiet" data-step="child.whose">
+        <Link
+          to={`/children/${child.id}`}
+          className="big quiet"
+          lang={langs.notYet.toChild ?? tag}
+          data-step="child.whose"
+        >
           {copy.notYet.toChild({ name: child.name })}
         </Link>
       )}

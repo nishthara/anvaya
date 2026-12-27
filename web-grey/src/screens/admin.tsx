@@ -123,7 +123,9 @@ function Cases({ state, flow }: { state: Showing<'cases'>; flow: Flow }) {
           data-step="admin.case"
         >
           <b>{words.why[one.why]}</b>
-          <span>{one.kind === 'invitation' ? words.invitation : copy.safety.things[one.kind]}</span>
+          <span lang={one.kind === 'invitation' ? undefined : (langs.safety.things[one.kind] ?? tag)}>
+            {one.kind === 'invitation' ? words.invitation : copy.safety.things[one.kind]}
+          </span>
           <span className="small soft">{arrived(one.openedAt, copy.dates, tag)}</span>
         </button>
       ))}

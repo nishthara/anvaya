@@ -107,7 +107,6 @@ const PLAIN: Record<string, string[]> = {
   'It opens soon': ['calm.title'],
   'Opens at {time}': ['calm.opens'],
   'Opens at {time} in {circle}': ['calm.opensIn'],
-  'It has opened already.': ['calm.tooLate'],
   'It opens at {time}. Send the link after that.': ['calm.link'],
   "This isn't here any more": ['calm.gone.title'],
   'That can happen. There is nothing you need to do.': ['calm.gone.text'],
@@ -144,24 +143,19 @@ const PLAIN: Record<string, string[]> = {
   'You are in as many circles as one person can be. Leave one, and then bring this one back.': [
     'deletedCircles.trouble.too_many_circles',
   ],
-  "It can't be brought back any more.": ['deletedCircles.trouble.not_found'],
-  'It is out of this circle.': ['takenDown.take.done'],
   'That is as much as one can do in a day. Please try again tomorrow.': [
     'takenDown.take.trouble.too_many_tries',
     'takenDown.story.trouble.too_many_tries',
     'takenDown.list.trouble.too_many_tries',
     'takenDown.mine.trouble.too_many_tries',
   ],
-  'It is hidden in this circle.': ['takenDown.story.done'],
   'Stories hidden here': ['takenDown.story.title'],
   'A story from {name}': ['takenDown.story.from'],
-  'It is back in this circle.': ['takenDown.story.back'],
   'What you took out': ['takenDown.list.title'],
   'You have taken nothing out.': ['takenDown.list.none'],
   'A post from {name}': ['takenDown.list.post'],
   'A memory from {name}': ['takenDown.list.memory'],
   'All right': ['takenDown.list.put'],
-  'It is not in {circle} any more': ['takenDown.mine.title'],
 }
 
 const places = new Set(Object.entries(PLAIN).flatMap(([english, paths]) => paths.map((path) => `${path} ${english}`)))

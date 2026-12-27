@@ -331,7 +331,7 @@
       },
       "forgotten.ends": {
         "en": "You are then signed out on every phone. Your passkeys and your recovery code stop working too.",
-        "to": "பிறகு நீங்கள் அனைத்து போன்களிலும் வெளியேற்றப்படுவீர்கள். உங்கள் பாஸ்கீகள் மற்றும் மீட்பு குறியீடும் வேலை செய்யாது.",
+        "to": "பிறகு நீங்கள் எல்லா போன்களிலும் கணக்கிலிருந்து வெளியேறிவிடுவீர்கள். உங்கள் பாஸ்கீகள் மற்றும் மீட்பு குறியீடும் வேலை செய்யாது.",
         "unread": true
       },
       "forgotten.choose": {
@@ -436,7 +436,7 @@
       },
       "start.trouble.signed_out": {
         "en": "You were signed out. Please load this page again.",
-        "to": "நீங்கள் வெளியேற்றப்பட்டீர்கள். தயவுசெய்து இந்தப் பக்கத்தை மீண்டும் ஏற்றவும்.",
+        "to": "நீங்கள் கணக்கிலிருந்து வெளியேறிவிட்டீர்கள். தயவுசெய்து இந்தப் பக்கத்தை மீண்டும் ஏற்றவும்.",
         "unread": true
       },
       "start.trouble.not_found": {
@@ -501,7 +501,7 @@
       },
       "newcomer.trouble.signed_out": {
         "en": "You were signed out. Sign in, and then try again.",
-        "to": "நீங்கள் வெளியேற்றப்பட்டீர்கள். உள்நுழைந்து, பிறகு மீண்டும் முயற்சிக்கவும்.",
+        "to": "நீங்கள் கணக்கிலிருந்து வெளியேறிவிட்டீர்கள். உள்நுழைந்து, பிறகு மீண்டும் முயற்சிக்கவும்.",
         "unread": true
       },
       "newcomer.trouble.not_allowed": {
@@ -626,7 +626,7 @@
       },
       "invite.takeBack.trouble.signed_out": {
         "en": "You were signed out, and the invitation still works. Sign in, and then take it back.",
-        "to": "நீங்கள் வெளியேற்றப்பட்டீர்கள், ஆனால் அழைப்பு இன்னும் வேலை செய்கிறது. உள்நுழைந்து, பிறகு அதைத் திரும்பப் பெறுங்கள்.",
+        "to": "நீங்கள் கணக்கிலிருந்து வெளியேறிவிட்டீர்கள், ஆனால் அழைப்பு இன்னும் வேலை செய்கிறது. உள்நுழைந்து, பிறகு அதைத் திரும்பப் பெறுங்கள்.",
         "unread": true
       },
       "invite.takeBack.trouble.failed": {
@@ -801,7 +801,7 @@
       },
       "tell.trouble.signed_out": {
         "en": "You were signed out. Sign in, and then send it. Your story is safe on this phone.",
-        "to": "நீங்கள் வெளியேற்றப்பட்டீர்கள். உள்நுழைந்து, பிறகு இதை அனுப்புங்கள். உங்கள் கதை இந்தப் போனில் பாதுகாப்பாக உள்ளது.",
+        "to": "நீங்கள் கணக்கிலிருந்து வெளியேறிவிட்டீர்கள். உள்நுழைந்து, பிறகு இதை அனுப்புங்கள். உங்கள் கதை இந்தப் போனில் பாதுகாப்பாக உள்ளது.",
         "unread": true
       },
       "tell.trouble.check_needed": {
@@ -936,7 +936,7 @@
       },
       "children.trouble.signed_out": {
         "en": "You were signed out. Please load this page again.",
-        "to": "நீங்கள் வெளியேற்றப்பட்டீர்கள். தயவுசெய்து இந்தப் பக்கத்தை மீண்டும் ஏற்றவும்.",
+        "to": "நீங்கள் கணக்கிலிருந்து வெளியேறிவிட்டீர்கள். தயவுசெய்து இந்தப் பக்கத்தை மீண்டும் ஏற்றவும்.",
         "unread": true
       },
       "children.trouble.not_found": {
@@ -1372,7 +1372,7 @@
       },
       "gathering.trouble.signed_out": {
         "en": "You were signed out. Sign in, and try again.",
-        "to": "நீங்கள் வெளியேற்றப்பட்டீர்கள். மீண்டும் உள்நுழைந்து முயற்சிக்கவும்.",
+        "to": "நீங்கள் கணக்கிலிருந்து வெளியேறிவிட்டீர்கள். மீண்டும் உள்நுழைந்து முயற்சிக்கவும்.",
         "unread": true
       },
       "gathering.trouble.not_found": {
@@ -1447,7 +1447,7 @@
       },
       "side.trouble.signed_out": {
         "en": "You were signed out. Sign in, and it is added. What you said is still here.",
-        "to": "நீங்கள் வெளியேற்றப்பட்டீர்கள். உள்நுழையுங்கள், அது சேர்க்கப்படும். நீங்கள் சொன்னது இன்னும் இங்கே உள்ளது.",
+        "to": "நீங்கள் கணக்கிலிருந்து வெளியேறிவிட்டீர்கள். உள்நுழையுங்கள், அது சேர்க்கப்படும். நீங்கள் சொன்னது இன்னும் இங்கே உள்ளது.",
         "unread": true
       },
       "side.trouble.check_needed": {
@@ -1727,7 +1727,7 @@
       },
       "aloud.here.trouble.signed_out": {
         "en": "You were signed out. Please load this page again.",
-        "to": "நீங்கள் வெளியேற்றப்பட்டீர்கள். தயவுசெய்து இந்தப் பக்கத்தை மீண்டும் ஏற்றவும்.",
+        "to": "நீங்கள் கணக்கிலிருந்து வெளியேறிவிட்டீர்கள். தயவுசெய்து இந்தப் பக்கத்தை மீண்டும் ஏற்றவும்.",
         "unread": true
       },
       "aloud.here.trouble.not_found": {
@@ -1747,7 +1747,7 @@
       },
       "aloud.trouble.signed_out": {
         "en": "You were signed out. Please load this page again.",
-        "to": "நீங்கள் வெளியேற்றப்பட்டீர்கள். தயவுசெய்து இந்தப் பக்கத்தை மீண்டும் ஏற்றவும்.",
+        "to": "நீங்கள் கணக்கிலிருந்து வெளியேறிவிட்டீர்கள். தயவுசெய்து இந்தப் பக்கத்தை மீண்டும் ஏற்றவும்.",
         "unread": true
       },
       "aloud.trouble.not_found": {
@@ -1842,7 +1842,7 @@
       },
       "me.trouble.signed_out": {
         "en": "You were signed out. Please load this page again.",
-        "to": "நீங்கள் வெளியேற்றப்பட்டீர்கள். தயவுசெய்து இந்தப் பக்கத்தை மீண்டும் ஏற்றவும்.",
+        "to": "நீங்கள் கணக்கிலிருந்து வெளியேறிவிட்டீர்கள். தயவுசெய்து இந்தப் பக்கத்தை மீண்டும் ஏற்றவும்.",
         "unread": true
       },
       "me.trouble.not_found": {
@@ -1922,7 +1922,7 @@
       },
       "myPicture.trouble.signed_out": {
         "en": "You were signed out. Please load this page again.",
-        "to": "நீங்கள் வெளியேற்றப்பட்டீர்கள். தயவுசெய்து இந்தப் பக்கத்தை மீண்டும் ஏற்றவும்.",
+        "to": "நீங்கள் கணக்கிலிருந்து வெளியேறிவிட்டீர்கள். தயவுசெய்து இந்தப் பக்கத்தை மீண்டும் ஏற்றவும்.",
         "unread": true
       },
       "myPicture.trouble.not_found": {
@@ -2027,7 +2027,7 @@
       },
       "waysIn.changeText": {
         "en": "Every other phone is signed out.",
-        "to": "மற்ற எல்லா போன்களிலும் கணக்கு வெளியேற்றப்பட்டது.",
+        "to": "மற்ற எல்லா போன்களும் கணக்கிலிருந்து வெளியேறிவிட்டன.",
         "unread": true
       },
       "waysIn.addPassword": {
@@ -2092,7 +2092,7 @@
       },
       "waysIn.others": {
         "en": "Sign out on my other phones",
-        "to": "எனது மற்ற போன்களில் கணக்கை வெளியேற்றுங்கள்",
+        "to": "எனது மற்ற போன்களில் கணக்கிலிருந்து வெளியேறுங்கள்",
         "unread": true
       },
       "waysIn.going": {
@@ -2122,7 +2122,7 @@
       },
       "waysIn.did.signed_out_others": {
         "en": "Every other phone is signed out.",
-        "to": "மற்ற எல்லா போன்களிலும் கணக்கு வெளியேற்றப்பட்டது.",
+        "to": "மற்ற எல்லா போன்களும் கணக்கிலிருந்து வெளியேறிவிட்டன.",
         "unread": true
       },
       "waysIn.trouble.wrong": {
@@ -2177,7 +2177,7 @@
       },
       "waysIn.trouble.signed_out": {
         "en": "You were signed out. Please load this page again.",
-        "to": "நீங்கள் வெளியேற்றப்பட்டீர்கள். தயவுசெய்து இந்தப் பக்கத்தை மீண்டும் ஏற்றவும்.",
+        "to": "நீங்கள் கணக்கிலிருந்து வெளியேறிவிட்டீர்கள். தயவுசெய்து இந்தப் பக்கத்தை மீண்டும் ஏற்றவும்.",
         "unread": true
       },
       "waysIn.trouble.not_found": {
@@ -2477,7 +2477,7 @@
       },
       "post.notRead.signed_out": {
         "en": "You were signed out. Sign in below, and try again.",
-        "to": "நீங்கள் வெளியேறிவிட்டீர்கள். கீழே உள்ள பகுதியில் உள்நுழைந்து, மீண்டும் முயற்சி செய்யுங்கள்.",
+        "to": "நீங்கள் கணக்கிலிருந்து வெளியேறிவிட்டீர்கள். கீழே உள்ள பகுதியில் உள்நுழைந்து, மீண்டும் முயற்சி செய்யுங்கள்.",
         "unread": true
       },
       "post.notRead.daily_limit": {
@@ -2657,7 +2657,7 @@
       },
       "post.trouble.signed_out": {
         "en": "You were signed out. Sign in, and it is shared. Everything is still here.",
-        "to": "நீங்கள் வெளியேற்றப்பட்டீர்கள். உள்நுழையுங்கள், பிறகு இது பகிரப்படும். அனைத்தும் இங்கேயே உள்ளன.",
+        "to": "நீங்கள் கணக்கிலிருந்து வெளியேறிவிட்டீர்கள். உள்நுழையுங்கள், பிறகு இது பகிரப்படும். அனைத்தும் இங்கேயே உள்ளன.",
         "unread": true
       },
       "post.trouble.check_needed": {
@@ -2872,7 +2872,7 @@
       },
       "mine.trouble.signed_out": {
         "en": "You were signed out. Sign in, and try again.",
-        "to": "நீங்கள் வெளியேற்றப்பட்டீர்கள். மீண்டும் உள்நுழைந்து முயற்சிக்கவும்.",
+        "to": "நீங்கள் கணக்கிலிருந்து வெளியேறிவிட்டீர்கள். மீண்டும் உள்நுழைந்து முயற்சிக்கவும்.",
         "unread": true
       },
       "mine.trouble.landed": {
@@ -3102,7 +3102,7 @@
       },
       "shelf.trouble.signed_out": {
         "en": "You were signed out. Please load this page again.",
-        "to": "நீங்கள் வெளியேற்றப்பட்டீர்கள். தயவுசெய்து இந்தப் பக்கத்தை மீண்டும் ஏற்றவும்.",
+        "to": "நீங்கள் கணக்கிலிருந்து வெளியேறிவிட்டீர்கள். தயவுசெய்து இந்தப் பக்கத்தை மீண்டும் ஏற்றவும்.",
         "unread": true
       },
       "shelf.trouble.not_found": {
@@ -3182,7 +3182,7 @@
       },
       "view.trouble.signed_out": {
         "en": "You were signed out. Please load this page again.",
-        "to": "நீங்கள் வெளியேற்றப்பட்டீர்கள். தயவுசெய்து இந்தப் பக்கத்தை மீண்டும் ஏற்றவும்.",
+        "to": "நீங்கள் கணக்கிலிருந்து வெளியேறிவிட்டீர்கள். தயவுசெய்து இந்தப் பக்கத்தை மீண்டும் ஏற்றவும்.",
         "unread": true
       },
       "view.trouble.not_found": {
@@ -3272,7 +3272,7 @@
       },
       "view.leaveTrouble.signed_out": {
         "en": "You were signed out. Please load this page again.",
-        "to": "நீங்கள் வெளியேற்றப்பட்டீர்கள். தயவுசெய்து இந்தப் பக்கத்தை மீண்டும் ஏற்றவும்.",
+        "to": "நீங்கள் கணக்கிலிருந்து வெளியேறிவிட்டீர்கள். தயவுசெய்து இந்தப் பக்கத்தை மீண்டும் ஏற்றவும்.",
         "unread": true
       },
       "view.leaveTrouble.not_found": {
@@ -3812,7 +3812,7 @@
       },
       "tag.trouble.signed_out": {
         "en": "You were signed out. Please load this page again.",
-        "to": "நீங்கள் வெளியேற்றப்பட்டீர்கள். தயவுசெய்து இந்தப் பக்கத்தை மீண்டும் ஏற்றவும்.",
+        "to": "நீங்கள் கணக்கிலிருந்து வெளியேறிவிட்டீர்கள். தயவுசெய்து இந்தப் பக்கத்தை மீண்டும் ஏற்றவும்.",
         "unread": true
       },
       "tag.trouble.not_found": {
@@ -3847,7 +3847,7 @@
       },
       "tag.takeOff.trouble.signed_out": {
         "en": "You were signed out. Please load this page again.",
-        "to": "நீங்கள் வெளியேற்றப்பட்டீர்கள். தயவுசெய்து இந்தப் பக்கத்தை மீண்டும் ஏற்றவும்.",
+        "to": "நீங்கள் கணக்கிலிருந்து வெளியேறிவிட்டீர்கள். தயவுசெய்து இந்தப் பக்கத்தை மீண்டும் ஏற்றவும்.",
         "unread": true
       },
       "tag.takeOff.trouble.not_found": {
@@ -4202,7 +4202,7 @@
       },
       "circles.trouble.signed_out": {
         "en": "You were signed out. Please load this page again.",
-        "to": "நீங்கள் வெளியேற்றப்பட்டீர்கள். தயவுசெய்து இந்தப் பக்கத்தை மீண்டும் ஏற்றவும்.",
+        "to": "நீங்கள் கணக்கிலிருந்து வெளியேறிவிட்டீர்கள். தயவுசெய்து இந்தப் பக்கத்தை மீண்டும் ஏற்றவும்.",
         "unread": true
       },
       "circles.trouble.not_found": {
@@ -4394,7 +4394,7 @@
       },
       "ask.trouble.signed_out": {
         "en": "You were signed out. Sign in, and then send it. Your question is still here.",
-        "to": "நீங்கள் வெளியேறிவிட்டீர்கள். உள்நுழையுங்கள், பிறகு அனுப்புங்கள். உங்கள் கேள்வி இங்கேயே உள்ளது.",
+        "to": "நீங்கள் கணக்கிலிருந்து வெளியேறிவிட்டீர்கள். உள்நுழையுங்கள், பிறகு அனுப்புங்கள். உங்கள் கேள்வி இங்கேயே உள்ளது.",
         "unread": true
       },
       "ask.trouble.check_needed": {
@@ -4724,7 +4724,7 @@
       },
       "safety.trouble.signed_out": {
         "en": "You were signed out. Sign in below, and try again.",
-        "to": "நீங்கள் வெளியேறிவிட்டீர்கள். கீழே உள்ள பகுதியில் உள்நுழைந்து, மீண்டும் முயற்சி செய்யுங்கள்.",
+        "to": "நீங்கள் கணக்கிலிருந்து வெளியேறிவிட்டீர்கள். கீழே உள்ள பகுதியில் உள்நுழைந்து, மீண்டும் முயற்சி செய்யுங்கள்.",
         "unread": true
       },
       "safety.trouble.not_found": {
@@ -4792,11 +4792,6 @@
         "to": "ஒரு நிமிடம் காத்திருங்கள்…",
         "unread": true
       },
-      "calm.tooLate": {
-        "en": "It has opened already.",
-        "to": "இது ஏற்கனவே திறந்துவிட்டது.",
-        "unread": true
-      },
       "calm.stopped.gone": {
         "en": "It isn't here any more.",
         "to": "இது இனி இங்கே இல்லை.",
@@ -4859,7 +4854,7 @@
       },
       "phones.trouble.signed_out": {
         "en": "You were signed out. Please load this page again.",
-        "to": "நீங்கள் வெளியேற்றப்பட்டீர்கள். தயவுசெய்து இந்தப் பக்கத்தை மீண்டும் ஏற்றவும்.",
+        "to": "நீங்கள் கணக்கிலிருந்து வெளியேறிவிட்டீர்கள். தயவுசெய்து இந்தப் பக்கத்தை மீண்டும் ஏற்றவும்.",
         "unread": true
       },
       "phones.trouble.not_found": {
@@ -4894,7 +4889,7 @@
       },
       "places.trouble.signed_out": {
         "en": "You were signed out. Please load this page again.",
-        "to": "நீங்கள் வெளியேற்றப்பட்டீர்கள். தயவுசெய்து இந்தப் பக்கத்தை மீண்டும் ஏற்றவும்.",
+        "to": "நீங்கள் கணக்கிலிருந்து வெளியேறிவிட்டீர்கள். தயவுசெய்து இந்தப் பக்கத்தை மீண்டும் ஏற்றவும்.",
         "unread": true
       },
       "places.trouble.not_found": {
@@ -4944,7 +4939,7 @@
       },
       "request.trouble.signed_out": {
         "en": "You were signed out. Please load this page again.",
-        "to": "நீங்கள் வெளியேற்றப்பட்டீர்கள். தயவுசெய்து இந்தப் பக்கத்தை மீண்டும் ஏற்றவும்.",
+        "to": "நீங்கள் கணக்கிலிருந்து வெளியேறிவிட்டீர்கள். தயவுசெய்து இந்தப் பக்கத்தை மீண்டும் ஏற்றவும்.",
         "unread": true
       },
       "request.trouble.not_found": {
@@ -4974,7 +4969,7 @@
       },
       "whose.trouble.signed_out": {
         "en": "You were signed out. Please load this page again.",
-        "to": "நீங்கள் வெளியேற்றப்பட்டீர்கள். தயவுசெய்து இந்தப் பக்கத்தை மீண்டும் ஏற்றவும்.",
+        "to": "நீங்கள் கணக்கிலிருந்து வெளியேறிவிட்டீர்கள். தயவுசெய்து இந்தப் பக்கத்தை மீண்டும் ஏற்றவும்.",
         "unread": true
       },
       "whose.trouble.not_found": {
@@ -5009,7 +5004,7 @@
       },
       "newHere.trouble.signed_out": {
         "en": "You were signed out. Please load this page again.",
-        "to": "நீங்கள் வெளியேற்றப்பட்டீர்கள். தயவுசெய்து இந்தப் பக்கத்தை மீண்டும் ஏற்றவும்.",
+        "to": "நீங்கள் கணக்கிலிருந்து வெளியேறிவிட்டீர்கள். தயவுசெய்து இந்தப் பக்கத்தை மீண்டும் ஏற்றவும்.",
         "unread": true
       },
       "newHere.trouble.not_found": {
@@ -5054,22 +5049,12 @@
       },
       "deletedCircles.trouble.signed_out": {
         "en": "You were signed out. Please load this page again.",
-        "to": "நீங்கள் வெளியேற்றப்பட்டீர்கள். தயவுசெய்து இந்தப் பக்கத்தை மீண்டும் ஏற்றவும்.",
-        "unread": true
-      },
-      "deletedCircles.trouble.not_found": {
-        "en": "It can't be brought back any more.",
-        "to": "இதை இனி மீண்டும் கொண்டுவர முடியாது.",
+        "to": "நீங்கள் கணக்கிலிருந்து வெளியேறிவிட்டீர்கள். தயவுசெய்து இந்தப் பக்கத்தை மீண்டும் ஏற்றவும்.",
         "unread": true
       },
       "deletedCircles.trouble.failed": {
         "en": "That didn't work. Please try again in a moment.",
         "to": "இது வேலை செய்யவில்லை. தயவுசெய்து சிறிது நேரம் கழித்து மீண்டும் முயற்சிக்கவும்.",
-        "unread": true
-      },
-      "takenDown.take.done": {
-        "en": "It is out of this circle.",
-        "to": "இது இந்த வட்டத்திலிருந்து நீக்கப்பட்டுவிட்டது.",
         "unread": true
       },
       "takenDown.take.trouble.offline": {
@@ -5079,7 +5064,7 @@
       },
       "takenDown.take.trouble.signed_out": {
         "en": "You were signed out. Please load this page again.",
-        "to": "நீங்கள் வெளியேற்றப்பட்டீர்கள். தயவுசெய்து இந்தப் பக்கத்தை மீண்டும் ஏற்றவும்.",
+        "to": "நீங்கள் கணக்கிலிருந்து வெளியேறிவிட்டீர்கள். தயவுசெய்து இந்தப் பக்கத்தை மீண்டும் ஏற்றவும்.",
         "unread": true
       },
       "takenDown.take.trouble.not_found": {
@@ -5097,11 +5082,6 @@
         "to": "இது வேலை செய்யவில்லை. தயவுசெய்து சிறிது நேரம் கழித்து மீண்டும் முயற்சிக்கவும்.",
         "unread": true
       },
-      "takenDown.story.done": {
-        "en": "It is hidden in this circle.",
-        "to": "இது இந்த வட்டத்தில் மறைக்கப்பட்டுள்ளது.",
-        "unread": true
-      },
       "takenDown.story.title": {
         "en": "Stories hidden here",
         "to": "இங்கே மறைக்கப்பட்ட கதைகள்",
@@ -5112,11 +5092,6 @@
         "to": "{name} அவர்களிடமிருந்து ஒரு கதை",
         "unread": true
       },
-      "takenDown.story.back": {
-        "en": "It is back in this circle.",
-        "to": "இது மீண்டும் இந்த வட்டத்தில் வந்துவிட்டது.",
-        "unread": true
-      },
       "takenDown.story.trouble.offline": {
         "en": "No connection. Please try again once you are online.",
         "to": "இணைய இணைப்பு இல்லை. தயவுசெய்து ஆன்லைனில் வந்த பிறகு மீண்டும் முயற்சிக்கவும்.",
@@ -5124,7 +5099,7 @@
       },
       "takenDown.story.trouble.signed_out": {
         "en": "You were signed out. Please load this page again.",
-        "to": "நீங்கள் வெளியேற்றப்பட்டீர்கள். தயவுசெய்து இந்தப் பக்கத்தை மீண்டும் ஏற்றவும்.",
+        "to": "நீங்கள் கணக்கிலிருந்து வெளியேறிவிட்டீர்கள். தயவுசெய்து இந்தப் பக்கத்தை மீண்டும் ஏற்றவும்.",
         "unread": true
       },
       "takenDown.story.trouble.not_found": {
@@ -5174,7 +5149,7 @@
       },
       "takenDown.list.trouble.signed_out": {
         "en": "You were signed out. Please load this page again.",
-        "to": "நீங்கள் வெளியேற்றப்பட்டீர்கள். தயவுசெய்து இந்தப் பக்கத்தை மீண்டும் ஏற்றவும்.",
+        "to": "நீங்கள் கணக்கிலிருந்து வெளியேறிவிட்டீர்கள். தயவுசெய்து இந்தப் பக்கத்தை மீண்டும் ஏற்றவும்.",
         "unread": true
       },
       "takenDown.list.trouble.not_found": {
@@ -5192,11 +5167,6 @@
         "to": "இது வேலை செய்யவில்லை. தயவுசெய்து சிறிது நேரம் கழித்து மீண்டும் முயற்சிக்கவும்.",
         "unread": true
       },
-      "takenDown.mine.title": {
-        "en": "It is not in {circle} any more",
-        "to": "இது இனி {circle} வட்டத்தில் இல்லை",
-        "unread": true
-      },
       "takenDown.mine.trouble.offline": {
         "en": "No connection. Please try again once you are online.",
         "to": "இணைய இணைப்பு இல்லை. தயவுசெய்து ஆன்லைனில் வந்த பிறகு மீண்டும் முயற்சிக்கவும்.",
@@ -5204,7 +5174,7 @@
       },
       "takenDown.mine.trouble.signed_out": {
         "en": "You were signed out. Please load this page again.",
-        "to": "நீங்கள் வெளியேற்றப்பட்டீர்கள். தயவுசெய்து இந்தப் பக்கத்தை மீண்டும் ஏற்றவும்.",
+        "to": "நீங்கள் கணக்கிலிருந்து வெளியேறிவிட்டீர்கள். தயவுசெய்து இந்தப் பக்கத்தை மீண்டும் ஏற்றவும்.",
         "unread": true
       },
       "takenDown.mine.trouble.not_found": {
@@ -5234,7 +5204,7 @@
       },
       "comeBack.hint": {
         "en": "This phone then opens your account, and every other phone is signed out.",
-        "to": "இந்த போன் உங்கள் கணக்கைத் திறக்கும், மற்ற எல்லா போன்களும் வெளியேற்றப்படும்.",
+        "to": "இந்தப் போன் உங்கள் கணக்கைத் திறக்கும், மற்ற எல்லா போன்களும் கணக்கிலிருந்து வெளியேறிவிடும்.",
         "unread": true
       },
       "comeBack.go": {
@@ -5349,7 +5319,7 @@
       },
       "closeAccount.trouble.signed_out": {
         "en": "You were signed out. Please load this page again.",
-        "to": "நீங்கள் வெளியேற்றப்பட்டீர்கள். தயவுசெய்து இந்தப் பக்கத்தை மீண்டும் ஏற்றவும்.",
+        "to": "நீங்கள் கணக்கிலிருந்து வெளியேறிவிட்டீர்கள். தயவுசெய்து இந்தப் பக்கத்தை மீண்டும் ஏற்றவும்.",
         "unread": true
       },
       "closeAccount.trouble.not_found": {
@@ -5374,7 +5344,7 @@
       },
       "care.runs": {
         "en": "Runs this circle",
-        "to": "இந்த வட்டத்தை நிர்வகிக்கிறீர்கள்",
+        "to": "இந்த வட்டத்தை நிர்வகிக்கிறார்கள்",
         "unread": true
       },
       "care.notJoined": {
@@ -5549,7 +5519,7 @@
       },
       "care.trouble.signed_out": {
         "en": "You were signed out. Please load this page again.",
-        "to": "நீங்கள் வெளியேற்றப்பட்டீர்கள். தயவுசெய்து இந்தப் பக்கத்தை மீண்டும் ஏற்றவும்.",
+        "to": "நீங்கள் கணக்கிலிருந்து வெளியேறிவிட்டீர்கள். தயவுசெய்து இந்தப் பக்கத்தை மீண்டும் ஏற்றவும்.",
         "unread": true
       },
       "care.trouble.not_found": {
@@ -5654,7 +5624,7 @@
       },
       "justMe.trouble.signed_out": {
         "en": "You were signed out. Please load this page again.",
-        "to": "நீங்கள் வெளியேற்றப்பட்டீர்கள். தயவுசெய்து இந்தப் பக்கத்தை மீண்டும் ஏற்றவும்.",
+        "to": "நீங்கள் கணக்கிலிருந்து வெளியேறிவிட்டீர்கள். தயவுசெய்து இந்தப் பக்கத்தை மீண்டும் ஏற்றவும்.",
         "unread": true
       },
       "justMe.trouble.not_found": {
@@ -5714,7 +5684,7 @@
       },
       "naming.is.signed_out": {
         "en": "You were signed out. Please load this page again.",
-        "to": "நீங்கள் வெளியேற்றப்பட்டீர்கள். தயவுசெய்து இந்தப் பக்கத்தை மீண்டும் ஏற்றவும்.",
+        "to": "நீங்கள் கணக்கிலிருந்து வெளியேறிவிட்டீர்கள். தயவுசெய்து இந்தப் பக்கத்தை மீண்டும் ஏற்றவும்.",
         "unread": true
       },
       "naming.is.not_found": {
@@ -5794,7 +5764,7 @@
       },
       "ourWords.trouble.signed_out": {
         "en": "You were signed out. Please load this page again.",
-        "to": "நீங்கள் வெளியேற்றப்பட்டீர்கள். தயவுசெய்து இந்தப் பக்கத்தை மீண்டும் ஏற்றவும்.",
+        "to": "நீங்கள் கணக்கிலிருந்து வெளியேறிவிட்டீர்கள். தயவுசெய்து இந்தப் பக்கத்தை மீண்டும் ஏற்றவும்.",
         "unread": true
       },
       "ourWords.trouble.not_found": {
@@ -5844,7 +5814,7 @@
       },
       "privateLink.trouble.signed_out": {
         "en": "You were signed out. Please load this page again.",
-        "to": "நீங்கள் வெளியேற்றப்பட்டீர்கள். தயவுசெய்து இந்தப் பக்கத்தை மீண்டும் ஏற்றவும்.",
+        "to": "நீங்கள் கணக்கிலிருந்து வெளியேறிவிட்டீர்கள். தயவுசெய்து இந்தப் பக்கத்தை மீண்டும் ஏற்றவும்.",
         "unread": true
       },
       "privateLink.trouble.not_found": {
@@ -5934,7 +5904,7 @@
       },
       "puppets.trouble.signed_out": {
         "en": "You were signed out. Please load this page again.",
-        "to": "நீங்கள் வெளியேற்றப்பட்டீர்கள். தயவுசெய்து இந்தப் பக்கத்தை மீண்டும் ஏற்றவும்.",
+        "to": "நீங்கள் கணக்கிலிருந்து வெளியேறிவிட்டீர்கள். தயவுசெய்து இந்தப் பக்கத்தை மீண்டும் ஏற்றவும்.",
         "unread": true
       },
       "puppets.trouble.not_found": {
@@ -5994,7 +5964,7 @@
       },
       "sayTo.trouble.signed_out": {
         "en": "You were signed out. Sign in, and it goes. What you said is still here.",
-        "to": "நீங்கள் வெளியேற்றப்பட்டீர்கள். உள்நுழையுங்கள், பிறகு இது செல்லும். நீங்கள் சொன்னது இன்னும் இங்கே இருக்கிறது.",
+        "to": "நீங்கள் கணக்கிலிருந்து வெளியேறிவிட்டீர்கள். உள்நுழையுங்கள், பிறகு இது செல்லும். நீங்கள் சொன்னது இன்னும் இங்கே இருக்கிறது.",
         "unread": true
       },
       "sayTo.trouble.check_needed": {
@@ -6104,7 +6074,7 @@
       },
       "titling.is.signed_out": {
         "en": "You were signed out. Please load this page again.",
-        "to": "நீங்கள் வெளியேற்றப்பட்டீர்கள். தயவுசெய்து இந்தப் பக்கத்தை மீண்டும் ஏற்றவும்.",
+        "to": "நீங்கள் கணக்கிலிருந்து வெளியேறிவிட்டீர்கள். தயவுசெய்து இந்தப் பக்கத்தை மீண்டும் ஏற்றவும்.",
         "unread": true
       },
       "titling.is.not_found": {
@@ -8364,6 +8334,30 @@
       },
       "justMe.betweenTwo": {
         "en": "Between the two of you",
+        "to": null
+      },
+      "takenDown.story.done": {
+        "en": "It is hidden in this circle.",
+        "to": null
+      },
+      "takenDown.take.done": {
+        "en": "It is out of this circle.",
+        "to": null
+      },
+      "deletedCircles.trouble.not_found": {
+        "en": "It can't be brought back any more.",
+        "to": null
+      },
+      "takenDown.story.back": {
+        "en": "It is back in this circle.",
+        "to": null
+      },
+      "calm.tooLate": {
+        "en": "It has opened already.",
+        "to": null
+      },
+      "takenDown.mine.title": {
+        "en": "It is not in {circle} any more",
         "to": null
       }
     }
