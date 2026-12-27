@@ -12,7 +12,7 @@ const titleOf = ({ languages }: Tale, wanted: Language) =>
 /** Which tale, in which language, and in whose voice. */
 export function ChooseTale({ page, flow }: AloudProps) {
   const [{ words: copy, tag }] = useLanguage()
-  const { tales, me, doing } = page
+  const { tales, me, doing, isResting } = page
   const [taleId, setTaleId] = useKept<string | null>('aloud.tale', null)
   const [language, setLanguage] = useKept('aloud.language', me.language)
   const [wanted, setWanted] = useKept<PersonId | null>('aloud.voice', null)
@@ -54,7 +54,7 @@ export function ChooseTale({ page, flow }: AloudProps) {
       {tale && told && (
         <button
           className="big"
-          disabled={doing.is === 'working'}
+          disabled={isResting || doing.is === 'working'}
           onClick={() => void flow.ask({ taleId: tale.id, language: told.language, voiceOf })}
           data-step="aloud.ask"
         >

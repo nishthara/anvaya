@@ -45,6 +45,8 @@ export interface OurWords {
   /** `what` is the id of a word. */
   sound: PlayerState
   doing: Doing
+  /** A line may just have moved under a finger. Only turn the buttons off: what else changes would move too. */
+  isResting: boolean
 }
 
 export interface OurWordsFlow extends KeptPage<OurWords> {
@@ -148,11 +150,10 @@ export function createOurWords(needs: Needs): OurWordsFlow {
   const { call } = needs
   const { page, player, doing, words, does, close } = createKept(needs)
   const rests = restsWhenMoved(page, (seen) => seen.words.map(({ id }) => id))
-  const doingNow = (): Doing => (rests.now() ? { is: 'working' } : doing.now())
   const state = madeOf([rests, page, player, doing], (): PageState<OurWords> => {
     const seen = page.now()
     if (seen.show !== 'ready') return seen
-    return { show: 'ready', data: { ...seen.data, sound: player.now(), doing: doingNow() } }
+    return { show: 'ready', data: { ...seen.data, sound: player.now(), doing: doing.now(), isResting: rests.now() } }
   })
   return {
     ...{ now: state.now, watch: state.watch, open: page.open, close, kept: page.kept },

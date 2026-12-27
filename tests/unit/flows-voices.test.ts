@@ -210,10 +210,28 @@ describe('stories read aloud in a circle', () => {
     backend.answers.seeReadings = list(readings.slice(1))
     await flow.remove('a' as never)
     // The next one has moved up, so its button rests for a moment.
-    expect([seen().doing, seen().readings.length]).toEqual([{ is: 'working' }, 2])
+    expect(seen()).toMatchObject({ doing: { is: 'nothing' }, isResting: true })
+    expect(seen().readings).toHaveLength(2)
     await vi.waitFor(() => {
-      expect(seen().doing).toEqual({ is: 'nothing' })
+      expect(seen().isResting).toBe(false)
     })
+    flow.close()
+  })
+
+  it('rests when a new one comes in above the others, and goes on saying that it is the standard voice', async () => {
+    const standard = yes(reading('a', { voice: { kind: 'standard' } }))
+    const { backend, flow, seen } = await open({
+      ...{ seeReadings: list([reading('a')]), askForReading: standard, deleteReading: yes({ done: true }) },
+    })
+    await flow.ask({ taleId: 't1', language: 'en-IN', voiceOf: 'kamala' as never })
+    expect(seen()).toMatchObject({ doing: { is: 'asked', inStandard: true }, isResting: false })
+    backend.answers.seeReadings = list([reading('b'), reading('a')])
+    flow.kept.look(true)
+    await vi.waitUntil(() => seen().readings.length === 2)
+    expect(seen()).toMatchObject({ doing: { is: 'asked', inStandard: true }, isResting: true })
+    await flow.remove('b' as never)
+    expect(backend.times('deleteReading')).toBe(0)
+    await vi.waitUntil(() => !seen().isResting)
     flow.close()
   })
 

@@ -46,16 +46,34 @@ it('what they took out stays in its place when the live line looks again before 
         { id: 'old shoes', isOver: true },
         { id: 'new shoes', isOver: false },
       ],
+      // Nothing has moved, so nothing has to rest.
+      isResting: false,
     },
   })
   expect(await flow.letItBack('old shoes' as never)).toBe(false)
   expect(asked.map(({ name }) => name)).not.toContain('letItBack')
 })
 
+it('what they took out rests for a moment when something new pushes its lines down', async () => {
+  const { call, answers, times } = scripted({ seeTakenDown: list('shoes'), letItBack: yes({}) })
+  const flow = createTakenDown(call)
+  await flow.open()
+  answers.seeTakenDown = list('ball', 'shoes')
+  flow.kept.look(false)
+  await settled()
+  expect(flow.now()).toMatchObject({
+    data: { things: [{ id: 'ball' }, { id: 'shoes' }], doing: 'nothing', isResting: true },
+  })
+  expect(await flow.letItBack('ball' as never)).toBe(false)
+  expect(times('letItBack')).toBe(0)
+  await vi.advanceTimersByTimeAsync(500)
+  expect(flow.now()).toMatchObject({ data: { isResting: false } })
+})
+
 describe('a list whose lines may not stay', () => {
   const page = (...ids: string[]): PageState<string[]> => ({ show: 'ready', data: ids })
 
-  it('rests for a moment when the next one moved up, but not when one is added', async () => {
+  it('rests for a moment when a line stands elsewhere now, but not when one comes at the end', async () => {
     const seen = hold<PageState<string[]>>({ show: 'loading' })
     const rests = restsWhenMoved(seen, (ids) => ids)
     const says = (state: PageState<string[]>) => {
@@ -70,6 +88,8 @@ describe('a list whose lines may not stay', () => {
     await vi.advanceTimersByTimeAsync(1)
     expect(rests.now()).toBe(false)
     expect(says(page('c', 'b'))).toBe(true)
+    await vi.advanceTimersByTimeAsync(500)
+    expect(says(page('new', 'c', 'b'))).toBe(true)
     await vi.advanceTimersByTimeAsync(500)
     expect(says({ show: 'loading' })).toBe(false)
     expect(says(page('c', 'b'))).toBe(true)

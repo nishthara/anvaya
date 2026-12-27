@@ -7,6 +7,7 @@ import { createPage } from './page'
 import type { KeptPage, PageState } from './page'
 import { safetyTroubleWith } from './report'
 import type { SafetyTrouble } from './report'
+import { restsWhenMoved } from './second-tap'
 import { createStill } from './still'
 import type { Still } from './still'
 import { together } from './together'
@@ -81,6 +82,8 @@ export function createTakingDown(call: Call, what: CanBeTakenDown, circleIds: re
 }
 
 export interface TakenDownPage {
+  /** A line may just have moved under a finger. Only turn the buttons off: what else changes would move too. */
+  isResting: boolean
   /**
    * The last one first. It says whose it was and when, and never what was in it. Every line stays where it is until the
    * page is opened again.
@@ -99,16 +102,20 @@ export function createTakenDown(call: Call): TakenDownFlow {
   const did = hold<Did<TakenDownPage>>(NOTHING)
   const still = createStill<TakenDown>()
   const page = createPage(() => call('seeTakenDown', {}))
-  const state = madeOf([page, did], (): PageState<TakenDownPage> => {
+  // Something new comes in above the others.
+  const rests = restsWhenMoved(page, ({ items }) => still(items).map(({ id }) => id))
+  const state = madeOf([rests, page, did], (): PageState<TakenDownPage> => {
     const seen = page.now()
-    return seen.show === 'ready' ? { show: 'ready', data: { things: still(seen.data.items), ...did.now() } } : seen
+    return seen.show === 'ready'
+      ? { show: 'ready', data: { things: still(seen.data.items), ...did.now(), isResting: rests.now() } }
+      : seen
   })
   return {
     ...{ now: state.now, watch: state.watch, open: page.open, close: page.close, kept: page.kept },
     async letItBack(takenDownId) {
       const seen = state.now()
       const isOver = seen.show === 'ready' && seen.data.things.some((one) => one.id === takenDownId && one.isOver)
-      if (isOver || did.now().doing === 'working') return false
+      if (isOver || rests.now() || did.now().doing === 'working') return false
       did.set({ doing: 'working', trouble: null })
       const back = await call('letItBack', { takenDownId })
       if (back.ok || back.error === 'not_found') await page.open()

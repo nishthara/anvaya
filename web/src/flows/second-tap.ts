@@ -12,15 +12,14 @@ export async function noSecondTap(isAnythingLeft: boolean): Promise<void> {
   if (isAnythingLeft) await new Promise((over) => setTimeout(over, NO_SECOND_TAP_MS))
 }
 
-/** Whether a line has gone, or stands elsewhere, so that another one may be under the finger now. */
-const hasMoved = (before: string[], now: string[]) =>
-  before.join('\n') !== now.filter((line) => before.includes(line)).join('\n')
+/** Whether another line may be under the finger now. Only what comes at the end moves nothing. */
+const hasMoved = (before: string[], now: string[]) => before.join('\n') !== now.slice(0, before.length).join('\n')
 
 /**
- * The same for what nobody tapped: a line went because of somebody else, or on another phone of theirs, or the list comes
- * back onto a page that is there already, as after "Try again" or once the connection is back. True for that moment, but
- * not the first time, when the whole page comes at once. Make it before the state that uses it, and take no answer while
- * it is true. Where lines may stay, `createStill` is better.
+ * The same for what nobody tapped: a line went or came because of somebody else, or on another phone of theirs, or
+ * the list comes back onto a page that is there already, as after "Try again" or once the connection is back. True
+ * for that moment, but not the first time, when the whole page comes at once. Make it before the state that uses it,
+ * and take no answer while it is true. Where lines may stay, `createStill` is better.
  */
 export function restsWhenMoved<T>(page: Flow<PageState<T>>, linesOf: (data: T) => string[]): Flow<boolean> {
   const rests = hold(false)

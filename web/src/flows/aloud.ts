@@ -40,6 +40,8 @@ export interface AloudPage {
    */
   toConfirm: Member[]
   doing: AloudDoing
+  /** A line may just have moved under a finger. Only turn the buttons off: what else changes would move too. */
+  isResting: boolean
   /** `what` is the id of the reading. */
   sound: PlayerState
 }
@@ -108,16 +110,15 @@ export function createAloud({ call, circleId, sound, everyMs }: AloudNeeds): Alo
     ...toConfirm.map(({ id }) => id),
     ...readings.map(({ reading }) => reading.id),
   ])
-  const doingNow = (): AloudDoing => (rests.now() ? { is: 'working' } : doing.now())
   const state = madeOf([rests, page, player, doing], (): PageState<AloudPage> => {
     const now = page.now()
     if (now.show !== 'ready') return now
-    return { show: 'ready', data: { ...now.data, doing: doingNow(), sound: player.now() } }
+    return { show: 'ready', data: { ...now.data, doing: doing.now(), isResting: rests.now(), sound: player.now() } }
   })
 
   /** What is shown afterwards is what the backend has. */
   async function does<T>(what: () => Promise<Result<T>>, done: (data: T) => AloudDoing): Promise<void> {
-    if (doingNow().is === 'working') return
+    if (rests.now() || doing.now().is === 'working') return
     doing.set({ is: 'working' })
     const result = await what()
     if (result.ok) await page.open()

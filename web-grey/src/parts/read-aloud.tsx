@@ -41,7 +41,7 @@ export function ReadAloud({ item, page, flow }: AloudProps & { item: AloudItem }
       {mayDelete && (
         <button
           className="plain"
-          disabled={page.doing.is === 'working'}
+          disabled={page.isResting || page.doing.is === 'working'}
           onClick={() => void flow.remove(id)}
           data-step="aloud.delete"
         >

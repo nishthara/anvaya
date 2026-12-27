@@ -139,9 +139,9 @@ describe('our words', () => {
     backend.answers.ourWords = words([word('w2')])
     await flow.letGo('w1' as never)
     // The next one has moved up, so its button rests for a moment.
-    expect(flow.now()).toMatchObject({ data: { words: [{ id: 'w2' }], doing: { is: 'working' } } })
+    expect(flow.now()).toMatchObject({ data: { words: [{ id: 'w2' }], doing: { is: 'nothing' }, isResting: true } })
     await vi.advanceTimersByTimeAsync(500)
-    expect(flow.now()).toMatchObject({ data: { doing: { is: 'nothing' } } })
+    expect(flow.now()).toMatchObject({ data: { isResting: false } })
     flow.close()
   })
 })

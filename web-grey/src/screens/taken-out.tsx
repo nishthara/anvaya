@@ -13,7 +13,7 @@ export function TakenOutScreen() {
   const [state, flow] = useTakenDown()
   const [tapped, setTapped] = useState<string | null>(null)
   if (state.show !== 'ready') return <NotNow show={state.show} again={() => void flow.open()} />
-  const { things, doing, trouble } = state.data
+  const { things, doing, isResting, trouble } = state.data
   const words = copy.takenDown.list
   const allow = ({ id }: Line) => {
     setTapped(id)
@@ -27,7 +27,7 @@ export function TakenOutScreen() {
           <Out
             key={one.id}
             one={one}
-            isOver={one.isOver || doing === 'working'}
+            isOver={one.isOver || isResting || doing === 'working'}
             trouble={trouble && one.id === tapped ? words.trouble[trouble] : null}
             allow={() => {
               allow(one)
