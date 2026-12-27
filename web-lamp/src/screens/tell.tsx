@@ -1,5 +1,7 @@
 import type { Thread, ThreadId } from '@anvaya/shared'
-import { nameIn, useTell } from '../../../web/src/flows'
+import { useRef } from 'react'
+import type { RefObject } from 'react'
+import { nameIn, showsAndReads, useTell } from '../../../web/src/flows'
 import type { TellState } from '../../../web/src/flows'
 import { useLanguage, useWords } from '../copy'
 import type { Said } from '../copy'
@@ -33,6 +35,10 @@ function Tell({ state, flow }: { state: Telling; flow: Flow }) {
   const [{ words: copy, langs }] = useLanguage()
   const { recorder, aiAllowed, mayAskAi, sending, trouble } = state
   const from = whoAsked(state, copy)
+  const question = useRef<HTMLParagraphElement>(null)
+  const showIt = () => {
+    showsAndReads(flow.showTheirWords, question)
+  }
   const talking = {
     ...{ record: flow.record, stop: flow.stop, quiet: flow.quiet },
     playBack: () => void flow.playMine(),
@@ -43,9 +49,9 @@ function Tell({ state, flow }: { state: Telling; flow: Flow }) {
       title={copy.answer.asks({ from })}
       back="/"
       who={figureFrom(state.members, state.thread.askedBy)}
-      last={<HasCome isTrue={state.late !== null} show={flow.showTheirWords} />}
+      last={<HasCome isTrue={state.late !== null} show={showIt} />}
     >
-      <TheQuestion state={state} flow={flow} />
+      <TheQuestion state={state} flow={flow} words={question} />
       <Talk {...state} part="answer" idle={copy.answer.idle} flow={talking} />
       {recorder.is === 'recorded' && (
         <>
@@ -86,7 +92,12 @@ function HasCome({ isTrue, show }: { isTrue: boolean; show: () => void }) {
   )
 }
 
-function TheQuestion({ state, flow }: { state: Telling; flow: Flow }) {
+interface QuestionProps {
+  state: Telling
+  flow: Flow
+  words: RefObject<HTMLParagraphElement | null>
+}
+function TheQuestion({ state, flow, words: here }: QuestionProps) {
   const copy = useWords()
   const { hasAudio, text, readAloud, forChild } = state.question
   const words = readAloud?.text ?? text
@@ -94,7 +105,9 @@ function TheQuestion({ state, flow }: { state: Telling; flow: Flow }) {
     <div className="stack" data-step="answer.question">
       <div className="row">
         {(hasAudio || readAloud) && <Hear isOriginal={hasAudio} state={state} flow={flow} />}
-        <p className="grow large">{words ?? copy.listen.spoken}</p>
+        <p ref={here} tabIndex={-1} className="grow large">
+          {words ?? copy.listen.spoken}
+        </p>
       </div>
       {forChild && <p className="small soft">{copy.forChild({ name: forChild.name })}</p>}
       {readAloud && <ByAi hasOriginal={hasAudio} flow={flow} />}

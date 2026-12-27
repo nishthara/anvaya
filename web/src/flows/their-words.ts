@@ -31,3 +31,9 @@ export function withTheirs(question: Turn, all: Turn[]): Turn {
   const theirs = all.find(({ kind, text, readAloud }) => kind === 'question' && text === question.text && readAloud)
   return question.text === null || !theirs ? question : { ...question, readAloud: theirs.readAloud }
 }
+
+/** After a tap at the end of the page: what it shows further up comes into sight, and a screen reader reads it. */
+export function showsAndReads(show: () => void, words: { current: HTMLElement | null }): void {
+  show()
+  requestAnimationFrame(() => words.current?.focus())
+}

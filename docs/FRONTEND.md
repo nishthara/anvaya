@@ -145,7 +145,7 @@ For the way in:
 - At `recovery_code`, show the code, and call `writtenDown()` once they have it. It never comes again.
 - `useJoin` takes what `useSecret` gives, as `useAnswer` does. With `me`, they only `accept()`. Somebody with an account signs in on top of the page, and then `open()` shows it anew.
 - In `useAsk`, `add()` puts somebody without an account into a circle in `addTo`, and chooses them. `people` can be empty while `addTo` isn't.
-- `useTell` is for somebody who was asked and has an account. Open it for a thread whose `teller` is the person looking, while there is no story. Ask about AI only when `mayAskAi`. The recording survives a reload. While the question is being put into their language, it looks for that by itself. Once `late` isn't null, offer `showTheirWords` below everything else, so that nothing moves.
+- `useTell` is for somebody who was asked and has an account. Open it for a thread whose `teller` is the person looking, while there is no story. Ask about AI only when `mayAskAi`. The recording survives a reload. While the question is being put into their language, it looks for that by itself. Once `late` isn't null, offer `showTheirWords` below everything else, so that nothing moves. `showsAndReads` then brings the question into sight.
 
 ### The steps
 
