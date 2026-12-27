@@ -1,5 +1,5 @@
 import type { PersonId, Turn, TurnId } from '@anvaya/shared'
-import { nameIn, pictureIn, whoTold } from '../../../web/src/flows'
+import { asRead, nameIn, pictureIn, whoTold } from '../../../web/src/flows'
 import type { GatheringPage, Part, useGathering, Watching } from '../../../web/src/flows'
 import { useLanguage, useWords } from '../copy'
 import { Link } from '../router'
@@ -18,6 +18,7 @@ import { SomethingWrong } from './something-wrong'
 import { PlayButton, SoundTrouble } from './sound'
 import { StoryAloud } from './story-aloud'
 import type { StoriesAloud } from './story-aloud'
+import { ByAi } from './their-words'
 
 type Flow = ReturnType<typeof useGathering>[1]
 interface Props {
@@ -68,7 +69,8 @@ export function Story(props: Props) {
 function Question({ part: { question }, page: { me, sound, doing }, flow }: Pick<Props, 'part' | 'page' | 'flow'>) {
   const copy = useWords()
   if (!question) return null
-  const { id, hasAudio, text, readAloud, forChild, check, opensAt } = question
+  const { id, hasAudio, forChild, check, opensAt } = question
+  const { text } = asRead(question)
   const what = { kind: 'turn', id } as const
   return (
     <>
@@ -83,10 +85,9 @@ function Question({ part: { question }, page: { me, sound, doing }, flow }: Pick
               stop={flow.quiet}
             />
           )}
-          <p className={`grow ${(text ?? readAloud) ? 'quote' : ''}`}>
-            {text ?? readAloud?.text ?? copy.listen.spoken}
-          </p>
+          <p className={`grow ${text ? 'quote' : ''}`}>{text ?? copy.listen.spoken}</p>
         </div>
+        <ByAi turn={question} />
         {forChild && <p className="small soft">{copy.forChild({ name: forChild.name })}</p>}
         <SoundTrouble sound={sound} what={id} />
       </div>
@@ -256,13 +257,14 @@ function Reply({ reply, isMine, page, flow }: { reply: Turn; isMine: boolean } &
   const { me, sound, members } = page
   const name = nameIn(members, reply.author) ?? copy.somebody
   const what = { kind: 'turn', id: reply.id } as const
+  const { text } = asRead(reply)
   return (
     <div className="card">
       <div className="row">
         <Face name={name} picture={pictureIn(members, reply.author.personId)} size="small-face" />
         <span className="grow">
           <b>{name}</b>
-          {reply.text !== null && <p>{reply.text}</p>}
+          {text !== null && <p>{text}</p>}
         </span>
         {reply.hasAudio && (
           <PlayButton
@@ -274,6 +276,7 @@ function Reply({ reply, isMine, page, flow }: { reply: Turn; isMine: boolean } &
           />
         )}
       </div>
+      <ByAi turn={reply} />
       <SoundTrouble sound={sound} what={reply.id} />
       <SomethingWrong what={what} by={reply.author} me={me} />
       <CheckNote check={reply.check} what={what} again={() => void flow.open()} />

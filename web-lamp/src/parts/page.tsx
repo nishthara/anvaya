@@ -65,6 +65,8 @@ interface PageProps {
   asked?: ReactNode
   /** Consent, trouble, and everything that is hard: only words. */
   quiet?: boolean
+  /** What came while they were here. Below "Need help?", because that may not move either. */
+  last?: ReactNode
   /** What stays at the bottom. */
   foot?: ReactNode
   /** What was opened from the list on this page. It stands where the night was. Null while there could be something. */
@@ -81,7 +83,7 @@ export function Page(props: PageProps) {
 
 /** The night with the title, and the day where one reads. One above the other, or side by side where there is room. */
 function WholePage(props: PageProps) {
-  const { quiet = false, foot, opened, isLoading, children } = props
+  const { quiet = false, foot, last, opened, isLoading, children } = props
   return (
     <main className={`page ${quiet ? 'quiet' : ''} ${opened === undefined ? '' : 'of-many'}`}>
       <Night {...props} isCovered={Boolean(opened)} />
@@ -89,6 +91,7 @@ function WholePage(props: PageProps) {
       <div className="ground">
         <div className="reads">{children}</div>
         {!isLoading && <NeedHelp />}
+        {last}
       </div>
       {!opened && foot}
     </main>
@@ -142,6 +145,7 @@ function Beside(props: PageProps) {
       <div className="ground">
         <div className="reads">{children}</div>
         {!isLoading && <NeedHelp />}
+        {props.last}
       </div>
       {foot}
     </section>

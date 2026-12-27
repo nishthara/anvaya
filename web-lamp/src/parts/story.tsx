@@ -1,6 +1,6 @@
 import type { Turn } from '@anvaya/shared'
 import { Link } from '../../../web-grey/src/router'
-import { nameIn, whoTold } from '../../../web/src/flows'
+import { asRead, nameIn, whoTold } from '../../../web/src/flows'
 import type { GatheringPage, Part, useGathering } from '../../../web/src/flows'
 import { useLanguage, useWords } from '../copy'
 import { Puppet } from '../puppets/puppet'
@@ -13,6 +13,7 @@ import { PuppetShow } from './puppet-show'
 import { OntoAShelf } from './shelf'
 import { SomethingWrong } from './something-wrong'
 import { PlayButton, SoundTrouble } from './sound'
+import { ByAi } from './their-words'
 
 type Flow = ReturnType<typeof useGathering>[1]
 interface Props {
@@ -62,18 +63,18 @@ const SHORT = 120
 export const isAskedAbove = ({ question, story }: Part, isMain = true) =>
   isMain && story?.hasAudio === true && question !== null && isCalmAndShort(question)
 
-const isCalmAndShort = ({ check, opensAt, text, readAloud }: Turn) =>
-  !check && opensAt === undefined && (text ?? readAloud?.text ?? '').length <= SHORT
+const isCalmAndShort = (question: Turn) =>
+  !question.check && question.opensAt === undefined && (asRead(question).text ?? '').length <= SHORT
 
 /** What was asked, and how it sounded. */
 export function Asked({ question, page: { me, sound }, flow }: Pick<Props, 'page' | 'flow'> & { question: Turn }) {
   const copy = useWords()
-  const { id, hasAudio, text, readAloud, forChild } = question
+  const { id, hasAudio, forChild } = question
   return (
     <>
       <div className="stack tight wide">
         <div className="row">
-          <p className="grow large">{text ?? readAloud?.text ?? copy.listen.spoken}</p>
+          <p className="grow large">{asRead(question).text ?? copy.listen.spoken}</p>
           {hasAudio && (
             <PlayButton
               sound={sound}
@@ -85,6 +86,7 @@ export function Asked({ question, page: { me, sound }, flow }: Pick<Props, 'page
             />
           )}
         </div>
+        <ByAi turn={question} />
         {forChild && <p className="soft">{copy.forChild({ name: forChild.name })}</p>}
         <SoundTrouble sound={sound} what={id} />
       </div>
@@ -211,12 +213,13 @@ function Reply({ reply, isMine, page, flow }: { reply: Turn; isMine: boolean } &
   const { me, sound, members } = page
   const name = nameIn(members, reply.author) ?? copy.somebody
   const what = { kind: 'turn', id: reply.id } as const
+  const { text } = asRead(reply)
   return (
     <div className="stack tight">
       <div className="row">
         <span className="grow">
           <span className="sign">{name}</span>
-          {reply.text !== null && <p className="large">{reply.text}</p>}
+          {text !== null && <p className="large">{text}</p>}
         </span>
         {reply.hasAudio && (
           <PlayButton
@@ -229,6 +232,7 @@ function Reply({ reply, isMine, page, flow }: { reply: Turn; isMine: boolean } &
           />
         )}
       </div>
+      <ByAi turn={reply} />
       <SoundTrouble sound={sound} what={reply.id} />
       <SomethingWrong what={what} by={reply.author} me={me} />
       <CheckNote check={reply.check} what={what} again={() => void flow.open()} />
