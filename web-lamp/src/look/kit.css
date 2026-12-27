@@ -291,3 +291,10 @@ summary {
     min-height: calc(76px + 12px + 4 * 1.15em);
   }
 }
+/* As large as every other box to tick. */
+label.row > input[type='checkbox'] {
+  flex: none;
+  width: 28px;
+  height: 28px;
+  accent-color: var(--night);
+}
