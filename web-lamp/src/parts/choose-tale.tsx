@@ -1,6 +1,6 @@
 import type { Language, PersonId, Tale } from '@anvaya/shared'
 import { nameIn, useKept } from '../../../web/src/flows'
-import { useLanguage } from '../copy'
+import { useLanguage, useWords } from '../copy'
 import { languagesIn } from '../../../web-grey/src/languages'
 import type { AloudProps } from '../screens/aloud'
 import { Choice } from './fields'
@@ -12,7 +12,7 @@ const titleOf = ({ languages }: Tale, wanted: Language) =>
 /** Which tale, in which language, and in whose voice. */
 export function ChooseTale({ page, flow }: AloudProps) {
   const [{ words: copy, tag }] = useLanguage()
-  const { tales, me, doing, isResting } = page
+  const { tales, me } = page
   const [taleId, setTaleId] = useKept<string | null>('aloud.tale', null)
   const [language, setLanguage] = useKept('aloud.language', me.language)
   const [wanted, setWanted] = useKept<PersonId | null>('aloud.voice', null)
@@ -52,16 +52,19 @@ export function ChooseTale({ page, flow }: AloudProps) {
       )}
       {told && <ChooseVoice page={page} voiceOf={voiceOf} choose={setWanted} />}
       {tale && told && (
-        <button
-          className="press"
-          disabled={isResting || doing.is === 'working'}
-          onClick={() => void flow.ask({ taleId: tale.id, language: told.language, voiceOf })}
-          data-step="aloud.ask"
-        >
-          {doing.is === 'working' ? copy.aloud.going : copy.aloud.go}
-        </button>
+        <Ask page={page} ask={() => void flow.ask({ taleId: tale.id, language: told.language, voiceOf })} />
       )}
     </>
+  )
+}
+
+function Ask({ page: { doing, isResting }, ask }: Pick<AloudProps, 'page'> & { ask: () => void }) {
+  const { aloud } = useWords()
+  const isWorking = doing.is === 'working'
+  return (
+    <button className="press" disabled={isResting || isWorking} onClick={ask} data-step="aloud.ask">
+      {isWorking ? aloud.going : aloud.go}
+    </button>
   )
 }
 
