@@ -151,7 +151,11 @@ function rightsIn(
   }
 }
 
-function pageOf(gathering: Gathering, me: Profile, members: Member[]): Omit<GatheringPage, 'sound' | 'doing' | 'titled'> {
+function pageOf(
+  gathering: Gathering,
+  me: Profile,
+  members: Member[],
+): Omit<GatheringPage, 'sound' | 'doing' | 'titled'> {
   const { id: gatheringId, circleId, waitingFor, startedFrom, ledTo } = gathering
   const parts = partsOf(gathering, me.id)
   return {

@@ -39,7 +39,7 @@ it('Arjun sees only what nobody else sees, and shares with two circles at an hou
 
   // From home, with two circles to choose from.
   await arjun.open(`${origin}/`)
-  await arjun.taps('post.open')
+  await arjun.taps('home.share')
   await arjun.sees('post.circle')
   const press = (name: string) =>
     arjun.tab.run(
