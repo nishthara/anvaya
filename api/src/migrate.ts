@@ -17,7 +17,7 @@ export async function migrateLive(settings: Settings, print: (text: string) => v
       await migrate(through(database), migrationsIn(settings), (name) => {
         print(`Ran ${name}`)
       })
-      await refuseSlowLogin(database)
+      await refuseWrongLogin(database)
       print('The database is up to date.')
     } finally {
       await close()
@@ -29,17 +29,29 @@ export async function migrateLive(settings: Settings, print: (text: string) => v
   }
 }
 
-const JIT_OFF = 'alter role anvaya_app set jit = off;'
+/** What the app's login has to have, and the migration that gives it that. */
+const LOGIN = [
+  ['jit', 'off', '0101_answer_at_once.sql'],
+  ['lock_timeout', '5s', '0280_limits_on_waiting.sql'],
+  ['statement_timeout', '20s', '0280_limits_on_waiting.sql'],
+  ['idle_in_transaction_session_timeout', '30s', '0280_limits_on_waiting.sql'],
+] as const
 
-/** The migration can't always change the login, and somebody could change it later. Then stories take seconds to open. */
-async function refuseSlowLogin(database: DatabasePort): Promise<void> {
-  const wrong = await database.query(
-    `select 1 from pg_roles where rolname = 'anvaya_app' and 'jit=off' <> all (coalesce(rolconfig, '{}'))
-      and exists (select from building.migration where name = '0101_answer_at_once.sql')`,
+/**
+ * A migration can't always change the login, and somebody could change it later. Then stories take seconds to open, or
+ * whoever waits for somebody else waits without an end.
+ */
+async function refuseWrongLogin(database: DatabasePort): Promise<void> {
+  const wrong = await database.query<{ sql: string }>(
+    `select format('alter role anvaya_app set %s = %L;', name, value) as sql
+       from pg_roles, unnest($1::text[], $2::text[], $3::text[]) with ordinality as wanted (name, value, file, place)
+      where rolname = 'anvaya_app' and name || '=' || value <> all (coalesce(rolconfig, '{}'))
+        and file in (select migration.name from building.migration) order by place`,
+    [0, 1, 2].map((part) => LOGIN.map((setting) => setting[part])),
   )
   if (wrong.length === 0) return
   throw new MigrationStopped(
-    `The app's login would answer slowly. Run this in Supabase's SQL editor, and then start this again: ${JIT_OFF}`,
+    `The app's login would answer slowly, or wait too long. Run this in Supabase's SQL editor, and then start this again:\n${wrong.map(({ sql }) => sql).join('\n')}`,
   )
 }
 

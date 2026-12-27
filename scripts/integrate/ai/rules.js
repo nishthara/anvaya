@@ -39,44 +39,68 @@ const FORBIDDEN = [
 const IMPORT = /(?:\bfrom|\bimport)\s*(["'])(.*?)\1/g
 
 /**
- * Why these files may not be used, in words the model can work with. `after` is everything it changed so far.
- * @param {{ before: Record<string, string>, after: Record<string, string>, folders: string[], others: string[] }} work
- *   `others` is what else lies in these folders and is no ordinary code: links, pictures.
+ * Why these files may not be used, in words the model can work with.
+ * @param {{
+ *   before: Record<string, string>, after: Record<string, string>, rest?: Record<string, string>, folders: string[],
+ *   joins: string[], others: string[], only?: { files: string[], folders: string[] }, there?: string[],
+ * }} work `after` is what is judged, and `rest` what was judged before. `others` is what else lies in these folders and
+ *   is no ordinary code: links, pictures. `only` is what one question may change, and the folders right in which it may
+ *   add something that isn't `there`. Without it, this is all that goes into the branch.
  */
-export function problemsWith({ before, after, folders, others }) {
+export function problemsWith({ before, after, rest = {}, folders, joins, others, only, there = [] }) {
   const paths = Object.keys(after)
-  const refused = paths.filter((path) => !mayWrite(path, { files: Object.keys(before), folders, others }))
+  const known = [...Object.keys(before), ...there]
+  const around = { files: known, folders, joins, others }
+  const mayTouch = (/** @type {string} */ path) =>
+    !only || only.files.includes(path) || (!there.includes(path) && only.folders.includes(folderOf(path)))
+  const refused = paths.filter((path) => !mayWrite(path, around) || !mayTouch(path))
   if (refused.length > 0) {
-    return refused.map(
-      (path) => `You may not write ${JSON.stringify(path)}. Only .ts and .tsx in ${folders.join(', ')}.`,
-    )
+    const where = only ? [...only.files, ...only.folders.map((folder) => `new files in ${folder}`)] : folders
+    return refused.map((path) => `You may not write ${JSON.stringify(path)}. Only .ts and .tsx: ${where.join(', ')}.`)
   }
+  const taken = paths
+    .filter((path) => !known.includes(path))
+    .flatMap((path) => sameName(path, [...known, ...others, ...paths]))
+  if (taken.length > 0) return taken
   return [
-    ...tooMuch(after),
+    ...tooMuch(after, only ? 'answer' : 'branch'),
     ...paths.flatMap((path) =>
       forbiddenIn(path, after[path] ?? '', (Object.hasOwn(before, path) && before[path]) || ''),
     ),
-    ...lost(before, after),
+    ...lost(before, after, rest),
   ]
 }
 
-/** @param {{ files: string[], folders: string[], others: string[] }} around @param {string} path */
-function mayWrite(path, { files, folders, others }) {
-  if (!PLAIN_PATH.test(path) || NOT_OURS.test(path)) return false
-  if (posix.normalize(path) !== path || !folders.some((folder) => path.startsWith(folder))) return false
+const folderOf = (/** @type {string} */ path) => path.slice(0, path.lastIndexOf('/') + 1)
+
+const CODE_ENDS = /(?:\/index)?\.(?:[cm]?[jt]sx?|json)$/i
+/** As an import names it. Some disks know no capitals. @param {string} path */
+const importedAs = (path) => (CODE_ENDS.test(path) ? path.replace(CODE_ENDS, '').toLowerCase() : null)
+
+/** A new file with the name of another would be imported in its place. @param {string} path @param {string[]} all */
+const sameName = (path, all) =>
+  all
+    .filter((other) => other !== path && importedAs(other) === importedAs(path))
+    .map((other) => `${path} has the name of ${other}, but for its ending. Give it another name.`)
+
+/** @param {{ files: string[], folders: string[], joins: string[], others: string[] }} around @param {string} path */
+function mayWrite(path, { files, folders, joins, others }) {
+  if (!PLAIN_PATH.test(path) || NOT_OURS.test(path) || posix.normalize(path) !== path) return false
+  if (!joins.includes(path) && !folders.some((folder) => path.startsWith(folder))) return false
   return !others.includes(path) && ![...others, ...files].some((other) => path.startsWith(`${other}/`))
 }
 
-/** @param {Record<string, string>} after */
-function tooMuch(after) {
-  const { files, fileLetters, allLetters } = settings.size
+/** @param {Record<string, string>} after @param {'answer' | 'branch'} what */
+function tooMuch(after, what) {
+  const { files, fileLetters, allLetters, branchFiles, branchLetters } = settings.size
+  const [mostFiles, mostLetters] = what === 'answer' ? [files, allLetters] : [branchFiles, branchLetters]
   const all = Object.entries(after)
   const problems = all
     .filter(([, text]) => text.length > fileLetters)
     .map(([path]) => `${path} is too long: ${String(fileLetters)} letters at most.`)
-  if (all.length > files) problems.push(`These are too many files: ${String(files)} at most.`)
-  if (all.reduce((sum, [, text]) => sum + text.length, 0) > allLetters) {
-    problems.push(`This is too much: ${String(allLetters)} letters at most in all files together.`)
+  if (all.length > mostFiles) problems.push(`These are too many files: ${String(mostFiles)} at most.`)
+  if (all.reduce((sum, [, text]) => sum + text.length, 0) > mostLetters) {
+    problems.push(`This is too much: ${String(mostLetters)} letters at most in all files together.`)
   }
   return problems
 }
@@ -102,24 +126,30 @@ function forbiddenIn(path, text, old) {
   return [...wrong, ...cut, ...imports]
 }
 
+/** Of each design, what joins its screens and where they are. */
+const PLACES = Object.entries(settings.designs).map(([name, folders]) => {
+  const joins = Object.entries(settings.joins).find(([id]) => id === name)?.[1] ?? []
+  return /** @type {const} */ ([joins, folders])
+})
+
 /** @type {(path: string, from: string) => boolean} */
 function mayImport(path, from) {
   if (!from.startsWith('.')) return PACKAGES.includes(from)
   const target = posix.join(posix.dirname(path), from)
   return (
     CODE.test(target) ||
-    Object.values(settings.designs)
-      .flat()
-      .some((folder) => target.startsWith(folder) && path.startsWith(folder))
+    PLACES.some(([first, second]) =>
+      [path, target].every((one) => first.includes(one) || second.some((folder) => one.startsWith(folder))),
+    )
   )
 }
 
 /**
  * The looks and the names of the steps are the designer's: they may move, or show only at times, but not go.
- * @type {(before: Record<string, string>, after: Record<string, string>) => string[]}
+ * @type {(before: Record<string, string>, after: Record<string, string>, rest: Record<string, string>) => string[]}
  */
-function lost(before, after) {
-  const files = Object.entries({ ...before, ...after }).filter(([path]) => /\.tsx?$/.test(path))
+function lost(before, after, rest) {
+  const files = Object.entries({ ...before, ...rest, ...after }).filter(([path]) => /\.tsx?$/.test(path))
   const now = files.map(([, text]) => text).join('\n')
   const drawn = Object.keys(after)
     .flatMap((path) => (Object.hasOwn(before, path) && before[path]) || [])

@@ -4,6 +4,9 @@ import { settings } from './settings.js'
 const CODE = /\.(?:tsx?|css)$/
 /** @typedef {Pick<ReturnType<typeof import('./git.js').openRepository>, 'list' | 'read'>} Repository */
 
+/** @param {string} name */
+const joinsOf = (name) => Object.entries(settings.joins).find(([id]) => id === name)?.[1] ?? []
+
 /**
  * A design, as text. What is no plain code is only named.
  * @param {Repository} repository
@@ -14,33 +17,26 @@ const CODE = /\.(?:tsx?|css)$/
 export function findDesign(repository, sha, name) {
   const folders = Object.entries(settings.designs).find(([id]) => id === name)?.[1]
   if (!folders) throw new Said('There is no such design')
-  const all = repository.list(sha, folders)
+  const joins = joinsOf(name)
+  const all = repository.list(sha, [...new Set([...folders, ...joins])])
   const code = all.filter(
     ({ path, isFile, bytes }) => isFile && CODE.test(path) && bytes <= settings.size.promptLetters,
   )
   const files = Object.fromEntries(code.map(({ path }) => [path, repository.read(sha, path)]))
-  return { files, others: all.map(({ path }) => path).filter((path) => !Object.hasOwn(files, path)), folders }
+  return { files, others: all.map(({ path }) => path).filter((path) => !Object.hasOwn(files, path)), folders, joins }
 }
 
 /**
- * What the model reads besides: documents, connecting code, and the requests that are named in it.
+ * All there is to read besides a design, as text: the documents, the flows, the contract and the plain design.
  * @param {Repository} repository
  * @param {string} sha
- * @param {Record<string, string>} design
+ * @returns {Record<string, string>}
  */
-export function findReading(repository, sha, design) {
-  const { documents, code, contract } = settings.reads
-  const texts = (/** @type {string[]} */ paths) =>
-    repository
-      .list(sha, paths)
-      .filter(({ path, isFile }) => isFile && /\.(?:tsx?|md)$/.test(path))
-      .map(({ path }) => ({ path, text: repository.read(sha, path) }))
-  const reading = [...texts(documents), ...texts(code)]
-  const named = [...reading.map(({ text }) => text), ...Object.values(design)].join('\n')
-  const requests = texts([contract])
-    .map(({ path, text }) => ({ path, text: requestsIn(text, named) }))
-    .filter(({ text }) => text !== '')
-  return [...reading, ...requests]
+export function findReading(repository, sha) {
+  const { documents, guide, code, joining, around, flows, example, contract } = settings.reads
+  const paths = [...documents, guide, ...code, ...joining.code, joining.folder, ...around, flows, example, contract]
+  const files = repository.list(sha, paths).filter(({ path, isFile }) => isFile && /\.(?:tsx?|md)$/.test(path))
+  return Object.fromEntries(files.map(({ path }) => [path, repository.read(sha, path)]))
 }
 
 /** The requests of a contract file that the code asks for, with what is said above them. @type {(text: string, named: string) => string} */

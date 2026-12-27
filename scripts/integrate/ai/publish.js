@@ -8,9 +8,12 @@ import { findDesign } from './design.js'
 import { remarksLeft, stateAfter, triedIn } from './files.js'
 import { openRepository } from './git.js'
 import { askNow } from './now.js'
+import { leftOf } from './progress.js'
+import { recordOfScreens } from './record.js'
 import { problemsWith } from './rules.js'
 import { settings } from './settings.js'
 import { paidSoFar } from './turns.js'
+import { endOf, planOf } from './work.js'
 /** @import { State } from './round.js' */
 
 // Knows neither the key nor anything it would have to run. It never writes to the branch of the pull request.
@@ -24,29 +27,40 @@ function prepare(last) {
   repository.fetch(setting('MAIN'), head)
   const together = repository.together(setting('MAIN'), head)
   if (together === null) throw new Said('It can’t be put together with main any more')
-  const { files, folders, others } = findDesign(repository, together, setting('DESIGN'))
+  const design = findDesign(repository, together, setting('DESIGN'))
+  const { files, folders, joins, others } = design
+  const plan = planOf(repository, { main: setting('MAIN'), together, design })
   const now = { state: last, tried: last.usable ? triedIn(last, files, plays[last.round - 1] ?? '') : null }
   const best = bestRound([...last.before, now])
-  if (!best) return { best, repository, commit: null, why: '' }
-
-  const { changes } = best.state
+  if (!best) {
+    const progress = { screens: last.screens, left: leftOf(plan.parts, last.screens), empty: plan.empty }
+    return { best, repository, commit: null, why: '', progress }
+  }
+  const { changes, screens, refused, left } = endOf(best, last, { design, plan })
+  const progress = { screens, left, refused, empty: plan.empty }
+  if (Object.keys(changes).length === 0) {
+    return { best, repository, commit: null, why: 'Nothing that the model wrote could stay.', progress }
+  }
   // The rules are asked again, because the files came through a run that played the pull request.
-  const wrong = problemsWith({ before: files, after: changes, folders, others })
-  if (wrong.length > 0) return { best, repository, commit: null, why: 'Our rules refused what the model wrote.' }
-  const message = `Connect the screens of #${String(number)} to the backend\n\nWritten by a model and played in rehearsal. The owners decide what comes of it.\n`
+  const wrong = problemsWith({ before: files, after: changes, folders, joins, others })
+  if (wrong.length > 0)
+    return { best, repository, commit: null, why: 'Our rules refused what the model wrote.', progress }
+  const message = `Connect the screens of #${String(number)} to the backend\n\nWritten by a model and played in rehearsal. The owners decide what comes of it.\n\n${recordOfScreens(screens, left)}\n`
   // On top of the designer's own commit, with nothing of main in it.
-  return { best, repository, commit: repository.commit(repository.change(head, changes), head, message), why: '' }
+  const commit = repository.commit(repository.change(head, changes), head, message)
+  return { best, repository, commit, why: '', progress }
 }
 
 /** @param {State} last */
 async function publish(last) {
-  const { best, repository, commit, why } = prepare(last)
-  if (commit === null) return { pushed: null, best: null, why }
+  const { best, repository, commit, why, progress } = prepare(last)
+  if (commit === null) return { pushed: null, best: null, why, progress }
   const place = await placeFor(number)
   if (place === null) {
     return {
       pushed: null,
       best,
+      progress,
       why: `${KEPT} All branches called integrated/${String(number)} hold work of somebody.`,
     }
   }
@@ -57,9 +71,9 @@ async function publish(last) {
     repository.push(commit, place, setting('GITHUB_TOKEN'))
   } catch {
     process.exitCode = 1
-    return { pushed: null, best, why: `${KEPT} GitHub didn’t take the branch ${place.name}.` }
+    return { pushed: null, best, progress, why: `${KEPT} GitHub didn’t take the branch ${place.name}.` }
   }
-  return { pushed: { commit, branch: place.name }, best, why: '' }
+  return { pushed: { commit, branch: place.name, spared: place.spared }, best, progress, why: '' }
 }
 
 async function tell() {
