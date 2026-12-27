@@ -6,6 +6,8 @@ body {
   font-size: 1.25rem;
 }
 .small,
+.who,
+.when,
 .card.help > p {
   font-size: 1.125rem;
 }
@@ -13,6 +15,8 @@ h1,
 .childs h1 {
   font: 400 clamp(2.1rem, 11.5vw, 3.2rem) / 1.12 var(--loud);
   letter-spacing: 0;
+  /* An English name in a Tamil title has only one weight, and isn't smeared into a bolder one. */
+  font-synthesis: none;
 }
 html:not(:lang(en)) h1 {
   font-size: 2rem;
@@ -157,7 +161,18 @@ h2 {
   border-top: 0;
 }
 .bar a {
-  font: 500 1.125rem/1.2 var(--sign);
+  /* Not wider than its place, because a word broken in the middle is harder to read than a smaller one. */
+  font: 500 min(1.125rem, 6vw) / 1.2 var(--sign);
+  overflow-wrap: normal;
+}
+html:not(:lang(en)) .bar a {
+  font-size: min(0.9375rem, 4.3vw);
+}
+.page.with-bar {
+  padding-bottom: max(124px, 5.6rem);
+}
+.page.with-bar.keeps-shape {
+  padding-bottom: max(168px, 8.4rem);
 }
 .bar .ask {
   color: var(--night);
@@ -176,6 +191,10 @@ h2 {
 }
 .tick-box {
   border: 3px solid var(--edge);
+}
+.field::placeholder {
+  color: var(--soft);
+  opacity: 1;
 }
 select.field {
   background-image: url('/arrow.svg');

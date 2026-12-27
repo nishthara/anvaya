@@ -34,6 +34,7 @@ body:has(.landscape) {
   height: clamp(110px, 100svh - 606px, var(--moon-high));
 }
 .stage > .shout {
+  font-synthesis: none;
   margin-top: 8px;
   font: 400 clamp(2.4rem, 13vw, 4rem) / 1.08 var(--loud);
   text-wrap: balance;
