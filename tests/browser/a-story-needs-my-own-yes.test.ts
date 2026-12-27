@@ -7,6 +7,19 @@ import { playsWithTwoPhones } from './support/two-phones'
 
 const played = playsWithTwoPhones('my-own-yes')
 
+/** Whoever taps before the page has heard what was read already gets the one choice there is first. So they take it. */
+async function hasItRead(phone: ReturnType<typeof played>['arjun'], ends: string): Promise<void> {
+  await phone.taps('story.read')
+  const next = () =>
+    phone.tab.run(`(() => {
+      if (document.querySelector('[data-step="${ends}"]')) return 'ended'
+      return document.querySelector('[data-step="story.read-standard"]:enabled') ? 'choice' : 'waiting'
+    })()`)
+  await expect.poll(next, { timeout: 10_000 }).not.toBe('waiting')
+  if ((await next()) === 'choice') await phone.taps('story.read-standard')
+  await phone.sees(ends)
+}
+
 it('tells only Paati that her story needs her yes to AI, and Arjun nothing about it', async () => {
   const all = played()
   const { origin, arjun, other: paati, told } = all
@@ -17,15 +30,13 @@ it('tells only Paati that her story needs her yes to AI, and Arjun nothing about
   const story = `${origin}/threads/${thread.id}`
 
   await arjun.open(story)
-  await arjun.taps('story.read')
-  await arjun.sees('story.trouble')
+  await hasItRead(arjun, 'story.trouble')
   expect(await arjun.says('story.trouble')).toBe("This story can't be read aloud.")
   expect(await arjun.isThere('story.say-yes')).toBe(false)
   await told('Arjun', 'only reads that it can’t be read aloud')
 
   await paati.open(story)
-  await paati.taps('story.read')
-  await paati.sees('story.say-yes')
+  await hasItRead(paati, 'story.say-yes')
   expect(await paati.says('story.trouble')).toBe('To have this read aloud, say yes to AI first.')
   await told('Kamala', 'reads that her own yes is missing')
   await fitsLargeLetters(paati)
@@ -37,6 +48,5 @@ it('tells only Paati that her story needs her yes to AI, and Arjun nothing about
   expect(await readingsIn(call, circle)).toEqual([])
 
   await paati.open(story)
-  await paati.taps('story.read')
-  await paati.sees('aloud.play')
+  await hasItRead(paati, 'aloud.play')
 }, 90_000)
