@@ -161,3 +161,25 @@
 .yes-or-no .chip {
   text-align: center;
 }
+/* Not at the very edge when it is brought into sight. */
+.to-tap {
+  scroll-margin-block: 12px;
+}
+.steps-back {
+  padding-bottom: 12px;
+}
+.for-elders .steps-back .round {
+  width: 88px;
+  height: 88px;
+  margin-block: 14px 6px;
+}
+.steps-back .round svg {
+  width: 48px;
+  height: 48px;
+}
+.with-icon {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+}

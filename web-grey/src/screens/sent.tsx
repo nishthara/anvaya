@@ -25,7 +25,7 @@ export function SentScreen({ state, flow }: { state: Sent; flow: Flow }) {
       {reach === 'link' && <PassOn state={state} />}
       {reach === 'joined' && !isWaiting && <p className="soft">{copy.sent.joined}</p>}
       {reach === 'must_join' && <Invite state={state} flow={flow} />}
-      <Link to="/" className="plain">
+      <Link to="/" className="plain" data-step="go.home">
         {copy.sent.done}
       </Link>
     </Page>
@@ -83,7 +83,7 @@ export function StoppedScreen({ how }: { how: Stopped }) {
   return (
     <Page title={copy.mine.gone.title}>
       <StoppedNote how={how} />
-      <Link to="/" className="big end">
+      <Link to="/" className="big end" data-step="go.home">
         {copy.sent.done}
       </Link>
     </Page>

@@ -7421,6 +7421,10 @@
                   "properties": {
                     "isThere": {
                       "type": "boolean"
+                    },
+                    "needsYes": {
+                      "type": "boolean",
+                      "const": true
                     }
                   },
                   "required": [
@@ -7537,6 +7541,9 @@
                           "circleName"
                         ]
                       }
+                    },
+                    "for": {
+                      "$ref": "#/components/schemas/HelperFor"
                     },
                     "pending": {
                       "anyOf": [
@@ -19757,6 +19764,37 @@
         "format": "uuid",
         "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
       },
+      "HelperFor": {
+        "type": "object",
+        "properties": {
+          "kind": {
+            "type": "string",
+            "enum": [
+              "question",
+              "letter"
+            ]
+          },
+          "personId": {
+            "$ref": "#/components/schemas/PersonId"
+          },
+          "name": {
+            "$ref": "#/components/schemas/StoryTitle"
+          },
+          "circleId": {
+            "$ref": "#/components/schemas/CircleId"
+          },
+          "circleName": {
+            "$ref": "#/components/schemas/StoryTitle"
+          }
+        },
+        "required": [
+          "kind",
+          "personId",
+          "name",
+          "circleId",
+          "circleName"
+        ]
+      },
       "HelperItem": {
         "oneOf": [
           {
@@ -19862,6 +19900,9 @@
                 "circleName"
               ]
             }
+          },
+          "for": {
+            "$ref": "#/components/schemas/HelperFor"
           },
           "pending": {
             "anyOf": [

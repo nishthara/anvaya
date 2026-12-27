@@ -1,7 +1,8 @@
 import { useCallback, useEffect, useState } from 'react'
 import type { ReactNode } from 'react'
-import { useLanguage } from '../copy'
+import { useLanguage, useWords } from '../copy'
 import type { Sounds } from './files'
+import { Page } from './page'
 
 /** Whether a file has been made ready says nothing about what somebody changed. Its place is as high before it is. */
 const asSeen = (what: unknown) => JSON.stringify(what, (key, value: unknown) => (key === 'status' ? undefined : value))
@@ -25,6 +26,8 @@ function useHeight() {
 export interface Held {
   /** What they were looking at isn't like that any more, and they haven't asked for the new one yet. */
   hasChanged: boolean
+  /** Then the old title may not stay either. */
+  hasNewTitle: boolean
   show: () => void
 }
 
@@ -32,35 +35,44 @@ export interface Held {
  * Somebody else may change what is open here. The old one goes at once, and its place stays as it was, so that nothing
  * moves under a finger. The new one may need more room, so it waits for a tap.
  */
-export function useHeld(what: unknown, isMine: boolean, [, { quiet }]: Sounds): Held {
-  const now = asSeen(what)
+export function useHeld(title: string, what: unknown, isMine: boolean, [, { quiet }]: Sounds): Held {
+  const now = { title, what: asSeen(what) }
   const [shown, setShown] = useState(now)
-  const hasChanged = !isMine && now !== shown
+  const hasNewTitle = !isMine && now.title !== shown.title
+  const hasChanged = hasNewTitle || (!isMine && now.what !== shown.what)
   // The button that stops a voice goes as well.
   useEffect(() => {
     if (hasChanged) quiet()
   }, [hasChanged, quiet])
   return {
-    hasChanged,
+    ...{ hasChanged, hasNewTitle },
     show: () => {
       setShown(now)
     },
   }
 }
 
-export function HeldTitle({ held: { hasChanged }, children }: { held: Held; children: string }) {
-  const [{ words, langs }] = useLanguage()
+interface HeldPageProps {
+  held: Held
+  title: string
+  back: string
+  children: ReactNode
+}
+/** With a new title its place is empty: how high that one is nobody knows yet. The button below says what happened. */
+export function HeldPage({ held: { hasNewTitle }, title, back, children }: HeldPageProps) {
+  const copy = useWords()
   const [box, height] = useHeight()
-  if (!hasChanged)
-    return (
-      <span className="held-title" ref={box}>
-        {children}
-      </span>
-    )
-  return (
-    <span className="held-title" style={{ height }} role="status" lang={langs.thing.hasChanged}>
-      {words.thing.hasChanged}
+  const heading = hasNewTitle ? (
+    <span key="held" className="held-title" style={{ height }} />
+  ) : (
+    <span key="shown" className="held-title" ref={box}>
+      {title}
     </span>
+  )
+  return (
+    <Page title={hasNewTitle ? copy.thing.hasChanged : title} heading={heading} back={back}>
+      {children}
+    </Page>
   )
 }
 
@@ -75,9 +87,11 @@ export function HeldWhile({ held: { hasChanged, show }, children }: { held: Held
     )
   return (
     <div className="held" style={{ height }}>
-      <button className="big quiet" onClick={show} lang={langs.thing.showIt} data-step="thing.show-it">
-        {words.thing.showIt}
-      </button>
+      <div className="stays-in-sight" role="status">
+        <button className="big quiet" onClick={show} lang={langs.thing.hasChanged} data-step="thing.show-it">
+          {words.thing.hasChanged}
+        </button>
+      </div>
     </div>
   )
 }
