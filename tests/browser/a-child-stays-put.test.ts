@@ -1,10 +1,11 @@
 import { expect, it, vi } from 'vitest'
 import { linkTokenIn } from '../support/browser'
 import { createChild } from '../support/children'
-import { addMember } from '../support/circles'
+import { setRole } from '../support/circles'
 import { joins } from '../support/invitations'
 import { allowChild, askParent, becomeParent } from '../support/parents'
 import { must } from '../support/people'
+import { createPost } from '../support/timelines'
 import { signsInWith } from './support/family'
 import { movesIn, watchesMoves } from './support/moves'
 import { paatiAtHome } from './support/paati'
@@ -23,6 +24,7 @@ it("nothing on a child's page moves when somebody else answers, comes, or gives 
   const { origin, local, arjun, told } = play
   const { arjun: call, paati, circle, her } = await paatiAtHome(play)
   const child = must(await createChild(call, circle))
+  must(await setRole(call, circle, her.id, 'core'))
   must(await allowChild(call, child.id, circle))
   must(await askParent(call, child.id, her))
   await signsInWith(arjun, origin, 'arjun@example.com', 'murukku-1996')
@@ -46,28 +48,40 @@ it("nothing on a child's page moves when somebody else answers, comes, or gives 
   expect(await movesIn(arjun.tab)).toEqual([])
 
   // His other phone.
-  const tablet = local.browser()
-  must(await tablet('signIn', { email: 'arjun@example.com', password: 'murukku-1996' }))
-  must(await tablet('openChildView', { childId: child.id }))
+  const handsOver = async () => {
+    const other = local.browser()
+    must(await other('signIn', { email: 'arjun@example.com', password: 'murukku-1996' }))
+    must(await other('openChildView', { childId: child.id }))
+  }
+  await handsOver()
   await arjun.sees('child.phones')
   await told('Arjun', 'learns that his other phone is with the child')
   expect((await steps()).at(-1)).toBe('child.phones')
 
-  const { id: personId } = must(
-    await addMember(call, circle, { name: 'Suresh', callName: 'Suresh', language: 'en-IN' }),
-  )
-  const who = { kind: 'already_here' as const, personId }
-  const { linkUrl } = must(await call('invite', { circleId: circle.id, who }))
+  // Whoever Paati invites is new to Arjun.
+  const who = { kind: 'new' as const, name: 'Suresh', callName: 'Suresh', language: 'en-IN' as const }
+  const { linkUrl } = must(await paati('invite', { circleId: circle.id, who }))
   const suresh = { email: 'suresh@example.com', password: 'jasmine-1971' }
   must(await joins(local.browser(), linkTokenIn(linkUrl ?? ''), suresh))
+  // Only once something rings does an open page look again.
+  must(await createPost(paati, { circleIds: [circle.id], text: 'Suresh is here' }))
   await arjun.sees('child.not-shown')
   expect((await steps()).slice(-2)).toEqual(['child.phones', 'child.not-shown'])
   await told('Arjun', 'learns who is new and does not see the child yet')
-  must(await call('changeRelationship', { circleId: circle.id, personId, isThem: true }))
   await arjun.sees('child.let-see')
   // It ends elsewhere, and the yes below stays where it is.
   must(await call('endChildViews', { childId: child.id }))
   await expect.poll(() => arjun.isThere('child.phones'), SOON).toBe(false)
   await told('Arjun', 'has the other phone back')
   expect(await movesIn(arjun.tab)).toEqual([])
+
+  // He ends it himself. A quick second tap must not land on that yes.
+  await handsOver()
+  await arjun.sees('child.end-view')
+  const yes = () =>
+    arjun.tab.run(`document.querySelector('[data-step="child.let-see"]').getBoundingClientRect().top + scrollY`)
+  const before = await yes()
+  await arjun.taps('child.end-view')
+  await arjun.sees('child.view-ended')
+  expect(await yes()).toBe(before)
 }, 180_000)
