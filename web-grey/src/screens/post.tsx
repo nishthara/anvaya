@@ -110,6 +110,7 @@ function isInIt(way: Way, { recorder, words, files }: Writing): boolean {
 
 function Panel({ way, state, flow }: Props & { way: Way }) {
   const copy = useWords()
+  const [shapes, setShapes] = useState<Record<string, number>>({})
   if (way === 'write') return <Words way={way} state={state} flow={flow} />
   const files = state.files.filter((one) => isOn(way, one))
   // What AI makes of it has to stand beside where it comes from. The field and the paper are there from when they ask for
@@ -120,10 +121,18 @@ function Panel({ way, state, flow }: Props & { way: Way }) {
       {way === 'say' ? (
         <Talk {...state} part="post" idle={copy.post.idle} flow={flow} />
       ) : (
-        <Picker kind={way} files={files} add={flow.add} remove={flow.remove} />
+        <Picker
+          kind={way}
+          files={files}
+          add={flow.add}
+          remove={flow.remove}
+          hasShape={(key, shape) => {
+            setShapes((all) => ({ ...all, [key]: shape }))
+          }}
+        />
       )}
       {way !== 'picture' && isInIt(way, state) && <ReadForMe reading={state.reading} way={way} flow={flow} />}
-      {hasWords && way === 'page' && <WholePages files={files} />}
+      {hasWords && way === 'page' && <WholePages files={files} shapes={shapes} />}
       {hasWords && <Words way={way} state={state} flow={flow} />}
     </>
   )

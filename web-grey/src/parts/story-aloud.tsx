@@ -203,6 +203,11 @@ function Choice({ hasStandard, hasOwn, isOff, is, ask }: ChoiceProps) {
   const look = `big quiet ${is === 'busy' ? 'in-a-moment' : ''}`
   return (
     <>
+      {is === 'busy' && (
+        <p role="status" className="unseen">
+          {copy.aloud.going}
+        </p>
+      )}
       {is === 'never' && (
         <div className="where-a-button-was">
           <Trouble why="not_this_one" />
