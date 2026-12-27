@@ -1,7 +1,8 @@
 import type { Circle } from '@anvaya/shared'
 import { beforeEach, expect, it } from 'vitest'
 import type { Call } from '../../web/src/api/client'
-import { relativeIn } from '../support/circles'
+import { circlesInOrder } from '../../web/src/flows/home'
+import { relativeIn, startAlone } from '../support/circles'
 import type { Someone } from '../support/circles'
 import { circlesOf } from '../support/circles-at-home'
 import { circleTimelineOf, letterWorld, twoWriters, writeTo } from '../support/letters'
@@ -39,6 +40,28 @@ it('every order and every day answers the same to somebody else in the circle', 
   must(await writeTo(arjun.call, family, meera, 'Only for you'))
   await world.settle()
   expect([await answers(), await all(kavya.call)]).toEqual([before, home])
+})
+
+it('the circles of somebody else keep their times and their order at home', async () => {
+  const cousins = must(await startAlone(kavya.call, 'Cousins'))
+  const theirs = async () => {
+    const circles = await circlesOf(kavya.call)
+    return [circles, circlesInOrder(circles).map(({ name }) => name)]
+  }
+  await writes(arjun.call, 'One', [family])
+  world.clock.pass({ hours: 1 })
+  await writes(kavya.call, 'Two', [cousins])
+  await world.settle()
+  const before = await theirs()
+  expect(before[1]).toEqual(['Cousins', 'Raman family'])
+  world.clock.pass({ hours: 1 })
+  must(await writeTo(arjun.call, family, meera, 'Only for you'))
+  expect(await theirs()).toEqual(before)
+  world.clock.pass({ days: 5 })
+  await world.settle()
+  expect(await theirs()).toEqual(before)
+  // Its two do have it, so the comparison is about something.
+  for (const { call } of [arjun, meera]) expect((await circleTimelineOf(call, family)).items[0]?.kind).toBe('letter')
 })
 
 it('a place on the page of its reader is none for anybody else', async () => {

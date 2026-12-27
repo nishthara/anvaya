@@ -53,16 +53,17 @@ it('doesn’t say that it is done after "not now" on their other phone', async (
   flow.close()
 })
 
-it.each([true, false])(
-  'doesn’t say that it is done when they left and came back (looked meanwhile: %s)',
-  async (looks) => {
-    must(await send(on.meera.call, 'removeMember', { circleId: on.cousins.id, personId: ravi.id }))
-    if (looks) await flow.open()
-    const who = { kind: 'new', name: 'Ravi', callName: 'Ravi', language: 'ta-IN' }
-    const again = must(await send<{ linkUrl: string }>(on.meera.call, 'invite', { circleId: on.cousins.id, who }))
-    must(await accepts(ravi.call, again.linkUrl.split('#')[1] ?? ''))
-    await flow.open()
-    expect([await sees(), saysDone()]).toEqual([false, false])
-    flow.close()
-  },
-)
+async function leavesAndComesBack(looksMeanwhile: boolean) {
+  must(await send(on.meera.call, 'removeMember', { circleId: on.cousins.id, personId: ravi.id }))
+  if (looksMeanwhile) await flow.open()
+  const who = { kind: 'new', name: 'Ravi', callName: 'Ravi', language: 'ta-IN' }
+  const again = must(await send<{ linkUrl: string }>(on.meera.call, 'invite', { circleId: on.cousins.id, who }))
+  must(await accepts(ravi.call, again.linkUrl.split('#')[1] ?? ''))
+  await flow.open()
+  expect([await sees(), saysDone()]).toEqual([false, false])
+  flow.close()
+}
+
+it('doesn’t say that it is done when they left and came back', () => leavesAndComesBack(false))
+
+it('doesn’t say so either to somebody who looked while they were gone', () => leavesAndComesBack(true))
