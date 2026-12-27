@@ -1,9 +1,11 @@
 import type { CircleAtHome, PersonId } from '@anvaya/shared'
+import { useState } from 'react'
 import { circlesInOrder, useHome } from '../../../web/src/flows'
 import { useWords } from '../copy'
 import { Ball } from '../parts/ball'
 import { NotNow, Page } from '../parts/page'
-import { Link } from '../router'
+import { StartCircle } from '../parts/start-circle'
+import { goTo, Link } from '../router'
 
 type Flow = ReturnType<typeof useHome>[1]
 
@@ -21,7 +23,38 @@ export function CirclesScreen() {
           <OneCircle key={circle.id} circle={circle} me={me.id} flow={flow} isBusy={pinning.is === 'working'} />
         ))}
       </ul>
+      <Another again={() => void flow.open()} />
     </Page>
+  )
+}
+
+/** Home starts only the first one. */
+function Another({ again }: { again: () => void }) {
+  const copy = useWords()
+  const [isOpen, setIsOpen] = useState(false)
+  if (!isOpen) {
+    return (
+      <button
+        className="big quiet"
+        onClick={() => {
+          setIsOpen(true)
+        }}
+        data-step="circles.start-another"
+      >
+        {copy.circles.another}
+      </button>
+    )
+  }
+  return (
+    <StartCircle
+      done={({ id }) => {
+        goTo(`/circles/${id}`)
+      }}
+      seeCircles={() => {
+        setIsOpen(false)
+        again()
+      }}
+    />
   )
 }
 
@@ -38,7 +71,7 @@ function OneCircle({ circle, me, flow, isBusy }: One) {
   const { pin, pinned, pinIt, pinnedIt } = copy.circles
   return (
     <li className="row">
-      <Link to={`/circles/${circle.id}`} className="row grow">
+      <Link to={`/circles/${circle.id}`} className="row grow" data-step="circles.circle">
         <Ball circle={circle} me={me} hasNews={false} />
         <span className="grow">
           <b>{circle.name}</b>
