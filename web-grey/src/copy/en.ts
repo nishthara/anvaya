@@ -28,6 +28,7 @@ import { me } from './me'
 import { post } from './post'
 import { shelf } from './shelf'
 import { view } from './view'
+import { talking } from './talking'
 import { time } from './time'
 import { together } from './together'
 
@@ -48,6 +49,7 @@ export const en = withSameWords({
   ...post,
   ...shelf,
   ...view,
+  ...talking,
   ...time,
   ...together,
   /** For the globe. Each language has its own name beside this. */

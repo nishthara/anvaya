@@ -9,7 +9,7 @@ type HelperHandlers = Pick<Handlers, 'seeHelper' | 'startHelper' | 'tellHelper' 
 /** The only ways to the voice helper. Whoever may not have one is stopped in `talkerIn` and `seeHelper`. */
 export function createHelperHandlers(helper: Helper): HelperHandlers {
   return {
-    seeHelper: async (_input, { caller }) => ({ isThere: await helper.isThereFor(caller.personId) }),
+    seeHelper: (_input, { caller }) => helper.isThereFor(caller.personId),
     startHelper: async (_input, context) => orRefused(await helper.start(talkerIn(context))),
     tellHelper: async (input, context) => orRefused(await helper.tell(talkerIn(context), input)),
     endHelper: async ({ conversationId }, context) => {

@@ -9,6 +9,7 @@ import { CameLater } from '../parts/came-later'
 import { NotNow, Page } from '../parts/page'
 import { SomebodyNew } from '../parts/somebody-new'
 import { ParentRequestsOf, useRequests } from '../parts/parent-requests'
+import { ToTalking } from '../parts/to-talking'
 import { StartCircle } from '../parts/start-circle'
 import { useWhose, WhoseQuestions } from '../parts/whose-question'
 import { onRing, placeOn } from '../ring'
@@ -40,6 +41,7 @@ export function HomeScreen() {
       {circles.length > 0 && <Ring {...state.data} />}
       <Envelopes envelopes={state.data.envelopes} circles={circles} />
       {state.data.sentOnTheWay > 0 && <ToLetters />}
+      <ToTalking />
       <CameLater whose={whose} requests={requests} />
     </Page>
   )

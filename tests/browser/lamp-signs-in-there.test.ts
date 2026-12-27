@@ -20,6 +20,8 @@ const isInSight = `(() => {
   return [2, height - 2].every((down) => name.contains(document.elementFromPoint(left + 8, top + down)))
 })()`
 
+const isReady = `!document.querySelector('[data-step="somebody-new.card"] button').disabled`
+
 /** How the first answer is marked for a keyboard, and what it lies on. */
 const lineOfTheFirst = `(() => {
   const button = document.querySelector('[data-step="somebody-new.card"] button')
@@ -58,6 +60,8 @@ it('Whoever’s sign-in ran out is asked about somebody new once they signed in 
   await arjun.sees('somebody-new.card')
   await expect.poll(() => arjun.tab.run(isInSight)).toBe(true)
   // With a keyboard they see where they are, also where the page is light.
+  // Its answers are off until the card has looked for itself, and nothing that is off can be reached.
+  await expect.poll(() => arjun.tab.run(isReady), { timeout: 10_000 }).toBe(true)
   const [style, line, paper] = (await arjun.tab.run(lineOfTheFirst)) as [string, string, string]
   expect(style).toBe('solid')
   expect(line).not.toBe(paper)

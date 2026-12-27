@@ -126,7 +126,7 @@ function Told(props: ToldProps) {
       </section>
       <PutIntoAMemory what={{ kind: 'turn', id: story.id }} />
       <Show story={story} part={part} page={page} name={name} />
-      <StoryAloud part={part} page={page} aloud={aloud} />
+      <StoryAloud key={`aloud ${story.id}`} part={part} page={page} aloud={aloud} />
       <BesideStory key={story.id} story={story} page={page} name={name} isOut={isOut} />
       <CheckNote
         check={story.check}
