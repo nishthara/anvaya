@@ -27,8 +27,6 @@ export interface CirclePage extends TimelineShown, Found {
   tagOff: TagOff | null
   /** What they changed last with `callThem` or `correct`, and how it went. */
   named: Named | null
-  /** They run it, so offer `useDeleteCircle`. */
-  mayDelete: boolean
 }
 
 export interface CircleFlow extends Flow<PageState<CirclePage>>, Pick<Naming, 'callThem' | 'correct'> {
@@ -67,10 +65,8 @@ export function createCircle({ call, circleId, everyMs }: CircleNeeds): CircleFl
   const state = madeOf([page, finding, tagOff, naming], (): PageState<CirclePage> => {
     const now = page.now()
     if (now.show !== 'ready') return now
-    const { me, circle } = now.data
-    const mayDelete = circle.members.some(({ id, role }) => id === me.id && role === 'core')
     const said = { tagOff: tagOff.now(), named: naming.now() }
-    return { show: 'ready', data: { ...now.data, ...finding.now(), ...said, mayDelete } }
+    return { show: 'ready', data: { ...now.data, ...finding.now(), ...said } }
   })
 
   async function takeOffTag(personId: PersonId): Promise<boolean> {

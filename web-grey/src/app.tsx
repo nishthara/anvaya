@@ -113,7 +113,7 @@ function Place() {
   }
   if (pathname === '/post') {
     const from = { circleId: given('circle'), childId: given('child'), personId: given('person') }
-    return <PostScreen key={address} {...from} />
+    return <PostScreen key={address} {...from} onlyMe={given('only') === 'me'} />
   }
   if (pathname === '/report') return <ReportScreen key={address} asked={searchParams} />
   return <OneOf pathname={pathname} asked={searchParams} />
