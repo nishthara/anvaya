@@ -1,3 +1,12 @@
+/* A word that is longer than a line goes on in the next one. */
+.page {
+  overflow-wrap: break-word;
+}
+.big,
+.option {
+  overflow-wrap: anywhere;
+}
+
 /* ASK AND SHARE. Words that are longer in another language, or in large letters, get a line of their own. */
 .ways {
   grid-template-columns: repeat(auto-fit, minmax(min(100%, 7.4rem), 1fr));
@@ -21,4 +30,70 @@ html:not(:lang(en)) .ways.four {
 }
 .lines .row > .grow {
   flex: 1 1 7.5rem;
+}
+
+/* A CHILD'S SHELF: a child in the moon, and below it large fields, one for each story. */
+.in-small-hands {
+  display: flex;
+  flex-direction: column;
+  max-width: 460px;
+  min-height: 100dvh;
+  margin: 0 auto;
+}
+.in-small-hands > .page {
+  flex: 1;
+  width: 100%;
+  min-height: 0;
+}
+/* Only there. On the other pages a child has the show, or a grown-up has the phone. */
+.in-small-hands > .lit {
+  display: none;
+}
+.in-small-hands:has(.book) > .lit {
+  display: block;
+  /* The first story is in sight below it, also on a short phone. */
+  height: clamp(130px, 100svh - 470px, var(--moon-high));
+  padding-top: 16px;
+}
+.in-small-hands:has(.book) .childs > h1 {
+  --field: var(--night);
+  padding-top: 14px;
+}
+.childs > .book {
+  gap: 20px;
+  min-height: 176px;
+  margin-top: -22px;
+}
+.childs > h1 + .book {
+  margin-top: 0;
+}
+.childs > .book:nth-of-type(even) {
+  --field: var(--ember);
+  background: var(--ember);
+}
+.childs > .book:nth-of-type(3n) {
+  --field: var(--raised);
+  background: var(--raised);
+}
+.book b {
+  font: 800 min(2rem, 13vw) / 1.2 var(--loud);
+  /* The big letters have one weight only, and those of the other languages have this one. */
+  font-synthesis: none;
+}
+/* With large letters the title goes below the light, and keeps its words whole. */
+.childs > .book {
+  flex-wrap: wrap;
+}
+.childs > .book > span {
+  flex: 1 1 9rem;
+  min-width: 0;
+}
+/* A light to press, as wherever a voice is. */
+.childs > .book > svg {
+  width: 88px;
+  height: 88px;
+  padding: 20px;
+  border: 3px solid var(--edge);
+  border-radius: 50%;
+  background: var(--moon);
 }
