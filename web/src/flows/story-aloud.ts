@@ -43,16 +43,38 @@ export interface ReadableStory {
   isMine: boolean
 }
 
-/** Null when there is nothing to offer: no words, not open yet, or its teller isn't in the circle any more. */
-export function readableOf(
-  { story, words }: { story: Turn | null; words: Words },
-  members: Member[],
-  me: PersonId,
-): ReadableStory | null {
+/**
+ * `coming`: a recording whose words are still being written down, so keep a place for the button. `never`: it has no
+ * words. Then offer nothing, unless they saw the button while the words were still coming.
+ */
+export type SoonReadable = { is: 'ready'; story: ReadableStory } | { is: 'coming' } | { is: 'never' }
+
+interface Told {
+  story: Turn | null
+  words: Words
+}
+
+function wordsAre({ text }: Turn, words: Words): SoonReadable['is'] {
+  if (text !== null) return text.trim() === '' ? 'never' : 'ready'
+  if (words.is === 'waiting') return 'coming'
+  return words.is === 'ready' && words.lines.length > 0 ? 'ready' : 'never'
+}
+
+/** Null when there is nothing to say of it: not open yet, or its teller isn't in the circle any more. */
+export function soonReadableOf({ story, words }: Told, members: Member[], me: PersonId): SoonReadable | null {
   if (!story || (story.check && story.check.status !== 'fine')) return null
-  const hasWords = story.text !== null ? story.text.trim() !== '' : words.is === 'ready' && words.lines.length > 0
   const teller = members.find(({ id }) => id === story.author.personId)
-  return hasWords && teller ? { turnId: story.id, language: teller.language, isMine: teller.id === me } : null
+  if (!teller) return null
+  const is = wordsAre(story, words)
+  return is === 'ready'
+    ? { is, story: { turnId: story.id, language: teller.language, isMine: teller.id === me } }
+    : { is }
+}
+
+/** Null when it can't be read now: no words, not open yet, or its teller isn't in the circle any more. */
+export function readableOf(told: Told, members: Member[], me: PersonId): ReadableStory | null {
+  const soon = soonReadableOf(told, members, me)
+  return soon?.is === 'ready' ? soon.story : null
 }
 
 export interface StoriesAloudFlow extends Flow<PageState<StoriesAloudPage>> {
