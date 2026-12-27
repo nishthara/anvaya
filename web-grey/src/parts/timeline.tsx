@@ -9,7 +9,7 @@ import { Link } from '../router'
 import { cameFrom } from '../way-back'
 import { CardPicture } from './card-picture'
 import { CheckNote } from './check-note'
-import { Face } from './face'
+import { Face, whoJoined } from './face'
 import { kindOfLatest } from './latest'
 
 interface Card {
@@ -53,6 +53,7 @@ export function TimelineCard({ list, when, who, isPrivate = false, ...seen }: Ca
         >
           <span className="row">
             <Face
+              who={whoJoined(seen.circle.members, entry.from.personId)}
               name={entry.from.name ?? '?'}
               picture={pictureIn(seen.circle.members, entry.from.personId)}
               size="small-face"

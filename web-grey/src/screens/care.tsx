@@ -79,7 +79,12 @@ function People({ page, flow }: Props) {
           return (
             <li key={id} className="card outlined" data-step="care.person">
               <div className="row">
-                <Face name={callName ?? name} picture={pictureId} size="small-face" />
+                <Face
+                  who={joined ? { id, callName } : undefined}
+                  name={callName ?? name}
+                  picture={pictureId}
+                  size="small-face"
+                />
                 <span className="grow">
                   <b>{callName ?? name}</b>
                   {one.isMe && <span className="soft"> · {words.you}</span>}

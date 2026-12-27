@@ -3,7 +3,8 @@ import { nameIn, offWhile, pictureIn, useAloud } from '../../../web/src/flows'
 import type { AloudPage } from '../../../web/src/flows'
 import { useLanguage, useWords } from '../copy'
 import { ChooseTale } from '../parts/choose-tale'
-import { Face } from '../parts/face'
+import { Face, whoJoined } from '../parts/face'
+import type { FaceProps } from '../parts/face'
 import { ReadAloud } from '../parts/read-aloud'
 import { NotNow, Page } from '../parts/page'
 import { Link } from '../router'
@@ -98,7 +99,11 @@ function Voices({ page: { voices, circle, me } }: Pick<AloudProps, 'page'>) {
             const name = one.personId === me.id ? copy.aloud.you : (nameIn(circle.members, one) ?? copy.somebody)
             return (
               <li key={one.personId} data-step="aloud.lent">
-                <Somebody name={name} picture={pictureIn(circle.members, one.personId)} />
+                <Somebody
+                  who={whoJoined(circle.members, one.personId)}
+                  name={name}
+                  picture={pictureIn(circle.members, one.personId)}
+                />
               </li>
             )
           })}
@@ -113,9 +118,9 @@ function Voices({ page: { voices, circle, me } }: Pick<AloudProps, 'page'>) {
   )
 }
 
-const Somebody = ({ name, picture }: { name: string; picture?: ReturnType<typeof pictureIn> }) => (
+const Somebody = (one: Pick<FaceProps, 'who' | 'name' | 'picture'>) => (
   <>
-    <Face name={name} picture={picture} size="large" />
-    <b>{name}</b>
+    <Face {...one} size="large" />
+    <b>{one.name}</b>
   </>
 )

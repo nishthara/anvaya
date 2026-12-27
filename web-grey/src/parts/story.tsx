@@ -8,7 +8,7 @@ import { Opens } from './calm'
 import { Captions } from './captions'
 import { CheckNote } from './check-note'
 import { DeleteMine } from './delete-mine'
-import { Face } from './face'
+import { Face, whoJoined } from './face'
 import { HiddenAtFirst } from './hidden-stories'
 import { PutIntoAMemory } from './memory'
 import { isPlayed } from './opens-with'
@@ -193,7 +193,12 @@ function Teller({
   const side = thread.teller.personId === me.id ? copy.gathering.yourSide : copy.gathering.side({ name })
   return (
     <div className="row teller">
-      <Face name={name} picture={pictureIn(members, thread.teller.personId)} size={isMain ? undefined : 'small-face'} />
+      <Face
+        who={whoJoined(members, thread.teller.personId)}
+        name={name}
+        picture={pictureIn(members, thread.teller.personId)}
+        size={isMain ? undefined : 'small-face'}
+      />
       <span className="grow">
         <b>{thread.sideOf === undefined ? name : side}</b>
         <br />
@@ -259,7 +264,12 @@ function Reply({ reply, isMine, page, flow }: { reply: Turn; isMine: boolean } &
   return (
     <div className="card">
       <div className="row">
-        <Face name={name} picture={pictureIn(members, reply.author.personId)} size="small-face" />
+        <Face
+          who={whoJoined(members, reply.author.personId)}
+          name={name}
+          picture={pictureIn(members, reply.author.personId)}
+          size="small-face"
+        />
         <span className="grow">
           <b>{name}</b>
           {reply.text !== null && <p>{reply.text}</p>}
