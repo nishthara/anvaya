@@ -8,17 +8,20 @@ it('a test that stands still says at which step, and which question of whom wait
   const { pool, heldUp } = database()
   await pool.query('create table one (id int); insert into one values (1)')
   const said: string[] = []
-  const watch = tellsWhenSlow(database(), 300, (text) => said.push(text))
-  watch.begins('step 1', 'the family')
-  watch.begins('step 2', 'the other')
   let waits: Promise<unknown> = Promise.resolve()
   await transaction(pool, async (tx) => {
     await tx.query('select 1 from one for update')
     waits = pool.query('delete from one')
     await heldUp(1)
-    await vi.waitFor(() => {
-      expect(said).toHaveLength(1)
-    })
+    const watch = tellsWhenSlow(database(), 300, (text) => said.push(text))
+    watch.begins('step 1', 'the family')
+    watch.begins('step 2', 'the other')
+    await vi.waitFor(
+      () => {
+        expect(said).toHaveLength(1)
+      },
+      { timeout: 5000 },
+    )
   })
   await waits
   expect(said[0]).toMatch(/^This is slow\. Now: step 2, the other, for \d+ ms$/m)

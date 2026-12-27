@@ -82,6 +82,7 @@ export function meetings(database = realDatabase()) {
   ): Promise<string[]> {
     const stuck: string[] = []
     const watch = tellsWhenSlow(database())
+    // Also when it throws, or is stopped.
     onTestFinished(watch.ends)
     for (let after = 1; after < MOST_STEPS; after += 1) {
       const step = `step ${String(after)}`
@@ -96,6 +97,7 @@ export function meetings(database = realDatabase()) {
       if (at === null) {
         // Nothing stopped it and nobody was in its way, or a refusal would prove nothing.
         must(await ends)
+        watch.ends()
         return stuck
       }
       watch.begins(`${step} after ${briefly(at)}`, 'the second while the first is held')
