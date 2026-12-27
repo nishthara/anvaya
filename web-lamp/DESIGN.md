@@ -12,6 +12,8 @@ Every page has a night above and a ground below, and a curved horizon between th
 | `--light`                               | The one thing to do next. If two things on a page are gold, one of them is wrong, except that a voice may be played beside it |
 | `--other-light`                         | The voice of the other person: a question beside its answer, another side                                                     |
 | `--ember`                               | The rim of a puppet, where the light catches it. Never a text                                                                 |
+| `--far-light`                           | A roof, a door, a palm: a place in a show, behind the people                                                                  |
+| `--dream`, `--dream-crater`             | The light in a show while something is imagined                                                                               |
 | `--sky`, `--night`                      | Far away, and near                                                                                                            |
 | `--plum`, `--berry`, `--red`, `--ember` | Hills, one for each circle, warmer the closer they are                                                                        |
 | `--paper`, `--sand`, `--soft`           | Day: everything longer than two lines is read here, almost black on cream                                                     |
@@ -42,6 +44,8 @@ Between two things that belong together are 8 or 16 px, between two that don't 2
 They are the cast of the teaser, seen from the front row: black, in profile, with cuts that let the light through, joints you can see, and an orange rim on one side. They have one gesture each. They are never a likeness of a real person.
 
 Who looks like whom comes from what you call somebody: Paati is a grandmother. Everybody else gets one of 60 figures who could be anybody, and always the same one. We never guess from a name. Whoever hasn't joined has a letter, and so has everybody on a quiet page. A child never looks like a grown-up.
+
+In a show everybody of the scene stands in one row in front of the lamp, as large as they all fit. The people are on the left and look to the right, where the things are. What is small in life, such as a tooth, is held up on a stick, as large as a child sees it. The place is behind them, in the colours of the light. Whoever and whatever isn't in the story isn't there either.
 
 ## Where you are
 

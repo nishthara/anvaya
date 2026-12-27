@@ -19,6 +19,7 @@ import './look/night.css'
 import './look/home.css'
 import './look/pages-6-8.css'
 import './look/just-me.css'
+import './look/show.css'
 
 const root = document.getElementById('root')
 if (!root) throw new Error('index.html has no #root element')

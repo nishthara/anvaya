@@ -1,0 +1,75 @@
+/* The puppets in front of the lamp. How they move, and that nothing moves on a calm phone, is in grey's show.css. */
+svg.show {
+  background: var(--sky);
+  stroke: none;
+  --cut: var(--moon);
+}
+.show .moon {
+  fill: var(--moon);
+}
+.show .craters {
+  fill: var(--crater);
+}
+.show .star {
+  fill: none;
+  stroke: var(--sand);
+  stroke-width: 3;
+  stroke-linecap: round;
+}
+.show .ground {
+  fill: var(--plum);
+}
+.show .place {
+  fill: var(--light);
+  stroke: none;
+  opacity: 1;
+}
+.show .dim {
+  fill: var(--far-light);
+}
+.show .gap,
+.show .ripple {
+  fill: none;
+  stroke: var(--moon);
+  stroke-width: 2.5;
+  stroke-linecap: round;
+}
+.show .water {
+  fill: var(--pink);
+}
+.show .rain {
+  fill: none;
+  stroke: var(--berry);
+  stroke-width: 4;
+  stroke-linecap: round;
+}
+.show .crisp {
+  stroke: var(--ember);
+}
+.show .white {
+  fill: var(--white);
+}
+.show .flame {
+  fill: var(--ember);
+}
+.show .seal {
+  fill: var(--red);
+}
+/* Only a dream or a joke: in another light, and in a frame of stitches. */
+.show.imagined {
+  background: var(--sky);
+  outline-color: var(--pink);
+  --moon: var(--dream);
+  --crater: var(--dream-crater);
+}
+/* They look to the right, so they come from the left. That far, because a full row is drawn smaller. */
+@media (prefers-reduced-motion: no-preference) {
+  .show.enter .puppet {
+    animation: from-the-left 1.8s ease-out;
+  }
+}
+@keyframes from-the-left {
+  from {
+    transform: translateX(-420px);
+  }
+}
