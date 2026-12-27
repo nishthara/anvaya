@@ -13,7 +13,7 @@ export const justMe = {
     add: 'Add to Just me',
     adding: 'One moment…',
     /** Before they add it. Later it goes without a word. */
-    mayGo: byPeople('If it is taken back, or you leave that circle, it goes from here too.'),
+    mayGo: byPeople('If it is taken back, or you leave that circle, it goes from Just me too.'),
     isIn: byPeople('It is in Just me now. Nobody is told.'),
     takeOut: 'Take it out of Just me',
     isOut: byPeople("It isn't in Just me any more. Where it was shared, it stays."),

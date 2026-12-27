@@ -28,9 +28,9 @@ export const onePageShared: Chapter = {
     tells('It stays in his Just me. Meera adds it to hers, and Arjun is told nothing of it.')
     await goesToJustMe(arjun)
     await arjun.sees('circle.card', 'fell asleep')
-    await arjun.sees('justMe.from', 'The three of us')
-    await meera.taps('justMe.add')
-    await meera.sees('justMe.isIn', 'Nobody is told')
+    await arjun.sees('just-me.from', 'The three of us')
+    await meera.taps('just-me.add')
+    await meera.sees('just-me.is-in', 'Nobody is told')
     await goesToJustMe(meera)
     await meera.sees('circle.card', 'fell asleep')
   },

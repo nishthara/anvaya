@@ -80,7 +80,7 @@ function From({ entry, me }: { entry: Entry; me: PersonId }) {
     in_none: [words.justMe.inNone, langs.justMe.inNone],
   }[is]
   return (
-    <span className="who" lang={said[1]} data-step="justMe.from">
+    <span className="who" lang={said[1]} data-step="just-me.from">
       <Icon name={is === 'from' || is === 'also_in' ? 'circles' : 'lock'} />
       <span className="grow">{said[0]}</span>
     </span>

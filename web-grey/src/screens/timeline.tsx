@@ -28,7 +28,7 @@ export function TimelineScreen() {
       <Link to="/me/memory" className="big quiet" data-step="memory.open">
         {copy.memory.open}
       </Link>
-      <Link to="/just-me" className="plain" lang={langs.justMe.title} data-step="justMe.open">
+      <Link to="/just-me" className="plain" lang={langs.justMe.title} data-step="just-me.open">
         {copy.justMe.title}
       </Link>
       <FindDay find={(search) => void flow.find(search)} />

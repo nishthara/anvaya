@@ -17214,7 +17214,7 @@
         }
       }
     },
-    "/v1/me/just-me": {
+    "/v1/me/just-me/things": {
       "put": {
         "operationId": "addToJustMe",
         "summary": "Add something that you can see to your Just me",
@@ -17295,7 +17295,7 @@
         }
       }
     },
-    "/v1/me/just-me/{kind}/{id}": {
+    "/v1/me/just-me/things/{kind}/{id}": {
       "delete": {
         "operationId": "takeOutOfJustMe",
         "summary": "Take something out of your Just me",

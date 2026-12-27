@@ -3,6 +3,9 @@ import { useEffect } from 'react'
 import { useAdding } from '../../../web/src/flows'
 import { useLanguage } from '../copy'
 
+/** What stands beside it, by name for whoever looks for the step. */
+const SAYS = { isIn: 'just-me.is-in', isOut: 'just-me.is-out', mayGo: 'just-me.may-go' } as const
+
 interface Props {
   what: AddedThing
   isIn: boolean
@@ -38,11 +41,11 @@ export function ToJustMe({ what, isIn: wasIn }: Props) {
         // It keeps the keyboard, which a disabled one loses.
         aria-disabled={is === 'working'}
         onClick={() => void flow.put(!isIn)}
-        data-step={isIn ? 'justMe.takeOut' : 'justMe.add'}
+        data-step={isIn ? 'just-me.take-out' : 'just-me.add'}
       >
         {copy[does]}
       </button>
-      <p className="small soft" role="status" lang={lang[says]} data-step={`justMe.${says}`}>
+      <p className="small soft middle" role="status" lang={lang[says]} data-step={SAYS[says]}>
         {copy[says]}
       </p>
       <p role="alert" lang={trouble ? lang.trouble[trouble] : undefined}>

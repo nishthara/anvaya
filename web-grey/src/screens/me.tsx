@@ -38,7 +38,7 @@ export function MeScreen() {
       <Link to="/children" className="big quiet" lang={langs.children.open} data-step="children.open">
         {copy.children.open}
       </Link>
-      <Link to="/just-me" className="big quiet" lang={langs.justMe.title} data-step="justMe.open">
+      <Link to="/just-me" className="big quiet" lang={langs.justMe.title} data-step="just-me.open">
         {copy.justMe.title}
       </Link>
       <Link to="/me/timeline" className="big quiet" data-step="timeline.open">

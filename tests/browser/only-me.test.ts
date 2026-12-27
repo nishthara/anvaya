@@ -68,7 +68,7 @@ it('Arjun says something about his child only for himself, and shares it days la
   await told('Arjun', 'has kept it')
   await arjun.taps('post.back')
   await arjun.sees('circle.card')
-  expect(await arjun.says('justMe.from')).toContain(ONLY_ME)
+  expect(await arjun.says('just-me.from')).toContain(ONLY_ME)
   await told('Arjun', 'finds it in Just me')
 
   const [entry] = must(await seeTimeline(call)).items

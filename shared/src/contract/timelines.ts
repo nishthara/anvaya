@@ -151,7 +151,7 @@ export const timelines = endpoints({
   /** It stays where it is, and nobody is told. This opens nothing: once they may not see it any more, it is gone here too. */
   addToJustMe: {
     method: 'PUT',
-    path: '/me/just-me',
+    path: '/me/just-me/things',
     summary: 'Add something that you can see to your Just me',
     tag: 'Timelines',
     statuses: [204],
@@ -162,7 +162,7 @@ export const timelines = endpoints({
   /** What is theirs and in no circle stays there. The same answer whether it was there or not. */
   takeOutOfJustMe: {
     method: 'DELETE',
-    path: '/me/just-me/:kind/:id',
+    path: '/me/just-me/things/:kind/:id',
     summary: 'Take something out of your Just me',
     tag: 'Timelines',
     statuses: [204],

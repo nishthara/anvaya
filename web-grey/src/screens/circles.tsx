@@ -66,7 +66,7 @@ function Myself() {
   const [{ words, langs }] = useLanguage()
   return (
     <li className="row">
-      <Link to="/just-me" className="row grow" data-step="justMe.open">
+      <Link to="/just-me" className="row grow" data-step="just-me.open">
         <span className="ball" aria-hidden="true">
           <Icon name="lock" />
         </span>

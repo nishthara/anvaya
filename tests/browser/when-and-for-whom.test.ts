@@ -29,7 +29,7 @@ it('Arjun sees only what nobody else sees, and shares with two circles at an hou
   }
 
   await arjun.taps('me.open')
-  await arjun.taps('justMe.open')
+  await arjun.taps('just-me.open')
   await arjun.sees('circle.card')
   expect(await words()).toContain('A hard day')
   expect(await words()).toContain('Her first word')

@@ -24,7 +24,7 @@ export const hisJournal: Chapter = {
     tells('It is in Just me. On Meera’s phone there is nothing.')
     await arjun.taps('post.back')
     await arjun.sees('circle.card', 'fell asleep')
-    await arjun.sees('justMe.from', 'Only you')
+    await arjun.sees('just-me.from', 'Only you')
     await meera.findsNothingOf('fell asleep')
     await goesToJustMe(meera)
     await meera.sees('timeline.find')

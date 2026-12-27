@@ -155,7 +155,7 @@ function OpenedAgain({ at }: { at: string | undefined }) {
 function ToJustMe() {
   const [{ words, langs }] = useLanguage()
   return (
-    <Link to="/just-me" className="big quiet" lang={langs.justMe.title} data-step="justMe.open">
+    <Link to="/just-me" className="big quiet" lang={langs.justMe.title} data-step="just-me.open">
       {words.justMe.title}
     </Link>
   )
@@ -255,7 +255,7 @@ function Ring({ me, circles, gone }: Home & { gone: Gone }) {
         className="planet"
         style={{ left: '50%', top: '47%' }}
         aria-label={copy.justMe.title}
-        data-step="justMe.open"
+        data-step="just-me.open"
       >
         <span className="ball you" aria-hidden="true">
           {initialOf(me.name)}
