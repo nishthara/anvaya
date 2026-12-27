@@ -3,6 +3,7 @@ import type { Call, Result } from '../api/client'
 import { hold, madeOf } from './held'
 import { createPage, troubleWith } from './page'
 import type { KeptPage, PageState, PageTrouble } from './page'
+import { restsWhenMoved } from './second-tap'
 import { createPlayer, voiceOf } from './player'
 import type { PlayerState, Sound } from './player'
 import { together } from './together'
@@ -146,10 +147,12 @@ export function createStoryWords(needs: Needs & { turnId: TurnId }): StoryWordsF
 export function createOurWords(needs: Needs): OurWordsFlow {
   const { call } = needs
   const { page, player, doing, words, does, close } = createKept(needs)
-  const state = madeOf([page, player, doing], (): PageState<OurWords> => {
+  const rests = restsWhenMoved(page, (seen) => seen.words.map(({ id }) => id))
+  const doingNow = (): Doing => (rests.now() ? { is: 'working' } : doing.now())
+  const state = madeOf([rests, page, player, doing], (): PageState<OurWords> => {
     const seen = page.now()
     if (seen.show !== 'ready') return seen
-    return { show: 'ready', data: { ...seen.data, sound: player.now(), doing: doing.now() } }
+    return { show: 'ready', data: { ...seen.data, sound: player.now(), doing: doingNow() } }
   })
   return {
     ...{ now: state.now, watch: state.watch, open: page.open, close, kept: page.kept },
@@ -158,7 +161,8 @@ export function createOurWords(needs: Needs): OurWordsFlow {
     },
     quiet: player.stop,
     async letGo(id) {
-      if (words().some((one) => one.id === id && one.mine)) await does(() => call('letWordGo', { wordId: id }))
+      if (!rests.now() && words().some((one) => one.id === id && one.mine))
+        await does(() => call('letWordGo', { wordId: id }))
     },
   }
 }

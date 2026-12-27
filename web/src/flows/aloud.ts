@@ -8,6 +8,7 @@ import { createPage, quietWithout, troubleWith } from './page'
 import type { PageState, PageTrouble } from './page'
 import { createPlayer, whyNoSound } from './player'
 import type { PlayerState, Sound } from './player'
+import { restsWhenMoved } from './second-tap'
 import { newPeopleIn } from './somebody-new'
 import { together } from './together'
 
@@ -103,15 +104,20 @@ export function createAloud({ call, circleId, sound, everyMs }: AloudNeeds): Alo
   )
   // Its voice was taken back, so it is quiet at once.
   quietWithout(page, player, ({ readings }, what) => readings.some(({ reading }) => reading.id === what))
-  const state = madeOf([page, player, doing], (): PageState<AloudPage> => {
+  const rests = restsWhenMoved(page, ({ toConfirm, readings }) => [
+    ...toConfirm.map(({ id }) => id),
+    ...readings.map(({ reading }) => reading.id),
+  ])
+  const doingNow = (): AloudDoing => (rests.now() ? { is: 'working' } : doing.now())
+  const state = madeOf([rests, page, player, doing], (): PageState<AloudPage> => {
     const now = page.now()
     if (now.show !== 'ready') return now
-    return { show: 'ready', data: { ...now.data, doing: doing.now(), sound: player.now() } }
+    return { show: 'ready', data: { ...now.data, doing: doingNow(), sound: player.now() } }
   })
 
   /** What is shown afterwards is what the backend has. */
   async function does<T>(what: () => Promise<Result<T>>, done: (data: T) => AloudDoing): Promise<void> {
-    if (doing.now().is === 'working') return
+    if (doingNow().is === 'working') return
     doing.set({ is: 'working' })
     const result = await what()
     if (result.ok) await page.open()

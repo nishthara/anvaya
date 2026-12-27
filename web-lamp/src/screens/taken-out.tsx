@@ -1,4 +1,3 @@
-import type { TakenDown } from '@anvaya/shared'
 import { useState } from 'react'
 import { useTakenDown } from '../../../web/src/flows'
 import type { TakenDownPage } from '../../../web/src/flows'
@@ -6,20 +5,17 @@ import { useLanguage } from '../copy'
 import { arrived } from '../../../web-grey/src/dates'
 import { NotNow, Page } from '../parts/page'
 
+type Line = TakenDownPage['things'][number]
+
 /** What they took out, whose it was and when, and never what was in it. */
 export function TakenOutScreen() {
   const [{ words: copy, langs }] = useLanguage()
   const [state, flow] = useTakenDown()
-  const [kept, setKept] = useState<TakenDown[]>([])
-  const [tapped, setTapped] = useState<TakenDown['id'] | null>(null)
+  const [tapped, setTapped] = useState<Line['id'] | null>(null)
   if (state.show !== 'ready') return <NotNow show={state.show} again={() => void flow.open()} />
   const { things, doing, trouble } = state.data
   const words = copy.takenDown.list
-  // Whatever comes of it, every line stays until they open this again, or the next one would come under their finger.
-  const isGone = ({ id }: TakenDown) => !things.some((one) => one.id === id)
-  const all = [...things, ...kept.filter(isGone)].sort((one, other) => other.takenAt.localeCompare(one.takenAt))
-  const allow = ({ id }: TakenDown) => {
-    setKept(all)
+  const allow = ({ id }: Line) => {
     setTapped(id)
     void flow.letItBack(id)
   }
@@ -29,14 +25,14 @@ export function TakenOutScreen() {
       title={words.title}
       heading={<span lang={langs.takenDown.list.title}>{words.title}</span>}
       back="/me"
-      scene={all.length === 0 && <p lang={langs.takenDown.list.none}>{words.none}</p>}
+      scene={things.length === 0 && <p lang={langs.takenDown.list.none}>{words.none}</p>}
     >
       <div className="stack roomy" lang={langs.takenDown.list.title}>
-        {all.map((one) => (
+        {things.map((one) => (
           <Out
             key={one.id}
             one={one}
-            isOver={isGone(one) || doing === 'working'}
+            isOver={one.isOver || doing === 'working'}
             trouble={one.id === tapped ? trouble : null}
             allow={() => {
               allow(one)
@@ -49,7 +45,7 @@ export function TakenOutScreen() {
 }
 
 interface OutProps {
-  one: TakenDown
+  one: Line
   isOver: boolean
   trouble: TakenDownPage['trouble']
   allow: () => void

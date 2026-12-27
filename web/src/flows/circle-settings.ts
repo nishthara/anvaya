@@ -6,7 +6,7 @@ import type { Flow } from './held'
 import type { Kept } from './looking'
 import { createPage, troubleWith } from './page'
 import type { PageState, PageTrouble } from './page'
-import { noSecondTap } from './second-tap'
+import { noSecondTap, restsWhenMoved } from './second-tap'
 import { together } from './together'
 
 type What = 'takeBack' | 'rename' | 'withoutChildren'
@@ -40,13 +40,15 @@ export function createCircleSettings({ call, circleId }: { call: Call; circleId:
     const [circle, { items: invitations }] = all.data
     return { ok: true, data: { circle, invitations } }
   })
-  const state = madeOf([page, doing], (): PageState<CircleSettings> => {
+  const rests = restsWhenMoved(page, ({ invitations }) => invitations.map(({ id }) => id))
+  const doingNow = (): SettingsDoing => (rests.now() ? { is: 'working', what: 'takeBack' } : doing.now())
+  const state = madeOf([rests, page, doing], (): PageState<CircleSettings> => {
     const seen = page.now()
-    return seen.show === 'ready' ? { show: 'ready', data: { ...seen.data, doing: doing.now() } } : seen
+    return seen.show === 'ready' ? { show: 'ready', data: { ...seen.data, doing: doingNow() } } : seen
   })
 
   async function does(what: What, ask: () => Promise<Result<unknown>>): Promise<boolean> {
-    if (doing.now().is === 'working') return false
+    if (doingNow().is === 'working') return false
     doing.set({ is: 'working', what })
     const done = await ask()
     // At `not_found` they have answered already, or nobody lets this person change it any more.

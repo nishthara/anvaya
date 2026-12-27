@@ -7,6 +7,8 @@ import { createPage } from './page'
 import type { KeptPage, PageState } from './page'
 import { safetyTroubleWith } from './report'
 import type { SafetyTrouble } from './report'
+import { createStill } from './still'
+import type { Still } from './still'
 import { together } from './together'
 
 export interface TakingDownPage {
@@ -79,8 +81,11 @@ export function createTakingDown(call: Call, what: CanBeTakenDown, circleIds: re
 }
 
 export interface TakenDownPage {
-  /** The last one first. It says whose it was and when, and never what was in it. */
-  things: TakenDown[]
+  /**
+   * The last one first. It says whose it was and when, and never what was in it. Every line stays where it is until the
+   * page is opened again.
+   */
+  things: Still<TakenDown>[]
   doing: 'nothing' | 'working'
   trouble: SafetyTrouble | null
 }
@@ -92,15 +97,18 @@ export interface TakenDownFlow extends KeptPage<TakenDownPage> {
 /** What they took down in a circle, as a parent or because they run it. */
 export function createTakenDown(call: Call): TakenDownFlow {
   const did = hold<Did<TakenDownPage>>(NOTHING)
+  const still = createStill<TakenDown>()
   const page = createPage(() => call('seeTakenDown', {}))
   const state = madeOf([page, did], (): PageState<TakenDownPage> => {
     const seen = page.now()
-    return seen.show === 'ready' ? { show: 'ready', data: { things: seen.data.items, ...did.now() } } : seen
+    return seen.show === 'ready' ? { show: 'ready', data: { things: still(seen.data.items), ...did.now() } } : seen
   })
   return {
     ...{ now: state.now, watch: state.watch, open: page.open, close: page.close, kept: page.kept },
     async letItBack(takenDownId) {
-      if (did.now().doing === 'working') return false
+      const seen = state.now()
+      const isOver = seen.show === 'ready' && seen.data.things.some((one) => one.id === takenDownId && one.isOver)
+      if (isOver || did.now().doing === 'working') return false
       did.set({ doing: 'working', trouble: null })
       const back = await call('letItBack', { takenDownId })
       if (back.ok || back.error === 'not_found') await page.open()

@@ -209,7 +209,11 @@ describe('stories read aloud in a circle', () => {
     backend.answers.deleteReading = yes({ done: true })
     backend.answers.seeReadings = list(readings.slice(1))
     await flow.remove('a' as never)
-    expect([seen().doing, seen().readings.length]).toEqual([{ is: 'nothing' }, 2])
+    // The next one has moved up, so its button rests for a moment.
+    expect([seen().doing, seen().readings.length]).toEqual([{ is: 'working' }, 2])
+    await vi.waitFor(() => {
+      expect(seen().doing).toEqual({ is: 'nothing' })
+    })
     flow.close()
   })
 
