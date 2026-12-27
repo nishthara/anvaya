@@ -2,7 +2,7 @@ import { ARJUN, PAATI, PAATI_LOGIN } from '../../support/people'
 import type { Person } from './steps'
 
 /** Called after each thing that somebody did, with who and what. A film or a picture can be made there. */
-export type Told = (who: 'Arjun' | 'Appa' | 'Kamala', what: string) => Promise<void> | void
+export type Told = (who: 'Arjun' | 'Appa' | 'Kamala' | 'Meera', what: string) => Promise<void> | void
 
 interface Family {
   origin: string
