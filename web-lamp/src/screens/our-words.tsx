@@ -50,7 +50,7 @@ function One({ word, page: { sound, doing, isResting }, flow }: { word: KeptWord
         </div>
       </div>
       <SoundTrouble sound={sound} what={id} />
-      {mine && <Mine isWorking={isResting || doing.is === 'working'} letGo={() => void flow.letGo(id)} />}
+      {mine && <Mine isWorking={doing.is === 'working'} isResting={isResting} letGo={() => void flow.letGo(id)} />}
     </li>
   )
 }

@@ -90,10 +90,10 @@ describe('newcomers who come back onto a page that is there already', () => {
       expect(flow.now().show).not.toBe('ready')
       if (why === 'covered') flow.kept.uncover()
       await flow.open()
-      expect(flow.now()).toMatchObject({ show: 'ready', data: { isWorking: true } })
+      expect(flow.now()).toMatchObject({ show: 'ready', data: { isWorking: false, isResting: true } })
       expect(await flow.letSee('one' as never)).toBe(false)
       expect(times('letNewcomerSee')).toBe(0)
-      await expect.poll(flow.now).toMatchObject({ data: { isWorking: false } })
+      await expect.poll(flow.now).toMatchObject({ data: { isResting: false } })
       expect(await flow.letSee('one' as never)).toBe(true)
     },
   )
