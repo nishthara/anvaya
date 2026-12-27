@@ -39,7 +39,12 @@ function Tell({ state, flow }: { state: Telling; flow: Flow }) {
     recordAgain: () => void flow.recordAgain(),
   }
   return (
-    <Page title={copy.answer.asks({ from })} back="/" who={figureFrom(state.members, state.thread.askedBy)}>
+    <Page
+      title={copy.answer.asks({ from })}
+      back="/"
+      who={figureFrom(state.members, state.thread.askedBy)}
+      last={<HasCome isTrue={state.late !== null} show={flow.showTheirWords} />}
+    >
       <TheQuestion state={state} flow={flow} />
       <Talk {...state} part="answer" idle={copy.answer.idle} flow={talking} />
       {recorder.is === 'recorded' && (
@@ -62,19 +67,22 @@ function Tell({ state, flow }: { state: Telling; flow: Flow }) {
           )}
         </>
       )}
-      <div role="status">
-        {state.late && (
-          <button
-            className="press other"
-            lang={langs.theirWords.hasCome}
-            onClick={flow.showTheirWords}
-            data-step="theirs.show"
-          >
-            {copy.theirWords.hasCome}
-          </button>
-        )}
-      </div>
     </Page>
+  )
+}
+
+/** The question in their language, once they ask for it. */
+function HasCome({ isTrue, show }: { isTrue: boolean; show: () => void }) {
+  const [{ words, langs }] = useLanguage()
+  const { hasCome } = words.theirWords
+  return (
+    <div role="status" className="reads">
+      {isTrue && (
+        <button className="press other" lang={langs.theirWords.hasCome} onClick={show} data-step="theirs.show">
+          {hasCome}
+        </button>
+      )}
+    </div>
   )
 }
 
