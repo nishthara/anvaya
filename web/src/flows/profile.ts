@@ -128,10 +128,14 @@ export function createProfile(call: Call): ProfileFlow {
       const city = country === '' ? null : { name: cityName.trim(), country }
       // Without a time zone of their own, it is the one of their city.
       const timeZone = isSame(me.city, city) ? me.timeZone : null
-      const { pictureId } = me
-      await does(() => call('updateProfile', { name: newName.data, language, city, timeZone, pictureId }), {
-        doing: 'saved',
-      })
+      const save = async (): Promise<Result<unknown>> => {
+        // Maybe chosen or taken away since, on another phone.
+        const kept = await call('seeProfile', {})
+        if (!kept.ok) return kept
+        const { pictureId } = kept.data
+        return call('updateProfile', { name: newName.data, language, city, timeZone, pictureId })
+      }
+      await does(save, { doing: 'saved' })
     },
     async allowAi(granted) {
       if (said.now().doing === 'working') waiting = granted

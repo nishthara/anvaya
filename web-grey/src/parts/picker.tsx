@@ -53,7 +53,8 @@ export function Picker({ kind, files, add, remove }: PickerProps) {
 interface TakeProps {
   name: string
   accept: string
-  camera?: boolean
+  /** `front`: for a picture of oneself. */
+  camera?: boolean | 'front'
   /** Only one can be chosen, not several. */
   isOne?: boolean
   disabled?: boolean
@@ -69,7 +70,7 @@ export function Take({ name, accept, camera = false, isOne = false, disabled = f
         type="file"
         className="unseen"
         accept={accept}
-        {...(camera ? { capture: 'environment' } : { multiple: !isOne })}
+        {...(camera ? { capture: camera === 'front' ? 'user' : 'environment' } : { multiple: !isOne })}
         disabled={disabled}
         onChange={({ target }) => {
           take([...(target.files ?? [])])

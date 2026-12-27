@@ -9,6 +9,8 @@ const KEPT = { name: 'Arjun', language: 'en-IN', city: { name: 'Chennai', countr
 const ME = { id: 'arjun', joined: true, ...KEPT, pictureId: null }
 const FACE = new File(['a face'], 'me.jpg', { type: 'image/jpeg' })
 
+const SMALL = new Blob(['small'], { type: 'image/jpeg' })
+
 async function open(answers = {}) {
   const backend = scripted({
     ...{ seeProfile: yes(ME), seeConsents: yes({ items: [], next: null }), updateProfile: yes(ME) },
@@ -17,9 +19,19 @@ async function open(answers = {}) {
   })
   const profile = createProfile(backend.call)
   await profile.open()
-  const flow = createMyPicture({ call: backend.call, put: () => Promise.resolve(true), profile })
+  const put: { file: Blob; contentType: string }[] = []
+  const flow = createMyPicture({
+    call: backend.call,
+    put: (_url, file, contentType) => {
+      put.push({ file, contentType })
+      return Promise.resolve(true)
+    },
+    makeSmall: (file) => Promise.resolve(file.type.startsWith('image/') ? SMALL : null),
+    profile,
+  })
+  await flow.open()
   const sent = () => backend.asked.findLast(({ name }) => name === 'updateProfile')?.input
-  return { backend, flow, profile, sent }
+  return { backend, flow, profile, put, sent }
 }
 
 it('keeps a new picture, and everything else as another phone has left it', async () => {
@@ -30,6 +42,26 @@ it('keeps a new picture, and everything else as another phone has left it', asyn
   expect(flow.now()).toEqual({ is: 'kept' })
   expect(profile.now()).toMatchObject({ me: { name: 'Arjun R' } })
   profile.close()
+})
+
+it('sends only what was made small, never the photo itself', async () => {
+  const { backend, flow, profile, put } = await open()
+  await flow.choose(new File(['a photo from home'], 'me.heic', { type: 'image/heic' }))
+  expect(put).toEqual([{ file: SMALL, contentType: 'image/jpeg' }])
+  expect(backend.asked.find(({ name }) => name === 'startMedia')?.input).toMatchObject({ bytes: SMALL.size })
+  expect(flow.now()).toEqual({ is: 'kept' })
+  profile.close()
+})
+
+it('goes on when they leave the page, and asks for nothing after that', async () => {
+  const { backend, flow, profile, sent } = await open()
+  const choosing = flow.choose(FACE)
+  profile.close()
+  flow.close()
+  await choosing
+  expect(sent()).toMatchObject({ pictureId: 'new' })
+  // Once for the page, and once before it was kept.
+  expect(backend.times('seeProfile')).toBe(2)
 })
 
 it('takes it away again', async () => {
@@ -53,10 +85,10 @@ it.each([
   profile.close()
 })
 
-it('sends nothing that is no picture, and nothing while the name is being saved', async () => {
+it('sends nothing that this phone can’t make small, and nothing while the name is being saved', async () => {
   const { backend, flow, profile } = await open()
   await flow.choose(new File(['a film'], 'me.mp4', { type: 'video/mp4' }))
-  expect(flow.now()).toEqual({ is: 'refused', why: 'file_refused' })
+  expect(flow.now()).toEqual({ is: 'refused', why: 'not_readable' })
   const saving = profile.save({ name: 'Arjun', language: 'en-IN', cityName: '', country: '' })
   await flow.choose(FACE)
   await saving

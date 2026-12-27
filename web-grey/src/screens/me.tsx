@@ -27,7 +27,7 @@ export function MeScreen() {
     <Page title={copy.me.title} back="/" bar>
       <CheckNote
         check={state.me.check}
-        about="me"
+        about={state.me.pictureId ? 'me_with_picture' : 'me'}
         what={{ kind: 'person', id: state.me.id }}
         again={() => void flow.open()}
       />

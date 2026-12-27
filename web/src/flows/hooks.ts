@@ -13,6 +13,7 @@ import type { Call } from '../api/client'
 import { startRecording } from '../recording/microphone'
 import { createPhoneDrafts } from '../recording/phone-drafts'
 import { createPutFile } from '../recording/put-file'
+import { makeSmallPicture } from '../recording/small-picture'
 import { asSample } from '../recording/sample'
 import { createAdmin } from './admin'
 import { createAloud } from './aloud'
@@ -167,7 +168,7 @@ export const useLettersOut = () => useFlow((call) => createLettersOut(call))
 export const useProfile = () => useFlow((call) => createProfile(call))
 /** The picture beside their name. With the profile of the same page. */
 export const useMyPicture = (profile: ProfileFlow) =>
-  useFlow((call) => createMyPicture({ call, put: phone.put, profile }))
+  useFlow((call) => createMyPicture({ call, put: phone.put, makeSmall: makeSmallPicture, profile }))
 export const useWaysIn = () => useFlow((call) => createWaysIn(call, browserPasskeys))
 /** "Something is wrong here". Give the screen a `key` with the id. */
 export const useReport = (what: SafetyThing) => useFlow((call) => createReport(call, what))
