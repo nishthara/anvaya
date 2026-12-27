@@ -8,7 +8,7 @@ import { Page } from './page'
 type Place = TakingDownPage['places'][number]
 export interface Taking {
   page: TakingDownPage
-  take: (circleId: CircleId) => void
+  take: (circleId: CircleId, since: Place['since']) => void
 }
 export type TakingState = ReturnType<typeof useTakingDown>[0]
 
@@ -76,7 +76,7 @@ function Asked({ places, page, take, name, no }: Props & { places: Place[]; no: 
         className="press other"
         disabled={!place || page.doing === 'working'}
         onClick={() => {
-          if (place) take(place.circleId)
+          if (place) take(place.circleId, place.since)
         }}
         data-step="taking.yes"
       >

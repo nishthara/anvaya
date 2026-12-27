@@ -2,6 +2,7 @@ import { beforeAll, expect, it } from 'vitest'
 import { linkTokenIn } from '../support/browser'
 import { startAlone } from '../support/circles'
 import { accepts } from '../support/invitations'
+import { createMemory } from '../support/memories'
 import { must } from '../support/people'
 import { allowChild, BUJJI } from '../support/parents'
 import { askAdmins, askForItBack, letItBack, onlyDown } from '../support/taken-down'
@@ -29,8 +30,8 @@ it('Paati takes out what a child is in, Arjun asks, and only a yes lets it back'
   await paati.open(`${origin}/circles/${circle.id}`)
   await paati.taps('circle.card')
   await paati.sees('taking.child')
-  // Paati runs the circle too, and needs only one of the two.
-  expect(await paati.isThere('taking.runs')).toBe(false)
+  // Paati runs the circle too, and may have another reason.
+  expect(await paati.isThere('taking.runs')).toBe(true)
   expect(await paati.isThere('report.open')).toBe(true)
   await told('Kamala', 'finds both ways beside it')
   await paati.taps('taking.child')
@@ -70,6 +71,48 @@ it('Paati takes out what a child is in, Arjun asks, and only a yes lets it back'
   await expect.poll(() => paati.tab.run('document.body.innerText'), { timeout: 10_000 }).toContain('nothing out')
   await arjun.open(`${origin}/posts/${id}`)
   await arjun.sees('out.may-return')
+}, 120_000)
+
+it('Paati takes out a post and a memory because she runs the circle, and says nothing of the child', async () => {
+  const { origin, other: paati, told } = played()
+  const { call, paati: paatis, circle } = family
+  const post = await writes(call, 'A joke that nobody liked', [circle])
+  const memory = must(await createMemory(call, { circleIds: [circle.id], title: 'An old quarrel' }))
+  const other = await writes(call, 'She rides her bicycle', [circle])
+  const where = (step: string) =>
+    paati.tab.run(`Math.round(document.querySelector('[data-step="${step}"]').getBoundingClientRect().top + scrollY)`)
+  for (const [kind, id] of [
+    ['post', post],
+    ['memory', memory.id],
+  ] as const) {
+    await paati.open(`${origin}/${kind === 'post' ? 'posts' : 'memories'}/${id}?in=${circle.id}`)
+    await paati.sees('taking.child')
+    const before = [await where('taking.child'), await where('taking.runs')]
+    // Each has its own words, and going back moves nothing.
+    await paati.taps('taking.child')
+    const forChild = await paati.says('taking.sure')
+    await paati.taps('taking.no')
+    expect([await where('taking.child'), await where('taking.runs')]).toEqual(before)
+    await paati.taps('taking.runs')
+    expect(await paati.says('taking.sure')).not.toBe(forChild)
+    await told('Kamala', `takes out a ${kind} because she runs the circle`)
+    await fitsLargeLetters(paati)
+    await paati.taps('taking.yes')
+    await paati.sees('taking.done')
+    expect((await onlyDown(call, { kind, id })).mayReturn).toBe(false)
+  }
+  // The other reason still goes its own way, in the same circle.
+  await paati.open(`${origin}/posts/${other}?in=${circle.id}`)
+  await paati.taps('taking.child')
+  await paati.taps('taking.yes')
+  await paati.sees('taking.done')
+  const asked = { circleId: circle.id, what: { kind: 'post', id: other } }
+  // Only what was taken down for a child says "done" once more. What was taken out as whoever runs it isn't there.
+  must(await paatis('takeDown', asked as never))
+  expect(await paatis('takeDown', { ...asked, what: { kind: 'post', id: post } } as never)).toMatchObject({
+    ok: false,
+    error: 'not_found',
+  })
 }, 120_000)
 
 it('offers nothing on one’s own, and asks an admin only after a yes', async () => {
