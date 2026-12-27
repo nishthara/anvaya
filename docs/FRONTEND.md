@@ -813,7 +813,7 @@ It is shown in two places:
    - Always in sight: the first sentence, and beneath it in one row the two buttons that call, from `first`. They are Tele-MANAS and the emergency number, or Childline and the emergency number for something of a child's (`forChild`) and in a child's profile. Each is a `help.call`.
    - Then the line "More ways to get help", `help.more`. It is closed at first and opens the rest: `more`, with what each is for, and "Not in India?". Take `<details>`, or a `<button>` with `aria-expanded`, so that it works with a keyboard and a screen reader. A line in `more` without `phones` has its number in sight already.
    - Closed, it takes at most about a quarter of a phone of 360 by 640. With large letters the two buttons may stand beneath each other.
-2. **A quiet line, `help.need`,** "Need help?", always there for everybody, in the profile, the menu or at the end of a page, also for whoever is signed out. It opens the same with every number, from `everyHelpline(HOME_COUNTRY)`. Nothing sets it off.
+2. **A quiet line, `help.need`,** "Need help?", always there for everybody, in the profile, the menu, or above or below every page, also for whoever is signed out. It is there before anything has loaded, and once opened it stays open whatever comes in: in grey it stands above the page, not in it. It opens the same with every number, from `everyHelpline(HOME_COUNTRY)`. Nothing sets it off.
 
 For both:
 
