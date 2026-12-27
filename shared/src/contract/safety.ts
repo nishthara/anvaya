@@ -1,7 +1,7 @@
 import { z } from 'zod'
 import { endpoints } from '../endpoint'
 import { CircleId, MemoryId, PersonId, PostId, ReportId, TurnId } from '../ids'
-import { Named } from '../models'
+import { Named, Timestamp } from '../models'
 import { Agreement, Report, SafetyCategory, SafetyThing } from '../safety'
 import { Done, listOf, member, none, Paging, signedIn } from './parts'
 
@@ -124,7 +124,29 @@ export const safety = endpoints({
   takeOutStory: {
     method: 'DELETE',
     path: '/circles/:circleId/turns/:turnId',
-    summary: 'Take a story out of a circle you run. Asker and teller keep it',
+    summary: 'Hide a story in a circle you run. Asker and teller keep it',
+    tag: 'Safety',
+    statuses: [204],
+    access: member('take_out', 'circle'),
+    input: z.object({ circleId: CircleId, turnId: TurnId }),
+    output: Done,
+  },
+  /** Only those that this person could hear if they weren't hidden. Never their words, or who hid them. */
+  seeHiddenStories: {
+    method: 'GET',
+    path: '/circles/:circleId/hidden-stories',
+    summary: 'See which stories are hidden in a circle you run',
+    tag: 'Safety',
+    statuses: [200],
+    access: member('take_out', 'circle'),
+    input: z.object({ circleId: CircleId }),
+    output: listOf(z.object({ turnId: TurnId, teller: Named, toldAt: Timestamp })),
+  },
+  /** Whoever hid it. What is held, reported or kept from somebody stays so. */
+  showStoryAgain: {
+    method: 'PUT',
+    path: '/circles/:circleId/turns/:turnId',
+    summary: 'Show a hidden story again in a circle you run',
     tag: 'Safety',
     statuses: [204],
     access: member('take_out', 'circle'),

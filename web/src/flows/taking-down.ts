@@ -1,4 +1,4 @@
-import type { CanBeTakenDown, CircleId, DownHere, TakenDown, TakenDownId } from '@anvaya/shared'
+import type { CanBeTakenDown, CircleId, DownHere, PersonId, TakenDown, TakenDownId, TurnId } from '@anvaya/shared'
 import type { Call, Result } from '../api/client'
 import { runs } from './askable'
 import { hold, madeOf } from './held'
@@ -8,6 +8,9 @@ import type { KeptPage, PageState } from './page'
 import { safetyTroubleWith } from './report'
 import type { SafetyTrouble } from './report'
 import { together } from './together'
+
+/** A story is only for whoever runs the circle, and only hidden there: `useHiddenStories` shows it again. */
+export type CanBeTakenOut = CanBeTakenDown | { kind: 'story'; id: TurnId }
 
 export interface TakingDownPage {
   /**
@@ -30,26 +33,38 @@ type Did<T> = Pick<T & TakingDownPage, 'doing' | 'trouble'>
 const NOTHING = { doing: 'nothing', trouble: null } as const
 
 /** Those of these circles where a child of theirs is, or that they run. */
-async function placesFor(call: Call, circleIds: readonly CircleId[]): Promise<Result<TakingDownPage['places']>> {
+async function placesFor(
+  call: Call,
+  what: CanBeTakenOut,
+  circleIds: readonly CircleId[],
+): Promise<Result<TakingDownPage['places']>> {
   const all = await together(call('seeProfile', {}), call('seeCircles', {}))
   if (!all.ok) return all
   const [me, { items: circles }] = all.data
   const places: TakingDownPage['places'] = []
   for (const circle of circles.filter(({ id }) => circleIds.includes(id))) {
     const { id, name } = circle
-    const children = await call('seeCircleChildren', { circleId: id })
-    if (!children.ok) return children
-    const isTheirs = children.data.items.some(({ parents }) => parents.some(({ personId }) => personId === me.id))
-    if (isTheirs) places.push({ circleId: id, name, since: 'child' })
+    const theirs = what.kind === 'story' ? ({ ok: true, data: false } as const) : await hasTheirChild(call, id, me.id)
+    if (!theirs.ok) return theirs
+    if (theirs.data) places.push({ circleId: id, name, since: 'child' })
     else if (runs(circle, me.id)) places.push({ circleId: id, name, since: 'runs' })
   }
   return { ok: true, data: places }
 }
 
-/** "My child is in this", and "Take it out of this circle", about somebody else's post or memory. `circleIds`: where the page shows it, as in `Entry.circles`. */
-export function createTakingDown(call: Call, what: CanBeTakenDown, circleIds: readonly CircleId[]): TakingDownFlow {
+async function hasTheirChild(call: Call, circleId: CircleId, me: PersonId): Promise<Result<boolean>> {
+  const children = await call('seeCircleChildren', { circleId })
+  if (!children.ok) return children
+  return {
+    ok: true,
+    data: children.data.items.some(({ parents }) => parents.some(({ personId }) => personId === me)),
+  }
+}
+
+/** "My child is in this", and "Take it out of this circle", about somebody else's post, memory or story. `circleIds`: where the page shows it, as in `Entry.circles`. */
+export function createTakingDown(call: Call, what: CanBeTakenOut, circleIds: readonly CircleId[]): TakingDownFlow {
   const did = hold<Omit<TakingDownPage, 'places'>>({ ...NOTHING, takenFrom: null })
-  const page = createPage(() => placesFor(call, circleIds))
+  const page = createPage(() => placesFor(call, what, circleIds))
   const state = madeOf([page, did], (): PageState<TakingDownPage> => {
     const seen = page.now()
     return seen.show === 'ready' ? { show: 'ready', data: { places: seen.data, ...did.now() } } : seen
@@ -57,6 +72,7 @@ export function createTakingDown(call: Call, what: CanBeTakenDown, circleIds: re
   const takeOut = (circleId: CircleId): Promise<Result<unknown>> => {
     const seen = page.now()
     const runsIt = seen.show === 'ready' && seen.data.some((one) => one.circleId === circleId && one.since === 'runs')
+    if (what.kind === 'story') return call('takeOutStory', { circleId, turnId: what.id })
     if (!runsIt) return call('takeDown', { circleId, what })
     return what.kind === 'post'
       ? call('takeOutPost', { circleId, postId: what.id })

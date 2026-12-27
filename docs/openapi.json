@@ -22077,6 +22077,10 @@
             "type": "boolean",
             "const": true
           },
+          "isHiddenHere": {
+            "type": "boolean",
+            "const": true
+          },
           "check": {
             "$ref": "#/components/schemas/Check"
           }

@@ -5,6 +5,7 @@ import { useLanguage, useWords } from '../copy'
 import type { Said } from '../copy'
 import { CircleSettingsPart } from '../parts/circle-settings'
 import { Face } from '../parts/face'
+import { HiddenStories } from '../parts/hidden-stories'
 import { NotNow, Page } from '../parts/page'
 import { Sure } from '../parts/sure'
 import { Link } from '../router'
@@ -35,6 +36,7 @@ export function CareScreen({ circleId }: { circleId: CircleId }) {
       <p className="soft">{circle.name}</p>
       {runsIt && <People page={state.data} flow={flow} />}
       {runsIt && <CircleSettingsPart circleId={circleId} />}
+      {runsIt && <HiddenStories circle={circle} />}
       <Leave page={state.data} flow={flow} />
       {runsIt && <DeleteIt circleId={circleId} />}
     </Page>
