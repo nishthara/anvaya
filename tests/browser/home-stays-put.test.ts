@@ -1,14 +1,9 @@
-import { beforeAll, expect, it, vi } from 'vitest'
+import { beforeAll, expect, it } from 'vitest'
 import { createChild } from '../support/children'
 import { askParent, askWhoseChild, BUJJI } from '../support/parents'
 import { must } from '../support/people'
 import { paatiAtHome } from './support/paati'
 import { playsWithTwoPhones } from './support/two-phones'
-
-// Only this design shows home and what is asked at once.
-vi.hoisted(() => {
-  globalThis.process.env.DESIGN = 'web-grey'
-})
 
 const played = playsWithTwoPhones('stays-put')
 let family: Awaited<ReturnType<typeof paatiAtHome>>

@@ -1,4 +1,4 @@
-import { expect, it, vi } from 'vitest'
+import { expect, it } from 'vitest'
 import { linkTokenIn } from '../support/browser'
 import { createChild } from '../support/children'
 import { setRole } from '../support/circles'
@@ -10,11 +10,6 @@ import { signsInWith } from './support/family'
 import { movesIn, watchesMoves } from './support/moves'
 import { paatiAtHome } from './support/paati'
 import { playsWithTwoPhones } from './support/two-phones'
-
-// The other designs come once this one is locked.
-vi.hoisted(() => {
-  globalThis.process.env.DESIGN = 'web-grey'
-})
 
 const played = playsWithTwoPhones('a-child-stays-put')
 const SOON = { timeout: 30_000 }

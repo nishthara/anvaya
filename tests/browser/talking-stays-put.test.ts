@@ -1,15 +1,10 @@
-import { expect, it, vi } from 'vitest'
+import { expect, it } from 'vitest'
 import { createChild } from '../support/children'
 import { askParent } from '../support/parents'
 import { must } from '../support/people'
 import { movesIn, watchesMoves } from './support/moves'
 import { paatiAtHome } from './support/paati'
 import { playsWithTwoPhones } from './support/two-phones'
-
-// Only this design shows home and what is asked at once.
-vi.hoisted(() => {
-  globalThis.process.env.DESIGN = 'web-grey'
-})
 
 const played = playsWithTwoPhones('talking-stays-put')
 
