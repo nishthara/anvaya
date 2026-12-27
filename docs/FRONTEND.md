@@ -74,7 +74,7 @@ For a circle's page:
 For a question that gathers the family:
 
 - `parts` has each question or story, with `mayTell`, `mayConfirm`, `mayHandOver` and `mayLeave` for what the person looking may do. `isKnown(part.question)` is false while nobody but whoever asked can know of a question: before it opens, while it is checked or closed, or when it says `isKeptBack`. Don't say "Waiting for Appa" then, and `mayHandOver` is false too. For `isKeptBack` without a story say `ask.trouble.kept_back` there. A part without a `question` is a side, or a story whose question they may not hear.
-- Put `waitsForMe` above everything else. It leads to telling, `useTell(waitsForMe.threadId)`.
+- Put `waitsForMe` above everything else, or at the end if it came while the page was open. It leads to telling, `useTell(waitsForMe.threadId)`.
 - Once somebody else was asked instead, the first isn't waited for any more, but their story is still welcome. So they have `mayTell` without `waitsForMe`.
 - "Add your side", while `mayAddSide`, is `useSide(threadId)`, with the thread of the story it is added to. `send()` may come back with `soundsLikeItsOwn`: then offer `sendHere()` and `sendAsItsOwn()` as equals. `isReadyToAdd(state)` is for the button.
 - The rest is `useAsk`, always with the `circleId`: `gatheringId` for one more question while `mayAskFurther`, `startedFrom` for a new story, and `insteadOf` for asking somebody else. With `instead` in its state there is nothing to say, only whom to choose.
@@ -240,7 +240,7 @@ A question that gathers the family, at `/threads/:threadId`, for each of its thr
 
 | Step                                                                                                                                         | On what                                                                         |
 | -------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------- |
-| `gathering.waits`                                                                                                                            | "Paati is waiting for you", above everything else. `listen.tell` is in it       |
+| `gathering.waits`                                                                                                                            | "Paati is waiting for you", first, or last if it came late. With `listen.tell`  |
 | `gathering.waiting-for`                                                                                                                      | Whom whoever asked waits for, on each                                           |
 | `gathering.somebody-else`                                                                                                                    | Asking somebody else the same, beside it. Then come `ask.who` and `ask.send`    |
 | `gathering.kept-back`                                                                                                                        | A question that was kept back because of its child: nobody else can be asked it |
