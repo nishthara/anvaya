@@ -1,4 +1,4 @@
-import type { Happened } from '@anvaya/shared'
+import type { Entry, Happened } from '@anvaya/shared'
 
 const midnight = (at: Date) => new Date(at.getFullYear(), at.getMonth(), at.getDate()).getTime()
 const DAY_MS = 86_400_000
@@ -43,3 +43,7 @@ export function happenedOn({ year, month, day }: Happened, tag: string, length: 
   const known: Intl.DateTimeFormatOptions = { year: 'numeric', month: length }
   return new Intl.DateTimeFormat(tag, day === undefined ? known : { ...known, day: 'numeric' }).format(at)
 }
+
+/** Beside a card, when they are looking by what happened. Otherwise the day it arrived stands there by itself. */
+export const whenOf = ({ happened }: Entry, by: 'arrived' | 'happened', tag: string) =>
+  by === 'happened' && happened ? { when: happenedOn(happened, tag, 'short') } : {}
