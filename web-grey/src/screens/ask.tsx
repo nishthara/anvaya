@@ -30,7 +30,7 @@ export function AskScreen({ start }: { start: NonNullable<Parameters<typeof useA
     return (
       <Page title={copy.ask.nobody.title} back="/">
         <p className="soft">{copy.ask.nobody.text}</p>
-        <Link to="/" className="big end">
+        <Link to="/" className="big end" data-step="go.home">
           {copy.sent.done}
         </Link>
       </Page>

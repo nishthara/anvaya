@@ -155,7 +155,7 @@ function Thanks({ state }: { state: Sent }) {
         <Link to={`/threads/${thread.id}`} className="big">
           {copy.tell.see}
         </Link>
-        <Link to="/" className="plain">
+        <Link to="/" className="plain" data-step="go.home">
           {copy.sent.done}
         </Link>
       </div>
