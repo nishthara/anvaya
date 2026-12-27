@@ -2,6 +2,7 @@ import { afterAll, beforeEach, expect, it, vi } from 'vitest'
 import { SECRETS } from '../support/sarvam'
 import { block, dictated, parsed } from '../support/sarvam-products'
 import { arjunAndPaati, fitsLargeLetters } from './support/family'
+import { movesIn, watchesMoves } from './support/moves'
 import { playsWithTwoPhones } from './support/two-phones'
 
 const HEARD = 'Dear Paati, the mangoes came on Monday. Your Arjun'
@@ -60,6 +61,16 @@ type Phone = ReturnType<typeof played>['arjun']
 const wordsOn = (phone: Phone) => phone.tab.run('document.body.innerText')
 const sees = (phone: Phone, step: string) =>
   phone.tab.run(`[...document.querySelectorAll('[data-step="${step}"]')].some((one) => one.naturalWidth > 0)`)
+
+/** The page that AI types out, in the phone: how wide, whether anything of it is cut off, and how far above the field. */
+const PAGE = `(() => {
+  const page = document.querySelector('[data-step="post.page"]')
+  const field = document.querySelector('[data-step="post.words"]')
+  if (!page?.naturalWidth || !field) return null
+  const { width, height, bottom } = page.getBoundingClientRect()
+  const isWhole = Math.abs(width / height - page.naturalWidth / page.naturalHeight) < 0.01
+  return { width, isWhole, isJustAbove: Math.abs(field.getBoundingClientRect().top - bottom) < 70 }
+})()`
 
 /** Marks the wrong words with a finger, and types over them. */
 async function corrects(phone: Phone, wrong: string, right: string): Promise<void> {
@@ -141,17 +152,24 @@ it('AI writes down what Arjun says and types out a page, and Paati reads what Ar
   await told('Kamala', 'reads the corrected letter, and can hear it')
 
   // On paper.
+  await watchesMoves(arjun.tab)
   await arjun.open(`${origin}/`)
   await writesToPaati(all, 'page')
   await arjun.tab.run(photographs(['Two cups of rice,', 'one cup of dal,', 'three spoons of ghee.']))
   await arjun.sees('post.file')
   await arjun.taps('post.read')
-  await arjun.sees('post.words')
+  // The page is whole and as wide as the phone, from before the words are there.
+  await expect.poll(() => arjun.tab.run(PAGE), SOON).toEqual({ width: 390, isWhole: true, isJustAbove: true })
+  expect(await arjun.reads('post.words')).toBe('')
   const typed = 'Two cups of rice, cup of dal, and three spoons of geese.'
   await expect.poll(() => arjun.reads('post.words'), SOON).toBe(typed)
-  // The page stays above the words, and what may be crossed out is asked about, not decided.
-  expect(await arjun.tab.run(`document.querySelector('[data-step="post.file"] img').naturalWidth > 0`)).toBe(true)
-  expect(await wordsOn(arjun)).toMatch(/AI typed this out\.[^]*AI is not sure about:\s+one/)
+  expect(await arjun.tab.run(PAGE)).toEqual({ width: 390, isWhole: true, isJustAbove: true })
+  expect(await movesIn(arjun.tab)).toEqual([])
+  // What may be crossed out is asked about, not decided.
+  expect(await wordsOn(arjun)).toMatch(
+    /AI typed this out\.[^]*AI is not sure about:\s+one\s+We left it out of the words below\./,
+  )
+  await arjun.sees('post.page')
   await told('Arjun', 'sees the page, and what AI is not sure about')
   await corrects(arjun, 'rice, cup', 'rice, one cup')
   await corrects(arjun, 'geese', 'ghee')
@@ -171,7 +189,7 @@ it('AI writes down what Arjun says and types out a page, and Paati reads what Ar
   await expect
     .poll(() => wordsOn(arjun), SOON)
     .toContain("It couldn't be read. You can share it as it is, or write the words yourself.")
-  await arjun.sees('post.file')
+  await arjun.sees('post.page')
   await told('Arjun', 'learns that it can’t be read')
   await arjun.taps('post.way-write')
   await arjun.types('post.words', 'The ink has run. It says: come soon.')
@@ -183,4 +201,19 @@ it('AI writes down what Arjun says and types out a page, and Paati reads what Ar
   await reads(all, 'The ink has run. It says: come soon.')
   await expect.poll(() => sees(paati, 'thing.file'), SOON).toBe(true)
   expect(asked('POST /doc-ai/v1/job/parse')).toBe(2)
+
+  // Two pages, and several words that may be crossed out.
+  sarvam.page = 'Come [very] soon, and bring [many] mangoes.'
+  await arjun.open(`${origin}/`)
+  await writesToPaati(all, 'page')
+  await arjun.tab.run(photographs(['Come soon,']))
+  await arjun.tab.run(photographs(['and bring mangoes.']))
+  await expect.poll(() => arjun.tab.run(`document.querySelectorAll('[data-step="post.file"]').length`)).toBe(2)
+  await arjun.taps('post.read')
+  await expect.poll(() => arjun.reads('post.words'), SOON).toBe('Come soon, and bring mangoes.')
+  expect(await wordsOn(arjun)).toMatch(/not sure about:\s+very, many\s+We left them out of the words below\./)
+  expect(await arjun.tab.run(`document.querySelectorAll('[data-step="post.page"]').length`)).toBe(2)
+  await arjun.sees('post.page')
+  await told('Arjun', 'has two pages')
+  await fitsLargeLetters(arjun)
 }, 240_000)
