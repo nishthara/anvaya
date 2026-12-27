@@ -10,6 +10,7 @@ import type { ReadingState } from './reading'
 import { isListening } from './recorder'
 import type { RecorderState } from './recorder'
 import type { Shared, When } from './sharing'
+import { TO_EVERYBODY } from './whom'
 import type { ToWhom } from './whom'
 
 /** In one post, letter or memory. */
@@ -27,14 +28,15 @@ export interface Picked {
 export type PostingState =
   | { show: 'loading' }
   | { show: PageTrouble }
-  /** They aren't in a circle yet. */
-  | { show: 'no_circle' }
   | ({
       show: 'writing'
       me: Profile
+      /** Empty for somebody who isn't in one yet. They can still keep something for themselves. */
       circles: Circle[]
-      /** None means that it can't be sent yet. */
+      /** None means that it can't be sent yet, unless it is `onlyMe`. */
       chosen: CircleId[]
+      /** Nobody else gets it. Then there is no circle, no reader and no day: ask for none, and say "keep" for "share". */
+      onlyMe: boolean
       words: string
       recorder: RecorderState
       secondsAllowed: number
@@ -104,8 +106,10 @@ export function withFiles({ files }: Writing, some: Iterable<File>, wanted: 'pic
 /** One person is in one circle. And AI's reading goes into one thing only, so with it a letter can go to one circle. */
 const isForOne = ({ to, when, reading }: Writing) =>
   to === 'one' || (when.is !== 'now' && reading.is !== 'none' && reading.is !== 'may_we')
-export const oneIfNeeded = (next: Writing): Writing =>
-  isForOne(next) ? { ...next, chosen: next.chosen.slice(0, 1) } : next
+export function oneIfNeeded(next: Writing): Writing {
+  if (next.onlyMe) return { ...next, ...TO_EVERYBODY, chosen: [], when: { is: 'now' } }
+  return isForOne(next) ? { ...next, chosen: next.chosen.slice(0, 1) } : next
+}
 
 export function chosenAfter(before: Writing, circleId: CircleId): CircleId[] {
   const { chosen } = before
@@ -119,8 +123,8 @@ export function readerOf({ to, reader }: Writing): Input<'sendLetter'>['to'] {
   if (!reader) throw new Error('Nobody is chosen')
   return { personId: reader.personId }
 }
-const isSomebodyThere = ({ chosen, to, reader }: Writing) =>
-  chosen.length > 0 && (to === 'everybody' || reader?.may === 'yes' || reader?.may === 'ask')
+const isSomebodyThere = ({ onlyMe, chosen, to, reader }: Writing) =>
+  onlyMe || (chosen.length > 0 && (to === 'everybody' || reader?.may === 'yes' || reader?.may === 'ask'))
 
 /** Is there something to send, and somebody to send it to? */
 export function isReadyToPost(now: Writing): boolean {
@@ -131,7 +135,7 @@ export function isReadyToPost(now: Writing): boolean {
 }
 
 /** All that somebody who presses "send" sees of it, for `createAsChosen`. */
-export const whatGoes = ({ to, reader, chosen, when, forChild, words, recorder, files, happened }: Writing) => [
-  ...[to, reader?.personId, chosen.join(), JSON.stringify(when), forChild, words, JSON.stringify(happened)],
+export const whatGoes = ({ onlyMe, to, reader, chosen, when, forChild, words, recorder, files, happened }: Writing) => [
+  ...[onlyMe, to, reader?.personId, chosen.join(), JSON.stringify(when), forChild, words, JSON.stringify(happened)],
   ...[recorder.is === 'recorded' ? recorder.recording : null, files.map(({ key }) => key).join()],
 ]

@@ -85,17 +85,16 @@ export function createPosting({ call, put, listen, sound, start = {} }: PostingN
     const [me, { items: circles }, limits, consents, forOne] = all.data
     secondsAllowed = limits.messageSeconds
     mayUseAi = consents.items.some(({ kind, granted }) => kind === 'ai_processing' && granted)
-    if (circles.length === 0) {
-      state.set({ show: 'no_circle' })
-      return
-    }
-    const [only] = circles.length === 1 ? circles : circles.filter(({ id }) => id === start.circleId)
-    const first = whom.seen({
-      ...{ show: 'writing', me, circles, chosen: only ? [only.id] : [], words: '', files: [], happened: null },
-      ...{ recorder: recorder.now(), secondsAllowed, when: { is: 'now' }, reading: { is: 'none' } },
-      ...{ ...forOne, ...TO_EVERYBODY, ...(start.personId !== undefined && { to: 'one' }) },
-      ...{ sending: false, trouble: null, cityNeeded: [], sentTo: [], sound: player.now() },
-    })
+    const { onlyMe = false } = start
+    const chosen = circles.map(({ id }) => id).filter((id) => id === start.circleId)
+    const first = whom.seen(
+      oneIfNeeded({
+        ...{ show: 'writing', me, circles, onlyMe, chosen, words: '', files: [], happened: null },
+        ...{ recorder: recorder.now(), secondsAllowed, when: { is: 'now' }, reading: { is: 'none' } },
+        ...{ ...forOne, ...TO_EVERYBODY, ...(start.personId !== undefined && { to: 'one' }) },
+        ...{ sending: false, trouble: null, cityNeeded: [], sentTo: [], sound: player.now() },
+      }),
+    )
     state.set(whom.choose(first, start.personId))
     lookInstead()
   }
@@ -219,7 +218,10 @@ export function createPosting({ call, put, listen, sound, start = {} }: PostingN
       for (const leave of watching.splice(0)) leave()
     },
     choose(circleId) {
-      pickAnew((before) => ({ chosen: chosenAfter(before, circleId) }))
+      pickAnew((before) => ({ onlyMe: false, chosen: chosenAfter(before, circleId) }))
+    },
+    keepForMe() {
+      if (gone.length === 0) pickAnew(({ onlyMe }) => ({ onlyMe: !onlyMe }))
     },
     sendTo(to) {
       // Some circle has its letter already, so the others get the same.
