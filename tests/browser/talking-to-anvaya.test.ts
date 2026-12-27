@@ -1,0 +1,145 @@
+import { expect, it } from 'vitest'
+import { ask, must, QUESTION } from '../support/people'
+import { arjunAndPaati, fitsLargeLetters } from './support/family'
+import { playsWithTwoPhones } from './support/two-phones'
+
+const played = playsWithTwoPhones('talking')
+
+/** Which microphones the page opened, and whether each is closed. */
+const WATCH_MICROPHONE = `(() => {
+  window.heardBy = []
+  const devices = navigator.mediaDevices
+  const open = devices.getUserMedia.bind(devices)
+  devices.getUserMedia = async (wanted) => {
+    const stream = await open(wanted)
+    window.heardBy.push(...stream.getTracks())
+    return stream
+  }
+})()`
+const IS_LISTENING = `window.heardBy.some((track) => track.readyState === 'live')`
+const IS_ON_TOP = `(() => {
+  window.scrollTo(0, 0)
+  const button = document.querySelector('[data-step="talking.go"]')
+  const { left, right, top, bottom } = button.getBoundingClientRect()
+  return [top + 4, bottom - 4].every((y) => button.contains(document.elementFromPoint((left + right) / 2, y)))
+})()`
+
+it('Paati talks to Anvaya from home, sees whom it understood, and opens everything herself', async () => {
+  const play = played()
+  const { origin, other: paati, told } = play
+  const { call, circle, paati: paatiCall } = await arjunAndPaati(play)
+  const her = must(await paatiCall('seeProfile', {}))
+  must(await ask(call, { circleId: circle.id, tellerId: her.id, question: QUESTION, withoutJoining: false }))
+  const path = () => paati.tab.run('window.location.pathname')
+  const presses = async (key: string) => {
+    const of = { key, code: key, windowsVirtualKeyCode: key === 'Tab' ? 9 : 13, ...(key === 'Enter' && { text: '\r' }) }
+    await paati.tab.ask('Input.dispatchKeyEvent', { type: 'keyDown', ...of })
+    await paati.tab.ask('Input.dispatchKeyEvent', { type: 'keyUp', ...of })
+  }
+  /** She says something, for a little longer than a second, and presses again. */
+  const says = async () => {
+    if (!(await paati.isThere('talking.stop'))) await paati.taps('talking.press')
+    await paati.sees('talking.listening')
+    expect(await paati.tab.run(IS_LISTENING)).toBe(true)
+    await new Promise((resolve) => setTimeout(resolve, 1500))
+    await paati.taps('talking.stop')
+    await expect.poll(() => paati.tab.run(IS_LISTENING)).toBe(false)
+  }
+  /** From home, as every time. Going there leaves the page, so it hears the hello again. */
+  const comesIn = async () => {
+    await paati.open(`${origin}/`)
+    await paati.taps('talking.open')
+    await paati.sees('talking.press')
+    await paati.tab.run(WATCH_MICROPHONE)
+  }
+
+  // Without her yes to AI there is no way in, but her own page says that there could be one.
+  await paati.open(`${origin}/`)
+  await paati.sees('home.new-question')
+  expect(await paati.isThere('talking.open')).toBe(false)
+  await paati.taps('me.open')
+  await paati.sees('talking.with-a-yes')
+  // Whoever has the address gets the question first.
+  await paati.open(`${origin}/talk`)
+  await paati.sees('talking.ai-no')
+  expect(await paati.isThere('talking.press')).toBe(false)
+  await told('Kamala', 'is asked whether AI may')
+  await paati.taps('talking.ai-yes')
+  await paati.sees('talking.press')
+
+  // Nothing listens or speaks before she presses, no name is there, and all of it fits.
+  await comesIn()
+  await told('Kamala', 'can talk to Anvaya')
+  expect(await paati.tab.run('window.heardBy.length')).toBe(0)
+  expect(await paati.tab.run('document.body.innerText')).not.toContain('Arjun')
+  expect(await paati.tab.run('document.body.innerText')).toContain('Sarvam')
+  await fitsLargeLetters(paati)
+  await paati.holds(360, 640)
+  expect(await paati.hasInSight('talking.press')).toBe('all')
+  await paati.holds(390, 844)
+
+  // By keyboard: hello, and then it listens by itself.
+  await paati.tab.run(`document.querySelector('[data-step="talking.press"]').focus()`)
+  await presses('Enter')
+  await paati.sees('talking.listening')
+  await told('Kamala', 'is heard')
+
+  // "Any new messages?" It says what is new, and opens nothing by itself.
+  await says()
+  await paati.sees('talking.thing')
+  expect(await paati.says('talking.thing')).toContain('Arjun')
+  await told('Kamala', 'hears what is new')
+  // "Play the one from Arjun"
+  await says()
+  await paati.sees('talking.thing')
+  await fitsLargeLetters(paati)
+  expect(await path()).toBe('/talk')
+  await paati.taps('talking.thing')
+  await expect.poll(path).toMatch(/^\/threads\/.+\/tell$/u)
+
+  // "Send a message to Arjun" It shows whom it understood, and she writes on the ordinary page.
+  await comesIn()
+  await paati.taps('talking.press')
+  await says()
+  await paati.sees('talking.go')
+  expect(await paati.says('talking.go')).toContain('Arjun')
+  await told('Kamala', 'sees whom it understood')
+  await fitsLargeLetters(paati)
+  // On a small phone nothing lies on top of it, before she scrolls.
+  await paati.holds(360, 640)
+  await expect.poll(() => paati.tab.run(IS_ON_TOP)).toBe(true)
+  await told('Kamala', 'sees it on a small phone')
+  await paati.holds(390, 844)
+  expect(await path()).toBe('/talk')
+  await paati.taps('talking.go')
+  await expect.poll(path).toBe('/post')
+  await expect.poll(() => paati.tab.run('document.body.innerText')).toContain('Arjun')
+  expect(must(await call('seeLetters', {})).items).toEqual([])
+
+  // It isn't sure, and offers the ordinary pages. Then "I want to ask Arjun something".
+  await comesIn()
+  await paati.taps('talking.press')
+  await says()
+  await paati.sees('talking.write')
+  await told('Kamala', 'isn’t understood')
+  await says()
+  await paati.sees('talking.go')
+  expect(await paati.reads('talking.go')).toContain('/ask?')
+
+  // She leaves while it listens, and the microphone closes.
+  await paati.taps('talking.press')
+  await paati.sees('talking.listening')
+  await paati.tab.run('window.history.back()')
+  await expect.poll(path).not.toBe('/talk')
+  await expect.poll(() => paati.tab.run(IS_LISTENING)).toBe(false)
+
+  // Without a connection it says so, and the ordinary pages are still there.
+  await comesIn()
+  await paati.tab.ask('Network.enable')
+  const connection = { latency: 0, downloadThroughput: -1, uploadThroughput: -1 }
+  await paati.tab.ask('Network.emulateNetworkConditions', { offline: true, ...connection })
+  await paati.taps('talking.press')
+  await paati.sees('talking.trouble')
+  await paati.sees('talking.ask')
+  await told('Kamala', 'has no connection')
+}, 180_000)

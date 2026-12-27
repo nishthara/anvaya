@@ -18,7 +18,8 @@ export const helper = endpoints({
     statuses: [200],
     access: signedIn,
     input: none,
-    output: z.object({ isThere: z.boolean() }),
+    /** `needsYes`: there is one, and only their yes to AI is missing. Nothing else is ever said about why there is none. */
+    output: z.object({ isThere: z.boolean(), needsYes: z.literal(true).optional() }),
   },
   /** Ends the one before it on this phone. */
   startHelper: {

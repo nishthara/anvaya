@@ -7,6 +7,7 @@ import { Choice, Field, LanguageChoice } from '../parts/fields'
 import { MayAi } from '../parts/may-ai'
 import { MyPicture } from '../parts/my-picture'
 import { NotNow, Page } from '../parts/page'
+import { WithAYes } from '../parts/to-talking'
 import { goTo, Link } from '../router'
 
 type Flow = ReturnType<typeof useProfile>[1]
@@ -33,6 +34,7 @@ export function MeScreen() {
       />
       <PictureAndFields state={state} flow={flow} />
       <AboutAi state={state} flow={flow} />
+      {state.aiAllowed !== true && <WithAYes />}
       <Link to="/children" className="big quiet" lang={langs.children.open} data-step="children.open">
         {copy.children.open}
       </Link>

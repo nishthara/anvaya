@@ -329,6 +329,8 @@ It is used only by someone who has allowed AI. The words in a message are never 
 
 **In detail**
 
+- **In the app for now it sends nothing itself.** It says and shows whom it understood, and a tap opens the page where she writes to them, or asks them. So its hello promises "write to somebody". Recording with it, hearing it again and a clear yes (18.1, 18.3) are there behind the screens, and get their page after 30 December.
+- **On the page** nothing opens without a tap, because it may have misheard. When it isn't sure, or can't listen, the ordinary pages are offered. Without a yes to AI, home shows no way to it, and one line beside that question says that there could be one. When it is off, nothing is said about it.
 - **How it works.** She presses the button and says something short. Saaras writes it down, Sarvam-105B picks one thing from the list in 18.1 and perhaps one name, and Bulbul reads out our answer. Anvaya does the rest itself, exactly as if she had tapped. We don't use Voice Agents for it: see [DECISIONS.md](docs/DECISIONS.md).
 - **What Sarvam gets** is the short thing she said, the names of people in her circles, and our own sentence to read out. Never a session, key or link of ours, and never a message, hers or anybody's.
 - **Somebody it doesn't know:** a message or a question for a name that isn't among hers counts as one for nobody yet, and Anvaya asks who it is for. A name alone is answer enough to that. Our own code knows it, by the person's name or by what she calls them, and only asks the model when nobody fits.
