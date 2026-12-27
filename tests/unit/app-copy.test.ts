@@ -1,8 +1,9 @@
 import { describe, expect, it } from 'vitest'
 import { z } from 'zod'
 import { isForPeopleOnly, wrongWithForms } from '../../scripts/app-words/check'
-import { hasOnlyMarks } from '../../scripts/app-words/plan'
+import { forgotten, hasOnlyMarks } from '../../scripts/app-words/plan'
 import { OWN_NAMES } from '../../web/src/flows/languages'
+import { isPlain, plainPlaces } from '../../web/src/flows/plain-words'
 import type { Copy } from '../../web/src/flows/say'
 import { isComplete, sentencesOf } from '../../web/src/flows/words'
 import type { LanguageFile, Sentence } from '../../web/src/flows/words'
@@ -44,8 +45,7 @@ describe('the words of each design', () => {
   })
 
   it.each(designs)('$folder: mark what no machine may translate', ({ sentences }) => {
-    const unmarked = sentences.filter((one) => !one.isForPeople && formsOf(one).some(isForPeopleOnly))
-    expect(unmarked.map(({ path, text }) => `${path}: ${JSON.stringify(text)}`)).toEqual([])
+    expect(forgotten(sentences).map(({ path, text }) => `${path}: ${JSON.stringify(text)}`)).toEqual([])
   })
 
   it.each(designs)('$folder: keep all about help for people, whatever it says', ({ sentences }) => {
@@ -94,6 +94,28 @@ describe('what a machine may never translate', () => {
   })
 })
 
+describe('what is plain inside of it, so that AI may translate it', () => {
+  const said = designs.flatMap(({ sentences }) => sentences)
+
+  it('is all still said, word for word, where it stands', () => {
+    const now = new Set(said.map(({ path, text }) => `${path} ${JSON.stringify(text)}`.replaceAll(/(?<= )"|"$/gu, '')))
+    expect(plainPlaces.filter((one) => !now.has(one))).toEqual([])
+  })
+
+  it('is nothing about help, a yes, a voice, an account, or the page behind a private link', () => {
+    const never =
+      /^(?:help|answer|lend|admin|deleteCircle|closeAccount|dispute|check)\.|\.(?:yes|no|sure|agree|allow)\b/u
+    // "My story is too long" is all that is said of what is checked.
+    expect(plainPlaces.filter((one) => never.test(one) && !one.startsWith('check.too_long '))).toEqual([])
+  })
+
+  it('goes back to people when its English changes, or when it stands elsewhere', () => {
+    expect(isPlain('circle.children', 'Children')).toBe(true)
+    expect(isPlain('circle.children', 'Children may see it')).toBe(false)
+    expect(isPlain('report.text', 'Children')).toBe(false)
+  })
+})
+
 const files = Object.entries(FILES).map(([path, file]) => ({ path, file: File.parse(file) }))
 /** So that this holds from the first file on. Until then there is none. */
 describe('the files of each language', () => {
@@ -115,6 +137,14 @@ describe('the files of each language', () => {
     })
     expect(wrong).toEqual([])
   })
+})
+
+it('a circle has one name in Tamil, வட்டம், and not also the word for a group', () => {
+  const tamil = files.filter(({ file }) => file.language === 'ta-IN')
+  const other = tamil.flatMap(({ file: { byAi } }) =>
+    Object.entries(byAi.sentences).filter(([, { to }]) => JSON.stringify(to).includes('குழு')),
+  )
+  expect(other.map(([at]) => at)).toEqual([])
 })
 
 it('no file has a day beside marks on every sentence, which would leave all of it English', () => {

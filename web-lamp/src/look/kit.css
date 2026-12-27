@@ -19,7 +19,8 @@ h1,
   font-synthesis: none;
 }
 html:not(:lang(en)) h1 {
-  font-size: min(2rem, 10vw);
+  /* The longest word of a letter's title still stands on one line of a narrow phone. */
+  font-size: min(2rem, 8vw);
   font-weight: 800;
   line-height: 1.3;
 }

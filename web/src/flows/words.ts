@@ -1,5 +1,6 @@
 import type { Language } from '@anvaya/shared'
 import { tagOf } from './languages'
+import { isPlain } from './plain-words'
 import type { ByPeople, Copy, Forms, Langs, Message, Value, Words } from './say'
 
 /** One sentence. `to` is null until there is a translation, which counts only while `en` is what the design says. */
@@ -46,8 +47,9 @@ const isByPeople = (copy: object): copy is ByPeople => '$byPeople' in copy
 /** The same shape, with something else in the place of each sentence. */
 function mapped(copy: Copy, change: (sentence: Sentence) => unknown, path = '', isForPeople = false): unknown {
   if (typeof copy === 'function') throw new Error(`${path} is a function. Write it with say().`)
-  if (typeof copy === 'string') return change({ path, text: copy, isCall: false, isForPeople })
-  if (isCall(copy)) return change({ path, text: copy.$say, isCall: true, isForPeople })
+  const by = (text: string | Forms) => ({ path, text, isForPeople: isForPeople && !isPlain(path, text) })
+  if (typeof copy === 'string') return change({ ...by(copy), isCall: false })
+  if (isCall(copy)) return change({ ...by(copy.$say), isCall: true })
   if (isByPeople(copy)) return mapped(copy.$byPeople, change, path, true)
   const inside = (one: Copy, key: string) => mapped(one, change, path === '' ? key : `${path}.${key}`, isForPeople)
   if (Array.isArray(copy)) return copy.map((one: Copy, at) => inside(one, String(at)))

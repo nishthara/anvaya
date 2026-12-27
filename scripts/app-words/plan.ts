@@ -1,6 +1,7 @@
 import type { Language } from '@anvaya/shared'
 import type { AppWords, Written } from '../../api/src/integrations/app-words-port'
 import type { Forms } from '../../web/src/flows/say'
+import { isPlain } from '../../web/src/flows/plain-words'
 import { isSame } from '../../web/src/flows/words'
 import type { LanguageFile, Sentence, Translated } from '../../web/src/flows/words'
 import { formOf, formsIn, isForPeopleOnly, OUR_NAME } from './check'
@@ -17,10 +18,11 @@ const MARKS = /\{\w+\}/gu
 const saysSomething = ({ text }: Sentence) =>
   textsOf(text).some((one) => /\p{L}/u.test(one.replaceAll(MARKS, '')) && one !== OUR_NAME)
 
-export const forgotten = (sentences: Sentence[]) =>
-  sentences.filter((one) => !one.isForPeople && textsOf(one.text).some(isForPeopleOnly))
+const isForgotten = ({ path, text, isForPeople }: Sentence) =>
+  !isForPeople && !isPlain(path, text) && textsOf(text).some(isForPeopleOnly)
+export const forgotten = (sentences: Sentence[]) => sentences.filter(isForgotten)
 const forMachine = (sentences: Sentence[]) =>
-  sentences.filter((one) => !one.isForPeople && saysSomething(one) && !textsOf(one.text).some(isForPeopleOnly))
+  sentences.filter((one) => !one.isForPeople && saysSomething(one) && !isForgotten(one))
 
 type Kept = [Sentence, Translated | null][]
 
