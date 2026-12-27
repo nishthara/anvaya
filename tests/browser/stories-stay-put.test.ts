@@ -8,7 +8,7 @@ import { asks, handOver, says, seeGathering } from '../support/gatherings'
 import { joins } from '../support/invitations'
 import { wav } from '../support/made/wav'
 import { finishMedia, startMedia } from '../support/media'
-import { appaIn, arjunStartsACircle, must, PAATI, PAATI_LOGIN } from '../support/people'
+import { arjunStartsACircle, must, PAATI, PAATI_LOGIN } from '../support/people'
 import { lendVoice, statusOf, takeVoiceBack } from '../support/readings'
 import { signsInWith } from './support/family'
 import { asksAnswersListens } from './support/play'
@@ -138,6 +138,14 @@ const REFUSES_ONCE = `{
   }
 }`
 
+/** With an account, so that she can be asked instead of somebody else. */
+async function meeraJoins() {
+  const who = { kind: 'new', name: 'Meera', callName: 'Meera', language: 'ta-IN' } as const
+  const { linkUrl } = must(await arjuns('invite', { circleId: circle.id, who }))
+  const login = { email: 'meera@example.com', password: 'murukku-1996' }
+  return must(await joins(played().local.browser(), linkTokenIn(linkUrl ?? ''), login))
+}
+
 it('Arjun asks Paati something else while she has her story open', async () => {
   const { origin, other: paati, told } = played()
   const { id } = must(await paatis('seeProfile', {}))
@@ -163,10 +171,12 @@ it('Arjun asks Paati something else while she has her story open', async () => {
   expect(await waitsAbove(paati.tab)).toBe(true)
   await told('Kamala', 'finds it above everything else when she comes back')
 
-  // Two waited when she opened it. Once the first is asked of Appa instead, the second has its place.
+  // Two waited when she opened it. Once the first is asked of Meera instead, the second has its place.
   const leadsTo = () => paati.tab.run(`document.querySelector('[data-step="gathering.waits"] a').pathname`)
   expect(await leadsTo()).toBe(`/threads/${paid.id}/tell`)
-  must(await handOver(arjuns, paid.id, { id: appaIn(circle) }, true))
+  must(await handOver(arjuns, paid.id, await meeraJoins()))
+  const waits = async () => must(await seeGathering(paatis, thread.id)).waitingFor.map(({ threadId }) => threadId)
+  await expect.poll(waits, SOON).toEqual([rained.id])
   // Her page isn't told of that, and looks once a minute. A third question makes it look now.
   must(await asks(arjuns, circle, { id }, 'Which bus was it?', { gatheringId }))
   await expect.poll(leadsTo, SOON).toBe(`/threads/${rained.id}/tell`)
