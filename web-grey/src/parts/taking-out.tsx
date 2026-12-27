@@ -67,6 +67,8 @@ function Open({ since, isStory, open }: { since: Place['since']; isStory: boolea
 function Asked({ places, page, take, name, isStory, no }: Props & { places: Place[]; no: () => void }) {
   const [{ words: copy, langs }] = useLanguage()
   const [chosen, setChosen] = useState(onlyOne(places))
+  // What went wrong with the other way says nothing about this one.
+  const [hasTried, setHasTried] = useState(false)
   const { take: words, story } = copy.takenDown
   const place = places.find(({ circleId }) => circleId === chosen)
   return (
@@ -87,11 +89,12 @@ function Asked({ places, page, take, name, isStory, no }: Props & { places: Plac
       <p className="soft" lang={langs.takenDown.take.other}>
         {words.other}
       </p>
-      <p role="alert">{page.trouble && words.trouble[page.trouble]}</p>
+      <p role="alert">{hasTried && page.trouble && words.trouble[page.trouble]}</p>
       <button
         className="big"
         disabled={!place || page.doing === 'working'}
         onClick={() => {
+          setHasTried(true)
           if (place) take(place.circleId, place.since)
         }}
         data-step="taking.yes"
