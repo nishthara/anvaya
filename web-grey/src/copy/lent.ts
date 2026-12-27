@@ -1,5 +1,5 @@
 import type { StoryAloudTrouble, VoiceTrouble } from '../../../web/src/flows'
-import { say } from '../../../web/src/flows/say'
+import { byPeople, say } from '../../../web/src/flows/say'
 
 const FAILED = "That didn't work. Please try again in a moment."
 
@@ -57,7 +57,9 @@ export const lent = {
       read: 'Read it to me',
       standard: 'In a standard voice',
       own: 'In my own voice',
-      ownText: 'AI reads your words in a copy of your voice. Whoever may hear this story and your voice can play it.',
+      ownText: byPeople(
+        'AI reads your words in a copy of your voice. Whoever may hear this story and your voice can play it.',
+      ),
       title: 'Read aloud by AI',
       trouble: {
         not_this_one: "This story can't be read aloud.",

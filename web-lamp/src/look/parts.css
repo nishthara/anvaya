@@ -21,6 +21,12 @@
 .globe > button svg {
   width: 26px;
 }
+/* Who translated the page, in sight without opening anything. */
+.globe > .mark {
+  margin: -4px 0 4px;
+  font-size: 1.125rem;
+  text-align: end;
+}
 .globes {
   position: absolute;
   z-index: 5;

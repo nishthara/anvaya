@@ -9,6 +9,7 @@ const FOR_PEOPLE = new RegExp(
   [
     ...['harm', 'helpline', 'abuse', 'consent', 'privacy', 'emergency', 'report(?:s|ed|ing)?\\b', 'child(?:ren)?\\b'],
     ...['help\\b', 'alone with', 'in danger', 'agree\\b', 'may (?:ai|anvaya)\\b', 'yes, it may\\b', 'say no\\b'],
+    ...['copy of your voice', 'before you say yes', 'leaves your phone'],
     ...['safe to share', 'stays with you', 'held\\b', '(?:is|being) checked', "can't check", 'said about ai'],
   ]
     .map((words) => `\\b${words}`)

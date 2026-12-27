@@ -264,6 +264,11 @@
         "to": "அனுப்பப்படுகிறது…",
         "unread": true
       },
+      "forgotten.sent": {
+        "en": "If there is an account with this email, the link is on its way. It works once. Look among the spam too.",
+        "to": "இந்த மின்னஞ்சலில் கணக்கு இருந்தால், அதற்கான இணைப்பு அனுப்பப்பட்டுள்ளது. இது ஒரு முறை மட்டுமே வேலை செய்யும். ஸ்பேம் பெட்டியையும் சரிபார்க்கவும்.",
+        "unread": true
+      },
       "forgotten.again": {
         "en": "Use another email",
         "to": "வேறு மின்னஞ்சலைப் பயன்படுத்துங்கள்",
@@ -322,6 +327,11 @@
       "forgotten.title": {
         "en": "Choose a new password",
         "to": "புதிய பாஸ்வேர்டைத் தேர்வு செய்யுங்கள்",
+        "unread": true
+      },
+      "forgotten.ends": {
+        "en": "You are then signed out on every phone. Your passkeys and your recovery code stop working too.",
+        "to": "பிறகு நீங்கள் அனைத்து போன்களிலும் வெளியேற்றப்படுவீர்கள். உங்கள் பாஸ்கீகள் மற்றும் மீட்பு குறியீடும் வேலை செய்யாது.",
         "unread": true
       },
       "forgotten.choose": {
@@ -1675,11 +1685,6 @@
         "to": "எனது சொந்தக் குரலில்",
         "unread": true
       },
-      "aloud.here.ownText": {
-        "en": "AI reads your words in a copy of your voice. Whoever may hear this story and your voice can play it.",
-        "to": "AI உங்கள் குரலின் நகலில் உங்கள் வார்த்தைகளை வாசிக்கும். இந்தக் கதையையும் உங்கள் குரலையும் கேட்க விரும்பும் எவரும் இதை இயக்கலாம்.",
-        "unread": true
-      },
       "aloud.here.title": {
         "en": "Read aloud by AI",
         "to": "AI உரக்க வாசிக்கிறது",
@@ -1828,11 +1833,6 @@
       "myPicture.title": {
         "en": "Your picture",
         "to": "உங்கள் புகைப்படம்",
-        "unread": true
-      },
-      "myPicture.note": {
-        "en": "Whoever is in a circle with you sees it beside your name. You can take it away at any time. Only a small square from the middle of the photo leaves your phone.",
-        "to": "உங்களுடன் குழுவில் இருப்பவர்கள் உங்கள் பெயருக்கு அருகில் இதைப் பார்ப்பார்கள். நீங்கள் இதை எப்போது வேண்டுமானாலும் நீக்கலாம். புகைப்படத்தின் நடுப்பகுதியிலிருந்து ஒரு சிறிய சதுரம் மட்டுமே உங்கள் போனை விட்டு வெளியே செல்லும்.",
         "unread": true
       },
       "myPicture.change": {
@@ -3680,6 +3680,11 @@
         "to": "நீங்கள் உள்நுழைந்த பிறகு, உங்கள் கதைகளும் இதில் வரும்.",
         "unread": true
       },
+      "language.mark": {
+        "en": "Translated by AI",
+        "to": "AI மொழிபெயர்த்தது",
+        "unread": true
+      },
       "language.byAi": {
         "en": "AI translated these words, and nobody has checked them yet.",
         "to": "இந்த வார்த்தைகளை AI மொழிபெயர்த்துள்ளது, இன்னும் யாரும் சரிபார்க்கவில்லை.",
@@ -5042,11 +5047,6 @@
         "to": "இந்தக் கதைக்கான பொம்மலாட்டம்",
         "unread": true
       },
-      "puppets.byAi": {
-        "en": "AI made it from {name}'s words. It is an early version and can be wrong. Nobody else sees it before you say yes.",
-        "to": "AI இதை {name} அவர்களின் வார்த்தைகளில் இருந்து உருவாக்கியது. இது ஆரம்பக்கட்ட வடிவம் என்பதால் தவறுகள் இருக்கலாம். நீங்கள் அனுமதிக்கும் வரை இதை வேறு யாரும் பார்க்க மாட்டார்கள்.",
-        "unread": true
-      },
       "puppets.takeOut": {
         "en": "Take this scene out",
         "to": "இந்தக் காட்சியை நீக்குங்கள்",
@@ -5665,6 +5665,10 @@
         "en": "Your voice is yours alone again. The recording and everything that was read in it are deleted.",
         "to": null
       },
+      "aloud.here.ownText": {
+        "en": "AI reads your words in a copy of your voice. Whoever may hear this story and your voice can play it.",
+        "to": null
+      },
       "aloud.here.trouble.needs_my_yes": {
         "en": "To have this read aloud, say yes to AI first.",
         "to": null
@@ -5767,6 +5771,10 @@
       },
       "me.aiSure.no": {
         "en": "No, leave it as it is",
+        "to": null
+      },
+      "myPicture.note": {
+        "en": "Whoever is in a circle with you sees it beside your name. You can take it away at any time. Only a small square from the middle of the photo leaves your phone.",
         "to": null
       },
       "post.now.note": {
@@ -8087,6 +8095,10 @@
       },
       "naming.about.hint": {
         "en": "Once they have joined, only they can change it. Others see a new name as soon as it is checked.",
+        "to": null
+      },
+      "puppets.byAi": {
+        "en": "AI made it from {name}'s words. It is an early version and can be wrong. Nobody else sees it before you say yes.",
         "to": null
       },
       "puppets.forShelf": {

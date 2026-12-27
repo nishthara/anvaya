@@ -15,11 +15,11 @@ Country, language and time zone are three different things, and none of them say
 People choose with the globe. English, Tamil, Hindi, Telugu, Kannada and Malayalam can be offered, and only those that have a file are. A design offers one once `byAi` in its file has one of these days:
 
 - `checked`: a fluent reader has read all of it.
-- `offeredUnread`: the owners let people use it although nobody has read it yet. The app goes on saying that AI translated it, and every `unread` stays. It is never written under `byPeople`, and a test refuses it there.
+- `offeredUnread`: the owners let people use it although nobody has read it yet. Under the globe it says "Translated by AI" on every page, in sight without opening anything, and the list says that nobody has checked it. Every `unread` stays. It is never written under `byPeople`, and a test refuses it there.
 
 `UNCHECKED_LANGUAGES=yes` shows the others too, for a film or a test, and never belongs in what people use.
 
-**Tamil is offered unread since 26 December 2026,** in the grey design and in the lamp, which share one file. Nobody has read it yet. A phone set to Tamil opens in Tamil the first time, and English is in the list of the globe.
+**Tamil is offered unread since 26 December 2026,** in the grey design and in the lamp, which share one file. Nobody has read it yet. What only people may translate is still English in it. A phone set to Tamil opens in Tamil the first time, and English is in the list of the globe.
 
 **Ordinary words may be translated by AI,** and the app says so until a fluent reader has checked them. It happens once, ahead of time, and never on a visit. The answers are files in the repository, so people can correct them.
 

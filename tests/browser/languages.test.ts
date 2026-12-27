@@ -8,7 +8,7 @@ const startChrome = startsChrome()
 vi.stubEnv('UNCHECKED_LANGUAGES', '')
 
 const TITLE = 'document.querySelector("h1").innerText'
-const OPEN_LIST = `document.querySelector('[data-step="language.open"]').parentElement.innerText`
+const GLOBE = `document.querySelector('[data-step="language.open"]').parentElement.innerText`
 
 /** The page for signing up, which needs no API. */
 async function opens(design: string) {
@@ -33,12 +33,16 @@ describe.each(['web-grey', 'web-lamp'])('%s, in Tamil, which AI translated and n
     const english = await title()
     await chooses('ta-IN')
     await expect.poll(title, { timeout: 10_000 }).toMatch(/\p{Script=Tamil}/u)
+    const { sentences } = (await import('../../web-grey/src/copy/languages/ta-IN.json')).default.byAi
+    // A phone that starts in Tamil never opens the list, so the mark is beside the globe on every page.
+    await expect.poll(() => tab.run(GLOBE)).toContain(sentences['language.mark'].to)
+    expect(await tab.run(GLOBE)).not.toContain(sentences['language.byAi'].to)
     // The title takes the focus with its new words, and that closes the list.
     await person.taps('language.open')
-    const { sentences } = (await import('../../web-grey/src/copy/languages/ta-IN.json')).default.byAi
-    expect(await tab.run(OPEN_LIST)).toContain(sentences['language.byAi'].to)
+    expect(await tab.run(GLOBE)).toContain(sentences['language.byAi'].to)
     await person.taps('language.open')
     await chooses('en-IN')
     await expect.poll(title, { timeout: 10_000 }).toBe(english)
+    expect(await tab.run(GLOBE)).not.toMatch(/AI/u)
   }, 90_000)
 })

@@ -230,7 +230,9 @@ function Choice({ hasStandard, hasOwn, isOff, is, ask }: ChoiceProps) {
           <button className={look} disabled={isOff} onClick={() => ask?.('own')} data-step="story.read-own">
             {own}
           </button>
-          <span className="small soft middle">{ownText}</span>
+          <span className="small soft middle" lang={langs.aloud.here.ownText}>
+            {ownText}
+          </span>
         </div>
       )}
     </>
