@@ -18,8 +18,11 @@ it("Arjun finds a year in the circle's timeline, and comes back to everything", 
   const cards = () => arjun.tab.run(`document.querySelectorAll('[data-step="circle.card"]').length`)
   const looksFor = async (year: string) => {
     await arjun.sees('timeline.year')
-    await arjun.tab.run(`document.querySelector('[data-step="timeline.year"]').value = ''`)
-    await arjun.types('timeline.year', year)
+    await arjun.taps('timeline.year')
+    // Over what is there, as with a finger. Emptied from outside, the page puts the old year back when it draws again.
+    await arjun.tab.run(`document.querySelector('[data-step="timeline.year"]').select()`)
+    await arjun.tab.ask('Input.insertText', { text: year })
+    expect(await arjun.reads('timeline.year')).toBe(year)
     await arjun.taps('timeline.go')
     await expect.poll(() => arjun.says('timeline.found'), WAITS).toContain(year)
   }
