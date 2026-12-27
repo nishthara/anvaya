@@ -1,5 +1,6 @@
 import { mkdir, writeFile } from 'node:fs/promises'
 import { join } from 'node:path'
+import type { Language } from '@anvaya/shared'
 import { afterAll, beforeAll, vi } from 'vitest'
 import { openBrowser } from '../../../scripts/integrate/browser.js'
 import { startsLocally, watchTerminal } from '../../support/local'
@@ -23,6 +24,8 @@ export interface Week {
   tells: (line: string) => void
   /** For the server, its database and every phone. Nobody waits. */
   timeGoesBy: (to: { minutes: number } | { until: string }) => Promise<void>
+  /** What the rehearsed AI makes of these words in another language. In a film they read like a real translation. */
+  translated: (words: string, to: Language) => string
   /** The private link in an email that Anvaya sent them. */
   linkFor: (email: string) => Promise<string>
   /** Stops the backend and starts it with these settings, as a release would. */
@@ -51,7 +54,10 @@ export function livesAWeek(): () => Week & { line: () => string; photo: (chapter
     const port = await freePort()
     const origin = `http://localhost:${String(port)}`
     const local = await start({ WEB_ORIGIN: origin })
+    // Paati reads Tamil. This offers it also as long as no person has checked its words.
+    vi.stubEnv('UNCHECKED_LANGUAGES', 'yes')
     await startDesign(DESIGN, port, local.url())
+    vi.unstubAllEnvs()
     const voice = join(await newFolder(), 'voice.wav')
     await writeFile(voice, VOICES['audio/wav']?.() ?? '')
     const browser = await openBrowser(voice)
@@ -74,6 +80,7 @@ export function livesAWeek(): () => Week & { line: () => string; photo: (chapter
         // What the server does every minute, it does when it starts too.
         await local.restartsAfter('select 1', settings)
       },
+      translated: (words, to) => `[${to}] ${words}`,
       linkFor: (email) =>
         vi.waitFor(() => {
           const link = printed()

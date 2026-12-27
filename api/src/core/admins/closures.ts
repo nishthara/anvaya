@@ -1,4 +1,5 @@
 import type { AdminClosure, Input, PersonId } from '@anvaya/shared'
+import { holdAlone } from '../../access/in-line'
 import { noteChange } from '../../access/way-in-changes'
 import { peopleIn, startAnew, tellNew } from '../../access/sight'
 import type { DatabasePort } from '../../integrations/ports'
@@ -113,7 +114,7 @@ const hasOne = ({ authorId, circleIds, what }: Case, of: Of) =>
 async function holdAll(tx: DatabasePort, admin: PersonId, caseId: string): Promise<Held> {
   const found = await findCase(tx, admin, caseId)
   if (!found) return { held: 'not_found', waits: new Map() }
-  await tx.query('select 1 from circle where id = any($1::uuid[]) order by id for no key update', [found.circleIds])
+  await holdAlone(tx, found.circleIds)
   const people = await tx.query<{ id: PersonId }>(
     `select id from person where id = $1 or id in (select person_id from admin_closure where case_id = $2)
       order by id for no key update`,

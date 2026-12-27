@@ -19,6 +19,12 @@ const told = new WeakMap<DatabasePort, PersonId[]>()
 /** What isn't a transaction. Noted on one of these, nobody would ever be rung, and no link would end. */
 const outside = new WeakSet<DatabasePort>()
 
+/** For whatever goes around the database: what it gives is no transaction either. */
+export function noTransaction(db: DatabasePort): DatabasePort {
+  outside.add(db)
+  return db
+}
+
 function onlyInside(tx: DatabasePort): void {
   if (outside.has(tx)) throw new Error('What somebody can see only changes in a transaction')
 }
@@ -131,7 +137,14 @@ export async function stillSeen(db: DatabasePort, person: PersonId, things: read
  */
 export function afterEach(
   db: DatabasePort,
-  { ring, move }: { ring: (people: PersonId[]) => void; move: () => void },
+  {
+    ring,
+    move,
+  }: {
+    ring: (people: PersonId[]) => void
+    /** `first` is there when the links could not be looked for once more now. It has to happen before the files move. */
+    move: (first?: (db: DatabasePort) => Promise<void>) => void
+  },
 ): DatabasePort {
   const all: DatabasePort = {
     query: (sql, params) => db.query(sql, params),
@@ -147,14 +160,17 @@ export function afterEach(
       })
       if (people.length > 0) ring(people)
       if (lost.length > 0) {
-        await endLinks(db, lost)
-        move()
+        // It is saved by now, so nothing here may fail it.
+        const isDone = await endLinks(db, lost).then(
+          () => true,
+          () => false,
+        )
+        move(isDone ? undefined : (patiently) => endLinks(patiently, lost))
       }
       return outcome
     },
   }
-  outside.add(all)
-  return all
+  return noTransaction(all)
 }
 
 /** With somebody's sight of a thing go its files. A file that isn't in it any more, or is closed, goes from everybody. */

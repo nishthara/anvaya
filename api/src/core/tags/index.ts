@@ -1,4 +1,5 @@
 import type { CircleId, Input, MyTag, NewTag, PersonId } from '@anvaya/shared'
+import { holdBeside } from '../../access/in-line'
 import { isStillCore } from '../../access/core-member'
 import { readMyTag } from '../../access/seeing-tags'
 import { peopleIn, tellNew } from '../../access/sight'
@@ -61,7 +62,7 @@ export function createTags({ db, safety }: TagsNeeds) {
     /** Also a yes to what was suggested, and that is over then. */
     async set(person: PersonId, { circleId, tag }: Input<'setMyTag'>): Promise<MyTag | NotNamed> {
       const saved = await db.transaction(async (tx) => {
-        await tx.query('select 1 from circle where id = $1 for share', [circleId])
+        await holdBeside(tx, [circleId], 'share')
         if (!(await isStillIn(tx, person, [circleId]))) return 'not_found'
         await mustStillBeHere(tx, person)
         const refused = await whyNotNamed(tx, { tag, circleId, by: person, about: person })
@@ -89,7 +90,7 @@ export function createTags({ db, safety }: TagsNeeds) {
      */
     takeOut: (actor: PersonId, { circleId, personId }: Input<'takeOutTag'>): Promise<'taken_out' | 'not_found'> =>
       db.transaction(async (tx) => {
-        await tx.query('select 1 from circle where id = $1 for share', [circleId])
+        await holdBeside(tx, [circleId], 'share')
         if (!(await isStillCore(tx, actor, circleId))) return 'not_found'
         return (await takeAway(tx, { person: personId, circleId }, '(what is not null or words is not null)'))
           ? 'taken_out'

@@ -1,4 +1,5 @@
 import type { CircleId, Input, Member, PersonId, Role } from '@anvaya/shared'
+import { holdAlone } from '../../access/in-line'
 import { isStillCore } from '../../access/core-member'
 import { endLinksTo, peopleIn, startAnew, tellNew, whileWatched } from '../../access/sight'
 import type { Seen } from '../../access/sight'
@@ -65,7 +66,7 @@ export function createMembers({ db, limits, trash, now, safety, background }: Me
       const which = { kind: 'person', id: personId } as const
       const isRead = asked.name !== undefined || Boolean(asked.city)
       const changed = await db.transaction<MemberChanged>(async (tx) => {
-        await lockCircle(tx, circleId)
+        await holdAlone(tx, [circleId])
         if (!(await isStillCore(tx, actor, circleId))) return 'not_found'
         const member = await findMember(tx, circleId, personId)
         if (!member) return 'not_found'
@@ -110,7 +111,7 @@ export function createMembers({ db, limits, trash, now, safety, background }: Me
     /** Ends their access at once. */
     remove(actor: PersonId, { circleId, personId }: Input<'removeMember'>): Promise<Removed> {
       const change = db.transaction<Removed>(async (tx) => {
-        await lockCircle(tx, circleId)
+        await holdAlone(tx, [circleId])
         if (!(await isStillCore(tx, actor, circleId))) return 'not_found'
         return (await end(tx, circleId, personId)) ?? 'invalid_request'
       })
@@ -119,7 +120,7 @@ export function createMembers({ db, limits, trash, now, safety, background }: Me
 
     leave(personId: PersonId, circleId: CircleId): Promise<Removed> {
       const change = db.transaction<Removed>(async (tx) => {
-        await lockCircle(tx, circleId)
+        await holdAlone(tx, [circleId])
         return (await end(tx, circleId, personId)) ?? 'not_found'
       })
       return andTheirFiles(change)

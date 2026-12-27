@@ -2,7 +2,7 @@ import type { CircleId, Turn } from '@anvaya/shared'
 import { useState } from 'react'
 import { lineAt, offWhile, useStoryWords } from '../../../web/src/flows'
 import type { StoryWords, Words } from '../../../web/src/flows'
-import { useWords } from '../copy'
+import { useLanguage, useWords } from '../copy'
 import { useOpensWith } from './opens-with'
 import { SoundTrouble } from './sound'
 
@@ -179,7 +179,8 @@ interface CardProps {
   flow: ReturnType<typeof useStoryWords>[1]
 }
 function WordCard({ page: { tapped, circle, sound, doing }, meaning, language, flow }: CardProps) {
-  const { ourWords: copy } = useWords()
+  const [{ words, langs }] = useLanguage()
+  const copy = words.ourWords
   if (!tapped) return null
   const isWorking = doing.is === 'working'
   const { kept } = tapped
@@ -204,7 +205,9 @@ function WordCard({ page: { tapped, circle, sound, doing }, meaning, language, f
         <Mine isWorking={isWorking} letGo={() => void flow.letGo()} />
       ) : (
         <>
-          <p className="small soft">{copy.everybody({ circle })}</p>
+          <p className="small soft" lang={langs.ourWords.everybody}>
+            {copy.everybody({ circle })}
+          </p>
           <button className="big quiet" disabled={isWorking} onClick={() => void flow.keep()} data-step="words.keep">
             {copy.keep}
           </button>

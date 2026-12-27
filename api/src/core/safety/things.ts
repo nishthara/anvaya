@@ -1,4 +1,5 @@
 import type { MediaKind, PersonId } from '@anvaya/shared'
+import { holding } from '../../access/in-line'
 import { wasOpened } from '../../access/safe'
 import type { CheckedKind } from '../../access/safe'
 import { signedWith } from '../../access/secret-token'
@@ -153,8 +154,7 @@ export const ownWords = ({ words, besides = [] }: Pick<Thing, 'words' | 'besides
 export async function holdThing(tx: DatabasePort, { kind, id }: Which): Promise<void> {
   if (kind === 'post' || kind === 'memory') {
     await tx.query(
-      `select 1 from circle where id in (select circle_id from ${kind}_circle where ${kind}_id = $1)
-        order by id for key share`,
+      holding('circle', `id in (select circle_id from ${kind}_circle where ${kind}_id = $1)`, 'key share'),
       [id],
     )
   }

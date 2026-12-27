@@ -71,7 +71,8 @@ export async function livesIn(one: FamilyPhone, city: string, country: string): 
   await one.types('me.city', city)
   await one.picks('me.country', country)
   await one.taps('me.save')
-  await one.finds('Saved')
+  // Its words come once it is saved, in the language they read. All of them end with this.
+  await one.sees('me.saved', '.')
 }
 
 /** Everything that reached them, and what they keep for themselves. */

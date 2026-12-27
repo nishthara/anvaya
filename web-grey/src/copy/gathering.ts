@@ -1,5 +1,5 @@
 import type { PageTrouble, SideTrouble } from '../../../web/src/flows'
-import { say } from '../../../web/src/flows/say'
+import { byPeople, say } from '../../../web/src/flows/say'
 
 const FAILED = "That didn't work. Please try again in a moment."
 
@@ -24,7 +24,7 @@ export const gathering = {
       reply: say('{name} replied'),
     },
     addSide: 'Add your side',
-    addSideText: 'Everybody in the circle hears it.',
+    addSideText: byPeople('Everybody in the circle hears it.'),
     askFurther: 'Ask one more thing',
     newStory: 'Start a new story',
     words: 'Read along',
@@ -41,7 +41,7 @@ export const gathering = {
   },
   side: {
     title: 'Add your side',
-    to: say('To the story that {name} told. Everybody in the circle hears it.'),
+    to: byPeople(say('To the story that {name} told. Everybody in the circle hears it.')),
     words: 'Your side',
     placeholder: 'What I remember is…',
     idle: 'Press and talk',

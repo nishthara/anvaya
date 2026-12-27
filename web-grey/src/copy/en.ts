@@ -56,6 +56,7 @@ export const en = withSameWords({
   language: {
     choose: 'Language',
     alsoStories: 'Your stories come in it too, once you are signed in.',
+    mark: 'Translated by AI',
     byAi: 'AI translated these words, and nobody has checked them yet.',
     trouble: {
       not_loaded: 'That language did not come. Please try again.',

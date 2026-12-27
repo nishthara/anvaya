@@ -1,4 +1,5 @@
 import type { ChildId, CircleId, PersonId } from '@anvaya/shared'
+import { holdChildren } from '../../access/in-line'
 import { hasParentIn, isAllowedIn, whoKnows } from '../../access/children-here'
 import { tellNew } from '../../access/sight'
 import type { DatabasePort } from '../../integrations/ports'
@@ -26,11 +27,10 @@ export async function parentsSay(tx: DatabasePort, childIds: ChildId[], circleId
 
 /** A parent comes into a circle where the other one is, and the child may be there already. */
 export async function parentComes(tx: DatabasePort, circleId: CircleId, person: PersonId): Promise<void> {
-  const theirs = await tx.query<{ id: ChildId }>(
-    `select id from child
-      where id in (select child_id from guardian where person_id = $1 and agreed_at is not null)
-        and id in (select child_id from child_circle where circle_id = $2) and ${hasParentIn('child.id', '$2')}
-      order by id for update`,
+  const theirs = await holdChildren(
+    tx,
+    `id in (select child_id from guardian where person_id = $1 and agreed_at is not null)
+        and id in (select child_id from child_circle where circle_id = $2) and ${hasParentIn('child.id', '$2')}`,
     [person, circleId],
   )
   if (theirs.length === 0) return

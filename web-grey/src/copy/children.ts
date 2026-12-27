@@ -1,4 +1,4 @@
-import { say } from '../../../web/src/flows/say'
+import { byPeople, say } from '../../../web/src/flows/say'
 
 const FAILED = "That didn't work. Please try again in a moment."
 
@@ -6,7 +6,7 @@ const FAILED = "That didn't work. Please try again in a moment."
 export const children = {
   children: {
     name: 'Nickname',
-    age: 'How old are they?',
+    age: byPeople('How old are they?'),
     ages: { '0-3': 'Up to 3 years', '4-6': '4 to 6 years', '7-9': '7 to 9 years', '10-12': '10 to 12 years' },
     making: 'One moment…',
     not: 'Not now',
