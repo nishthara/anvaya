@@ -12,7 +12,7 @@ export const justMe = {
     none: 'Nothing is here yet.',
     add: 'Add to Just me',
     adding: 'One moment…',
-    /** Before they add it. Later it goes without a word. */
+    /** Before they add it, and only where `mayGo` says so. Later it goes without a word. */
     mayGo: byPeople('If it is taken back, or you leave that circle, it goes from Just me too.'),
     isIn: byPeople('It is in Just me now. Nobody is told.'),
     takeOut: 'Take it out of Just me',
@@ -21,6 +21,8 @@ export const justMe = {
     stays: byPeople('It stays in Just me too.'),
     from: say('From {circles}'),
     alsoIn: say('Also in {circles}'),
+    /** A letter to one person. */
+    betweenTwo: byPeople('Between the two of you'),
     inNone: 'In none of your circles now',
     trouble: {
       offline: 'No connection. Please try again.',

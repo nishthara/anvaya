@@ -1,6 +1,6 @@
 import type { Entry } from '@anvaya/shared'
 import { describe, expect, it } from 'vitest'
-import { comesFrom, createAdding } from '../../web/src/flows/just-me'
+import { comesFrom, createAdding, mayGo } from '../../web/src/flows/just-me'
 import { createTimeline } from '../../web/src/flows/timeline'
 import { no, scripted, yes } from '../support/flows'
 import { list, meera } from '../support/true-page'
@@ -75,7 +75,21 @@ it.each([
   ['meera', { private: false, circles: [] }, 'in_none'],
   ['arjun', { private: false, circles: [{ name: 'Home' }] }, 'from'],
   ['arjun', { private: false, circles: [] }, 'in_none'],
+  ['arjun', { private: false, circles: [], letter: { to: { personId: 'meera' } } }, 'between_two'],
+  ['meera', { private: false, circles: [], letter: { to: { personId: 'arjun' } } }, 'between_two'],
+  ['arjun', { private: false, circles: [{ name: 'Home' }], letter: { to: null } }, 'from'],
 ])('says where a card of %s comes from, with %j', (from, some, is) => {
   const entry = { from: { personId: from }, post: null, letter: null, memory: null, ...some } as unknown as Entry
   expect(comesFrom(entry, 'meera')).toBe(is)
+})
+
+it.each([
+  ['a post of somebody else', 'post', { by: 'arjun' }, true],
+  ['a letter to everybody', 'letter', { by: 'arjun', to: null }, true],
+  ['a letter to them alone', 'letter', { by: 'arjun', to: { personId: 'meera' as never, name: null } }, false],
+  ['their own memory', 'memory', { by: 'meera' }, false],
+  ['their own letter to everybody', 'letter', { by: 'meera', to: null }, false],
+  ['their own story', 'turn', { by: 'meera' }, true],
+] as const)('says beforehand that it may go of what can go: %s', (_, kind, { by, ...to }, may) => {
+  expect(mayGo(kind, { by: by as never, ...to }, 'meera' as never)).toBe(may)
 })

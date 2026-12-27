@@ -1,6 +1,6 @@
-import type { AddedThing, CircleId } from '@anvaya/shared'
+import type { AddedThing, CircleId, Named, PersonId } from '@anvaya/shared'
 import { useEffect } from 'react'
-import { useAdding } from '../../../web/src/flows'
+import { mayGo, useAdding } from '../../../web/src/flows'
 import { useLanguage } from '../copy'
 
 /** What stands beside it, by name for whoever looks for the step. */
@@ -9,21 +9,34 @@ const SAYS = { isIn: 'just-me.is-in', isOut: 'just-me.is-out', mayGo: 'just-me.m
 interface Props {
   what: AddedThing
   isIn: boolean
+  /** Also when it is taken back, and when they leave. Otherwise they are told beforehand that it goes, as nobody says so later. */
+  stays?: boolean
 }
 
 interface OwnProps {
   what: AddedThing
   /** `circles`: only whoever shared it is told, and of a letter it is those where they are themselves. */
-  thing: { circles?: CircleId[] | null | undefined; inJustMe?: true | undefined }
-  /** Theirs. */
-  circles: { id: CircleId }[]
+  thing: { circles?: CircleId[] | null | undefined; inJustMe?: true | undefined; to?: Named | null }
+  /** Null when it is their own. */
+  by: Named | null
+  seen: { me: { id: PersonId }; circles: { id: CircleId }[] }
 }
 /** Below a post, a letter or a memory, unless it stands there by itself. */
-export const ThisToJustMe = ({ what, thing, circles }: OwnProps) =>
-  !isThereAlready(thing.circles, circles) && <ToJustMe what={what} isIn={thing.inJustMe === true} />
+export function ThisToJustMe({ what, thing, by, seen: { me, circles } }: OwnProps) {
+  const { to = null, inJustMe } = thing
+  // A letter to one person is in no circle, and doesn't stand there by itself.
+  if (to === null && isThereAlready(thing.circles, circles)) return null
+  return (
+    <ToJustMe
+      what={what}
+      isIn={inJustMe === true}
+      stays={!mayGo(what.kind, { by: by?.personId ?? me.id, to }, me.id)}
+    />
+  )
+}
 
 /** For the page that only they see. */
-export function ToJustMe({ what, isIn: wasIn }: Props) {
+export function ToJustMe({ what, isIn: wasIn, stays = false }: Props) {
   const [{ words, langs }] = useLanguage()
   const [{ isIn, is, trouble }, flow] = useAdding(what, wasIn)
   // They may have added it on another phone.
@@ -31,7 +44,6 @@ export function ToJustMe({ what, isIn: wasIn }: Props) {
     flow.seen(wasIn)
   }, [flow, wasIn])
   const [copy, lang] = [words.justMe, langs.justMe]
-  const says = isIn ? 'isIn' : is === 'taken_out' ? 'isOut' : 'mayGo'
   const does = is === 'working' ? 'adding' : isIn ? 'takeOut' : 'add'
   return (
     <div className="col tight">
@@ -45,13 +57,27 @@ export function ToJustMe({ what, isIn: wasIn }: Props) {
       >
         {copy[does]}
       </button>
-      <p className="small soft middle" role="status" lang={lang[says]} data-step={SAYS[says]}>
-        {copy[says]}
-      </p>
+      <Says isIn={isIn} wasTakenOut={is === 'taken_out'} stays={stays} />
       <p role="alert" lang={trouble ? lang.trouble[trouble] : undefined}>
         {trouble && copy.trouble[trouble]}
       </p>
     </div>
+  )
+}
+
+/** What is so now, or could be later. */
+function Says({ isIn, wasTakenOut, stays }: { isIn: boolean; wasTakenOut: boolean; stays: boolean }) {
+  const [{ words, langs }] = useLanguage()
+  const says = isIn ? 'isIn' : wasTakenOut ? 'isOut' : stays ? null : 'mayGo'
+  return (
+    <p
+      className="small soft middle"
+      role="status"
+      lang={says ? langs.justMe[says] : undefined}
+      data-step={says ? SAYS[says] : undefined}
+    >
+      {says && words.justMe[says]}
+    </p>
   )
 }
 

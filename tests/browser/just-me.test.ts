@@ -3,6 +3,7 @@ import { linkTokenIn } from '../support/browser'
 import { send } from '../support/circles'
 import { asks, tells } from '../support/conversations'
 import { joins } from '../support/invitations'
+import { seeLetter, writeTo } from '../support/letters'
 import { createMemory } from '../support/memories'
 import { ARJUN, must } from '../support/people'
 import { createPost, unsharePost } from '../support/timelines'
@@ -63,6 +64,29 @@ it('Arjun has a page of his own before any circle, and adds what he wants to kee
   await fitsLargeLetters(arjun)
   await told('Arjun', 'finds it in Just me, and not what he left in the circle')
 
+  // What she writes only to him stays his, also when he leaves. So nothing is said of its going.
+  const letter = must(await writeTo(hers, circle, me, 'Only for you')).id
+  await expect.poll(async () => (await seeLetter(call, letter)).ok, SOON).toBe(true)
+  await arjun.open(`${origin}/letters/${letter}`)
+  await arjun.sees('just-me.add')
+  expect(await arjun.isThere('just-me.may-go')).toBe(false)
+  await fitsLargeLetters(arjun)
+  await arjun.taps('just-me.add')
+  expect(await arjun.says('just-me.is-in')).toContain('Nobody is told')
+  await opensJustMe()
+  await expect.poll(words, SOON).toContain('Only for you')
+  expect(await words()).toContain('Between the two of you')
+  expect(await words()).not.toContain('In none of your circles now')
+  await told('Arjun', 'keeps a letter that only he got')
+
+  // His own stays his, too.
+  const { id: own } = must(await createPost(call, { circleIds: [circle.id], text: 'A new lamp' }))
+  await arjun.open(`${origin}/posts/${own}?in=${circle.id}`)
+  await arjun.sees('just-me.add')
+  expect(await arjun.isThere('just-me.may-go')).toBe(false)
+  await opensJustMe()
+  await expect.poll(words, SOON).toContain('Rain, at last')
+
   // She takes it back while he is looking.
   must(await unsharePost(hers, rain, circle))
   await expect.poll(words, SOON).not.toContain('Rain, at last')
@@ -85,6 +109,6 @@ it('Arjun has a page of his own before any circle, and adds what he wants to kee
   await arjun.sees('circle.card')
   expect(await words()).not.toContain('What did you see?')
   expect(must(await send<{ items: unknown[] }>(hers, 'seeCircleTimeline', { circleId: circle.id })).items).toHaveLength(
-    2,
+    3,
   )
 }, 240_000)

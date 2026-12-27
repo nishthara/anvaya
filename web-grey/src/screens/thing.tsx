@@ -154,7 +154,7 @@ function PostPage({ post, seen, children }: { post: Post; seen: Seen; children: 
       </HeldWhile>
       {children}
       <PutIntoAMemory what={{ kind: 'post', id: post.id }} />
-      <ThisToJustMe what={{ kind: 'post', id: post.id }} thing={post} circles={seen.circles} />
+      <ThisToJustMe what={{ kind: 'post', id: post.id }} thing={post} by={post.author} seen={seen} />
       <Beside what={{ kind: 'post', id: post.id }} by={post.author} seen={seen} />
     </HeldPage>
   )
@@ -177,7 +177,7 @@ function LetterPage({ letter, seen, children }: { letter: Letter; seen: Seen; ch
       {children}
       {hasArrived(letter) && <PutIntoAMemory what={{ kind: 'letter', id: letter.id }} />}
       {hasArrived(letter) && (
-        <ThisToJustMe what={{ kind: 'letter', id: letter.id }} thing={letter} circles={seen.circles} />
+        <ThisToJustMe what={{ kind: 'letter', id: letter.id }} thing={letter} by={letter.from} seen={seen} />
       )}
       <SomethingWrong what={{ kind: 'letter', id: letter.id }} by={letter.from} me={seen.me} />
     </Page>
@@ -218,7 +218,7 @@ function MemoryPage({ memory, seen, children }: { memory: Memory; seen: Seen; ch
         {someForOthers && <p className="soft">{copy.thing.more}</p>}
       </HeldWhile>
       {children}
-      <ThisToJustMe what={{ kind: 'memory', id: memory.id }} thing={memory} circles={seen.circles} />
+      <ThisToJustMe what={{ kind: 'memory', id: memory.id }} thing={memory} by={owner} seen={seen} />
       <Beside what={{ kind: 'memory', id: memory.id }} by={owner} seen={seen} />
     </HeldPage>
   )

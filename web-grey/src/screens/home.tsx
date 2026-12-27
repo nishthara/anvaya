@@ -250,18 +250,13 @@ function Ring({ me, circles, gone }: Home & { gone: Gone }) {
   const total = shown.length + (more > 0 ? 1 : 0)
   return (
     <nav className="orbit" aria-label={copy.circles.title}>
-      <Link
-        to="/just-me"
-        className="planet"
-        style={{ left: '50%', top: '47%' }}
-        aria-label={copy.justMe.title}
-        data-step="just-me.open"
-      >
+      <Link to="/just-me" className="planet" style={{ left: '50%', top: '47%' }} data-step="just-me.open">
         <span className="ball you" aria-hidden="true">
           {initialOf(me.name)}
           {me.pictureId && <Picture key={me.pictureId} id={me.pictureId} />}
         </span>
         <span className="name">{copy.justMe.you}</span>
+        <span className="unseen"> · {copy.justMe.title}</span>
       </Link>
       {shown.map((circle, n) => (
         <Link

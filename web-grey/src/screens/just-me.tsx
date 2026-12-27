@@ -77,6 +77,7 @@ function From({ entry, me }: { entry: Entry; me: PersonId }) {
     not_yet: [words.time.who.not_yet, langs.time.who.not_yet],
     from: [words.justMe.from({ circles }), langs.justMe.from],
     also_in: [words.justMe.alsoIn({ circles }), langs.justMe.alsoIn],
+    between_two: [words.justMe.betweenTwo, langs.justMe.betweenTwo],
     in_none: [words.justMe.inNone, langs.justMe.inNone],
   }[is]
   return (

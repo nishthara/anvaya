@@ -8222,6 +8222,10 @@
         "en": "It isn't in Just me any more. Where it was shared, it stays.",
         "to": null
       },
+      "justMe.betweenTwo": {
+        "en": "Between the two of you",
+        "to": null
+      },
       "justMe.stays": {
         "en": "It stays in Just me too.",
         "to": null

@@ -159,6 +159,12 @@ it('two stories of one conversation stand there once', async () => {
   ).id
   for (const id of [first, second]) must(await addToJustMe(meera.call, mine('turn', id)))
   expect(await inJustMe(meera.call)).toEqual([thread.id])
+  // What somebody says later is its latest here too, though nothing was added since.
+  const third = must(
+    await meera.call('reply', { threadId: thread.id, said: { kind: 'text', text: 'And the gulls' } }),
+  ).id
+  await world.settle()
+  expect((await entriesOf(meera.call)).map(({ gathering }) => gathering?.latest.turnId)).toEqual([third])
   must(await takeOutOfJustMe(meera.call, mine('turn', first)))
   expect(await inJustMe(meera.call)).toEqual([thread.id])
 })

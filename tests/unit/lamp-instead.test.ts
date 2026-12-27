@@ -35,7 +35,7 @@ it('the lamp has all of grey’s styles, in the same order, and its own after th
 })
 
 /** Grey's home as it was when somebody last compared the lamp's own home with it, line by line. */
-const HOME_AS_COMPARED = 'd52acd62f3306d25'
+const HOME_AS_COMPARED = '426fdc1d810cc919'
 
 it('grey’s home has not changed since the lamp’s was compared with it', () => {
   const now = createHash('sha256')

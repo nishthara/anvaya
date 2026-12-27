@@ -73,7 +73,9 @@ export function createTimelines(db: DatabasePort, now: () => Date) {
   ) {
     const asked = { viewer, circleId, order: 'arrived', show, days: [null, null], now: now(), ...of } as const
     const page = await readPage(asked, paging)
-    return page && { items: await open(page.rows, viewer, asked.now, page.upTo), next: page.next }
+    // In Just me a conversation stands where it was added, which says nothing about what has come since.
+    const upTo = show === 'just_me' ? undefined : page?.upTo
+    return page && { items: await open(page.rows, viewer, asked.now, upTo), next: page.next }
   }
 
   async function memoriesIn(...asked: Parameters<typeof listed>): Promise<Output<'seeMemories'> | null> {

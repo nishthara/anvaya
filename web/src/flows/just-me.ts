@@ -1,4 +1,4 @@
-import type { AddedThing, Entry } from '@anvaya/shared'
+import type { AddedThing, Entry, Letter, PersonId } from '@anvaya/shared'
 import type { Call } from '../api/client'
 import { hold } from './held'
 import type { Flow } from './held'
@@ -54,13 +54,28 @@ export function createAdding(call: Call, what: AddedThing, wasIn: boolean): Addi
 }
 
 /**
+ * Whether it goes from their Just me when it is taken back, or when they leave that circle. Say so before they add it. Their
+ * own stays theirs, and a letter to one person stays with both. A story always goes, also their own.
+ */
+export const mayGo = (
+  kind: AddedThing['kind'],
+  { by, to }: { by: PersonId; to?: Letter['to'] },
+  me: PersonId,
+): boolean => kind === 'turn' || (by !== me && (to ?? null) === null)
+
+/**
  * Where a card in their Just me comes from. `only_me` and `not_yet` are as on a timeline. `from`: somebody else shared it
  * in these circles. `also_in`: it is their own, and is there as well. `in_none`: it was in a circle they aren't in now.
+ * `between_two`: a letter to one person, which no circle has.
  */
-export function comesFrom(entry: Entry, me: string): 'only_me' | 'not_yet' | 'from' | 'also_in' | 'in_none' {
+export function comesFrom(
+  entry: Entry,
+  me: string,
+): 'only_me' | 'not_yet' | 'from' | 'also_in' | 'in_none' | 'between_two' {
   const isMine = entry.from.personId === me
   const who = whoHas(entry)
   if (isMine && who !== 'shared') return who
+  if (entry.letter && entry.letter.to !== null) return 'between_two'
   if (entry.circles.length === 0) return 'in_none'
   return isMine ? 'also_in' : 'from'
 }
