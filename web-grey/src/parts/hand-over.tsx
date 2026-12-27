@@ -3,6 +3,7 @@ import { useState } from 'react'
 import { TimeLimit, useHandOver } from '../../../web/src/flows'
 import { useLanguage } from '../copy'
 import { Link } from '../router'
+import { cameFrom } from '../way-back'
 
 /** Before a parent gives the phone away, they know how they get it back. */
 export function GiveThePhone({ child: { id, name } }: { child: Child }) {
@@ -29,7 +30,7 @@ export function GiveThePhone({ child: { id, name } }: { child: Child }) {
         {trouble && copy.view.trouble[trouble]}
       </p>
       {trouble === 'way_in_needed' && (
-        <Link to="/me/ways-in" className="big">
+        <Link to={cameFrom('/me/ways-in', `/children/${id}`)} className="big" data-step="me.ways-in">
           {ways}
         </Link>
       )}

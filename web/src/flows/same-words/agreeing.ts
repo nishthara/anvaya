@@ -118,6 +118,7 @@ export const agreeing = {
     }),
     ai: byPeople('May AI write down and translate what you say?'),
     aiNote: byPeople('You can change this at any time. Your family hears you either way.'),
+    aiSince: byPeople({ yes: say('You said yes on: {day}'), no: say('You said no on: {day}') }),
     aiSure: byPeople({
       title: 'Stop AI, and delete what it made?',
       goes: 'What AI made of what you said goes at once: the written words, the translations and the puppet shows.',
@@ -139,6 +140,16 @@ export const agreeing = {
     /** Instead of the note of `now`. */
     nowForChild: byPeople('It opens in ten minutes.'),
     agree: byPeople('I agree. Share it'),
+    /** Nobody else gets it. Beside the circles, `memory.forYou` says what that means. */
+    onlyMe: byPeople({
+      name: 'Only me',
+      /** From their own timeline, and the title of the page while it is chosen. */
+      open: 'Keep something for myself',
+      /** Instead of those in `post.trouble`, which speak of sharing. */
+      signed_out: 'You were signed out. Sign in, and it is kept, only for you. Everything is still here.',
+      not_found:
+        "This can't be kept as it is. It may have been kept before and deleted since. Everything is still here.",
+    }),
     trouble: {
       child_not_allowed: byPeople('Not everybody who decides for this child has said yes yet.'),
       without_children: byPeople('One of these is a circle without children.'),

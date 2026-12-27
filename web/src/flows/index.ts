@@ -48,6 +48,8 @@ export { pictureOnCard, savesData } from './picture-on-card'
 export type { PictureOnCard } from './picture-on-card'
 export { FILE_TYPES } from './files-up'
 export { circlesInOrder, nameIn } from './home'
+export { isOnlyFor } from './whats-new'
+export type { NewThing, WhatsNew } from './whats-new'
 export {
   useAdmin,
   useAloud,
@@ -108,6 +110,8 @@ export {
   useSignUp,
   useSounds,
   useStartCircle,
+  useHiddenStories,
+  useHidingStory,
   useTakenDown,
   useTakingDown,
   useTell,
@@ -159,6 +163,8 @@ export type { SideState, SideTrouble } from './side'
 export type { ForgottenFlow, ForgottenState, NewPasswordState } from './new-password'
 export type { SignInState, SignInTrouble } from './sign-in'
 export { whatToAsk } from './taking-down'
+export { oneOf, whomToContact } from './hidden-stories'
+export type { HiddenStoriesPage } from './hidden-stories'
 export type { AskingBackState, TakenDownPage, TakingDownPage } from './taking-down'
 export type { SignUpState } from './sign-up'
 export type { StartCircleState, StartCircleTrouble } from './start-circle'

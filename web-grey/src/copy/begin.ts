@@ -1,5 +1,5 @@
 import type { EntryTrouble, NewcomerTrouble, PageTrouble, StartCircleTrouble } from '../../../web/src/flows'
-import { say } from '../../../web/src/flows/say'
+import { byPeople, say } from '../../../web/src/flows/say'
 
 const FAILED = "That didn't work. Please try again in a moment."
 const OFFLINE = 'No connection. Please try again.'
@@ -89,7 +89,9 @@ export const begin = {
   newcomer: {
     name: 'Their name',
     callName: 'What do you call them?',
-    callNameHint: 'Such as Appa or Paati. Only you see this. You can leave it empty.',
+    callNameHint: byPeople(
+      "Such as Appa or Paati. The others in the circle don't see this. A private link you send them greets them with it. You can leave it empty.",
+    ),
     language: 'The language they like to read',
     circle: 'In which circle?',
     trouble: {
@@ -148,6 +150,7 @@ export const begin = {
       title: 'This invitation is closed',
       text: 'Perhaps it was used already, or it is too old. Please ask for a new one.',
     },
+    home: 'To Anvaya',
     trouble: {
       ...entry,
       too_many_tries:

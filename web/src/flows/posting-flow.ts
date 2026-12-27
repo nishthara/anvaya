@@ -13,6 +13,8 @@ export interface PostingFlow extends Flow<PostingState> {
   close: () => void
   /** Chooses a circle, or no longer. */
   choose: (circleId: CircleId) => void
+  /** Nobody else gets it, or no longer. A circle leaves this out, and this leaves out every circle. */
+  keepForMe: () => void
   /** Everybody there, or one person there, whom `chooseReader` says. */
   sendTo: (to: ToWhom['to']) => void
   chooseReader: (personId: PersonId) => void
@@ -44,11 +46,20 @@ export interface PostingFlow extends Flow<PostingState> {
   stopSharing: (id: string) => Promise<void>
 }
 
+/** Where they came from. Nothing else is chosen for them. */
+export interface Start {
+  circleId?: string | undefined
+  childId?: string | undefined
+  personId?: string | undefined
+  /** They came from their own time. */
+  onlyMe?: boolean
+}
+
 export interface PostingNeeds {
   call: Call
   put: PutFile
   listen: Listen
   sound: () => Sound
   /** `childId`: they came from the page of this child. `personId`: they came from this person in that circle. */
-  start?: { circleId?: string | undefined; childId?: string | undefined; personId?: string | undefined }
+  start?: Start
 }

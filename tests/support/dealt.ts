@@ -61,23 +61,24 @@ const secondsOf = (path: string) => LONG[nameOf(path)] ?? SHORT[basename(dirname
 /** Every file in exactly one part, and all parts about as long, whichever of them a change makes run. */
 export const deal = (paths: string[], count: number): string[][] => partsOf(paths, count, secondsOf)
 
-/** The longest first, so that none of them is still running alone at the end. */
-export const inOrder = (paths: string[]) => longestFirst(paths, secondsOf)
-
 /** The long ones that there are, the longest first, for the test that none has another name by now. */
 export const LONGEST = Object.keys(LONG)
 
 /** `--shard` on its own deals the files out by a fingerprint of their name, however long they take. */
-export class ByLength extends BaseSequencer {
-  override shard(files: TestSpecification[]): Promise<TestSpecification[]> {
-    const { index, count } = this.ctx.config.shard ?? { index: 1, count: 1 }
-    const paths = files.map(({ moduleId }) => moduleId)
-    const mine = new Set(deal(paths, count)[index - 1])
-    return Promise.resolve(files.filter(({ moduleId }) => mine.has(moduleId)))
+export const dealtBy = (seconds: (path: string) => number) =>
+  class extends BaseSequencer {
+    override shard(files: TestSpecification[]): Promise<TestSpecification[]> {
+      const { index, count } = this.ctx.config.shard ?? { index: 1, count: 1 }
+      const paths = files.map(({ moduleId }) => moduleId)
+      const mine = new Set(partsOf(paths, count, seconds)[index - 1])
+      return Promise.resolve(files.filter(({ moduleId }) => mine.has(moduleId)))
+    }
+
+    override sort(files: TestSpecification[]): Promise<TestSpecification[]> {
+      const paths = files.map(({ moduleId }) => moduleId)
+      const places = longestFirst(paths, seconds)
+      return Promise.resolve(files.toSorted((a, b) => places.indexOf(a.moduleId) - places.indexOf(b.moduleId)))
+    }
   }
 
-  override sort(files: TestSpecification[]): Promise<TestSpecification[]> {
-    const places = inOrder(files.map(({ moduleId }) => moduleId))
-    return Promise.resolve(files.toSorted((a, b) => places.indexOf(a.moduleId) - places.indexOf(b.moduleId)))
-  }
-}
+export const ByLength = dealtBy(secondsOf)

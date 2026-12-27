@@ -5,7 +5,7 @@ import { createChecking } from './checking'
 import type { CheckingNeeds } from './checking'
 import { createReports } from './reports'
 import type { ReportsNeeds } from './reports'
-import { createTakingOut } from './taking-out'
+import { createHiding } from './hiding'
 
 export { CheckNeeded } from './checking'
 export { TooLongToShare } from './looking'
@@ -39,7 +39,7 @@ export function createSafety(needs: CheckingNeeds & Omit<ReportsNeeds, 'open' | 
       settleEverywhere: checking.settleEverywhere,
     }),
     blocks: createBlocks(db),
-    takingOut: createTakingOut(db),
+    hiding: createHiding(db),
 
     async agreement(personId: PersonId): Promise<Agreement> {
       const [person] = await db.query<Agreement>(

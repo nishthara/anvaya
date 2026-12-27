@@ -6,6 +6,8 @@ import { hold, madeOf } from './held'
 import type { Flow } from './held'
 import { asList } from './looking'
 import type { KeptList } from './looking'
+import { createNaming } from './naming'
+import type { Named, Naming } from './naming'
 import type { TimelineShown } from './older'
 import { createPage, troubleWith } from './page'
 import type { PageState, PageTrouble } from './page'
@@ -23,11 +25,11 @@ export interface CirclePage extends TimelineShown, Found {
   /** Those whose every parent has said yes. They aren't members: show them with their parents, as in "with Meera". */
   children: ChildHere[]
   tagOff: TagOff | null
-  /** They run it, so offer `useDeleteCircle`. */
-  mayDelete: boolean
+  /** What they changed last with `callThem` or `correct`, and how it went. */
+  named: Named | null
 }
 
-export interface CircleFlow extends Flow<PageState<CirclePage>> {
+export interface CircleFlow extends Flow<PageState<CirclePage>>, Pick<Naming, 'callThem' | 'correct'> {
   open: () => Promise<void>
   close: () => void
   more: () => Promise<void>
@@ -59,12 +61,12 @@ export function createCircle({ call, circleId, everyMs }: CircleNeeds): CircleFl
 
   const page = createPage(load, everyMs)
   const tagOff = hold<TagOff | null>(null)
-  const state = madeOf([page, finding, tagOff], (): PageState<CirclePage> => {
+  const naming = createNaming(call, circleId, page.open)
+  const state = madeOf([page, finding, tagOff, naming], (): PageState<CirclePage> => {
     const now = page.now()
     if (now.show !== 'ready') return now
-    const { me, circle } = now.data
-    const mayDelete = circle.members.some(({ id, role }) => id === me.id && role === 'core')
-    return { show: 'ready', data: { ...now.data, ...finding.now(), tagOff: tagOff.now(), mayDelete } }
+    const said = { tagOff: tagOff.now(), named: naming.now() }
+    return { show: 'ready', data: { ...now.data, ...finding.now(), ...said } }
   })
 
   async function takeOffTag(personId: PersonId): Promise<boolean> {
@@ -87,6 +89,6 @@ export function createCircle({ call, circleId, everyMs }: CircleNeeds): CircleFl
       finding.lookFor(wanted)
       return page.open()
     },
-    takeOffTag,
+    ...{ takeOffTag, callThem: naming.callThem, correct: naming.correct },
   }
 }
