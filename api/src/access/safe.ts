@@ -58,12 +58,10 @@ export const isLookedAtAgain = ({ kind, id }: Pick<Checked, 'kind' | 'id'>) =>
             and looked.status in ('checking', 'waiting', 'too_long'))`
 
 /**
- * `before` is what others had, and don't just now: its author changed it, so it is looked at or waits once more. Only
- * for whoever says something against it. What is held isn't there for them, as ever.
+ * `before` is what others had until a moment ago: it was changed, and nobody has said yet whether they still can see it.
+ * Only for whoever says something against it. What is held isn't there for them, as ever.
  */
 export type Reach = 'now' | 'before'
-export const wasHad = (thing: Pick<Checked, 'kind' | 'id'>) =>
-  `(${isLookedAtAgain(thing)} or (${isFine(thing)} and ${wasOpened(thing)}))`
 
 /** They blocked whoever something is from, as SQL. */
 export const isBlocked = (author: string, viewer: string) =>
@@ -83,7 +81,7 @@ export const isSafeFor = (thing: Checked, viewer: string, reach: Reach = 'now') 
   // What a memory's owner reported or blocked is hidden from them alone. A gap for others would tell who did that.
   viewer === 'memory.owner_id' && thing.kind !== 'memory'
     ? `(${thing.author} = ${viewer} or ${isFine(thing)})`
-    : `(${thing.author} = ${viewer} or (${reach === 'now' ? isFine(thing) : wasHad(thing)} and not ${isUnwanted(thing, viewer)}))`
+    : `(${thing.author} = ${viewer} or (${reach === 'now' ? isFine(thing) : isLookedAtAgain(thing)} and not ${isUnwanted(thing, viewer)}))`
 
 /** Shared, but not there for them, as SQL. Nobody may tell them so. */
 export const isHeldFrom = (thing: Checked, viewer: string) =>

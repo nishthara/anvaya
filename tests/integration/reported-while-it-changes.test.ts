@@ -1,12 +1,13 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 import type { Someone } from '../support/circles'
-import { changeMemory, createMemory, seeMemory } from '../support/memories'
+import { changeMemory, createMemory, seeMemory, shareMemory } from '../support/memories'
+import { allowChild } from '../support/parents'
 import type { TwoCircles } from '../support/parents'
 import { must } from '../support/people'
-import { BAD, casesOf, holdBack, NOT_FOUND, report, seeReports, twoAdmins } from '../support/safety'
+import { BAD, casesOf, holdBack, NOT_FOUND, report, seeReports, takeBackReport, twoAdmins } from '../support/safety'
 import type { SafetyThing } from '@anvaya/shared'
 import { childAtHome, takeDown } from '../support/taken-down'
-import { changePost, seePost, writes } from '../support/timelines'
+import { changePost, seePost, sharePost, writes } from '../support/timelines'
 
 /** SPEC 21.17: what reached somebody can be reported, also in the moment in which its author changes it. */
 vi.setConfig({ testTimeout: 90_000, hookTimeout: 60_000 })
@@ -68,14 +69,39 @@ describe.each(Object.entries(KINDS))('a %s', (_kind, { shares, says, sees }) => 
     expect(await sees(appa, what.id)).toEqual(NOT_FOUND)
   })
 
-  it('that waits again, because it was changed, can still be reported', async () => {
-    const { world, meera } = family
+  it('that was reported while it was looked at stays so once they take that back', async () => {
+    const { world, meera, appa } = family
     const what = await shares('The house')
     await world.settle()
-    world.change({ shareWaitMinutes: 10 })
-    await world.db.query(`update ${what.kind}_circle set shared_at = now() + interval '10 minutes'`)
-    expect(await sees(meera, what.id)).toEqual(NOT_FOUND)
-    must(await report(meera.call, what))
+    const goOn = holdBack(family)
+    await says(what.id, `The garden ${BAD}`)
+    for (const { call } of [meera, appa]) must(await report(call, what))
+    for (const { call } of [meera, appa]) {
+      const [mine] = must(await seeReports(call)).items
+      must(await takeBackReport(call, mine?.id ?? ''))
+      expect(await sees(meera, what.id)).toEqual(NOT_FOUND)
+    }
+    goOn()
+    await world.settle()
+    await world.tick()
+    for (const one of [meera, appa]) expect(await sees(one, what.id)).toEqual(NOT_FOUND)
+  })
+
+  it('that comes to another circle while it is looked at was never there', async () => {
+    const { world, arjun, suresh, meera, cousins, child } = family
+    must(await allowChild(meera.call, child.id, cousins))
+    const what = (await shares('The house')) as Parameters<typeof takeDown>[2]
+    await world.settle()
+    const goOn = holdBack(family)
+    await says(what.id, 'The garden')
+    must(await (what.kind === 'post' ? sharePost : shareMemory)(arjun.call, what.id, cousins))
+    await world.db.query(`update ${what.kind}_circle set shared_at = now() where circle_id = $1`, [cousins.id])
+    expect(await report(suresh.call, what)).toEqual(NOT_FOUND)
+    expect(await takeDown(meera.call, cousins, what)).toEqual(NOT_FOUND)
+    goOn()
+    await world.settle()
+    await world.tick()
+    must(await report(suresh.call, what))
   })
 
   it('that nobody else has had yet, or that is held, is still no thing that anybody hears of', async () => {

@@ -6,7 +6,6 @@ import { tellNew } from '../../access/sight'
 import { isStillIn, mustStillBeHere } from '../../access/still-in'
 import { maySeeMemory } from '../../access/seeing-memories'
 import { isMemoryOpenIn, isPostOpenIn, maySeePost } from '../../access/seeing-posts'
-import { wasHad } from '../../access/safe'
 import { isSameAs } from '../../access/taken-down'
 import type { DatabasePort } from '../../integrations/ports'
 import { childrenOf, parentsOf } from '../admins'
@@ -26,8 +25,8 @@ const isOpen = { post: isPostOpenIn('at', '$3'), memory: isMemoryOpenIn('at') }
 const maySee = { post: maySeePost('$3'), memory: maySeeMemory('$3') }
 /** The same until its author changed it a moment ago. */
 const wasOpen = {
-  post: `(${isPostOpenIn('at', '$3', undefined, 'before')} and ${wasHad({ kind: 'post', id: '$1' })})`,
-  memory: `(${isMemoryOpenIn('at', undefined, 'before')} and ${wasHad({ kind: 'memory', id: '$1' })})`,
+  post: isPostOpenIn('at', '$3', undefined, 'before'),
+  memory: isMemoryOpenIn('at', undefined, 'before'),
 }
 const had = { post: maySeePost('$3', undefined, 'before'), memory: maySeeMemory('$3', undefined, 'before') }
 

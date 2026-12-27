@@ -1,5 +1,5 @@
 import { isHiddenFrom, wasKeptFrom } from './children-here'
-import { isSafeFor } from './safe'
+import { isLookedAtAgain, isSafeFor } from './safe'
 import type { Reach } from './safe'
 import { isDownIn } from './taken-down'
 import type { Viewer } from './viewer'
@@ -17,6 +17,11 @@ export const isOpenIn = (shared: string, by: Clock = 'now()') => `${shared}.shar
 export type Clock = 'now()' | typeof SOON
 export const SOON = `statement_timestamp() + interval '5 seconds'`
 
+/** The same until the look at it began that isn't over yet. Where it came to since, nobody has had it. */
+const wasOpenIn = (shared: string, kind: 'post' | 'memory') => `(${isOpenIn(shared)} and exists (
+  select 1 from safety_check looked where looked.${kind}_id = ${shared}.${kind}_id and looked.closed_since > ${shared}.shared_at)
+  and ${isLookedAtAgain({ kind, id: `${shared}.${kind}_id` })})`
+
 /** Whether a post is hidden from this viewer there as something for a child, or was, over a row of `post_circle`. */
 const isForAHiddenChildIn = (shared: string, viewer: Viewer) => `(exists (
   select 1 from post made where made.id = ${shared}.post_id and ${isHiddenFrom('made.child_id', `${shared}.circle_id`, viewer)})
@@ -24,11 +29,11 @@ const isForAHiddenChildIn = (shared: string, viewer: Viewer) => `(exists (
 
 /** The same as `isOpenIn` for a post and one viewer, over a row of `post_circle`. One for a child may be hidden from them. */
 export const isPostOpenIn = (shared: string, viewer: Viewer, by?: Clock, reach?: Reach) =>
-  `(${reach === 'before' ? 'true' : isOpenIn(shared, by)} and not ${isForAHiddenChildIn(shared, viewer)} and not ${isDownIn(shared, 'post')})`
+  `(${reach === 'before' ? wasOpenIn(shared, 'post') : isOpenIn(shared, by)} and not ${isForAHiddenChildIn(shared, viewer)} and not ${isDownIn(shared, 'post')})`
 
 /** The same for a memory, over a row of `memory_circle`. */
 export const isMemoryOpenIn = (shared: string, by?: Clock, reach?: Reach) =>
-  `(${reach === 'before' ? 'true' : isOpenIn(shared, by)} and not ${isDownIn(shared, 'memory')})`
+  `(${reach === 'before' ? wasOpenIn(shared, 'memory') : isOpenIn(shared, by)} and not ${isDownIn(shared, 'memory')})`
 
 /**
  * Who may see a post, as SQL over `post`. The one definition: can() and every list use it.

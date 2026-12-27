@@ -152,7 +152,7 @@ export function createReports(needs: ReportsNeeds) {
       `update safety_check set status = $2, pending = $3::jsonb, attempts = 0, began_at = now(), next_try_at = now(),
               closed_since = case when status = 'fine' then now() else closed_since end
         where id = $1`,
-      [id, isLook ? 'checking' : 'reported', isLook ? JSON.stringify(thing) : null],
+      [id, isLook ? 'checking' : 'reported', isLook ? JSON.stringify({ ...thing, isOnlyReported: true }) : null],
     )
     if (!isLook) await tellOfReports(tx, tellAdmins, seen, shown)
     return isLook
@@ -264,8 +264,9 @@ export function createReports(needs: ReportsNeeds) {
   ): Promise<{ again: SafetyThing | null } | null> {
     const [gone] = await tx.query<{ content: string }>('delete from report where id = $1 returning content', [reportId])
     if (!gone) return null
-    // Others could see what was reported, so a second look at it needn't be waited for.
-    const isSecondLook = ['checking', 'waiting'].includes(held.status) && gone.content === held.content
+    // Others could see what was reported, so a second look at it needn't be waited for. One at what was changed must end.
+    const isSecondLook =
+      held.isOnlyReported && ['checking', 'waiting'].includes(held.status) && gone.content === held.content
     if (held.status !== 'reported' && !isSecondLook) return { again: null }
     return { again: (await openAgain(tx, report, held)) ? report : null }
   }
