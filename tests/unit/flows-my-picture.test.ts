@@ -134,8 +134,8 @@ it('shows no picture of whoever has none, has left, or whose picture is hidden i
   if (!ravi || !meera) throw new Error('Nobody')
   const members = [
     { id: ravi, pictureId: id },
-    { id: meera, pictureId: null },
     { id: meera, pictureId: id },
+    { id: meera, pictureId: null },
   ]
   expect(pictureIn(members, ravi)).toBe(id)
   expect(pictureIn(members, meera)).toBeNull()
