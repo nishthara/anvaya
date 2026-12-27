@@ -39,7 +39,7 @@ journey(
     const kamala = await all.joins('Kamala', await invites(arjun, circle, 'Kamala'))
 
     say('Without a yes to AI there is no helper. She says yes, and there is one.')
-    expect(await kamala.does('seeHelper')).toEqual({ isThere: false })
+    expect(await kamala.does('seeHelper')).toEqual({ isThere: false, needsYes: true })
     await kamala.does('setConsent', { kind: 'ai_processing', granted: true })
     expect(await kamala.does('seeHelper')).toEqual({ isThere: true })
 

@@ -954,7 +954,9 @@ A child has no account. A core member keeps a profile for their own child, choos
 
 One large button on the home screen, for anybody who finds screens hard. Whatever it does can also be done without it. [API.md](API.md#the-voice-helper) has every step.
 
-- `seeHelper` says whether to show the button. Only somebody who has said yes to AI gets it.
+- **For now it sends nothing.** `useHelper` never records a message, though the requests below can. It gives `offer`: whom or what it understood, for a tap that opens the ordinary page. Never open one without a tap. `useHelperThere` is for the way to it: `yes` shows it, at `needs_yes` say beside the question about AI that there could be one, and at `no` show nothing. To leave the helper out of a design, leave out that way and the page.
+- `press` is the one big button. The first press says hello and then listens, and a press while it speaks listens at once. Show each of `is` differently, and `says` large. At `ways`, `trouble` or `off`, offer the ordinary pages. At `may_we`, ask for the yes to AI, and say that the voice goes to Sarvam.
+- `seeHelper` says whether to show the button. Only somebody who has said yes to AI gets it. `needsYes` says that only this yes is missing.
 - `startHelper` opens a conversation, for 10 minutes on this phone. Show `says` and play `speech`, if there is any.
 - `web/src/helper/listening.ts` listens after a press, until the next press or a silence. Always show that it is listening. Never listen while something plays.
 - `tellHelper` sends what they said, recorded, chose or tapped. `wants` says what to show next.

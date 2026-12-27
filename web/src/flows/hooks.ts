@@ -87,7 +87,7 @@ import { createWaysIn } from './ways-in'
 /** An answer from Appa shows by itself, without a notification. */
 const NEWS_EVERY_MS = 10_000
 
-const phone = {
+export const phone = {
   put: createPutFile(),
   listen: startRecording,
   sound: (): Sound => new Audio(),
@@ -127,7 +127,7 @@ function useMade<S, F extends Screen<S>>(make: () => F & Flow<S>): [S, F] {
 }
 
 /** Nearly every flow. When somebody else is here, it begins anew, so what somebody began to say stays theirs alone. */
-const useFlow = <S, F extends Screen<S>>(make: (call: Call) => F & Flow<S>): [S, F] =>
+export const useFlow = <S, F extends Screen<S>>(make: (call: Call) => F & Flow<S>): [S, F] =>
   useMade<S, F>(() => theirsAlone<S, F>({ call, here: whoIsHere, make }))
 /** Only for coming in, and for whoever has a private link. These may go on when somebody else is here. */
 const useAnybodys = useMade

@@ -39,6 +39,7 @@ import { SayToScreen } from './screens/say-to'
 import { SideScreen } from './screens/side'
 import { SignUpScreen } from './screens/sign-up'
 import { TakenOutScreen } from './screens/taken-out'
+import { TalkingScreen } from './screens/talking'
 import { TellScreen } from './screens/tell'
 import { ThingScreen } from './screens/thing'
 import { TimelineScreen } from './screens/timeline'
@@ -51,6 +52,7 @@ const PLACES = new Map<string, ReactNode>([
   ['/me/timeline', <TimelineScreen key="/me/timeline" />],
   ['/me/memory', <NewMemoryScreen key="/me/memory" />],
   ['/me/voice', <MyVoiceScreen key="/me/voice" />],
+  ['/talk', <TalkingScreen key="/talk" />],
   ['/letters', <LettersScreen key="/letters" />],
   ['/me/deleted-circles', <DeletedCirclesScreen key="/me/deleted-circles" />],
   ['/me/close', <CloseAccountScreen key="/me/close" />],

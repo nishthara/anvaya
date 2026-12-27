@@ -152,3 +152,17 @@
 .yes-or-no .chip {
   text-align: center;
 }
+.for-elders .steps-back .round {
+  width: 104px;
+  height: 104px;
+}
+.steps-back .round svg {
+  width: 48px;
+  height: 48px;
+}
+.with-icon {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+}

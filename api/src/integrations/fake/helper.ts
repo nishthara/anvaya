@@ -8,11 +8,13 @@ const HEARD: ((name: string) => string)[] = [
   (name) => `Play the one from ${name}`,
   (name) => `Send a message to ${name}`,
   () => 'Yes',
+  (name) => `I want to ask ${name} something`,
 ]
 const WANTS: [RegExp, string][] = [
   [/new/i, 'news'],
   [/play/i, 'play'],
   [/message/i, 'message'],
+  [/\bask\b/i, 'ask'],
 ]
 
 export function rehearseHelper(answer: Answer): HelperPort {

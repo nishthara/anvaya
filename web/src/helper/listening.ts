@@ -20,12 +20,20 @@ const QUIET = 0.05
 /** The helper's button. The microphone is open only between two presses, and closes by itself after a silence. */
 export function createListening({ record, loudness, changed, heard }: ListeningNeeds) {
   let isOpening = false
+  let hasLeft = false
   let stop: (() => Promise<void>) | null = null
+  let leave: (() => void) | null = null
 
   async function start(): Promise<void> {
     isOpening = true
+    hasLeft = false
     try {
       const close = await record()
+      // They left while the phone still asked whether we may listen.
+      if (hasLeftMeanwhile()) {
+        await close()
+        return
+      }
       let listened = 0
       let quiet = 0
       const looking = setInterval(() => {
@@ -33,9 +41,17 @@ export function createListening({ record, loudness, changed, heard }: ListeningN
         quiet = loudness() < QUIET ? quiet + LOOK_EVERY_MS : 0
         if (quiet >= SILENCE_MS || listened >= LONGEST_MS) void stop?.()
       }, LOOK_EVERY_MS)
-      stop = async () => {
-        stop = null
+      const ends = () => {
+        stop = leave = null
         clearInterval(looking)
+      }
+      leave = () => {
+        ends()
+        changed(false)
+        close().catch(() => null)
+      }
+      stop = async () => {
+        ends()
         const clip = await close().finally(() => {
           changed(false)
         })
@@ -47,11 +63,19 @@ export function createListening({ record, loudness, changed, heard }: ListeningN
     }
   }
 
+  const hasLeftMeanwhile = () => hasLeft
+
   return {
+    /** Closes the microphone. Nobody hears what they said, and it is kept nowhere. */
+    close(): void {
+      hasLeft = true
+      leave?.()
+    },
     /** Starts listening, or stops. Throws when the microphone is not allowed. */
     async press(): Promise<void> {
       if (stop) await stop()
-      else if (!isOpening) await start()
+      else if (isOpening) hasLeft = false
+      else await start()
     },
   }
 }
