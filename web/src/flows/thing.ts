@@ -185,12 +185,12 @@ export function createThing(call: Call, which: Which, everyMs?: number): ThingFl
     return does(() => call('changePost', { postId: which.id, ...what }), nothing)
   }
 
-  /** They may be writing in it, and nobody else can take it from them. */
+  /** Their own post, which they may be writing in, and nobody else can take from them. What others wrote can be in a memory. */
   function isTheirs(): boolean {
     const seen = page.now()
-    if (seen.show !== 'ready' || seen.data.thing.kind === 'letter') return false
+    if (seen.show !== 'ready' || seen.data.thing.kind !== 'post') return false
     const { me, thing } = seen.data
-    return (thing.kind === 'post' ? thing.post.author : thing.memory.owner).personId === me.id
+    return thing.post.author.personId === me.id
   }
 
   return {

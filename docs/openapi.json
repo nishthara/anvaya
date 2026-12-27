@@ -9676,7 +9676,6 @@
                   "title",
                   "text",
                   "happened",
-                  "things",
                   "changedAt"
                 ]
               }
@@ -20611,6 +20610,9 @@
           "someForOthers": {
             "type": "boolean"
           },
+          "changed": {
+            "type": "boolean"
+          },
           "changedAt": {
             "anyOf": [
               {
@@ -20632,6 +20634,7 @@
           "createdAt",
           "things",
           "someForOthers",
+          "changed",
           "changedAt"
         ]
       },

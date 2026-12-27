@@ -1,5 +1,5 @@
 import type { Circle, CircleId, TurnId } from '@anvaya/shared'
-import { nameIn, oneOf, useHiddenStories, whomToContact } from '../../../web/src/flows'
+import { nameIn, oneOf, useHiddenStories, useShowingMine, whomToContact } from '../../../web/src/flows'
 import type { GatheringPage, HiddenStoriesPage } from '../../../web/src/flows'
 import { useLanguage } from '../copy'
 import { dayOf } from '../dates'
@@ -42,7 +42,7 @@ export function StoryIsHidden({ id, page, again }: { id: TurnId; page: Page; aga
 
 interface ShowProps {
   id: TurnId
-  page: HiddenStoriesPage
+  page: Pick<HiddenStoriesPage, 'doing' | 'trouble'>
   show: () => void
 }
 function Show({ id, page: { doing, trouble }, show }: ShowProps) {
@@ -64,17 +64,15 @@ function Show({ id, page: { doing, trouble }, show }: ShowProps) {
   )
 }
 
+/** There from the start, so nothing moves under a finger. */
 function ShowMine({ id, circleId, again }: { id: TurnId; circleId: CircleId; again: () => void }) {
-  const [state, flow] = useHiddenStories(circleId)
-  // There from the start, so nothing moves under a finger. It needs no list.
-  const page: HiddenStoriesPage =
-    state.show === 'ready' ? state.data : { stories: [], more: 'none', doing: 'nothing', trouble: null }
+  const [showing, flow] = useShowingMine(id, circleId)
   const show = () => {
-    void flow.showAgain(id).then((isBack) => {
+    void flow.showAgain().then((isBack) => {
       if (isBack) again()
     })
   }
-  return <Show id={id} page={page} show={show} />
+  return <Show id={id} page={showing} show={show} />
 }
 
 /** On "Look after this circle", and nothing when none is hidden. */

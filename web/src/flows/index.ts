@@ -86,7 +86,9 @@ export {
   useListen,
   useMyVoice,
   useMyTag,
+  useChangingMemory,
   useNewMemory,
+  usePuttingIn,
   useNewHere,
   useNewPassword,
   useOurWords,
@@ -112,6 +114,7 @@ export {
   useStartCircle,
   useHiddenStories,
   useHidingStory,
+  useShowingMine,
   useTakenDown,
   useTakingDown,
   useTell,
@@ -130,7 +133,10 @@ export type { ListenState, Words } from './listen'
 export type { MyTagPage, NamedChild, TagTrouble } from './my-tag'
 export { isReadyToLend, isVoiceBusy } from './my-voice'
 export type { MyVoice, MyVoiceState, VoiceTrouble } from './my-voice'
+export { mayBeSaved } from './changing-memory'
+export type { ChangingMemory, MemoryTrouble } from './changing-memory'
 export { isReadyToKeep } from './new-memory'
+export type { CanBePutIn, PuttingInPage } from './putting-in'
 export type { NewMemoryState, WritingMemory } from './new-memory'
 export type { NewHerePage, NewHereTrouble } from './new-here'
 export type { Newcomer, NewcomerTrouble } from './newcomer'

@@ -10,6 +10,7 @@ import { CheckNote } from './check-note'
 import { DeleteMine } from './delete-mine'
 import { Face } from './face'
 import { StoryIsHidden } from './hidden-stories'
+import { PutIntoAMemory } from './memory'
 import { PuppetShow } from './puppet-show'
 import { OntoAShelf } from './shelf'
 import { SomethingWrong } from './something-wrong'
@@ -120,6 +121,7 @@ function Told(props: ToldProps) {
           <p className="quote">{story.text}</p>
         )}
       </section>
+      <PutIntoAMemory what={{ kind: 'turn', id: story.id }} />
       <Show story={story} part={part} page={page} name={name} />
       <BesideStory key={story.id} story={story} page={page} name={name} isOut={isOut} />
       <CheckNote

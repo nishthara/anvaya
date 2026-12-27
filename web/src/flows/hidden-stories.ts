@@ -80,6 +80,27 @@ export function createHiddenStories(call: Call, circleId: CircleId): HiddenStori
   }
 }
 
+export interface ShowingMineFlow extends Flow<Pick<HiddenStoriesPage, 'doing' | 'trouble'>> {
+  /** Says whether it worked. */
+  showAgain: () => Promise<boolean>
+}
+/** For whoever told it and runs the circle too. There at once, without a list. */
+export function createShowingMine(call: Call, turnId: TurnId, circleId: CircleId): ShowingMineFlow {
+  const state = hold<Pick<HiddenStoriesPage, 'doing' | 'trouble'>>({ doing: 'nothing', trouble: null })
+  return {
+    now: state.now,
+    watch: state.watch,
+    async showAgain() {
+      if (state.now().doing === 'working') return false
+      state.set({ doing: 'working', trouble: null })
+      const shown = await call('showStoryAgain', { circleId, turnId })
+      const trouble = shown.ok ? null : { of: turnId, why: safetyTroubleWith(shown.error) }
+      state.set({ doing: 'nothing', trouble })
+      return shown.ok
+    },
+  }
+}
+
 export interface HidingIn {
   id: CircleId
   name: string

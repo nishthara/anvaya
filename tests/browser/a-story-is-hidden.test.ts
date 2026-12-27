@@ -79,7 +79,7 @@ it('Arjun hides a story, Paati reads whom to contact, and he shows it again', as
   const listed = await arjun.says('hidden.story')
   expect(listed).toContain('A story from Paati')
   expect(listed).not.toMatch(/number 12|bus/u)
-  await told('Arjun', 'finds it on "Look after this circle"')
+  await told('Arjun', 'finds it where the circle is looked after')
   await fitsLargeLetters(arjun)
   await arjun.taps('hidden.show')
   await arjun.sees('hidden.back')

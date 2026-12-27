@@ -249,7 +249,7 @@ A memory gathers pictures, videos, stories and letters under a title. People cho
 - **15.1** A memory starts private, and its owner chooses which circles see it.
 - **15.2** Sharing a memory never shares something its owner couldn't share by itself.
 - **15.3** If something in it is deleted, it disappears from the memory too.
-- **15.4** Whoever changes a memory on two phones never loses a picture without meaning it. The phone that is behind has to look again first.
+- **15.4** Whoever changes a memory on two phones never loses a picture without meaning it. The phone that is behind has to look again first. A new title, new words or another day change nothing in it, and what they can't open just now stays in it.
 
 ### 16. A story in someone's voice
 
