@@ -79,11 +79,12 @@ function ChooseVoice({ page: { voices, circle, me }, voiceOf, choose }: VoicePro
     id: one.personId,
     name: one.personId === me.id ? copy.aloud.you : (nameIn(circle.members, one) ?? copy.somebody),
   }))
+  // The standard one is always there, so it comes first and stays where it is when somebody takes theirs back.
   return (
     <div role="group" aria-label={copy.aloud.voice} className="col">
       <h2>{copy.aloud.voice}</h2>
       <div className="chips">
-        {[...lent, { id: null, name: copy.aloud.standard }].map(({ id, name }) => (
+        {[{ id: null, name: copy.aloud.standard }, ...lent].map(({ id, name }) => (
           <button
             key={id ?? 'standard'}
             className="chip"
