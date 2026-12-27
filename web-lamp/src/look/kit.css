@@ -274,6 +274,12 @@ svg.cut-out {
 summary {
   min-height: 48px;
   align-content: center;
+  overflow-wrap: anywhere;
+}
+.plain,
+.chips > * {
+  max-width: 100%;
+  overflow-wrap: anywhere;
 }
 /* As in grey, but the light around a face is larger here: room for a longer name from the start. */
 .people li {

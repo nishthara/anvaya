@@ -27,9 +27,10 @@ const LAID_OUT = `(() => {
   return { outside: outside.map((one) => one.innerText), beyond: beyond.map((one) => one.innerText) }
 })()`
 
+let circle: string
 beforeAll(async () => {
   const { origin, other } = played()
-  await paatiAtHome(played())
+  circle = (await paatiAtHome(played())).circle.id
   await other.open(`${origin}/`)
   await other.sees('home.ask')
   await other.taps('language.open')
@@ -56,3 +57,24 @@ it.each([
   },
   60_000,
 )
+
+it('with large letters, no page is wider than a narrow phone in Tamil', async () => {
+  const { origin, other, told } = played()
+  await other.holds(360, 640)
+  for (const [path, step] of [
+    ['/', 'home.ask'],
+    [`/circles/${circle}`, 'circle.person'],
+    ['/me', 'picture'],
+    ['/me/timeline', 'help.need'],
+    ['/children', 'help.need'],
+    ['/sign-up', 'help.need'],
+  ] as const) {
+    await other.open(origin + path)
+    await other.sees(step)
+    await other.needsLetters(32)
+    await new Promise((resolve) => setTimeout(resolve, 1000))
+    expect(await other.tab.run('document.documentElement.scrollWidth'), path).toBe(360)
+    expect(await other.tab.run(LAID_OUT), path).toEqual({ outside: [], beyond: [] })
+    await told('Kamala', `reads ${path.split('/')[1] ?? ''} in large letters`)
+  }
+}, 90_000)
