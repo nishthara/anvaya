@@ -3,7 +3,9 @@ import type { Circle, PersonId } from '@anvaya/shared'
 import type { Call } from '../../web/src/api/client'
 import { newPerson } from '../support/circles'
 import type { Someone } from '../support/circles'
-import { has, removeLetter, writeTo } from '../support/letters'
+import { has, removeLetter, seeLetter, takeBack, writeTo } from '../support/letters'
+import type { SendAs } from '../support/letters'
+import { createMemory, put } from '../support/memories'
 import { appaIn, arjunStartsACircle, must } from '../support/people'
 import { realDatabase, transaction } from './support/database'
 import { createOutside } from './support/servers'
@@ -70,11 +72,51 @@ describe('two people and one letter at the same moment', () => {
     },
   )
 
-  it('both removing it: nothing of it is left', async () => {
-    await database().pool.query(`insert into circle_member (circle_id, person_id, role) values ($1, $2, 'member')`, [
+  const meeraIsIn = () =>
+    database().pool.query(`insert into circle_member (circle_id, person_id, role) values ($1, $2, 'member')`, [
       circle.id,
       meera.id,
     ])
+  const IN_TWO_DAYS: SendAs = { at: new Date(Date.now() + 2 * 86_400_000).toISOString() }
+  const SOMEBODY_KEEPS_IT = 'select 1 from letter where id = $1 for key share'
+
+  it.each([
+    ['its sender', 'in their circle'],
+    ['its reader', 'in their circle'],
+    ['its sender', 'whose circle is gone'],
+    ['its reader', 'whose circle is gone'],
+  ] as const)('%s can remove one %s while somebody keeps it', async (who, where) => {
+    await meeraIsIn()
+    const { id } = must(await writeTo(arjun, circle, meera, 'The mangoes came'))
+    await outside.settle()
+    if (where === 'whose circle is gone') await database().pool.query('delete from circle where id = $1', [circle.id])
+    const [one, other] = who === 'its sender' ? [arjun, meera.call] : [meera.call, arjun]
+    await transaction(database().pool, async (tx) => {
+      await tx.query(SOMEBODY_KEEPS_IT, [id])
+      must(await removeLetter(one, id))
+    })
+    must(await seeLetter(other, id))
+    expect(await seeLetter(one, id)).toMatchObject({ ok: false })
+  })
+
+  it.each<[string, SendAs, (id: string) => Promise<unknown>]>([
+    ['its sender takes back', IN_TWO_DAYS, async (id) => must(await takeBack(arjun, id))],
+    ['the last one removes', 'now', async (id) => must(await removeLetter(meera.call, id))],
+  ])('one that %s goes before whoever comes later to keep it', async (_who, sendAs, goes) => {
+    await meeraIsIn()
+    const { id } = must(await writeTo(arjun, circle, meera, 'The mangoes came', sendAs))
+    await outside.settle()
+    if (sendAs === 'now') must(await removeLetter(arjun, id))
+    const kept: boolean[] = []
+    const keeps = async () =>
+      kept.push((await createMemory(meera.call, { title: 'Ours', things: [put('letter', id)] })).ok)
+    await inLine(SOMEBODY_KEEPS_IT, id, () => goes(id), keeps)
+    expect(kept).toEqual([false])
+    expect((await database().pool.query('select 1 from letter')).rows).toEqual([])
+  })
+
+  it('both removing it: nothing of it is left', async () => {
+    await meeraIsIn()
     const { id } = must(await writeTo(arjun, circle, meera, 'The mangoes came'))
     const removing = [arjun, meera.call].map((call) => async () => must(await removeLetter(call, id)))
     await inLine('select 1 from letter where id = $1 for update', id, ...removing)

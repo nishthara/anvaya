@@ -1,4 +1,4 @@
-import type { ChildId, CircleId, PersonId } from '@anvaya/shared'
+import type { ChildId, CircleId, LetterId, PersonId } from '@anvaya/shared'
 import type { DatabasePort } from '../integrations/ports'
 
 type What = 'circle' | 'child'
@@ -43,6 +43,10 @@ export const holdWhereItIsAlone = (tx: DatabasePort, kind: 'post' | 'memory', id
     holding('circle', `id in (select circle_id from ${kind}_circle where ${kind}_id = $1)`, 'no key update', 'alone'),
     [id],
   )
+
+/** The same for a letter, for whoever takes it back or removes it. It is in one circle, or in none once that is gone. */
+export const holdItsCircleAlone = (tx: DatabasePort, letterId: LetterId) =>
+  tx.query(holding('circle', 'id = (select circle_id from letter where id = $1)', 'no key update', 'alone'), [letterId])
 
 /** Changes something about them, or takes them out of somewhere. Their circles are held by now. */
 export const holdChildren = (tx: DatabasePort, which: string, params: readonly unknown[]) =>
