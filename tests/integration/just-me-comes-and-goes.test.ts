@@ -21,7 +21,7 @@ import { keepChildOut } from '../support/parents'
 import { must } from '../support/people'
 import { block, report, takeBackReport, unblock } from '../support/safety'
 import { childAtHome, herPicture, letItBack, onlyDown, takeDown } from '../support/taken-down'
-import { createPost, deletePost, sharePost, unsharePost, writes } from '../support/timelines'
+import { createPost, deletePost, seePost, sharePost, unsharePost, writes } from '../support/timelines'
 import { createWorld } from '../support/world'
 import type { World } from '../support/world'
 
@@ -168,6 +168,18 @@ it('what was taken down in a circle stands in its authorâ€™s, and in everybodyâ€
   await kin.world.settle()
   // He shared it from there, so it stays. She had added it, and never took it out.
   expect([await inJustMe(kin.arjun.call), await inJustMe(kavya.call)]).toEqual([[what.id], [what.id]])
+})
+
+it('what they write anew where the same words were taken down is seen by nobody there, so it stands in theirs', async () => {
+  const { world, arjun, meera, circle } = await childAtHome()
+  const says = () => writes(arjun.call, 'Where she goes to school', [circle])
+  const first = await says()
+  await world.settle()
+  must(await takeDown(meera.call, circle, mine('post', first)))
+  const again = await says()
+  await world.settle()
+  expect((await seePost(meera.call, again)).ok).toBe(false)
+  expect((await inJustMe(arjun.call)).toSorted()).toEqual([first, again].toSorted())
 })
 
 it('a no of a parent takes away what is for the child', async () => {
