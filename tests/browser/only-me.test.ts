@@ -43,7 +43,7 @@ it('Arjun says something about his child only for himself, and shares it days la
   await arjun.taps('post.only-me')
   expect([await isOn('post.only-me'), await isOn('post.circle')]).toEqual(['true', 'false'])
 
-  await arjun.open(`${origin}/me/timeline`)
+  await arjun.open(`${origin}/just-me`)
   await arjun.taps('post.open-only-me')
   await arjun.sees('post.only-me')
   expect(await isOn('post.only-me')).toBe('true')
@@ -68,8 +68,8 @@ it('Arjun says something about his child only for himself, and shares it days la
   await told('Arjun', 'has kept it')
   await arjun.taps('post.back')
   await arjun.sees('circle.card')
-  expect(await arjun.says('timeline.who')).toContain(ONLY_ME)
-  await told('Arjun', 'finds it in his time')
+  expect(await arjun.says('justMe.from')).toContain(ONLY_ME)
+  await told('Arjun', 'finds it in Just me')
 
   const [entry] = must(await seeTimeline(call)).items
   const postId = entry?.id ?? ''
@@ -103,7 +103,7 @@ it('Arjun says something about his child only for himself, and shares it days la
 
 it('a few lines at night take two taps, and need no title', async () => {
   const { origin, arjun, told } = played()
-  await arjun.open(`${origin}/me/timeline`)
+  await arjun.open(`${origin}/just-me`)
   await arjun.taps('post.open-only-me')
   await arjun.types('post.words', 'It rained all day, and nobody minded')
   await arjun.taps('post.send')

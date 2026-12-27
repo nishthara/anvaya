@@ -71,7 +71,7 @@ function AsOpened({ now, flow, newPeople, whose, requests }: Props) {
       <SomebodyNew people={newPeople} first={now.newPeople} only={only} most={3} />
       <WhoseQuestions whose={whose} came="first" />
       <New {...home} gone={gone} hasCome={hasCome} />
-      {circles.length > 0 && <Ring {...home} gone={gone} />}
+      {circles.length > 0 ? <Ring {...home} gone={gone} /> : <ToJustMe />}
       <Envelopes envelopes={home.envelopes} circles={circles} gone={gone} />
       {home.sentOnTheWay > 0 && <ToLetters />}
       <ToTalking />
@@ -147,6 +147,16 @@ function OpenedAgain({ at }: { at: string | undefined }) {
       <b>{title}</b>
       <span>{text}</span>
       <span className="soft">{look}</span>
+    </Link>
+  )
+}
+
+/** Where their circles will be, once they are in one. */
+function ToJustMe() {
+  const [{ words, langs }] = useLanguage()
+  return (
+    <Link to="/just-me" className="big quiet" lang={langs.justMe.title} data-step="justMe.open">
+      {words.justMe.title}
     </Link>
   )
 }
@@ -240,13 +250,19 @@ function Ring({ me, circles, gone }: Home & { gone: Gone }) {
   const total = shown.length + (more > 0 ? 1 : 0)
   return (
     <nav className="orbit" aria-label={copy.circles.title}>
-      <span className="planet" style={{ left: '50%', top: '47%' }}>
+      <Link
+        to="/just-me"
+        className="planet"
+        style={{ left: '50%', top: '47%' }}
+        aria-label={copy.justMe.title}
+        data-step="justMe.open"
+      >
         <span className="ball you" aria-hidden="true">
           {initialOf(me.name)}
           {me.pictureId && <Picture key={me.pictureId} id={me.pictureId} />}
         </span>
-        <span className="name">{copy.home.you}</span>
-      </span>
+        <span className="name">{copy.justMe.you}</span>
+      </Link>
       {shown.map((circle, n) => (
         <Link
           key={circle.id}

@@ -35,6 +35,8 @@ export const about = {
   shelf: 'A parent hears a story to its end before their child can, and puts it on the shelf of the child.',
   view: 'A parent gives their phone to their child. The child reads the few words on it, so they are short and simple.',
   time: "One's own timeline, with everything that reached them. They can look for a day, often from long ago.",
+  justMe:
+    'The page that nobody else sees: a journal, and what somebody adds there from their circles, only for themselves.',
   memory: 'Writing down something from long ago, for oneself.',
   lend: "Letting AI read tales in a copy of one's own voice. Often a grandparent reads this, and has to understand it well.",
   aloud: 'Tales that AI reads for a family. It must never seem as if somebody had really recorded them.',

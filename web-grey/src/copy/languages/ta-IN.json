@@ -3880,11 +3880,6 @@
         "to": "நீங்கள் எப்போதும் கேட்க நினைத்த ஏதேனும் ஒன்று இருக்கிறதா?",
         "unread": true
       },
-      "home.you": {
-        "en": "You",
-        "to": "நீங்கள்",
-        "unread": true
-      },
       "home.all": {
         "en": {
           "other": "All {count}"
@@ -5351,6 +5346,76 @@
         "en": "That didn't work. Please try again in a moment.",
         "to": "இது வேலை செய்யவில்லை. தயவுசெய்து சிறிது நேரம் கழித்து மீண்டும் முயற்சிக்கவும்.",
         "unread": true
+      },
+      "justMe.title": {
+        "en": "Just me",
+        "to": "எனக்கு மட்டும்",
+        "unread": true
+      },
+      "justMe.you": {
+        "en": "You",
+        "to": "நீங்கள்",
+        "unread": true
+      },
+      "justMe.text": {
+        "en": "Your journal, your memories, and what you added from your circles.",
+        "to": "உங்கள் நாட்குறிப்பு, உங்கள் நினைவுகள், உங்கள் வட்டங்களிலிருந்து நீங்கள் சேர்த்தவை.",
+        "unread": true
+      },
+      "justMe.none": {
+        "en": "Nothing is here yet.",
+        "to": "இங்கே இன்னும் எதுவும் இல்லை.",
+        "unread": true
+      },
+      "justMe.add": {
+        "en": "Add to Just me",
+        "to": "‘எனக்கு மட்டும்’ பக்கத்தில் சேருங்கள்",
+        "unread": true
+      },
+      "justMe.adding": {
+        "en": "One moment…",
+        "to": "ஒரு நிமிடம் காத்திருங்கள்…",
+        "unread": true
+      },
+      "justMe.takeOut": {
+        "en": "Take it out of Just me",
+        "to": "‘எனக்கு மட்டும்’ பக்கத்திலிருந்து எடுங்கள்",
+        "unread": true
+      },
+      "justMe.from": {
+        "en": "From {circles}",
+        "to": "{circles} வட்டத்திலிருந்து",
+        "unread": true
+      },
+      "justMe.alsoIn": {
+        "en": "Also in {circles}",
+        "to": "{circles} வட்டத்திலும் இருக்கிறது",
+        "unread": true
+      },
+      "justMe.inNone": {
+        "en": "In none of your circles now",
+        "to": "இப்போது உங்கள் வட்டங்கள் எதிலும் இல்லை",
+        "unread": true
+      },
+      "justMe.trouble.offline": {
+        "en": "No connection. Please try again.",
+        "to": "இணைய இணைப்பு இல்லை. தயவுசெய்து மீண்டும் முயற்சிக்கவும்.",
+        "unread": true
+      },
+      "justMe.trouble.signed_out": {
+        "en": "You were signed out. Please load this page again.",
+        "to": "நீங்கள் வெளியேற்றப்பட்டீர்கள். தயவுசெய்து இந்தப் பக்கத்தை மீண்டும் ஏற்றவும்.",
+        "unread": true
+      },
+      "justMe.trouble.not_found": {
+        "en": "It isn't here any more.",
+        "to": "இது இப்போது இங்கே இல்லை.",
+        "unread": true
+      },
+      "justMe.trouble.failed": {
+        "en": "That didn't work. Please try again in a moment.",
+        "to": "இது வேலை செய்யவில்லை. தயவுசெய்து சிறிது நேரம் கழித்து மீண்டும் முயற்சிக்கவும்.",
+        "unread": true
       }
     },
     "by": [
@@ -5490,7 +5555,7 @@
         "to": null
       },
       "children.circlesHint": {
-        "en": "Everybody in a chosen circle will see the nickname. For things that only you should see, or only you and the other parent, make a small circle of your own. You can change this later.",
+        "en": "Everybody in a chosen circle will see the nickname. What only you should see belongs in Just me. For you and the other parent, make a small circle. You can change this later.",
         "to": null
       },
       "children.circlesNone": {
@@ -5781,10 +5846,6 @@
         "en": "I agree. Share it",
         "to": null
       },
-      "post.onlyMe.name": {
-        "en": "Only me",
-        "to": null
-      },
       "post.onlyMe.open": {
         "en": "Keep something for myself",
         "to": null
@@ -5891,18 +5952,6 @@
       },
       "time.who.left": {
         "en": "Shared with others",
-        "to": null
-      },
-      "time.onlyMine.open": {
-        "en": "Only what nobody else sees",
-        "to": null
-      },
-      "time.onlyMine.text": {
-        "en": "These posts and memories are shared with nobody.",
-        "to": null
-      },
-      "time.onlyMine.none": {
-        "en": "There is nothing yet that only you have.",
         "to": null
       },
       "memory.forYou": {
@@ -8155,6 +8204,26 @@
       },
       "toOne.blocked": {
         "en": "You have blocked {name}, so nothing goes there. Unblock {name} first if you want to write.",
+        "to": null
+      },
+      "justMe.onlyYou": {
+        "en": "Only you see what is here.",
+        "to": null
+      },
+      "justMe.mayGo": {
+        "en": "If it is taken back, or you leave that circle, it goes from here too.",
+        "to": null
+      },
+      "justMe.isIn": {
+        "en": "It is in Just me now. Nobody is told.",
+        "to": null
+      },
+      "justMe.isOut": {
+        "en": "It isn't in Just me any more. Where it was shared, it stays.",
+        "to": null
+      },
+      "justMe.stays": {
+        "en": "It stays in Just me too.",
         "to": null
       }
     }

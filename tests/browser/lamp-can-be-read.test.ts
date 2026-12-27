@@ -213,7 +213,7 @@ describe('as it is painted, with everything open that folds, and the signs too',
     const bad = await goesThrough(arjun, [
       ['/me', 'me.name'],
       ['/me/timeline', 'help.need'],
-      ['/me/only-mine', 'help.need'],
+      ['/just-me', 'help.need'],
       ['/me/memory', 'memory.title'],
       ['/me/voice', 'help.need'],
       ['/me/ways-in', 'ways-in.new-password', 'ways-in.new-password'],

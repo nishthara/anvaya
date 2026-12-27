@@ -4,6 +4,7 @@ import type { ThingPage, useThing } from '../../../web/src/flows'
 import { useLanguage, useWords } from '../copy'
 import { atTime } from '../dates'
 import { Opens, StoppedNote } from './calm'
+import { isThereAlready } from './just-me'
 
 type Flow = ReturnType<typeof useThing>[1]
 type Sharing = NonNullable<Awaited<ReturnType<Flow['lookAtSharing']>>>
@@ -55,7 +56,7 @@ export function WhoSees({ thing: { circles, waits = [] }, page, flow }: Props) {
         ))}
       </div>
       {asking ? (
-        <Asked asking={asking} asks={asks} page={page} />
+        <Asked asking={asking} asks={asks} page={page} stays={isThereAlready(shared, page.circles)} />
       ) : (
         <p className="small soft">{copy.mine.circlesNote}</p>
       )}
@@ -79,8 +80,9 @@ function Left({ ids, isWorking, flow }: { ids: CircleId[]; isWorking: boolean; f
 interface AskedOf extends Pick<Props, 'page'> {
   asking: NonNullable<Asks[0]>
   asks: Asks[1]
+  stays: boolean
 }
-function Asked({ asking, asks, page }: AskedOf) {
+function Asked({ asking, asks, page, stays }: AskedOf) {
   const circle = page.circles.find(({ id }) => id === asking.id)?.name ?? ''
   const yes = () => void asks.yes()
   if (asking.is === 'take_out') return <TakeOut circle={circle} yes={yes} no={asks.no} />
@@ -90,6 +92,7 @@ function Asked({ asking, asks, page }: AskedOf) {
       members={page.members}
       circle={circle}
       isWorking={page.doing.is === 'working'}
+      stays={stays}
       yes={yes}
       no={asks.no}
     />
@@ -105,10 +108,12 @@ interface AskedProps {
 interface WarningProps extends Pick<ThingPage, 'members'> {
   sharing: Sharing
   isWorking: boolean
+  /** A page of their journal, which they keep there as well. */
+  stays: boolean
 }
 
 /** All that it means, before they say yes. */
-function Warning({ sharing, members, circle, isWorking, yes, no }: AskedProps & WarningProps) {
+function Warning({ sharing, members, circle, isWorking, stays, yes, no }: AskedProps & WarningProps) {
   const [{ words: copy, langs }] = useLanguage()
   const { people, hasChild, opensAt } = sharing
   const words = copy.calm.share
@@ -125,6 +130,7 @@ function Warning({ sharing, members, circle, isWorking, yes, no }: AskedProps & 
       {hasChild && <p>{words.child}</p>}
       <p>{opensAt === null ? words.now : words.later({ time: atTime(opensAt) })}</p>
       <p className="soft">{words.remember}</p>
+      {stays && <p lang={langs.justMe.stays}>{copy.justMe.stays}</p>}
       <button className="big" disabled={isWorking} onClick={yes} data-step="calm.share">
         {words.yes}
       </button>

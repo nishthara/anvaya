@@ -18,7 +18,6 @@ import { createBlocking } from './blocking'
 import { createCare } from './care'
 import { createCircleSettings } from './circle-settings'
 import { createCloseAccount } from './close-account'
-import { createOnlyMine } from './only-mine'
 import { createChildPosts } from './child-posts'
 import { createChildPhones } from './child-phones'
 import { createChildView } from './child-view'
@@ -81,7 +80,7 @@ import { createTimeline } from './timeline'
 import { createWaysIn } from './ways-in'
 
 /** An answer from Appa shows by itself, without a notification. */
-const NEWS_EVERY_MS = 10_000
+export const NEWS_EVERY_MS = 10_000
 
 export const phone = {
   put: createPutFile(),
@@ -229,7 +228,6 @@ export const useHandOver = (childId: ChildId) => useFlow((call) => createHandOve
 /** Which of a parent's own phones are in this child's view, and ending that from here. */
 export const useChildPhones = (childId: ChildId) => useFlow((call) => createChildPhones(call, childId, NEWS_EVERY_MS))
 export const useTimeline = () => useFlow((call) => createTimeline({ call, everyMs: NEWS_EVERY_MS }))
-export const useOnlyMine = () => useFlow((call) => createOnlyMine(call, NEWS_EVERY_MS))
 export const useNewMemory = () => useFlow((call) => createNewMemory({ call, put: phone.put }))
 export const useChangingMemory = (memoryId: MemoryId) =>
   useFlow((call) => createChangingMemory({ call, put: phone.put, memoryId }))

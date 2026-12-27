@@ -10,6 +10,7 @@ import { CheckNote } from './check-note'
 import { DeleteMine } from './delete-mine'
 import { Face, whoJoined } from './face'
 import { HiddenAtFirst } from './hidden-stories'
+import { ToJustMe } from './just-me'
 import { PutIntoAMemory } from './memory'
 import { isPlayed } from './opens-with'
 import { PuppetShow } from './puppet-show'
@@ -136,6 +137,7 @@ function Told(props: ToldProps) {
         )}
       </section>
       <PutIntoAMemory what={{ kind: 'turn', id: story.id }} />
+      <ToJustMe key={`just me ${story.id}`} what={{ kind: 'turn', id: story.id }} isIn={story.inJustMe === true} />
       <Show story={story} part={part} page={page} name={name} />
       <StoryAloud key={`aloud ${story.id}`} part={part} page={page} aloud={aloud} />
       <BesideStory key={story.id} story={story} page={page} name={name} isOut={isOut} />

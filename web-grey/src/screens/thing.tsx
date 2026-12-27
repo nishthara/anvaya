@@ -11,6 +11,7 @@ import { CheckNote } from '../parts/check-note'
 import type { Sounds } from '../parts/files'
 import { HeldPage, HeldWhile, useHeld } from '../parts/has-changed'
 import { Inside, Said } from '../parts/inside'
+import { ThisToJustMe } from '../parts/just-me'
 import { AboutLetter } from '../parts/letter'
 import { PutIntoAMemory } from '../parts/memory'
 import { MyPost, TakeAway, Trouble } from '../parts/mine'
@@ -153,6 +154,7 @@ function PostPage({ post, seen, children }: { post: Post; seen: Seen; children: 
       </HeldWhile>
       {children}
       <PutIntoAMemory what={{ kind: 'post', id: post.id }} />
+      <ThisToJustMe what={{ kind: 'post', id: post.id }} thing={post} circles={seen.circles} />
       <Beside what={{ kind: 'post', id: post.id }} by={post.author} seen={seen} />
     </HeldPage>
   )
@@ -174,6 +176,9 @@ function LetterPage({ letter, seen, children }: { letter: Letter; seen: Seen; ch
       <Said thing={letter} sounds={seen.sounds} />
       {children}
       {hasArrived(letter) && <PutIntoAMemory what={{ kind: 'letter', id: letter.id }} />}
+      {hasArrived(letter) && (
+        <ThisToJustMe what={{ kind: 'letter', id: letter.id }} thing={letter} circles={seen.circles} />
+      )}
       <SomethingWrong what={{ kind: 'letter', id: letter.id }} by={letter.from} me={seen.me} />
     </Page>
   )
@@ -213,6 +218,7 @@ function MemoryPage({ memory, seen, children }: { memory: Memory; seen: Seen; ch
         {someForOthers && <p className="soft">{copy.thing.more}</p>}
       </HeldWhile>
       {children}
+      <ThisToJustMe what={{ kind: 'memory', id: memory.id }} thing={memory} circles={seen.circles} />
       <Beside what={{ kind: 'memory', id: memory.id }} by={owner} seen={seen} />
     </HeldPage>
   )

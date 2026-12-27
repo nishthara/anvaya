@@ -29,8 +29,7 @@ it('Arjun sees only what nobody else sees, and shares with two circles at an hou
   }
 
   await arjun.taps('me.open')
-  await arjun.taps('timeline.open')
-  await arjun.taps('timeline.only-mine')
+  await arjun.taps('justMe.open')
   await arjun.sees('circle.card')
   expect(await words()).toContain('A hard day')
   expect(await words()).toContain('Her first word')
@@ -41,9 +40,9 @@ it('Arjun sees only what nobody else sees, and shares with two circles at an hou
   await expect.poll(where).toMatch(/^\/(?:memories|posts)\//u)
   await arjun.sees('thing.circle')
   await goesBack()
-  await expect.poll(where).toBe('/me/only-mine')
+  await expect.poll(where).toBe('/just-me')
   await goesBack()
-  await expect.poll(where).toBe('/me/timeline')
+  await expect.poll(where).toBe('/')
 
   // From home, with two circles to choose from.
   await arjun.open(`${origin}/`)
