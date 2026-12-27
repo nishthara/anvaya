@@ -41,7 +41,7 @@ Between two things that belong together are 8 or 16 px, between two that don't 2
 
 They are the cast of the teaser, seen from the front row: black, in profile, with cuts that let the light through, joints you can see, and an orange rim on one side. They have one gesture each. They are never a likeness of a real person.
 
-Who looks like whom comes from what you call somebody: Paati is a grandmother. Everybody else gets one of 36 figures who could be anybody, and always the same one. We never guess from a name. Whoever hasn't joined has a letter, and so has everybody on a quiet page. A child never looks like a grown-up.
+Who looks like whom comes from what you call somebody: Paati is a grandmother. Everybody else gets one of 60 figures who could be anybody, and always the same one. We never guess from a name. Whoever hasn't joined has a letter, and so has everybody on a quiet page. A child never looks like a grown-up.
 
 ## Where you are
 

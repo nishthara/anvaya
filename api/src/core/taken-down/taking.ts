@@ -23,6 +23,12 @@ export interface Taking {
 /** For whoever asks, `$3`. */
 const isOpen = { post: isPostOpenIn('at', '$3'), memory: isMemoryOpenIn('at') }
 const maySee = { post: maySeePost('$3'), memory: maySeeMemory('$3') }
+/** The same until its author changed it a moment ago. */
+const wasOpen = {
+  post: isPostOpenIn('at', '$3', undefined, 'before'),
+  memory: isMemoryOpenIn('at', undefined, 'before'),
+}
+const had = { post: maySeePost('$3', undefined, 'before'), memory: maySeeMemory('$3', undefined, 'before') }
 
 /**
  * For a parent, because their child is there. `again` when they did it already, as when the answer got lost. Whatever is in
@@ -106,12 +112,13 @@ async function isDownAlready(tx: DatabasePort, { by, circleId, what: { kind, id 
   return down.length > 0
 }
 
-/** It is there, and fine, or closed since they reported it themselves. Else it is closed, and nobody may learn of that. */
+/** It is there, and fine, or was until it was changed, or closed since they reported it themselves. Else nobody may learn of it. */
 async function isThere(tx: DatabasePort, { by, circleId, what: { kind, id } }: Taking, held: CheckHeld) {
   const there = await tx.query(
     `select 1 from ${kind}_circle at join safety_check said on said.id = $4
-      where at.${kind}_id = $1 and at.circle_id = $2 and ${isOpen[kind]} and (said.status = 'fine'
-         or (said.status in ('reported', 'for_admin', 'disputed')
+      where at.${kind}_id = $1 and at.circle_id = $2 and ((${isOpen[kind]} and said.status = 'fine')
+         or ${wasOpen[kind]}
+         or (${isOpen[kind]} and said.status in ('reported', 'for_admin', 'disputed')
              and exists (select 1 from report where report.check_id = said.id and report.by_id = $3)))`,
     [id, circleId, by, held.id],
   )
@@ -125,7 +132,7 @@ async function isThere(tx: DatabasePort, { by, circleId, what: { kind, id } }: T
 async function isForThem(tx: DatabasePort, { by, circleId, what: { kind, id } }: Taking, held: CheckHeld) {
   const theirs = await tx.query(
     `select 1 from ${kind}
-      where ${kind}.id = $1 and (${maySee[kind]} or exists (select 1 from report where report.check_id = $4 and report.by_id = $3))
+      where ${kind}.id = $1 and (${maySee[kind]} or ${had[kind]} or exists (select 1 from report where report.check_id = $4 and report.by_id = $3))
         and not exists (select 1 from taken_down back where back.circle_id = $2 and back.is_for_child and back.admins_said = 'open'
                            and back.lifted_at is not null and back.content = $5 and $3 = any(back.guardian_ids))`,
     [id, circleId, by, held.id, held.content],

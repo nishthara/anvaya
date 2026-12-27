@@ -4,7 +4,7 @@ import { lookOf } from '../../web-lamp/src/puppets/who'
 import { isQuiet } from '../../web-lamp/src/quiet'
 
 const who = (callName: string | null, id = 'a') => lookOf({ id: id as PersonId, callName }).figure
-const people = Array.from({ length: 600 }, (_, n) => `person-${String(n)}`)
+const people = Array.from({ length: 1000 }, (_, n) => `person-${String(n)}`)
 const isAnybody = { head: expect.any(String) as string, body: expect.any(String) as string }
 
 it.each([
@@ -35,7 +35,7 @@ it('draws people in many ways, each about as often, and never as a child', () =>
     const figure = Object.values(who(null, id)).join(' ')
     often.set(figure, (often.get(figure) ?? 0) + 1)
   }
-  expect(often.size).toBe(36)
+  expect(often.size).toBe(60)
   expect(Math.max(...often.values())).toBeLessThan(40)
 })
 

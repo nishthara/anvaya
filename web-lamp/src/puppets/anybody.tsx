@@ -1,5 +1,5 @@
 import type { ReactNode } from 'react'
-import { Arm, at, EYE, FEET, GLASSES, Hairline, HEAD, Holes, Line } from './head'
+import { Arm, at, cut, EYE, FEET, GLASSES, Hairline, HEAD, Holes, Line } from './head'
 
 /** What is on a head. Each goes with each body, and could be anybody's: neither a he nor a she, and of no age. */
 const HEADS = {
@@ -40,6 +40,36 @@ const HEADS = {
       <circle cx="-14" cy="-64" r="12" />
       <path d="M20-39Q14-57-4-56Q-24-52-23-30Q-22-18-13-14Q-12-30-4-39Q8-46 20-39Z" />
       <Line d="M-19-54Q-13-50-6-55" />
+    </>
+  ),
+  short: (
+    <>
+      <path d="M20-41Q15-57-4-57Q-26-55-25-32Q-24-19-13-17Q-13-30-5-38Q6-45 20-41Z" />
+      <Holes d="M-18-28Q-17-47 2-49" apart={7} size={2.2} />
+    </>
+  ),
+  hat: (
+    <>
+      <path d="M-22-36Q-25-18-13-13L-9-32Z" />
+      <path d="M-22-40Q-22-66-2-66Q19-66 20-43L40-38Q38-32 28-33Q0-42-28-29Q-38-27-39-32Q-34-37-22-40Z" />
+      <Line d="M-21-45Q0-54 19-47" width={2.6} />
+    </>
+  ),
+  headphones: (
+    <>
+      <path d="M20-40Q15-56-4-56Q-25-54-24-30Q-23-18-14-14Q-14-30-5-38Q7-45 20-40Z" />
+      <path d="M-15-56Q-7-65 3-58L1-52H-13Z" />
+      <Line d="M-11-39Q-14-52-12-58M-4-39Q-5-50 0-57" width={1.8} />
+      <circle cx="-7" cy="-26" r="11" />
+      <circle cx="-7" cy="-26" r="6.500" fill="none" stroke={cut} strokeWidth="2.200" />
+    </>
+  ),
+  plait: (
+    <>
+      <path d="M20-40Q15-57-4-57Q-26-55-26-32Q-26-20-16-14Q-12-30-3-39Q8-46 20-40Z" />
+      <path d="M-26-26Q-40-20-38-6Q-46 4-39 16Q-44 28-33 40Q-25 30-28 18Q-21 6-27-4Q-22-14-16-16Z" />
+      <Line d="M-37-6L-28-10M-39 10L-28 4M-38 25L-29 19" />
+      <Hairline d="M17-42Q6-47-4-39Q-12-30-13-20" />
     </>
   ),
 }
