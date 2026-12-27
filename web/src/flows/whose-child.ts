@@ -3,7 +3,7 @@ import type { Call } from '../api/client'
 import { hold, madeOf } from './held'
 import { createPage, troubleWith } from './page'
 import type { KeptPage, PageState, PageTrouble } from './page'
-import { noSecondTap } from './second-tap'
+import { noSecondTap, restsWhenMoved } from './second-tap'
 
 interface Did {
   isWorking: boolean
@@ -28,9 +28,13 @@ export function createWhoseChild(call: Call): WhoseChildFlow {
     () => call('seeWhoseChild', {}),
     () => undefined,
   )
-  const state = madeOf([page, said], (): PageState<WhoseChildPage> => {
+  const rests = restsWhenMoved(page, ({ items }) => items.map(({ id }) => id))
+  const isWorking = () => said.now().isWorking || rests.now()
+  const state = madeOf([rests, page, said], (): PageState<WhoseChildPage> => {
     const seen = page.now()
-    return seen.show === 'ready' ? { show: 'ready', data: { questions: seen.data.items, ...said.now() } } : seen
+    return seen.show === 'ready'
+      ? { show: 'ready', data: { questions: seen.data.items, ...said.now(), isWorking: isWorking() } }
+      : seen
   })
 
   return {
@@ -40,7 +44,7 @@ export function createWhoseChild(call: Call): WhoseChildFlow {
     close: page.close,
     kept: page.kept,
     async answer(questionId, isTheirs) {
-      if (page.now().show !== 'ready' || said.now().isWorking) return false
+      if (page.now().show !== 'ready' || isWorking()) return false
       said.set({ isWorking: true, trouble: null, isAnswered: false })
       const done = await call('answerWhoseChild', { questionId, isTheirs })
       if (done.ok || done.error === 'not_found') await page.open()

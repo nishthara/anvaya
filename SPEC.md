@@ -229,9 +229,11 @@ Everything that happens is an entry on a timeline. Each circle has one, and each
 
 **Days.** The first and the last day are both included, and either can be left out. A day when something arrived begins and ends in the time zone of whoever is looking, or in UTC if they never said. By when things happened, what nobody can date is left out, as always. Pages go on as before, and where one ended is good only for the same days.
 
+**Only what nobody else sees** (13.8) is a list of its own, one tap from their timeline. Whatever they share from anywhere goes from it by itself.
+
 ### 14. Messages and letters
 
-Anyone in a circle can send words, voice, a picture, a video or a photo of a handwritten page, to one person or to the whole circle. It can go now, at a chosen time, or as a letter that travels.
+Anyone in a circle can send words, voice, a picture, a video or a photo of a handwritten page, to one person or to the whole circle. It can go now, at a chosen time, or as a letter that travels. A chosen time is a day and an hour, as the clock runs where it is sent from. Nine in the morning is suggested.
 
 - **14.1** A letter takes about as long as the post would between the two cities. Chennai to Singapore takes 3 days.
 - **14.2** Until it lands, the person it's for sees only that a letter is on its way and from whom. They can't see what's inside, even through the API.
@@ -249,7 +251,7 @@ A memory gathers pictures, videos, stories and letters under a title. People cho
 - **15.1** A memory starts private, and its owner chooses which circles see it.
 - **15.2** Sharing a memory never shares something its owner couldn't share by itself.
 - **15.3** If something in it is deleted, it disappears from the memory too.
-- **15.4** Whoever changes a memory on two phones never loses a picture without meaning it. The phone that is behind has to look again first.
+- **15.4** Whoever changes a memory on two phones never loses a picture without meaning it. The phone that is behind has to look again first. A new title, new words or another day change nothing in it, and what they can't open just now stays in it.
 
 ### 16. A story in someone's voice
 

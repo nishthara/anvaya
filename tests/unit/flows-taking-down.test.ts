@@ -87,7 +87,8 @@ it('what they took out is read again after their yes', async () => {
   expect(flow.now()).toMatchObject({ data: { things: [line] } })
   expect(await flow.letItBack('down' as never)).toBe(true)
   expect(asked).toContainEqual({ name: 'letItBack', input: { takenDownId: 'down' } })
-  expect(flow.now()).toMatchObject({ data: { things: [], trouble: null } })
+  // It keeps its place until the page is opened again.
+  expect(flow.now()).toMatchObject({ data: { things: [{ id: 'down', isOver: true }], trouble: null } })
 })
 
 describe('asking for it back', () => {

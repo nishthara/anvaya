@@ -1,7 +1,8 @@
+import { MORNING } from '../../../web/src/flows'
 import type { When as Chosen } from '../../../web/src/flows'
 import { useLanguage } from '../copy'
 import type { PostingFlow, Writing } from '../screens/post'
-import { Field } from './fields'
+import { Choice, Field } from './fields'
 
 /** Their circles, or only themselves. Nothing is chosen before they choose. */
 export function ForWhom({ state, flow }: { state: Writing; flow: PostingFlow }) {
@@ -55,7 +56,7 @@ export function When({
   state: Writing
   choose: (when: Chosen) => void
 }) {
-  const [{ words: copy, langs }] = useLanguage()
+  const [{ words: copy, langs, tag }] = useLanguage()
   const now =
     forChild === null
       ? { words: copy.post.now, lang: langs.post.now.note }
@@ -87,16 +88,38 @@ export function When({
         </button>
       ))}
       {when.is === 'day' && (
-        <Field
-          label={copy.post.whichDay}
-          type="date"
-          value={when.day}
-          change={(day) => {
-            choose({ is: 'day', day })
-          }}
-          step="post.day"
-        />
+        <>
+          <Field
+            label={copy.post.whichDay}
+            type="date"
+            value={when.day}
+            change={(day) => {
+              choose({ ...when, day })
+            }}
+            step="post.day"
+          />
+          <Choice
+            label={copy.post.whichHour}
+            value={String(when.hour ?? MORNING)}
+            options={hoursIn(tag)}
+            change={(hour) => {
+              choose({ ...when, hour: Number(hour) })
+            }}
+            step="post.hour"
+          />
+          <p className="small soft">{copy.post.yourHour}</p>
+        </>
       )}
     </div>
   )
+}
+
+/** Such as 9 am, or 09:00, as one says it in that language. */
+function hoursIn(tag: string): { value: string; name: string }[] {
+  const name = new Intl.DateTimeFormat(tag, { hour: 'numeric', minute: '2-digit' })
+  // A day on which no clock is changed.
+  return Array.from({ length: 24 }, (_, hour) => ({
+    value: String(hour),
+    name: name.format(new Date(2027, 0, 1, hour)),
+  }))
 }

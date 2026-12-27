@@ -2,7 +2,7 @@ import { useEffect, useState } from 'react'
 import { useRecovery } from '../../../web/src/flows'
 import { useWords } from '../copy'
 import { Field } from '../parts/fields'
-import { Page } from '../parts/page'
+import { NotNow, Page } from '../parts/page'
 import { RecoveryCode } from '../parts/passkey'
 import { goTo } from '../router'
 
@@ -17,7 +17,8 @@ export function ComeBackScreen() {
   }, [isIn])
   if (state.show === 'signed_in') return null
   if (state.show === 'recovery_code') return <RecoveryCode code={state.code} done={flow.writtenDown} />
-  const { canPasskey, sending, trouble } = state
+  const { canPasskey, isKnown, sending, trouble } = state
+  if (!isKnown) return <NotNow show="loading" again={() => void flow.open()} />
   if (!canPasskey) {
     return (
       <Page title={copy.open} back="/">
