@@ -1,5 +1,6 @@
 import type { Contract, EndpointName, Input, Output, PersonId } from '@anvaya/shared'
 import type { Lines } from '../core/changes'
+import type { DatabasePort } from '../integrations/ports'
 import type { AdminDoor } from './admin-door'
 import type { Caller, Can, ChildCaller, LinkCaller, MemberCaller } from '../access/can'
 
@@ -59,8 +60,8 @@ export interface Services {
   version?: string
   /** Which run of Deploy put it there. Tells two deployments of one release apart. */
   deployment?: string
-  /** Fails when the database can't be reached. */
-  checkDatabase?: () => Promise<unknown>
+  /** Only to say whether it can be reached, and how long our connection waits there. Anybody may know. */
+  database?: Pick<DatabasePort, 'query'>
   /** Receives unexpected errors. Must never log names, words or recordings. */
   report: (error: unknown) => void
 }

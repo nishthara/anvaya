@@ -1,4 +1,4 @@
-import { afterEach, beforeAll, beforeEach } from 'vitest'
+import { afterEach, beforeAll, beforeEach, onTestFinished } from 'vitest'
 import type { Result } from '../../../web/src/api/client'
 import { newPerson, PASSWORD, startAlone } from '../../support/circles'
 import { changePost } from '../../support/timelines'
@@ -8,11 +8,13 @@ import { TALES } from '../../support/readings'
 import { realDatabase } from './database'
 import { createOutside } from './servers'
 import type { Outside, Server } from './servers'
+import { tellsWhenSlow } from './slow'
 import { endsAlone, stoppable } from './stopping'
 import { aFamily, CORE_WRITES, JOINING, UNDOINGS, WRITES } from './writes'
 import type { Family, People, Write } from './writes'
 
 const MOST_STEPS = 90
+const briefly = (sql: string) => sql.replaceAll(/\s+/g, ' ').trim().slice(0, 90)
 
 /** Two of these are done at once. Those that wait for each other are ended by Postgres, which the server reports. */
 export const CHANGES: Record<string, Write> = {
@@ -79,9 +81,15 @@ export function meetings(database = realDatabase()) {
     prepare: (family: Family) => Promise<unknown> = () => Promise.resolve(),
   ): Promise<string[]> {
     const stuck: string[] = []
+    const watch = tellsWhenSlow(database())
+    // Also when it throws, or is stopped.
+    onTestFinished(watch.ends)
     for (let after = 1; after < MOST_STEPS; after += 1) {
+      const step = `step ${String(after)}`
+      watch.begins(step, 'making the family')
       const family: Family = await aFamily(database().pool, await who())
       await prepare(family)
+      watch.begins(step, 'the first until it is held')
       const { at, goOn, ends } = await port.stop(() => one(family, { ...server, ...outside }), {
         after,
         onlyHolding: true,
@@ -89,16 +97,20 @@ export function meetings(database = realDatabase()) {
       if (at === null) {
         // Nothing stopped it and nobody was in its way, or a refusal would prove nothing.
         must(await ends)
+        watch.ends()
         return stuck
       }
+      watch.begins(`${step} after ${briefly(at)}`, 'the second while the first is held')
       const second = other(family, { ...server, ...outside })
       await endsAlone(database(), second)
+      watch.begins(`${step} after ${briefly(at)}`, 'both until they end')
       goOn()
       const results: Result<unknown>[] = await Promise.all([ends, second])
+      watch.begins(step, 'what is left in the background')
       await outside.settle()
       const why = outside.problems.splice(0).map(String)
       if (why.length > 0 || results.some((result) => !result.ok && result.error === 'internal')) {
-        stuck.push(`${why.join(', ')} after: ${at.replaceAll(/\s+/g, ' ').trim().slice(0, 90)}`)
+        stuck.push(`${why.join(', ')} after: ${briefly(at)}`)
       }
     }
     throw new Error('It never ends')
