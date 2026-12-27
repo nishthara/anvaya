@@ -40,8 +40,8 @@ export interface Gone {
 export function goneFrom({ home: { whatsNew, circles, envelopes } }: AtHome): Gone {
   const there = new Set<string>([...circles, ...envelopes].map(({ id }) => id))
   return {
-    // Without the whole answer nobody knows, and then nothing goes.
-    thing: ({ key }) => whatsNew.isAll && !whatsNew.all.some((one) => one.key === key),
+    // Also while nobody knows, because home got no answer. It comes back into its place with the next one.
+    thing: ({ key }) => !whatsNew.all.some((one) => one.key === key),
     other: (id) => !there.has(id),
   }
 }

@@ -131,7 +131,7 @@ What became of it is `useThing`:
 `useHome` also has:
 
 - `whatsNew`: `first`, the one thing to show large, `others`, at most three more, and `isMore`, when there is more on their own timeline, or may be. **Say "nothing new" only at `isNothing`.** Name who it is from and the circle, or that a letter is only for them, and never what is in it: somebody may be looking on. No numbers.
-  `all` and `isAll` are for keeping the page still: **while home is open, nothing comes in or goes by itself**, or a finger lands on something else. Offer a button that takes no place in the page, and bring in what is new only at a tap. What has gone leaves its place empty until home is opened again. `web-grey/src/as-opened.ts` does it.
+  `all` is for keeping the page still: **while home is open, nothing comes in or goes by itself**, or a finger lands on something else. Offer a button that takes no place in the page, and bring in what is new only at a tap. What has gone leaves its place empty until home is opened again. `web-grey/src/as-opened.ts` does it.
 - `envelopes`: letters on their way to them, with who each is from and the day.
 - `sentOnTheWay`: how many of their own haven't arrived everywhere. `useLettersOut` has them.
 - `circles`, the oldest first, so that each can keep its place. `circlesInOrder(circles)` has the pinned ones first, and then the one where something arrived last.
@@ -177,6 +177,7 @@ Every page has a way on, so that nobody is stuck and a test can tap its way anyw
 | `home.new-answer`                                                       | A story that whoever asked hasn't heard yet. It opens listening                                                 |
 | `home.new-question`                                                     | A question that somebody asked the person looking. It opens telling, or the question with `listen.tell`         |
 | `home.new-letter`, `home.new-post`, `home.new-memory`                   | Something shared that they haven't opened. It opens it                                                          |
+| `home.show-new`                                                         | Optional. While home is open, something new has come, and a tap brings it in                                    |
 | `home.more`                                                             | To their own timeline, when home doesn't show all that is new                                                   |
 | `listen.title`                                                          | The title of a story, when it has one                                                                           |
 | `title.open`, `title.words`, `title.save`, `title.saved`, `title.check` | For the two who talk: giving a title, changing it or taking it away, that it is saved, and how far its check is |

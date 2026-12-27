@@ -247,6 +247,7 @@
   text-align: center;
   background: var(--ground);
   line-height: 1.35;
+  pointer-events: auto;
   /* A finger that was on its way when it appeared reaches what it was meant for. */
   animation: takes-taps 0.6s both;
 }
@@ -257,9 +258,6 @@
   0%,
   99% {
     pointer-events: none;
-  }
-  100% {
-    pointer-events: auto;
   }
 }
 /* The last thing on home can still be scrolled free of it. */

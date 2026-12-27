@@ -14,8 +14,6 @@ export interface WhatsNew {
   isMore: boolean
   /** Everything new, for a page that keeps its shape while it is open. */
   all: NewThing[]
-  /** Nothing is missing in `all`. */
-  isAll: boolean
   /** Say "nothing new" only then. It is false too when nobody could look, or not far enough back. */
   isNothing: boolean
 }
@@ -41,7 +39,7 @@ export function whatsNew({ me, circles, news, timeline }: Seen): WhatsNew {
   // A circle says that something is new, and it isn't here.
   const isMissing = first === null && circles.some(({ hasNew }) => hasNew)
   return {
-    ...{ first, all, isAll },
+    ...{ first, all },
     others: rest.slice(0, MOST_OTHERS),
     isMore: rest.length > MOST_OTHERS || !isAll || isMissing,
     isNothing: first === null && isAll && !isMissing,

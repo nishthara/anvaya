@@ -13,19 +13,18 @@ const circle = (id: string, more: object = {}) => ({
 })
 interface There {
   things?: object[]
-  isAll?: boolean
   circles?: object[]
   envelopes?: object[]
   people?: object[]
   me?: object
 }
-function atHome({ things = [], isAll = true, circles = [circle('family')], envelopes = [], people = [], me }: There) {
+function atHome({ things = [], circles = [circle('family')], envelopes = [], people = [], me }: There) {
   const [first = null, ...others] = things
   const whatsNew = {
     first,
     others: others.slice(0, 3),
     all: things,
-    isAll,
+
     isMore: others.length > 3,
     isNothing: !first,
   }
@@ -68,12 +67,11 @@ describe('home while it is open', () => {
     expect(whatsNew).toMatchObject({ first: thing('post', 'Arjun Raman'), others: [] })
   })
 
-  it('leaves only the place of what isn’t there any more, once that is sure', () => {
+  it('leaves only the place of what isn’t there any more', () => {
     const [post] = opened.home.whatsNew.all
     if (!post) throw new Error('There is one')
     expect(goneFrom(atHome({})).thing(post)).toBe(true)
     expect(goneFrom(opened).thing(post)).toBe(false)
-    expect(goneFrom(atHome({ isAll: false })).thing(post)).toBe(false)
     expect(goneFrom(atHome({ circles: [] })).other('family')).toBe(true)
     expect(goneFrom(opened).other('family')).toBe(false)
   })
