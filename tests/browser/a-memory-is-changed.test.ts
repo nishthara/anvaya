@@ -69,7 +69,11 @@ it('Arjun corrects a memory that Paati has, adds a picture and takes a post out 
   expect(await all(arjun)).not.toContain('We forgot the towels')
   await told('Arjun', 'has changed it')
 
-  await expect.poll(() => all(paati), { timeout: 20_000 }).toContain('until noon')
+  // The old one goes at once, and the new one comes when she wants it, so that nothing moves under her finger.
+  await expect.poll(() => all(paati), { timeout: 20_000 }).toContain('This has changed')
+  expect(await all(paati)).not.toContain('We forgot the towels')
+  await paati.taps('thing.show-it')
+  await expect.poll(() => all(paati)).toContain('until noon')
   expect(await all(paati)).toContain('Changed since')
   await told('Kamala', 'reads that it has changed')
 }, 120_000)

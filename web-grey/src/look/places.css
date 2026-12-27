@@ -58,6 +58,16 @@
   line-height: 1.15;
   overflow-wrap: anywhere;
 }
+/* Room for a name in two lines and a word below it, so that a new name moves nobody. */
+.people li {
+  min-height: calc(60px + 12px + 3 * 1.15em);
+}
+/* There the word below it needs two lines as well. */
+@media (max-width: 380px) {
+  .people li {
+    min-height: calc(60px + 12px + 4 * 1.15em);
+  }
+}
 /* What can be tapped looks like it: underlined, never only by its colour. */
 .people li a b {
   text-decoration: underline;
@@ -278,6 +288,21 @@
   display: block;
   max-height: 80dvh;
   object-fit: contain;
+}
+/* As high before a picture or a film is there as with it, whatever its shape, and it is always whole. */
+.file-place {
+  display: grid;
+  grid-template: minmax(0, 1fr) / 100%;
+  aspect-ratio: 1;
+  /* Or a tall picture would stretch it. */
+  min-height: 0;
+  max-height: 80dvh;
+  flex: none;
+  width: 100%;
+}
+.file-place > * {
+  min-height: 0;
+  height: 100%;
 }
 .tile {
   min-height: 180px;
