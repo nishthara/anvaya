@@ -74,7 +74,7 @@ journey(
   { rules: ['13.12', '13.13', '13.14', '13.15'] },
   async (all) => {
     const { say, place, onlyTheseSee } = all
-    const { arjun, meera, ravi, nila, circle } = await theRamans(all)
+    const { arjun, meera, nila, circle } = await theRamans(all)
     const justMeOf = async (person: Person) =>
       (await person.does('seeTimeline', { justMe: true })).items.map(({ post }) => post?.text)
 
@@ -97,11 +97,11 @@ journey(
     expect(await justMeOf(arjun)).toEqual([])
 
     say(
-      'She shares the page of her journal, and it stays with her as well. Then she takes it out, and only the family has it.',
+      'She shares the page of her journal, and it stays with her as well. Then she takes it out. For ten minutes nobody else sees it yet.',
     )
     await shares(meera, { postId: journal.id }, circle)
     expect(await justMeOf(meera)).toEqual(['Rain, at last', 'Dear diary'])
-    await onlyTheseSee({ kind: 'post', id: journal.id }, [arjun, meera, ravi])
+    await onlyTheseSee({ kind: 'post', id: journal.id }, [meera])
     await meera.does('takeOutOfJustMe', { kind: 'post', id: journal.id })
     expect(await justMeOf(meera)).toEqual(['Rain, at last'])
 

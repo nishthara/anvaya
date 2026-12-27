@@ -1,4 +1,5 @@
 import type { AddedThing, CircleId, Input, PersonId } from '@anvaya/shared'
+import { dropAdded } from '../../access/just-me'
 import { maySeeMemory } from '../../access/seeing-memories'
 import { holdEveryPlaceOf, mustStillBeHere } from '../../access/still-in'
 import type { DatabasePort } from '../../integrations/ports'
@@ -27,13 +28,8 @@ export function addToJustMe(
 }
 
 /** Only their own mark. Whether there was one makes no difference, and says nothing of the thing. */
-export async function takeOutOfJustMe(
-  db: DatabasePort,
-  viewer: PersonId,
-  { kind, id }: Input<'takeOutOfJustMe'>,
-): Promise<void> {
-  await db.query(`delete from just_me where person_id = $1 and ${kind}_id = $2`, [viewer, id])
-}
+export const takeOutOfJustMe = (db: DatabasePort, viewer: PersonId, which: Input<'takeOutOfJustMe'>): Promise<void> =>
+  dropAdded(db, viewer, which)
 
 export async function forgetJustMeOf(tx: DatabasePort, personId: PersonId): Promise<void> {
   await tx.query('delete from just_me where person_id = $1', [personId])

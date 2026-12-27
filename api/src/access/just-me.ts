@@ -38,3 +38,12 @@ export async function staysInJustMe(
     [owner, id],
   )
 }
+
+/** Takes out what they added themselves. Whether it was there makes no difference. */
+export async function dropAdded(
+  tx: DatabasePort,
+  personId: PersonId,
+  { kind, id }: { kind: AddedThing['kind']; id: string },
+): Promise<void> {
+  await tx.query(`delete from just_me where person_id = $1 and ${kind}_id = $2`, [personId, id])
+}

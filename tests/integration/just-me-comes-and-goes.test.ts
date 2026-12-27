@@ -74,8 +74,10 @@ it('whatever is deleted or taken back is gone at the next look, and with it that
   must(await deleteMemory(arjun.call, memory.id))
   must(await arjun.call('deleteTurn', { turnId: turn.id }))
   expect(await inJustMe(meera.call)).toEqual([letter.id])
+  must(await addToJustMe(arjun.call, letter))
   must(await removeLetter(meera.call, letter.id))
-  expect(await inJustMe(meera.call)).toEqual([])
+  // Hers alone goes. His own copy is still there, and in his Just me.
+  expect([await inJustMe(meera.call), await inJustMe(arjun.call), await rows()]).toEqual([[], [letter.id], 1])
 
   const taken = await writes(arjun.call, 'Taken back', [family])
   must(await addToJustMe(meera.call, mine('post', taken)))

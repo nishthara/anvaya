@@ -1,4 +1,5 @@
 import type { CircleId, Input, Letter, LetterDraftId, LetterId, MediaId, Output, PersonId } from '@anvaya/shared'
+import { dropAdded } from '../../access/just-me'
 import { saidNotThem } from '../../access/knowing'
 import { hasLanded, isOnItsWay, waitsForItsSender } from '../../access/seeing-letters'
 import { hasBlocked, OWN_CITY } from '../../access/safe'
@@ -186,6 +187,7 @@ export function createLetters(needs: LettersNeeds) {
         )
         // Pressed twice.
         if (removed.length === 0) return 'not_found'
+        await dropAdded(tx, person, { kind: 'letter', id: letterId })
         const nobodys = await tx.query(`select 1 from letter where id = $1 and ${NOBODYS}`, [letterId])
         if (nobodys.length > 0) await drop(tx, letterId)
         return 'removed'

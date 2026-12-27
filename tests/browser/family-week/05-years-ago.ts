@@ -1,6 +1,6 @@
 import type { FamilyPhone } from '../support/family-phone'
 import type { Chapter } from '../support/family-week'
-import { goesToTheirTime } from './together'
+import { goesToJustMe } from './together'
 
 const TITLE = 'The day we married'
 
@@ -12,7 +12,7 @@ export const yearsAgo: Chapter = {
     await timeGoesBy({ until: '2027-01-06T16:00:00+05:30' })
     await arjun.goesToCircle('Raman family')
     tells('Paati keeps a memory. The year is enough, and she still knows the month.')
-    await goesToTheirTime(paati)
+    await goesToJustMe(paati)
     await paati.taps('memory.open')
     await paati.types('memory.title', TITLE)
     await paati.types('memory.words', 'It rained so hard that the band played under our neighbours’ roof.')
@@ -33,7 +33,7 @@ export const yearsAgo: Chapter = {
     await arjun.taps('circle.card', TITLE)
     await arjun.finds('It rained so hard')
     tells('Later she remembers who the neighbours were, and adds it. The page says so to Arjun.')
-    await goesToTheirTime(paati)
+    await goesToJustMe(paati)
     await finds(paati, '1974')
     await paati.taps('circle.card', TITLE)
     await paati.taps('thing.change')
