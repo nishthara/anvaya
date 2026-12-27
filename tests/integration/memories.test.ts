@@ -91,10 +91,17 @@ describe('a memory', () => {
     const media = (...ids: string[]) => ids.map((id) => put('media', id))
     const { id } = must(await createMemory(arjun.call, { title: 'Summer', text: 'Old', things: media(first, second) }))
     must(await shareMemory(arjun.call, id, circle))
+    expect(must(await seeMemory(meera.call, id))).toMatchObject({ changed: false, changedAt: null })
     const change = { title: 'Summers', happened: { year: 1996 }, things: media(third, first) }
     expect(must(await changeMemory(arjun.call, id, change))).toMatchObject({ circles: [circle.id] })
     const seen = must(await seeMemory(meera.call, id))
-    expect(seen).toMatchObject({ title: 'Summers', text: null, happened: { year: 1996 } })
+    expect(seen).toMatchObject({
+      title: 'Summers',
+      text: null,
+      happened: { year: 1996 },
+      changed: true,
+      changedAt: null,
+    })
     expect(putsIn(seen)).toEqual(media(third, first))
     // It had no other place, so it is gone, like a profile picture that was replaced.
     expect(await seeMedia(arjun.call, second)).toEqual(HIDDEN)

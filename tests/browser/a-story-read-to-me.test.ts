@@ -94,7 +94,7 @@ it('Arjun has a story read aloud, and only Paati, who told it, can have it in he
   await paati.taps('circle.open')
   await paati.taps('circle.card')
   await paati.sees('story.read')
-  await staysPut(paati, 'turn.delete')
+  await staysPut(paati, 'mine.delete')
   expect(await paati.isThere('aloud.play')).toBe(false)
   await paati.taps('story.read')
   await paati.sees('aloud.play')

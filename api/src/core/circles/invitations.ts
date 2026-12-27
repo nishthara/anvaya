@@ -1,3 +1,4 @@
+import { InvitationId } from '@anvaya/shared'
 import type { CircleId, Input, Output, Person, PersonId } from '@anvaya/shared'
 import { isStillCore } from '../../access/core-member'
 import type { Counting } from '../../access/counting'
@@ -108,7 +109,7 @@ export function createInvitations(needs: InvitationsNeeds) {
   const joinWithLogin = createJoinWithLogin(needs, joinAs)
 
   async function save(inviter: PersonId, { circleId, email, who }: Input<'invite'>): Promise<Invited | Refused> {
-    const id = crypto.randomUUID()
+    const id = InvitationId.parse(crypto.randomUUID())
     const hash = await hashOf(await tokenOf(id))
     const to = email?.toLowerCase() ?? null
     const personId = who.kind === 'already_here' ? who.personId : null
@@ -149,9 +150,9 @@ export function createInvitations(needs: InvitationsNeeds) {
     })
     if (refused) return refused
     await safety.settled({ kind: 'invitation', id })
-    if (to === null || !messages.sendsEmail) return { linkUrl: await linkTo(id) }
+    if (to === null || !messages.sendsEmail) return { invitationId: id, linkUrl: await linkTo(id) }
     wake()
-    return { linkUrl: null }
+    return { invitationId: id, linkUrl: null }
   }
 
   return {
@@ -266,6 +267,7 @@ export function createInvitations(needs: InvitationsNeeds) {
 }
 
 interface Invited {
+  invitationId: InvitationId
   /** For whoever invited them to pass on, once. Null when an email carries it. */
   linkUrl: string | null
 }

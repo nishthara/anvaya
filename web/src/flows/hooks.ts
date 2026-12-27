@@ -1,13 +1,4 @@
-import type {
-  CanBeTakenDown,
-  ChildId,
-  CircleId,
-  MediaId,
-  SafetyThing,
-  TakenDownId,
-  ThreadId,
-  TurnId,
-} from '@anvaya/shared'
+import type { ChildId, CircleId, MediaId, MemoryId, SafetyThing, TakenDownId, ThreadId, TurnId } from '@anvaya/shared'
 import { useEffect, useState, useSyncExternalStore } from 'react'
 import type { Call } from '../api/client'
 import { startRecording } from '../recording/microphone'
@@ -21,8 +12,7 @@ import { createAnswer } from './answer'
 import { createAsk } from './ask'
 import { askToShareOf } from './ask-to-share'
 import type { AskNeeds } from './ask-state'
-import { watchFront } from '../changes/true-page'
-import type { Joining } from '../changes/true-page'
+import { watchFront, type Joining } from '../changes/true-page'
 import { backend, call, childsPhone, keptTyping, truePage, whoIsHere } from './backend'
 import { createBlocking } from './blocking'
 import { createCare } from './care'
@@ -31,6 +21,7 @@ import { createCloseAccount } from './close-account'
 import { createChildPosts } from './child-posts'
 import { createChildPhones } from './child-phones'
 import { createChildView } from './child-view'
+import { createChangingMemory } from './changing-memory'
 import { createChildCircles } from './child-circles'
 import { createChild, createChildren } from './children'
 import { createCircle } from './circle'
@@ -59,6 +50,7 @@ import { createNewHere } from './new-here'
 import { createParentRequests } from './parent-requests'
 import { createWhoseChild } from './whose-child'
 import { createPosting } from './posting'
+import { createPuttingIn, type CanBePutIn } from './putting-in'
 import type { PostingNeeds } from './posting-flow'
 import { createPreview } from './preview'
 import { createProfile } from './profile'
@@ -69,8 +61,7 @@ import { createRecovery } from './recovery'
 import { createReport, createReports } from './report'
 import { createSayTo } from './say-to'
 import { createShelf } from './shelf'
-import { createShow } from './show'
-import type { Watching } from './show'
+import { createShow, type Watching } from './show'
 import { createSide } from './side'
 import { createSomebodyNew } from './somebody-new'
 import { createSignIn } from './sign-in'
@@ -78,10 +69,9 @@ import { createSignUp } from './sign-up'
 import { createSounds } from './sounds'
 import { createStartCircle } from './start-circle'
 import { createTell } from './tell'
-import { createHiddenStories, createHidingStory, type HidingIn } from './hidden-stories'
-import { createAskingBack, createTakenDown, createTakingDown } from './taking-down'
-import { theirsAlone } from './theirs'
-import type { Screen } from './theirs'
+import { createHiddenStories, createHidingStory, createShowingMine, type HidingIn } from './hidden-stories'
+import { createAskingBack, createTakenDown, createTakingDown, type CanBeTakenDown } from './taking-down'
+import { theirsAlone, type Screen } from './theirs'
 import { createStoriesAloud } from './story-aloud'
 import { createSuggestedIn } from './suggested-in'
 import { createThing } from './thing'
@@ -182,6 +172,8 @@ export const useTakingDown = (what: CanBeTakenDown, circleIds: readonly CircleId
   useFlow((call) => createTakingDown(call, what, circleIds))
 export const useTakenDown = () => useFlow((call) => createTakenDown(call))
 export const useHidingStory = (id: TurnId, circle: HidingIn) => useFlow((call) => createHidingStory(call, id, circle))
+export const useShowingMine = (id: TurnId, circleId: CircleId) =>
+  useFlow((call) => createShowingMine(call, id, circleId))
 export const useHiddenStories = (circleId: CircleId) => useFlow((call) => createHiddenStories(call, circleId))
 /** For its author, one line of `takenDown`. Give the screen a `key` with the id. */
 export const useAskingBack = (id: TakenDownId) => useFlow((call) => createAskingBack(call, id))
@@ -237,6 +229,9 @@ export const useHandOver = (childId: ChildId) => useFlow((call) => createHandOve
 export const useChildPhones = (childId: ChildId) => useFlow((call) => createChildPhones(call, childId, NEWS_EVERY_MS))
 export const useTimeline = () => useFlow((call) => createTimeline({ call, everyMs: NEWS_EVERY_MS }))
 export const useNewMemory = () => useFlow((call) => createNewMemory({ call, put: phone.put }))
+export const useChangingMemory = (memoryId: MemoryId) =>
+  useFlow((call) => createChangingMemory({ call, put: phone.put, memoryId }))
+export const usePuttingIn = (what: CanBePutIn) => useFlow((call) => createPuttingIn(call, what))
 export const useMyVoice = () => useFlow((call) => createMyVoice({ call, ...phone, asSample }))
 export const useAloud = (circleId: CircleId) =>
   useFlow((call) => createAloud({ call, circleId, sound: phone.sound, everyMs: NEWS_EVERY_MS }))

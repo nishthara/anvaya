@@ -1,5 +1,5 @@
 import type { CircleAtHome, Entry, NewsItem, Output, PersonId } from '@anvaya/shared'
-import type { Result } from '../api/client'
+import type { Call, Result } from '../api/client'
 
 /** Something said in a conversation, or a post, letter or memory. */
 export type NewThing =
@@ -32,12 +32,37 @@ export function whatsNew({ me, circles, news, timeline }: Seen): WhatsNew {
   const [first = null, ...rest] = [...said, ...sharedIn(timeline)].sort(
     (one, other) => rankOf(one, me) - rankOf(other, me) || other.at.localeCompare(one.at),
   )
-  const sawAll = timeline.ok && timeline.data.next === null && !circles.some(({ hasNew }) => hasNew)
+  const isAll = timeline.ok && timeline.data.next === null
+  // A circle says that something is new, and it isn't here.
+  const isMissing = first === null && circles.some(({ hasNew }) => hasNew)
   return {
     first,
     others: rest.slice(0, MOST_OTHERS),
-    isMore: rest.length > MOST_OTHERS || (first === null && !sawAll),
-    isNothing: first === null && sawAll,
+    isMore: rest.length > MOST_OTHERS || !isAll || isMissing,
+    isNothing: first === null && isAll && !isMissing,
+  }
+}
+
+/** Every post, letter and memory that they haven't opened. */
+export const seeUnopened = (call: Call): Promise<Timeline> => call('seeTimeline', { unopened: true, limit: 50 })
+
+/** The same, but asked for only when it may have changed. The timer of an open page asks often, and mostly for nothing. */
+export function keepUnopened(call: Call) {
+  let kept: Timeline | null = null
+  let changes = 0
+  return {
+    changed() {
+      changes += 1
+      kept = null
+    },
+    now: async (): Promise<Timeline> => {
+      if (kept) return kept
+      const before = changes
+      const answer = await seeUnopened(call)
+      // What changed while it was asked for may be missing in it.
+      if (answer.ok && before === changes) kept = answer
+      return answer
+    },
   }
 }
 

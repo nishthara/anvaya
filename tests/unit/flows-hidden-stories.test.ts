@@ -1,5 +1,11 @@
 import { describe, expect, it } from 'vitest'
-import { createHiddenStories, createHidingStory, oneOf, whomToContact } from '../../web/src/flows/hidden-stories'
+import {
+  createHiddenStories,
+  createHidingStory,
+  createShowingMine,
+  oneOf,
+  whomToContact,
+} from '../../web/src/flows/hidden-stories'
 import { no, scripted, yes } from '../support/flows'
 
 const told = (turnId: string, toldAt: string) => ({ turnId, toldAt, teller: { personId: 'suresh', name: 'Suresh' } })
@@ -36,6 +42,14 @@ describe('stories hidden in a circle', () => {
     ]
     expect(flow.now()).toMatchObject({ data: { stories, more: 'none' } })
     flow.close()
+  })
+
+  it('whoever told it reads why it didn’t come back, without any list', async () => {
+    const { call, asked } = scripted({ showStoryAgain: no('offline') })
+    const flow = createShowingMine(call, 'late' as never, 'home' as never)
+    expect(await flow.showAgain()).toBe(false)
+    expect(flow.now()).toEqual({ doing: 'nothing', trouble: { of: 'late', why: 'offline' } })
+    expect(asked).toEqual([{ name: 'showStoryAgain', input: { circleId: 'home', turnId: 'late' } }])
   })
 
   it('hiding one is there at once, asks nobody first, and says why when it didn’t work', async () => {

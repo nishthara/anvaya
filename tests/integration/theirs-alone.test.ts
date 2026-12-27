@@ -1,12 +1,14 @@
 import { readdirSync, readFileSync } from 'node:fs'
-import type { Circle, ThreadId } from '@anvaya/shared'
+import type { Circle, MemoryId, ThreadId } from '@anvaya/shared'
 import { beforeAll, describe, expect, it, vi } from 'vitest'
 import type { Call } from '../../web/src/api/client'
 import { createAsk } from '../../web/src/flows/ask'
+import { createChangingMemory } from '../../web/src/flows/changing-memory'
 import { createMyVoice } from '../../web/src/flows/my-voice'
 import { createNewMemory } from '../../web/src/flows/new-memory'
 import { createOverheard } from '../../web/src/flows/overheard'
 import { createPosting } from '../../web/src/flows/posting'
+import { createPuttingIn } from '../../web/src/flows/putting-in'
 import { createReport } from '../../web/src/flows/report'
 import { createSayTo } from '../../web/src/flows/say-to'
 import { createSide } from '../../web/src/flows/side'
@@ -19,6 +21,7 @@ import type { Draft, DraftStore } from '../../web/src/recording/outbox'
 import { PASSWORD, relativeIn, send } from '../support/circles'
 import { fakeMicrophone, fakeSound } from '../support/flows'
 import { arjunStartsACircle, ARJUN, ask, must, QUESTION } from '../support/people'
+import { createMemory } from '../support/memories'
 import { createPost } from '../support/timelines'
 import { createWorld } from '../support/world'
 import type { World } from '../support/world'
@@ -36,6 +39,7 @@ let circle: Circle
 let storyIn: ThreadId
 let askedOfArjun: ThreadId
 let postId: string
+let memoryId: string
 
 beforeAll(async () => {
   world = await createWorld()
@@ -51,6 +55,7 @@ beforeAll(async () => {
   must(await send(arjun, 'confirmSpeaker', { turnId: told.id }))
   askedOfArjun = await asks(meera.call, must(await arjun('seeProfile', {})).id)
   postId = must(await createPost(arjun, { text: 'Hello', circleIds: [circle.id] })).id
+  memoryId = must(await createMemory(arjun, { title: 'The beach' })).id
   await world.settle()
 })
 const typed = (text: string) => ({ kind: 'text', text })
@@ -119,6 +124,22 @@ const WITH_DRAFTS: Record<string, () => Row<Made>> = {
         flow.write(WORDS)
       },
       sends: (flow) => flow.keep(),
+    }),
+  'changing-memory.ts': () =>
+    row({
+      make: (call) => createChangingMemory({ call, put: world.put, memoryId: memoryId as MemoryId }),
+      begins: (flow) => {
+        flow.write(WORDS)
+      },
+      sends: (flow) => flow.save(),
+    }),
+  'putting-in.ts': () =>
+    row({
+      make: (call) => createPuttingIn(call, { kind: 'post', id: postId }),
+      begins: (flow) => {
+        flow.call(WORDS)
+      },
+      sends: (flow) => flow.asNew(),
     }),
   'ask.ts': () =>
     row({
