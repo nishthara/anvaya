@@ -1,6 +1,6 @@
 import type { Language, PersonId, Tale } from '@anvaya/shared'
 import { nameIn, useKept } from '../../../web/src/flows'
-import { useLanguage } from '../copy'
+import { useLanguage, useWords } from '../copy'
 import { languagesIn } from '../languages'
 import type { AloudProps } from '../screens/aloud'
 import { Choice } from './fields'
@@ -12,7 +12,7 @@ const titleOf = ({ languages }: Tale, wanted: Language) =>
 /** Which tale, in which language, and in whose voice. */
 export function ChooseTale({ page, flow }: AloudProps) {
   const [{ words: copy, tag }] = useLanguage()
-  const { tales, me, doing } = page
+  const { tales, me } = page
   const [taleId, setTaleId] = useKept<string | null>('aloud.tale', null)
   const [language, setLanguage] = useKept('aloud.language', me.language)
   const [wanted, setWanted] = useKept<PersonId | null>('aloud.voice', null)
@@ -52,16 +52,19 @@ export function ChooseTale({ page, flow }: AloudProps) {
       )}
       {told && <ChooseVoice page={page} voiceOf={voiceOf} choose={setWanted} />}
       {tale && told && (
-        <button
-          className="big"
-          disabled={doing.is === 'working'}
-          onClick={() => void flow.ask({ taleId: tale.id, language: told.language, voiceOf })}
-          data-step="aloud.ask"
-        >
-          {doing.is === 'working' ? copy.aloud.going : copy.aloud.go}
-        </button>
+        <Ask page={page} ask={() => void flow.ask({ taleId: tale.id, language: told.language, voiceOf })} />
       )}
     </>
+  )
+}
+
+function Ask({ page: { doing, isResting }, ask }: Pick<AloudProps, 'page'> & { ask: () => void }) {
+  const { aloud } = useWords()
+  const isWorking = doing.is === 'working'
+  return (
+    <button className="big" disabled={isResting || isWorking} onClick={ask} data-step="aloud.ask">
+      {isWorking ? aloud.going : aloud.go}
+    </button>
   )
 }
 
@@ -76,11 +79,12 @@ function ChooseVoice({ page: { voices, circle, me }, voiceOf, choose }: VoicePro
     id: one.personId,
     name: one.personId === me.id ? copy.aloud.you : (nameIn(circle.members, one) ?? copy.somebody),
   }))
+  // The standard one is always there, so it comes first and stays where it is when somebody takes theirs back.
   return (
     <div role="group" aria-label={copy.aloud.voice} className="col">
       <h2>{copy.aloud.voice}</h2>
       <div className="chips">
-        {[...lent, { id: null, name: copy.aloud.standard }].map(({ id, name }) => (
+        {[{ id: null, name: copy.aloud.standard }, ...lent].map(({ id, name }) => (
           <button
             key={id ?? 'standard'}
             className="chip"

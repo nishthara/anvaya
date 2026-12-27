@@ -29,7 +29,7 @@ export function Help({ forChild }: { forChild: boolean }) {
 export function NeedHelp() {
   const [{ words: copy, langs }] = useLanguage()
   return (
-    <div className="help soft" lang={langs.help.need} data-step="help.need">
+    <div className="help soft above-all" lang={langs.help.need} data-step="help.need">
       <Fold title={copy.help.need}>
         <Lines lines={everyHelpline(HOME_COUNTRY)} />
       </Fold>

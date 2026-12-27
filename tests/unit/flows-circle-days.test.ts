@@ -46,3 +46,26 @@ it('finds a year or a month in a circle, stays with it, and shows everything aga
   expect([ids(), seen()?.looking, last()]).toEqual([['p1'], 'nothing', { circleId: 'circle', order: 'arrived' }])
   flow.close()
 })
+
+it('shows the year they looked for last, also when the one before is answered after it', async () => {
+  const { flow, backend, seen, ids } = open({ seeCircleTimeline: list([post('p1')]) })
+  await flow.open()
+  const later: ((answer: unknown) => void)[] = []
+  Object.defineProperty(backend.answers, 'seeCircleTimeline', {
+    get: () => new Promise((answer) => later.push(answer)),
+  })
+  const wedding = flow.find({ by: 'happened', on: { year: 1968 } })
+  // The live line asks once more for the same, and before that comes they look for another year.
+  flow.kept.look(false)
+  const nothing = flow.find({ by: 'happened', on: { year: 1950 } })
+  later[1]?.(list([]))
+  await nothing
+  const found = { search: { on: { year: 1950 } }, looking: 'nothing', timeline: [] }
+  expect(seen()).toMatchObject(found)
+  later[0]?.(list([post('wedding')]))
+  await wedding
+  await vi.advanceTimersByTimeAsync(0)
+  expect(seen()).toMatchObject(found)
+  expect(ids()).toEqual([])
+  flow.close()
+})

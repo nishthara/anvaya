@@ -1,4 +1,4 @@
-import type { Did, ProfileTrouble, WaysInTrouble } from '../../../web/src/flows'
+import type { Did, PictureTrouble, ProfileTrouble, WaysInTrouble } from '../../../web/src/flows'
 import { say } from '../../../web/src/flows/say'
 
 const FAILED = "That didn't work. Please try again in a moment."
@@ -29,6 +29,27 @@ export const me = {
       not_found: FAILED,
       failed: FAILED,
     } satisfies Record<ProfileTrouble, string>,
+  },
+  myPicture: {
+    title: 'Your picture',
+    note: 'Whoever is in a circle with you sees it beside your name. You can take it away at any time. Only a small square from the middle of the photo leaves your phone.',
+    change: 'Choose another one',
+    takeAway: 'Take my picture away',
+    working: 'One moment…',
+    kept: 'Your picture is saved.',
+    takenAway: 'Your picture is gone.',
+    trouble: {
+      not_readable:
+        "This phone can't prepare that photo, so nothing was sent. Please choose another one, or take a new one.",
+      file_refused: "We can't show a file of that kind. Please choose a photo.",
+      file_too_big: 'That picture is too big. Please choose a smaller one.',
+      too_many_files: 'You have sent as much as one can in a day. Try again tomorrow.',
+      storage_full: 'There is no more room for your files. Delete one first.',
+      offline: OFFLINE,
+      signed_out: SIGNED_OUT,
+      not_found: FAILED,
+      failed: FAILED,
+    } satisfies Record<PictureTrouble, string>,
   },
   waysIn: {
     title: 'How you sign in',

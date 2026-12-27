@@ -45,6 +45,15 @@ describe('changing something one has shared', () => {
     expect(draft()).toBeNull()
   })
 
+  it('isn’t sent with a year still to come', async () => {
+    const { flow, draft, sent } = await opened()
+    flow.beginChange()
+    flow.write({ happened: { year: 9999 } })
+    expect(await flow.saveChange()).toBe(false)
+    expect(sent()).toBeUndefined()
+    expect(draft()).toMatchObject({ happened: { year: 9999 } })
+  })
+
   it('says that it is for nobody any more, and takes away all words', async () => {
     const { flow, sent } = await opened()
     flow.beginChange()

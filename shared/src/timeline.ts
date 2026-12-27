@@ -19,6 +19,17 @@ export type Happened = z.infer<typeof Happened>
 /** The calendar repeats every 400 years, and JavaScript misreads the years before 100. */
 const daysIn = (year: number, month: number) => new Date(Date.UTC(2000 + (year % 400), month, 0)).getUTCDate()
 
+const DAY_MS = 24 * 60 * 60 * 1000
+
+/** Tomorrow has already begun for somebody further east. A year or a month counts from its first day. */
+export function isStillToCome({ year, month = 1, day = 1 }: Happened): boolean {
+  const tomorrow = new Date(Date.now() + DAY_MS)
+  const [thisYear, thisMonth] = [tomorrow.getUTCFullYear(), tomorrow.getUTCMonth() + 1]
+  return inOrder(year, month, day) > inOrder(thisYear, thisMonth, tomorrow.getUTCDate())
+}
+
+const inOrder = (year: number, month: number, day: number) => year * 10_000 + month * 100 + day
+
 /** Something that was shared, and that nobody else can see before then. */
 export const Wait = z.object({ circleId: CircleId, opensAt: Timestamp })
 export type Wait = z.infer<typeof Wait>

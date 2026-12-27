@@ -28,6 +28,7 @@ import { me } from './me'
 import { post } from './post'
 import { shelf } from './shelf'
 import { view } from './view'
+import { talking } from './talking'
 import { time } from './time'
 import { together } from './together'
 
@@ -48,6 +49,7 @@ export const en = withSameWords({
   ...post,
   ...shelf,
   ...view,
+  ...talking,
   ...time,
   ...together,
   /** For the globe. Each language has its own name beside this. */
@@ -117,6 +119,9 @@ export const en = withSameWords({
     hasNews: 'something new',
     noCircles: "You aren't in a circle yet.",
     alsoNew: 'Also new',
+    /** While home is open. The two stand on one button, and a tap brings it in. */
+    hasCome: 'Something new has come.',
+    showIt: 'Show it',
     /** To their own timeline, when home doesn't show everything. */
     more: 'See everything on your timeline',
     shared: say('{name} shared something'),
@@ -144,6 +149,7 @@ export const en = withSameWords({
       failed: FAILED,
     } satisfies Record<'three_pinned' | PageTrouble, string>,
     people: say({ one: 'Only you', other: '{count} people' }),
+    another: 'Start another circle',
     new: 'Something new',
   },
   recording: {

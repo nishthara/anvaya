@@ -1,5 +1,5 @@
 import { z } from 'zod'
-import { AudioId, LetterId, PendingId, PersonId, TurnId } from './ids'
+import { AudioId, CircleId, LetterId, PendingId, PersonId, TurnId } from './ids'
 import { Name } from './models'
 
 /** One thing somebody does while they talk to the helper. */
@@ -23,6 +23,17 @@ export const HelperItem = z.discriminatedUnion('kind', [
 ])
 export type HelperItem = z.infer<typeof HelperItem>
 
+/** Somebody they may write to, or ask, right now. */
+export const HelperFor = z.object({
+  kind: z.enum(['question', 'letter']),
+  personId: PersonId,
+  /** What the one who is talking calls them there. */
+  name: Name,
+  circleId: CircleId,
+  circleName: Name,
+})
+export type HelperFor = z.infer<typeof HelperFor>
+
 export const HelperReply = z.object({
   /** What it says, for the screen. */
   says: z.string(),
@@ -31,6 +42,8 @@ export const HelperReply = z.object({
   /** What it waits for. `nothing` when the conversation is over. */
   wants: z.enum(['words', 'recording', 'choice', 'yes', 'nothing']),
   choices: z.array(z.object({ personId: PersonId, name: Name, circleName: Name })),
+  /** Whom it understood, at `recording`. A page can also open where one writes to them, instead of recording here. */
+  for: HelperFor.optional(),
   /** What goes after a yes. Play their recording to them first. */
   pending: z.object({ id: PendingId, kind: z.enum(['question', 'letter']), to: Name }).nullable(),
   news: z.array(HelperItem),

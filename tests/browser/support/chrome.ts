@@ -65,6 +65,9 @@ export function startsChrome(): (...flags: string[]) => Promise<Tab> {
   }
 }
 
+/** Much longer than a busy page needs. */
+const SILENT_S = 10
+
 async function connect(url: string): Promise<Ask> {
   const socket = new WebSocket(url)
   await new Promise((resolve, reject) => {
@@ -80,15 +83,34 @@ async function connect(url: string): Promise<Ask> {
     gone ??= { error: { message } }
     for (const answer of waiting.values()) answer(gone)
   }
+  let last = 0
+  // Chrome doesn't always report a crash. So while somebody waits, the page is asked something trivial each second.
+  let asked = 0
+  let silent = 0
+  let watching: NodeJS.Timeout | undefined
+  const watch = () => {
+    if (waiting.size === 0 || gone) {
+      clearInterval(watching)
+      watching = undefined
+      silent = 0
+      return
+    }
+    if (silent === 0) {
+      asked = last += 1
+      socket.send(JSON.stringify({ id: asked, method: 'Runtime.evaluate', params: { expression: '0' } }))
+    }
+    // Counted in turns, or a test that was busy itself would take the page for silent.
+    if ((silent += 1) > SILENT_S) died('The page crashed, or doesn’t answer.')
+  }
   socket.onmessage = ({ data }) => {
     const answer = JSON.parse(String(data)) as Answer
+    if (answer.id === asked) silent = 0
     if (answer.id !== undefined) waiting.get(answer.id)?.(answer)
     if (answer.method === 'Inspector.targetCrashed') died('The page crashed. Perhaps this machine ran out of memory.')
   }
   socket.onclose = () => {
     died('Chrome has ended. Perhaps this machine ran out of memory.')
   }
-  let last = 0
   return async (method, params = {}) => {
     const id = (last += 1)
     const { result = {}, error } = await new Promise<Answer>((resolve) => {
@@ -98,6 +120,7 @@ async function connect(url: string): Promise<Ask> {
       }
       waiting.set(id, resolve)
       socket.send(JSON.stringify({ id, method, params }))
+      watching ??= setInterval(watch, 1000).unref()
     })
     waiting.delete(id)
     if (error) throw new Error(`${method}: ${error.message}`)

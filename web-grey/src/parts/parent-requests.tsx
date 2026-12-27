@@ -1,27 +1,52 @@
-import type { ParentRequest } from '@anvaya/shared'
-import { useState } from 'react'
-import { useParentRequests } from '../../../web/src/flows'
+import type { ChildId, ParentRequest } from '@anvaya/shared'
+import { tickedOn, useParentRequests } from '../../../web/src/flows'
+import type { Ticked } from '../../../web/src/flows'
 import { useLanguage } from '../copy'
 import { goTo } from '../router'
+import { cameThen, useAtFirst } from './at-first'
+import type { AtFirst, Came } from './at-first'
 
-type Flow = ReturnType<typeof useParentRequests>[1]
+type Asked = ReturnType<typeof useParentRequests>
+type Flow = Asked[1]
 
-/** For whoever is asked to look after a child too. */
-export function ParentRequests() {
+/** What a page has to know to show them where nothing moves under a finger. */
+export interface Requests extends AtFirst<ChildId> {
+  asked: Asked
+}
+
+export function useRequests(): Requests {
+  const asked = useParentRequests()
+  return { asked, ...useAtFirst(asked[0], ({ requests }) => requests.map(({ childId }) => childId)) }
+}
+
+export function ParentRequestsOf({ requests: given, came }: { requests: Requests; came: Came }) {
+  const { asked, atFirst, answeredIn, answers } = given
   const [{ words: copy, langs }] = useLanguage()
-  const [state, flow] = useParentRequests()
+  const [state, flow] = asked
+  const isAnswered = answeredIn === came
   if (state.show !== 'ready') return null
   const { requests, did, trouble, isWorking } = state.data
+  const shown = requests.filter(({ childId }) => cameThen(atFirst, childId) === came)
+  if (shown.length === 0 && !isAnswered) return null
   return (
     <>
-      {requests.map((request) => (
-        <Request key={request.childId} request={request} isWorking={isWorking} flow={flow} />
+      {shown.map((request) => (
+        <Request
+          key={request.childId}
+          request={request}
+          isWorking={isWorking}
+          ticked={tickedOn(state.data, request)}
+          flow={flow}
+          answers={() => {
+            answers(came)
+          }}
+        />
       ))}
       <p role="alert" lang={trouble ? langs.request.trouble[trouble] : undefined}>
-        {trouble && copy.request.trouble[trouble]}
+        {isAnswered && trouble && copy.request.trouble[trouble]}
       </p>
       <p role="status" lang={langs.request.refused}>
-        {did?.is === 'refused' && copy.request.refused}
+        {isAnswered && did?.is === 'refused' && copy.request.refused}
       </p>
     </>
   )
@@ -30,20 +55,27 @@ export function ParentRequests() {
 interface RequestProps {
   request: ParentRequest
   isWorking: boolean
+  ticked: Ticked
   flow: Flow
+  answers: () => void
 }
 
-function Request({ request: { childId, name, askedBy, circles }, isWorking, flow }: RequestProps) {
+function Request({ request, isWorking, ticked, flow, answers }: RequestProps) {
+  const { childId, name, askedBy, circles } = request
+  const { isGuardian, on } = ticked
   const [{ words: copy, langs }] = useLanguage()
   const words = copy.request
-  const [isGuardian, setIsGuardian] = useState(false)
-  const [on, setOn] = useState<string[]>([])
   // Only what is shown now. A circle may have gone since they switched it on.
   const circleIds = circles.map(({ circleId }) => circleId).filter((id) => on.includes(id))
   const agree = () => {
+    answers()
     void flow.agree(childId, { isGuardian, circleIds }).then((worked) => {
       if (worked) goTo(`/children/${childId}`)
     })
+  }
+  const refuse = () => {
+    answers()
+    void flow.refuse(childId)
   }
   return (
     <section className="card outlined" lang={langs.request.text} data-step="parent.request">
@@ -58,7 +90,7 @@ function Request({ request: { childId, name, askedBy, circles }, isWorking, flow
               says={circle ?? words.closed}
               isOn={on.includes(circleId)}
               turn={(isOn) => {
-                setOn(isOn ? [...on, circleId] : on.filter((id) => id !== circleId))
+                flow.tick(request, { isGuardian, on: isOn ? [...on, circleId] : on.filter((id) => id !== circleId) })
               }}
               step="parent.circle"
             />
@@ -67,11 +99,18 @@ function Request({ request: { childId, name, askedBy, circles }, isWorking, flow
           {circles.some(({ isClosed }) => isClosed) && <p className="small soft">{words.waits}</p>}
         </>
       )}
-      <Tick says={copy.children.guardian} isOn={isGuardian} turn={setIsGuardian} step="parent.guardian" />
+      <Tick
+        says={copy.children.guardian}
+        isOn={isGuardian}
+        turn={(isOn) => {
+          flow.tick(request, { on, isGuardian: isOn })
+        }}
+        step="parent.guardian"
+      />
       <button className="big" disabled={isWorking} onClick={agree} data-step="parent.yes">
         {words.yes}
       </button>
-      <button className="plain" disabled={isWorking} onClick={() => void flow.refuse(childId)} data-step="parent.no">
+      <button className="plain" disabled={isWorking} onClick={refuse} data-step="parent.no">
         {words.no}
       </button>
     </section>

@@ -96,9 +96,32 @@ export function createWhom(call: Call) {
     return { ...now, readers, reader: reader && reader.may !== 'not_joined' ? reader : null }
   }
 
+  /** Null for somebody who can't be chosen. */
+  function choose(now: Writing, personId: string | undefined): Writing {
+    const one = now.readers.find((reader) => reader.personId === personId)
+    return { ...now, reader: one && one.may !== 'not_joined' ? one : null }
+  }
+
+  /** What works instead for those who haven't joined. */
+  async function lookInstead({ to, circles, chosen, me }: Writing, changed: () => void): Promise<void> {
+    const circle = circles.find(({ id }) => to === 'one' && id === chosen[0])
+    if (!circle || !runs(circle, me.id)) return
+    const unknown = circle.members.filter(({ id, joined }) => !joined && !hasTold.has(id)).map(({ id }) => id)
+    const told = unknown.length > 0 ? await whoTold(circle, unknown) : null
+    if (!told) return
+    for (const id of unknown) hasTold.set(id, told.has(id))
+    changed()
+  }
+
   return {
     readerIn,
     seen,
+    /** The page as it is first shown. What works instead stands above other things to tap, so it doesn't come later. */
+    async begin(first: Writing, personId: string | undefined): Promise<Writing> {
+      const now = choose(first, personId)
+      await lookInstead(now, () => undefined)
+      return seen(now)
+    },
     /** Null when it didn't arrive. */
     async say(circleId: CircleId, { personId }: Reader, isThem: boolean): Promise<Said | null> {
       const said = await call('changeRelationship', { circleId, personId, isThem })
@@ -112,11 +135,7 @@ export function createWhom(call: Call) {
       const next = { ...now, circles, answering: false, notAnswered: !said }
       return next.show === 'writing' ? seen(next) : { ...next, reader: readerIn(next, circleId) }
     },
-    /** Null for somebody who can't be chosen. */
-    choose(now: Writing, personId: string | undefined): Writing {
-      const one = now.readers.find((reader) => reader.personId === personId)
-      return { ...now, reader: one && one.may !== 'not_joined' ? one : null }
-    },
+    choose,
     /** The backend knew better than what we were shown. */
     refused({ circles, chosen, reader }: Writing, error: 'said_not_them' | 'you_blocked_them'): Circle[] {
       if (!reader) return circles
@@ -125,16 +144,7 @@ export function createWhom(call: Call) {
         ? withAnswer(circles, chosen[0], { id: reader.personId, confirmed: 'no' })
         : circles
     },
-    /** What works instead for those who haven't joined. */
-    async lookInstead({ to, circles, chosen, me }: Writing, changed: () => void): Promise<void> {
-      const circle = circles.find(({ id }) => to === 'one' && id === chosen[0])
-      if (!circle || !runs(circle, me.id)) return
-      const unknown = circle.members.filter(({ id, joined }) => !joined && !hasTold.has(id)).map(({ id }) => id)
-      const told = unknown.length > 0 ? await whoTold(circle, unknown) : null
-      if (!told) return
-      for (const id of unknown) hasTold.set(id, told.has(id))
-      changed()
-    },
+    lookInstead,
   }
 }
 

@@ -270,7 +270,7 @@ export function createAnvaya(outside: Ports, settings: Settings): Anvaya {
     {
       ...settings,
       lines,
-      checkDatabase: () => database.query('select 1'),
+      database,
       can,
       admins: createAdminDoor({ identity, sessions: admins.sessions }),
       identify: createIdentify({ identity, stories, guessing }),

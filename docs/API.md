@@ -95,7 +95,7 @@ A passkey takes two requests. The first gives `{ options }`, in the JSON that br
 - `POST /password-resets/completion` ends every session, every passkey and the recovery code.
 - A new account, joining and recovering answer `{ person, recoveryCode }`. The code is never shown again.
 - Every refused passkey or code is `wrong_credentials`, and never says why. Removing the last way in is `last_way_in`. Removing any other passkey also ends the recovery code. `GET /me/ways-in` has `recoveryCodeMadeAt`.
-- `POST /circles/:circleId/invitations` without an `email` answers with `linkUrl`, once.
+- `POST /circles/:circleId/invitations` answers with `invitationId`, to take that very one back. Without an `email` it also answers with `linkUrl`, once.
 - When someone who was here already joins, each member says whether it is them: `PATCH /circles/:circleId/members/:personId/relationship` with `{ "isThem": true }`. It answers with that member. Every member has `invitedBy` and `confirmed`: `invited`, `waiting`, `yes`, `no`, or null when there is nothing to say. `invited` is for whoever invited them and hasn't said it yet: private things are open between the two, but a copied voice stays closed until their own yes. After a no, anything private to them is `said_not_them`. When the same account later takes another place that was kept for somebody, every yes is asked for again, and a no stays.
 - A phone app sends our own address as `Origin`, and its signing name goes in `PASSKEY_ORIGINS`.
 
@@ -232,7 +232,7 @@ Both are `ai_not_allowed` when the writer hasn't said yes to AI. For a translati
 
 One large button. `web/src/helper/listening.ts` opens the microphone when it is pressed, and closes it when it is pressed again, after 3 seconds of silence, or after 28 seconds. The page gives it `record` and a way to measure how loud it is.
 
-1. `GET /helper`. Show the button only when `isThere`. It is false for someone who hasn't said yes to AI.
+1. `GET /helper`. Show the button only when `isThere`. It is false for someone who hasn't said yes to AI, and then `needsYes` is true if there is a helper. Without `needsYes` there is none for anybody.
 2. `POST /helper/conversations` when they open it. Keep the `conversationId`. It works until `endsAt`, on this phone only.
 3. Every answer looks the same. Show `says`, and play `speech`, an MP3 in base64. When `speech` is null, the words on the screen have to do. Never listen while something plays.
 4. `wants` says what comes next. Each goes to `POST /helper/conversations/:conversationId/turns` as `turn`:
@@ -249,6 +249,7 @@ One large button. `web/src/helper/listening.ts` opens the microphone when it is 
 6. `open` is something to play or show now, exactly as if they had tapped it. `news` is everything new. For a question, story or reply, `id` is the turn's, and `GET /me/news` has the same one with its thread. For a letter it is the letter's.
 7. `DELETE /helper/conversations/:conversationId` when they close it. If the page can't, it ends by itself. `not_found` then only means that it was over already.
 
+- At `recording`, `for` is whom it understood: `kind`, `personId`, `name` as this person calls them, `circleId` and `circleName`. It is only ever somebody they may write to right now. A page can open the place to write to them, instead of recording here. For whoever they blocked, the answer is `you_blocked_them`.
 - At `words`, `choice` or `recording`, they may also just say something else they want, or "stop". Send it as a `said` whose `pendingId` is null. What they were told to record is then forgotten.
 - The sound of what they say is deleted before anybody listens to it. To try again, upload it again. It isn't listened to when it is longer than half a minute.
 - `not_found` means that the conversation is over, or that what waited has been sent or forgotten. Start again.
@@ -257,7 +258,7 @@ One large button. `web/src/helper/listening.ts` opens the microphone when it is 
 - Each person can say `HELPER_DAILY_MAX` things a day, which begins at midnight in India. After that, `says` mentions tomorrow and `wants` is `nothing`: show it and close. If a message waits, `wants` stays `yes`, and only the yes and no buttons still work. `speech` comes with it only the first time.
 - After as many openings in a day, the hello has no `speech` either. Show `says`.
 - In a child's view, all four requests are `child_view_open`. If the account closes meanwhile, it is `sign_in_required`.
-- While building, `HELPER=rehearsal` hears the same few phrases in turn: news, play, message, yes.
+- While building, `HELPER=rehearsal` hears the same few phrases in turn: news, play, message, yes, question.
 
 ## Lending a voice
 

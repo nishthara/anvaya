@@ -1,7 +1,7 @@
 /** Everything a design needs to begin a family, ask, answer and listen, without any looks or words. See docs/FRONTEND.md. */
 export { closableFor } from './admin-acting'
 export type { AdminFlow, AdminState, AdminTrouble, Because, Closable, Evidence, Whose, WhoseDoubt } from './admin-state'
-export type { AloudDoing, AloudItem, AloudPage, Wanted } from './aloud'
+export type { AloudDoing, AloudFlow, AloudItem, AloudPage, Wanted } from './aloud'
 export type { AnswerState, Question } from './answer'
 export { isReady } from './ask'
 export type { AskState } from './ask-state'
@@ -36,6 +36,10 @@ export type {
 } from './delete-circle'
 export { mayAskSomebody } from './dispute'
 export type { EntryTrouble } from './entering'
+export type { HelperFlow } from './helper'
+export { useHelper, useHelperThere } from './helper-hook'
+export type { HelperOffer, HelperState, HelperThing, HelperTrouble, Talking } from './helper-state'
+export type { HelperThere } from './helper-there'
 export type { Home, HomePage, Pinning } from './home'
 export type { GatheringPage, Part } from './gathering'
 export { isKnown } from './gathering'
@@ -43,7 +47,10 @@ export { TimeLimit } from './hand-over'
 export type { HandOver } from './hand-over'
 export { countriesIn } from './countries'
 export type { Country } from './countries'
+export { pictureIn } from './faces'
 export type { FileState } from './file'
+export { pictureOnCard, savesData } from './picture-on-card'
+export type { PictureOnCard } from './picture-on-card'
 export { FILE_TYPES } from './files-up'
 export { circlesInOrder, nameIn } from './home'
 export { isOnlyFor } from './whats-new'
@@ -60,6 +67,7 @@ export {
   useChildCircles,
   useChildPhones,
   useChildPosts,
+  useOnlyMine,
   useChildView,
   useChildsPhone,
   useCare,
@@ -72,6 +80,7 @@ export {
   useDeleteCircle,
   useDeletedCircles,
   useDispute,
+  useFace,
   useFile,
   useHome,
   useInvite,
@@ -82,9 +91,12 @@ export {
   useHandOver,
   useLettersOut,
   useListen,
+  useMyPicture,
   useMyVoice,
   useMyTag,
+  useChangingMemory,
   useNewMemory,
+  usePuttingIn,
   useNewHere,
   useNewPassword,
   useOurWords,
@@ -93,7 +105,6 @@ export {
   useWhoseChild,
   usePosting,
   usePreview,
-  useSecret,
   useProfile,
   useRecovery,
   useReport,
@@ -108,8 +119,10 @@ export {
   useSignUp,
   useSounds,
   useStartCircle,
+  useStoriesAloud,
   useHiddenStories,
   useHidingStory,
+  useShowingMine,
   useTakenDown,
   useTakingDown,
   useTell,
@@ -118,6 +131,7 @@ export {
   useSuggestedIn,
   useThing,
 } from './hooks'
+export { useSecret } from './secret-hook'
 export { usePartsOfChild } from './childs-page-hook'
 export type { InviteState, NotJoined } from './invite'
 export type { JoinState } from './join'
@@ -126,21 +140,27 @@ export { speakIn } from './language-hooks'
 export { countryIn } from './languages'
 export type { ListenState, Words } from './listen'
 export type { MyTagPage, NamedChild, TagTrouble } from './my-tag'
+export type { MyPictureFlow, MyPictureState, PictureTrouble } from './my-picture'
 export { isReadyToLend, isVoiceBusy } from './my-voice'
 export type { MyVoice, MyVoiceState, VoiceTrouble } from './my-voice'
+export { mayBeSaved } from './changing-memory'
+export type { ChangingMemory, MemoryTrouble } from './changing-memory'
 export { isReadyToKeep } from './new-memory'
+export { hasBeen } from './still-to-come'
+export type { CanBePutIn, PuttingInPage } from './putting-in'
 export type { NewMemoryState, WritingMemory } from './new-memory'
 export type { NewHerePage, NewHereTrouble } from './new-here'
 export type { Newcomer, NewcomerTrouble } from './newcomer'
 export type { More, TimelineItem, TimelineShown } from './older'
 export type { PageState, PageTrouble } from './page'
 export type { WhoseChildPage } from './whose-child'
-export type { ParentRequestsPage, RequestTrouble } from './parent-requests'
+export { tickedOn } from './parent-requests'
+export type { ParentRequestsPage, RequestTrouble, Ticked } from './parent-requests'
 export { PAGE_WORDS } from './page-aloud'
 export type { PagePart, PageToHear } from './page-aloud'
 export type { PlayerState, PlayTrouble } from './player'
 export type { PostTrouble } from './post-trouble'
-export { isPost, isReadyToPost } from './posting-state'
+export { isPost, isReadyToPost, isWithAi, nobodyIn } from './posting-state'
 export type { Picked, PostingState, Readable } from './posting-state'
 export type { ReadingState, ReadingTrouble } from './reading'
 export type { ReportState, SafetyTrouble } from './report'
@@ -171,6 +191,8 @@ export type { ChangeDraft } from './change-draft'
 export { canTakeBack } from './thing'
 export type { ChangeTrouble, Doing, Thing, ThingPage, Which } from './thing'
 export { whoHas } from './timeline'
+export { MORNING } from './sharing'
+export type { OnlyMine } from './only-mine'
 export type { TimelinePage } from './timeline'
 export type { Found, Search } from './finding'
 export type { TranslationState } from './translation'
@@ -179,3 +201,5 @@ export type { Did, WaysInState, WaysInTrouble } from './ways-in'
 export { thingAt } from './thing-at'
 export type { NewPerson, NewPersonAnswer, SomebodyNewPage } from './somebody-new'
 export { whoTold } from './who-told'
+export { readableOf, soonReadableOf } from './story-aloud'
+export type { ReadableStory, SoonReadable, StoriesAloudFlow, StoriesAloudPage, StoryAloudTrouble } from './story-aloud'

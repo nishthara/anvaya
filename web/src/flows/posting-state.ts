@@ -10,6 +10,7 @@ import type { ReadingState } from './reading'
 import { isListening } from './recorder'
 import type { RecorderState } from './recorder'
 import type { Shared, When } from './sharing'
+import { hasBeen } from './still-to-come'
 import { TO_EVERYBODY } from './whom'
 import type { ToWhom } from './whom'
 
@@ -103,9 +104,19 @@ export function withFiles({ files }: Writing, some: Iterable<File>, wanted: 'pic
   return { files: [...files, ...usable].slice(0, MOST_FILES), trouble }
 }
 
+/** AI was asked to read something, whatever came of it. */
+export const isWithAi = ({ reading }: Pick<Writing, 'reading'>) => reading.is !== 'none' && reading.is !== 'may_we'
+
+/** Of the chosen circles, those where nobody could open a letter to everybody. A post waits there for whoever comes. */
+export const nobodyIn = ({ circles, chosen, me, when }: Writing): CircleId[] =>
+  when.is === 'now'
+    ? []
+    : circles
+        .filter(({ id, members }) => chosen.includes(id) && members.every((one) => one.id === me.id))
+        .map(({ id }) => id)
+
 /** One person is in one circle. And AI's reading goes into one thing only, so with it a letter can go to one circle. */
-const isForOne = ({ to, when, reading }: Writing) =>
-  to === 'one' || (when.is !== 'now' && reading.is !== 'none' && reading.is !== 'may_we')
+const isForOne = (now: Writing) => now.to === 'one' || (now.when.is !== 'now' && isWithAi(now))
 export function oneIfNeeded(next: Writing): Writing {
   if (next.onlyMe) return { ...next, ...TO_EVERYBODY, chosen: [], when: { is: 'now' } }
   return isForOne(next) ? { ...next, chosen: next.chosen.slice(0, 1) } : next
@@ -123,14 +134,19 @@ export function readerOf({ to, reader }: Writing): Input<'sendLetter'>['to'] {
   if (!reader) throw new Error('Nobody is chosen')
   return { personId: reader.personId }
 }
-const isSomebodyThere = ({ onlyMe, chosen, to, reader }: Writing) =>
-  onlyMe || (chosen.length > 0 && (to === 'everybody' || reader?.may === 'yes' || reader?.may === 'ask'))
+function isSomebodyThere(now: Writing): boolean {
+  const { onlyMe, chosen, to, reader } = now
+  if (onlyMe) return true
+  if (to === 'one') return chosen.length > 0 && (reader?.may === 'yes' || reader?.may === 'ask')
+  return chosen.length > nobodyIn(now).length
+}
 
 /** Is there something to send, and somebody to send it to? */
 export function isReadyToPost(now: Writing): boolean {
-  const { words, recorder, files, reading } = now
+  const { words, recorder, files, reading, happened } = now
   // Also while the phone asks whether it may, because a recording can begin at any moment then.
   if (!isSomebodyThere(now) || isListening(recorder) || reading.is === 'sending') return false
+  if (isPost(now) && !hasBeen(happened)) return false
   return words.trim() !== '' || recorder.is === 'recorded' || files.length > 0
 }
 

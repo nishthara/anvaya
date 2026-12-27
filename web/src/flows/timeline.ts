@@ -66,6 +66,12 @@ export function whoHas({ private: isPrivate, post, letter, memory }: Entry): 'on
   return isClosed || isUnchecked(post ?? letter ?? memory) ? 'not_yet' : 'shared'
 }
 
+/** The same of a memory of one's own, on its page. */
+export const whoHasMemory = (memory: MemoryCard) => {
+  if (memory.circles === null || memory.circles.length === 0) return 'only_me'
+  return isClosedEverywhere(memory) || isUnchecked(memory) ? 'not_yet' : 'shared'
+}
+
 const isUnchecked = (one: { check?: Check | undefined } | null) =>
   one?.check !== undefined && one.check.status !== 'fine'
 

@@ -109,6 +109,12 @@ export const agreeing = {
     gone: { title: "This isn't here any more", text: 'That can happen. There is nothing you need to do.' },
   }),
   me: {
+    /** Instead of the first three of `check`, but only while they have a picture. What was taken away is gone at once. */
+    checkWithPicture: byPeople({
+      checking: 'Your name, city and picture are being checked. Until then, others see the ones from before.',
+      waiting: "We can't check your name, city and picture right now. Until we could, others see the ones from before.",
+      held: "Others go on seeing your name, city and picture from before. We weren't sure that the new ones are safe to show.",
+    }),
     check: byPeople({
       checking: 'Your name and city are being checked. Until then, others see the ones from before.',
       waiting: "We can't check your name and city right now. Until we could, others see the ones from before.",
@@ -118,6 +124,7 @@ export const agreeing = {
     }),
     ai: byPeople('May AI write down and translate what you say?'),
     aiNote: byPeople('You can change this at any time. Your family hears you either way.'),
+    aiSince: byPeople({ yes: say('You said yes on: {day}'), no: say('You said no on: {day}') }),
     aiSure: byPeople({
       title: 'Stop AI, and delete what it made?',
       goes: 'What AI made of what you said goes at once: the written words, the translations and the puppet shows.',
@@ -176,6 +183,12 @@ export const agreeing = {
       not_yet: 'Nobody else sees it yet',
       shared: say('In {names}'),
       left: 'Shared with others',
+    }),
+    /** The list of what somebody shares with nobody. */
+    onlyMine: byPeople({
+      open: 'Only what nobody else sees',
+      text: 'These posts and memories are shared with nobody.',
+      none: 'There is nothing yet that only you have.',
     }),
   },
   memory: {

@@ -39,21 +39,27 @@ function Seen({ file: { id, kind } }: { file: Media }) {
   if (state.is !== 'ready') {
     const mayTry = state.is === 'offline' || state.is === 'failed'
     return (
-      <div className="tile">
-        <p role="status">{copy.thing.file[state.is]}</p>
-        {mayTry && (
-          <button className="plain" onClick={() => void flow.open()}>
-            {copy.tryAgain}
-          </button>
-        )}
+      <div className="file-place">
+        <div className="tile">
+          <p role="status">{copy.thing.file[state.is]}</p>
+          {mayTry && (
+            <button className="plain" onClick={() => void flow.open()}>
+              {copy.tryAgain}
+            </button>
+          )}
+        </div>
       </div>
     )
   }
   const label = copy.thing.media[kind]({ count: 1 })
   const shared = { src: state.url, onError: () => void flow.broken(), className: 'seen' }
-  return kind === 'video' ? (
-    <video {...shared} controls playsInline preload="metadata" aria-label={label} data-step="thing.file" />
-  ) : (
-    <img {...shared} alt={label} data-step="thing.file" />
+  return (
+    <div className="file-place">
+      {kind === 'video' ? (
+        <video {...shared} controls playsInline preload="metadata" aria-label={label} data-step="thing.file" />
+      ) : (
+        <img {...shared} alt={label} data-step="thing.file" />
+      )}
+    </div>
   )
 }

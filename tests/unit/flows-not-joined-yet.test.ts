@@ -28,6 +28,16 @@ describe('somebody who has not joined', () => {
     expect(now()).toMatchObject({ to: 'one', reader: null })
   })
 
+  it('comes together with what works instead, also when that failed', async () => {
+    const start = { circleId: 'home', personId: 'thatha' }
+    const first = async (answers: object) => {
+      const writing = (await posting(answers, start)).shown.find(({ show }) => show === 'writing')
+      return writing?.show === 'writing' ? writing.readers.at(-2) : undefined
+    }
+    expect(await first({})).toMatchObject({ personId: 'thatha', instead: 'link' })
+    expect(await first({ seeThreads: no('offline') })).toMatchObject({ personId: 'thatha', instead: null })
+  })
+
   it('can be asked and invited only by whoever runs the circle', async () => {
     const circle = { ...HOME, members: members({ role: 'member' }) }
     const { flow, backend, now } = await posting({ seeCircles: list([circle]) })

@@ -4,7 +4,6 @@ import type { PageTrouble } from '../../../web/src/flows'
 import { useLanguage, useWords } from '../copy'
 import { Link } from '../router'
 import { Globe } from './globe'
-import { NeedHelp } from './help'
 import { Icon } from './icons'
 import { SignInForm } from './sign-in-form'
 
@@ -14,16 +13,16 @@ interface PageProps {
   heading?: ReactNode
   back?: string
   bar?: boolean
-  /** Only for a moment, so it has nothing but its title. Every other page ends with "Need help?". */
-  isLoading?: boolean
   /** Beside the title. */
   corner?: ReactNode
   className?: string
+  /** Right above the bar, over the page. */
+  aboveBar?: ReactNode
   children?: ReactNode
 }
 
 export function Page(props: PageProps) {
-  const { title, heading = title, back, bar = false, isLoading = false, corner, className = '', children } = props
+  const { title, heading = title, back, bar = false, corner, className = '', aboveBar, children } = props
   const copy = useWords()
   const top = useRef<HTMLHeadingElement>(null)
   // A screen reader then says where they are, as it does for a new page.
@@ -36,7 +35,7 @@ export function Page(props: PageProps) {
       <main className={`page ${bar ? 'with-bar' : ''} ${className}`}>
         <div className="top">
           {back !== undefined && (
-            <Link to={back} className="icon" aria-label={copy.back}>
+            <Link to={back} className="icon" aria-label={copy.back} data-step="go.back">
               <Icon name="back" />
             </Link>
           )}
@@ -49,19 +48,19 @@ export function Page(props: PageProps) {
           {corner}
         </div>
         {children}
-        {!isLoading && <NeedHelp />}
       </main>
-      {bar && <Bar />}
+      {bar && <Bar above={aboveBar} />}
     </>
   )
 }
 
-function Bar() {
+function Bar({ above }: { above: ReactNode }) {
   const copy = useWords()
   return (
     <nav className="bar" aria-label={copy.bar.label}>
+      {above}
       <div>
-        <Link to="/">
+        <Link to="/" data-step="go.home">
           <Icon name="home" />
           {copy.bar.home}
         </Link>
@@ -73,7 +72,7 @@ function Bar() {
           <Icon name="pen" />
           {copy.bar.share}
         </Link>
-        <Link to="/circles">
+        <Link to="/circles" data-step="go.circles">
           <Icon name="circles" />
           {copy.bar.circles}
         </Link>
@@ -91,7 +90,7 @@ function Gone() {
       <p className="soft" lang={langs.calm.gone.text} data-step="calm.gone">
         {text}
       </p>
-      <Link to="/" className="big end">
+      <Link to="/" className="big end" data-step="go.home">
         {copy.sent.done}
       </Link>
     </Page>
@@ -118,7 +117,7 @@ export function NotNow({ show, again }: { show: 'loading' | 'gone' | PageTrouble
   const copy = useWords()
   if (show === 'loading') {
     return (
-      <Page title={copy.loading} className="middle" isLoading>
+      <Page title={copy.loading} className="middle">
         {null}
       </Page>
     )

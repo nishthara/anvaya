@@ -2,24 +2,11 @@ import { expect, it } from 'vitest'
 import { livesIn } from '../support/letters'
 import { arjunStartsACircle, must } from '../support/people'
 import { DOUBTFUL } from '../support/safety'
+import { choosesPicture } from './support/pictures'
 import { signsIn, talks } from './support/play'
 import { playsWithTwoPhones } from './support/two-phones'
 
 const played = playsWithTwoPhones('sharing')
-
-/** A real picture, made by the browser itself, and chosen as from the phone. */
-const chooses = (kind: 'picture' | 'page') => `(async () => {
-  const canvas = Object.assign(document.createElement('canvas'), { width: 400, height: 300 })
-  const paint = canvas.getContext('2d')
-  paint.fillStyle = '#999'
-  paint.fillRect(0, 0, 400, 300)
-  const picture = await new Promise((done) => canvas.toBlob(done, 'image/jpeg'))
-  const chosen = new DataTransfer()
-  chosen.items.add(new File([picture], 'mango.jpg', { type: 'image/jpeg' }))
-  const field = document.querySelector('[data-step="post.choose-${kind}"]')
-  field.files = chosen.files
-  field.dispatchEvent(new Event('change', { bubbles: true }))
-})()`
 
 it('Arjun shares his voice, a picture and words, changes them, and takes back what is on its way', async () => {
   const { origin, local, arjun, told } = played()
@@ -38,7 +25,7 @@ it('Arjun shares his voice, a picture and words, changes them, and takes back wh
   await arjun.sees('post.play-back')
   await told('Arjun', 'has said it')
   await arjun.taps('post.way-picture')
-  await arjun.tab.run(chooses('picture'))
+  await arjun.tab.run(choosesPicture('post.choose-picture'))
   await arjun.sees('post.file')
   await arjun.types('post.words', 'The first mango')
   await told('Arjun', 'adds a picture and words')
@@ -93,11 +80,12 @@ it('Arjun shares his voice, a picture and words, changes them, and takes back wh
 
   await arjun.open(`${origin}/post?circle=${circle.id}`)
   await arjun.taps('post.way-page')
-  await arjun.tab.run(chooses('page'))
+  await arjun.tab.run(choosesPicture('post.choose-page'))
   await arjun.taps('post.read')
   await arjun.taps('post.allow-ai')
+  // The field is there at once, and what AI has read comes into it.
   await arjun.sees('post.words')
-  expect(await arjun.reads('post.words')).not.toBe('')
+  await expect.poll(() => arjun.reads('post.words'), { timeout: 30_000 }).not.toBe('')
   await told('Arjun', 'has paper typed out')
   await arjun.types('post.words', DOUBTFUL)
   await arjun.taps('post.send')

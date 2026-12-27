@@ -49,6 +49,32 @@ describe('invitations, the name, and a circle without children', () => {
     flow.close()
   })
 
+  it('rests when a new invitation comes in above the others, and goes on saying what was done', async () => {
+    const renamed = { changeCircle: yes({ ...circle, name: 'Our home' }), takeBackInvitation: yes({ done: true }) }
+    const { backend, flow, seen } = await opened(renamed)
+    expect(await flow.rename('Our home')).toBe(true)
+    backend.answers.seeInvitations = open([invited('new'), invited('i1'), invited('i2')])
+    flow.kept.look(true)
+    await vi.waitUntil(() => seen().invitations.length === 3)
+    expect(seen()).toMatchObject({ doing: { is: 'done', what: 'rename' }, isResting: true })
+    expect(await flow.takeBack('new' as never)).toBe(false)
+    expect(backend.times('takeBackInvitation')).toBe(0)
+    await vi.waitUntil(() => !seen().isResting)
+    expect(await flow.takeBack('i1' as never)).toBe(true)
+    flow.close()
+  })
+
+  it('rests when the first invitation pushes down what stands below it', async () => {
+    const { backend, flow, seen } = await opened({ seeInvitations: open([]), changeCircle: yes(circle) })
+    backend.answers.seeInvitations = open([invited('i1')])
+    flow.kept.look(true)
+    await vi.waitUntil(() => seen().invitations.length === 1)
+    expect(seen().isResting).toBe(true)
+    expect(await flow.rename('Our home')).toBe(false)
+    expect(backend.times('changeCircle')).toBe(0)
+    flow.close()
+  })
+
   it('a second quick tap doesn’t let children in again', async () => {
     const { backend, flow, seen } = await opened({ changeCircle: yes({ ...circle, withoutChildren: true }) })
     backend.answers.seeCircle = yes({ ...circle, withoutChildren: true })

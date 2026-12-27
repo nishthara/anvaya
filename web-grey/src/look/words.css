@@ -16,3 +16,13 @@
 .word[aria-expanded='true'] {
   background: var(--sunk);
 }
+/* Whatever stands here is as high as the highest of them. */
+.same-place {
+  display: grid;
+}
+.same-place > * {
+  grid-area: 1 / 1;
+}
+.same-place > [aria-hidden] {
+  visibility: hidden;
+}

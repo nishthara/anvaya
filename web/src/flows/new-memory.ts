@@ -10,6 +10,7 @@ import type { PostTrouble } from './post-trouble'
 import { MOST_FILES, pick } from './posting-state'
 import type { Picked } from './posting-state'
 import { newSendId } from './sharing'
+import { hasBeen } from './still-to-come'
 
 export interface WritingMemory {
   show: 'writing'
@@ -37,7 +38,8 @@ export interface NewMemoryFlow extends Flow<NewMemoryState> {
   keep: () => Promise<void>
 }
 
-export const isReadyToKeep = ({ title, keeping }: WritingMemory) => !keeping && Title.safeParse(title).success
+export const isReadyToKeep = ({ title, happened, keeping }: WritingMemory) =>
+  !keeping && Title.safeParse(title).success && hasBeen(happened)
 
 /** Something to remember, with the day or the year when it was. It is for themselves alone until they share it. */
 export function createNewMemory({ call, put }: { call: Call; put: PutFile }): NewMemoryFlow {

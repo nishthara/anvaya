@@ -105,7 +105,8 @@
 }
 /* Everything has to be in sight here, so the button takes the room that the words leave. */
 .page.hello {
-  height: 100dvh;
+  /* Below "Need help?". */
+  height: calc(100dvh - 48px);
   min-height: 0;
 }
 .hello .round {
@@ -125,6 +126,14 @@
   }
   .hello .small {
     font-size: 1rem;
+    line-height: 1.3;
+  }
+  /* The line above has room around it already. No letter gets smaller for it. */
+  .page.hello {
+    padding-block: 0 8px;
+    gap: 8px;
+  }
+  .hello p {
     line-height: 1.3;
   }
 }
@@ -151,4 +160,26 @@
 }
 .yes-or-no .chip {
   text-align: center;
+}
+/* Not at the very edge when it is brought into sight. */
+.to-tap {
+  scroll-margin-block: 12px;
+}
+.steps-back {
+  padding-bottom: 12px;
+}
+.for-elders .steps-back .round {
+  width: 88px;
+  height: 88px;
+  margin-block: 14px 6px;
+}
+.steps-back .round svg {
+  width: 48px;
+  height: 48px;
+}
+.with-icon {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
 }

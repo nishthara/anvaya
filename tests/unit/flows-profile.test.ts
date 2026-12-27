@@ -31,7 +31,14 @@ describe('what somebody says about themselves', () => {
 
   it('changes only what they changed, and lets a new city say what time it is there', async () => {
     const { flow, sent } = await open({ updateProfile: yes({ ...ME, name: 'Arjun R' }) })
-    expect(flow.now()).toMatchObject({ show: 'profile', me: ME, aiAllowed: null, doing: 'nothing', trouble: null })
+    expect(flow.now()).toMatchObject({
+      show: 'profile',
+      me: ME,
+      aiAllowed: null,
+      aiAnsweredAt: null,
+      doing: 'nothing',
+      trouble: null,
+    })
     await flow.save({ name: ' Arjun R ', language: 'ta-IN', cityName: 'Chennai', country: 'IN' })
     const kept = { name: 'Arjun R', language: 'ta-IN', city: CHENNAI, pictureId: 'face' }
     expect(sent()).toEqual({ ...kept, timeZone: 'Asia/Kolkata' })
@@ -42,6 +49,16 @@ describe('what somebody says about themselves', () => {
     expect(sent()).toEqual(berlin)
     await flow.save({ name: 'Arjun R', language: 'ta-IN', cityName: ' ', country: '' })
     expect(sent()).toEqual({ ...berlin, city: null })
+    flow.close()
+  })
+
+  it('saves a name on an old page without taking away a picture that was chosen on another phone since', async () => {
+    const { flow, backend, sent } = await open({
+      ...{ seeProfile: yes({ ...ME, pictureId: null }), updateProfile: yes(ME) },
+    })
+    backend.answers.seeProfile = yes({ ...ME, pictureId: 'new' })
+    await flow.save({ name: 'Arjun R', language: 'en-IN', cityName: 'Chennai', country: 'IN' })
+    expect(sent()).toMatchObject({ name: 'Arjun R', pictureId: 'new' })
     flow.close()
   })
 
@@ -68,15 +85,15 @@ describe('what somebody says about themselves', () => {
   })
 
   it('keeps their answer about AI, and says so only when it was kept', async () => {
-    const granted = { kind: 'ai_processing', granted: true }
+    const granted = { kind: 'ai_processing', granted: true, changedAt: '2026-12-01T10:00:00.000Z' }
     const { flow, backend, sent } = await open({ seeConsents: list([granted]), setConsent: no('offline') })
-    expect(flow.now()).toMatchObject({ aiAllowed: true })
+    expect(flow.now()).toMatchObject({ aiAllowed: true, aiAnsweredAt: granted.changedAt })
     await flow.allowAi(false)
     expect(flow.now()).toMatchObject({ aiAllowed: true, trouble: 'offline' })
     backend.answers.setConsent = yes({ done: true })
     backend.answers.seeConsents = list([{ ...granted, granted: false }])
     await flow.allowAi(false)
-    expect(sent('setConsent')).toEqual({ ...granted, granted: false })
+    expect(sent('setConsent')).toEqual({ kind: 'ai_processing', granted: false })
     expect(flow.now()).toMatchObject({ aiAllowed: false, trouble: null, doing: 'nothing' })
     flow.close()
   })
