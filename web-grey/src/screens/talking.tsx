@@ -46,11 +46,7 @@ function MayWe({ state, flow }: { state: Extract<HelperState, { show: 'may_we' }
 function Talks({ state, flow }: { state: Talking; flow: HelperFlow }) {
   const [{ words: copy, langs }] = useLanguage()
   const { talking } = copy
-  const { is, says, trouble, offer } = state
-  const isOffered = offer.is !== 'nothing' || trouble !== null
-  /** While it listens she has to be able to stop it, wherever she is. Otherwise it lies on nothing that she could tap. */
-  const isBelow = isOffered && (is === 'ready' || is === 'greeting' || is === 'answering')
-  const toTap = useInSight(isOffered ? (trouble ?? offer) : null)
+  const { says, trouble } = state
   return (
     <Page title={talking.title} back="/" className="for-elders">
       <div role="status" className="col">
@@ -62,20 +58,36 @@ function Talks({ state, flow }: { state: Talking; flow: HelperFlow }) {
         )}
       </div>
       {says === null && !trouble && <First />}
-      {isOffered && (
-        <div ref={toTap} className="to-tap">
-          {trouble ? <OtherWays /> : <Understood offer={offer} choose={(personId) => void flow.choose(personId)} />}
-        </div>
-      )}
-      {/* Once there is something to tap, that comes first. */}
-      <div className={`col middle end ${isBelow ? '' : 'in-sight'} ${isOffered ? 'steps-back' : ''}`}>
-        <TheButton is={is} press={() => void flow.press()} />
-      </div>
+      <ToTapAndPress state={state} flow={flow} />
       <p className="small soft middle" lang={langs.talking.about}>
         {talking.about}
       </p>
     </Page>
   )
+}
+
+/** Once there is something to tap, that comes first, and the big button is smaller and below it. */
+function ToTapAndPress({ state: { is, trouble, offer }, flow }: { state: Talking; flow: HelperFlow }) {
+  const isOffered = offer.is !== 'nothing' || trouble !== null
+  const toTap = useInSight(isOffered ? (trouble ?? offer) : null)
+  return (
+    <>
+      {isOffered && (
+        <div ref={toTap} className="to-tap">
+          {trouble ? <OtherWays /> : <Understood offer={offer} choose={(personId) => void flow.choose(personId)} />}
+        </div>
+      )}
+      <div className={`col middle end ${isOffered ? 'steps-back' : ''} ${isOffered && !STAYS[is] ? '' : 'in-sight'}`}>
+        <TheButton is={is} press={() => void flow.press()} />
+      </div>
+    </>
+  )
+}
+
+/** While it listens she has to be able to stop it, wherever she is. Otherwise it lies on nothing that she could tap. */
+const STAYS: Record<Talking['is'], boolean> = {
+  ...{ ready: false, greeting: false, answering: false },
+  ...{ opening: true, listening: true, thinking: true },
 }
 
 /** Whatever is new to tap comes into sight by itself, and the button to press with it where both have room. */
