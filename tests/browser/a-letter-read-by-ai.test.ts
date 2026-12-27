@@ -183,8 +183,10 @@ it('AI writes down what Arjun says and types out a page, and Paati reads what Ar
   await arjun.taps('post.read')
   await expect.poll(() => arjun.tab.run(FIELD)).toMatchObject({ isLoaded: false })
   const early = (await arjun.tab.run(FIELD)) as object
+  // It stands there from before the words are there.
+  expect(await arjun.reads('post.words')).toBe('')
   await expect.poll(() => arjun.tab.run(FIELD), SOON).toEqual({ ...early, isLoaded: true })
-  // The page is whole and as wide as the phone, from before the words are there.
+  // The page is whole and as wide as the phone.
   await expect.poll(() => arjun.tab.run(PAGE), SOON).toEqual({ width: 390, isWhole: true, isJustAbove: true })
   const typed = 'Two cups of rice, cup of dal, and three spoons of geese.'
   await expect.poll(() => arjun.reads('post.words'), SOON).toBe(typed)
