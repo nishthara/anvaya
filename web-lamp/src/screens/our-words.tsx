@@ -27,7 +27,7 @@ export function OurWordsScreen({ circleId }: { circleId: CircleId }) {
   )
 }
 
-function One({ word, page: { sound, doing }, flow }: { word: KeptWord; page: OurWords; flow: Flow }) {
+function One({ word, page: { sound, doing, isResting }, flow }: { word: KeptWord; page: OurWords; flow: Flow }) {
   const { ourWords: copy } = useWords()
   const { id, text, meaning, mine } = word
   return (
@@ -50,7 +50,7 @@ function One({ word, page: { sound, doing }, flow }: { word: KeptWord; page: Our
         </div>
       </div>
       <SoundTrouble sound={sound} what={id} />
-      {mine && <Mine isWorking={doing.is === 'working'} letGo={() => void flow.letGo(id)} />}
+      {mine && <Mine isWorking={isResting || doing.is === 'working'} letGo={() => void flow.letGo(id)} />}
     </li>
   )
 }

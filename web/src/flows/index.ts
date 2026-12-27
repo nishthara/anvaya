@@ -1,7 +1,7 @@
 /** Everything a design needs to begin a family, ask, answer and listen, without any looks or words. See docs/FRONTEND.md. */
 export { closableFor } from './admin-acting'
 export type { AdminFlow, AdminState, AdminTrouble, Because, Closable, Evidence, Whose, WhoseDoubt } from './admin-state'
-export type { AloudDoing, AloudItem, AloudPage, Wanted } from './aloud'
+export type { AloudDoing, AloudFlow, AloudItem, AloudPage, Wanted } from './aloud'
 export type { AnswerState, Question } from './answer'
 export { isReady } from './ask'
 export type { AskState } from './ask-state'
@@ -115,6 +115,7 @@ export {
   useSignUp,
   useSounds,
   useStartCircle,
+  useStoriesAloud,
   useHiddenStories,
   useHidingStory,
   useShowingMine,
@@ -195,3 +196,5 @@ export type { Did, WaysInState, WaysInTrouble } from './ways-in'
 export { thingAt } from './thing-at'
 export type { NewPerson, NewPersonAnswer, SomebodyNewPage } from './somebody-new'
 export { whoTold } from './who-told'
+export { readableOf } from './story-aloud'
+export type { ReadableStory, StoriesAloudFlow, StoriesAloudPage, StoryAloudTrouble } from './story-aloud'

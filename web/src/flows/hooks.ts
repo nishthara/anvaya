@@ -73,6 +73,7 @@ import { createTell } from './tell'
 import { createHiddenStories, createHidingStory, createShowingMine, type HidingIn } from './hidden-stories'
 import { createAskingBack, createTakenDown, createTakingDown, type CanBeTakenDown } from './taking-down'
 import { theirsAlone, type Screen } from './theirs'
+import { createStoriesAloud } from './story-aloud'
 import { createSuggestedIn } from './suggested-in'
 import { createThing } from './thing'
 import type { ThingFlow, Which } from './thing'
@@ -236,6 +237,9 @@ export const usePuttingIn = (what: CanBePutIn) => useFlow((call) => createPuttin
 export const useMyVoice = () => useFlow((call) => createMyVoice({ call, ...phone, asSample }))
 export const useAloud = (circleId: CircleId) =>
   useFlow((call) => createAloud({ call, circleId, sound: phone.sound, everyMs: NEWS_EVERY_MS }))
+/** The stories of one page read by AI. Keep it quiet while anything else plays there. */
+export const useStoriesAloud = (circleId: CircleId) =>
+  useFlow((call) => createStoriesAloud({ call, circleId, sound: phone.sound }))
 export const useThing = (which: Which) => useFlow((call) => createThing(call, which, NEWS_EVERY_MS))
 /** What has to be asked before something of their own goes to a circle, or comes back from it. */
 export const useAskToShare = (flow: ThingFlow) => useFlow(() => askToShareOf(flow))

@@ -1,4 +1,4 @@
-import { beforeAll, expect, it } from 'vitest'
+import { beforeAll, describe, expect, it } from 'vitest'
 import { linkTokenIn } from '../support/browser'
 import { startAlone } from '../support/circles'
 import { accepts } from '../support/invitations'
@@ -7,6 +7,7 @@ import { allowChild, BUJJI } from '../support/parents'
 import { askAdmins, askForItBack, letItBack, onlyDown } from '../support/taken-down'
 import { writes } from '../support/timelines'
 import { arjunAndPaati, fitsLargeLetters, signsInWith } from './support/family'
+import { holdsLiveLine } from './support/live-line'
 import { playsWithTwoPhones } from './support/two-phones'
 
 const LAKSHMI = { name: 'Lakshmi', email: 'lakshmi@example.com', password: 'jasmine-1996', language: 'en-IN' } as const
@@ -136,36 +137,66 @@ it('whoever’s sign-in ran out finds it there right after they signed in again'
   await arjun.sees('taking.runs')
 }, 120_000)
 
-it('what Paati let back on another phone stays where it was until the list is opened again', async () => {
-  const { origin, other: paati } = played()
-  const { call, paati: paatis, circle } = family
-  const takesOut = async (words: string) => {
-    const id = await writes(call, words, [circle])
-    // As whoever runs the circle, because that may be done as often as it is needed.
-    must(await paatis('takeOutPost', { circleId: circle.id, postId: id }))
-    return id
-  }
-  const below = await takesOut('Her new shoes')
-  const above = await takesOut('Her old shoes')
-  await paati.open(`${origin}/me/taken-out`)
-  await paati.sees('taken.allow')
+describe('what Paati let back on another phone stays where it was until the list is opened again', () => {
   const buttons = `[...document.querySelectorAll('[data-step="taken.allow"]')]`
-  /** Where the first button is on the page, and how many there are. */
-  const places = () =>
-    paati.tab.run(`[Math.round(${buttons}[0].getBoundingClientRect().top + scrollY), ${buttons}.length].join()`)
-  const before = await places()
-  // On another phone of theirs.
-  must(await letItBack(paatis, (await onlyDown(call, { kind: 'post', id: above })).id))
-  // The last one taken out stands first.
-  await paati.taps('taken.allow')
-  await paati.sees('taken.trouble')
-  expect(await places()).toBe(before)
-  expect(await paati.tab.run(`${buttons}.map((one) => one.disabled).slice(0, 2).join()`)).toBe('true,false')
-  expect((await onlyDown(call, { kind: 'post', id: below })).mayReturn).toBe(false)
-  await paati.open(`${origin}/me/taken-out`)
-  await paati.sees('taken.allow')
-  expect(await paati.tab.run(`${buttons}[0].disabled`)).toBe(false)
-}, 120_000)
+  const first = `${buttons}[0].getBoundingClientRect()`
+
+  /** Two are out, and Paati looks at the list. The upper one is let back on another phone of theirs. */
+  async function looksAtTwo(whose: string) {
+    const { origin, other: paati } = played()
+    const { call, paati: paatis, circle } = family
+    const takesOut = async (words: string) => {
+      const id = await writes(call, words, [circle])
+      // As whoever runs the circle, because that may be done as often as it is needed.
+      must(await paatis('takeOutPost', { circleId: circle.id, postId: id }))
+      return id
+    }
+    const below = await takesOut(`${whose} new shoes`)
+    const above = await takesOut(`${whose} old shoes`)
+    const line = await holdsLiveLine(paati.tab)
+    await paati.open(`${origin}/me/taken-out`)
+    await paati.sees('taken.allow')
+    /** Where the first button is on the page, and how many there are. */
+    const places = () => paati.tab.run(`[Math.round(${first}.top + scrollY), ${buttons}.length].join()`)
+    const before = await places()
+    must(await letItBack(paatis, (await onlyDown(call, { kind: 'post', id: above })).id))
+    /** Nothing but the upper one is over, and all of it stands where it was. */
+    const isAsBefore = async () => {
+      expect(await places()).toBe(before)
+      expect(await paati.tab.run(`${buttons}.map((one) => one.disabled).slice(0, 2).join()`)).toBe('true,false')
+      expect((await onlyDown(call, { kind: 'post', id: below })).mayReturn).toBe(false)
+    }
+    return { origin, paati, line, isAsBefore }
+  }
+
+  it('when they tap it before the page has looked again', async () => {
+    const { origin, paati, line, isAsBefore } = await looksAtTwo('Kuttima’s')
+    // The last one taken out stands first.
+    await paati.taps('taken.allow')
+    await paati.sees('taken.trouble')
+    await isAsBefore()
+    await line.letsGo('/api/v1/me/removals')
+    await isAsBefore()
+    await paati.open(`${origin}/me/taken-out`)
+    await paati.sees('taken.allow')
+    expect(await paati.tab.run(`${buttons}[0].disabled`)).toBe(false)
+  }, 120_000)
+
+  it('when the page has looked again just before they tap', async () => {
+    const { paati, line, isAsBefore } = await looksAtTwo('Bujji’s')
+    const [x, y] = String(
+      await paati.tab.run(`[${first}.left + ${first}.width / 2, ${first}.top + ${first}.height / 2].join()`),
+    )
+      .split(',')
+      .map(Number)
+    await line.letsGo('/api/v1/me/removals')
+    // Where it stood when they reached for it.
+    const at = { x, y, button: 'left', clickCount: 1 }
+    await paati.tab.ask('Input.dispatchMouseEvent', { type: 'mousePressed', ...at })
+    await paati.tab.ask('Input.dispatchMouseEvent', { type: 'mouseReleased', ...at })
+    await isAsBefore()
+  }, 120_000)
+})
 
 it('an admin reads what its author asks, without a word of who, and lets it back', async () => {
   const { origin, other, told } = played()
