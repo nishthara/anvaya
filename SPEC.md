@@ -111,12 +111,13 @@ Someone who already has an account returns, usually from a link.
 - **8.5** Signing out, or being removed from a circle, ends access at once.
 - **8.6** Someone with a passkey signs in without typing anything.
 - **8.7** Choosing a new password by email leaves whoever was in before with nothing: no phone, no passkey and no recovery code.
-- **8.9** What is new goes by when somebody could first hear it. A story confirmed days after it was told comes first, as on their timeline. What was there before they came into the circle isn’t new.
+- **8.9** What is new goes by when somebody could first hear it. A story confirmed days after it was told comes first, as on the circle’s timeline. What was there before they came into the circle isn’t new.
 - **8.10** Only what somebody has seen stops being new. A reply that comes while they listen is still new afterwards. What waits for them alone, such as a question from before they joined, is new until then too.
 - **8.11** A post, a letter or a memory from somebody else is new until this person has opened it. Nobody else is ever told whether they have.
 - **8.12** What is their own is never new, nor what came before they were in the circle, unless it is for them alone, nor what they can’t see. A letter is new once it has landed.
 - **8.13** What somebody began to say, type or record and hasn’t sent belongs to them alone. If they are signed out on that page, it is still there when they sign in again there. If somebody else signs in, it is gone before anything is shown.
 - **8.14** Nothing is ever done in the name of somebody who isn’t the one it was begun by. If somebody else has signed in beside a page, what is sent from there does nothing, and the page begins anew. A page opened without a connection belongs to whoever is signed in when it first reaches us.
+- **8.15** Everything new is one list, by when it came, with the newest first. A question stays in it until it is heard, however much has come since.
 
 What somebody has opened is kept only so that it isn't shown to them as new again. No answer, email or report tells anybody else, not the writer, not a core member, and not by a count or a time. It goes with the thing itself, with their account, and when they leave the circle or it closes. Coming back, they begin afresh: nothing from before is new.
 
@@ -187,12 +188,13 @@ Arjun is a core member of one circle and an ordinary member of another. A core m
 - **11.17** A closed circle is gone for everybody at once. For 30 days, which is a setting, whoever ran it can bring it back, with everybody who was in it then and what they had put there.
 - **11.18** Invitations, private links, letters on their way, lent voices and each yes to a child end when a circle closes. They don’t come back with it, nor does what was shared there for a child. A parent’s new yes is for everybody who is there then.
 - **11.19** Its name is free at once, and it counts among nobody’s circles. After its days it is deleted for good.
+- **11.20** A letter to one person stands in the circle it was sent in, for its two only. Nobody else there sees it, a sign of it or a gap. Its card says only who it is from and that it is for one person.
 
 Whoever closes a circle is asked for its name as soon as anything is in it that they can see themselves. What only others know of, such as a letter between two of them, never counts there, or the question would tell them that it exists. So the warning is always the same: everything in it goes, also what they can’t see themselves. The days to bring it back are the same too, and then that is there again.
 
 Nobody can close a circle that an admin has closed (22.10), nor bring one back while an admin has closed it as well, and until that has ended it isn’t deleted either. Once the admin opens it, all its days begin again. Whoever closes their account doesn’t come back with a circle. If nobody else with an account ran it, nobody could bring it back, so it is deleted together with the account. While it is closed, whatever somebody shared with it stays as it is: they can take it out of there, and then change it.
 
-What arrived is what the timeline of that circle shows this person, their own things among it. A letter to only some isn’t on it. New is whatever on that timeline is new to them: what somebody else asked, told or replied, until they have heard it (8.9 and 8.10), and what somebody else posted, wrote to everyone or shared as a memory, until they have opened it (8.11 and 8.12). A letter to only some is marked as new on their own timeline.
+What arrived is what the timeline of that circle shows this person, their own things among it. A letter to one person is on it for the two alone, and lights the circle up only for its reader. If one of them leaves, or the circle closes, both keep the letter. New is whatever on that timeline is new to them: what somebody else asked, told or replied, until they have heard it (8.9 and 8.10), and what somebody else posted, wrote to them or shared as a memory, until they have opened it (8.11 and 8.12).
 
 ### 12. Media
 
@@ -213,7 +215,7 @@ Voice, pictures, video and handwritten pages all go through one door.
 
 ### 13. Timelines
 
-Everything that happens is an entry on a timeline. Each circle has one, and each person has their own.
+Everything that happens is an entry on a timeline. Each circle has one, and each person has Just me.
 
 - **13.1** An entry has two dates: when it arrived, and when it happened if anyone knows. "1974" and "June 1974" are good enough.
 - **13.2** A personal timeline brings together everything its owner can see in all their circles, and their own private things.
@@ -235,7 +237,7 @@ Everything that happens is an entry on a timeline. Each circle has one, and each
 
 **In Just me,** one's own keeps the day on which it was made, also after it is shared. What somebody else made stands where it was added. A conversation is there once, whatever was added of it, and opens as it is now. One's own stories go with their circle, as before, so a story from a circle they left isn't there.
 
-**Only what nobody else sees** (13.8) is a list of its own, one tap from their timeline. Whatever they share from anywhere goes from it by itself.
+**No page mixes circles.** The answer of 13.2 is there for the API, and no page of Anvaya shows it. What happened is on the page of each circle, what is new from all of them is in “Everything new” (8.15), and what is theirs alone is in Just me. The old address of the mixed page leads to Just me.
 
 ### 14. Messages and letters
 

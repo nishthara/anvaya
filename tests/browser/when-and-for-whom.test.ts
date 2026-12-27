@@ -111,10 +111,8 @@ it('Arjun adds somebody to ask, and Paati reads his letter in her language', asy
     } as never),
   )
   await paati.open(`${origin}/`)
-  await paati.taps('me.open')
-  await paati.taps('timeline.open')
+  await paati.taps('home.new-letter')
   await expect.poll(() => paati.tab.run('document.body.innerText'), SOON).toContain('mango tree')
-  await paati.taps('circle.card')
   await paati.taps('thing.translate')
   await expect.poll(() => paati.isThere('thing.translate'), SOON).toBe(false)
   await told('Kamala', 'reads it in her language')

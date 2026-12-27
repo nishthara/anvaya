@@ -1,11 +1,8 @@
 import { say } from '../../../web/src/flows/say'
 
-/** Somebody's own timeline, finding a day in it, and a new memory. */
+/** Finding a day in Just me or in a circle, and a new memory. */
 export const time = {
   time: {
-    open: 'Your timeline',
-    title: 'Your timeline',
-    text: 'Everything from all your circles, and what you keep for yourself.',
     none: 'Nothing is here yet.',
     find: 'Find a day',
     findHint: 'A year is enough. Add the month and the day if you know them.',

@@ -71,14 +71,14 @@ const arrived = (circle: string, table: 'post' | 'memory', maker: Maker) => `
 /** JavaScript would lose the last three digits, and so skip or repeat entries that arrived together. */
 const EXACTLY = `to_char(arrived_at at time zone 'utc', 'YYYY-MM-DD"T"HH24:MI:SS.US"Z"')`
 
-/** For its sender when they sent it, and for its reader when it landed. On a circle's timeline only when it is for everyone. */
+/** For its sender when they sent it, and for its reader when it landed. One to one person is in its circle too, only for its two. */
 const LETTERS = (circle: string) => `
   select letter.id, 'letter' as kind, case when letter.from_id = $1 then letter.sent_at else (
            select lands_at from letter_delivery where letter_id = letter.id and person_id = $1) end as arrived_at,
          null::json as happened, null::integer as happened_on, letter.from_id,
-         case when letter.to_everyone then letter.circle_id end as circle_id
+         letter.circle_id
     from letter
-   where ${maySeeLetter('$1', '$3')} and (${circle} is null or (letter.to_everyone and letter.circle_id = ${circle}))`
+   where ${maySeeLetter('$1', '$3')} and (${circle} is null or letter.circle_id = ${circle})`
 
 const POSTS = (circle: string) => `
   select post.id, 'post' as kind, ${arrived(circle, 'post', 'author_id')} as arrived_at, ${happened('post')} as happened,

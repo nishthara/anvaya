@@ -66,7 +66,7 @@ export const mayGo = (
 /**
  * Where a card in their Just me comes from. `only_me` and `not_yet` are as on a timeline. `from`: somebody else shared it
  * in these circles. `also_in`: it is their own, and is there as well. `in_none`: it was in a circle they aren't in now.
- * `between_two`: a letter to one person, which no circle has.
+ * `between_two`: a letter to one person, also once one of the two has left the circle it was sent in.
  */
 export function comesFrom(
   entry: Entry,

@@ -42,9 +42,9 @@ export function PostScreen({ circleId, childId, personId, onlyMe }: From) {
   return <NotNow show={state.show} again={() => void flow.open()} />
 }
 
-/** What only one person gets is never in the circle, nor is what they keep for themselves. */
-const whereItGoes = ({ to, onlyMe, chosen: [first] }: Pick<Writing, 'to' | 'onlyMe' | 'chosen'>) =>
-  onlyMe ? '/just-me' : to === 'one' ? '/me/timeline' : first === undefined ? '/' : `/circles/${first}`
+/** Where they find it: also a letter to one person stands in the circle it was sent in. */
+const whereItGoes = ({ onlyMe, chosen: [first] }: Pick<Writing, 'onlyMe' | 'chosen'>) =>
+  onlyMe ? '/just-me' : first === undefined ? '/' : `/circles/${first}`
 
 function backTo({ circleId, childId, onlyMe }: Omit<From, 'personId'>): string {
   if (onlyMe) return '/just-me'

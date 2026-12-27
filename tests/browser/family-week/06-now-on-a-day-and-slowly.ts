@@ -1,6 +1,10 @@
+import tamil from '../../../web-grey/src/copy/languages/ta-IN.json'
 import type { Chapter } from '../support/family-week'
 import { MANGOES } from './pictures'
 import { livesIn, sends } from './together'
+
+/** Paati reads Tamil. */
+const ONLY_FOR_YOU = tamil.byAi.sentences['home.onlyForYou'].to
 
 export const nowOnADayAndSlowly: Chapter = {
   title: 'Now, on a day, and by slow post',
@@ -53,14 +57,18 @@ export const nowOnADayAndSlowly: Chapter = {
     await suresh.goesToCircle('Raman family')
     await suresh.taps('circle.card', 'Happy Pongal')
     await suresh.sees('thing.words')
-    await paati.goesHome()
-    await paati.taps('me.open')
-    await paati.taps('timeline.open')
-    await paati.taps('circle.card', 'it snowed today')
-    await paati.sees('thing.words')
-    // What was only for Paati is nowhere in the circle.
+    tells(
+      'The letter from Berlin is in the circle too. Only Paati finds it there, and the card tells nobody what is in it.',
+    )
+    await paati.goesToCircle('Raman family')
+    await paati.sees('circle.card', ONLY_FOR_YOU)
+    await paati.findsNothingOf('it snowed today')
+    await paati.taps('circle.card', ONLY_FOR_YOU)
+    await paati.sees('thing.words', 'it snowed today')
     await meera.goesToCircle('Raman family')
     await meera.sees('circle.card', 'Happy Pongal')
-    await meera.findsNothingOf('it snowed today')
+    await meera.findsNothingOf('A letter from Suresh')
+    await suresh.goesToCircle('Raman family')
+    await suresh.sees('circle.card', 'Only for Paati')
   },
 }

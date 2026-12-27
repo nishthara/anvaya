@@ -127,10 +127,7 @@ async function sends(phone: Phone): Promise<void> {
 /** Paati finds it alone, from home, and opens it. */
 async function reads({ origin, other: paati }: ReturnType<typeof played>, text: string): Promise<void> {
   await paati.open(`${origin}/`)
-  await paati.taps('me.open')
-  await paati.taps('timeline.open')
-  await expect.poll(() => wordsOn(paati), SOON).toContain(text)
-  await paati.taps('circle.card')
+  await paati.taps('home.new-letter')
   expect(await paati.says('thing.words')).toBe(text)
 }
 

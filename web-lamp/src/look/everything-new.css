@@ -1,0 +1,54 @@
+/* EVERYTHING NEW: the night of home, and one line for each thing in it. */
+body:has(.everything-new) {
+  background: var(--night);
+}
+.everything-new {
+  color: var(--cream);
+  --ground: var(--night);
+  --raised: var(--sky);
+  --sunk: var(--sky);
+  --ink: var(--cream);
+  --soft: var(--sand);
+  --edge: var(--cream);
+  --line: var(--berry);
+}
+.everything-new :focus-visible {
+  outline-color: var(--cream);
+}
+.everything-new .lines > li {
+  border-color: var(--berry);
+}
+.everything-new .lines > li:first-child {
+  border-top: 0;
+}
+
+/* A LETTER FOR ONE: a closed envelope. Who it is from and whom it is for, and nothing of what is in it. */
+.card.sealed {
+  --ink: var(--cream);
+  --soft: var(--sand);
+  position: relative;
+  padding-top: 62px;
+  background: var(--plum);
+  color: var(--cream);
+}
+/* Its flap, and the seal that nobody has broken yet. */
+.card.sealed::before {
+  content: '';
+  position: absolute;
+  inset: 0 0 auto;
+  height: 46px;
+  border-radius: inherit;
+  background: var(--berry);
+  clip-path: polygon(0 0, 100% 0, 50% 100%);
+}
+.card.sealed::after {
+  content: '';
+  position: absolute;
+  top: 28px;
+  left: calc(50% - 13px);
+  width: 26px;
+  height: 26px;
+  border: 3px solid var(--plum);
+  border-radius: 50%;
+  background: var(--light);
+}

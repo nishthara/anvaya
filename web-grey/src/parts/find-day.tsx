@@ -8,7 +8,7 @@ import { WhenHappened } from './when-happened'
 
 const WAYS = ['happened', 'arrived'] as const
 
-/** A year is enough, on one's own timeline or a circle's. */
+/** A year is enough, in Just me or in a circle. */
 export function FindDay({ find }: { find: (search: Search) => void }) {
   const copy = useWords()
   const [by, setBy] = useKept<Search['by']>('timeline.by', 'happened')

@@ -47,6 +47,8 @@ interface Did {
     children: string[]
     notKnown: string[]
     waitsFor: (string | null)[]
+    /** Those it waited for at first. A page keeps room for that sentence, so that nothing below it moves later. */
+    waited: (string | null)[]
   } | null
 }
 export interface SomebodyNewPage extends Did, Resting {
@@ -83,26 +85,70 @@ interface Went {
   hasLooked: boolean
 }
 
-/** For the home, or for the page of one circle. */
-export function createSomebodyNew(call: Call, circleId?: CircleId): SomebodyNewFlow {
+/** What about them is still to be said there. Whoever left and came back is new again. */
+const about = ({ circle, personId }: NewPerson, newcomers: Newcomer[]) =>
+  newcomers.filter((one) => one.circle.id === circle.id && one.person?.personId === personId)
+
+/** By their names, those whose yes is still missing after the reader's own. */
+function missingFor(person: NewPerson, newcomers: Newcomer[]): (string | null)[] {
+  return [
+    ...new Set(about(person, newcomers).flatMap((one) => (one.saidYes ? one.waitsFor.map(({ name }) => name) : []))),
+  ]
+}
+
+/** For the home, or for the page of one circle. With `everyMs`, it looks by itself while another parent's yes is missing. */
+export function createSomebodyNew(call: Call, circleId?: CircleId, everyMs?: number): SomebodyNewFlow {
   const said = hold<Did>({ isWorking: false, trouble: null, did: null })
   let looks = 0
-  const page = createPage(async () => {
+  /** Whom they said yes to last. */
+  let lastYes: NewPerson | null = null
+  let hasWaited = false
+
+  /** Nobody is told of a yes. When nothing is missing any more, they may also have left, or the child may not be there now. */
+  async function isSeenBy({ circle, personId, children }: NewPerson, circles: There[]): Promise<boolean> {
+    const isHere = circles.some(({ id, members }) => id === circle.id && members.some((one) => one.id === personId))
+    const there = isHere ? await call('seeCircleChildren', { circleId: circle.id }) : null
+    if (!there?.ok) return false
+    return children.every(({ newcomer }) => there.data.items.some(({ id }) => id === newcomer.child.id))
+  }
+  async function lookAtTheOthers(circles: There[], newcomers: Newcomer[]) {
+    const missing = lastYes ? missingFor(lastYes, newcomers) : []
+    hasWaited ||= missing.length > 0
+    const isOver = hasWaited && lastYes !== null && about(lastYes, newcomers).length === 0
+    const isSeen = isOver && lastYes !== null && (await isSeenBy(lastYes, circles))
+    return { missing, isSeen }
+  }
+
+  const load = async () => {
     const look = ++looks
     const all = await together(call('seeCircles', {}), call('seeNewcomers', {}))
     if (!all.ok) return all
     const [{ items: circles }, { items: newcomers }] = all.data
     const here = circles.filter(({ id }) => circleId === undefined || id === circleId)
-    return { ok: true, data: { cards: newPeopleIn(here, newcomers), newcomers, look } }
-  })
+    const others = await lookAtTheOthers(circles, newcomers)
+    return { ok: true as const, data: { cards: newPeopleIn(here, newcomers), newcomers, look, ...others } }
+  }
+  const page = createPage(
+    load,
+    everyMs === undefined ? undefined : ({ missing }) => (missing.length > 0 ? everyMs : undefined),
+  )
   const rests = restsWhenMoved(page, ({ cards }) => cards.map(({ key }) => key))
   const isOff = () => said.now().isWorking || rests.now()
   const state = madeOf([rests, page, said], (): PageState<SomebodyNewPage> => {
     const seen = page.now()
     return seen.show === 'ready'
-      ? { show: 'ready', data: { cards: seen.data.cards, ...said.now(), isResting: rests.now() } }
+      ? {
+          show: 'ready',
+          data: { cards: seen.data.cards, ...said.now(), did: didBy(seen.data), isResting: rests.now() },
+        }
       : seen
   })
+  /** What was said last, with whom it waits for by now. */
+  function didBy({ missing, isSeen }: { missing: (string | null)[]; isSeen: boolean }): Did['did'] {
+    const { did } = said.now()
+    if (did?.is !== 'yes' || did.waited.length === 0) return did
+    return { ...did, is: missing.length > 0 || isSeen ? 'yes' : 'sent', waitsFor: missing }
+  }
   const seen = () => {
     const now = page.now()
     return now.show === 'ready' ? now.data : { cards: [], newcomers: [], look: 0 }
@@ -138,11 +184,6 @@ export function createSomebodyNew(call: Call, circleId?: CircleId): SomebodyNewF
     }
   }
 
-  function waitsFor({ circle, personId }: NewPerson): (string | null)[] {
-    const about = seen().newcomers.filter((one) => one.circle.id === circle.id && one.person?.personId === personId)
-    return [...new Set(about.flatMap((one) => (one.saidYes ? one.waitsFor.map(({ name }) => name) : [])))]
-  }
-
   /** After a yes the child may be shown already, so "didn't arrive" would be wrong. A card that stays asks the rest. */
   function isEnoughSaid({ key }: NewPerson, what: NewPersonAnswer) {
     const left = seen().cards.find((one) => one.key === key)
@@ -155,7 +196,8 @@ export function createSomebodyNew(call: Call, circleId?: CircleId): SomebodyNewF
     const is = isEnough || (what === 'yes' && !hasLooked) ? 'sent' : what
     const children = card.children.map(({ name }) => name)
     const notKnown = card.children.filter(({ newcomer }) => !newcomer.isChildKnown).map(({ name }) => name)
-    return { trouble: null, did: { is, name: card.name, children, notKnown, waitsFor: waitsFor(card) } }
+    const waitsFor = missingFor(card, seen().newcomers)
+    return { trouble: null, did: { is, name: card.name, children, notKnown, waitsFor, waited: waitsFor } }
   }
 
   return {
@@ -170,6 +212,7 @@ export function createSomebodyNew(call: Call, circleId?: CircleId): SomebodyNewF
       said.set({ isWorking: true, trouble: null, did: null })
       const done = await each(asksFor(card, what))
       const before = looks
+      ;[lastYes, hasWaited] = [what === 'yes' ? card : null, false]
       // Also after a no: the first of two answers may have arrived.
       await page.open()
       const now = howItWent(card, what, { done, hasLooked: seen().look > before })

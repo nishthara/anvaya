@@ -16,8 +16,7 @@ it('Arjun and Paati give their conversation a title, and take it away', async ()
   const her = must(await paatiCall('seeProfile', {}))
   const { thread } = must(await asks(call, circle, { id: her.id }, 'Where did you fall into the well?'))
   const findsIt = async (phone: typeof arjun) => {
-    await phone.taps('me.open')
-    await phone.taps('timeline.open')
+    await phone.taps('circle.open')
     await phone.taps('circle.card')
     await phone.sees('title.open')
   }

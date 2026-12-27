@@ -68,7 +68,18 @@ it('every word can be read, also the helplines once "Need help?" is open', async
 
   const { circle } = await arjunAndPaati(play)
   const inIt = ['', '/care', '/invite', '/who'].map((page) => `/circles/${circle.id}${page}`)
-  for (const path of ['/', '/ask', '/post', '/me', '/me/timeline', '/me/reports', '/children', ...inIt, '/nowhere']) {
+  for (const path of [
+    '/',
+    '/ask',
+    '/post',
+    '/me',
+    '/just-me',
+    '/new',
+    '/me/reports',
+    '/children',
+    ...inIt,
+    '/nowhere',
+  ]) {
     await arjun.open(origin + path)
     await arjun.sees('help.need')
     await new Promise((resolve) => setTimeout(resolve, 700))
@@ -212,7 +223,7 @@ describe('as it is painted, with everything open that folds, and the signs too',
     const { child, story } = family
     const bad = await goesThrough(arjun, [
       ['/me', 'me.name'],
-      ['/me/timeline', 'help.need'],
+      ['/new', 'help.need'],
       ['/just-me', 'help.need'],
       ['/me/memory', 'memory.title'],
       ['/me/voice', 'help.need'],

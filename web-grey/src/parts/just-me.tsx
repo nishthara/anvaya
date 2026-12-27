@@ -24,7 +24,7 @@ interface OwnProps {
 /** Below a post, a letter or a memory, unless it stands there by itself. */
 export function ThisToJustMe({ what, thing, by, seen: { me, circles } }: OwnProps) {
   const { to = null, inJustMe } = thing
-  // A letter to one person is in no circle, and doesn't stand there by itself.
+  // A letter to one person never says its circle, and doesn't stand there by itself while they are in it.
   if (to === null && isThereAlready(thing.circles, circles)) return null
   return (
     <ToJustMe

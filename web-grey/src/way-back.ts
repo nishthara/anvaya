@@ -3,7 +3,7 @@ import { useAddress } from './router'
 const ID = '[0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12}'
 /** The pages that something is opened from, letter by letter: anybody can write an address and send it to somebody. */
 const OURS = new RegExp(
-  `^/(?:(?:me/timeline|just-me)(?:\\?at=${ID})?|circles/${ID}(?:/aloud|\\?at=${ID})?|children(?:/${ID}|\\?circle=${ID})?|letters)$`,
+  `^/(?:just-me(?:\\?at=${ID})?|circles/${ID}(?:/aloud|\\?at=${ID})?|children(?:/${ID}|\\?circle=${ID})?|letters|new)$`,
   'u',
 )
 

@@ -153,8 +153,8 @@ it('with two circles Paati chooses one, and the other keeps it', async () => {
   must(await accepts(call, linkTokenIn(linkUrl ?? '')))
   must(await allowChild(paatis, childId, cousins))
   const id = await writes(call, 'She learned to swim', [circle, cousins])
-  await paati.open(`${origin}/me/timeline`)
-  await paati.taps('circle.card')
+  await paati.open(`${origin}/new`)
+  await paati.taps('home.new-post')
   await paati.taps('taking.child')
   await paati.sees('taking.circle')
   // Nothing goes before they have said from where.

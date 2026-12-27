@@ -61,3 +61,15 @@ export function asOpened({ home: opened }: AtHome, { home: now }: AtHome): Home 
     whatsNew: { ...now.whatsNew, first: first && today(first), others: others.map(today), isMore, isNothing },
   }
 }
+
+/** Of a list with the newest first: older ones go below what is shown, and whatever else has come waits. */
+export function inPlace(opened: NewThing[], now: NewThing[]): { shown: NewThing[]; hasCome: boolean } {
+  const known = new Set(opened.map(({ key }) => key))
+  const others = now.filter(({ key }) => !known.has(key))
+  const last = opened.at(-1)
+  const older = last ? others.filter(({ at }) => at <= last.at) : []
+  return {
+    shown: [...opened.map((one) => now.find(({ key }) => key === one.key) ?? one), ...older],
+    hasCome: older.length < others.length,
+  }
+}

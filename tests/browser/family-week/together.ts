@@ -81,11 +81,3 @@ export async function goesToJustMe(one: FamilyPhone): Promise<void> {
   await one.taps('just-me.open')
   await one.sees('post.open-only-me')
 }
-
-/** Everything that reached them, and what they keep for themselves. */
-export async function goesToTheirTime(one: FamilyPhone): Promise<void> {
-  await one.goesHome()
-  await one.taps('me.open')
-  await one.taps('timeline.open')
-  await one.sees('post.open-only-me')
-}

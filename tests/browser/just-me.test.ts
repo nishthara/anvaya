@@ -1,3 +1,4 @@
+import type { Entry } from '@anvaya/shared'
 import { expect, it } from 'vitest'
 import { linkTokenIn } from '../support/browser'
 import { send } from '../support/circles'
@@ -108,7 +109,7 @@ it('Arjun has a page of his own before any circle, and adds what he wants to kee
   await expect.poll(where).toBe('/just-me')
   await arjun.sees('circle.card')
   expect(await words()).not.toContain('What did you see?')
-  expect(must(await send<{ items: unknown[] }>(hers, 'seeCircleTimeline', { circleId: circle.id })).items).toHaveLength(
-    3,
-  )
+  // In the circle everything is as it was, with her letter to him as well (11.20).
+  const { items } = must(await send<{ items: Entry[] }>(hers, 'seeCircleTimeline', { circleId: circle.id }))
+  expect(items.map(({ kind }) => kind).sort()).toEqual(['letter', 'post', 'post', 'question'])
 }, 240_000)

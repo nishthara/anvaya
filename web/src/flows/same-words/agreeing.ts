@@ -148,7 +148,7 @@ export const agreeing = {
     agree: byPeople('I agree. Share it'),
     /** Nobody else gets it. Beside the circles it is `justMe.title`, and `memory.forYou` says what that means. */
     onlyMe: byPeople({
-      /** From their own timeline, and the title of the page while it is chosen. */
+      /** From Just me, and the title of the page while it is chosen. */
       open: 'Keep something for myself',
       /** Instead of those in `post.trouble`, which speak of sharing. */
       signed_out: 'You were signed out. Sign in, and it is kept, only for you. Everything is still here.',

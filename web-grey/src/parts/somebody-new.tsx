@@ -3,6 +3,7 @@ import { offWhile } from '../../../web/src/flows'
 import type { useSomebodyNew } from '../../../web/src/flows'
 import type { NewPerson, NewPersonAnswer, SomebodyNewPage } from '../../../web/src/flows'
 import { useLanguage, useWords } from '../copy'
+import type { Said as Words } from '../copy'
 
 interface Props {
   /** The page around it asks for them, and waits, so that no card pushes in where another button just was. */
@@ -137,13 +138,36 @@ function saysOf(isKept: boolean, hasChildren: boolean): NewPersonAnswer[] {
   return hasChildren ? ['yes', 'only_them', 'not_them'] : ['yes', 'not_them']
 }
 
-function Said({ did }: { did: NonNullable<SomebodyNewPage['did']> }) {
+type Did = NonNullable<SomebodyNewPage['did']>
+
+/** While it waits for somebody, there is room for what it may say next, so that nothing below it moves then. */
+function Said({ did }: { did: Did }) {
+  const { newHere: words, somebody } = useWords()
+  const now = whatItSays(did, words, somebody)
+  if (did.waited.length === 0) return now
+  const { waited } = did
+  const others = [
+    whatItSays({ ...did, is: 'yes', waitsFor: waited }, words, somebody),
+    whatItSays({ ...did, is: 'yes', waitsFor: [] }, words, somebody),
+    whatItSays({ ...did, is: 'sent' }, words, somebody),
+  ].filter((one) => one !== now)
+  return (
+    <span className="one-place">
+      <span>{now}</span>
+      {others.map((one) => (
+        <span key={one} className="only-room">
+          {one}
+        </span>
+      ))}
+    </span>
+  )
+}
+
+function whatItSays(did: Did, words: Words['newHere'], somebody: string): string {
   const { is, name: who, children, notKnown, waitsFor } = did
-  const copy = useWords()
-  const words = copy.newHere
   if (is === 'not_them') return words.closed
   if (is !== 'yes' || children.length === 0) return words.thanks
-  if (waitsFor.length > 0) return words.waits({ others: waitsFor.map((one) => one ?? copy.somebody) })
+  if (waitsFor.length > 0) return words.waits({ others: waitsFor.map((one) => one ?? somebody) })
   const seen = children.filter((one) => !notKnown.includes(one))
   return [
     seen.length > 0 && words.done({ who, name: seen }),
