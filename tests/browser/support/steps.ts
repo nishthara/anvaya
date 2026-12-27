@@ -33,9 +33,10 @@ export interface Person {
 /** The first one that can be seen, scrolled to the middle. Null while there is none, or something lies on top of it. */
 const FIND = `(step, named = '') => {
   const all = [...document.querySelectorAll('[data-step="' + step + '"]')]
-  const element = all.find(
-    (one) => one.checkVisibility({ visibilityProperty: true }) && !one.disabled && (one.closest('label') ?? one).textContent.includes(named),
-  )
+  const seen = all.filter((one) => one.checkVisibility({ visibilityProperty: true }) && !one.disabled)
+  const says = (one) => one !== null && one.textContent.includes(named)
+  const element =
+    seen.find(says) ?? seen.find((one) => says(one.closest('label'))) ?? seen.find((one) => says(one.closest('[data-step="gathering.side"], [data-step="aloud.reading"]')))
   if (!element) return null
   element.scrollIntoView({ block: 'center', behavior: 'instant' })
   const { left, top, width, height } = element.getBoundingClientRect()
@@ -81,9 +82,11 @@ export async function holdsPhone(tab: Pick<Tab, 'ask' | 'run'>, { looksFirst = f
     )
 
   const atRest = async (step: string, named?: string) => {
+    const end = Date.now() + PATIENCE_MS
     for (let last = ''; ; await new Promise((resolve) => setTimeout(resolve, RESTS_MS))) {
       const place = await waitFor([step], named)
       if (!looksFirst || JSON.stringify(place) === last) return place
+      if (Date.now() > end) throw new Error(`"${step}" never rests`)
       last = JSON.stringify(place)
     }
   }

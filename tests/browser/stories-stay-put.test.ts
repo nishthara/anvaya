@@ -100,7 +100,10 @@ it('a story of Paati is hidden and shown again while she looks at it', async () 
   await told('Kamala', 'reads that it is back')
 }, 120_000)
 
-/** There before the page is. The sound isn't ready until `ready`, and nobody hears of the puppets until `letGo()`. */
+/**
+ * There before the page is. The sound isn't ready until `ready`, nobody hears of the puppets until `letGo()`, and with
+ * `withoutWords` every page starts with a story that is still being written down.
+ */
 const HELD_BACK = `{
   const real = window.fetch
   const until = new Promise((letGo) => { window.letGo = letGo })
@@ -109,9 +112,49 @@ const HELD_BACK = `{
     if (pathname.endsWith('/recording') && !window.ready)
       return Response.json(${JSON.stringify(errorBody('still_working'))}, { status: 409 })
     if (pathname.endsWith('/show')) await until
-    return real(...asked)
+    const answer = await real(...asked)
+    if (!pathname.endsWith('/gathering') || window.written || !sessionStorage.withoutWords) return answer
+    const said = JSON.stringify(await answer.json(), (key, value) =>
+      key === 'understanding' && value ? { ...value, status: 'waiting', transcript: null } : value)
+    return new Response(said, { status: answer.status, headers: { 'content-type': 'application/json' } })
   }
 }`
+
+/** A phone that plays only right after a tap. */
+const REFUSES_ONCE = `{
+  const { prototype } = HTMLMediaElement
+  const real = prototype.play
+  window.ready = true
+  prototype.play = () => {
+    prototype.play = real
+    return Promise.reject(new DOMException('No', 'NotAllowedError'))
+  }
+}`
+
+it('the words of a new story come while Arjun looks at it, and what is below stays', async () => {
+  const { origin, arjun, told } = played()
+  await arjun.tab.ask('Page.enable')
+  const { identifier } = (await arjun.tab.ask('Page.addScriptToEvaluateOnNewDocument', { source: HELD_BACK })) as {
+    identifier: string
+  }
+  await arjun.tab.run('sessionStorage.withoutWords = 1')
+  await arjun.open(`${origin}/threads/${recorded.threadId}`)
+  await expect.poll(() => readsOn(arjun.tab), SOON).toContain('being written down')
+  await arjun.tab.run(REFUSES_ONCE)
+  await arjun.taps('listen.play')
+  await expect.poll(() => readsOn(arjun.tab), SOON).toContain('Tap once more')
+  const waiting = await places(arjun.tab)
+  await arjun.tab.run('window.written = true')
+  await expect.poll(() => readsOn(arjun.tab), SOON).not.toContain('being written down')
+  expect(await expectStill(arjun.tab, waiting)).toEqual(expect.arrayContaining(['story.read 0', 'say-to.open 0']))
+  await told('Arjun', 'can read along now, and nothing has moved')
+  expect(await arjun.isThere('words.word')).toBe(false)
+  await arjun.taps('listen.play')
+  await arjun.sees('words.word')
+  await told('Arjun', 'plays it, and the words with it')
+  await arjun.tab.run('sessionStorage.clear()')
+  await arjun.tab.ask('Page.removeScriptToEvaluateOnNewDocument', { identifier })
+}, 120_000)
 
 it('the words of a story stay where they are once its sound is ready, and a shelf when the puppets turn up', async () => {
   const { origin, arjun, told } = played()
@@ -133,6 +176,12 @@ it('the words of a story stay where they are once its sound is ready, and a shel
   expect(await expectStill(arjun.tab, waiting)).toContain('words.word 0')
   await told('Arjun', 'hears it, and the words stay')
 
+  expect(await arjun.isThere('puppets.open')).toBe(false)
+  await arjun.tab.run('window.letGo()')
+  await expect.poll(() => arjun.isThere('puppets.open'), SOON).toBe(true)
+  expect(await expectStill(arjun.tab, waiting)).toEqual(expect.arrayContaining(['story.read 0', 'say-to.open 0']))
+  await told('Arjun', 'finds the puppets, and nothing has moved')
+
   await arjun.open(`${origin}/children/${child.id}/stories/${recorded.id}`)
   await arjun.sees('shelf.title')
   const early = await places(arjun.tab)
@@ -141,6 +190,19 @@ it('the words of a story stay where they are once its sound is ready, and a shel
   await expect.poll(() => arjun.isThere('puppets.first'), SOON).toBe(true)
   expect(await expectStill(arjun.tab, early)).toEqual(expect.arrayContaining(['shelf.title 0', 'shelf.look 0']))
   await told('Arjun', 'is told about the puppets below')
+
+  must(await arjuns('directShow', { turnId: recorded.id, status: 'approved', keepScenes: [0, 1] }))
+  await arjun.open(`${origin}/threads/${recorded.threadId}`)
+  await arjun.sees('shelf.choose')
+  const unseen = await places(arjun.tab)
+  await arjun.tab.run('window.letGo()')
+  await expect.poll(() => arjun.isThere('puppets.open'), SOON).toBe(true)
+  expect(await expectStill(arjun.tab, unseen)).toEqual(expect.arrayContaining(['story.read 0', 'say-to.open 0']))
+  await arjun.tab.run('window.ready = true')
+  await arjun.taps('listen.play')
+  await arjun.sees('puppets.stage')
+  await told('Arjun', 'plays it, and the puppets with it')
+  must(await arjuns('directShow', { turnId: recorded.id, status: 'off', keepScenes: [0, 1] }))
 }, 120_000)
 
 it('Paati takes her voice back while Arjun chooses one', async () => {

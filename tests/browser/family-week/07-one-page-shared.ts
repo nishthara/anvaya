@@ -17,6 +17,7 @@ export const onePageShared: Chapter = {
     await arjun.taps('calm.share')
     tells('For ten minutes he could still stop it.')
     await arjun.sees('calm.stop')
+    await meera.goesToCircle('The three of us')
     await meera.findsNothingOf('fell asleep')
     await timeGoesBy({ minutes: 11 })
     tells('Now Meera has it too, and the rest of his journal stays his.')

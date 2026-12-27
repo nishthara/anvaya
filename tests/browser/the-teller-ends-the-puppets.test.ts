@@ -26,6 +26,7 @@ it('Paati ends the puppets of her story, and hears it when that hasn’t worked'
   await expect.poll(async () => (await call('directShow', show)).ok, { timeout: 15_000 }).toBe(true)
 
   await paati.open(`${origin}/threads/${threadId}`)
+  await paati.taps('puppets.open')
   await paati.taps('puppets.end')
   await paati.tab.ask('Network.enable')
   await paati.tab.ask('Network.emulateNetworkConditions', { offline: true, ...WITH })
