@@ -5192,6 +5192,16 @@
         "to": "அது வேலை செய்யவில்லை. நீங்கள் சொன்னது இன்னும் இங்கே இருக்கிறது. தயவுசெய்து சிறிது நேரம் கழித்து மீண்டும் முயலுங்கள்.",
         "unread": true
       },
+      "theirWords.original": {
+        "en": "The original",
+        "to": "அசல் வடிவம்",
+        "unread": true
+      },
+      "theirWords.hasCome": {
+        "en": "This is here in your language now. Show it",
+        "to": "இது இப்போது உங்கள் மொழியில் இங்கே உள்ளது. இதைக் காட்டுங்கள்",
+        "unread": true
+      },
       "titling.give": {
         "en": "Give it a title",
         "to": "ஒரு தலைப்பு கொடுங்கள்",
