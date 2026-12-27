@@ -15,6 +15,7 @@ const LONG: Record<string, number> = {
   'integrate-play.test.ts': 130,
   'another-circle.test.ts': 118, // Here, not yet measured there.
   'family-week-safety.test.ts': 111,
+  'lamp-can-be-read.test.ts': 90, // Here, not yet measured there.
   'home-stays-put.test.ts': 86,
   'family-week-own-time.test.ts': 82,
   'a-letter-read-by-ai.test.ts': 59,
