@@ -110,6 +110,10 @@ html:not(:lang(en)) .stage > .shout {
   margin: 0 -4px;
   overflow: visible;
 }
+.family .face {
+  flex: none;
+  margin: 0 4px 6px;
+}
 .not-there-yet {
   display: grid;
   place-items: center;

@@ -5,7 +5,7 @@ import { onRing } from '../../../web-grey/src/ring'
 import { Link } from '../../../web-grey/src/router'
 import { Puppet } from '../puppets/puppet'
 import { lookOf } from '../puppets/who'
-import { initialOf } from './face'
+import { Face, initialOf } from './face'
 import { itsPlace } from './stage'
 
 /** More of them wouldn't fit on one hill. */
@@ -49,8 +49,10 @@ export function Hills({ circles, gone }: { circles: CircleAtHome[]; gone: Gone }
   )
 }
 
-function OnAHill({ one: { id, name, callName, joined } }: { one: Member }) {
+/** Whoever has chosen a picture is seen with it, here too. */
+function OnAHill({ one: { id, name, callName, joined, pictureId } }: { one: Member }) {
   if (!joined) return <span className="not-there-yet">{initialOf(callName ?? name)}</span>
+  if (pictureId) return <Face name={callName ?? name} picture={pictureId} />
   const { figure, rim } = lookOf({ id, callName })
   return <Puppet figure={figure} rim={rim} />
 }

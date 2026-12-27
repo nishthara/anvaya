@@ -244,3 +244,29 @@ svg.cut-out {
     grid-template-columns: 4.4rem minmax(0, 1fr);
   }
 }
+
+/* WHOEVER ANSWERS BY A LINK. The big button lies on ground from edge to edge, not on a patch. */
+.for-elders .in-sight {
+  box-shadow: none;
+  border-image: linear-gradient(var(--ground), var(--ground)) fill 0 / 0 / 0 100vw;
+}
+@media (max-height: 700px) {
+  .page.hello > .top + .row {
+    padding-bottom: 32px;
+  }
+  .page.hello h1 {
+    font-size: min(1.6rem, 9vw);
+  }
+}
+/* A quarter of a small phone, so that what was written stays in sight. */
+.page > .card.help {
+  gap: 4px;
+  padding-block: 8px 0;
+}
+.card.help > p {
+  line-height: 1.25;
+}
+.calls > .call {
+  border-width: 2px;
+  padding-block: 1px;
+}
