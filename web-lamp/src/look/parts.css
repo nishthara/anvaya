@@ -10,8 +10,11 @@
 
 /* The languages, on every page in the same corner. */
 .globe-place {
-  position: relative;
+  display: contents;
   color: var(--paper);
+}
+.globe {
+  position: relative;
 }
 .globe > button {
   min-height: 48px;
@@ -22,10 +25,13 @@
   width: 26px;
 }
 /* Who translated the page, in sight without opening anything. */
-.globe > .mark {
-  margin: -4px 0 4px;
-  font-size: 1.125rem;
+.globe-place > p {
+  order: 1;
+  flex-basis: 100%;
   text-align: end;
+}
+.globe-place > .mark {
+  font-size: 1.125rem;
 }
 .globes {
   position: absolute;

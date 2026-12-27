@@ -29,11 +29,6 @@ export function Globe() {
           <Icon name="globe" />
           <span lang={now?.tag}>{now?.name}</span>
         </button>
-        {isByAi && (
-          <p className="mark" lang={langs.language.mark}>
-            {mark}
-          </p>
-        )}
         {isOpen && (
           <div role="group" aria-label={choose} tabIndex={-1} className="globes stack">
             {options.map((one) => (
@@ -54,6 +49,11 @@ export function Globe() {
           </div>
         )}
       </div>
+      {isByAi && (
+        <p className="mark" lang={langs.language.mark}>
+          {mark}
+        </p>
+      )}
       <p role="status" className="small">
         {trouble && troubles[trouble]}
       </p>

@@ -8,7 +8,7 @@ const startChrome = startsChrome()
 vi.stubEnv('UNCHECKED_LANGUAGES', '')
 
 const TITLE = 'document.querySelector("h1").innerText'
-const GLOBE = `document.querySelector('[data-step="language.open"]').parentElement.innerText`
+const GLOBE = `document.querySelector('[data-step="language.open"]').parentElement.parentElement.innerText`
 
 /** The page for signing up, which needs no API. */
 async function opens(design: string) {

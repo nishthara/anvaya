@@ -22,24 +22,26 @@ async function folderWith(byAi: Partial<LanguageFile['byAi']>) {
 }
 
 describe('a language is offered', () => {
-  it.each<[string, Partial<LanguageFile['byAi']>, boolean, string[]]>([
-    ['not while nobody has read it', {}, false, []],
-    ['once a fluent reader has checked it', { checked: DAY }, false, ['hi-IN.json']],
-    ['once the owners let it be used unread', { offeredUnread: DAY }, false, ['hi-IN.json']],
-    ['to whoever tries it at home', {}, true, ['hi-IN.json']],
-  ])('%s', async (_when, byAi, isTried, expected) => {
-    expect(offeredIn(await folderWith(byAi), isTried)).toEqual(expected)
+  it.each<[string, Partial<LanguageFile['byAi']>, string, string[]]>([
+    ['not while nobody has read it', {}, '', []],
+    ['once a fluent reader has checked it', { checked: DAY }, '', ['hi-IN.json']],
+    ['once the owners let it be used unread', { offeredUnread: DAY }, '', ['hi-IN.json']],
+    ['to whoever tries it at home', {}, 'yes', ['hi-IN.json']],
+    ['not unread to a test that reads English', { offeredUnread: DAY }, 'no', []],
+    ['checked also to that test', { checked: DAY }, 'no', ['hi-IN.json']],
+  ])('%s', async (_when, byAi, unchecked, expected) => {
+    expect(offeredIn(await folderWith(byAi), unchecked)).toEqual(expected)
   })
 
   it('and none is where there are no files', async () => {
-    expect(offeredIn(join(await newFolder(), 'languages'), true)).toEqual([])
+    expect(offeredIn(join(await newFolder(), 'languages'), 'yes')).toEqual([])
   })
 })
 
 describe('Tamil', () => {
   it('is offered in every build, and still says that nobody has read it', () => {
     const folder = join(import.meta.dirname, '../../web-grey/src/copy/languages')
-    expect(offeredIn(folder, false)).toContain('ta-IN.json')
+    expect(offeredIn(folder, '')).toContain('ta-IN.json')
     expect(tamil.byAi.checked).toBeNull()
     expect(Object.values(tamil.byAi.sentences).filter((one) => !('unread' in one))).toEqual([])
   })

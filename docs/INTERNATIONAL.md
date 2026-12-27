@@ -17,7 +17,7 @@ People choose with the globe. English, Tamil, Hindi, Telugu, Kannada and Malayal
 - `checked`: a fluent reader has read all of it.
 - `offeredUnread`: the owners let people use it although nobody has read it yet. Under the globe it says "Translated by AI" on every page, in sight without opening anything, and the list says that nobody has checked it. Every `unread` stays. It is never written under `byPeople`, and a test refuses it there.
 
-`UNCHECKED_LANGUAGES=yes` shows the others too, for a film or a test, and never belongs in what people use.
+`UNCHECKED_LANGUAGES=yes` shows the others too, and `no` leaves out what is unread. Both are for a film or a test, and never belong in what people use.
 
 **Tamil is offered unread since 26 December 2026,** in the grey design and in the lamp, which share one file. Nobody has read it yet. What only people may translate is still English in it. A phone set to Tamil opens in Tamil the first time, and English is in the list of the globe.
 
