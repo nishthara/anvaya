@@ -12,6 +12,7 @@ import { postTrouble } from './post-trouble'
 import type { PostTrouble } from './post-trouble'
 import { MOST_FILES, pick } from './posting-state'
 import type { Picked } from './posting-state'
+import { hasBeen } from './still-to-come'
 import { whoHasMemory } from './timeline'
 import { together } from './together'
 
@@ -205,5 +206,5 @@ export function createChangingMemory(needs: { call: Call; put: PutFile; memoryId
   }
 }
 
-export const mayBeSaved = ({ title, isChanged, saving }: ChangingMemory) =>
-  isChanged && !saving && Title.safeParse(title).success
+export const mayBeSaved = ({ title, happened, isChanged, saving }: ChangingMemory) =>
+  isChanged && !saving && Title.safeParse(title).success && hasBeen(happened)

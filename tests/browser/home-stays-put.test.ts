@@ -1,6 +1,6 @@
 import { expect, it, vi } from 'vitest'
 import { createChild } from '../support/children'
-import { askParent, BUJJI } from '../support/parents'
+import { askParent, askWhoseChild, BUJJI } from '../support/parents'
 import { must } from '../support/people'
 import { paatiAtHome } from './support/paati'
 import { playsWithTwoPhones } from './support/two-phones'
@@ -48,8 +48,19 @@ it('nothing on home moves when somebody is asked to look after a child, before i
   await asks(BUJJI)
   await expect.poll(asked, { timeout: 30_000 }).toBe(2)
   expect(await ringAt()).toBe(before)
-  const places = `[...document.querySelectorAll('[data-step="parent.request"], [data-step="circle.open"]')].map((one) => one.dataset.step)`
-  expect(await run(places)).toEqual(['parent.request', 'circle.open', 'parent.request'])
+  // And a question about another child. It pushes the late one down as little as the ring.
+  const lateAt = () =>
+    run(
+      `Math.round([...document.querySelectorAll('[data-step="parent.request"]')][1].getBoundingClientRect().top + scrollY)`,
+    )
+  const late = await lateAt()
+  const third = must(await createChild(arjun, circle, { ...BUJJI, name: 'Chinnu' }))
+  must(await askWhoseChild(arjun, third.id, circle, her))
+  await expect.poll(() => phone.isThere('whose.question'), { timeout: 30_000 }).toBe(true)
+  expect(await ringAt()).toBe(before)
+  expect(await lateAt()).toBe(late)
+  const places = `[...document.querySelectorAll('[data-step="parent.request"], [data-step="whose.question"], [data-step="circle.open"]')].map((one) => one.dataset.step)`
+  expect(await run(places)).toEqual(['parent.request', 'circle.open', 'parent.request', 'whose.question'])
   await told('Kamala', 'is asked while home is open')
 })
 

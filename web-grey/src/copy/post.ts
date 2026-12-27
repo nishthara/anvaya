@@ -59,6 +59,7 @@ export const post = {
     dayOfMonth: 'Day',
     notKnown: 'Not known',
     noDay: "This day isn't in the calendar.",
+    stillToCome: 'That is still to come. Please look at the date once more.',
 
     send: 'Share it',
     sendTo: say('Share with {circle}'),

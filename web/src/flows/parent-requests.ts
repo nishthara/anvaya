@@ -31,7 +31,11 @@ const TROUBLE: Partial<Record<Refused, RequestTrouble>> = { children_full: 'full
 /** Who asks them to look after a child together. */
 export function createParentRequests(call: Call): ParentRequestsFlow {
   const said = hold<Did>({ isWorking: false, trouble: null, did: null })
-  const page = createPage(() => call('seeParentRequests', {}))
+  // A new one rings. Only while nobody could be reached does it have to ask again by itself.
+  const page = createPage(
+    () => call('seeParentRequests', {}),
+    () => undefined,
+  )
   const state = madeOf([page, said], (): PageState<ParentRequestsPage> => {
     const seen = page.now()
     return seen.show === 'ready' ? { show: 'ready', data: { requests: seen.data.items, ...said.now() } } : seen

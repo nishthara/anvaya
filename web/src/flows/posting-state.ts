@@ -10,6 +10,7 @@ import type { ReadingState } from './reading'
 import { isListening } from './recorder'
 import type { RecorderState } from './recorder'
 import type { Shared, When } from './sharing'
+import { hasBeen } from './still-to-come'
 import { TO_EVERYBODY } from './whom'
 import type { ToWhom } from './whom'
 
@@ -128,9 +129,10 @@ const isSomebodyThere = ({ onlyMe, chosen, to, reader }: Writing) =>
 
 /** Is there something to send, and somebody to send it to? */
 export function isReadyToPost(now: Writing): boolean {
-  const { words, recorder, files, reading } = now
+  const { words, recorder, files, reading, happened } = now
   // Also while the phone asks whether it may, because a recording can begin at any moment then.
   if (!isSomebodyThere(now) || isListening(recorder) || reading.is === 'sending') return false
+  if (isPost(now) && !hasBeen(happened)) return false
   return words.trim() !== '' || recorder.is === 'recorded' || files.length > 0
 }
 
