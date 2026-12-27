@@ -64,6 +64,17 @@ describe('changing a memory of one’s own', () => {
     flow.close()
   })
 
+  it('isn’t sent with a year still to come', async () => {
+    const { flow, seen, sent } = await opened()
+    flow.happenedIn({ year: 9999 })
+    expect(mayBeSaved(seen())).toBe(false)
+    expect(await flow.save()).toBe(false)
+    expect(sent()).toEqual([])
+    flow.happenedIn({ year: 1962 })
+    expect(await flow.save()).toBe(true)
+    flow.close()
+  })
+
   it('changed on another phone, it shows that and keeps what they typed here', async () => {
     const { flow, seen, sent, answers } = await opened({ changeMemory: no('look_again') })
     flow.write('We swam all day.')
