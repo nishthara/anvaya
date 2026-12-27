@@ -43,14 +43,6 @@ describe('the full regression, when it runs', () => {
     const others = (scripts.verify ?? '').split(' && ').filter((command) => command !== 'npm test')
     expect(others.length).toBeGreaterThan(3)
     expect(await commandsOf('checks')).toEqual(others)
-    // Some of them film, with what the machine that films gets first.
-    const [film = {}] = Object.values(inside((await readWorkflow('play.yml')).jobs)).map(inside)
-    const gets = stepsOf(film)
-      .map(({ run }) => words(run))
-      .filter((run) => run.includes('apt-get'))
-    expect(gets.join()).toContain('ffmpeg')
-    expect(await commandsOf('browser')).toEqual([...gets, 'npm run test:browser'])
-
     const parts = await partsIn('full-regression.yml')
     expect(parts).toEqual(await partsIn('pull-request.yml'))
     for (const shard of parts) {
@@ -109,6 +101,8 @@ describe('the full regression, when it runs', () => {
     expect(inside(regression).if).toBe('always()')
     // One part that fails must not stop the others, or nobody learns what else is wrong.
     expect(inside(inside(tests).strategy)['fail-fast']).toBe('false')
-    for (const job of [tests, checks, browser]) expect(Number(inside(job)['timeout-minutes'])).toBe(15)
+    // The browser's parts have theirs in browser.yml.
+    expect(inside(browser).uses).toBe('./.github/workflows/browser.yml')
+    for (const job of [tests, checks]) expect(Number(inside(job)['timeout-minutes'])).toBe(15)
   })
 })

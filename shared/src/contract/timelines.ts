@@ -154,7 +154,8 @@ export const timelines = endpoints({
     tag: 'Timelines',
     statuses: [200],
     access: signedIn,
-    input: Ordered.refine(isForwards),
+    /** `unopened` has only the posts, letters and memories that are new to them. What was said is in `seeNews`. */
+    input: Ordered.extend({ unopened: Only }).refine(isForwards),
     output: Page,
   },
   seeCircleTimeline: {

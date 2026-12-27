@@ -1,10 +1,11 @@
 import type { CircleId } from '@anvaya/shared'
-import { useCare, useCircleSettings } from '../../../web/src/flows'
+import { useCare, useCircleSettings, useHiddenStories } from '../../../web/src/flows'
 import type { CarePage, CarePerson } from '../../../web/src/flows'
 import { useLanguage, useWords } from '../copy'
 import type { Said } from '../copy'
 import { CircleSettingsPart } from '../parts/circle-settings'
 import { Face } from '../parts/face'
+import { HiddenStories } from '../parts/hidden-stories'
 import { NotNow, Page } from '../parts/page'
 import { Sure } from '../parts/sure'
 import { Link } from '../router'
@@ -20,6 +21,7 @@ export function CareScreen({ circleId }: { circleId: CircleId }) {
   const copy = useWords()
   const [state, flow] = useCare(circleId)
   const [settings, settingsFlow] = useCircleSettings(circleId)
+  const [hidden, hiddenFlow] = useHiddenStories(circleId)
   if (state.show === 'left') {
     return (
       <Page title={copy.care.leave.left({ circle: state.name })}>
@@ -32,12 +34,14 @@ export function CareScreen({ circleId }: { circleId: CircleId }) {
   if (state.show !== 'ready') return <NotNow show={state.show} again={() => void flow.open()} />
   const { circle, runsIt } = state.data
   // All at once, or "Leave this circle" would come to lie where something else was.
-  if (runsIt && settings.show === 'loading') return <NotNow show="loading" again={() => void settingsFlow.open()} />
+  if (runsIt && [settings, hidden].some(({ show }) => show === 'loading'))
+    return <NotNow show="loading" again={() => void Promise.all([settingsFlow.open(), hiddenFlow.open()])} />
   return (
     <Page title={copy.care.title} back={`/circles/${circleId}`} bar>
       <p className="soft">{circle.name}</p>
       {runsIt && <People page={state.data} flow={flow} />}
       {runsIt && <CircleSettingsPart state={settings} flow={settingsFlow} />}
+      {runsIt && <HiddenStories circle={circle} state={hidden} flow={hiddenFlow} />}
       <Leave page={state.data} flow={flow} />
       {runsIt && <DeleteIt circleId={circleId} />}
     </Page>
@@ -51,11 +55,11 @@ function People({ page, flow }: Props) {
       <h2>{care.people}</h2>
       <ul className="col roomy">
         {page.people.map((one) => {
-          const { id, name, callName, role, joined } = one.member
+          const { id, name, callName, role, joined, pictureId } = one.member
           return (
             <li key={id} className="card outlined" data-step="care.person">
               <div className="row">
-                <Face name={callName ?? name} size="small-face" />
+                <Face name={callName ?? name} picture={pictureId} size="small-face" />
                 <span className="grow">
                   <b>{callName ?? name}</b>
                   {one.isMe && <span className="soft"> · {words.you}</span>}

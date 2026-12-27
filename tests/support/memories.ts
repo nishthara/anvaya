@@ -35,6 +35,8 @@ export interface Memory extends MemoryCard {
   things: Thing[]
   /** The owner can see something here that the person looking can't. Never says what, or how much. */
   someForOthers: boolean
+  /** Its owner has changed it since they made it. */
+  changed: boolean
   /** What `changeMemory` has to be given back. Null for everyone but its owner, like `createdAt`. */
   changedAt: string | null
 }

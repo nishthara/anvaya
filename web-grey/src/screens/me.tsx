@@ -1,10 +1,11 @@
 import { useEffect, useState } from 'react'
-import { countriesIn, useProfile } from '../../../web/src/flows'
+import { countriesIn, useMyPicture, useProfile } from '../../../web/src/flows'
 import type { ProfileState } from '../../../web/src/flows'
 import { useLanguage } from '../copy'
 import { CheckNote } from '../parts/check-note'
 import { Choice, Field, LanguageChoice } from '../parts/fields'
 import { MayAi } from '../parts/may-ai'
+import { MyPicture } from '../parts/my-picture'
 import { NotNow, Page } from '../parts/page'
 import { goTo, Link } from '../router'
 
@@ -26,11 +27,11 @@ export function MeScreen() {
     <Page title={copy.me.title} back="/" bar>
       <CheckNote
         check={state.me.check}
-        about="me"
+        about={state.me.pictureId ? 'me_with_picture' : 'me'}
         what={{ kind: 'person', id: state.me.id }}
         again={() => void flow.open()}
       />
-      <Fields state={state} flow={flow} />
+      <PictureAndFields state={state} flow={flow} />
       <AboutAi state={state} flow={flow} />
       <Link to="/children" className="big quiet" lang={langs.children.open} data-step="children.open">
         {copy.children.open}
@@ -67,7 +68,7 @@ export function MeScreen() {
 }
 
 /** A no after a yes deletes something, so it is asked once more. */
-function AboutAi({ state: { aiAllowed, doing, isLeaving }, flow }: { state: Mine; flow: Flow }) {
+function AboutAi({ state: { aiAllowed, aiAnsweredAt, doing, isLeaving }, flow }: { state: Mine; flow: Flow }) {
   const [{ words: copy, langs }] = useLanguage()
   const [isAsking, setIsAsking] = useState(false)
   if (!isAsking || aiAllowed !== true) {
@@ -80,6 +81,7 @@ function AboutAi({ state: { aiAllowed, doing, isLeaving }, flow }: { state: Mine
           else if (!allowed || allowed !== aiAllowed || doing === 'working') void flow.allowAi(allowed)
         }}
         part="me"
+        since={aiAnsweredAt}
         isOff={isLeaving}
       />
     )
@@ -115,7 +117,24 @@ function AboutAi({ state: { aiAllowed, doing, isLeaving }, flow }: { state: Mine
   )
 }
 
-function Fields({ state: { me, doing, trouble }, flow }: { state: Mine; flow: Flow }) {
+/** Both change one profile, so neither is saved while the other is on its way. */
+function PictureAndFields({ state, flow }: { state: Mine; flow: Flow }) {
+  const picture = useMyPicture(flow)
+  return (
+    <>
+      <MyPicture state={state} picture={picture} />
+      <Fields state={state} flow={flow} mayNotSave={picture[0].is === 'working'} />
+    </>
+  )
+}
+
+interface FieldsProps {
+  state: Mine
+  flow: Flow
+  mayNotSave: boolean
+}
+
+function Fields({ state: { me, doing, trouble }, flow, mayNotSave }: FieldsProps) {
   const [{ words: copy, language: app }] = useLanguage()
   const countries = [
     { value: '', name: copy.me.noCountry },
@@ -144,7 +163,7 @@ function Fields({ state: { me, doing, trouble }, flow }: { state: Mine; flow: Fl
       <p role="status" data-step="me.saved">
         {doing === 'saved' && copy.me.saved}
       </p>
-      <button className="big" type="submit" disabled={doing === 'working'} data-step="me.save">
+      <button className="big" type="submit" disabled={mayNotSave || doing === 'working'} data-step="me.save">
         {doing === 'working' ? copy.me.saving : copy.me.save}
       </button>
     </form>

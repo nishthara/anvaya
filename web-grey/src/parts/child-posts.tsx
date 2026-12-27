@@ -2,6 +2,7 @@ import type { Child, ChildId, Post } from '@anvaya/shared'
 import { useChildPosts } from '../../../web/src/flows'
 import { useLanguage, useWords } from '../copy'
 import { Link } from '../router'
+import { cameFrom } from '../way-back'
 import { Opens, PartNotNow } from './opens'
 import { aboutPost } from './timeline'
 
@@ -39,7 +40,12 @@ function Posts({ childId }: { childId: ChildId }) {
   return (
     <>
       {posts.map((post) => (
-        <Link key={post.id} to={`/posts/${post.id}`} className="card" data-step="child.post">
+        <Link
+          key={post.id}
+          to={cameFrom(`/posts/${post.id}`, `/children/${childId}`)}
+          className="card"
+          data-step="child.post"
+        >
           {post.text !== null && <span className="quote short">{post.text}</span>}
           <Note post={post} />
         </Link>

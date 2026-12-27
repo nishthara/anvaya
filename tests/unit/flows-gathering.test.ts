@@ -71,6 +71,31 @@ describe('a question that gathers the family', () => {
     his.flow.close()
   })
 
+  it('says that the circle hears a story only to those who can know it', async () => {
+    const isHeardFor = async (me: string, more: object = {}) => {
+      const story = turn('s1', 'story', { ...told, ...more })
+      const seeGathering = gathering([{ ...first, turns: [turn('q1', 'question'), story] }])
+      const { flow, seen } = open({ seeGathering }, { ...ARJUN, id: me })
+      await flow.open()
+      flow.close()
+      return seen().parts[0]?.isHeardByAll
+    }
+    expect(await isHeardFor('kamala')).toBe(true)
+    expect(await isHeardFor('raman')).toBe(true)
+    expect(await isHeardFor('raman', { isHiddenHere: true })).toBe(false)
+    expect(await isHeardFor('raman', { check: { status: 'held' } })).toBe(false)
+    // Nothing tells whoever asked when it was taken out.
+    expect(await isHeardFor('arjun')).toBe(false)
+  })
+
+  it('has nothing to add to once the only story is out of the circle', async () => {
+    const out = { ...first, turns: [turn('s1', 'story', { ...told, isHiddenHere: true })] }
+    const { flow, seen } = open({ seeGathering: gathering([out]) }, { ...ARJUN, id: 'raman' })
+    await flow.open()
+    expect(seen().mayAddSide).toBe(false)
+    flow.close()
+  })
+
   it('lets somebody still tell it when others were asked instead', async () => {
     const instead = { ...further, askedBy: asker, teller: paati }
     const waitingFor = [{ threadId: 't3', teller: paati }]
