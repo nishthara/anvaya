@@ -25,17 +25,23 @@ const IS_IN_SIGHT = `(() => {
   ${ALL_OF_IT}
   return button !== null && place().top >= 0 && place().bottom <= innerHeight && isFree(place().top + 4) && isFree(place().bottom - 4)
 })()`
-/** Wherever she scrolls to, whatever can be seen of it can be tapped. Gives back where not, and where she was. */
-const IS_COVERED_AT = `(() => {
+/**
+ * Wherever she scrolls to, whatever can be seen of it can be tapped. Gives back where not, and what lies there. Not in the
+ * last pixel at an edge of the window: in a part of it Chrome says that nothing is there, whatever is.
+ */
+const WHAT_LIES_ON_IT = `(() => {
   ${ALL_OF_IT}
-  const [before, covered] = [scrollY, []]
+  const [before, found] = [scrollY, []]
   for (let y = 0; y <= document.documentElement.scrollHeight - innerHeight; y += 20) {
     scrollTo(0, y)
-    const seen = [place().top + 4, place().bottom - 4].filter((at) => at > 0 && at < innerHeight)
-    if (!seen.every(isFree)) covered.push(y)
+    for (const at of [place().top + 4, place().bottom - 4]) {
+      if (at < 1 || at > innerHeight - 1 || isFree(at)) continue
+      const what = document.elementFromPoint((place().left + place().right) / 2, at)
+      found.push({ scrolledTo: y, at, window: innerHeight, what: what && what.outerHTML.slice(0, 120) })
+    }
   }
   scrollTo(0, before)
-  return covered
+  return found
 })()`
 /** Other phones have other letters, and a line is longer there. */
 const WIDER = `document.body.style.letterSpacing = '0.08em'`
@@ -131,10 +137,10 @@ it('Paati talks to Anvaya from home, sees whom it understood, and opens everythi
   await says()
   await paati.tab.run('scrollTo(0, 0)')
   await expect.poll(() => paati.tab.run(IS_IN_SIGHT)).toBe(true)
-  expect(await paati.tab.run(IS_COVERED_AT)).toEqual([])
+  expect(await paati.tab.run(WHAT_LIES_ON_IT)).toEqual([])
   await told('Kamala', 'sees it on a small phone')
   await paati.needsLetters(16)
-  await expect.poll(() => paati.tab.run(IS_COVERED_AT)).toEqual([])
+  await expect.poll(() => paati.tab.run(WHAT_LIES_ON_IT)).toEqual([])
   await fitsLargeLetters(paati)
   expect(await paati.says('talking.go')).toContain('Arjun')
   await told('Kamala', 'sees whom it understood')
