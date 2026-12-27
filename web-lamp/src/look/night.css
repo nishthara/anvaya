@@ -11,8 +11,13 @@
 .above-all {
   --soft: var(--sand);
 }
+/* Whom to call. It opens in the night, so its words and edges are light. */
+.above-all details > .col {
+  --ink: var(--cream);
+  --edge: var(--cream);
+  color: var(--cream);
+}
 .above-all .card,
-.above-all details > .col,
 .above-all .chip,
 .globe > .card {
   color: var(--night);

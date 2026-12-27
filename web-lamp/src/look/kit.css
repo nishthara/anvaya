@@ -238,10 +238,11 @@ svg.cut-out {
   stroke: none;
 }
 
-/* "Yesterday" has to fit beside the card. */
+/* "Yesterday", "September" and "செப்டம்பர்" have to fit beside the card. */
 @media (min-width: 380px) {
   .entry {
-    grid-template-columns: 4.4rem minmax(0, 1fr);
+    grid-template-columns: 6rem minmax(0, 1fr);
+    column-gap: 8px;
   }
 }
 
@@ -289,4 +290,11 @@ summary {
   .people li {
     min-height: calc(76px + 12px + 4 * 1.15em);
   }
+}
+/* As large as every other box to tick. */
+label.row > input[type='checkbox'] {
+  flex: none;
+  width: 28px;
+  height: 28px;
+  accent-color: var(--night);
 }
