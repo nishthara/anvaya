@@ -37,6 +37,7 @@ const OLD_DAYS = 90
  * @property {boolean} isLiveNeeded
  * @property {boolean} isHelpMissing people get screens, and whoever isn't well wasn't seen to get every helpline
  * @property {boolean} isUnplayed a design would be in front, and not every flow of it was played to the end
+ * @property {boolean} isUntested the lamp would go online, and nobody saw every browser test go well in it
  * @property {{ played: number, all: number }} film how many flows of the app were played to the end
  * @property {boolean} phones an owner tried it on real phones, and says so
  * @property {boolean} tamil the same for a fluent speaker
@@ -52,7 +53,8 @@ const OLD_DAYS = 90
 
 /** Everything that must go well and didn't. @param {Proven} proven @returns {string[]} */
 export function whatFailed(proven) {
-  const { regression, design, compatible, live, isLiveNeeded, testingPlace, isHelpMissing, isUnplayed } = proven
+  const { regression, design, compatible, live, isLiveNeeded, testingPlace } = proven
+  const { isHelpMissing, isUnplayed, isUntested } = proven
   // Without its keys there is no live test. Everything else has to be known.
   const isLeftOut = live === 'skipped' && testingPlace === 'missing' && !isLiveNeeded
   const isFine = isLeftOut || (live === 'success' && testingPlace !== 'unknown')
@@ -63,6 +65,7 @@ export function whatFailed(proven) {
     ...(isFine ? [] : ['The live test on the testing place']),
     ...(isHelpMissing ? ['Help for somebody who isn’t well'] : []),
     ...(isUnplayed ? ['Every flow of the design that would be in front, played to its end'] : []),
+    ...(isUntested ? ['Every browser test, played in the design that goes online'] : []),
   ]
 }
 
