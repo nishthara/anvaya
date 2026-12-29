@@ -40,6 +40,7 @@ const SAID: Record<string, object> = {
   finishMedia: { status: 'sent' },
   previewForChild: { title: 'Mine' },
   changeMemory: { title: 'Mine now', text: null, happened: null, things: [], changedAt: '2026-12-30T09:00:00.000Z' },
+  renameMemory: { title: 'Mine now' },
   sharePost: { mark: 'made-up' },
   shareMemory: { mark: 'made-up' },
   takeDown: { what: { kind: 'post', id: crypto.randomUUID() } },

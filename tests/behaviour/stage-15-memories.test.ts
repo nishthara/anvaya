@@ -3,7 +3,7 @@ import type { Family } from '../support/family'
 import { aFamily } from '../support/family'
 import { jpeg } from '../support/made/jpeg'
 import { seeMedia, sends } from '../support/media'
-import { changeMemory, createMemory, put, putsIn, seeMemory, shareMemory } from '../support/memories'
+import { changeMemory, createMemory, put, putsIn, renameMemory, seeMemory, shareMemory } from '../support/memories'
 import { must } from '../support/people'
 import { deletePost, seePost, writes } from '../support/timelines'
 import { createWorld } from '../support/world'
@@ -63,5 +63,26 @@ describe('15. Memories', () => {
     expect(await changeMemory(arjun, seen.id, behind)).toEqual({ ok: false, error: 'look_again' })
     expect(putsIn(must(await seeMemory(arjun, seen.id)))).toEqual([old, added])
     must(await seeMedia(arjun, added.id))
+  })
+
+  it('15.5 Another title alone changes nothing else in a memory, and is checked before anybody else reads it.', async () => {
+    const { arjun, meera, circle, postId } = family
+    const [text, things] = ['We were small.', [put('post', postId)]]
+    const { id } = must(await createMemory(arjun, { title: 'Summer', text, things, circleIds: [circle.id] }))
+    must(await renameMemory(arjun, id, 'The long summer'))
+    await world.settle()
+    const seen = must(await seeMemory(meera.call, id))
+    expect(seen).toMatchObject({ title: 'The long summer', text })
+    expect(putsIn(seen)).toEqual(things)
+    expect(await renameMemory(meera.call, id, 'Hers')).toEqual(HIDDEN)
+  })
+
+  it('15.6 A memory leads to the conversation of the first story in it that this person can hear, and nobody is told of one that they can’t.', async () => {
+    const { arjun, appa, meera, circle, cousins, storyId, threadId } = family
+    const things = [put('turn', storyId)]
+    const { id } = must(await createMemory(arjun, { title: 'Summer', things, circleIds: [circle.id] }))
+    for (const call of [arjun, appa, meera.call]) expect(must(await seeMemory(call, id)).threadId).toBe(threadId)
+    const empty = must(await createMemory(arjun, { title: 'Summer', circleIds: [cousins.id] }))
+    expect(must(await seeMemory(meera.call, empty.id)).threadId).toBeNull()
   })
 })

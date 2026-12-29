@@ -155,6 +155,7 @@ export const REQUESTS: Record<string, Asked> = {
   seeMemories: is('GET /memories', 200),
   seeMemory: is('GET /memories/:memoryId', 200),
   changeMemory: is('PUT /memories/:memoryId', 200),
+  renameMemory: is('PATCH /memories/:memoryId', 200),
   deleteMemory: is('DELETE /memories/:memoryId', 204),
   seeMemorySharing: is('GET /memories/:memoryId/circles/:circleId', 200),
   shareMemory: is('PUT /memories/:memoryId/circles/:circleId', 204),

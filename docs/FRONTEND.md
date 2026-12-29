@@ -972,6 +972,10 @@ Every open screen asks `seeChanges`. First ask without `since`, and only then fo
 
 `createMemory` gathers posts, stories, letters and files under one title. It starts private, and `shareMemory` shows it to a circle. Everyone sees only what they could open anyway. When `someForOthers` is true, say that there is more they can't see, and not what. Where there is nothing to show, its owner reads `thing.empty` and everybody else `thing.nothingForYou`, whatever the reason. `changeMemory` needs the `changedAt` they were shown. For `look_again`, it was changed on another phone meanwhile: show it as it is now, and never send the old list again by itself.
 
+For a new title alone, `renameMemory` is enough. It takes `memoryId` and `title`, and gives back the memory. Until the new title was looked at, others may not see the memory. When it waits to open, the ten minutes begin anew. Take over the new `changedAt`, or the next `changeMemory` is `look_again`.
+
+A memory's card can lead to a conversation: `threadId` is for `seeThread`. When it is null, open the memory itself, and say nothing about it. It is another one for somebody who can't hear the first story, and it can go when a story is hidden, so take it from the newest answer.
+
 ### A story in someone's voice
 
 - `lendVoice` is the only way to say yes. Show every promise in `VOICE_PROMISES`, and record a new sample for it. [API.md](API.md#lending-a-voice) has the steps. `takeVoiceBack` deletes the sample and everything read with it, so say so first.

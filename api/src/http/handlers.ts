@@ -169,6 +169,7 @@ export function createHandlers({
     seeCircleMemories: async (input, { caller }) => orInvalid(await timelines.memoriesOfCircle(caller.personId, input)),
     seeMemory: async ({ memoryId }, { caller }) => orMissing(await memories.see(caller.personId, memoryId)),
     changeMemory: async (input, { caller }) => orRefused(await memories.change(caller.personId, input)),
+    renameMemory: async (input, { caller }) => orRefused(await memories.rename(caller.personId, input)),
     deleteMemory: async ({ memoryId }) => {
       if (!(await memories.remove(memoryId))) throw new AppError('not_found')
       return DONE
