@@ -1,6 +1,6 @@
 # Privacy
 
-**Anvaya is an early version, made for the Sarvam Year-End Hackathon.** This page says what it keeps and who else handles it. It isn't a full privacy notice yet.
+**Anvaya is an early version, made for the Sarvam Year-End Hackathon.** This page says what it keeps and who else handles it. It isn't a full privacy notice yet. A full one comes before we invite families. Until then, please use made-up stories.
 
 ## What we promise
 
