@@ -278,6 +278,7 @@ The home screen has no address, because it is a screen: `/me`, `/circles` and `/
 | POST   | /memories                             |                                                                         | `createMemory`     |
 | GET    | /memories/{id}                        |                                                                         | `seeMemory`        |
 | PUT    | /memories/{id}                        |                                                                         | `changeMemory`     |
+| PATCH  | /memories/{id}                        | Only its title                                                          | `renameMemory`     |
 | DELETE | /memories/{id}                        |                                                                         | `deleteMemory`     |
 | GET    | /memories/{id}/circles/{circleId}     | Who would see it, and when. Shares nothing                              | `seeMemorySharing` |
 | PUT    | /memories/{id}/circles/{circleId}     | With the mark from the GET                                              | `shareMemory`      |

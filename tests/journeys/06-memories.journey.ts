@@ -4,7 +4,7 @@ import { journey } from './support/journey'
 
 journey(
   'Ravi gathers a summer in a memory',
-  { rules: ['15.1', '15.2', '15.3', '15.4', '27.1', '27.7'], needs: ['time'] },
+  { rules: ['15.1', '15.2', '15.3', '15.4', '15.5', '15.6', '27.1', '27.7'], needs: ['time'] },
   async (all) => {
     const { say, place, onlyTheseSee } = all
     const family = await theRamans(all)
@@ -58,6 +58,14 @@ journey(
     expect(await place.eventually(() => meera.does('seeMemory', { memoryId }))).toMatchObject({
       title: 'The long summer',
     })
+
+    say('Later he only gives it another name. Everything that is in it stays.')
+    await meera.cannot('renameMemory', { memoryId, title: 'Hers' })
+    const renamed = await ravi.does('renameMemory', { memoryId, title: 'That summer' })
+    expect(renamed.things.map(({ id }) => id)).toEqual([storyId, mediaId, secret.id])
+    const read = await place.eventually(() => meera.does('seeMemory', { memoryId }))
+    expect(read).toMatchObject({ title: 'That summer', threadId: renamed.threadId })
+    await meera.does('seeThread', { threadId: renamed.threadId ?? '' })
     expect((await ravi.does('seeMemories')).items.map(({ id }) => id)).toEqual([memoryId])
     expect((await meera.does('seeMemories')).items).toEqual([])
 

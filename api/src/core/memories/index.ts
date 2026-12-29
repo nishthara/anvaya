@@ -1,5 +1,5 @@
 import { isStillToCome } from '@anvaya/shared'
-import type { Input, Memory, MemoryId, PersonId } from '@anvaya/shared'
+import type { Input, Memory, MemoryId, PersonId, Put } from '@anvaya/shared'
 import { holdWhereItIsAlone } from '../../access/in-line'
 import { onceOnly } from '../../access/sent-once'
 import type { Sending } from '../../access/sent-once'
@@ -23,6 +23,9 @@ export interface MemoriesNeeds {
   waiting: Pick<Waiting, 'shareNew' | 'waitAnew'>
 }
 
+/** A later time than any before, as SQL, so that a page from before is known to be behind. */
+const CHANGED_NOW = `greatest(date_trunc('milliseconds', now()), changed_at + interval '1 millisecond')`
+
 type Refused = 'not_found' | 'invalid_request'
 
 /** What people gather under a title, for themselves and their circles. Owns: memory, memory_thing. */
@@ -38,6 +41,14 @@ export function createMemories({ db, media, now, safety, waiting }: MemoriesNeed
     if (typeof changed === 'string' || changed.circles?.length === 0) return changed
     await safety.settled({ kind: 'memory', id: changed.id })
     return (await readMemory(db, owner, changed.id, now())) ?? changed
+  }
+
+  /** With every place of its things held. While it is there, so is its owner. */
+  async function toChange(tx: DatabasePort, owner: PersonId, memoryId: MemoryId, things: Put[] = []) {
+    await holdEveryPlaceOf(tx, owner, await homesOfThings(tx, things, memoryId))
+    const before = await hold(tx, memoryId)
+    if (!before) return 'not_found'
+    return (await isLeftBehind(tx, owner, { memoryId })) ? 'left_circle' : before
   }
 
   return {
@@ -84,11 +95,8 @@ export function createMemories({ db, media, now, safety, waiting }: MemoriesNeed
       const { memoryId, happened } = input
       if (happened && isStillToCome(happened)) return 'invalid_request'
       const outcome = await db.transaction(async (tx) => {
-        await holdEveryPlaceOf(tx, owner, await homesOfThings(tx, input.things ?? [], memoryId))
-        // While it is there, so is its owner.
-        const before = await hold(tx, memoryId)
-        if (!before) return 'not_found'
-        if (await isLeftBehind(tx, owner, { memoryId })) return 'left_circle'
+        const before = await toChange(tx, owner, memoryId, input.things)
+        if (typeof before === 'string') return before
         if (before.changedAt !== input.changedAt) return 'look_again'
         const things = await withUnseen(tx, { owner, memoryId, things: input.things, now: now() })
         if (!(await mayPut(tx, owner, input.things ?? [], now()))) return 'invalid_request'
@@ -98,7 +106,7 @@ export function createMemories({ db, media, now, safety, waiting }: MemoriesNeed
         const was = await writtenIn(tx, memoryId)
         await tx.query(
           `update memory set title = $2, text = $3, happened_year = $4, happened_month = $5, happened_day = $6,
-                  changed_at = greatest(date_trunc('milliseconds', now()), changed_at + interval '1 millisecond')
+                  changed_at = ${CHANGED_NOW}
             where id = $1`,
           [memoryId, ...inColumns(input)],
         )
@@ -109,6 +117,25 @@ export function createMemories({ db, media, now, safety, waiting }: MemoriesNeed
         return readOwn(tx, owner, memoryId)
       })
       media.emptyTrash()
+      return checked(owner, outcome)
+    },
+
+    /** Only its title. The same one again changes nothing. It is only another try where nobody could look at it. */
+    async rename(
+      owner: PersonId,
+      { memoryId, title }: Input<'renameMemory'>,
+    ): Promise<Memory | 'not_found' | 'left_circle'> {
+      const outcome = await db.transaction(async (tx) => {
+        const before = await toChange(tx, owner, memoryId)
+        if (typeof before === 'string') return before
+        const renamed = await tx.query(
+          `update memory set title = $2, changed_at = ${CHANGED_NOW} where id = $1 and title <> $2 returning 1`,
+          [memoryId, title],
+        )
+        if (renamed.length > 0) await waiting.waitAnew(tx, { kind: 'memory', id: memoryId })
+        await safety.mark(tx, { kind: 'memory', id: memoryId })
+        return readOwn(tx, owner, memoryId)
+      })
       return checked(owner, outcome)
     },
 

@@ -73,6 +73,17 @@ export const memories = endpoints({
     input: Words.extend({ memoryId: MemoryId, changedAt: Timestamp, things: Words.shape.things.optional() }),
     output: Memory,
   },
+  /** Everything else stays. Nothing else can be lost by it, so it needs no `changedAt`. The same title again changes nothing. */
+  renameMemory: {
+    method: 'PATCH',
+    path: '/memories/:memoryId',
+    summary: 'Give a memory another title',
+    tag: 'Memories',
+    statuses: [200],
+    access: member('change_memory', 'memory'),
+    input: One.extend({ title: Title }),
+    output: Memory,
+  },
   deleteMemory: {
     method: 'DELETE',
     path: '/memories/:memoryId',

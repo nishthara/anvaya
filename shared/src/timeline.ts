@@ -89,6 +89,11 @@ export const MemoryCard = z.object({
   takenDown: z.array(DownHere).optional(),
   /** Null for everyone but its owner. */
   createdAt: Timestamp.nullable(),
+  /**
+   * The conversation of the first story in it, by its place, that the person looking can hear. Null without one, also when
+   * there is one that they can't hear, which is never told.
+   */
+  threadId: ThreadId.nullable(),
   /** It is in the Just me of whoever is looking. Left out otherwise, and nobody else is ever told. */
   inJustMe: z.literal(true).optional(),
   check: Check.optional(),

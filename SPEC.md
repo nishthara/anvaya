@@ -261,6 +261,8 @@ A memory gathers pictures, videos, stories and letters under a title. People cho
 - **15.2** Sharing a memory never shares something its owner couldn't share by itself.
 - **15.3** If something in it is deleted, it disappears from the memory too.
 - **15.4** Whoever changes a memory on two phones never loses a picture without meaning it. The phone that is behind has to look again first. A new title, new words or another day change nothing in it, and what they can't open just now stays in it.
+- **15.5** Another title alone changes nothing else in a memory, and is checked before anybody else reads it.
+- **15.6** A memory leads to the conversation of the first story in it that this person can hear, and nobody is told of one that they can't.
 
 ### 16. A story in someone's voice
 
