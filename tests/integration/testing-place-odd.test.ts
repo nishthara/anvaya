@@ -62,6 +62,33 @@ describe('the place for testing', () => {
 
   describe('after something went wrong', () => {
     it(
+      'says how many logins stay, in numbers only, and keeps none of the others for them',
+      async () => {
+        const [raman] = place.supabase.logins
+        if (!raman) throw new Error('Nobody is there')
+        // Their login can't go, however often it is asked.
+        const { send } = place.supabase
+        let asked = 0
+        place.supabase.send = (input, init) => {
+          const { method, url } = new Request(input, init)
+          if (method !== 'DELETE' || !url.endsWith(raman.id)) return send(input, init)
+          asked += 1
+          return Promise.resolve(new Response('raman@example.com', { status: 500 }))
+        }
+        const { code, said } = await place.run(EMPTY)
+        expect(code).toBe(1)
+        expect(said).toMatch(/logins \(1 left, \w+\)/)
+        expect(asked).toBeGreaterThan(2)
+        expect(place.supabase.logins).toEqual([raman])
+        expect(await place.left()).toMatchObject({ rows: 0, files: 0 })
+        place.supabase.send = send
+        expect((await place.run(EMPTY)).code).toBe(0)
+        expect(await place.left()).toEqual(NOTHING)
+      },
+      SLOW,
+    )
+
+    it(
       'is emptied by the next run when a clean-up stopped halfway',
       async () => {
         place.r2.answers.set('remove', () => new Response(null, { status: 503 }))

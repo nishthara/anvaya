@@ -17,6 +17,12 @@ const newFolder = temporaryFolders()
 const open = opensPlaces()
 const bringNear = bringsNear()
 
+interface Ran {
+  title: string
+  status: string
+  duration: number
+}
+
 /** The backend and the journeys as programs of their own, against made-up services. */
 describe('a live test', () => {
   let place: APlace
@@ -69,13 +75,15 @@ describe('a live test', () => {
       }
       const [name = '', value = ''] = (await readFile(forLater, 'utf8')).trim().split('=')
       expect([name, value]).toEqual(['JOURNEYS_FROM', 'ipv4'])
-      const { ended, said } = live('Files of every kind', { [name]: value })
+      const { ended, said } = live('Files of every kind|closes her account|closes a circle', { [name]: value })
       expect(await ended, said()).toBe(0)
       expect(from.size).toBeGreaterThan(1)
       for (const address of from) expect(isIPv4(address)).toBe(true)
       place.supabase.counts = 'each'
       expect(said()).toMatch(/Files of every kind/)
-      expect(said()).toMatch(/1 went well, 0 did not/)
+      expect(said()).toMatch(/Meera closes her account/)
+      expect(said()).toMatch(/Arjun closes a circle for everybody/)
+      expect(said()).toMatch(/3 went well, 0 did not/)
       // What the database waited for meanwhile, and the backend's own connections to it.
       expect(said()).toMatch(/^base {3}shared_buffers \d+\w*, .*statement_timeout \w+$/m)
       expect(said()).toMatch(/^base {3}\d+ s: select 1 took \d+ ms; (?:no|oldest) transaction/m)
@@ -84,8 +92,8 @@ describe('a live test', () => {
       expectFitForAll(said())
       expect(place.supabase.asked.filter((one) => one === 'POST /admin/users').length).toBeGreaterThan(3)
       expect(place.r2.steps).toContain('put')
-      // Everybody closed their account by themselves. The rest is for the next step.
-      expect(place.supabase.logins).toEqual([])
+      // Only what a journey is about is closed in it. The rest is for the next step.
+      expect(place.supabase.logins.length).toBeGreaterThan(3)
       expect((await place.run(['testing', 'empty'])).code).toBe(0)
       expect(await place.left()).toEqual({ rows: 0, logins: 0, files: 0 })
     },
@@ -140,27 +148,25 @@ describe('a live test', () => {
       // In memory, as the live test runs them, but one after the other.
       const begun = async (JOURNEYS_FIRST: string) => {
         const file = join(await newFolder(), 'journeys.json')
-        const options = [
-          '--project',
-          'journeys',
-          '--sequence.concurrent',
-          '--maxConcurrency=1',
-          '--reporter=json',
-          `--outputFile=${file}`,
-        ]
+        const options = ['--project', 'journeys', '--sequence.concurrent', '--reporter=json', `--outputFile=${file}`]
         const words = ['node_modules/vitest/vitest.mjs', 'run', ...options, '-t', 'opens a circle|closes her account']
-        const child = spawn(process.execPath, words, { cwd: ROOT, env: { PATH, HOME, JOURNEYS_FIRST } })
+        const child = spawn(process.execPath, words, {
+          cwd: ROOT,
+          env: { PATH, HOME, JOURNEYS_FIRST, JOURNEYS_TOGETHER: '1' },
+        })
         running.add(child)
         await new Promise((resolve) => child.once('close', resolve))
         running.delete(child)
         const { testResults } = JSON.parse(await readFile(file, 'utf8')) as {
-          testResults: { assertionResults: { title: string; status: string; startTime: number }[] }[]
+          testResults: { startTime: number; endTime: number; assertionResults: Ran[] }[]
         }
-        return testResults
+        const well = testResults
           .flatMap(({ assertionResults }) => assertionResults)
           .filter(({ status }) => status === 'passed')
-          .toSorted((one, other) => one.startTime - other.startTime)
-          .map(({ title }) => title.slice(0, 12))
+        // Beside each other, they would take longer together than all of it did.
+        const took = testResults.reduce((sum, { startTime, endTime }) => sum + endTime - startTime, 0)
+        expect(well.reduce((sum, { duration }) => sum + duration, 0)).toBeLessThan(took + 50)
+        return well.map(({ title }) => title.slice(0, 12))
       }
       expect(await begun('Something else')).toEqual(['Arjun opens ', 'Meera closes'])
       expect(await begun('nobody knows this\nMeera closes her account (11.3, 19.6)')).toEqual([

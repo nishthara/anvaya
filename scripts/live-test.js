@@ -6,7 +6,7 @@ import process from 'node:process'
 import { createInterface } from 'node:readline'
 import { clearTimeout } from 'node:timers'
 import { fileURLToPath } from 'node:url'
-import { poolInWords } from './live-measures.js'
+import { poolInWords, TOO_BUSY } from './live-measures.js'
 
 /**
  * Goes through the journeys with our own backend on this machine, and the database, files and logins of the testing
@@ -30,9 +30,9 @@ const AS_IT_IS_HERE = {
   // All journeys together open about 175. Something that opens them without end is stopped.
   NEW_ACCOUNTS_DAILY_MAX: '200',
 }
-const LONGEST_MS = 35 * 60_000
-/** Nearly all the time goes to waiting for a database that is far away, and journeys never meet each other. */
-const TOGETHER = 4
+const LONGEST_MS = 90 * 60_000
+/** Each has the testing place to itself. */
+const TOGETHER = 1
 const START_MS = 60_000
 const PATIENCE_MS = 10_000
 const root = fileURLToPath(new URL('..', import.meta.url))
@@ -53,6 +53,7 @@ const troubles = new Map()
 const waiting = new Set()
 const told = new Set()
 const count = { passed: 0, failed: 0, skipped: 0 }
+const looks = { all: 0, tooBusy: 0 }
 measureDatabase()
 try {
   const url = await startBackend()
@@ -73,6 +74,10 @@ await Promise.all([...running].map(end))
 for (const title of waiting) say(`LEFT   ${title}`)
 if (count.passed + count.failed + waiting.size > 0) await place('left-out', { LEFT_OUT: [...waiting].join('\n') })
 if (waiting.size > 0) say('The next live test begins with those.')
+if (looks.tooBusy > 0) {
+  const often = `at ${looks.tooBusy} of the ${looks.all} times that we looked`
+  say(`The database had too little processor, ${often}. A journey that went wrong then may have waited for that alone.`)
+}
 for (const [what, count] of troubles) say(`The backend noted, ${count} times: ${what}`)
 
 /** @param {NodeJS.ProcessEnv} env */
@@ -117,7 +122,11 @@ function startBackend() {
 function measureDatabase() {
   const { DATABASE_URL, DATABASE_CA } = process.env
   const asks = start('scripts/live-database.js', [], { DATABASE_URL, DATABASE_CA }, 'ignore')
-  linesOf(asks).on('line', (line) => say(`base   ${line}`))
+  linesOf(asks).on('line', (line) => {
+    say(`base   ${line}`)
+    if (line.includes('select 1 took')) looks.all += 1
+    if (line.endsWith(TOO_BUSY)) looks.tooBusy += 1
+  })
   // It never started, so there will be no end to wait for.
   asks.once('error', () => running.delete(asks) && say('base   could not be measured'))
   asks.once('exit', () => isEnding || say('base   is no longer measured'))
@@ -155,9 +164,13 @@ function goThrough(url, first) {
   // Its AI is only a rehearsal, so whatever needs AI costs nothing here.
   const journeys = JSON.stringify(['--at', url, '--with-ai'])
   const options = ['--project', 'journeys', '--maxWorkers=1', '--bail=3', '--reporter=./scripts/says-little.js']
-  const together = ['--sequence.concurrent', `--maxConcurrency=${TOGETHER}`]
-  const words = ['run', ...options, ...together, ...process.argv.slice(2)]
-  const vitest = start('node_modules/vitest/vitest.mjs', words, { JOURNEYS: journeys, JOURNEYS_FIRST: first }, 'ignore')
+  const words = ['run', ...options, '--sequence.concurrent', ...process.argv.slice(2)]
+  // Closing every account again is as much work as many a journey. The next step empties the place in any case.
+  const settings = {
+    ...{ JOURNEYS: journeys, JOURNEYS_FIRST: first },
+    ...{ JOURNEYS_TOGETHER: String(TOGETHER), JOURNEYS_LEAVE: 'everything' },
+  }
+  const vitest = start('node_modules/vitest/vitest.mjs', words, settings, 'ignore')
   linesOf(vitest).on('line', tellOne)
   return new Promise((resolve) => vitest.once('close', resolve))
 }

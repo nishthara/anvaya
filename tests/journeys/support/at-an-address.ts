@@ -1,10 +1,10 @@
 import { readFile } from 'node:fs/promises'
 import { API_VERSION, LIVE } from '@anvaya/shared'
-import { vi } from 'vitest'
 import type { whereTo } from '../../../scripts/where-to'
 import { mark } from '../../support/safety'
 import { posts } from './doings'
 import { newHome } from './home'
+import { patiently } from './patiently'
 import { goesHome, opensAccount } from './person'
 import type { Need, Place } from './place'
 import { createPace, hasPasswordChecked } from './slowly'
@@ -13,9 +13,10 @@ export type Where = Omit<ReturnType<typeof whereTo>, 'rest'>
 
 /**
  * Long enough for the made-up AI to finish, one step after the other. Not as long as a minute: whatever only comes with
- * the work of the next minute comes too late for a family.
+ * the work of the next minute comes too late for a family. It asks once a second, so that asking doesn’t hold up what it
+ * waits for.
  */
-const PATIENCE = { timeout: 30_000, interval: 250 }
+const PATIENCE = { forMs: 30_000, everyMs: 1000 }
 
 /** A server that is running somewhere. What it can't give, it says in `has`. */
 export function atAnAddress({ at, origin, emails, isLocal, withAi }: Where): Place {
@@ -72,9 +73,9 @@ export function atAnAddress({ at, origin, emails, isLocal, withAi }: Where): Pla
       const response = await fetch(url)
       return response.ok ? new Uint8Array(await response.arrayBuffer()) : null
     },
-    eventually: (look) => vi.waitFor(look, PATIENCE),
+    eventually: (look) => patiently(look, PATIENCE),
     emailsTo: (address) =>
-      vi.waitFor(async () => {
+      patiently(async () => {
         const printed = await readFile(emails ?? '', 'utf8')
         const all = [...printed.matchAll(/^--- Email to (\S+): .*\n\n([\s\S]*?)\n---$/gm)]
         const texts = all.filter(([, to]) => to === address).map(([, , text = '']) => text)
