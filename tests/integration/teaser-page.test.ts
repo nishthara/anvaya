@@ -97,7 +97,7 @@ it('says where to sign up and where to sign in, and what the big button does', a
   ])
   const big = page.match(/<a class="big" href="\/sign-up"[^>]*>Ask them for a story<\/a>/g)
   expect(big).toHaveLength(2)
-  expect(words(page).split('Asking needs a free account. Answering doesn’t.')).toHaveLength(3)
+  expect(words(page).split('Asking needs a free account. Their first answer doesn’t.')).toHaveLength(3)
 })
 
 it('has its film in the page, and leads to it on GitHub without JavaScript', async () => {
