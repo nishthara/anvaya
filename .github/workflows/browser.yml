@@ -43,20 +43,23 @@ jobs:
           node-version-file: .nvmrc
           cache: npm
       - run: npm ci --ignore-scripts
-      # Chrome is there already. The same as in play.yml. Only one test makes a film, so the others play without it too.
+      # Chrome is there already. The same as in play.yml. One test makes a film, and others measure what fits on a phone, which
+      # another font would change. So nothing is played without them.
       - name: Get what films are made with
-        timeout-minutes: 4
-        continue-on-error: true
+        timeout-minutes: 5
         run: |
-          for try in 1 2; do
-            if sudo env DEBIAN_FRONTEND=noninteractive NEEDRESTART_SUSPEND=1 timeout --kill-after=5 85 bash -c '
+          for try in 1 2 3; do
+            # Usually it takes half a minute. When the nearest of Ubuntu's servers is slow, the machine's own list has others.
+            if sudo env DEBIAN_FRONTEND=noninteractive NEEDRESTART_SUSPEND=1 timeout --kill-after=5 $((try == 1 ? 60 : 85)) bash -c '
+              if [ "$1" != 1 ]; then sed -i "/azure/s/priority:1$/priority:9/" /etc/apt/apt-mirrors.txt; fi
               dpkg --configure -a &&
               apt-get update --quiet -o Acquire::http::Timeout=15 &&
               apt-get install --quiet --yes --no-install-recommends -o Acquire::http::Timeout=15 \
                 -o DPkg::Lock::Timeout=30 ffmpeg fonts-inter fonts-noto-core
-            '; then exit 0; fi
-            echo "Try $try of 2 did not get it."
+            ' try "$try"; then exit 0; fi
+            echo "Try $try of 3 did not get it."
           done
+          echo "::error::Ubuntu's servers did not give us ffmpeg and the fonts in time. Nothing is wrong with the app. Run this job again."
           exit 1
       # Should it hang, only this step ends, and the log is still kept.
       - name: Play this part
