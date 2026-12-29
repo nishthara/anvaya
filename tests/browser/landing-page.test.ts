@@ -12,7 +12,8 @@ const newFolder = temporaryFolders()
 let running: Awaited<ReturnType<typeof startWorker>>
 let browser: Awaited<ReturnType<typeof openBrowser>>
 const FILM = 'https://raw.githubusercontent.com/nishthara/anvaya/demos/film.mp4'
-const sound = Buffer.from(VOICES['audio/mp4']?.() ?? '')
+/** A sound that a browser can really play, which the made-up MP4 isn’t. It looks at what is in a file, not at its name. */
+const sound = Buffer.from(VOICES['audio/wav']?.() ?? '')
 
 beforeAll(async () => {
   const voice = join(await newFolder(), 'voice.wav')
