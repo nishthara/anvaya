@@ -1,6 +1,6 @@
 import type { CircleId, Turn } from '@anvaya/shared'
 import { useState } from 'react'
-import { lineAt, offWhile, useStoryWords } from '../../../web/src/flows'
+import { lineAt, offWhile, spelledIn, useStoryWords } from '../../../web/src/flows'
 import type { StoryWords, Words } from '../../../web/src/flows'
 import { useLanguage, useWords } from '../copy'
 import { useOpensWith } from './opens-with'
@@ -90,7 +90,7 @@ function Written({ story, circleId, words: { lines, language }, atMs, quiet }: L
     setTappedAt(null)
     flow.leave()
   }
-  const meanings = new Map(story.understanding?.wordsWorthKeeping.map(({ word, meaning }) => [word, meaning]))
+  const suggested = new Map(story.understanding?.wordsWorthKeeping.map((one) => [one.word, one]))
   const now = atMs === null ? -1 : lineAt(lines, atMs)
   // The lines have every word once, in the order they were said.
   const starts = lines.map((_, n) => lines.slice(0, n).reduce((all, line) => all + line.words.length, 0))
@@ -106,7 +106,7 @@ function Written({ story, circleId, words: { lines, language }, atMs, quiet }: L
                 <Word
                   key={from + inLine}
                   text={word.text}
-                  isSuggested={meanings.has(from + inLine)}
+                  isSuggested={suggested.has(from + inLine)}
                   isOpen={page?.tapped?.at === from + inLine}
                   tap={() => {
                     quiet()
@@ -121,7 +121,7 @@ function Written({ story, circleId, words: { lines, language }, atMs, quiet }: L
             {page?.tapped && isHere(page.tapped.at) && (
               <WordCard
                 page={page}
-                meaning={meanings.get(page.tapped.at) ?? null}
+                suggested={suggested.get(page.tapped.at) ?? NOT_SUGGESTED}
                 language={language}
                 flow={{ ...flow, leave }}
               />
@@ -172,25 +172,26 @@ function Word({
   )
 }
 
+const NOT_SUGGESTED: CardProps['suggested'] = { meaning: null, spelling: '' }
+
 interface CardProps {
   page: StoryWords
-  meaning: string | null
+  /** What AI found about it, if it did. */
+  suggested: { meaning: string | null; spelling: string }
   language: string
   flow: ReturnType<typeof useStoryWords>[1]
 }
-function WordCard({ page: { tapped, circle, sound, doing }, meaning, language, flow }: CardProps) {
+function WordCard({ page: { tapped, circle, sound, doing }, suggested, language, flow }: CardProps) {
   const [{ words, langs }] = useLanguage()
   const copy = words.ourWords
   if (!tapped) return null
   const isWorking = doing.is === 'working'
   const { kept } = tapped
-  const means = kept?.meaning ?? meaning
+  const means = kept?.meaning ?? suggested.meaning
   return (
     <div role="group" aria-label={tapped.text} className="card outlined" data-step="words.card">
       <div className="row">
-        <b className="grow medium" lang={language}>
-          {tapped.text}
-        </b>
+        <WithSpelling text={tapped.text} spelling={suggested.spelling} language={language} />
         <button className="chip" onClick={() => void flow.tap(tapped)} data-step="words.hear">
           {copy.hear}
         </button>
@@ -218,6 +219,26 @@ function WordCard({ page: { tapped, circle, sound, doing }, meaning, language, f
         {copy.close}
       </button>
     </div>
+  )
+}
+
+/** The word itself, and below it how it sounds in other letters, where the server knows that. */
+function WithSpelling({ text, spelling, language }: Record<'text' | 'spelling' | 'language', string>) {
+  const spelled = spelledIn(text, spelling, language)
+  return (
+    <span className="grow">
+      <b className="medium" lang={language}>
+        {text}
+      </b>
+      {spelled && (
+        <>
+          <br />
+          <span className="soft" lang={spelled.lang} data-step="words.spelled">
+            {spelled.text}
+          </span>
+        </>
+      )}
+    </span>
   )
 }
 
