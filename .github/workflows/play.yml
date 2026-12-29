@@ -31,7 +31,7 @@ jobs:
     name: play
     runs-on: ubuntu-latest
     # The player stops playing after 9 minutes, and after 10 and a half with two backends. Then it still cuts the films.
-    timeout-minutes: 20
+    timeout-minutes: 22
     # Whatever this code tries, GitHub gives it no cache, neither to read nor to fill.
     cache-mode: none
     steps:
@@ -70,17 +70,20 @@ jobs:
       - run: npm ci --ignore-scripts
       # Chrome is there already. The letters are for Tamil and our other languages.
       - name: Get what films are made with
-        timeout-minutes: 4
+        timeout-minutes: 5
         run: |
-          for try in 1 2; do
-            if sudo env DEBIAN_FRONTEND=noninteractive NEEDRESTART_SUSPEND=1 timeout --kill-after=5 85 bash -c '
+          for try in 1 2 3; do
+            # Usually it takes half a minute. When the nearest of Ubuntu's servers is slow, the machine's own list has others.
+            if sudo env DEBIAN_FRONTEND=noninteractive NEEDRESTART_SUSPEND=1 timeout --kill-after=5 $((try == 1 ? 60 : 85)) bash -c '
+              if [ "$1" != 1 ]; then sed -i "/azure/s/priority:1$/priority:9/" /etc/apt/apt-mirrors.txt; fi
               dpkg --configure -a &&
               apt-get update --quiet -o Acquire::http::Timeout=15 &&
               apt-get install --quiet --yes --no-install-recommends -o Acquire::http::Timeout=15 \
                 -o DPkg::Lock::Timeout=30 ffmpeg fonts-inter fonts-noto-core
-            '; then exit 0; fi
-            echo "Try $try of 2 did not get it."
+            ' try "$try"; then exit 0; fi
+            echo "Try $try of 3 did not get it."
           done
+          echo "::error::Ubuntu's servers did not give us ffmpeg and the fonts in time. Nothing is wrong with the app. Run this job again."
           exit 1
       - name: Play and film
         # Should it hang, only this step ends, and what there is goes on to the comment.
