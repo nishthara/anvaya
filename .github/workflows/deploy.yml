@@ -8,6 +8,10 @@ on:
         description: Its tag, such as v0.1.0. Empty takes the newest
         type: string
         default: ''
+      family:
+        description: Let a made-up family try it
+        type: boolean
+        default: true
 
 permissions:
   contents: read
@@ -236,8 +240,10 @@ jobs:
           echo "$VERSION doesn't answer as it should."
           exit 1
       # A made-up family opens two accounts, asks and answers, and is gone again. Once only: it costs a little.
+      # Left out when an owner wants to do that. Then nobody has, and that is what the owners are told.
       - name: Does it work for a family?
         id: family
+        if: inputs.family
         timeout-minutes: 10
         run: |
           code=0

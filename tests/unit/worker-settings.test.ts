@@ -96,7 +96,7 @@ it('allows little for the time of trying, and the guide names what to go back to
     DAILY_SHARE_INR: '5',
     SAFETY_DAILY_LIMIT_INR: '5',
     SAFETY_PERSON_DAILY_INR: '2',
-    NEW_ACCOUNTS_DAILY_MAX: '20',
+    NEW_ACCOUNTS_DAILY_MAX: '6',
     NEW_ACCOUNTS_NETWORK_MAX: '10',
   })
   const guide = readFileSync(`${ROOT}docs/GOING_LIVE.md`, 'utf8')
@@ -104,6 +104,7 @@ it('allows little for the time of trying, and the guide names what to go back to
   for (const back of ['SAFETY_DAILY_LIMIT_INR` 25', 'SAFETY_PERSON_DAILY_INR` 5', 'DAILY_SHARE_INR` 20'])
     expect(line).toContain(back)
   expect(line).toContain('NEW_ACCOUNTS_DAILY_MAX` 200')
+  expect(line).toContain('they are 10, 5, 2, 5 and 6.')
 })
 
 it('names every secret, so none can be forgotten, and writes none of them down', () => {

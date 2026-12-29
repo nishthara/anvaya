@@ -27,7 +27,7 @@ From now on the page is published again whenever it changes on `main`. To stop t
 | Cloudflare refused the address                 | Remove the DNS record called `anvaya`, and check that the domain is **Active**. Then run it again |
 | Anvaya itself is at the address now            | All is well. Set `TEASER` to `off`                                                                |
 
-**When Anvaya itself goes live,** set `TEASER` to `off` before step 7. **Deploy** then takes the address from the teaser by itself, so remove nothing first. If you forget, the teaser still never takes it back. The app shows the same page in front, from then on as it was at the last release. Afterwards you can delete the Worker called `anvaya-teaser` at Cloudflare.
+**When Anvaya itself goes live,** set `TEASER` to `off` before step 7. If you never made it, there is nothing to do. **Deploy** then takes the address from the teaser by itself, so remove nothing first. If you forget, the teaser still never takes it back. The app shows the same page in front, from then on as it was at the last release. Afterwards you can delete the Worker called `anvaya-teaser` at Cloudflare.
 
 ## Before you begin
 
@@ -199,9 +199,9 @@ If it stops, its last line says why. Put that right, and run it again. It can be
 
 [online.json](../online.json) says the design you chose, and `"front": "teaser"`. If it doesn't, change it with a pull request. Nobody notices this release, and there is something to go back to afterwards.
 
-1. On GitHub, open **Actions**, then **Release**, then **Run workflow**, on `main`, and choose **release**. It tests everything and makes `v0.1.0`. Nothing is online yet.
-2. Read the note, which both owners are told of.
-3. Open **Actions**, then **Deploy**, then **Run workflow**, on `main`. Leave the tag empty for the newest release. It makes the tables, checks the connection, puts Anvaya on the internet, asks whether it is well, and lets a made-up family try it once.
+1. On GitHub, open **Actions**, then **Release**, then **Run workflow**, on `main`, and choose **release**. The form also shows two boxes and a field for the number: tick a box only if it is true, and leave the number empty. It tests everything and makes `v0.1.0`. Nothing is online yet.
+2. Read the note, which both owners are told of. If the design could be filmed, every helpline has to be seen in the film, or there is no release. That holds behind the teaser too. If **Release** is red, no note is sent: open the run, and its page says what didn't go well.
+3. Open **Actions**, then **Deploy**, then **Run workflow**, on `main`. Leave the tag empty for the newest release. It makes the tables, checks the connection, puts Anvaya on the internet, asks whether it is well, and lets a made-up family try it once. To be the first to try it yourselves, untick **Let a made-up family try it**. Everything else stays the same, and the message says that no family tried it.
 4. Open `https://anvaya.dabll.ing/api/health`. It should begin with `{"ok":true,"limits":true,"version":"v0.1.0"`. The limits are on how long the app's connection waits. **Deploy** warns when it hasn't got them, because then somebody could wait without an end: run what **Bring the database up to date** says, or tell us.
 
 [RELEASING.md](RELEASING.md) says what each of them does, and what to do when it goes wrong. The first time, nothing was live before, so nothing can be put back: when only the last steps fail, the address may still be waiting for its certificate. Run **Deploy** again a few minutes later.
@@ -234,7 +234,7 @@ If something isn't right, repair it and release again. The teaser stays in front
 
 3. Open your own accounts in Anvaya. Save their two ids as `ADMINS`, with a comma between them, and run **Deploy** again. You find yours at `/api/v1/me` while you are signed in. Until then, nobody can decide about what is held, and everything else works. Every release sets `ADMINS` at Cloudflare to what is saved on GitHub, and to the word `none` when it isn't saved there. That means that there are no admins. So does anything badly written, and then the release says so in its log, without the value. So to stop being one, take the id away on GitHub and run **Deploy** again. Only then can that account be closed.
 
-**Deploy** has let a made-up family try it. To do that again, on a computer with the repository: `npm run try-live -- https://anvaya.dabll.ing`. It needs no key. A made-up family signs up, asks, answers aloud and listens, a neighbour is refused, and then all of them are gone again. It takes a few minutes at most, and costs less than half a rupee at Sarvam. Each run opens two accounts, so one internet connection has five runs a day. If the last line says no, somebody made up is still there: see [Start fresh](#starting-afresh-before-families-come).
+**Deploy** has let a made-up family try it, unless you unticked that. To do it again, or for the first time, on a computer with the repository: `npm run try-live -- https://anvaya.dabll.ing`. It needs no key. A made-up family signs up, asks, answers aloud and listens, a neighbour is refused, and then all of them are gone again. It takes a few minutes at most, and costs less than half a rupee at Sarvam. Each run opens two accounts, so while only 6 accounts a day may be opened, there are three runs a day for everybody together, and your own accounts count too. Later one internet connection has five. If the last line says no, somebody made up is still there: see [Start fresh](#starting-afresh-before-families-come).
 
 Then try everything yourselves, at the real address. Everything you made can go again: see [Start fresh](#starting-afresh-before-families-come). **Before the first family comes, run Families are here.**
 
@@ -377,7 +377,7 @@ To have another person agree each time, make an environment called `start-fresh`
 
 Everything else is in [api/wrangler.jsonc](../api/wrangler.jsonc), and is no secret.
 
-**Before families come, go back to** `DAILY_LIMIT_INR` 75, `SAFETY_DAILY_LIMIT_INR` 25, `SAFETY_PERSON_DAILY_INR` 5, `DAILY_SHARE_INR` 20 and `NEW_ACCOUNTS_DAILY_MAX` 200. While we only try things they are 10, 5, 2, 5 and 20. With those, one person can share about three spoken things in a day, and a recording can have 3 minutes at most.
+**Before families come, go back to** `DAILY_LIMIT_INR` 75, `SAFETY_DAILY_LIMIT_INR` 25, `SAFETY_PERSON_DAILY_INR` 5, `DAILY_SHARE_INR` 20 and `NEW_ACCOUNTS_DAILY_MAX` 200. While we only try things they are 10, 5, 2, 5 and 6. With those, one person can share about three spoken things in a day, and a recording can have 3 minutes at most.
 
 Some of those hold down what the AI costs:
 

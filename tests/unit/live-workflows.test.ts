@@ -273,3 +273,14 @@ it('no job that gets keys reads a cache, because any other run on main could hav
     expect(how.cache, file).toBeUndefined()
   }
 })
+
+it('only the made-up family can be left out of a deployment, and is there unless somebody says no', async () => {
+  const workflow = await readWorkflow('deploy.yml')
+  const { family } = inside(inside(inside(workflow.on).workflow_dispatch).inputs)
+  expect(family).toEqual({ description: 'Let a made-up family try it', type: 'boolean', default: 'true' })
+  const steps = stepsOf(inside(inside(workflow.jobs).deploy))
+  const runs = (one: Settings, choice: boolean) =>
+    applies(one.if, { event: 'workflow_dispatch', secret, variable, inputs: { family: choice } })
+  const leftOut = steps.filter((one) => runs(one, true) !== runs(one, false))
+  expect(leftOut.map(({ name }) => name)).toEqual(['Does it work for a family?'])
+})

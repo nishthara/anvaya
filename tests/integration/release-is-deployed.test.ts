@@ -160,6 +160,22 @@ describe('Deploy, before and after it touches what is live', () => {
       SLOW,
     )
 
+    it(
+      'tells the owners when it is live, and the made-up family was left out',
+      async () => {
+        const { code, names, changes } = await tell('success', 'yes', { ok: true, version: 'v0.2.0' }, '')
+        expect([code, names[0]]).toEqual([0, 'v0.2.0: live'])
+        const said = JSON.stringify(changes[0]?.sent)
+        expect(said).toContain('v0.2.0 is live, but no made-up family tried it')
+        expect(said).toContain('Try it yourself')
+        // It is said only of one that is live and well.
+        const { changes: others } = await tell('failure', 'yes', { ok: true, version: 'v0.1.0' }, '')
+        expect(JSON.stringify(others[0]?.sent)).toContain('v0.2.0 did not go well')
+        expect(JSON.stringify(others[0]?.sent)).not.toContain('family')
+      },
+      SLOW,
+    )
+
     it.each<[Went['result'], string, unknown, string, string]>([
       ['failure', 'yes', { ok: true, version: 'v0.1.0' }, 'v0.1.0 answers', 'v0.2.0: failed'],
       ['cancelled', 'yes', null, 'Nothing answers', 'v0.2.0: failed'],

@@ -178,6 +178,21 @@ describe('releasing', () => {
     )
 
     it(
+      'is left alone when the family is left out, and still put back when the new one is not well',
+      async () => {
+        const { code, output, summary, answering, at, outputs } = await release({ family: false, known })
+        expect([code, answering, outputs.tried], output).toEqual([0, ['made-up-new'], ''])
+        expect(at(FAMILY)).toBe(-1)
+        expect(at(HEALTH)).toBeGreaterThan(at(DEPLOY))
+        expect(summary).not.toContain('Not tried to the end')
+        const unwell = await release({ family: false, known, fails: HEALTH })
+        expect(unwell.code).not.toBe(0)
+        expect(unwell.answering).toEqual(['made-up-old'])
+      },
+      SLOW,
+    )
+
+    it(
       'was never touched when it stops early, and that is known afterwards',
       async () => {
         const moved = await release({ tagAt: 'd'.repeat(40), known: { answering: ['made-up-old'] } })

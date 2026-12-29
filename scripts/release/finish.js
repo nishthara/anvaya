@@ -45,8 +45,11 @@ summarise(said)
 function whatToSay() {
   if (isOld) return `Another release was deployed after this deployment of ${version}. ${whatIsThere()}`
   if (!isWell) return `**${version} did not go well.** ${howFar()} ${whatIsThere()}`
-  const why = HELD_UP[setting('TRIED')]
+  const tried = setting('TRIED')
+  const why = HELD_UP[tried]
   if (why) return `**${version} is live, but was not tried to the end:** ${why}. It answers at ${LIVE}.`
+  if (tried !== 'yes')
+    return `**${version} is live, but no made-up family tried it.** It answers, and nobody has seen it work for a family yet. Try it yourself at ${LIVE}.`
   return `**${version} is live** at ${LIVE}.`
 }
 
