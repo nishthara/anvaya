@@ -5,6 +5,7 @@ import { isMemoryOpenIn, isPostOpenIn, maySeePost } from '../../access/seeing-po
 import { holdEveryPlaceOf, mustStillBeHere } from '../../access/still-in'
 import type { Param } from '../../access/viewer'
 import type { DatabasePort } from '../../integrations/ports'
+import { keptQuestion } from '../kept-question'
 
 /**
  * What is new to somebody of posts, letters and memories: all of it is decided here, and nowhere else. Of what was said
@@ -46,18 +47,21 @@ export const isNewEntry = (row: string, viewer: Param) => `case ${row}.kind
   ${KINDS.map((kind) => `when '${kind}' then exists (select 1 from ${kind} where ${kind}.id = ${row}.id and ${isNew(kind, viewer)})`).join('\n  ')}
   else false end`
 
-/** The circles that have such a thing on their timeline, also a letter that is only for them. */
-export async function circlesWithNewThings(db: DatabasePort, viewer: PersonId, now: Date): Promise<CircleId[]> {
-  const shared = (kind: 'post' | 'memory') => `
+const newThings = (kind: 'post' | 'memory') => `
     select at.circle_id from ${kind} join ${kind}_circle at on at.${kind}_id = ${kind}.id
      where ${isThere[kind]('$1')} and ${isNew(kind, '$1')} and ${maySee(kind, '$1', '$2')}`
-  const found = await db.query<{ id: CircleId }>(
-    `select distinct circle_id as id from (
-       ${shared('post')} union all ${shared('memory')} union all
+export const WITH_NEW_THINGS = keptQuestion<{ id: CircleId }>(
+  'circles_with_new_things_1',
+  ['uuid', 'timestamptz'],
+  `select distinct circle_id as id from (
+       ${newThings('post')} union all ${newThings('memory')} union all
        select letter.circle_id from letter
         where ${isNew('letter', '$1')} and ${maySee('letter', '$1', '$2')}) things`,
-    [viewer, now.toISOString()],
-  )
+)
+
+/** The circles that have such a thing on their timeline, also a letter that is only for them. */
+export async function circlesWithNewThings(db: DatabasePort, viewer: PersonId, now: Date): Promise<CircleId[]> {
+  const found = await WITH_NEW_THINGS.ask(db, [viewer, now.toISOString()])
   return found.map(({ id }) => id)
 }
 

@@ -5,6 +5,7 @@ import { maySeeLetter } from '../../access/seeing-letters'
 import { maySeeMemory } from '../../access/seeing-memories'
 import { isMemoryOpenIn, isPostOpenIn, maySeePost } from '../../access/seeing-posts'
 import type { DatabasePort } from '../../integrations/ports'
+import { keptQuestion } from '../kept-question'
 import { named } from '../named'
 import { happened, happenedOn } from '../posts'
 import { isoTime } from '../time'
@@ -169,13 +170,9 @@ const SHARED = `
   select memory.id, circle_id from memory_circle at join memory on memory.id = at.memory_id
    where memory.id in (select id from page) and ${isKnownIn('at', 'memory', 'owner_id')}`
 
-/** The newest first, in one question to the database however many there are. */
-export async function readEntries(db: DatabasePort, wanted: Wanted): Promise<EntryRow[]> {
-  const { viewer, circleId, childId, order, show, now, after, days, count } = wanted
-  const [happenedOnDay, arrivedAt, id, upTo] = after ?? []
-  // Not every kind asks for the time, a child or what had arrived, and Postgres refuses a parameter that nothing mentions.
-  return db.query<EntryRow>(
-    `with clock as (select $3::timestamptz, $11::uuid, $5::timestamptz),
+/** Not every kind asks for the time, a child or what had arrived, and Postgres refuses a parameter that nothing mentions. */
+const entriesOf = (show: Shown) => `
+     with clock as (select $3::timestamptz, $11::uuid, $5::timestamptz),
      entry as (${SHOWN[show]}),
      sorted as (select *, case when $6 = 'happened' then happened_on else 0 end as first from entry),
      page as (
@@ -197,23 +194,44 @@ export async function readEntries(db: DatabasePort, wanted: Wanted): Promise<Ent
             ${isNewEntry('page', '$1')} as "isNew",
             json_build_array(page.first, ${EXACTLY}, page.id) as place
        from page join person sender on sender.id = page.from_id
-      order by page.first desc, page.arrived_at desc, page.id desc`,
-    [
-      viewer,
-      circleId,
-      now.toISOString(),
-      days[1],
-      upTo ?? null,
-      order,
-      happenedOnDay ?? null,
-      arrivedAt ?? null,
-      id ?? null,
-      count,
-      childId ?? null,
-      days[0],
-    ],
-  )
+      order by page.first desc, page.arrived_at desc, page.id desc`
+
+/** What everybody opens first, and the longest of them. The other kinds are asked for far less often. */
+export const TIMELINE = keptQuestion<EntryRow>(
+  'timeline_1',
+  // prettier-ignore
+  ['uuid', 'uuid', 'timestamptz', 'date', 'timestamptz', 'text', 'integer', 'timestamptz', 'uuid', 'bigint', 'uuid', 'date'],
+  entriesOf('everything'),
+)
+
+/** The newest first, in one question to the database however many there are. */
+export function readEntries(db: DatabasePort, wanted: Wanted): Promise<EntryRow[]> {
+  const { viewer, circleId, childId, order, show, now, after, days, count } = wanted
+  const [happenedOnDay, arrivedAt, id, upTo] = after ?? []
+  const params = [
+    viewer,
+    circleId,
+    now.toISOString(),
+    days[1],
+    upTo ?? null,
+    order,
+    happenedOnDay ?? null,
+    arrivedAt ?? null,
+    id ?? null,
+    count,
+    childId ?? null,
+    days[0],
+  ]
+  return show === 'everything' ? TIMELINE.ask(db, params) : db.query(entriesOf(show), params)
 }
+
+export const LAST_ARRIVED = keptQuestion<{ id: CircleId; at: string | null }>(
+  'last_arrived_1',
+  ['uuid', 'uuid[]', 'timestamptz', 'date', 'timestamptz'],
+  `with clock as (select $3::timestamptz, $4::date, $5::timestamptz)
+     select wanted.id, ${isoTime('newest.at')} as at from unnest($2::uuid[]) as wanted (id)
+      cross join lateral (select max(arrived_at) as at from (${everythingIn('wanted.id')}) entry) newest`,
+)
 
 /** When the newest came that this person can see on the timeline of each, exactly as `arrivedAt` of its first entry. */
 export async function lastArrivedIn(
@@ -222,11 +240,6 @@ export async function lastArrivedIn(
   circleIds: CircleId[],
   now: Date,
 ): Promise<Map<CircleId, string | null>> {
-  const found = await db.query<{ id: CircleId; at: string | null }>(
-    `with clock as (select $3::timestamptz, $4::date, $5::timestamptz)
-     select wanted.id, ${isoTime('newest.at')} as at from unnest($2::uuid[]) as wanted (id)
-      cross join lateral (select max(arrived_at) as at from (${everythingIn('wanted.id')}) entry) newest`,
-    [viewer, circleIds, now.toISOString(), null, null],
-  )
+  const found = await LAST_ARRIVED.ask(db, [viewer, circleIds, now.toISOString(), null, null])
   return new Map(found.map(({ id, at }) => [id, at]))
 }
