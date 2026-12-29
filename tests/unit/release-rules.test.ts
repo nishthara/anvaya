@@ -55,6 +55,7 @@ const EVERYTHING: Proven = {
   design: 'success',
   compatible: 'success',
   live: 'success',
+  playedIn: '',
   testingPlace: 'ready',
   isFirst: false,
   isLiveNeeded: false,
@@ -138,6 +139,12 @@ describe('how sure we are', () => {
     // Nobody knows whether there are keys, or there are and it never began.
     [{ live: 'skipped', testingPlace: 'unknown' }, 1],
     [{ live: 'skipped' }, 1],
+    // The same app was played in an earlier release. That is no excuse for one that was played now, and went wrong.
+    [{ live: 'skipped', playedIn: 'v0.1.0' }, 0],
+    [{ live: 'failure', playedIn: 'v0.1.0' }, 1],
+    [{ live: 'cancelled', playedIn: 'v0.1.0' }, 1],
+    [{ live: 'skipped', playedIn: 'v0.1.0', isLiveNeeded: true }, 1],
+    [{ live: 'skipped', playedIn: 'v0.1.0', testingPlace: 'unknown' }, 1],
     [{ testingPlace: 'unknown' }, 1],
     // Whatever GitHub may answer one day that we never heard of.
     [{ regression: '' }, 1],

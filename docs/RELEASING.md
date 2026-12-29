@@ -19,6 +19,8 @@ It works on what `main` was when you pressed. These must go well, or there is no
 - **Every test**, also in Postgres and in a browser. The browser plays grey, and nearly every page once more in the lamp. When the lamp goes online, there is no release unless it was played.
 - **What people have now goes on working.** No page that is open breaks, by the rules in [API.md](API.md#the-version). Nothing that families made is lost by new migrations. And the release that is live still works with the changed database.
 - **The live test**, when the keys of the testing place are saved. Without them it is left out, and the note says so. When nobody could look whether they are saved, there is no release. With the repository variable `LIVE_TEST` set to `required`, there is no release without it. Set that before families come. **Deploy** refuses such a release then anyway.
+  - **It counts for the app it was played with.** When nothing of that app changed since, for at most 7 days, it isn't played again, and the note says in which release it was. The front page, the guides, most tests and the scripts of a release may change: [a closed list](../scripts/release/of-the-app.js) says what exactly. For anything that isn't on it, and in any doubt, the live test is played.
+  - Such a release had no live test of its own. So with `LIVE_TEST` set to `required` it is played every time, and once families are here **Deploy** refuses a release without one.
 - **The design that goes online** is there and complete. See [which design goes online](#which-design-goes-online).
 - **Help for somebody who isn't well**, as soon as the app has screens. See [the film](#the-film).
 

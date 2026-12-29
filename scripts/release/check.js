@@ -16,7 +16,7 @@ import {
   settingsSince,
 } from './history.js'
 import { noteOf } from './note.js'
-import { scoreOf, whatFailed } from './score.js'
+import { beforeIn, isPlayedBefore, scoreOf, whatFailed } from './score.js'
 
 /** Puts together what every check said. Ends red when something failed that must go well, and then nothing is released. */
 const [last, version, commit] = [setting('LAST') || null, setting('VERSION'), setting('COMMIT')]
@@ -50,6 +50,7 @@ const proven = {
   design: setting('DESIGN'),
   compatible: setting('COMPATIBLE'),
   live: setting('LIVE'),
+  playedIn: setting('PLAYED_IN'),
   testingPlace: howIsTheTestingPlace(),
   isFirst: last === null,
   isLiveNeeded: setting('LIVE_TEST') === 'required',
@@ -97,7 +98,7 @@ const note = noteOf({
       said: last === null ? 'It is the first release' : `Compared with ${last}`,
       link: run,
     },
-    { what: 'Live test on the testing place', result: proven.live, said: aboutLive(), link: run },
+    { what: 'Live test on the testing place', ...aboutLive() },
     { what: 'Help for somebody who isn’t well', result: film.help, said: HELP[film.help] ?? '', link: run },
     { what: 'A film of the app', ...aboutFilm(), link: run },
     {
@@ -133,6 +134,12 @@ function howIsTheTestingPlace() {
 }
 
 function aboutLive() {
+  if (!isPlayedBefore(proven)) return { result: proven.live, said: howLive(), link: run }
+  const there = `${repository}/actions/runs/${setting('PLAYED_RUN')}`
+  return { result: 'before', said: beforeIn(proven.playedIn), link: there }
+}
+
+function howLive() {
   if (proven.testingPlace === 'unknown') return 'Nobody could look whether the testing place has its keys'
   if (proven.live !== 'skipped') return counted('JOURNEYS', 'journeys')
   return proven.testingPlace === 'ready'
