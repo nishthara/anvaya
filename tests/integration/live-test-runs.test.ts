@@ -1,5 +1,6 @@
 import { spawn } from 'node:child_process'
 import { readFile } from 'node:fs/promises'
+import { isIPv4 } from 'node:net'
 import { join } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { PGlite } from '@electric-sql/pglite'
@@ -20,12 +21,23 @@ const bringNear = bringsNear()
 describe('a live test', () => {
   let place: APlace
   let near: Record<string, string>
+  let forLater: string
   const running = new Set<ReturnType<typeof spawn>>()
 
   beforeAll(async () => {
     place = await open(new PGlite())
     near = await bringNear(place)
-    expect((await place.run(['testing', 'set-up'])).code).toBe(0)
+    const env = { PATH, HOME, GITHUB_RUN_ID: 'one', ...place.settings, ...near }
+    forLater = join(await newFolder(), 'env')
+    // As the workflow does it. Only ordinary addresses do there.
+    place.supabase.counts = (address) => (address.startsWith('2001:db8:') ? 'us' : address)
+    const setUp = spawn(process.execPath, ['api/run-place.js', 'testing', 'set-up'], {
+      cwd: ROOT,
+      env: { ...env, GITHUB_ENV: forLater },
+    })
+    running.add(setUp)
+    expect(await new Promise((resolve) => setUp.once('close', resolve))).toBe(0)
+    running.delete(setUp)
   }, SLOW)
   afterAll(() => {
     for (const child of running) child.kill('SIGKILL')
@@ -50,8 +62,18 @@ describe('a live test', () => {
   it(
     'goes through a journey on real services, and says little',
     async () => {
-      const { ended, said } = live('Files of every kind')
+      const from = new Set<string>()
+      place.supabase.counts = (address) => {
+        from.add(address)
+        return address
+      }
+      const [name = '', value = ''] = (await readFile(forLater, 'utf8')).trim().split('=')
+      expect([name, value]).toEqual(['JOURNEYS_FROM', 'ipv4'])
+      const { ended, said } = live('Files of every kind', { [name]: value })
       expect(await ended, said()).toBe(0)
+      expect(from.size).toBeGreaterThan(1)
+      for (const address of from) expect(isIPv4(address)).toBe(true)
+      place.supabase.counts = 'each'
       expect(said()).toMatch(/Files of every kind/)
       expect(said()).toMatch(/1 went well, 0 did not/)
       // What the database waited for meanwhile, and the backend's own connections to it.
