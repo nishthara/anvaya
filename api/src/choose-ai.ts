@@ -97,7 +97,7 @@ export function chooseAi(settings: Settings, send: typeof fetch = fetch, rehears
 }
 
 const pagesAreOff = () => Promise.reject(new AiFailed('PagesAreOff', { charged: false, next: 'give_up' }))
-const PAGES_OFF: PagesPort = { startReading: pagesAreOff, fetchReading: pagesAreOff }
+const PAGES_OFF: PagesPort = { isOff: true, startReading: pagesAreOff, fetchReading: pagesAreOff }
 
 /** Whoever does it, rehearsal too. TypeScript already asks for proof, but a cast gets past TypeScript. */
 function onlyWithConsent(port: CloneVoicePort): CloneVoicePort {

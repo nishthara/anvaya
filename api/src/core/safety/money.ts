@@ -41,11 +41,15 @@ export function createSafetyMoney(db: DatabasePort, limits: SafetyLimits) {
     if (taken.length === 0) throw new NoMoneyForSafety()
   }
 
+  /** Holds their share first, like `take`, so two at the same moment can't wait for each other. */
   const correct = (person: string | null, paise: number) =>
     db.query(
-      `update safety_spending set paise = greatest(0, paise + $2::int)
-        where day = ${TODAY} and person_id = any($1::uuid[])`,
-      [[person, EVERYBODY].filter((one) => one !== null), paise],
+      `with held as (
+         select day, person_id from safety_spending
+          where day = ${TODAY} and person_id = any($1::uuid[]) order by person_id = $3::uuid for update)
+       update safety_spending as spent set paise = greatest(0, spent.paise + $2::int)
+         from held where spent.day = held.day and spent.person_id = held.person_id`,
+      [[person, EVERYBODY].filter((one) => one !== null), paise, EVERYBODY],
     )
 
   return {

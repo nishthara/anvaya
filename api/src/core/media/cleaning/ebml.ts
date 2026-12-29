@@ -1,4 +1,4 @@
-import { bytesOf, joined, Unclean } from './bytes'
+import { bytesOf, joined, numberAt, Unclean } from './bytes'
 import type { Bytes } from './bytes'
 
 /** WebM files are elements, some with more elements inside. */
@@ -10,40 +10,43 @@ export interface Element {
   header: Bytes
 }
 
-/** Reads a stream a little at a time, and always knows how far it has come. */
+/** A piece of the clean copy, or null when the next piece of the file is needed first. */
+export type Step = Bytes | null
+/** Waits for nothing by itself, because a recording has many thousands of parts, and each wait costs time. */
+export type Steps<Found = void> = Generator<Step, Found, undefined>
+
+/** Reads a file a little at a time, and always knows how far it has come. */
 export interface Source {
   at: () => number
   /** Only for a little, because it is kept in memory. */
-  take: (count: number) => Promise<Bytes>
+  take: (count: number) => Steps<Bytes>
   /** Hands over that many bytes as they arrive. */
-  pass: (count: number) => AsyncGenerator<Bytes>
+  pass: (count: number) => Steps
   /** Lets that many bytes go by. */
-  skip: (count: number) => Promise<void>
-  close: () => Promise<void>
+  skip: (count: number) => Steps
+  /** What has come of the file, and wasn't taken yet. */
+  held: () => Bytes
+  /** The next piece of the file, after a step said that it needs one. */
+  add: (piece: Bytes) => void
 }
 
 /** As much as one page of an Ogg. */
 const MOST_TAKEN = 0xffff
 
-export function sourceOf(stream: ReadableStream<Bytes>): Source {
-  const reader = stream.getReader()
+export function createSource(): Source {
   let [at, held]: [number, Bytes] = [0, new Uint8Array()]
 
-  async function next(most: number): Promise<Bytes> {
-    while (held.length === 0) {
-      const { done, value } = await reader.read()
-      if (done) throw new Unclean()
-      held = value
-    }
+  function* next(most: number): Steps<Bytes> {
+    while (held.length === 0) yield null
     const piece = held.subarray(0, most)
     held = held.subarray(piece.length)
     at += piece.length
     return piece
   }
 
-  async function* pass(count: number): AsyncGenerator<Bytes> {
+  function* pass(count: number): Steps {
     for (let left = count; left > 0;) {
-      const piece = await next(left)
+      const piece = yield* next(left)
       left -= piece.length
       yield piece
     }
@@ -51,40 +54,65 @@ export function sourceOf(stream: ReadableStream<Bytes>): Source {
 
   return {
     at: () => at,
+    held: () => held,
     pass,
-    async skip(count) {
-      for (let left = count; left > 0;) left -= (await next(left)).length
+    *skip(count) {
+      for (let left = count; left > 0;) left -= (yield* next(left)).length
     },
-    close: () => reader.cancel(),
-    async take(count) {
+    add(piece) {
+      held = piece
+    },
+    *take(count) {
       if (count > MOST_TAKEN) throw new Unclean()
       const pieces: Bytes[] = []
-      for await (const piece of pass(count)) pieces.push(piece)
+      for (let left = count; left > 0;) {
+        const piece = yield* next(left)
+        left -= piece.length
+        pieces.push(piece)
+      }
       return pieces.length === 1 && pieces[0] ? pieces[0] : joined(pieces)
     },
   }
 }
 
 /** The zeros a number begins with say how many bytes it has. */
-const widthOf = (first: number) => Math.clz32(first) - 23
+const widthOf = (first = 0) => Math.clz32(first) - 23
+const [MOST_ID, MOST_SIZE] = [4, 8]
 
-export async function readElement(source: Source): Promise<Element> {
-  const [idStart, idWidth] = await firstByte(source)
-  if (idWidth > 4) throw new Unclean()
-  const id = joined([idStart, await source.take(idWidth - 1)])
-  const [sizeStart, sizeWidth] = await firstByte(source)
-  if (sizeWidth > 8) throw new Unclean()
-  const size = joined([sizeStart, await source.take(sizeWidth - 1)])
-
-  const digits = [(size[0] ?? 0) & (0xff >> sizeWidth), ...size.subarray(1)]
-  const isUnknown = digits.every((digit, i) => digit === (i === 0 ? 0xff >> sizeWidth : 0xff))
-  const asNumber = (all: Iterable<number>) => [...all].reduce((sum, digit) => sum * 256 + digit, 0)
-  return { id: asNumber(id), size: isUnknown ? null : asNumber(digits), header: joined([id, size]) }
+export function* readElement(source: Source): Steps<Element> {
+  // Nearly always all of it is here already, and then there is nothing to put together.
+  if (source.held().length >= MOST_ID + MOST_SIZE) {
+    const element = elementIn(source.held())
+    yield* source.skip(element.header.length)
+    return element
+  }
+  const id = yield* wholeNumber(source, MOST_ID)
+  return elementIn(joined([id, yield* wholeNumber(source, MOST_SIZE)]))
 }
 
-async function firstByte(source: Source): Promise<[Bytes, number]> {
-  const byte = await source.take(1)
-  return [byte, widthOf(byte[0] ?? 0)]
+function* wholeNumber(source: Source, most: number): Steps<Bytes> {
+  const first = yield* source.take(1)
+  const width = widthOf(first[0])
+  if (width > most) throw new Unclean()
+  return joined([first, yield* source.take(width - 1)])
+}
+
+function elementIn(bytes: Bytes): Element {
+  const idWidth = widthOf(bytes[0])
+  if (idWidth > MOST_ID) throw new Unclean()
+  const sizeWidth = widthOf(bytes[idWidth])
+  if (sizeWidth > MOST_SIZE) throw new Unclean()
+  const end = idWidth + sizeWidth
+  // All ones behind the zeros.
+  const unknown = 0xff >> sizeWidth
+  let size = (bytes[idWidth] ?? 0) & unknown
+  let isUnknown = size === unknown
+  for (let i = idWidth + 1; i < end; i += 1) {
+    const digit = bytes[i] ?? 0
+    size = size * 256 + digit
+    isUnknown &&= digit === 0xff
+  }
+  return { id: numberAt(bytes, 0, idWidth), size: isUnknown ? null : size, header: bytes.subarray(0, end) }
 }
 
 /** The header of an element that players skip, for one that takes up this many bytes altogether. */

@@ -3,6 +3,7 @@ import { signedWith } from '../../access/secret-token'
 import { AiFailed, STILL_LISTENING } from '../../integrations/ports'
 import type { CopiesPort, DatabasePort, FilesPort, Part, SafetyPort, TemporaryPicture } from '../../integrations/ports'
 import { patient } from '../../patient'
+import { kindOf, PlainError } from '../plain-error'
 import { createClosedFiles } from './closed-files'
 import { createLengths } from './lengths'
 import type { MostSeconds } from './lengths'
@@ -21,6 +22,7 @@ export interface LookingNeeds extends SafetyLimits, MostSeconds {
   safety: SafetyPort
   copies: CopiesPort
   linkSecret: string
+  report: (error: unknown) => void
   /**
    * What AI writes down of a turn anyway, because its author said yes to that. `text` is null while it is still coming.
    * Null when nobody writes it down, so that we have to listen ourselves.
@@ -64,14 +66,25 @@ export function createLooking(needs: LookingNeeds) {
   const most = longestMinutes(needs, prices)
   const lengths = createLengths(needs, most)
 
-  const lookAt = (payer: string | null, part: Part) =>
-    money.pay(
-      payer,
-      part.kind === 'words'
-        ? { paise: prices.lookAtWords, isForWords: true }
-        : { paise: prices.lookAtPicture, isForWords: false },
-      async () => verdictOf(await safety.look(part), payer === FOR_REPORTED),
-    )
+  /** Nobody knows what a look costs before it was done. So our guess is set aside, and corrected afterwards. */
+  async function lookAt(payer: string | null, part: Part): Promise<Verdict> {
+    const isForWords = part.kind === 'words'
+    const paise = isForWords ? prices.lookAtWords : prices.lookAtPicture
+    let cost = paise
+    try {
+      const look = () => safety.look(part, (paid) => (cost = paid))
+      return verdictOf(await money.pay(payer, { paise, isForWords }, look), payer === FOR_REPORTED)
+    } finally {
+      if (cost !== paise) await noteCost(payer, cost - paise)
+    }
+  }
+
+  /** When that fails, our guess stays. The answer is kept all the same, or it would be paid for twice. */
+  async function noteCost(payer: string | null, more: number): Promise<void> {
+    await money.correct(payer, more).catch((error: unknown) => {
+      needs.report(new PlainError(`What a look cost was not noted: ${kindOf(error)}`))
+    })
+  }
 
   /** Keeps it, so that its copies are found. */
   async function printOf({ path, kind, bytes }: SharedFile): Promise<string> {

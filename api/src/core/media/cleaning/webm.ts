@@ -2,7 +2,7 @@ import { bytesOf, joined, numberAt, textAt, Unclean, zerosFor } from './bytes'
 import type { Bytes, Heard } from './bytes'
 import { isKnownCodec, neededBy } from './codecs'
 import { readElement, voidHeader } from './ebml'
-import type { Element, Source } from './ebml'
+import type { Element, Source, Step, Steps } from './ebml'
 import { opusMs } from './opus'
 import { FILE } from './webm-rules'
 import type { Rule, Rules } from './webm-rules'
@@ -43,12 +43,12 @@ const SHORT_NUMBER = 0x80
  * still leads to the right places. Throws, perhaps near the end, when something isn't as it should be. A film has
  * pictures. A voice has only sound, and `heard` gets how long it lasts.
  */
-export async function* cleanWebm(source: Source, size: number, heard: Heard, isVoice: boolean): AsyncGenerator<Bytes> {
+export function* cleanWebm(source: Source, size: number, heard: Heard, isVoice: boolean): Steps {
   const parents: Parent[] = [{ rules: FILE, end: size, unsized: false }]
   const found: Found = { elements: 0, blocks: 0, pictures: 0, sounds: 0, untyped: 0, codec: '', codecs: 0 }
 
   while (source.at() < size) {
-    const element = await readElement(source)
+    const element = yield* readElement(source)
     const parent = parentOf(parents, element, source.at() - element.header.length)
     const rule = parent.rules[element.id]
     count(found, element, rule)
@@ -57,7 +57,7 @@ export async function* cleanWebm(source: Source, size: number, heard: Heard, isV
       yield element.header
     } else {
       if (endOf(source, element, parent) === null) throw new Unclean()
-      if (isAboutTrack(rule)) yield await aboutTrack(source, element, rule, found)
+      if (isAboutTrack(rule)) yield yield* aboutTrack(source, element, rule, found)
       else if (rule === 'block' && isVoice) yield* block(source, element, found, heard)
       else yield* content(source, element, rule)
     }
@@ -111,9 +111,9 @@ function parentOf(parents: Parent[], { id }: Element, at: number): Parent {
   }
 }
 
-async function aboutTrack(source: Source, element: Element, rule: AboutTrack, found: Found): Promise<Bytes> {
+function* aboutTrack(source: Source, element: Element, rule: AboutTrack, found: Found): Steps<Bytes> {
   const { header } = element
-  const said = await source.take(element.size ?? 0)
+  const said = yield* source.take(element.size ?? 0)
   if (rule === 'private') return settings(element, said, neededBy(found.codec, said))
   if (rule === 'codec') {
     found.codec = textAt(said, 0, said.length)
@@ -146,9 +146,9 @@ const isPlain = (start: Bytes) =>
   (numberAt(start, 0, 1) & SHORT_NUMBER) !== 0 && (numberAt(start, BLOCK_HEADER - 1, 1) & SEVERAL_FRAMES) === 0
 
 /** Counts how long a voice lasts, by what a decoder goes by and not by what the file says. */
-async function* block(source: Source, { header, size }: Element, found: Found, heard: Heard): AsyncGenerator<Bytes> {
+function* block(source: Source, { header, size }: Element, found: Found, heard: Heard): Steps {
   const length = size ?? 0
-  const start = await source.take(Math.min(length, BLOCK_START))
+  const start = yield* source.take(Math.min(length, BLOCK_START))
   // More frames in one block, or another kind of sound: it can't be counted this way.
   if (!isOneSound(found) || found.codec !== 'A_OPUS' || !isPlain(start)) heard.ms = null
   else if (heard.ms !== null) heard.ms += opusMs(start.subarray(BLOCK_HEADER))
@@ -157,11 +157,7 @@ async function* block(source: Source, { header, size }: Element, found: Found, h
   yield* source.pass(length - start.length)
 }
 
-async function* content(
-  source: Source,
-  { header, size }: Element,
-  rule: 'keep' | 'blank' | 'block' | undefined,
-): AsyncGenerator<Bytes> {
+function* content(source: Source, { header, size }: Element, rule: 'keep' | 'blank' | 'block' | undefined): Steps {
   const length = size ?? 0
   if (rule === 'keep' || rule === 'block') {
     yield header
@@ -171,13 +167,17 @@ async function* content(
   const hidden = rule === 'blank' ? { header, left: length } : voidHeader(header.length + length, header.length)
   yield hidden.header
   yield* zerosFor(hidden.left)
-  await source.skip(length)
+  yield* source.skip(length)
 }
 
-/** Puts small pieces together, because a film has many thousands of them. */
-export async function* packed(pieces: AsyncGenerator<Bytes>): AsyncGenerator<Bytes> {
+/** Puts small pieces together, because a film has many thousands of them. `more` brings the next piece of the file. */
+export async function* packed(steps: Iterable<Step>, more: () => Promise<void>): AsyncGenerator<Bytes, undefined> {
   let [box, used] = [new Uint8Array(PIECE), 0]
-  for await (const piece of pieces) {
+  for (const piece of steps) {
+    if (piece === null) {
+      await more()
+      continue
+    }
     if (used + piece.length > PIECE) {
       yield box.subarray(0, used)
       ;[box, used] = [new Uint8Array(PIECE), 0]

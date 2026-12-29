@@ -56,11 +56,11 @@
     "EMAIL": "off",
     "AI": "sarvam",
     "AI_PAGES": "off",
-    // Low while nobody but us is here. docs/GOING_LIVE.md says what to go back to before families come.
-    "DAILY_LIMIT_INR": "10",
+    // In rupees, for everybody together. This and the next one are never more than 100.
+    "DAILY_LIMIT_INR": "75",
     // For looking at what is shared before others see it. SAFETY follows AI, and can't be off.
-    "SAFETY_DAILY_LIMIT_INR": "5",
-    "SAFETY_PERSON_DAILY_INR": "2",
+    "SAFETY_DAILY_LIMIT_INR": "25",
+    "SAFETY_PERSON_DAILY_INR": "5",
     // Before others see what was private, or is for a child.
     "SHARE_WAIT_MINUTES": "10",
     "ASK_AGAIN_SECONDS": "5",
@@ -69,20 +69,20 @@
     // How long a post, letter, question or reply may be, and a story told as an answer.
     "MESSAGE_MOST_SECONDS": "60",
     "STORY_MOST_SECONDS": "300",
-    "DAILY_SHARE_INR": "5",
-    "HELPER_DAILY_MAX": "40",
+    "DAILY_SHARE_INR": "10",
+    "HELPER_DAILY_MAX": "20",
     "LINKS_DAILY_MAX": "10",
     "CIRCLE_PEOPLE_MAX": "15",
     "CIRCLE_CORE_MAX": "5",
     "CIRCLES_PER_PERSON_MAX": "30",
-    "NEW_ACCOUNTS_DAILY_MAX": "6",
-    "NEW_ACCOUNTS_NETWORK_MAX": "10",
+    "NEW_ACCOUNTS_DAILY_MAX": "200",
+    "NEW_ACCOUNTS_NETWORK_MAX": "30",
     "MEDIA_PICTURE_MAX_MB": "10",
     "MEDIA_VOICE_MAX_MB": "50",
     "MEDIA_VIDEO_MAX_MB": "50",
     "MEDIA_DAILY_FILES_MAX": "100",
     "MEDIA_DAILY_CLIPS_MAX": "100",
-    "MEDIA_DAILY_MB_MAX": "500",
+    "MEDIA_DAILY_MB_MAX": "200",
     "MEDIA_TOTAL_MB_MAX": "2048",
   },
 }
