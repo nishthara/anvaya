@@ -147,7 +147,7 @@ export function NotToThem({ state: { reader, answering, notAnswered }, isThem }:
 
 /** Somebody who took a place that was kept. Their letter waits for the answer, before it goes and afterwards. */
 export function WhoIsIt({ state, isThem }: AsksProps) {
-  const [{ words: copy, langs }] = useLanguage()
+  const [{ words: copy, langs, tag }] = useLanguage()
   const { reader, answering, notAnswered } = state
   if (reader?.may !== 'ask') return null
   const { name } = reader
@@ -156,7 +156,9 @@ export function WhoIsIt({ state, isThem }: AsksProps) {
     <section className="card outlined" lang={langs.toOne.waits}>
       <p>{copy.toOne.waits({ name })}</p>
       <p className="small soft">{text({ name })}</p>
-      <p role="alert">{notAnswered && copy.toOne.notAnswered}</p>
+      <p role="alert" lang={langs.toOne.notAnswered ?? tag}>
+        {notAnswered && copy.toOne.notAnswered}
+      </p>
       <button className="big" disabled={answering} onClick={() => void isThem(true)} data-step="post.is-them">
         {yes({ name })}
       </button>

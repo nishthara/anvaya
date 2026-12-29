@@ -12,6 +12,7 @@ import { OutOfCircle } from '../../web-grey/src/parts/out-of-circle'
 import { ParentRequestsOf } from '../../web-grey/src/parts/parent-requests'
 import { SomebodyNew } from '../../web-grey/src/parts/somebody-new'
 import { SomebodysTag } from '../../web-grey/src/parts/somebodys-tag'
+import { NotToThem, WhoIsIt } from '../../web-grey/src/parts/to-whom'
 import { BlockingScreen } from '../../web-grey/src/screens/blocking'
 import { ReportsScreen } from '../../web-grey/src/screens/reports'
 import { TakenOutScreen } from '../../web-grey/src/screens/taken-out'
@@ -191,6 +192,28 @@ it.each<[string, () => string[]]>([
           as({ id: 't1', page: { me: { id: 'p1' }, members: [{ id: 'p1', role: 'core' }], circleId, circleName } }),
         ),
       ),
+  ],
+  [
+    'whom to write to about a hidden story',
+    () => {
+      const members = [
+        { id: 'p1', role: 'member', joined: true, name: 'Suresh' },
+        { id: 'p2', role: 'core', joined: true, name: 'Meera' },
+      ]
+      return [
+        shown(StoryIsHidden, as({ id: 't1', page: { me: { id: 'p1' }, members, circleId, circleName: 'Raman' } })),
+      ]
+    },
+  ],
+  [
+    'whether it is really them, when that could not be saved',
+    () => [
+      shown(WhoIsIt, as({ state: { reader: { name: 'Suresh', may: 'ask' }, answering: false, notAnswered: true } })),
+      shown(
+        NotToThem,
+        as({ state: { reader: { name: 'Suresh', may: 'no', wasNoHere: true }, answering: false, notAnswered: true } }),
+      ),
+    ],
   ],
   [
     'the pages of what they took out, reported and blocked',
