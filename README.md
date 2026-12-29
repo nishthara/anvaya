@@ -1,15 +1,15 @@
-<h1><img src="docs/images/poster.svg" alt="Anvaya. One story, four versions. Not ready yet. Call home anyway." width="100%"></h1>
+<h1><a href="https://anvaya.dabll.ing"><img src="docs/images/home.jpg" alt="Anvaya. Unconditional love. One interaction away. A family of shadow puppets laughs under a big moon." width="100%"></a></h1>
 
 <p align="center">
-  <img src="docs/images/label-ready.svg" alt="Ready: nope" height="28">
-  <img src="docs/images/label-screens.svg" alt="Screens: 0" height="28">
   <img src="docs/images/label-tests.svg" alt="Tests: over 2,000" height="28">
   <img src="docs/images/label-versions.svg" alt="Versions of the story: at least 4" height="28">
 </p>
 
-<p align="center">🎬 <b><a href="https://anvaya.dabll.ing">Watch the teaser</a></b>. One minute. Bring a laddoo.</p>
+<p align="center">🪔 <b><a href="https://anvaya.dabll.ing">It's live: anvaya.dabll.ing</a></b><br>🎬 <b><a href="https://anvaya.dabll.ing/#film">Watch the film</a></b>. Two minutes. Bring a laddoo.</p>
 
-**It's Christmas. Call home.** Have the cake. Let someone tell you that story for the ninth time, and this time, listen to the end.
+**Unconditional love. One interaction away.** You ask somebody you love for a story. They tap one big button and talk: no account, no password. You hear it in their own voice, and with their yes to AI you read it in your language too.
+
+**It's nearly the new year. Call home.** Have the cake. Let someone tell you that story for the ninth time, and this time, listen to the end.
 
 🎬 Appa has a story. He's told it nine times.<br>
 🙄 Aai was there. That isn't what happened.<br>
@@ -37,11 +37,17 @@ So go and ask. Ask your grandparents. Ask the uncle who gets it wrong and the au
 
 </details>
 
-### In families near you, this new year.
+## Try it in three minutes
 
-<br>
+You play both parts: Arjun, who asks, and Appa, his dad, who has been waiting for somebody to ask. You need a microphone, and Chrome or Safari. Please use made-up names and stories.
 
-<img src="docs/images/cooking-now.svg" alt="Cooking now, specially for the new year. Santa stirs a big pot under the northern lights while elves add the ingredients." width="100%">
+1. **Be Arjun.** [Open an account](https://anvaya.dabll.ing/sign-up), and start a circle. A circle is a family. Call it Raman family.
+2. **Add Appa.** Tap **Ask**. His name is Raman, and you call him Appa. Choose the language that you'll speak as him, such as Tamil or Hindi. That's where the fun is.
+3. **Ask.** Tap **Write it**: "What did you do when my first tooth fell out?" Send it, then share the link and copy it.
+4. **Be Appa.** Open the link in a new tab. Tap the big button to see the question. Tap it again, allow the microphone, and talk for ten seconds. Clear your throat first, he always does. Tap once more to stop. Say yes to AI, and send it.
+5. **Be Arjun again.** Back in the first tab, tap **Back home**, then **Listen now**. Every recording is checked before anybody hears it, and the words can take a few minutes. Appa has kept you waiting longer than that.
+
+A link works once. For a second go, add an uncle.
 
 ## The cast
 
@@ -58,9 +64,28 @@ So go and ask. Ask your grandparents. Ask the uncle who gets it wrong and the au
   <img src="docs/images/cast-secret.svg" alt="Name withheld. You'll see" width="150">
 </p>
 
-**Voices by [Sarvam AI](https://www.sarvam.ai).** Anvaya is powered by Sarvam AI, which understands Appa. We're still working on the rest of the family.
+React's portrait was painted before the premiere. She's out of make-up now.
 
-**Coming soon:** faces, voices, a door to knock on, and one thing we aren't telling anybody. Not even you. Especially not the bear.
+## What Sarvam does
+
+Anvaya is powered by [Sarvam AI](https://www.sarvam.ai), which understands Appa. We're still working on the rest of the family.
+
+| In the family                                                     | With Sarvam                                           |
+| ----------------------------------------------------------------- | ----------------------------------------------------- |
+| Writes down what Appa says, in his own language                   | Saaras v4                                             |
+| Tells you what he said, in yours                                  | Sarvam-105B                                           |
+| Puts a letter into your language                                  | Sarvam Translate                                      |
+| Reads a question or a reply aloud                                 | Bulbul v4 Flash                                       |
+| Tells the old tales in Grandma's voice, once she has lent it      | Voice cloning                                         |
+| Checks words and pictures before others see them                  | Prism and Clef                                        |
+| Turns a story into a puppet show, and helps when you ask by voice | Sarvam-105B                                           |
+| Reads Grandpa's handwriting                                       | Document AI: built, but switched off on the live site |
+
+The recording always stays the original. AI only ever adds to it.
+
+**Still cooking:** the puppet shows are an early version, the app itself speaks only English and Tamil so far, and Grandpa's handwriting is still winning.
+
+**The long story:** [Five things AI taught us about family](https://nishthara.hashnode.dev/five-things-ai-taught-us-about-family). It leads to the others.
 
 ## Behind the scenes
 
@@ -73,7 +98,14 @@ npm install
 npm test
 ```
 
-There's only the teaser to look at so far. The tests are having a lovely time.
+To see it, open two terminals:
+
+```sh
+npm run dev:api              # the backend, with its database in .data
+npm run dev -w web-lamp      # the app: http://localhost:5173/sign-up
+```
+
+Invitations and password resets are printed in the first one. Delete `.data` to start again. The tests are having a lovely time. [The rest is in docs](docs/README.md).
 
 ---
 
