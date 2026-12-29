@@ -72,19 +72,32 @@ it('is called just Anvaya, because a tab cuts off anything longer', async () => 
   expect(page).toContain('<meta property="og:title" content="Anvaya" />')
 })
 
+const words = (html = '') => html.replaceAll(/<[^>]+>/g, '').replaceAll(/\s+/g, ' ')
+
 it('sells Anvaya from the first words to the last, also where a link to it is shared', async () => {
   const page = await readFile(`${TEASER}index.html`, 'utf8')
   const sections = [...page.matchAll(/<section class="([^" ]*)/g)].map(([, name]) => name)
   expect(sections).toEqual(['film', 'steps-part', 'more', 'safe', 'sarvam', 'last', 'demos'])
 
-  const words = (html = '') => html.replaceAll(/<[^>]+>/g, '').replaceAll(/\s+/g, ' ')
   const hero = 'Unconditional love. One interaction away.'
   expect(words(/<h1>[\s\S]*?<\/h1>/.exec(page)?.[0])).toBe(hero)
   const shared = [...page.matchAll(/(?:name|property)="(?:og:)?description"\s+content="([^"]*)"/g)].map(
     ([, text]) => text,
   )
   expect(shared).toEqual([expect.stringContaining(hero), expect.stringContaining(hero)])
-  expect(page.match(/href="\/sign-up"/g)).toHaveLength(2)
+})
+
+it('says where to sign up and where to sign in, and what the big button does', async () => {
+  const page = await readFile(`${TEASER}index.html`, 'utf8')
+  const top = /<nav[\s\S]*?<\/nav>/.exec(page)?.[0] ?? ''
+  const links = [...top.matchAll(/<a href="([^"]*)">([^<]*)<\/a>/g)].map(([, to, says]) => [to, says])
+  expect(links).toEqual([
+    ['/circles', 'Sign in'],
+    ['/sign-up', 'Sign up'],
+  ])
+  const big = page.match(/<a class="big" href="\/sign-up"[^>]*>Ask them for a story<\/a>/g)
+  expect(big).toHaveLength(2)
+  expect(words(page).split('Asking needs a free account. Their first answer doesn’t.')).toHaveLength(3)
 })
 
 it('has its film in the page, and leads to it on GitHub without JavaScript', async () => {

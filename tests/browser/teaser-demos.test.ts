@@ -142,7 +142,7 @@ it.each([
 type Phone = Awaited<ReturnType<typeof browser.newPhone>>
 
 /** The page from its beginning. GitHub answers with `films`, one after the other, once each may. */
-async function arrives(width: number, height: number, films: number[] = [], mayAnswer = Promise.resolve()) {
+async function arrives(width: number, height: number, films: number[] = [], mayAnswer = Promise.resolve(), hash = '') {
   const phone = await browser.newPhone()
   const elsewhere: string[] = []
   await phone.ask('Emulation.setDeviceMetricsOverride', { width, height, deviceScaleFactor: 1, mobile: width < 700 })
@@ -164,7 +164,7 @@ async function arrives(width: number, height: number, films: number[] = [], mayA
     )
   })
   const { port } = await running.url
-  await phone.ask('Page.navigate', { url: `http://localhost:${port}/` })
+  await phone.ask('Page.navigate', { url: `http://localhost:${port}/${hash}` })
   await vi.waitFor(async () => {
     expect(await isPressed(phone)).toBe('false')
   }, 20_000)
@@ -175,6 +175,16 @@ const isPressed = (phone: Phone) =>
   inPage(phone, () => document.querySelector('#hear:not([hidden])')?.getAttribute('aria-pressed'))
 const taps = (phone: Phone, on = '#hear') =>
   phone.ask('Runtime.evaluate', { expression: `document.querySelector('${on}').click()`, userGesture: true })
+/** `inSight`: all of the place where the film plays is on the screen. */
+const filmIs = (phone: Phone) =>
+  inPage(phone, () => {
+    const film = document.querySelector<HTMLVideoElement>('#film-player')
+    const place = document.querySelector('.film-screen')?.getBoundingClientRect()
+    return {
+      started: film !== null && (!film.paused || film.ended),
+      inSight: place !== undefined && place.top >= 0 && place.bottom <= innerHeight,
+    }
+  })
 const says = (phone: Phone) => inPage(phone, () => document.querySelector('#film-says')?.textContent)
 
 it('lets you hear Dad after a tap, until he is done or you tap again, and asks nobody else for anything', async () => {
@@ -220,6 +230,29 @@ it('fetches the film after the tap, says that it loads, and plays it with sound,
     expect(await seen()).toEqual({ controls: true, muted: false, plays: true, subtitles: 39 })
   }, 20_000)
   expect([elsewhere, await says(phone)]).toEqual([[LONG_FILM], ''])
+  await phone.close()
+})
+
+it('starts the film from the button at the top, and only once', async () => {
+  const { phone, elsewhere } = await arrives(390, 844, [200])
+  await taps(phone, 'header a[href="#film"]')
+  await vi.waitFor(async () => {
+    expect(await filmIs(phone)).toEqual({ started: true, inSight: true })
+  }, 20_000)
+  await taps(phone, 'header a[href="#film"]')
+  expect(await filmIs(phone)).toEqual({ started: true, inSight: true })
+  expect(elsewhere).toEqual([LONG_FILM])
+  await phone.close()
+})
+
+it('goes to the film for whoever has its address, and doesn’t start it', async () => {
+  const { phone, elsewhere } = await arrives(390, 844, [200], undefined, '#film')
+  await vi.waitFor(async () => {
+    expect(await filmIs(phone)).toEqual({ started: false, inSight: true })
+  }, 20_000)
+  await new Promise((resolve) => setTimeout(resolve, 1000))
+  expect(await filmIs(phone)).toEqual({ started: false, inSight: true })
+  expect(elsewhere).toEqual([])
   await phone.close()
 })
 
