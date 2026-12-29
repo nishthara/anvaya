@@ -8,6 +8,7 @@ import { Loading } from '../../components/states/Loading'
 import { TryAgain } from '../../components/states/TryAgain'
 import { EmptyCircles } from '../../components/states/EmptyCircles'
 import { call } from '../../api/index'
+import { CirclesIcon } from '../../components/ui/icons'
 import { en } from '../../copy/en'
 
 interface CirclesScreenProps {
@@ -201,7 +202,14 @@ export function CirclesScreen({ navigate, reload: _reload }: CirclesScreenProps)
     <>
       <PageFrame>
         <div className="screen page-with-bar">
-          <h2 className="screen-heading">{en.circles.heading}</h2>
+          <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
+            <span style={{ color: 'var(--soft-ink)' }}>
+              <CirclesIcon size={28} />
+            </span>
+            <h2 className="screen-heading" style={{ margin: 0 }}>
+              {en.circles.heading}
+            </h2>
+          </div>
           <Field id="circles-search" label="" value={search} onChange={setSearch} placeholder={en.circles.search} />
           <p className="screen-info" style={{ fontSize: '0.85rem' }}>
             {en.circles.pinHint}

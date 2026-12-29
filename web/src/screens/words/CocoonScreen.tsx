@@ -1,5 +1,5 @@
 import { useState, useEffect } from 'react'
-import type { Profile, Post } from '@anvaya/shared'
+import type { Circle, Post, Profile } from '@anvaya/shared'
 import { PageFrame } from '../../components/layout/PageFrame'
 import { BottomBar } from '../../components/layout/BottomBar'
 import { Button } from '../../components/ui/Button'
@@ -40,17 +40,8 @@ interface ProfileCardProps {
 
 function ProfileCard({ profile, onSignOut, signingOut }: ProfileCardProps) {
   const display = profile.name
-
   return (
-    <div
-      style={{
-        display: 'flex',
-        flexDirection: 'column',
-        alignItems: 'center',
-        gap: 12,
-        padding: '24px 0 16px',
-      }}
-    >
+    <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 12, padding: '24px 0 16px' }}>
       <div
         className="face"
         style={{
@@ -82,27 +73,29 @@ function ProfileCard({ profile, onSignOut, signingOut }: ProfileCardProps) {
 
 export function CocoonScreen({ navigate }: CocoonScreenProps) {
   const [profile, setProfile] = useState<Profile | null>(null)
+  const [circles, setCircles] = useState<Circle[]>([])
   const [error, setError] = useState<string | null>(null)
   const [signingOut, setSigningOut] = useState(false)
   const [newPosts, setNewPosts] = useState<Post[]>([])
 
-  function fetchProfile() {
+  function fetchData() {
     void (async () => {
-      const result = await call('seeProfile', {})
-      if (!result.ok) {
-        if (result.error === 'sign_in_required') {
+      const [profileResult, circlesResult] = await Promise.all([call('seeProfile', {}), call('seeCircles', {})])
+      if (!profileResult.ok) {
+        if (profileResult.error === 'sign_in_required') {
           navigate('/sign-in')
           return
         }
-        setError(errorMessage(result.error))
+        setError(errorMessage(profileResult.error))
         return
       }
-      setProfile(result.data)
+      setProfile(profileResult.data)
+      if (circlesResult.ok) setCircles(circlesResult.data.items)
     })()
   }
 
   // eslint-disable-next-line react-hooks/exhaustive-deps
-  useEffect(fetchProfile, [])
+  useEffect(fetchData, [])
 
   async function signOut() {
     setSigningOut(true)
@@ -110,14 +103,14 @@ export function CocoonScreen({ navigate }: CocoonScreenProps) {
     navigate('/sign-in')
   }
 
-  if (error !== null) return <TryAgain onRetry={fetchProfile} />
+  if (error !== null) return <TryAgain onRetry={fetchData} />
   if (profile === null) return <Loading />
 
   return (
     <>
       <PageFrame>
         <div className="screen page-with-bar">
-          <h2 className="screen-heading">{en.nav.justMe}</h2>
+          <h2 className="screen-heading">{en.pages.cocoon}</h2>
           <ProfileCard
             profile={profile}
             onSignOut={() => {
@@ -130,10 +123,10 @@ export function CocoonScreen({ navigate }: CocoonScreenProps) {
               setNewPosts((prev) => [post, ...prev])
             }}
           />
-          <PostsList newPosts={newPosts} />
+          <PostsList newPosts={newPosts} circles={circles} />
         </div>
       </PageFrame>
-      <BottomBar navigate={navigate} myName={profile.name} />
+      <BottomBar navigate={navigate} />
     </>
   )
 }

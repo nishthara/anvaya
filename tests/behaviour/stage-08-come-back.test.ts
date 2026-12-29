@@ -27,9 +27,7 @@ describe('8. Come back', () => {
     if (page.show !== 'home') throw new Error(`Expected Home, got ${page.show}`)
     expect(page.home.me.name).toBe('Arjun')
     expect(page.home.circles).toEqual([asked.circle])
-    expect(page.home.news).toEqual([
-      expect.objectContaining({ kind: 'story', from: 'Appa', circleName: 'Raman family', threadId: asked.thread.id }),
-    ])
+    expect(page.home.threads).toEqual([])
     expect(await openPage(world.browser(), '/')).toEqual({ show: 'sign_in', then: '/' })
   })
 
