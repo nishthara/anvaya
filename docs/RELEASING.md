@@ -31,7 +31,7 @@ Then both owners get one message, as an issue called `Release v0.2.0`. How the d
 [online.json](../online.json) says it, and nothing else does. A pull request changes it.
 
 ```json
-{ "design": "app", "front": "teaser" }
+{ "design": "lamp", "front": "teaser" }
 ```
 
 - `design` is `app`, the design in `web/`, or `lamp`, the one in `web-lamp/`. The grey one never goes online.
@@ -53,6 +53,7 @@ It is no gate. Read which lines are low, and decide.
 
 1. **Actions**, **Deploy**, **Run workflow**.
 2. Leave the tag empty for the newest release, or type one, such as `v0.1.0`.
+3. Leave **Let a made-up family try it** ticked, unless you want to try it yourselves first.
 
 It deploys only what a run of **Release** made, and touches nothing when:
 
@@ -64,6 +65,8 @@ It deploys only what a run of **Release** made, and touches nothing when:
 - only the failed part of an old run is started again. Choose **Re-run all jobs**
 
 Afterwards it asks three times whether the new version answers, and lets a made-up family try it once. That costs less than half a rupee. When a daily limit stops the family halfway, or Sarvam doesn't answer, the owners are told that it is live but wasn't tried to the end.
+
+Without the tick only the family is left out. It still asks whether the new version answers, and puts the old one back when it doesn't. The owners are told that it is live and that no made-up family tried it. So try it at once: when a family can't use it, nothing is put back by itself.
 
 | What happened                         | What is live then                                                                                                          |
 | ------------------------------------- | -------------------------------------------------------------------------------------------------------------------------- |

@@ -31,7 +31,8 @@ export const stepsOf = (job: Settings) => listIn(job.steps).map(inside)
 /** How GitHub was asked to run it. */
 export interface Asked {
   event: 'schedule' | 'workflow_dispatch' | 'push'
-  inputs?: Record<string, string>
+  /** A box that is ticked is true and not a word, as with GitHub. */
+  inputs?: Record<string, string | boolean>
   ref?: string
   /** What the secret with this name holds. Empty when nobody has saved it. */
   secret: (name: string) => string

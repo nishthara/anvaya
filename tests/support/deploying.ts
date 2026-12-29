@@ -97,6 +97,8 @@ export function deploysHere() {
     health?: unknown
     /** `back` when an older release is put online again. What was live when it was chosen, and at which try of the run. */
     chosen?: { back?: string; before?: string; attempt?: string }
+    /** False when the made-up family is left out. */
+    family?: boolean
     /** The exit code of what fails. */
     code?: number
   } = {}) {
@@ -111,6 +113,7 @@ export function deploysHere() {
       job,
       {
         event: 'workflow_dispatch',
+        inputs: { family: plan.family !== false },
         secret: (name) => saved[name] ?? '',
         variable: (name) => variables[name] ?? '',
         needs: { choose: { result: 'success', outputs: chosen } },
