@@ -79,7 +79,7 @@ export function createAnvaya(outside: Ports, settings: Settings): Anvaya {
   const tellAdmins = createTellAdmins(noteWaiting)
   const safety = createSafety({
     ...withSafetyLimits(settings),
-    ...forSafety,
+    ...{ ...forSafety, typesOutPages: !ai.pages.isOff },
     db: database,
     files,
     counting,
