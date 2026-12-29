@@ -120,7 +120,7 @@ export function createMemories({ db, media, now, safety, waiting }: MemoriesNeed
       return checked(owner, outcome)
     },
 
-    /** Only its title. The same one again changes nothing, so nobody has to look at it again. */
+    /** Only its title. The same one again changes nothing. It is only another try where nobody could look at it. */
     async rename(
       owner: PersonId,
       { memoryId, title }: Input<'renameMemory'>,
@@ -132,10 +132,8 @@ export function createMemories({ db, media, now, safety, waiting }: MemoriesNeed
           `update memory set title = $2, changed_at = ${CHANGED_NOW} where id = $1 and title <> $2 returning 1`,
           [memoryId, title],
         )
-        if (renamed.length > 0) {
-          await waiting.waitAnew(tx, { kind: 'memory', id: memoryId })
-          await safety.mark(tx, { kind: 'memory', id: memoryId })
-        }
+        if (renamed.length > 0) await waiting.waitAnew(tx, { kind: 'memory', id: memoryId })
+        await safety.mark(tx, { kind: 'memory', id: memoryId })
         return readOwn(tx, owner, memoryId)
       })
       return checked(owner, outcome)

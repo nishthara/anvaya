@@ -1,8 +1,11 @@
 import { beforeEach, expect, it, vi } from 'vitest'
+import { AiFailed, STILL_LISTENING } from '../../api/src/integrations/ports'
 import { calmFamily, minutesUntil, WAIT, waitIsOver } from '../support/calm'
 import { leaveCircle, removeMember, setRole } from '../support/circles'
 import { asks, gatheredFamily, says } from '../support/gatherings'
+import { daysPass } from '../support/housekeeping'
 import { jpeg } from '../support/made/jpeg'
+import { wav } from '../support/made/wav'
 import { opens, sends } from '../support/media'
 import { changeMemory, createMemory, put, putsIn, renameMemory, seeMemory, shareMemory } from '../support/memories'
 import { must } from '../support/people'
@@ -113,6 +116,26 @@ it('one that the check stops is read by nobody else, and a good one brings the m
   must(await renameMemory(arjun.call, memory.id, 'Summer'))
   await world.settle()
   expect(must(await seeMemory(meera.call, memory.id)).title).toBe('Summer')
+})
+
+it('what nobody could look at is tried again when its owner sends the same title', async () => {
+  const { world, arjun, meera, circle } = family
+  const { listen } = world.safety
+  world.safety.listen = () => Promise.reject(new AiFailed(STILL_LISTENING, { charged: true, next: 'retry' }))
+  const voice = await sends(world, arjun.call, wav(5), { kind: 'voice', contentType: 'audio/wav' })
+  const { id } = must(
+    await createMemory(arjun.call, { title: 'Songs', things: [put('media', voice)], circleIds: [circle.id] }),
+  )
+  await daysPass(world, 2)
+  await world.tick()
+  const held = must(await seeMemory(arjun.call, id))
+  expect(held).toMatchObject({ check: { status: 'held', about: null } })
+  expect(await seeMemory(meera.call, id)).toEqual(NOT_FOUND)
+  world.safety.listen = listen
+  await world.db.query('update safety_look set listening = null')
+  expect(must(await renameMemory(arjun.call, id, 'Songs')).changedAt).toBe(held.changedAt)
+  await world.settle()
+  expect(must(await seeMemory(meera.call, id)).title).toBe('Songs')
 })
 
 it('while it waits to open, another title begins the wait anew, and the same one doesn’t', async () => {
