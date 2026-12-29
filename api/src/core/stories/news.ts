@@ -4,6 +4,7 @@ import { stillMay } from '../../access/still-may'
 import type { DatabasePort } from '../../integrations/ports'
 import { forChild, leaveOutNulls } from '../for-child'
 import type { Found } from '../for-child'
+import { keptQuestion } from '../kept-question'
 import { microseconds, pageFrom, placeIn } from '../page'
 import type { Place } from '../page'
 import { isoTime } from '../time'
@@ -24,13 +25,16 @@ export const WHEN_AND_HEARD = `
        cross join lateral (select ${heardSince('$1')} as arrived_at) reached
        left join heard on heard.thread_id = thread.id and heard.person_id = $1`
 
+export const WITH_NEWS = keptQuestion<{ id: CircleId }>(
+  'circles_with_news_1',
+  ['uuid'],
+  `select distinct thread.circle_id as id from turn join thread on thread.id = turn.thread_id ${WHEN_AND_HEARD}
+      where ${IS_NEW}`,
+)
+
 /** Those that have something in the news of this person. */
 export async function circlesWithNews(db: DatabasePort, viewer: PersonId): Promise<Set<CircleId>> {
-  const found = await db.query<{ id: CircleId }>(
-    `select distinct thread.circle_id as id from turn join thread on thread.id = turn.thread_id ${WHEN_AND_HEARD}
-      where ${IS_NEW}`,
-    [viewer],
-  )
+  const found = await WITH_NEWS.ask(db, [viewer])
   return new Set(found.map(({ id }) => id))
 }
 
