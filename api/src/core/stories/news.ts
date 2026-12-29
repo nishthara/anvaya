@@ -34,6 +34,11 @@ export async function circlesWithNews(db: DatabasePort, viewer: PersonId): Promi
   return new Set(found.map(({ id }) => id))
 }
 
+/** `isWritten` goes by the turn, which never loses the path of its recording, and not by whether the file is there. */
+interface Told {
+  sideOf: ThreadId | null
+  isWritten: boolean
+}
 /** What others have said that this person may hear and hasn't yet, by when it reached them, the last first. Null when `before` is no place in it. */
 export async function newsFor(
   db: DatabasePort,
@@ -42,11 +47,11 @@ export async function newsFor(
 ): Promise<Output<'seeNews'> | null> {
   const from = placeIn(before)
   if (from === undefined) return null
-  const rows = await db.query<Found<Omit<NewsItem, 'sideOf'>> & { sideOf: ThreadId | null } & Place>(
+  const rows = await db.query<Found<Omit<NewsItem, 'sideOf' | 'isWritten'>> & Told & Place>(
     `select turn.kind, circle.id as "circleId", circle.name as "circleName", thread.id as "threadId",
             turn.id as "turnId", json_build_object('personId', author.id, 'name', coalesce(called.name, author.name)) as "from",
             ${forChild('turn', '$1')} as "forChild", ${isoTime('arrived_at')} as "arrivedAt", turn.id, ${AT}::text as at,
-            ${sideOf('$1')} as "sideOf"
+            ${sideOf('$1')} as "sideOf", turn.kind <> 'question' and turn.audio_path is null as "isWritten"
        from turn
        join thread on thread.id = turn.thread_id
        join circle on circle.id = thread.circle_id ${WHEN_AND_HEARD}
@@ -59,7 +64,11 @@ export async function newsFor(
   )
   const { shown, next } = pageFrom(rows, limit)
   return {
-    items: shown.map(({ sideOf: near, ...item }) => ({ ...leaveOutNulls(item), ...(near && { sideOf: near }) })),
+    items: shown.map(({ sideOf: near, isWritten, ...item }) => ({
+      ...leaveOutNulls(item),
+      ...(near && { sideOf: near }),
+      ...(isWritten && { isWritten }),
+    })),
     next,
   }
 }

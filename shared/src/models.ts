@@ -281,20 +281,3 @@ export const Show = z.object({
   scenes: z.array(Scene.extend({ kept: z.boolean() })),
 })
 export type Show = z.infer<typeof Show>
-
-export const NewsItem = z.object({
-  kind: z.enum(['question', 'story', 'reply']),
-  circleId: CircleId,
-  circleName: Name,
-  threadId: ThreadId,
-  /** As on a thread. */
-  sideOf: ThreadId.optional(),
-  turnId: TurnId,
-  /** By the name this person calls them, such as "Appa". */
-  from: Named,
-  /** Of a question that they asked for a child of theirs. */
-  forChild: ForChild.optional(),
-  /** When it reached the person looking, as on their timeline. */
-  arrivedAt: Timestamp,
-})
-export type NewsItem = z.infer<typeof NewsItem>

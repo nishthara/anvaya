@@ -8,7 +8,6 @@ import {
   KeptWord,
   Language,
   Name,
-  NewsItem,
   Show,
   Thread,
   ThreadCard,
@@ -16,6 +15,7 @@ import {
   Title,
   Turn,
 } from '../models'
+import { NewsItem } from '../news'
 import { linkHolder, listOf, signedIn, member, none, Only, Paging, Position, Done } from './parts'
 
 const Upload = z.object({ audioId: AudioId, uploadUrl: z.url(), expiresAt: Timestamp })

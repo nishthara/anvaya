@@ -23,7 +23,8 @@ export const newLine = (one: NewThing, looking: Looking, copy: Said, isFirst = f
 
 const STEPS = { story: 'home.new-answer', question: 'home.new-question', reply: undefined }
 
-function lineOfSaid({ kind, sideOf, from, threadId, circleName, forChild }: NewsItem, copy: Said, isFirst: boolean) {
+function lineOfSaid(item: NewsItem, copy: Said, isFirst: boolean) {
+  const { kind, sideOf, from, threadId, circleName, forChild } = item
   const isQuestion = kind === 'question'
   const said = isFirst && kind === 'story' ? copy.home.answered : copy.home.news[kind]
   return {
@@ -32,8 +33,13 @@ function lineOfSaid({ kind, sideOf, from, threadId, circleName, forChild }: News
     step: STEPS[kind],
     title: (sideOf ? copy.gathering.side : said)({ name: from.name ?? copy.somebody }),
     where: together(circleName, forChild && copy.forChild({ name: forChild.name })),
-    open: isQuestion ? copy.home.hearQuestion : copy.home.listen,
+    open: openOf(item, copy),
   }
+}
+
+function openOf({ kind, isWritten }: NewsItem, { home }: Said): string {
+  if (kind === 'question') return home.hearQuestion
+  return isWritten ? home.read : home.listen
 }
 
 function lineOfShared(entry: Entry, { me, members }: Looking, copy: Said): NewLine {

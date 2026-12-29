@@ -4080,6 +4080,11 @@
         "to": "இப்போது கேளுங்கள்",
         "unread": true
       },
+      "home.read": {
+        "en": "Read it now",
+        "to": "இப்போது படியுங்கள்",
+        "unread": true
+      },
       "home.hearQuestion": {
         "en": "Hear it",
         "to": "கேளுங்கள்",

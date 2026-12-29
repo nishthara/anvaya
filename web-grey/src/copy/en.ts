@@ -114,6 +114,8 @@ export const en = withSameWords({
     hello: say('Hello, {name}'),
     answered: say('{name} has answered'),
     listen: 'Listen now',
+    /** Beside what was typed. */
+    read: 'Read it now',
     hearQuestion: 'Hear it',
     nothingNew: 'Nothing new right now.',
     askIdea: 'Is there something you always wanted to ask?',
