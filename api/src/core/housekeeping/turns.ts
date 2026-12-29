@@ -2,7 +2,7 @@ import type { DatabasePort } from '../../integrations/ports'
 import { PlainError } from '../plain-error'
 
 /** Keeps every free allowance of a month below a tenth. docs/GOING_LIVE.md has the sums. */
-const DAILY_MAX = 3
+const DAILY_MAX = 4
 const MONTHLY_MAX = 24
 /** Longer than both halves of a live test together may take. After that its machine must have died. */
 const LONGEST_MINUTES = 60

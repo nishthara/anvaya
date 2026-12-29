@@ -265,7 +265,7 @@ It takes about 10 minutes, once.
 | `R2_SECRET_ACCESS_KEY` | The new token                                                           |
 | `R2_ENDPOINT`          | Shown with the new token. The same as in `production`                   |
 
-7. Open **Actions**, then **Live test**, then **Run workflow**, on `main`. The first run makes the tables and puts a mark in the database that says it is for testing. Do this on the same day: until then, the nightly run fails. When a value isn't right, the log says which one to change, and never shows it. Trying again then doesn't use up one of the three runs of a day.
+7. Open **Actions**, then **Live test**, then **Run workflow**, on `main`. The first run makes the tables and puts a mark in the database that says it is for testing. Do this on the same day: until then, the nightly run fails. When a value isn't right, the log says which one to change, and never shows it. Trying again then doesn't use up one of the four runs of a day.
 
 ### Which one to use
 
@@ -322,7 +322,7 @@ Nothing, and it can't: AI only rehearses, no email is sent, no key for either is
 | R2: reading (class B)             | about 200   | 10,000,000      | 4,800   | 0.05%           |
 | R2: storage                       | under 1 MB  | 10 GB           | nothing | 0%              |
 
-There are at most 3 runs in a day and 24 in 31 days, and the database keeps count. So nothing gets past a tenth of what is free. Runs that failed count too, and so does one that somebody stopped. The place for testing and the live one share most of these amounts. The free amounts were looked up in December 2026, so look again when something changes at Supabase or Cloudflare.
+There are at most 4 runs in 24 hours and 24 in 31 days, and the database keeps count. So nothing gets past a tenth of what is free. Runs that failed count too, and so does one that somebody stopped. The place for testing and the live one share most of these amounts. The free amounts were looked up in December 2026, so look again when something changes at Supabase or Cloudflare.
 
 A run also asks the database about 70,000 small questions and Supabase's sign-in about 1,110, 460 of them with a password. There is no monthly limit on those, but Supabase allows only 150 with a password in 5 minutes from one internet connection. So each journey says that it has a connection of its own, which needs **IP address forwarding**. **Live test** tries before it begins which kind of address does for that. When none does, a yellow note on the page of the run says that it goes slowly: the journeys wait before each password. One that is refused all the same is still red.
 
