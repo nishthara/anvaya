@@ -39,7 +39,7 @@ export function part(bytes: Bytes, from: number, to: number): Bytes {
   return bytes.subarray(from, to)
 }
 
-export function numberAt(bytes: Bytes, at: number, size: 1 | 2 | 3 | 4 | 8, littleEndian = false): number {
+export function numberAt(bytes: Bytes, at: number, size: number, littleEndian = false): number {
   const digits = part(bytes, at, at + size)
   let number = 0
   for (let i = 0; i < size; i += 1) number = number * 256 + (digits[littleEndian ? size - 1 - i : i] ?? 0)

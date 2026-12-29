@@ -369,7 +369,7 @@ Sharing something, at `/post?circle=...`, and what its writer can do with it aft
 | `post.choose-picture`, `post.choose-page`                             | The fields for files, which may be out of sight. The first one takes films too                                |
 | `post.file`                                                           | Each file that was chosen                                                                                     |
 | `post.page`                                                           | Optional. Each page of paper, whole, right above the words that AI typed out                                  |
-| `post.read`, `post.allow-ai`                                          | Having AI write it down or type it out, and saying yes to AI                                                  |
+| `post.read`, `post.allow-ai`                                          | Having AI write it down or type it out (a page only with `typesOutPages`), and saying yes to AI               |
 | `post.circle`                                                         | Each circle                                                                                                   |
 | `post.only-me`, `post.for-me`                                         | "Just me" beside the circles, and what that means                                                             |
 | `post.open-to-one`                                                    | On the card of a person in a circle: to this page, with that person chosen                                    |
@@ -966,7 +966,7 @@ Every open screen asks `seeChanges`. First ask without `since`, and only then fo
 
 - `sendLetter` goes `now`, by `post`, or `at` a time. By post it takes days, as it really would between the two cities. For `city_needed`, ask where those people live.
 - Until it lands, the other person gets an envelope from `seeEnvelopes`: who it is from, and nothing of what is in it. Its sender can still use `takeBackLetter`, also after its day while it waits for their "Yes, that's them".
-- `startLetterDraft` writes down a spoken letter, or types out a handwritten page. The writer always checks the words first. Keep the picture of the page next to them.
+- `startLetterDraft` writes down a spoken letter, or types out a handwritten page. The writer always checks the words first. Keep the picture of the page next to them. Offer it for a page only while `seeLimits` has `typesOutPages`, which the posting flow says as `typesOutPages`. Without it a page goes as a picture.
 - `readLetterIn` asks for a translation, and `seeLetterIn` says how it is going. Show the original beside it, because AI can get a person wrong.
 
 ### Memories

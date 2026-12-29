@@ -21,6 +21,8 @@ export interface FakeSafety extends SafetyPort {
   broken: Set<Pass>
   /** Waits for this before a look answers. */
   before: () => Promise<void>
+  /** What a look says it cost, in paise. Null when it doesn't say. */
+  costs: number | null
   /** What is said in every recording. */
   hears: string
 }
@@ -45,13 +47,18 @@ export function createFakeSafety(): FakeSafety {
     asked: [],
     broken: new Set(),
     before: () => Promise.resolve(),
+    costs: null,
     hears: 'A tree grew where we buried your tooth.',
     listen: ({ path }) => {
       fake.asked.push({ pass: 'listen', kind: 'sound', content: path })
       isUp('listen')
       return Promise.resolve({ text: fake.hears, seconds: 20 })
     },
-    look: (part) => ask('look', part, chancesIn),
+    look: (part, paid) =>
+      ask('look', part, (content) => {
+        if (fake.costs !== null) paid?.(fake.costs)
+        return chancesIn(content)
+      }),
   }
   return fake
 }

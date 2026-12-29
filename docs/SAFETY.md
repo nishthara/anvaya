@@ -87,19 +87,19 @@ How it went, the category, how sure the first look was in tenths, the version of
 | Part                 | Assumed                                         | Rupees        |
 | -------------------- | ----------------------------------------------- | ------------- |
 | Words, first look    | 1000 × 1,500 tokens, most of them our questions | 6             |
-| Pictures, first look | 600 × 2,000 tokens. **A guess**                 | 24            |
+| Pictures, first look | 600 × 2,304 tokens                              | 28            |
 | Second look          | 15% of both, 300 tokens out for each model      | 28            |
 | Voices               | 100 × 2 minutes, at ₹0.49 a minute              | 98            |
 | Films                | 50 × 1 minute, 4 stills                         | 33            |
 | **Together**         | Without GST                                     | **about 190** |
 
-Voice is half of it. If a picture takes the most Clef allows, 65,536 tokens, 600 cost ₹786 instead of ₹24. Cloudflare makes 5,000 small copies a month for nothing. The Sarvam-105B price is an introduction until the end of 2026.
+Voice is half of it. One made-up picture of 1024 × 1024, as big as we send them, took 2,304 tokens with our questions on 29 December 2026, so less than ₹0.05. Each answer says how many it took, and the look is counted with that. Cloudflare makes 5,000 small copies a month for nothing. The Sarvam-105B price is an introduction until the end of 2026.
 
 ## What the documents don't answer
 
 Try each with a made-up picture before building on it.
 
-- How many tokens Clef counts for a picture, how big one may be, and which languages it reads. Whether it is open to everybody.
+- How big a picture may be for Clef, and which languages it reads. Whether it is open to everybody.
 - **How long Sarvam keeps what we send, and whether it trains on it.** Its privacy policy says yes unless the account opts out, and 30 days. Its product pages say never. Prism and Clef aren't named.
 - Whether Cloudflare's stills stay free. We read its pages only through search results, and wrote our side of it from its published types. **Share one real picture and one real film before a family does.** We take a 400 for "the film ends here" and every other failure for "try again". If it says that in another way, films stay closed, and never open by mistake.
 
