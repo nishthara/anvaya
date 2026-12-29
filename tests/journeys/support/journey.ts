@@ -61,8 +61,10 @@ export function journeyIn(place: Place, onSay: (what: string) => void = () => un
 /** Where every journey of this run happens. */
 export interface Setting {
   opens: () => Promise<Place>
-  /** Whether what was made has to be taken away again. */
-  staysAfterwards: boolean
+  /** What was made there stays, so it has to be taken away again. */
+  isFarAway: boolean
+  /** Somebody else takes it away. */
+  leavesEverything?: boolean
   /** A folder for what every journey leaves behind. The next release is tried on it. */
   keepsIn?: string | undefined
   tells: boolean
@@ -106,12 +108,12 @@ export function journey(title: string, { rules, needs = [] }: About, tells: Tell
           wrong.push(error)
         }
         if (setting.tells) process.stdout.write(`\n${title}\n${asList(told)}\n`)
-        if (setting.staysAfterwards)
+        if (setting.isFarAway && !setting.leavesEverything)
           await goesHome(journey, journey.everybody).catch((error: unknown) => wrong.push(error))
         if (wrong.length > 1) throw new AggregateError(wrong, wrong.map(String).join('\n\n'))
         if (wrong.length > 0) throw wrong[0]
       },
-      setting?.staysAfterwards ? LONG_FAR_AWAY : LONG,
+      setting?.isFarAway ? LONG_FAR_AWAY : LONG,
     )
   }
   if (setting?.collects) waiting.push({ name, run })

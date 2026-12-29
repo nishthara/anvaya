@@ -59,7 +59,10 @@ export async function emptyTestingPlace({ db, files, logins }: EmptyingNeeds, ru
   const failed: string[] = []
   const attempt = (what: string, work: Promise<unknown>) =>
     work.catch((error: unknown) => failed.push(`${what} (${kindOf(error)})`))
-  await attempt('logins', logins.removeAll())
+  await logins.removeAll().catch(async (error: unknown) => {
+    const left = await logins.count().then(String, () => '?')
+    failed.push(`logins (${left} left, ${kindOf(error)})`)
+  })
   // One by one, so that one that can't go keeps no other. Removing costs nothing at R2.
   for (const path of all.keys()) await attempt('files', files.remove([path]))
   if (failed.length > 0) {

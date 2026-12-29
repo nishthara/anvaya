@@ -21,7 +21,9 @@ const first = process.env.JOURNEYS_FIRST
 
 setOutFrom({
   opens: server ? () => Promise.resolve(server) : inMemory,
-  staysAfterwards: server !== null,
+  isFarAway: server !== null,
+  // The live test says so, because its place is emptied afterwards in any case.
+  leavesEverything: process.env.JOURNEYS_LEAVE === 'everything',
   keepsIn: process.env.JOURNEYS_KEEP,
   tells: where.tell,
   collects: first !== undefined,

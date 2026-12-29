@@ -1,5 +1,5 @@
 import { expect, it } from 'vitest'
-import { connectionsInWords, poolInWords, settingsInWords, whyInWords } from '../../scripts/live-measures.js'
+import { connectionsInWords, isTooBusy, poolInWords, settingsInWords, whyInWords } from '../../scripts/live-measures.js'
 
 it('says the settings, and of a value that is none only that', () => {
   const rows = [
@@ -27,6 +27,16 @@ it('counts connections by state and by what they wait for, and says how old the 
 it('never repeats a word that it doesn’t know', () => {
   const rows = [{ state: 'Paati’s letter', waits: 'select text from letter', count: 'many', oldest: 'Meera' }]
   expect(connectionsInWords(rows)).toBe('no transaction; other (other) ?')
+})
+
+it('knows a database that has too little processor from one that is far away or waits for something', () => {
+  const working = { state: 'active', waits: null, count: 3, oldest: 9 }
+  const waiting = { state: 'active', waits: 'Lock', count: 3, oldest: 9 }
+  const idle = { state: 'idle', waits: 'Client', count: 9, oldest: null }
+  expect(isTooBusy(3384, [idle, working])).toBe(true)
+  expect(isTooBusy(8, [idle, working])).toBe(false)
+  expect(isTooBusy(3384, [idle, waiting])).toBe(false)
+  expect(isTooBusy(3384, [])).toBe(false)
 })
 
 it('says how many connections the backend has, how many are free, and how many questions wait for one', () => {

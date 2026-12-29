@@ -1,3 +1,4 @@
+import { TooManyTries } from '../ports'
 import { createService } from './service'
 import type { AskSupabase, SupabaseNeeds } from './service'
 import { kindToldApart } from './visitors'
@@ -10,6 +11,13 @@ export interface Login {
 const NOBODY = ['user_not_found']
 const TAKEN = ['email_exists', 'user_already_exists']
 const PAGE = 1000
+/** Removing every login may take this long. The job that empties the testing place gets longer. */
+const LONGEST_MS = 8 * 60_000
+/** It stops after this many rounds one after the other in which nobody went. */
+const ROUNDS_IN_VAIN = 4
+const PAUSE_MS = 1000
+/** When there were too many requests. It gets longer each time in vain. */
+const LONG_PAUSE_MS = 10_000
 
 export function createSupabaseLogins(needs: SupabaseNeeds) {
   const logins = createLogins(createService(needs))
@@ -62,18 +70,47 @@ export function createLogins(ask: AskSupabase) {
         if (all.size === before) return all.size
       }
     },
-    /** Each only once. One that stays although Supabase says it is gone would otherwise be asked about for ever. */
-    async removeAll() {
-      const tried = new Set<string>()
-      const firstPage = async () => (await listed(1)).filter((id) => !tried.has(id))
-      for (let ids = await firstPage(); ids.length > 0; ids = await firstPage()) {
-        for (const id of ids) {
-          tried.add(id)
-          await remove(id)
-        }
-      }
-    },
+    removeAll: () => removeEach(() => listed(1), remove),
   }
+}
+
+/**
+ * Goes on when one can't go, and tries that one again after the others. One that stays although Supabase says it is gone
+ * is asked about only once, or that would never end. Throws what was wrong last when somebody couldn't go.
+ */
+async function removeEach(some: () => Promise<string[]>, remove: (id: string) => Promise<void>): Promise<void> {
+  const ends = performance.now() + LONGEST_MS
+  const [gone, refused] = [new Set<string>(), new Set<string>()]
+  let wrong: unknown = new Error('Removing every login took too long')
+  const attempt = async (id: string) => {
+    if (performance.now() > ends) throw wrong
+    try {
+      await remove(id)
+      gone.add(id)
+    } catch (error) {
+      if (error instanceof TooManyTries) throw error
+      refused.add(id)
+      wrong = error
+    }
+  }
+  for (let inVain = 0; inVain < ROUNDS_IN_VAIN;) {
+    const before = gone.size
+    let pauseMs = PAUSE_MS
+    try {
+      const ids = (await some()).filter((id) => !gone.has(id))
+      if (ids.length === 0) return
+      for (const id of ids.toSorted((one, other) => Number(refused.has(one)) - Number(refused.has(other)))) {
+        await attempt(id)
+      }
+    } catch (error) {
+      wrong = error
+      if (error instanceof TooManyTries) pauseMs = LONG_PAUSE_MS * (inVain + 1)
+    }
+    inVain = gone.size > before ? 0 : inVain + 1
+    if (performance.now() + pauseMs > ends) break
+    if (inVain < ROUNDS_IN_VAIN) await new Promise((resolve) => setTimeout(resolve, pauseMs))
+  }
+  throw wrong
 }
 
 function loginIn(answer: unknown): Login | null {

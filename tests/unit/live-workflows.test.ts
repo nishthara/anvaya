@@ -47,7 +47,7 @@ last: ''`
 })
 
 /** The journeys wait for a database that is far away, so they get longer. */
-const mostMinutes = (job: Settings) => (job.name === 'journeys' ? 45 : 30)
+const mostMinutes = (job: Settings) => (job.name === 'journeys' ? 100 : 30)
 
 /** The ones that may touch what is live. */
 const LIVE = ['clean-up.yml', 'deploy.yml', 'families-are-here.yml', 'set-up.yml', 'start-fresh.yml', 'teaser.yml']
@@ -230,8 +230,8 @@ it('a live test ends by itself before GitHub stops it, and its place is kept for
   const itself = await numberIn('scripts/live-test.js', /^const LONGEST_MS = (\d+) \* 60_000$/m)
   const kept = await numberIn('api/src/core/housekeeping/turns.ts', /^const LONGEST_MINUTES = (\d+)$/m)
 
-  // With four journeys beside each other, 33 took 15. More journeys come, and some days are slower.
-  expect(itself).toBeGreaterThanOrEqual(35)
+  // One journey after the other takes about an hour for all of them. More journeys come, and some days are slower.
+  expect(itself).toBeGreaterThanOrEqual(90)
   // Stopped by GitHub, it could not say which journeys were left.
   expect(going).toBeGreaterThan(itself)
   expect(minutes(journeys)).toBeGreaterThan(before + going)

@@ -6,6 +6,8 @@ export default defineConfig({
   test: {
     // Several need over 4 seconds on GitHub's machines, which are not all equally fast.
     testTimeout: 15_000,
+    // For scripts/live-test.js. With projects, Vitest doesn't heed --maxConcurrency.
+    maxConcurrency: Number(process.env.JOURNEYS_TOGETHER ?? 5),
     globalSetup: ['tests/support/prepare-database.ts'],
     projects: ['unit', 'integration', 'behaviour', 'smoke', 'journeys'].map(suite),
   },

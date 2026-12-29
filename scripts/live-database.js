@@ -3,7 +3,7 @@ import { performance } from 'node:perf_hooks'
 import process from 'node:process'
 import { clearTimeout, setInterval } from 'node:timers'
 import pg from 'pg'
-import { connectionsInWords, SETTINGS, settingsInWords, whyInWords } from './live-measures.js'
+import { connectionsInWords, isTooBusy, SETTINGS, settingsInWords, TOO_BUSY, whyInWords } from './live-measures.js'
 
 /**
  * Asks the database of the testing place again and again how it is, over one connection of its own. scripts/live-test.js
@@ -31,6 +31,7 @@ const began = performance.now()
 let connection = null
 let hasSettings = false
 let isBusy = false
+let quickestMs = Infinity
 
 process.once('SIGTERM', leave)
 process.once('SIGINT', leave)
@@ -64,8 +65,10 @@ async function ask() {
   const asked = performance.now()
   await open.query('select 1')
   const took = Math.round(performance.now() - asked)
+  quickestMs = Math.min(quickestMs, took)
   const { rows } = await open.query(CONNECTIONS)
-  return `select 1 took ${took} ms; ${connectionsInWords(rows)}`
+  const busy = isTooBusy(took - quickestMs, rows) ? `; ${TOO_BUSY}` : ''
+  return `select 1 took ${took} ms; ${connectionsInWords(rows)}${busy}`
 }
 
 /** As the backend does: always encrypted, and what stands after the `?` can't switch that off. */

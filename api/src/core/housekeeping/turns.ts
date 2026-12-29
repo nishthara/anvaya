@@ -5,7 +5,7 @@ import { PlainError } from '../plain-error'
 const DAILY_MAX = 4
 const MONTHLY_MAX = 24
 /** Longer than both halves of a live test together may take. After that its machine must have died. */
-const LONGEST_MINUTES = 60
+const LONGEST_MINUTES = 120
 
 const TABLE = `create table if not exists building.live_test (
   run text not null,

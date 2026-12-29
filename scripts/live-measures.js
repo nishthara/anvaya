@@ -37,6 +37,18 @@ export function connectionsInWords(rows) {
   return `${age}; ${groups.join(', ') || 'nobody else'}`
 }
 
+/** Far more than the way to the database changes from one time to the next. */
+const SLOW_MS = 200
+/** For scripts/live-test.js, which counts these lines. */
+export const TOO_BUSY = 'the database has too little processor just now'
+
+/**
+ * Whether a question that does nothing took much longer than the quickest one did, while others were working and waited
+ * for nothing. Then what they lack is the processor. @param {number} longerMs @param {Connections[]} rows
+ */
+export const isTooBusy = (longerMs, rows) =>
+  longerMs >= SLOW_MS && rows.some(({ state, waits }) => state === 'active' && waits === null)
+
 /** The backend's own connections, as scripts/live-backend.js tells them. A line may break off when that ends. */
 export function poolInWords(/** @type {string} */ line) {
   /** @type {Record<string, unknown> | null} */
