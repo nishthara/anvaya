@@ -238,7 +238,7 @@ describe('the place for testing', () => {
           }
           await place.run(EMPTY, { RUN })
         }
-        expect(runs).toBe(3)
+        expect(runs).toBe(4)
         await db.exec(`update building.live_test set began_at = began_at - interval '25 hours'`)
         expect((await place.run(SET_UP, { RUN: 'tomorrow' })).code).toBe(0)
         await place.run(EMPTY, { RUN: 'tomorrow' })
