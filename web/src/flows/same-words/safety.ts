@@ -57,12 +57,19 @@ export const safety = {
     title: 'What is wrong?',
     text: "You won't see it any more. We tell nobody that you said so.",
     onlyAnAdmin: 'It then closes for everybody. Only one of the two people who look after Anvaya can open it again.',
+    /** Before one of `TOLD_AT_ONCE` is sent, or that somebody's picture is about a child. Never promise that anybody looks soon. */
+    toldAtOnce:
+      "One of the two people who look after Anvaya can then look at it. They aren't told who reported it. Nobody watches day and night.",
+    inDanger: 'Is somebody in danger now?',
     send: 'Send',
     sending: 'Sending…',
     done: {
       title: 'Thank you',
       text: "You won't see it any more.",
       closed: 'It is closed for everybody now.',
+      /** Never say whether they do, or it would tell that somebody else reported it too. */
+      others: 'Others may still see it.',
+      dontWait: "If somebody is in danger, don't wait for us.",
       list: 'You find what you reported on your own page.',
     },
     takeBack: 'Take it back',

@@ -547,7 +547,70 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/Profile"
+                  "type": "object",
+                  "properties": {
+                    "id": {
+                      "$ref": "#/components/schemas/PersonId"
+                    },
+                    "name": {
+                      "$ref": "#/components/schemas/StoryTitle"
+                    },
+                    "language": {
+                      "$ref": "#/components/schemas/Language"
+                    },
+                    "joined": {
+                      "type": "boolean"
+                    },
+                    "city": {
+                      "anyOf": [
+                        {
+                          "$ref": "#/components/schemas/City"
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ]
+                    },
+                    "timeZone": {
+                      "anyOf": [
+                        {
+                          "$ref": "#/components/schemas/TimeZone"
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ]
+                    },
+                    "pictureId": {
+                      "anyOf": [
+                        {
+                          "$ref": "#/components/schemas/MediaId"
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ]
+                    },
+                    "check": {
+                      "$ref": "#/components/schemas/Check"
+                    },
+                    "openedAgainAt": {
+                      "$ref": "#/components/schemas/Timestamp"
+                    },
+                    "somethingWaits": {
+                      "type": "boolean",
+                      "const": true
+                    }
+                  },
+                  "required": [
+                    "id",
+                    "name",
+                    "language",
+                    "joined",
+                    "city",
+                    "timeZone",
+                    "pictureId"
+                  ]
                 }
               }
             }
@@ -18760,6 +18823,30 @@
             "minimum": -9007199254740991,
             "maximum": 9007199254740991
           },
+          "othersCanSee": {
+            "type": "boolean"
+          },
+          "part": {
+            "anyOf": [
+              {
+                "type": "string",
+                "enum": [
+                  "name",
+                  "picture",
+                  "picture_and_name"
+                ]
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "yesOpensAll": {
+            "type": "boolean"
+          },
+          "needsBoth": {
+            "type": "boolean"
+          },
           "stillClosed": {
             "type": "boolean"
           },
@@ -18790,6 +18877,10 @@
           "openedAt",
           "decision",
           "version",
+          "othersCanSee",
+          "part",
+          "yesOpensAll",
+          "needsBoth",
           "stillClosed",
           "heldBefore",
           "mayDecide",

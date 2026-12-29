@@ -3,6 +3,7 @@ import { holding } from '../../access/in-line'
 import { wasOpened } from '../../access/safe'
 import type { CheckedKind } from '../../access/safe'
 import { signedWith } from '../../access/secret-token'
+import type { Prints } from '../../access/prints'
 import type { DatabasePort } from '../../integrations/ports'
 
 export interface Which {
@@ -170,6 +171,24 @@ export async function holdThing(tx: DatabasePort, { kind, id }: Which): Promise<
  */
 export const contentOf = (secret: string, { files, ...said }: Thing) =>
   signedWith(secret, `safety/content/${JSON.stringify([ownWords(said), files.map(({ id, path }) => id ?? path)])}`)
+
+/** The same, but a person's name and picture have one each, before the one of all that is there. */
+export async function printsOf(secret: string, thing: Thing): Promise<Prints> {
+  const whole = await contentOf(secret, thing)
+  if (thing.kind !== 'person') return whole
+  const [name = ''] = thing.words
+  const picture = thing.files.map(({ id, path }) => signedWith(secret, `safety/picture/${id ?? path}`))
+  return [await signedWith(secret, `safety/name/${sameName(name)}`), ...(await Promise.all(picture)), whole].join(' ')
+}
+
+/** Capitals, spaces and signs that nobody sees make no other name. */
+const sameName = (name: string) =>
+  name
+    .normalize('NFKC')
+    .replace(/[\p{Cf}\p{Default_Ignorable_Code_Point}\u2800]/gu, '')
+    .replace(/\s+/gu, ' ')
+    .trim()
+    .toLowerCase()
 
 /** The same for what is looked at with it, or empty. */
 export const besideOf = async (secret: string, { besides = [] }: Pick<Thing, 'besides'>) =>

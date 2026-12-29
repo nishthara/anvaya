@@ -37,8 +37,15 @@ const ENDS_NOTHING: Record<string, string> = {
   'api/src/core/memories/things.ts': 'Only used by change, and a memory stays in sight whatever is in it.',
   'api/src/core/children/profiles.ts': 'A profile is new, or the child is called something else.',
   'api/src/core/readings/index.ts': 'A reading is new.',
+  'api/src/core/safety/against-a-yes.ts': 'It notes what an admin has answered. What closes then does so in reports.',
   'api/src/core/safety/closed-files.ts': 'It notes what was said. What holds the file follows in everywhere.',
   'api/src/core/safety/due.ts': 'It notes when somebody looks next.',
+  'api/src/core/admins/new-versions.ts': 'Only the case of an admin has another number. What is open stays so.',
+  'api/src/core/admins/noting.ts': 'It notes which reports have had an answer. What others see already stays so.',
+  'api/src/core/admins/taken-back.ts':
+    'Only cases of an admin go or change. Whatever opens or closes for it does that itself.',
+  'api/src/core/safety/beside.ts':
+    'It notes what others see already, beside a name that they see. Nothing opens or closes.',
   'api/src/core/safety/held.ts': 'What was here before checks gets one, as fine as it was. It notes who reported.',
   'api/src/core/safety/index.ts': 'It notes that somebody agrees to being checked.',
   'api/src/core/safety/looking.ts': 'It notes a fingerprint. What holds the file follows in everywhere.',

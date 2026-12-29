@@ -1,5 +1,5 @@
 import { MOST_PINNED } from '@anvaya/shared'
-import type { CircleAtHome, CircleId, Envelope, Member, Named, NewsItem, ParentRequest, Profile } from '@anvaya/shared'
+import type { CircleAtHome, CircleId, Envelope, Member, Named, NewsItem, Output, ParentRequest } from '@anvaya/shared'
 import type { Call, Result } from '../api/client'
 import { hold, madeOf } from './held'
 import { asList } from './looking'
@@ -13,7 +13,8 @@ import { keepUnopened, seeUnopened, whatsNew } from './whats-new'
 import type { WhatsNew } from './whats-new'
 
 export interface Home {
-  me: Profile
+  /** `somethingWaits` is only for one of the two admins: say it in one quiet line that leads to `/admin`. */
+  me: Output<'seeProfile'>
   /** The oldest first, so each keeps its place. `circlesInOrder` has the pinned ones in front. */
   circles: CircleAtHome[]
   /** What they haven't heard yet, the last to reach them first. */

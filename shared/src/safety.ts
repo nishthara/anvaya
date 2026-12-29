@@ -14,6 +14,13 @@ export const SafetyCategory = z.enum([
 ])
 export type SafetyCategory = z.infer<typeof SafetyCategory>
 
+/**
+ * One report of these already waits for the two admins, and closes nothing. Say so before it is sent. The later, the
+ * more it says against whoever made it.
+ */
+export const TOLD_AT_ONCE = ['self_harm', 'fraud', 'violence', 'threats'] as const satisfies SafetyCategory[]
+export const isToldAtOnce = (category: SafetyCategory | null) => TOLD_AT_ONCE.some((one) => one === category)
+
 /** Why a model thinks so, from this list and nothing else. Never a sentence, which could quote the family. */
 export const SafetyReason = z.enum([
   'family_life',
@@ -91,6 +98,26 @@ export const AdminCase = z.object({
   decision: z.enum(['waiting', 'open', 'closed']),
   /** Grows whenever somebody adds something. A decision names the one that the admin has seen. */
   version: z.number().int(),
+  /**
+   * Others can see exactly this now, because one report of `TOLD_AT_ONCE` closes nothing. For `taken_down`: in another
+   * circle than where it was taken out, or there again.
+   */
+  othersCanSee: z.boolean(),
+  /**
+   * Of a person: what the answer is about. `picture` is one beside a name that others read all the same, so a no leaves
+   * them that. Null for anything else, an order, a city, and a case from before.
+   */
+  part: z.enum(['name', 'picture', 'picture_and_name']).nullable(),
+  /**
+   * Of a person: a yes opens all that stands there now. False when anything there waits for another answer or had a no,
+   * and for everything that has no `part`.
+   */
+  yesOpensAll: z.boolean(),
+  /**
+   * Of a person: nobody sees the name or the picture, and an admin is asked about the other of the two as well. They can
+   * be seen again once both have an answer. Also after a yes to this one.
+   */
+  needsBoth: z.boolean(),
   /** It was let through and stays closed all the same, because a file in it is closed for another reason. */
   stillClosed: z.boolean(),
   /** How often something of this account was held before. */

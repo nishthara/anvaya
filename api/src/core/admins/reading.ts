@@ -2,8 +2,9 @@ import type { AdminCase, Input, Output, PersonId } from '@anvaya/shared'
 import type { DatabasePort, SignInPort } from '../../integrations/ports'
 import { microseconds, pageFrom, placeIn } from '../page'
 import type { Place } from '../page'
-import { contentOf, ownWords, readThing } from '../safety'
+import { ownWords } from '../safety'
 import type { SharedFile } from '../safety'
+import { bringUpToDate, readAsItWas } from './as-it-was'
 import { askedWaiting, findAsked, readAsked, seeAsked } from './asked-back'
 import { findCase, MAY_SEE, SHOWN, WAITS } from './case'
 import type { Case } from './case'
@@ -38,10 +39,15 @@ export function createReading(needs: ReadingNeeds) {
   }
 
   /** Null once its author has said something else, or it has gone. What may involve a child is kept as it was. */
-  async function readWhole({ id, what, content, childCaseId }: Case): Promise<Kept | null> {
-    if (childCaseId !== null) return readChildCase(db, id)
-    const thing = await readThing(db, what)
-    if (!thing || (await contentOf(linkSecret, thing)) !== content) return null
+  async function readWhole({ id, what, content, childCaseId, part }: Case): Promise<Kept | null> {
+    if (childCaseId === null) return readNow({ what, content })
+    // A yes to a picture is for all that stands beside it now, so that is what they read.
+    return (part === null ? null : await readNow({ what, content })) ?? readChildCase(db, id)
+  }
+
+  async function readNow({ what, content }: Pick<Case, 'what' | 'content'>): Promise<Kept | null> {
+    const thing = await readAsItWas(db, linkSecret, { what, content })
+    if (!thing) return null
     return {
       words: ownWords(thing).join('\n\n') || null,
       files: thing.files.filter(({ status }) => status === 'ready'),
@@ -64,7 +70,10 @@ export function createReading(needs: ReadingNeeds) {
   }
 
   return {
-    see: async (admin: PersonId, caseId: string) => (await see(admin, caseId)) ?? seeAsked(db, admin, caseId),
+    async see(admin: PersonId, caseId: string) {
+      await bringUpToDate(db, linkSecret, caseId)
+      return (await see(admin, caseId)) ?? seeAsked(db, admin, caseId)
+    },
 
     /** What still waits, first what may be about a child, and then the last one first. Null when `before` is no place in the list. */
     async waiting(admin: PersonId, { before, limit }: Input<'seeCases'>): Promise<Output<'seeCases'> | null> {
@@ -86,6 +95,7 @@ export function createReading(needs: ReadingNeeds) {
       admin: PersonId,
       { caseId, mayShowAChild }: Input<'lookAtCase'>,
     ): Promise<Output<'lookAtCase'> | 'not_found' | 'child_case'> {
+      await bringUpToDate(db, linkSecret, caseId)
       const found = await findCase(db, admin, caseId)
       if (!found) return lookAsked(admin, caseId)
       if (!found.isHere) return 'not_found'
@@ -94,7 +104,7 @@ export function createReading(needs: ReadingNeeds) {
       if (!whole) return 'not_found'
       await writeDown(db, admin, 'looked', found)
       const earlier = []
-      for (const before of found.childCaseId === null ? [] : await readEarlier(db, found)) {
+      for (const before of found.childCaseId === null ? [] : await readEarlier(db, found, whole)) {
         earlier.push(await withLinks(before))
       }
       return { ...(await withLinks(whole)), earlier }
@@ -126,15 +136,18 @@ function lastFirst(one: Place, other: Place): number {
   return one.id < other.id ? 1 : -1
 }
 
-/** As SQL over `child_case` and `admin_case`. */
-const KEPT = `words, coalesce((select json_agg(json_build_object('path', path, 'kind', file_kind) order by place)
-              from unnest(paths, file_kinds) with ordinality as one (path, file_kind, place)), '[]') as files`
+/** As SQL over `child_case` and `admin_case`. A picture can have come beside a name since the case began, or gone. */
+const KEPT = `words, coalesce((select json_agg(json_build_object('path', path, 'kind', coalesce(file_kind, 'picture')) order by place)
+              from unnest(paths, file_kinds) with ordinality as one (path, file_kind, place)
+             where path is not null), '[]') as files`
 
-const readEarlier = (db: DatabasePort, { id, what }: Case) =>
+/** Also of this one, each name that stood beside the same picture when somebody spoke of it. */
+const readEarlier = (db: DatabasePort, { id, what }: Case, { words }: Kept) =>
   db.query<Kept>(
-    `select ${KEPT} from admin_case join child_case kept on kept.id = child_case_id
-      where admin_case.thing_id = $1 and admin_case.id <> $2 order by opened_at desc limit $3`,
-    [what.id, id, MOST_EARLIER],
+    `select ${KEPT} from admin_case join child_case kept on kept.thing_id = admin_case.thing_id and (kept.id = child_case_id
+        or (admin_case.id = $2 and kept.paths = (select paths from child_case where id = admin_case.child_case_id)))
+      where admin_case.thing_id = $1 and (admin_case.id <> $2 or words is distinct from $4) order by opened_at desc, found_at desc limit $3`,
+    [what.id, id, MOST_EARLIER, words],
   )
 
 /** Even when the thing itself has gone. */

@@ -28,6 +28,11 @@ it('Paati says beside somebody that their name is wrong, and of the circle too',
   await paati.taps('report.person')
   await paati.sees('report.kind')
   expect(await paati.tab.run(ALL)).toContain('A name or a picture of somebody')
+  // One report closes no name, and one that a name is about a child reaches no admin yet.
+  await paati.tab.run(`document.querySelector('[data-step="report.kind"][value="child_sexual"]').click()`)
+  await paati.sees('report.send')
+  expect(await paati.isThere('report.only-an-admin')).toBe(false)
+  expect(await paati.isThere('report.told-at-once')).toBe(false)
   await paati.open(`${origin}/circles/${family.circle.id}`)
   await paati.taps('report.circle')
   await paati.sees('report.kind')
