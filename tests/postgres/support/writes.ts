@@ -13,7 +13,7 @@ import { closeCircle } from '../../support/closing'
 import { LINK_SECRET } from '../../support/live'
 import { sendLetter, writeTo } from '../../support/letters'
 import { WEBM } from '../../support/made/voices'
-import { changeMemory, createMemory, deleteMemory, put, shareMemory } from '../../support/memories'
+import { changeMemory, createMemory, deleteMemory, put, renameMemory, shareMemory } from '../../support/memories'
 import {
   allowChild,
   askParent,
@@ -194,6 +194,7 @@ export const WRITES: Record<string, Write> = {
   shareMemory: ({ ravi, circle, myMemoryId }) => shareMemory(ravi.call, myMemoryId, circle),
   changeMemory: ({ ravi, memoryId, postId }) =>
     changeMemory(ravi.call, memoryId, { title: 'Changed', things: [put('post', postId)] }),
+  renameMemory: ({ ravi, memoryId }) => renameMemory(ravi.call, memoryId, 'Changed'),
   lendVoice: ({ ravi, circle, mySampleId }) =>
     send(ravi.call, 'lendVoice', { mediaId: mySampleId, circleIds: [circle.id], understood: [...VOICE_PROMISES] }),
   askForReading: ({ ravi, circle }) => askFor(ravi.call, circle),

@@ -35,6 +35,16 @@ export function maySeeThing(viewer: Viewer, nowParam: Param): string {
 }
 
 /**
+ * The conversation of the first story in a memory that this person finds there, as SQL over `memory`. What its owner can't
+ * hear any more is there for nobody. Null doesn't say whether there is one that they can't hear.
+ */
+export const firstThreadIn = (viewer: Viewer) => `(
+  select thread.id from memory_thing
+    join turn on turn.id = memory_thing.turn_id join thread on thread.id = turn.thread_id
+   where memory_thing.memory_id = memory.id and ${mayHear(viewer)} and ${mayHear('memory.owner_id')}
+   order by memory_thing.place limit 1)`
+
+/**
  * As SQL over the same: it was ever made for a child, or a story is about something asked for one. Whoever is there by now,
  * and whether there is still a child, makes no difference, so the word that there is more never comes or goes with a child.
  */

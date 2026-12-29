@@ -34,6 +34,7 @@ it.each([
   ['seeMemories', 'GET', '/memories', { who: 'signed_in' }],
   ['seeMemory', 'GET', '/memories/:memoryId', mine('see_memory')],
   ['changeMemory', 'PUT', '/memories/:memoryId', mine('change_memory')],
+  ['renameMemory', 'PATCH', '/memories/:memoryId', mine('change_memory')],
   ['deleteMemory', 'DELETE', '/memories/:memoryId', mine('change_memory')],
   ['shareMemory', 'PUT', '/memories/:memoryId/circles/:circleId', mine('change_memory')],
   ['unshareMemory', 'DELETE', '/memories/:memoryId/circles/:circleId', mine('change_memory')],

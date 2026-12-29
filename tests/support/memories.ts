@@ -29,6 +29,8 @@ export interface MemoryCard {
   circles: string[] | null
   createdAt: string | null
   waits?: { circleId: string; opensAt: string }[]
+  /** The conversation of the first story in it that whoever looks can hear, or null. */
+  threadId: string | null
 }
 export interface Memory extends MemoryCard {
   /** Only what the person looking could open by itself, or what the owner put straight into it. */
@@ -57,6 +59,9 @@ export async function changeMemory(call: Call, memoryId: string, memory: object)
   const changedAt = (seen.ok ? seen.data.changedAt : null) ?? new Date().toISOString()
   return send<Memory>(call, 'changeMemory', { memoryId, ...EMPTY, changedAt, ...memory })
 }
+/** Only its title. */
+export const renameMemory = (call: Call, memoryId: string, title: string) =>
+  send<Memory>(call, 'renameMemory', { memoryId, title })
 export const seeMemory = (call: Call, memoryId: string) => send<Memory>(call, 'seeMemory', { memoryId })
 export const deleteMemory = (call: Call, memoryId: string) => send<object>(call, 'deleteMemory', { memoryId })
 export const seeMemorySharing = (call: Call, memoryId: string, { id }: Home) =>
