@@ -7,7 +7,7 @@ const WORKFLOW = '.github/workflows/release.yml'
  * What a release holds about itself, when its tag is still where it was. Otherwise why it can't be trusted.
  *
  * @param {import('./releases.js').Release} release
- * @returns {Promise<{ why: string } | { record: { version: string, commit: string, last: string | null, run: number, score: number, live: string } }>}
+ * @returns {Promise<{ why: string } | { record: { version: string, commit: string, last: string | null, run: number, score: number, live: string, playedIn?: string | null } }>}
  */
 export async function recordOf({ tag_name: version, assets }) {
   const asset = assets.find(({ name, uploader }) => name === RECORD && uploader?.login === MAKER)
@@ -46,8 +46,8 @@ export async function isFromRelease({ run, commit }) {
 }
 
 /** Of every try, because the owners may run one again later. @param {number} run */
-async function jobsOf(run) {
-  /** @type {{ name: string, conclusion: string | null }[]} */
+export async function jobsOf(run) {
+  /** @type {{ name: string, conclusion: string | null, completed_at?: string | null }[]} */
   const found = []
   for (let page = 1; ; page += 1) {
     const { status, body } = await ask('GET', `/actions/runs/${Number(run)}/jobs?filter=all&per_page=100&page=${page}`)

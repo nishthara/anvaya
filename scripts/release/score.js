@@ -32,6 +32,7 @@ const OLD_DAYS = 90
  * @property {string} compatible
  * @property {string} design whether the one that goes online could be built, and is complete where it has to be
  * @property {string} live
+ * @property {string} playedIn the release in which the live test was played with this same app. Empty when there is none
  * @property {'ready' | 'missing' | 'unknown'} testingPlace whether its keys are saved. Unknown when nobody could look
  * @property {boolean} isFirst so there was nothing to compare with
  * @property {boolean} isLiveNeeded
@@ -51,13 +52,20 @@ const OLD_DAYS = 90
  * @typedef {{ what: string, points: number, most: number, why: string, raise: string }} Line
  */
 
+/** Nobody played it now, and nobody had to. @param {Proven} proven */
+export const isPlayedBefore = ({ live, playedIn, testingPlace, isLiveNeeded }) =>
+  live === 'skipped' && playedIn !== '' && testingPlace === 'ready' && !isLiveNeeded
+
+/** What is said of it, everywhere the same. @param {string} version */
+export const beforeIn = (version) => `Played in ${version}, and nothing of the app changed since`
+
 /** Everything that must go well and didn't. @param {Proven} proven @returns {string[]} */
 export function whatFailed(proven) {
   const { regression, design, compatible, live, isLiveNeeded, testingPlace } = proven
   const { isHelpMissing, isUnplayed, isUntested } = proven
   // Without its keys there is no live test. Everything else has to be known.
   const isLeftOut = live === 'skipped' && testingPlace === 'missing' && !isLiveNeeded
-  const isFine = isLeftOut || (live === 'success' && testingPlace !== 'unknown')
+  const isFine = isLeftOut || isPlayedBefore(proven) || (live === 'success' && testingPlace !== 'unknown')
   return [
     ...(regression === 'success' ? [] : ['Every test']),
     ...(design === 'success' ? [] : ['The design that goes online is there and complete']),
@@ -74,10 +82,15 @@ export function scoreOf(proven) {
   const lines = [
     line('Every test', WEIGHTS.tests, 1, 'It went well', ''),
     ofComparison(proven.isFirst),
-    tested('The real database, storage and sign-in', WEIGHTS.live, proven.live === 'success', [
-      'The live test went well',
-      'Save the keys of the testing place, as docs/GOING_LIVE.md says',
-    ]),
+    tested(
+      'The real database, storage and sign-in',
+      WEIGHTS.live,
+      proven.live === 'success' || isPlayedBefore(proven),
+      [
+        isPlayedBefore(proven) ? beforeIn(proven.playedIn) : 'The live test went well',
+        'Save the keys of the testing place, as docs/GOING_LIVE.md says',
+      ],
+    ),
     ofFilm(proven.film),
     tested('Real phones, with Safari too', WEIGHTS.phones, proven.phones, [
       'An owner says so',
