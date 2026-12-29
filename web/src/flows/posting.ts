@@ -93,6 +93,7 @@ export function createPosting({ call, put, listen, sound, start = {} }: PostingN
         ...{ recorder: recorder.now(), secondsAllowed, when: { is: 'now' }, reading: { is: 'none' } },
         ...{ ...forOne, ...TO_EVERYBODY, ...(start.personId !== undefined && { to: 'one' }) },
         ...{ sending: false, trouble: null, cityNeeded: [], sentTo: [], sound: player.now() },
+        typesOutPages: limits.typesOutPages === true,
       }),
     )
     state.set(await whom.begin(first, start.personId))

@@ -154,5 +154,6 @@ it('every screen can ask how long a recording may be, also without an account', 
     messageSeconds: 60,
     storySeconds: 300,
     newPasswordByEmail: true,
+    typesOutPages: true,
   })
 })
