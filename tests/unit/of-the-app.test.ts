@@ -33,6 +33,8 @@ it.each([
   'scripts/release/design.js',
   'scripts/release/complete.js',
   'docs/openapi.json',
+  'teaser/_headers',
+  'teaser/wrangler.jsonc',
   '.github/workflows/live-test.yml',
   'tests/journeys/all.test.ts',
   'tests/support/world.ts',

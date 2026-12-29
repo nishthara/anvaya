@@ -10,12 +10,14 @@ const NOT_OF_IT = [
   /^scripts\/release\//,
   /^tests\/(?:behaviour|browser|integration|postgres|smoke|unit)\//,
 ]
-/** What the live test is, what the pages promise, and what the website is built with. */
+/** What the live test is, what the pages promise, and what the website is built with, its rules and address too. */
 const STILL_OF_IT = [
   '.github/workflows/live-test.yml',
   'docs/openapi.json',
   'scripts/release/complete.js',
   'scripts/release/design.js',
+  'teaser/_headers',
+  'teaser/wrangler.jsonc',
 ]
 
 /** Whether a change there may make it another app, for which the live test has to be played. @param {string} path */
