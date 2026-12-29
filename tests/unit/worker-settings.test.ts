@@ -4,6 +4,7 @@ import { resolve } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import ts from 'typescript'
 import { expect, it } from 'vitest'
+import { networksOf } from '../../api/src/access/network'
 import { readChoices } from '../../api/src/choices'
 import { LIVE_SECRETS } from '../support/live'
 
@@ -90,21 +91,33 @@ it('leaves it to online.json which design is online, and whether the teaser is i
   expect(more).toEqual({})
 })
 
-it('allows little for the time of trying, and the guide names what to go back to', () => {
+it('has room for many who only look, and AI may use a hundred rupees a day at most, for everybody together', () => {
   expect(settings.vars).toMatchObject({
-    DAILY_LIMIT_INR: '10',
-    DAILY_SHARE_INR: '5',
-    SAFETY_DAILY_LIMIT_INR: '5',
-    SAFETY_PERSON_DAILY_INR: '2',
-    NEW_ACCOUNTS_DAILY_MAX: '6',
-    NEW_ACCOUNTS_NETWORK_MAX: '10',
+    DAILY_LIMIT_INR: '75',
+    DAILY_SHARE_INR: '10',
+    SAFETY_DAILY_LIMIT_INR: '25',
+    SAFETY_PERSON_DAILY_INR: '5',
+    HELPER_DAILY_MAX: '20',
+    MEDIA_DAILY_MB_MAX: '200',
+    NEW_ACCOUNTS_DAILY_MAX: '200',
+    NEW_ACCOUNTS_NETWORK_MAX: '30',
   })
+  const { DAILY_LIMIT_INR, SAFETY_DAILY_LIMIT_INR } = settings.vars ?? {}
+  expect(Number(DAILY_LIMIT_INR) + Number(SAFETY_DAILY_LIMIT_INR)).toBeLessThanOrEqual(100)
   const guide = readFileSync(`${ROOT}docs/GOING_LIVE.md`, 'utf8')
   const line = guide.split('\n').find((one) => one.includes('`DAILY_LIMIT_INR` 75')) ?? ''
-  for (const back of ['SAFETY_DAILY_LIMIT_INR` 25', 'SAFETY_PERSON_DAILY_INR` 5', 'DAILY_SHARE_INR` 20'])
-    expect(line).toContain(back)
+  for (const set of ['SAFETY_DAILY_LIMIT_INR` 25', 'SAFETY_PERSON_DAILY_INR` 5', 'DAILY_SHARE_INR` 10'])
+    expect(line).toContain(set)
   expect(line).toContain('NEW_ACCOUNTS_DAILY_MAX` 200')
-  expect(line).toContain('they are 10, 5, 2, 5 and 6.')
+  expect(line).toContain('NEW_ACCOUNTS_NETWORK_MAX` 30')
+  expect(line).toContain('HELPER_DAILY_MAX` 20')
+  expect(line).toContain('MEDIA_DAILY_MB_MAX` 200')
+})
+
+it('keeps the two numbers for new accounts far enough apart', () => {
+  const { NEW_ACCOUNTS_DAILY_MAX, NEW_ACCOUNTS_NETWORK_MAX } = settings.vars ?? {}
+  const most = Math.max(...networksOf('2001:db8::1').map(({ times }) => times)) * Number(NEW_ACCOUNTS_NETWORK_MAX)
+  expect(Number(NEW_ACCOUNTS_DAILY_MAX) - most).toBeGreaterThanOrEqual(50)
 })
 
 it('names every secret, so none can be forgotten, and writes none of them down', () => {
