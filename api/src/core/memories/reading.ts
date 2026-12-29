@@ -1,4 +1,5 @@
 import type { Media, Memory, MemoryCard, MemoryId, PersonId, Put, Thing } from '@anvaya/shared'
+import { mayHear } from '../../access/hearing'
 import { maySeeMemory, maySeeThing, waitsForThem } from '../../access/seeing-memories'
 import type { DatabasePort } from '../../integrations/ports'
 import { readLetters } from '../letters'
@@ -14,7 +15,12 @@ export function readMemories(db: DatabasePort, viewer: PersonId, memoryIds: stri
             case when memory.owner_id = $1 then ${isoTime('memory.created_at')} end as "createdAt",
             case when memory.owner_id = $1 then
               (select coalesce(json_agg(circle_id order by shared_at, circle_id), '[]')
-                 from memory_circle where memory_id = memory.id) end as circles
+                 from memory_circle where memory_id = memory.id) end as circles,
+            (select thread.id from memory_thing
+               join turn on turn.id = memory_thing.turn_id
+               join thread on thread.id = turn.thread_id
+              where memory_thing.memory_id = memory.id and ${mayHear('$1')}
+              limit 1) as "threadId"
        from memory join person owner on owner.id = memory.owner_id
       where memory.id = any($2::uuid[]) and ${maySeeMemory('$1')}`,
     [viewer, memoryIds],

@@ -1,5 +1,5 @@
 import type { ReactNode } from 'react'
-import { en } from '../../copy/en'
+import { Logo } from '../ui/Logo'
 
 interface PageFrameProps {
   /** Shown in the content area. */
@@ -14,8 +14,8 @@ export function PageFrame({ children, picture, lang }: PageFrameProps) {
   return (
     <div className="page" lang={lang}>
       <header className="page-bar">
-        <a className="page-bar-name" href="/">
-          {en.name}
+        <a className="page-bar-name" href="/" aria-label="Anvaya home">
+          <Logo size={28} showWordmark />
         </a>
       </header>
       <div className="page-body">

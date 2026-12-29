@@ -41,6 +41,8 @@ export const MemoryCard = z.object({
   circles: z.array(CircleId).nullable(),
   /** Null for everyone but its owner. */
   createdAt: Timestamp.nullable(),
+  /** The thread this memory was saved from, if it was saved from a story. */
+  threadId: ThreadId.nullable(),
 })
 export type MemoryCard = z.infer<typeof MemoryCard>
 
