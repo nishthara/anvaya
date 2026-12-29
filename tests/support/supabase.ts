@@ -30,9 +30,10 @@ export interface StandInSupabase {
   answer: (() => Response | Promise<Response>) | null
   /**
    * How it counts tries with a password: 30 at once and then 150 in 5 minutes, for each address that we name, or for
-   * all that come from us `together`, as before IP address forwarding is switched on. Not at all unless a test says so.
+   * all that come from us `together`, as before IP address forwarding is switched on. Or as somebody else, when it only
+   * takes some of them. Not at all unless a test says so.
    */
-  counts: 'each' | 'together' | null
+  counts: 'each' | 'together' | ((address: string) => string) | null
 }
 
 const [AT_ONCE, IN_A_SECOND] = [30, 150 / 300]
@@ -134,8 +135,10 @@ export function createStandInSupabase(): StandInSupabase {
   const isOneTooMany = createTries()
   function tooMany(name: string, { headers }: Request): Response | null {
     if (service.counts === null || !name.startsWith('POST /token')) return null
-    const of = service.counts === 'each' ? (headers.get('sb-forwarded-for') ?? 'us') : 'us'
-    return isOneTooMany(of) ? refuse(429, 'over_request_rate_limit') : null
+    const address = headers.get('sb-forwarded-for') ?? 'us'
+    const of = { each: () => address, together: () => 'us' }
+    const counted = typeof service.counts === 'string' ? of[service.counts]() : service.counts(address)
+    return isOneTooMany(counted) ? refuse(429, 'over_request_rate_limit') : null
   }
 
   const service: StandInSupabase = {

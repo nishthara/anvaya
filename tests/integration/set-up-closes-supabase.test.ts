@@ -34,4 +34,16 @@ describe('nobody but Anvaya opens accounts at Supabase', () => {
     },
     SLOW,
   )
+
+  it.each(['eyJhbGciOiJIUzI1NiJ9.mango', 'sb_publishable_mango'])(
+    'setting up asks Supabase nothing with a key of another kind',
+    async (SUPABASE_SECRET_KEY) => {
+      const { code, output, asked } = await setUp({ supabaseKey: SUPABASE_SECRET_KEY }, { SUPABASE_SECRET_KEY })
+      expect(code).not.toBe(0)
+      expect(output).toContain("SUPABASE_SECRET_KEY doesn't start with sb_secret_.")
+      expect(asked.filter(({ path }) => path.startsWith('/auth'))).toEqual([])
+      expect(written(asked)).toEqual([])
+    },
+    SLOW,
+  )
 })

@@ -137,7 +137,11 @@ jobs:
           for name in $needed; do
             if [ -z "${!name}" ]; then echo "Not saved in the environment called production: $name"; missing=1; fi
           done
-          exit "$missing"
+          if [ "$missing" = 1 ]; then exit 1; fi
+          if [[ ! "$SUPABASE_SECRET_KEY" =~ ^[[:space:]]*sb_secret_[^[:space:]]+[[:space:]]*$ ]]; then
+            echo "SUPABASE_SECRET_KEY doesn't start with sb_secret_. Copy a secret key at Supabase, under API Keys."
+            exit 1
+          fi
       - run: npm ci --ignore-scripts
       # The design that online.json says, in this release. Before anything is touched, because it may not be complete.
       - name: Build what goes online

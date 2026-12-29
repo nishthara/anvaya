@@ -24,13 +24,18 @@ export interface APlace {
   r2: StandInR2
   supabase: StandInSupabase
   settings: Settings
-  /** One run of the command. What it says must be fit for anybody to read. */
-  run: (words: string[], more?: Settings) => Promise<{ code: number; said: string }>
+  /** One run of the command. What it says must be fit for anybody to read. `kept` is for the steps after it. */
+  run: (words: string[], more?: Settings) => Promise<{ code: number; said: string; kept: Record<string, string> }>
   /** How much there is of everything that a person could leave behind. */
   left: () => Promise<{ rows: number; logins: number; files: number }>
 }
 
-type Place = (settings: Settings, words: string[], print: (text: string) => void) => Promise<number>
+type Place = (
+  settings: Settings,
+  words: string[],
+  print: (text: string) => void,
+  keep: (name: string, value: string) => void,
+) => Promise<number>
 
 /** The testing place, or with `production` the one where families are. */
 export function opensPlaces(): (db: PGlite, kind?: 'testing' | 'production') => Promise<APlace> {
@@ -63,11 +68,13 @@ export function opensPlaces(): (db: PGlite, kind?: 'testing' | 'production') => 
         vi.stubGlobal('fetch', outsideWith(outside, strays))
         const place = (await built('place.ts', 'place')) as Place
         const lines: string[] = []
-        const code = await place({ ...settings, ...more }, words, (text) => lines.push(text))
+        const kept: Record<string, string> = {}
+        const print = (text: string) => lines.push(text)
+        const code = await place({ ...settings, ...more }, words, print, (name, value) => (kept[name] = value))
         const said = lines.join('\n')
         expect(strays).toEqual([])
         expectFitForAll(said)
-        return { code, said }
+        return { code, said, kept }
       },
       left: async () => ({
         rows: await rowsIn(db),

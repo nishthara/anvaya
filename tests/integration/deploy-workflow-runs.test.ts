@@ -118,6 +118,20 @@ describe('releasing', () => {
   )
 
   it(
+    'refuses a key of Supabase that is of another kind, says so without it, and touches nothing',
+    async () => {
+      for (const old of ['eyJhbGciOiJIUzI1NiJ9.mango', 'sb_publishable_mango', 'sb_secret_two\nmango']) {
+        const { code, output, looked, at } = await release({ saved: { ...SAVED, SUPABASE_SECRET_KEY: old } })
+        expect(code).not.toBe(0)
+        expect(output).toContain("SUPABASE_SECRET_KEY doesn't start with sb_secret_.")
+        expect(output).not.toMatch(/mango|eyJ/)
+        expect([at(MIGRATE), at('wrangler'), looked]).toEqual([-1, -1, 0])
+      }
+    },
+    SLOW,
+  )
+
+  it(
     'sends email only when that was chosen, and only then needs the keys for it',
     async () => {
       const EMAIL = { EMAIL: 'resend' }
