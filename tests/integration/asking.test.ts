@@ -18,7 +18,7 @@ describe('asking', () => {
 
   it('asks in a recording, which Appa can play', async () => {
     const { arjun, circle } = await arjunStartsACircle(world)
-    const { audioId, uploadUrl } = must(await arjun('startUpload', { contentType: 'audio/mp4' }))
+    const { audioId, uploadUrl } = must(await arjun('startUpload', { contentType: 'audio/webm' }))
     world.upload(uploadUrl)
 
     const question = { kind: 'audio', audioId } as const

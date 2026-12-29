@@ -75,6 +75,15 @@ export function createMemories({ db, media, now }: MemoriesNeeds) {
       return outcome
     },
 
+    /** Only the title. Everything else stays. */
+    async rename(owner: PersonId, memoryId: MemoryId, title: string): Promise<Memory | 'not_found'> {
+      return db.transaction(async (tx) => {
+        if (!(await hold(tx, memoryId))) return 'not_found'
+        await tx.query('update memory set title = $2 where id = $1', [memoryId, title])
+        return readOwn(tx, owner, memoryId)
+      })
+    },
+
     /** Its own files go with it. Everything else in it stays where it was. False when it was already deleted. */
     async remove(memoryId: MemoryId): Promise<boolean> {
       const removed = await db.transaction(async (tx) => {

@@ -72,9 +72,16 @@ p {
   background: var(--card);
 }
 
+@media (min-width: 768px) {
+  .page-bar {
+    padding: 12px 32px;
+  }
+}
+
 .page-bar-name {
-  font-family: Georgia, 'Times New Roman', serif;
-  font-size: 1.125rem;
+  display: flex;
+  align-items: center;
+  gap: 8px;
   color: var(--ink);
   text-decoration: none;
 }
@@ -85,8 +92,9 @@ p {
   grid-template-columns: 1fr;
 }
 
+/* Two-column layout only when a picture panel is present */
 @media (min-width: 768px) {
-  .page-body {
+  .page-body:has(.page-picture) {
     grid-template-columns: 1fr 1fr;
   }
 }
@@ -166,7 +174,9 @@ p {
 @media (min-width: 768px) {
   .page-panel {
     padding: 48px 40px;
-    max-width: 480px;
+    max-width: 640px;
+    margin: 0 auto;
+    width: 100%;
   }
 }
 
@@ -545,21 +555,33 @@ select.field-input {
   display: flex;
   flex-direction: column;
   align-items: center;
-  gap: 2px;
+  gap: 3px;
   min-width: var(--touch);
   min-height: var(--touch);
   background: none;
   border: none;
   cursor: pointer;
   color: var(--soft-ink);
-  font-size: 0.75rem;
   font-family: inherit;
-  padding: 6px 12px;
+  padding: 6px 8px;
   border-radius: var(--radius-button);
 }
 
 .bottom-bar-btn:hover {
   color: var(--ink);
+}
+
+.bottom-bar-btn--active {
+  color: var(--ink);
+}
+
+.bottom-bar-btn--active .bottom-bar-label {
+  font-weight: 600;
+}
+
+.bottom-bar-label {
+  font-size: 0.68rem;
+  line-height: 1;
 }
 
 .bottom-bar-center-wrap {
@@ -619,6 +641,100 @@ select.field-input {
 
 .bottom-bar-menu-item:hover {
   background: var(--pale-green);
+}
+
+/* Account card (Gmail-style popup from avatar) */
+.bottom-bar-account-wrap {
+  position: relative;
+}
+
+.bottom-bar-account-btn {
+  padding: 0 8px;
+}
+
+.account-card {
+  position: absolute;
+  bottom: calc(100% + 12px);
+  right: 0;
+  width: 260px;
+  background: var(--card);
+  border: 1px solid var(--line);
+  border-radius: 16px;
+  box-shadow: 0 8px 32px rgba(19, 62, 54, 0.14);
+  overflow: hidden;
+  z-index: 200;
+}
+
+.account-card-top {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 10px;
+  padding: 24px 20px 16px;
+  background: var(--pale-green);
+}
+
+.account-card-avatar {
+  width: 56px;
+  height: 56px;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 1.4rem;
+  font-weight: 700;
+  color: #fff;
+  letter-spacing: 0.03em;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.15);
+}
+
+.account-card-name {
+  margin: 0;
+  font-family: Georgia, serif;
+  font-size: 1rem;
+  color: var(--ink);
+  font-weight: 600;
+  text-align: center;
+}
+
+.account-card-actions {
+  display: flex;
+  flex-direction: column;
+  padding: 8px 0;
+}
+
+.account-card-item {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 12px 20px;
+  background: none;
+  border: none;
+  cursor: pointer;
+  font-size: 0.9rem;
+  color: var(--ink);
+  text-align: left;
+  width: 100%;
+  transition: background 0.15s;
+}
+
+.account-card-item:hover {
+  background: var(--pale-green);
+}
+
+.account-card-item--danger {
+  color: var(--clay);
+}
+
+.account-card-item--danger:hover {
+  background: #fdf0eb;
+}
+
+.account-card-item-icon {
+  font-size: 1rem;
+  width: 20px;
+  text-align: center;
+  flex-shrink: 0;
 }
 
 /* Ring */

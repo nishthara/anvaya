@@ -121,7 +121,7 @@ export function TimelineScreen({ navigate }: TimelineScreenProps) {
 
   function fetchInitial() {
     void (async () => {
-      const result = await call('seeTimeline', { order: 'happened', limit: 20 })
+      const result = await call('seeTimeline', { order: 'arrived', limit: 20 })
       if (result.ok) {
         setEntries(result.data.items)
         setNext(result.data.next)
@@ -136,7 +136,7 @@ export function TimelineScreen({ navigate }: TimelineScreenProps) {
     if (next === null) return
     setLoadingMore(true)
     void (async () => {
-      const result = await call('seeTimeline', { order: 'happened', limit: 20, before: next })
+      const result = await call('seeTimeline', { order: 'arrived', limit: 20, before: next })
       if (result.ok) {
         setEntries((prev) => [...prev, ...result.data.items])
         setNext(result.data.next)

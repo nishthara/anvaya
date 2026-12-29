@@ -1,11 +1,13 @@
-import type { Circle, NewsItem, Profile, Thread } from '@anvaya/shared'
+import type { Circle, Entry, Profile, Thread, ThreadCard } from '@anvaya/shared'
 import type { Call, Result } from '../api/client'
 
 interface Home {
   me: Profile
   circles: Circle[]
-  /** The newest first. More of it comes with `seeNews`. */
-  news: NewsItem[]
+  /** Threads across all circles that have no story yet. */
+  threads: ThreadCard[]
+  /** Memories and posts ordered by when they happened, for the Shared Memories list. */
+  memories: Entry[]
 }
 
 export type Page =
@@ -85,11 +87,20 @@ export async function openPage(call: Call, path: string, _search = '', hash = ''
 }
 
 async function openHome(call: Call): Promise<Page> {
-  const [me, circles, news] = await Promise.all([call('seeProfile', {}), call('seeCircles', {}), call('seeNews', {})])
+  const [me, circles, timeline] = await Promise.all([
+    call('seeProfile', {}),
+    call('seeCircles', {}),
+    call('seeTimeline', { order: 'arrived', limit: 50 }),
+  ])
   if (!me.ok) return refused(me.error, '/')
   if (!circles.ok) return refused(circles.error, '/')
-  if (!news.ok) return refused(news.error, '/')
-  return { show: 'home', home: { me: me.data, circles: circles.data.items, news: news.data.items } }
+  if (!timeline.ok) return refused(timeline.error, '/')
+  const threadResults = await Promise.all(
+    circles.data.items.map((c) => call('seeThreads', { circleId: c.id, waiting: true })),
+  )
+  const threads = threadResults.flatMap((r) => (r.ok ? r.data.items : []))
+  const memories = timeline.data.items
+  return { show: 'home', home: { me: me.data, circles: circles.data.items, threads, memories } }
 }
 
 async function openThread(call: Call, path: string): Promise<Page> {

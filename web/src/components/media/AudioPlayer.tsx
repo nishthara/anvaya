@@ -1,15 +1,14 @@
 import { useState } from 'react'
 import { call } from '../../api/index'
-import { Button } from '../ui/Button'
+import { HeadphonesIcon } from '../ui/icons'
 
 interface AudioPlayerProps {
   turnId: string
-  label?: string
 }
 
 type PlayerState = 'idle' | 'loading' | 'ready' | 'error'
 
-export function AudioPlayer({ turnId, label = 'Listen' }: AudioPlayerProps) {
+export function AudioPlayer({ turnId }: AudioPlayerProps) {
   const [state, setState] = useState<PlayerState>('idle')
   const [url, setUrl] = useState<string | null>(null)
 
@@ -33,15 +32,30 @@ export function AudioPlayer({ turnId, label = 'Listen' }: AudioPlayerProps) {
   }
 
   return (
-    <Button
-      variant="secondary"
+    <button
+      type="button"
       disabled={state === 'loading'}
-      loading={state === 'loading'}
       onClick={() => {
         void load()
       }}
+      style={{
+        display: 'inline-flex',
+        alignItems: 'center',
+        gap: 6,
+        background: 'var(--pale-green)',
+        border: 'none',
+        borderRadius: 20,
+        padding: '7px 14px',
+        cursor: state === 'loading' ? 'default' : 'pointer',
+        color: 'var(--ink)',
+        fontSize: '0.9rem',
+        fontWeight: 500,
+        opacity: state === 'loading' ? 0.6 : 1,
+      }}
+      aria-label="Listen"
     >
-      {state === 'loading' ? 'Loading…' : label}
-    </Button>
+      <HeadphonesIcon size={18} />
+      {state === 'loading' ? 'Loading…' : 'Listen'}
+    </button>
   )
 }

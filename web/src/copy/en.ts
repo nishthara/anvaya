@@ -20,7 +20,6 @@ export const en = {
     nothingHere: 'Nothing here',
     tryAgain: 'Something went wrong',
   },
-
   states: {
     loading: 'Loading…',
     loadingLabel: 'Loading, please wait',
@@ -33,13 +32,13 @@ export const en = {
     tryAgain: 'Something went wrong',
     tryAgainBody: 'An unexpected error occurred.',
   },
-
   actions: {
     retry: 'Try again',
     back: 'Back',
     send: 'Send',
     cancel: 'Cancel',
     copy: 'Copy',
+    copied: 'Copied!',
     share: 'Share',
     signIn: 'Sign in',
     signUp: 'Create account',
@@ -67,7 +66,6 @@ export const en = {
     askQuestion: 'Ask a question',
     writtenItDown: 'I have written it down',
   },
-
   fields: {
     name: 'Your name',
     namePlaceholder: 'As your family knows you',
@@ -87,7 +85,6 @@ export const en = {
     inviteCallName: 'What you call them',
     inviteLanguage: 'Their language',
   },
-
   languages: {
     'as-IN': 'অসমীয়া',
     'bn-IN': 'বাংলা',
@@ -113,7 +110,6 @@ export const en = {
     'te-IN': 'తెలుగు',
     'ur-IN': 'اردو',
   },
-
   errors: {
     wrong_credentials: 'That email or password is not right.',
     too_many_tries: 'Too many new accounts today. Please try again tomorrow.',
@@ -130,15 +126,13 @@ export const en = {
     offline: 'No connection. Check your internet and try again.',
     internal: 'Something went wrong on our end. Please try again.',
   },
-
   welcome: {
     tagline: 'Talk to family in your own language.',
     detail: 'Ask a question in yours. They answer in theirs. Keep the stories you love, together.',
     pictureAlt: 'A smiling grandmother in a coral sari beside a pallanguzhi board',
-    quote: '“Paati, what did you play when you were my age?”',
+    quote: '"Paati, what did you play when you were my age?"',
     quoteTa: 'பாட்டி, நீங்கள் என் வயதில் என்ன விளையாடினீர்கள்?',
   },
-
   auth: {
     signUpHeading: 'Welcome to Anvaya',
     signUpSubheading: 'Start with a passkey — no password to remember.',
@@ -156,7 +150,6 @@ export const en = {
     finishResetHeading: 'Choose a new password',
     finishResetDone: 'Your password has been changed.',
   },
-
   home: {
     noCircle: 'Start a circle',
     noCircleBody: 'Invite your family to hear and tell stories together.',
@@ -170,8 +163,11 @@ export const en = {
     greetingLine: 'Ask for yours.',
     allCircles: (n: number) => `All ${String(n)}`,
     overflowMore: (n: number) => `+${String(n)}`,
+    allForToday: "That's all for today.",
+    moreWaiting: (n: number) => `${String(n)} more waiting`,
+    sharedMemories: 'Shared Memories',
+    calendar: 'Calendar',
   },
-
   circle: {
     admin: 'Admin',
     member: 'Member',
@@ -186,7 +182,6 @@ export const en = {
     everybody: 'Everybody',
     addMember: 'Add',
   },
-
   join: {
     invitedBy: 'invited you to',
     expiresOn: 'This invitation expires on',
@@ -195,21 +190,21 @@ export const en = {
     nameNeeded: 'What would you like to be called?',
     declined: 'You have declined the invitation.',
   },
-
   nav: {
     home: 'Home',
     justMe: 'Just me',
+    circles: 'Circles',
+    cocoon: 'Cocoon',
+    account: 'Account',
     newCircle: 'New circle',
     askQuestion: 'Ask a question',
     addMemory: "Add today's memory",
   },
-
   newsKind: {
     question: 'asked a question',
     story: 'answered',
     reply: 'added to a story',
   },
-
   circles: {
     heading: 'Your circles',
     search: 'Search circles or people',
@@ -238,6 +233,15 @@ export const en = {
     placeholder: 'What would you like to know?',
     sent: 'On its way',
     sentBody: 'Share this link so they can answer.',
+    consentQuestion: 'May Anvaya write this down so they can read your question?',
+    whoIsAsking: 'Who is asking?',
+    whoIsAskingBody: (name: string) => `Asking ${name}`,
+    askerMe: 'Me',
+    askHeading: (name: string) => `Ask ${name}`,
+    childAskingHeading: (child: string, member: string) => `${child} asks ${member}`,
+    childAsksPrefix: 'asks:',
+    circleSeesName: (name: string) => `The circle will see ${name}'s name.`,
+    suggestedLabel: 'Suggested',
   },
   answer: {
     hasQuestion: (name: string) => `${name} has a question for you.`,
@@ -256,10 +260,18 @@ export const en = {
     story: 'Story',
     reply: 'Reply',
     confirmSpeaker: "Yes, that's them",
+    circleWillHear: 'The whole circle will be able to hear this.',
     seeWords: 'See words',
     hideWords: 'Hide words',
+    seeTranslation: 'See in your language',
+    hideTranslation: 'Hide translation',
     replyHeading: 'Add to this story',
     sendReply: 'Send reply',
+    saveToMemories: 'Save to Shared Memories',
+    saveToMemoriesBody: 'Everyone in your family will see it under this title.',
+    inMemories: 'In Shared Memories',
+    editTitle: 'Edit title',
+    saveTitle: 'Save',
   },
   timeline: {
     heading: 'Family timeline',
@@ -269,8 +281,14 @@ export const en = {
   cocoon: {
     addMemory: "Add today's memory",
     memoryPlaceholder: 'How was your day?',
+    howWasYourDay: 'How was your day?',
+    typeInstead: 'Type instead',
+    uploading: 'Uploading…',
+    transcribing: 'Writing it down…',
+    reviewWords: 'Here is what we heard. Change anything before saving.',
     onlyYou: 'Only you',
     sharedWith: (names: string) => `Shared with ${names}`,
+    shareWith: 'Share with…',
   },
   recorder: {
     tap: 'Tap to record',

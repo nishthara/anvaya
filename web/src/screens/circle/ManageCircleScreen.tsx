@@ -8,6 +8,7 @@ import { TryAgain } from '../../components/states/TryAgain'
 import { call } from '../../api/index'
 import { InviteForm } from './InviteForm'
 import { RenameCircleForm } from './RenameCircleForm'
+import { CirclesIcon } from '../../components/ui/icons'
 import { en } from '../../copy/en'
 
 interface ManageCircleScreenProps {
@@ -205,7 +206,14 @@ export function ManageCircleScreen({ circleId, navigate }: ManageCircleScreenPro
             </button>
           </div>
 
-          <h2 className="screen-heading">{en.manageCircle.heading}</h2>
+          <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
+            <span style={{ color: 'var(--soft-ink)' }}>
+              <CirclesIcon size={28} />
+            </span>
+            <h2 className="screen-heading" style={{ margin: 0 }}>
+              {en.manageCircle.heading}
+            </h2>
+          </div>
 
           <RenameCircleForm
             circleId={circleId}

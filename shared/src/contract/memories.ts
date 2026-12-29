@@ -71,6 +71,25 @@ export const memories = endpoints({
     input: Words.extend({ memoryId: MemoryId }),
     output: Memory,
   },
+  /** Just the title. Everything else stays. */
+  renameMemory: {
+    method: 'PATCH',
+    path: '/memories/:memoryId',
+    summary: 'Rename a memory without changing anything else',
+    tag: 'Memories',
+    statuses: [200],
+    access: member('change_memory', 'memory'),
+    input: z.object({
+      memoryId: MemoryId,
+      title: z
+        .string()
+        .trim()
+        .min(1)
+        .max(LONGEST_TITLE)
+        .refine((t) => !t.includes('\0')),
+    }),
+    output: Memory,
+  },
   deleteMemory: {
     method: 'DELETE',
     path: '/memories/:memoryId',

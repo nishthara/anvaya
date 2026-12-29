@@ -8,6 +8,7 @@ import { en } from '../../copy/en'
 interface ReplyFormProps {
   threadId: string
   onReplied: () => void
+  heading?: string
 }
 
 async function buildReplySaid(
@@ -25,7 +26,7 @@ async function buildReplySaid(
   return { kind: 'text', text: text.trim() }
 }
 
-export function ReplyForm({ threadId, onReplied }: ReplyFormProps) {
+export function ReplyForm({ threadId, onReplied, heading }: ReplyFormProps) {
   const [activeTab, setActiveTab] = useState<'type' | 'record'>('type')
   const [text, setText] = useState('')
   const [blob, setBlob] = useState<Blob | null>(null)
@@ -33,12 +34,16 @@ export function ReplyForm({ threadId, onReplied }: ReplyFormProps) {
   const [sending, setSending] = useState(false)
   const [error, setError] = useState<string | null>(null)
 
+  const hasRecording = activeTab === 'record' && blob !== null
   const canSend = activeTab === 'type' ? text.trim().length > 0 : blob !== null
 
-  async function send() {
+  async function send(aiAllowed?: boolean) {
     setSending(true)
     setError(null)
     try {
+      if (aiAllowed !== undefined) {
+        await call('setConsent', { kind: 'ai_processing', granted: aiAllowed })
+      }
       const said = await buildReplySaid(activeTab, text, blob, mime)
       if (said === null) {
         setError(en.errors.internal)
@@ -62,7 +67,9 @@ export function ReplyForm({ threadId, onReplied }: ReplyFormProps) {
 
   return (
     <div>
-      <h3 style={{ fontFamily: 'Georgia, serif', fontSize: '1rem', margin: '24px 0 8px' }}>{en.listen.replyHeading}</h3>
+      <h3 style={{ fontFamily: 'Georgia, serif', fontSize: '1rem', margin: '24px 0 8px' }}>
+        {heading ?? en.listen.replyHeading}
+      </h3>
       <div style={{ display: 'flex', gap: 8, marginBottom: 12 }}>
         <button
           className={`btn ${activeTab === 'type' ? 'btn-primary' : 'btn-secondary'}`}
@@ -110,15 +117,42 @@ export function ReplyForm({ threadId, onReplied }: ReplyFormProps) {
         />
       )}
       {error !== null && <p style={{ color: 'var(--clay)', fontSize: '0.9rem' }}>{error}</p>}
-      <Button
-        disabled={!canSend}
-        loading={sending}
-        onClick={() => {
-          void send()
-        }}
-      >
-        {en.listen.sendReply}
-      </Button>
+      {hasRecording ? (
+        <div style={{ marginTop: 8 }}>
+          <p style={{ fontFamily: 'Georgia, serif', fontSize: '1rem', color: 'var(--ink)', margin: '0 0 12px' }}>
+            {en.ask.consentQuestion}
+          </p>
+          <div style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
+            <Button
+              loading={sending}
+              onClick={() => {
+                void send(true)
+              }}
+            >
+              {en.answer.consentYes}
+            </Button>
+            <Button
+              variant="secondary"
+              loading={sending}
+              onClick={() => {
+                void send(false)
+              }}
+            >
+              {en.answer.consentNo}
+            </Button>
+          </div>
+        </div>
+      ) : (
+        <Button
+          disabled={!canSend}
+          loading={sending}
+          onClick={() => {
+            void send()
+          }}
+        >
+          {en.listen.sendReply}
+        </Button>
+      )}
     </div>
   )
 }

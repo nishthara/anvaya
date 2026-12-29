@@ -1,5 +1,5 @@
 import { useState, useEffect } from 'react'
-import type { Circle, Member } from '@anvaya/shared'
+import type { Child, Circle, Member } from '@anvaya/shared'
 import { PageFrame } from '../../components/layout/PageFrame'
 import { Button } from '../../components/ui/Button'
 import { Loading } from '../../components/states/Loading'
@@ -27,19 +27,22 @@ function initials(name: string): string {
     .toUpperCase()
 }
 
+// ── PersonPicker ───────────────────────────────────────────────────────────────
+
 interface PersonPickerProps {
   circles: Circle[]
+  currentUserId: string
   onPick: (chosen: Chosen) => void
 }
 
-function PersonPicker({ circles, onPick }: PersonPickerProps) {
+function PersonPicker({ circles, currentUserId, onPick }: PersonPickerProps) {
   return (
     <div className="screen">
       <h2 className="screen-heading">{en.ask.pickPerson}</h2>
       <div className="member-list">
         {circles.flatMap((circle) =>
           circle.members
-            .filter((m: Member) => m.joined)
+            .filter((m: Member) => m.joined && m.id !== currentUserId)
             .map((m: Member) => {
               const display = m.callName ?? m.name
               return (
@@ -94,6 +97,53 @@ function PersonPicker({ circles, onPick }: PersonPickerProps) {
   )
 }
 
+// ── WhoIsAsking ────────────────────────────────────────────────────────────────
+
+interface WhoIsAskingProps {
+  children: Child[]
+  memberName: string
+  onPick: (child: Child | null) => void
+  onBack: () => void
+}
+
+function WhoIsAsking({ children, memberName, onPick, onBack }: WhoIsAskingProps) {
+  return (
+    <div className="screen">
+      <h2 className="screen-heading" style={{ fontFamily: 'Georgia, serif' }}>
+        {en.ask.whoIsAsking}
+      </h2>
+      <p style={{ color: 'var(--soft-ink)', marginBottom: 16 }}>{en.ask.whoIsAskingBody(memberName)}</p>
+      <div style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
+        <Button
+          onClick={() => {
+            onPick(null)
+          }}
+        >
+          {en.ask.askerMe}
+        </Button>
+        {children.map((child) => (
+          <Button
+            key={child.id}
+            variant="secondary"
+            onClick={() => {
+              onPick(child)
+            }}
+          >
+            {child.name}
+          </Button>
+        ))}
+      </div>
+      <div style={{ marginTop: 16 }}>
+        <button className="screen-link" onClick={onBack}>
+          {en.actions.back}
+        </button>
+      </div>
+    </div>
+  )
+}
+
+// ── SentView ──────────────────────────────────────────────────────────────────
+
 interface SentProps {
   linkUrl: string
   navigate: (path: string) => void
@@ -130,12 +180,16 @@ function SentView({ linkUrl, navigate }: SentProps) {
         {linkUrl}
       </div>
       <Button variant="secondary" onClick={copyLink}>
-        {copied ? 'Copied!' : en.actions.copyLink}
+        {copied ? en.actions.copied : en.actions.copyLink}
       </Button>
       <div className="screen-actions" style={{ marginTop: 16 }}>
         <Button
           onClick={() => {
-            navigate('/')
+            try {
+              navigate(new URL(linkUrl).pathname)
+            } catch {
+              navigate('/')
+            }
           }}
         >
           {en.actions.done}
@@ -145,44 +199,81 @@ function SentView({ linkUrl, navigate }: SentProps) {
   )
 }
 
+// ── AskScreen ─────────────────────────────────────────────────────────────────
+
+type Step =
+  | { name: 'pick' }
+  | { name: 'who'; chosen: Chosen }
+  | { name: 'compose'; chosen: Chosen; child: Child | null }
+  | { name: 'sent'; linkUrl: string }
+
 export function AskScreen({ navigate }: AskScreenProps) {
   const [circles, setCircles] = useState<Circle[] | null>(null)
+  const [myChildren, setMyChildren] = useState<Child[]>([])
+  const [currentUserId, setCurrentUserId] = useState<string | null>(null)
   const [loadError, setLoadError] = useState(false)
-  const [chosen, setChosen] = useState<Chosen | null>(null)
-  const [linkUrl, setLinkUrl] = useState<string | null>(null)
+  const [step, setStep] = useState<Step>({ name: 'pick' })
 
-  function fetchCircles() {
+  function fetchData() {
     void (async () => {
-      const result = await call('seeCircles', {})
-      if (result.ok) {
-        setCircles(result.data.items)
+      const [circlesResult, profileResult, childrenResult] = await Promise.all([
+        call('seeCircles', {}),
+        call('seeProfile', {}),
+        call('seeChildren', {}),
+      ])
+      if (circlesResult.ok && profileResult.ok) {
+        setCircles(circlesResult.data.items)
+        setCurrentUserId(profileResult.data.id)
+        if (childrenResult.ok) setMyChildren(childrenResult.data.items)
       } else {
         setLoadError(true)
       }
     })()
   }
 
-  useEffect(fetchCircles, [])
+  useEffect(fetchData, [])
 
-  if (loadError) return <TryAgain onRetry={fetchCircles} />
-  if (circles === null) return <Loading />
+  if (loadError) return <TryAgain onRetry={fetchData} />
+  if (circles === null || currentUserId === null) return <Loading />
+
+  function pickPerson(chosen: Chosen) {
+    const circleChildren = myChildren.filter((c) => c.circleId === chosen.circleId)
+    if (circleChildren.length > 0) {
+      setStep({ name: 'who', chosen })
+    } else {
+      setStep({ name: 'compose', chosen, child: null })
+    }
+  }
 
   return (
     <PageFrame>
-      {linkUrl !== null ? (
-        <SentView linkUrl={linkUrl} navigate={navigate} />
-      ) : chosen !== null ? (
+      {step.name === 'sent' ? (
+        <SentView linkUrl={step.linkUrl} navigate={navigate} />
+      ) : step.name === 'compose' ? (
         <AskComposeForm
-          chosen={chosen}
+          chosen={step.chosen}
+          child={step.child}
           onBack={() => {
-            setChosen(null)
+            const circleChildren = myChildren.filter((c) => c.circleId === step.chosen.circleId)
+            setStep(circleChildren.length > 0 ? { name: 'who', chosen: step.chosen } : { name: 'pick' })
           }}
           onSent={(url) => {
-            setLinkUrl(url)
+            setStep({ name: 'sent', linkUrl: url })
+          }}
+        />
+      ) : step.name === 'who' ? (
+        <WhoIsAsking
+          children={myChildren.filter((c) => c.circleId === step.chosen.circleId)}
+          memberName={step.chosen.memberName}
+          onPick={(child) => {
+            setStep({ name: 'compose', chosen: step.chosen, child })
+          }}
+          onBack={() => {
+            setStep({ name: 'pick' })
           }}
         />
       ) : (
-        <PersonPicker circles={circles} onPick={setChosen} />
+        <PersonPicker circles={circles} currentUserId={currentUserId} onPick={pickPerson} />
       )}
     </PageFrame>
   )

@@ -1,5 +1,5 @@
 import { useState, useEffect } from 'react'
-import type { Circle, Member } from '@anvaya/shared'
+import type { Circle, Member, MemoryCard, ThreadCard } from '@anvaya/shared'
 import { PageFrame } from '../../components/layout/PageFrame'
 import { BottomBar } from '../../components/layout/BottomBar'
 import { Button } from '../../components/ui/Button'
@@ -7,6 +7,7 @@ import { Loading } from '../../components/states/Loading'
 import { TryAgain } from '../../components/states/TryAgain'
 import { call } from '../../api/index'
 import { InviteForm } from './InviteForm'
+import { CirclesIcon } from '../../components/ui/icons'
 import { en } from '../../copy/en'
 
 interface CircleScreenProps {
@@ -20,12 +21,8 @@ function errorMessage(code: string): string {
 }
 
 function initials(name: string): string {
-  return name
-    .split(' ')
-    .slice(0, 2)
-    .map((w) => w[0])
-    .join('')
-    .toUpperCase()
+  const [a = '', b = ''] = name.split(' ')
+  return ((a[0] ?? '') + (b[0] ?? '')).toUpperCase()
 }
 
 function faceColor(name: string): string {
@@ -33,31 +30,128 @@ function faceColor(name: string): string {
   return `hsl(${String(hue)}, 45%, 60%)`
 }
 
-interface FaceCardProps {
-  member: Member
+const MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec']
+
+function formatHappened(h: MemoryCard['happened']): string {
+  if (!h) return ''
+  const m = MONTHS[(h.month ?? 1) - 1] ?? ''
+  if (h.day && h.month) return `${String(h.day)} ${m} ${String(h.year)}`
+  if (h.month) return `${m} ${String(h.year)}`
+  return String(h.year)
 }
 
-function FaceCard({ member }: FaceCardProps) {
+/** Map: personId → most recent threadId for threads involving the viewer */
+function buildThreadMap(threads: ThreadCard[], myId: string): Map<string, string> {
+  const map = new Map<string, string>()
+  for (const t of threads) {
+    const other = t.askedBy === myId ? t.tellerId : t.askedBy
+    if (!map.has(other)) map.set(other, t.id)
+  }
+  return map
+}
+
+// ── FaceCard ──────────────────────────────────────────────────────────────────
+
+interface FaceCardProps {
+  member: Member
+  threadId: string | undefined
+  navigate: (path: string) => void
+}
+
+function FaceCard({ member, threadId, navigate }: FaceCardProps) {
   const display = member.callName ?? member.name
   const muted = !member.joined
+  const clickable = threadId !== undefined
 
   return (
-    <div className="face-card" style={{ opacity: muted ? 0.6 : 1 }}>
+    <button
+      type="button"
+      className="face-card"
+      style={{
+        opacity: muted ? 0.6 : 1,
+        cursor: clickable ? 'pointer' : 'default',
+        background: 'none',
+        border: 'none',
+      }}
+      onClick={() => {
+        if (threadId) navigate(`/threads/${threadId}`)
+      }}
+      aria-label={clickable ? `Open conversation with ${display}` : display}
+    >
       <div className="face face--lg" style={{ background: faceColor(display) }} aria-hidden="true">
         <span className="face-initials">{initials(display)}</span>
       </div>
       <span className="face-card-name">{display}</span>
       {muted && <span style={{ fontSize: '0.7rem', color: 'var(--soft-ink)' }}>(invited)</span>}
+    </button>
+  )
+}
+
+// ── CircleMemories ────────────────────────────────────────────────────────────
+
+interface CircleMemoriesProps {
+  memories: MemoryCard[]
+  navigate: (path: string) => void
+}
+
+function CircleMemories({ memories, navigate }: CircleMemoriesProps) {
+  if (memories.length === 0) return null
+  return (
+    <div style={{ marginTop: 24 }}>
+      <h3 style={{ fontFamily: 'Georgia, serif', fontSize: '1rem', color: 'var(--soft-ink)', margin: '0 0 12px' }}>
+        {en.home.sharedMemories}
+      </h3>
+      {memories.map((m) => {
+        const date = formatHappened(m.happened)
+        const clickable = m.threadId !== null
+        return (
+          <button
+            key={m.id}
+            type="button"
+            onClick={() => {
+              if (m.threadId !== null) navigate(`/threads/${m.threadId}`)
+            }}
+            style={{
+              display: 'block',
+              width: '100%',
+              textAlign: 'left',
+              background: 'var(--card)',
+              borderRadius: 23,
+              padding: '14px 16px',
+              marginBottom: 8,
+              border: 'none',
+              cursor: clickable ? 'pointer' : 'default',
+            }}
+          >
+            <div
+              style={{
+                display: 'flex',
+                justifyContent: 'space-between',
+                fontSize: '0.85rem',
+                color: 'var(--soft-ink)',
+                marginBottom: 4,
+              }}
+            >
+              <span>{m.owner.name}</span>
+              {date && <span>{date}</span>}
+            </div>
+            <div style={{ fontSize: '1rem', color: 'var(--ink)' }}>{m.title}</div>
+          </button>
+        )
+      })}
     </div>
   )
 }
+
+// ── CircleScreen ──────────────────────────────────────────────────────────────
 
 const FACE_LIMIT = 6
 
 export function CircleScreen({ circleId, navigate, reload: _reload }: CircleScreenProps) {
   const [circle, setCircle] = useState<Circle | null>(null)
   const [myId, setMyId] = useState<string | null>(null)
-  const [myName, setMyName] = useState<string | undefined>(undefined)
+  const [threadMap, setThreadMap] = useState<Map<string, string>>(new Map())
+  const [memories, setMemories] = useState<MemoryCard[]>([])
   const [error, setError] = useState<string | null>(null)
   const [inviting, setInviting] = useState(false)
   const [showAll, setShowAll] = useState(false)
@@ -77,13 +171,20 @@ export function CircleScreen({ circleId, navigate, reload: _reload }: CircleScre
         setError(errorMessage(meRes.error))
         return
       }
-      setMyId(meRes.data.id)
-      setMyName(meRes.data.name)
+
+      const id = meRes.data.id
+      setMyId(id)
       setCircle(circleRes.data)
+
+      const [threadsRes, memoriesRes] = await Promise.all([
+        call('seeThreads', { circleId, waiting: false, limit: 50 }),
+        call('seeCircleMemories', { circleId, limit: 50 }),
+      ])
+      if (threadsRes.ok) setThreadMap(buildThreadMap(threadsRes.data.items, id))
+      if (memoriesRes.ok) setMemories(memoriesRes.data.items)
     })()
   }
 
-  // navigate/circleId are stable references; effect runs once on mount
   // eslint-disable-next-line react-hooks/exhaustive-deps
   useEffect(fetchData, [])
 
@@ -111,30 +212,47 @@ export function CircleScreen({ circleId, navigate, reload: _reload }: CircleScre
             </button>
           </div>
 
-          <h2 className="screen-heading">{circle.name}</h2>
+          <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
+            <span style={{ color: 'var(--soft-ink)' }}>
+              <CirclesIcon size={28} />
+            </span>
+            <h2 className="screen-heading" style={{ margin: 0 }}>
+              {circle.name}
+            </h2>
+          </div>
 
-          {isCore && (
-            <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}>
-              <Button
-                type="button"
-                variant="secondary"
-                onClick={() => {
-                  navigate(`/circles/${circleId}/manage`)
-                }}
-              >
-                {en.circle.manage}
-              </Button>
-              <Button
-                type="button"
-                variant="secondary"
-                onClick={() => {
-                  setInviting(true)
-                }}
-              >
-                {en.circle.addMember}
-              </Button>
-            </div>
-          )}
+          <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}>
+            <Button
+              type="button"
+              onClick={() => {
+                navigate('/ask')
+              }}
+            >
+              {en.actions.askQuestion}
+            </Button>
+            {isCore && (
+              <>
+                <Button
+                  type="button"
+                  variant="secondary"
+                  onClick={() => {
+                    navigate(`/circles/${circleId}/manage`)
+                  }}
+                >
+                  {en.circle.manage}
+                </Button>
+                <Button
+                  type="button"
+                  variant="secondary"
+                  onClick={() => {
+                    setInviting(true)
+                  }}
+                >
+                  {en.circle.addMember}
+                </Button>
+              </>
+            )}
+          </div>
 
           {inviting ? (
             <InviteForm
@@ -146,9 +264,11 @@ export function CircleScreen({ circleId, navigate, reload: _reload }: CircleScre
             />
           ) : (
             <div className="faces-grid">
-              {visibleMembers.map((member) => (
-                <FaceCard key={member.id} member={member} />
-              ))}
+              {visibleMembers
+                .filter((m) => m.id !== myId)
+                .map((member) => (
+                  <FaceCard key={member.id} member={member} threadId={threadMap.get(member.id)} navigate={navigate} />
+                ))}
               {!showAll && overflow > 0 && (
                 <button
                   type="button"
@@ -169,9 +289,11 @@ export function CircleScreen({ circleId, navigate, reload: _reload }: CircleScre
               )}
             </div>
           )}
+
+          <CircleMemories memories={memories} navigate={navigate} />
         </div>
       </PageFrame>
-      <BottomBar navigate={navigate} myName={myName} />
+      <BottomBar navigate={navigate} />
     </>
   )
 }
