@@ -1,15 +1,17 @@
 import { spawn } from 'node:child_process'
 import { appendFileSync } from 'node:fs'
 import { join } from 'node:path'
+import { performance } from 'node:perf_hooks'
 import process from 'node:process'
 import { createInterface } from 'node:readline'
 import { clearTimeout } from 'node:timers'
 import { fileURLToPath } from 'node:url'
+import { poolInWords } from './live-measures.js'
 
 /**
  * Goes through the journeys with our own backend on this machine, and the database, files and logins of the testing
  * place. `npm run place` makes that ready before, and empties it afterwards. Anybody can read what this prints: which
- * journey, how it went, and how long it took.
+ * journey, how it went, and how long it took. And what the database was doing meanwhile, in numbers.
  */
 const FOR_THE_BACKEND = [
   ...['DATABASE_URL', 'DATABASE_CA', 'R2_ENDPOINT', 'R2_ACCESS_KEY_ID', 'R2_SECRET_ACCESS_KEY', 'R2_BUCKET'],
@@ -40,6 +42,7 @@ refuseAnywhereElse(process.env)
 /** @type {Set<import('node:child_process').ChildProcess>} */
 const running = new Set()
 let isStopped = false
+let isEnding = false
 /** @type {string | null} */
 let why = null
 for (const signal of /** @type {const} */ (['SIGINT', 'SIGTERM'])) process.on(signal, () => stop('It was stopped.'))
@@ -50,6 +53,7 @@ const troubles = new Map()
 const waiting = new Set()
 const told = new Set()
 const count = { passed: 0, failed: 0, skipped: 0 }
+measureDatabase()
 try {
   const url = await startBackend()
   const code = isStopped ? 1 : await goThrough(url, await place('begin-with'))
@@ -63,6 +67,7 @@ try {
 }
 clearTimeout(limit)
 if (why) say(why)
+isEnding = true
 await Promise.all([...running].map(end))
 for (const title of waiting) say(`LEFT   ${title}`)
 if (count.passed + count.failed + waiting.size > 0) await place('left-out', { LEFT_OUT: [...waiting].join('\n') })
@@ -85,7 +90,12 @@ function refuseAnywhereElse(env) {
 /** @returns {Promise<string>} where it is */
 function startBackend() {
   const secrets = Object.fromEntries(FOR_THE_BACKEND.map((name) => [name, process.env[name]]))
-  const backend = start('api/run-local.js', [], { ...secrets, ...AS_IT_IS_HERE }, 'pipe')
+  const backend = start('scripts/live-backend.js', [], { ...secrets, ...AS_IT_IS_HERE }, 'pipe')
+  const began = performance.now()
+  linesOf(backend).on('line', (line) => {
+    const seconds = Math.round((performance.now() - began) / 1000)
+    say(`pool   ${seconds} s: ${poolInWords(line)}`)
+  })
   return new Promise((resolve, reject) => {
     const late = setTimeout(reject, START_MS)
     backend.once('exit', reject)
@@ -100,6 +110,22 @@ function startBackend() {
       })
     }
   })
+}
+
+/** Whatever becomes of this, the journeys neither wait for it nor learn of it. */
+function measureDatabase() {
+  const { DATABASE_URL, DATABASE_CA } = process.env
+  const asks = start('scripts/live-database.js', [], { DATABASE_URL, DATABASE_CA }, 'ignore')
+  linesOf(asks).on('line', (line) => say(`base   ${line}`))
+  // It never started, so there will be no end to wait for.
+  asks.once('error', () => running.delete(asks) && say('base   could not be measured'))
+  asks.once('exit', () => isEnding || say('base   is no longer measured'))
+}
+
+/** What a program tells only us. @param {import('node:child_process').ChildProcess} child */
+function linesOf(child) {
+  const input = /** @type {import('node:stream').Readable} */ (child.stdio[3])
+  return createInterface({ input: input.on('error', () => undefined) }).on('error', () => undefined)
 }
 
 /** Only what our own errors say, which was written to name nobody. Everything else it prints stays here. */
@@ -131,7 +157,7 @@ function goThrough(url, first) {
   const together = ['--sequence.concurrent', `--maxConcurrency=${TOGETHER}`]
   const words = ['run', ...options, ...together, ...process.argv.slice(2)]
   const vitest = start('node_modules/vitest/vitest.mjs', words, { JOURNEYS: journeys, JOURNEYS_FIRST: first }, 'ignore')
-  createInterface({ input: /** @type {import('node:stream').Readable} */ (vitest.stdio[3]) }).on('line', tellOne)
+  linesOf(vitest).on('line', tellOne)
   return new Promise((resolve) => vitest.once('close', resolve))
 }
 
@@ -158,6 +184,7 @@ function start(file, words, env, stdio) {
 function stop(/** @type {string} */ because) {
   why ??= because
   isStopped = true
+  isEnding = true
   for (const child of running) signal(child, 'SIGTERM')
 }
 

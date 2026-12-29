@@ -305,6 +305,8 @@ Nearly all of it is waiting for the database: a journey asks it 1,500 questions 
 
 After 35 minutes it is stopped, tidied up and red, and so is the release that asked for it. The log then names the journeys that were left, with `LEFT`, and the next live test begins with those. `out` means something else: that journey needs days to go by, or emails to be read, and can never run there.
 
+Every 30 seconds it also says how the database is, in numbers only. `base` is how long the shortest question takes, how old the oldest transaction is, and how many connections there are in each state, with what they wait for in brackets. `not shown` are those of other logins. `pool` is the backend's own connections, and how many questions wait for a free one. When that can't be measured, the live test goes on all the same.
+
 ### What a live test costs
 
 Nothing, and it can't: AI only rehearses, no email is sent, no key for either is there, and there is no choice that would change that. Of what is free, one run uses this. It was counted against stand-ins, not at the real services:

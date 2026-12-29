@@ -15,13 +15,9 @@ const isOneOfIts = (file: string, down: string) =>
 
 /**
  * Whether a thing is what somebody took down, or has one of the same files in it, as SQL over a row of `taken_down` under
- * this name. Without any file, it is that one thing whatever it says now, and the same words anew.
+ * this name. Without any file, it is that one thing whatever it says now, and the same words anew. A function: see 0300.
  */
-export const isSameAs = (down: string, kind: Brings, id: string) => `case when cardinality(${down}.paths) > 0
-  then exists (select 1 from ${FILES[kind]} inside join media on media.id = inside.media_id
-                where inside.${kind}_id = ${id} and ${isOneOfIts('media', down)})
-  else (${down}.kind = '${kind}' and ${down}.thing_id = ${id}) or exists (
-    select 1 from safety_check worded where worded.${kind}_id = ${id} and worded.content = ${down}.content) end`
+export const isSameAs = (down: string, kind: Brings, id: string) => `is_same_as(${down}, '${kind}', ${id}::uuid)`
 
 /** Whether a parent took it down there, or a core member out, as SQL over a row of `post_circle` or `memory_circle` under this name. */
 export const isDownIn = (shared: string, kind: CanBeDown) => `exists (

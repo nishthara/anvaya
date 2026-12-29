@@ -32,7 +32,8 @@ describe('a live test', () => {
   })
 
   function live(only: string, more: Record<string, string> = {}) {
-    const env = { PATH, HOME, GITHUB_RUN_ID: 'one', ...place.settings, ...near, ...more } as Record<string, string>
+    const often = { MEASURE_EVERY_MS: '1000' }
+    const env = { PATH, HOME, GITHUB_RUN_ID: 'one', ...often, ...place.settings, ...near, ...more } as NodeJS.ProcessEnv
     const child = spawn(process.execPath, ['scripts/live-test.js', '-t', only], { cwd: ROOT, env })
     running.add(child)
     let said = ''
@@ -53,6 +54,11 @@ describe('a live test', () => {
       expect(await ended, said()).toBe(0)
       expect(said()).toMatch(/Files of every kind/)
       expect(said()).toMatch(/1 went well, 0 did not/)
+      // What the database waited for meanwhile, and the backend's own connections to it.
+      expect(said()).toMatch(/^base {3}shared_buffers \d+\w*, .*statement_timeout \w+$/m)
+      expect(said()).toMatch(/^base {3}\d+ s: select 1 took \d+ ms; (?:no|oldest) transaction/m)
+      expect(said()).toMatch(/^pool {3}\d+ s: [1-5] open, \d+ idle, \d+ waiting$/m)
+      expect(place.pooler.open()).toBe(0)
       expectFitForAll(said())
       expect(place.supabase.asked.filter((one) => one === 'POST /admin/users').length).toBeGreaterThan(3)
       expect(place.r2.steps).toContain('put')
@@ -60,6 +66,18 @@ describe('a live test', () => {
       expect(place.supabase.logins).toEqual([])
       expect((await place.run(['testing', 'empty'])).code).toBe(0)
       expect(await place.left()).toEqual({ rows: 0, logins: 0, files: 0 })
+    },
+    SLOW,
+  )
+
+  it(
+    'goes as well when nothing can be measured',
+    async () => {
+      const { ended, said } = live('Files of every kind', { MEASURE_LATE_MS: '0' })
+      expect(await ended, said()).toBe(0)
+      expect(said()).toMatch(/1 went well, 0 did not/)
+      expect(said()).toMatch(/^base {3}\d+ s: could not be measured \(\w+\)$/m)
+      expect((await place.run(['testing', 'empty'])).code).toBe(0)
     },
     SLOW,
   )

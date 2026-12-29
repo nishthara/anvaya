@@ -28,10 +28,10 @@ export const isAllowedIn = (child: Named, circle: Named) => `(
 /**
  * As SQL: somebody became a parent of this child while an admin had closed the circle, and hasn't answered for it yet.
  * What was made for the child there is hidden from all but its author, and is there again with their yes.
+ * This and the next two stand dozens of times in one list, and Postgres would need more memory to plan them there than
+ * the whole server may have. So they are functions: see 0300.
  */
-export const isUnanswered = (child: Named, circle: Named) => `exists (
-  select 1 from child_circle unsaid
-   where unsaid.child_id = ${child} and unsaid.circle_id = ${circle} and not unsaid.has_answered)`
+export const isUnanswered = (child: Named, circle: Named) => `is_unanswered(${child}::uuid, ${circle}::uuid)`
 
 /**
  * As SQL: somebody else there has said whose child it is, or the child was there before anybody was asked, or an admin is
@@ -45,34 +45,19 @@ export const isKnownIn = (child: Named, circle: Named) => `(exists (
 /**
  * As SQL: nobody else there has said yet whose child it is. Then nobody with an account sees the child there but the
  * parents. Whoever has no account sees nothing but the one question behind their link, and that stays open.
- * In the lists it stands dozens of times, and Postgres plans each `exists` twice and nested ones more often, so it is one
- * lookup that says the same as `isKnownIn` and `isParent`. There is at most one row of each.
+ * It says the same as `isKnownIn` and `isParent`.
  */
-export const isUnconfirmed = (child: Named, circle: Named, viewer: Named) => `coalesce((
-  select reader.login_id is not null and parent.agreed_at is null and (said.child_id is null or doubt.hides is true)
-    from person reader
-    left join guardian parent on parent.child_id = ${child} and parent.person_id = reader.id
-    left join child_known said on said.child_id = ${child} and said.circle_id = ${circle}
-    left join child_doubt doubt on doubt.child_id = ${child} and doubt.circle_id = ${circle}
-   where reader.id = ${viewer} and ${child} is not null), false)`
+export const isUnconfirmed = (child: Named, circle: Named, viewer: Named) =>
+  `is_unconfirmed(${child}::uuid, ${circle}::uuid, ${viewer}::uuid)`
 
 /**
  * As SQL: somebody came into this circle, or came back, and not every parent has said yes to showing them the child.
  * Parents themselves are never new. A parent who hasn't answered for the circle makes nobody new: that is `isUnanswered`,
- * and whoever was there keeps the letters in their hand meanwhile. One lookup, for the reason that `isUnconfirmed` gives.
+ * and whoever was there keeps the letters in their hand meanwhile.
  * Nor is whoever was never there, who sees nothing of the circle anyway.
  */
-export const isNewTo = (child: Named, circle: Named, viewer: Named) => `coalesce((
-  select true from circle_member newcomer join guardian shows on shows.child_id = ${child} and shows.agreed_at is not null
-   where newcomer.circle_id = ${circle} and newcomer.person_id = ${viewer} and not ${isParent(child, viewer)} and not exists (
-     select 1 from child_shown shown
-      where shown.child_id = shows.child_id and shown.circle_id = newcomer.circle_id and shown.parent_id = shows.person_id
-        and shown.person_id = newcomer.person_id and shown.coming_id = newcomer.coming_id and shown.is_yes)
-     and not exists (
-     select 1 from child_circle unsaid
-      where unsaid.child_id = shows.child_id and unsaid.person_id = shows.person_id
-        and unsaid.circle_id = newcomer.circle_id and not unsaid.has_answered)
-   limit 1), false)`
+export const isNewTo = (child: Named, circle: Named, viewer: Named) =>
+  `is_new_to(${child}::uuid, ${circle}::uuid, ${viewer}::uuid)`
 
 /** As SQL: a reason that lies with this viewer, or with the child. Whatever else hides a child from somebody is added here. */
 export const isNotShownTo = (child: Named, circle: Named, viewer: Named) =>
