@@ -118,6 +118,7 @@ Someone who already has an account returns, usually from a link.
 - **8.13** What somebody began to say, type or record and hasn’t sent belongs to them alone. If they are signed out on that page, it is still there when they sign in again there. If somebody else signs in, it is gone before anything is shown.
 - **8.14** Nothing is ever done in the name of somebody who isn’t the one it was begun by. If somebody else has signed in beside a page, what is sent from there does nothing, and the page begins anew. A page opened without a connection belongs to whoever is signed in when it first reaches us.
 - **8.15** Everything new is one list, by when it came, with the newest first. A question stays in it until it is heard, however much has come since.
+- **8.16** What is new says of a story, a side or a reply that it was typed, so that nobody is asked to listen where there is nothing to hear. It never says so of a recording, not even while its file isn’t there.
 
 What somebody has opened is kept only so that it isn't shown to them as new again. No answer, email or report tells anybody else, not the writer, not a core member, and not by a count or a time. It goes with the thing itself, with their account, and when they leave the circle or it closes. Coming back, they begin afresh: nothing from before is new.
 

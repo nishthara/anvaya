@@ -275,13 +275,19 @@
   padding-bottom: 168px;
 }
 
-/* A TIMELINE. The day beside each card, and above it when letters are large. */
+/* A TIMELINE. The day beside each card, and above it when letters are large and leave too little room for the card. */
 .entry {
-  display: grid;
-  grid-template-columns: 3.4rem minmax(0, 1fr);
-  gap: 12px;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px 12px;
+}
+.entry > .col {
+  flex: 1 1 12rem;
+  min-width: 0;
 }
 .when {
+  /* "Yesterday", "Sept 2026" and "செப். 2026" have to fit beside the card. */
+  flex: 0 0 5rem;
   padding-top: 18px;
   font-size: 0.9375rem;
   font-weight: 600;
@@ -289,11 +295,8 @@
   color: var(--soft);
 }
 @media (max-width: 379px) {
-  .entry {
-    grid-template-columns: minmax(0, 1fr);
-    gap: 6px;
-  }
   .when {
+    flex-basis: 100%;
     padding-top: 0;
   }
 }

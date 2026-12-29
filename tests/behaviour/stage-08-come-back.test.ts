@@ -11,6 +11,7 @@ import { APPA_LOGIN, appaJoins, appaTellsAStory, ARJUN, ask, must, QUESTION, sto
 import type { Asked } from '../support/people'
 import { addPhone, newRecoveryCode, passkeyPerson, signInWith, startRecovery, WRONG } from '../support/passkeys'
 import { allThatIsShownTo } from '../support/confirming'
+import { addSide } from '../support/gatherings'
 import { writeTo, writeToAll } from '../support/letters'
 import { asks } from '../support/conversations'
 import { createMemory } from '../support/memories'
@@ -227,6 +228,24 @@ describe('8. Come back', () => {
     await flow.open()
     expect(keys()).toEqual(posts)
     flow.close()
+  })
+
+  it('8.16 What is new says of a story, a side or a reply that it was typed, so that nobody is asked to listen where there is nothing to hear. It never says so of a recording, not even while its file isn’t there.', async () => {
+    const { arjun, circle, thread } = asked
+    const spoken = await storyIn(asked)
+    must(await arjun('confirmSpeaker', { turnId: spoken.id }))
+    const meera = await relativeIn(world, circle, 'Meera')
+    const side = must(await addSide(meera.call, thread.id, 'It was my tooth.'))
+    const appa = await appaJoins(world, asked)
+    const reply = must(await appa('reply', { threadId: thread.id, said: { kind: 'text', text: 'And yours!' } }))
+    const typed = async () => {
+      const { items } = must(await arjun('seeNews', {}))
+      return Object.fromEntries(items.map(({ turnId, isWritten }) => [turnId, isWritten]))
+    }
+    const all = { [spoken.id]: undefined, [side.id]: true, [reply.id]: true }
+    expect(await typed()).toEqual(all)
+    await world.db.query(`delete from media where path = (select audio_path from turn where id = $1)`, [spoken.id])
+    expect(await typed()).toEqual(all)
   })
 
   it('8.13 What somebody began to say, type or record and hasn’t sent belongs to them alone. If they are signed out on that page, it is still there when they sign in again there. If somebody else signs in, it is gone before anything is shown.', async () => {

@@ -242,8 +242,10 @@ svg.cut-out {
 /* "Yesterday", "September" and "செப்டம்பர்" have to fit beside the card. */
 @media (min-width: 380px) {
   .entry {
-    grid-template-columns: 6rem minmax(0, 1fr);
     column-gap: 8px;
+  }
+  .when {
+    flex-basis: 6rem;
   }
 }
 

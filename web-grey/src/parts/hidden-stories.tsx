@@ -34,7 +34,7 @@ export function HiddenAtFirst({ isBack, ...rest }: HiddenProps & { isBack: boole
 
 /** For whoever told it, and only for them. Never who hid it, but everybody who can show it again. */
 export function StoryIsHidden({ id, page, again }: HiddenProps) {
-  const [{ words: copy, langs }] = useLanguage()
+  const [{ words: copy, langs, tag }] = useLanguage()
   const { me, members, circleId, circleName } = page
   const words = copy.takenDown.story
   const runsIt = members.some((one) => one.id === me.id && one.role === 'core')
@@ -54,7 +54,7 @@ export function StoryIsHidden({ id, page, again }: HiddenProps) {
           key={personId}
           to={`/post?circle=${circleId}&person=${personId}`}
           className="big quiet"
-          lang={langs.toOne.write}
+          lang={langs.toOne.write ?? tag}
           data-step="story.contact"
         >
           {copy.toOne.write({ name })}

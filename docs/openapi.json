@@ -21460,6 +21460,10 @@
           "forChild": {
             "$ref": "#/components/schemas/ForChild"
           },
+          "isWritten": {
+            "type": "boolean",
+            "const": true
+          },
           "arrivedAt": {
             "$ref": "#/components/schemas/Timestamp"
           }
