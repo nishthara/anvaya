@@ -46,6 +46,8 @@ export type PostingState =
       happened: Happened | null
       when: When
       reading: ReadingState
+      /** False while AI types out no pages here. Then offer it for none: a page still goes as a picture. */
+      typesOutPages: boolean
       sending: boolean
       trouble: PostTrouble | null
       /** With `city_needed`. */

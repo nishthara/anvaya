@@ -21,6 +21,8 @@ export const limits = endpoints({
       storySeconds: Seconds,
       /** Only while emails are sent here. Otherwise nobody can ask for a new password, so a screen never offers it. */
       newPasswordByEmail: z.literal(true).optional(),
+      /** Only while AI types out handwritten pages here. Otherwise a screen never offers it, and a page goes as a picture. */
+      typesOutPages: z.literal(true).optional(),
     }),
   },
 })

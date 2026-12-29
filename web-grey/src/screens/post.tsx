@@ -108,6 +108,10 @@ function isInIt(way: Way, { recorder, words, files }: Writing): boolean {
   return files.some((one) => isOn(way, one))
 }
 
+/** AI writes down what they say, and types out a page where the server offers that. */
+const canBeRead = (way: Way, { typesOutPages }: Writing): way is 'say' | 'page' =>
+  way === 'say' || (way === 'page' && typesOutPages)
+
 function Panel({ way, state, flow }: Props & { way: Way }) {
   const copy = useWords()
   const [shapes, setShapes] = useState<Record<string, number>>({})
@@ -131,7 +135,7 @@ function Panel({ way, state, flow }: Props & { way: Way }) {
           }}
         />
       )}
-      {way !== 'picture' && isInIt(way, state) && <ReadForMe reading={state.reading} way={way} flow={flow} />}
+      {canBeRead(way, state) && isInIt(way, state) && <ReadForMe reading={state.reading} way={way} flow={flow} />}
       {hasWords && way === 'page' && <WholePages files={files} shapes={shapes} />}
       {hasWords && <Words way={way} state={state} flow={flow} />}
     </>

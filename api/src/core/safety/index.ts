@@ -22,16 +22,24 @@ export { holdCheck } from './held'
 export type { Held as CheckHeld } from './held'
 export { watched } from './watched'
 
+interface SafetyNeeds extends CheckingNeeds, Omit<ReportsNeeds, 'open' | 'look' | 'settleEverywhere'> {
+  /** Only for whoever shares something: whether AI types out pages here. */
+  typesOutPages: boolean
+}
+
 /**
  * Whatever others may see is looked at first, and what they say about it afterwards.
  * Owns: safety_check, safety_left, safety_look, safety_spending, closed_file, report, block, taken_out, child_case.
  */
-export function createSafety(needs: CheckingNeeds & Omit<ReportsNeeds, 'open' | 'look' | 'settleEverywhere'>) {
-  const { db, messageMostSeconds, storyMostSeconds } = needs
+export function createSafety(needs: SafetyNeeds) {
+  const { db, messageMostSeconds, storyMostSeconds, typesOutPages } = needs
   const checking = createChecking(needs)
   return {
     ...checking,
-    limits: { messageSeconds: messageMostSeconds, storySeconds: storyMostSeconds },
+    limits: {
+      ...{ messageSeconds: messageMostSeconds, storySeconds: storyMostSeconds },
+      ...(typesOutPages && { typesOutPages: true as const }),
+    },
     reports: createReports({
       ...needs,
       open: checking.open,

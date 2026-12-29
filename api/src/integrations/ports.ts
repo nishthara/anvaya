@@ -116,6 +116,8 @@ export interface DictationPort {
 }
 
 export interface PagesPort {
+  /** Nobody does it here, and everything asked of it fails. */
+  isOff?: true
   /** Pictures of pages, already cleaned, in the order they are read. The same pages give the same job. */
   startReading(input: { pages: ArrayBuffer[]; language: Language }): Promise<{ jobId: string }>
   /**
