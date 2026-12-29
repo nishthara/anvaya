@@ -3,6 +3,7 @@ import { SECRETS } from '../support/sarvam'
 import { block, dictated, parsed } from '../support/sarvam-products'
 import { arjunAndPaati, fitsLargeLetters } from './support/family'
 import { movesIn, watchesMoves } from './support/moves'
+import { photographs } from './support/paper'
 import { playsWithTwoPhones } from './support/two-phones'
 
 const HEARD = 'Dear Paati, the mangoes came on Monday. Your Arjun'
@@ -38,24 +39,6 @@ const played = playsWithTwoPhones('letter-by-ai', {
 })
 /** AI is looked at every few seconds, and so is the check before anybody else reads it. */
 const SOON = { timeout: 20_000 }
-
-/** A made-up page with writing on it, chosen as from the phone. */
-const photographs = (lines: string[]) => `(async () => {
-  const canvas = Object.assign(document.createElement('canvas'), { width: 900, height: 600 })
-  const paint = canvas.getContext('2d')
-  paint.fillStyle = '#f6f1e4'
-  paint.fillRect(0, 0, 900, 600)
-  paint.fillStyle = '#24324f'
-  paint.font = 'italic 52px cursive'
-  const lines = ${JSON.stringify(lines)}
-  lines.forEach((line, n) => paint.fillText(line, 60, 130 + n * 100))
-  const picture = await new Promise((done) => canvas.toBlob(done, 'image/jpeg'))
-  const chosen = new DataTransfer()
-  chosen.items.add(new File([picture], 'page.jpg', { type: 'image/jpeg' }))
-  const field = document.querySelector('[data-step="post.choose-page"]')
-  field.files = chosen.files
-  field.dispatchEvent(new Event('change', { bubbles: true }))
-})()`
 
 type Phone = ReturnType<typeof played>['arjun']
 const wordsOn = (phone: Phone) => phone.tab.run('document.body.innerText')

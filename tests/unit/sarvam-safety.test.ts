@@ -13,7 +13,9 @@ interface Body {
 }
 
 /** `chooseSafety` belongs next to `chooseAi`, and follows AI unless SAFETY says otherwise. */
-async function safetyWith(answer: (body: Body) => Response): Promise<{ safety: SafetyPort; sent: Body[] }> {
+async function safetyWith(
+  answer: (body: Body) => Response | Promise<Response>,
+): Promise<{ safety: SafetyPort; sent: Body[] }> {
   const { href } = new URL('../../api/src/choose-safety.ts', import.meta.url)
   const made = (await import(/* @vite-ignore */ href).catch(() => ({}))) as Record<string, unknown>
   expect(made, 'api/src/choose-safety.ts').toHaveProperty('chooseSafety')
@@ -56,6 +58,44 @@ it('sends Clef a picture inside the request, never an address', async () => {
   const picture = { bytes: new Uint8Array([1, 2, 3]).buffer, contentType: 'image/jpeg' } as const
   await safety.look({ kind: 'picture', picture })
   expect(sent[0]).toMatchObject({ model: 'clef', images: ['data:image/jpeg;base64,AQID'] })
+})
+
+const PICTURE = { kind: 'picture', picture: { bytes: new ArrayBuffer(3), contentType: 'image/jpeg' } } as const
+const usageOf = (usage: unknown) => async (body: Body) =>
+  Response.json({ ...((await saysNo(body).json()) as object), usage })
+
+it.each([
+  ['a picture', PICTURE, 2000, 4],
+  ['a picture as big as Clef takes', PICTURE, 65_536, 132],
+  ['words', { kind: 'words', text: WORDS } as const, 5000, 2],
+  ['a few words, rounded up', { kind: 'words', text: WORDS } as const, 153, 1],
+])('says what a look at %s really cost, by what Sarvam counted', async (_what, part, input_tokens, paise) => {
+  const { safety } = await safetyWith(usageOf({ input_tokens, output_tokens: 0 }))
+  const costs: number[] = []
+  await safety.look(part, (cost) => costs.push(cost))
+  expect(costs).toEqual([paise])
+})
+
+it.each([
+  undefined,
+  null,
+  {},
+  { input_tokens: '9' },
+  { input_tokens: 0 },
+  { input_tokens: -5 },
+  { input_tokens: 1e12 },
+])('says no cost when Sarvam counted %j', async (usage) => {
+  const { safety } = await safetyWith(usageOf(usage))
+  const costs: number[] = []
+  await safety.look(PICTURE, (cost) => costs.push(cost))
+  expect(costs).toEqual([])
+})
+
+it('says the cost of an answer that is no use, because that was paid too', async () => {
+  const { safety } = await safetyWith((body) => saysNo(body, { threats: undefined }))
+  const costs: number[] = []
+  await expect(safety.look(PICTURE, (cost) => costs.push(cost))).rejects.toMatchObject({ name: 'UnusableAnswer' })
+  expect(costs).toEqual([1])
 })
 
 const yes = (probabilities: object) => ({ type: 'choice', choice: 'yes', confidence: 1, probabilities })

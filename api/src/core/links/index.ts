@@ -130,7 +130,7 @@ export function createLinks({ db, files, report, now }: LinksNeeds) {
     }),
     listening: (safety: SafetyPort): SafetyPort => ({
       prices: safety.prices,
-      look: (part) => safety.look(part),
+      look: (part, paid) => safety.look(part, paid),
       listen: async (sound, how) => safety.listen({ ...sound, path: await placeOf(sound.path) }, how),
     }),
 
