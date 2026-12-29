@@ -36,7 +36,7 @@ export const sarvamPrices: Prices = {
   understand: 2,
 }
 
-/** Prism costs INR 4 for a million tokens, and most of ours are the questions. How many Clef counts for a picture isn't said. */
+/** Prism costs INR 4 for a million tokens, and most of ours are the questions. How many Clef counts for a picture is only in its answers. */
 const SAFETY_PRICES: SafetyPort['prices'] = { listenPerMinute: 50, lookAtWords: 2, lookAtPicture: 5 }
 
 export const createSarvamSafety = (needs: SarvamNeeds, files: Pick<FilesPort, 'read'>): SafetyPort => ({
