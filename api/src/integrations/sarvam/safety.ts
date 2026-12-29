@@ -27,6 +27,11 @@ const QUESTIONS = Object.fromEntries(
   ]),
 )
 
+/** For a million tokens, from docs.sarvam.ai on 29 December 2026. What they write is free. */
+const INR_A_MILLION = { words: 4, picture: 20 }
+/** More than any request can have. */
+const MOST_TOKENS = 1_000_000
+
 const AGAIN_AFTER_MS = 5000
 const MOST_LOOKS = 4
 
@@ -36,12 +41,16 @@ const MOST_LOOKS = 4
  */
 export function createSafetyLook(call: CallSarvam, files: Pick<FilesPort, 'read'>): Omit<SafetyPort, 'prices'> {
   return {
-    async look(part) {
+    async look(part, paid) {
       const shown =
         part.kind === 'words'
           ? { model: 'sarvam-prism', state: { shared: part.text } }
           : { model: 'clef', state: 'The picture that was shared.', images: [asDataUri(part.picture)] }
-      return chancesIn(await call('/v2/systemone', { ...shown, questions: QUESTIONS }).catch(cannotLook))
+      const answer = await call('/v2/systemone', { ...shown, questions: QUESTIONS }).catch(cannotLook)
+      const cost = costOf(answer, INR_A_MILLION[part.kind])
+      // First, because an answer that is no use was paid for too.
+      if (cost !== null) paid?.(cost)
+      return chancesIn(answer)
     },
 
     async listen({ path, bytes }, { jobId: before, started }) {
@@ -67,6 +76,13 @@ function heardIn({ transcript, sections = [], usage }: Result): Heard {
   const isMissingSome = sections.some(({ degraded }) => degraded?.startsWith('asr_'))
   if (typeof transcript !== 'string' || typeof seconds !== 'number' || isMissingSome) throw new UnusableAnswer()
   return { text: transcript, seconds }
+}
+
+/** In paise, rounded up. Null when it doesn't say. */
+function costOf(answer: unknown, inrAMillion: number): number | null {
+  const { input_tokens: tokens } = fieldsOf(fieldsOf(answer).usage)
+  if (typeof tokens !== 'number' || !(tokens > 0 && tokens <= MOST_TOKENS)) return null
+  return Math.ceil((tokens * inrAMillion) / 10_000)
 }
 
 function chancesIn(response: unknown): Chances {
