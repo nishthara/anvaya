@@ -31,6 +31,7 @@ import { refuseWrongPlace } from './which-place'
 type Print = (text: string) => void
 
 interface Needs extends EmptyingNeeds {
+  logins: ReturnType<typeof connectLogins>
   files: FilesPort
   settings: Settings
   /** Which run of a workflow this is, so that its own turn never stands in its way. */
@@ -108,6 +109,7 @@ async function setUp(needs: Needs): Promise<void> {
     throw new PlainError("This place isn't marked as the one for testing, and it isn't empty. Nothing was touched.")
   }
   await tryFiles(needs)
+  await tryPasswords(needs)
   if (purpose === null) {
     await markAs(db, 'testing')
     print('It is empty, and now marked as the place for testing.')
@@ -124,6 +126,14 @@ async function tryFiles({ files }: Needs): Promise<void> {
   const path = 'about/try'
   await files.write({ path, content: new ArrayBuffer(1), contentType: 'text/plain' })
   await files.remove([path])
+}
+
+/** The journeys are many people behind one machine. Counted as one of them, they would be stopped halfway. */
+async function tryPasswords({ logins }: Needs): Promise<void> {
+  if (await logins.countsEachAddress()) return
+  throw new PlainError(
+    'Supabase counts the passwords of all visitors together. In the project for testing, under Authentication, Rate Limits, switch on IP address forwarding. It needs a key that starts with sb_secret_. Nothing was touched, and this was no live test.',
+  )
 }
 
 async function timesOf(db: DatabasePort): Promise<number[]> {

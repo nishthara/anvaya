@@ -28,6 +28,24 @@ export interface StandInSupabase {
   asked: string[]
   /** Replaces every good answer while it is set. */
   answer: (() => Response | Promise<Response>) | null
+  /**
+   * How it counts tries with a password: 30 at once and then 150 in 5 minutes, for each address that we name, or for
+   * all that come from us `together`, as before IP address forwarding is switched on. Not at all unless a test says so.
+   */
+  counts: 'each' | 'together' | null
+}
+
+const [AT_ONCE, IN_A_SECOND] = [30, 150 / 300]
+/** True for one that is too many. */
+function createTries(): (of: string) => boolean {
+  const left = new Map<string, { tries: number; at: number }>()
+  return (of) => {
+    const now = performance.now()
+    const { tries, at } = left.get(of) ?? { tries: AT_ONCE, at: now }
+    const some = Math.min(AT_ONCE, tries + ((now - at) / 1000) * IN_A_SECOND)
+    left.set(of, { tries: some < 1 ? some : some - 1, at: now })
+    return some < 1
+  }
 }
 
 /** Supabase's sign-in service, with only the requests we may make of it. It sends no email, because we do. */
@@ -113,17 +131,25 @@ export function createStandInSupabase(): StandInSupabase {
     return good[name]?.(body, pathname.split('/').at(-1) ?? '', searchParams) ?? refuse(404, 'not_found')
   }
 
+  const isOneTooMany = createTries()
+  function tooMany(name: string, { headers }: Request): Response | null {
+    if (service.counts === null || !name.startsWith('POST /token')) return null
+    const of = service.counts === 'each' ? (headers.get('sb-forwarded-for') ?? 'us') : 'us'
+    return isOneTooMany(of) ? refuse(429, 'over_request_rate_limit') : null
+  }
+
   const service: StandInSupabase = {
     logins,
     asked,
     answer: null,
+    counts: null,
     async send(input, init) {
       const request = new Request(input, init)
       const { pathname, search } = new URL(request.url)
       const path = pathname.replace(/^\/auth\/v1/, '').replace(/^\/admin\/users\/[^/]+$/, '/admin/users/:id')
       const name = `${request.method} ${path}${path === '/token' ? search : ''}`
       asked.push(name)
-      return service.answer?.() ?? refusal(request) ?? answer(request, name)
+      return service.answer?.() ?? refusal(request) ?? tooMany(name, request) ?? answer(request, name)
     },
   }
   return service

@@ -101,7 +101,8 @@ export function createAsking(needs: AskingNeeds, describe: Describe) {
   }
 
   async function lookedAt<T extends Asked>(asker: PersonId, asked: T): Promise<T> {
-    await looked(...asked.thread.turns)
+    // Only a private link ends some day.
+    await looked(asked.thread.turns, asked.expiresAt !== null)
     const seen = await findThread(db, asker, asked.thread.id, describe)
     return { ...asked, thread: seen ?? asked.thread }
   }

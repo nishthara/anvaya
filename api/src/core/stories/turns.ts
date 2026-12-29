@@ -13,7 +13,7 @@ export interface TurnsNeeds {
   /** Starts work on what has just been saved. Nobody waits for it. */
   wake: () => void
   /** Once it was looked at, work on it begins and the other person is told. */
-  safety: Pick<Checking, 'mark' | 'settled'>
+  safety: Pick<Checking, 'mark' | 'settled' | 'settledForLink'>
 }
 
 export interface Said {
@@ -76,8 +76,10 @@ export function createTurns({ jobs, media: { recordings }, wake, safety, shareWa
   }
 
   /** There is more to do than the look. */
-  const looked = (...turns: Pick<Turn, 'id'>[]) =>
-    safety.settled(...turns.map(({ id }) => ({ kind: 'turn', id }) as const)).then(wake)
+  const looked = (turns: Pick<Turn, 'id'>[], isForLink = false) =>
+    safety[isForLink ? 'settledForLink' : 'settled'](...turns.map(({ id }) => ({ kind: 'turn', id }) as const)).then(
+      wake,
+    )
 
   return { addTurn, readSaid, mayUse, sentBefore, looked }
 }

@@ -39,7 +39,7 @@ export interface StoriesNeeds extends AskingNeeds, OpeningNeeds {
   /** Starts work on what has just been saved. Nobody waits for it. */
   wake: () => void
   /** Once it was looked at, work on it begins and the other person is told. */
-  safety: Pick<Checking, 'mark' | 'unmark' | 'settled'>
+  safety: Pick<Checking, 'mark' | 'unmark' | 'settled' | 'settledForLink'>
   trash: Trash
   forgetUnneeded: DeletingNeeds['forgetUnneeded']
   background: (work: Promise<void>) => void
@@ -128,7 +128,7 @@ export function createStories(needs: StoriesNeeds) {
         return turn ? { turn, isNew } : null
       })
       if (!replied || typeof replied === 'string') return replied
-      await looked(replied.turn)
+      await looked([replied.turn])
       const seen = await findThread(db, author, threadId, describe)
       return { ...replied, turn: seen?.turns.find(({ id }) => id === replied.turn.id) ?? replied.turn }
     },
@@ -188,7 +188,7 @@ export function createStories(needs: StoriesNeeds) {
         return same ? { id: same } : 'recording_missing'
       })
       if (typeof answered === 'string') return answered
-      await looked(answered)
+      await looked([answered])
       return 'saved'
     },
   }
