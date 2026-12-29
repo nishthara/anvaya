@@ -227,6 +227,20 @@ it('a live test always tidies up on a machine of its own, and has no choice that
   expect(applies(inside(last).if, { event: 'workflow_dispatch', secret }, true)).toBe(true)
 })
 
+it('whatever removes every login has time for that, and for the files after it', async () => {
+  const logins = await readFile(new URL('../../api/src/integrations/supabase/logins.ts', import.meta.url), 'utf8')
+  const longest = Number(/^const LONGEST_MS = (\d+) \* 60_000$/m.exec(logins)?.[1])
+  expect(longest).toBeGreaterThan(0)
+  for (const [file, name] of [
+    ['start-fresh.yml', 'empty'],
+    ['empty-test-place.yml', 'empty'],
+    ['live-test.yml', 'leave-nothing'],
+  ] as const) {
+    const job = inside(inside((await readWorkflow(file)).jobs)[name])
+    expect(Number(words(job['timeout-minutes'])), file).toBeGreaterThanOrEqual(longest + 7)
+  }
+})
+
 it('a live test ends by itself before GitHub stops it, and its place is kept for as long as that may take', async () => {
   const numberIn = async (file: string, found: RegExp) =>
     Number(found.exec(await readFile(new URL(`../../${file}`, import.meta.url), 'utf8'))?.[1])
