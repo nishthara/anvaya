@@ -29,6 +29,8 @@ const release = await must('POST', '/releases', {
 })
 const record = {
   ...{ version, commit, score: Number(score), live: setting('LIVE') === 'success' ? 'went well' : '' },
+  // Where it was played with this same app. That is no live test of this release, so `live` never says so.
+  playedIn: setting('PLAYED_IN') || null,
   // Deploy asks for both: what is live may be another one by then, and only the workflow Release makes releases.
   ...{ last: setting('LAST') || null, run: Number(setting('GITHUB_RUN_ID')) },
 }
@@ -40,6 +42,9 @@ const { html_url: issue } = await must('POST', '/issues', {
   title: `Release ${version}`,
   body: [
     `${OWNERS.map((one) => `@${one}`).join(' and ')}: ${version} is ready. How sure we are: **${score} of 100**.`,
+    ...(record.playedIn
+      ? [`The live test was played in ${record.playedIn}, and not again. Nothing of the app changed since.`]
+      : []),
     `[What is in it, and how it was checked](${address})`,
     `**Nothing is live yet.** To put it online, open [Deploy](${repository}/actions/workflows/deploy.yml), press **Run workflow**, and give it \`${version}\`. How that went will be told here.`,
   ].join('\n\n'),
