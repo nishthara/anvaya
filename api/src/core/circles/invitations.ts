@@ -29,7 +29,7 @@ export interface InvitationsNeeds {
   webOrigin: string
   linkSecret: string
   /** Once it was looked at, its email goes out. */
-  safety: Pick<Checking, 'mark' | 'settled'>
+  safety: Pick<Checking, 'mark' | 'settled' | 'settledForLink'>
   /** Starts work on what has just been saved. Nobody waits for it. */
   wake: () => void
   limits: CircleLimits
@@ -149,8 +149,12 @@ export function createInvitations(needs: InvitationsNeeds) {
       return null
     })
     if (refused) return refused
-    await safety.settled({ kind: 'invitation', id })
-    if (to === null || !messages.sendsEmail) return { invitationId: id, linkUrl: await linkTo(id) }
+    const which = { kind: 'invitation', id } as const
+    if (to === null || !messages.sendsEmail) {
+      await safety.settledForLink(which)
+      return { invitationId: id, linkUrl: await linkTo(id) }
+    }
+    await safety.settled(which)
     wake()
     return { invitationId: id, linkUrl: null }
   }

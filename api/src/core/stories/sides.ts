@@ -51,7 +51,7 @@ export function createSides(needs: TurnsNeeds & { db: DatabasePort }, describe: 
         return { id: await addTurn(tx, turn), threadId: side.id, isNew: true }
       })
       if (!added || typeof added === 'string') return added
-      await looked(added)
+      await looked([added])
       const { turns } = (await findThread(db, teller, added.threadId, describe)) ?? { turns: [] }
       const turn = turns.find(({ id }) => id === added.id)
       return turn ? { turn, isNew: added.isNew } : 'not_found'

@@ -40,6 +40,8 @@ export class CheckNeeded extends Error {
 const MOST_TRIES = 5
 /** A check that goes on for longer doesn't end by itself any more. */
 const LONGEST_CHECK = '1 day'
+/** A link is opened by somebody else, maybe at once, and as long as nobody has looked it is no good to them. */
+const LONGER_FOR_A_LINK = 5
 /** Cleaning mostly takes a moment. After these the look rests, and the next try is a minute away or more. */
 const LOOKS_AGAIN_AFTER_MS = [250, 500, 1000, 2000, 4000]
 
@@ -187,6 +189,13 @@ export function createChecking(needs: CheckingNeeds) {
     }
   }
 
+  async function waitFor(marked: Which[], ms: number): Promise<void> {
+    const done = lookAgain(...marked)
+    let timer: ReturnType<typeof setTimeout> | undefined
+    await Promise.race([done, new Promise((resolve) => (timer = setTimeout(resolve, ms)))])
+    clearTimeout(timer)
+  }
+
   return {
     open,
     lookAgain,
@@ -253,12 +262,9 @@ export function createChecking(needs: CheckingNeeds) {
     },
 
     /** After the change. Whoever shared it mostly hears at once that all is well, and otherwise that it is being checked. */
-    async settled(...marked: Which[]): Promise<void> {
-      const done = lookAgain(...marked)
-      let timer: ReturnType<typeof setTimeout> | undefined
-      await Promise.race([done, new Promise((resolve) => (timer = setTimeout(resolve, safetyWaitMs)))])
-      clearTimeout(timer)
-    },
+    settled: (...marked: Which[]): Promise<void> => waitFor(marked, safetyWaitMs),
+    /** The same, before somebody is given a link to pass on. */
+    settledForLink: (...marked: Which[]): Promise<void> => waitFor(marked, LONGER_FOR_A_LINK * safetyWaitMs),
     tick,
   }
 }
