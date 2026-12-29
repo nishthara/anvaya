@@ -9,6 +9,9 @@ import { projectIn } from './supabase-project.js'
 const PATIENCE_MS = 60_000
 const { SUPABASE_SECRET_KEY = '', SUPABASE_URL = '' } = process.env
 
+const NEW_KIND = 'sb_secret_'
+if (!SUPABASE_SECRET_KEY.trim().startsWith(NEW_KIND))
+  stop(`SUPABASE_SECRET_KEY doesn't start with ${NEW_KIND}. Copy a secret key at Supabase, under API Keys.`)
 const { status, settings } = await askSupabase(projectIn(SUPABASE_URL))
 if (status === 401 || status === 403) stop("Supabase didn't accept SUPABASE_SECRET_KEY. Copy it again.")
 if (status !== 200) stop("Supabase didn't answer as it should. Is the project running? Then run this again.")

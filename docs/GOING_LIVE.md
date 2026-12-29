@@ -73,7 +73,7 @@ Under **SSL Configuration**, also switch on **Enforce SSL on incoming connection
 
 In the **Authentication** settings, under the sign-in providers, switch off **Allow new users to sign up**, and every provider except **Email**. People open their account through Anvaya, which makes the login itself. Nobody else should be able to make one: whoever took the email of somebody in your family there would keep them from opening an account here. **Set up** checks this in step 6, and stops while it is still on.
 
-In the **Authentication** settings, under **Rate Limits**, switch on **IP address forwarding**. Anvaya tells Supabase which internet connection each wrong password came from. Without this, Supabase counts all of them as ours, and one person who keeps guessing could stop everybody from signing in with a password. It works only with a key that starts with `sb_secret_`.
+In the **Authentication** settings, under **Rate Limits**, switch on **IP address forwarding**. Anvaya tells Supabase which internet connection each wrong password came from. Without this, Supabase counts all of them as ours, and one person who keeps guessing could stop everybody from signing in with a password. It works only with a key that starts with `sb_secret_`, so **Set up** and **Deploy** refuse any other.
 
 ## 3. Cloudflare
 
@@ -291,14 +291,15 @@ The testing place has no address of its own. To try something there by hand, run
 
 **Deploy** puts another mark in the database it uses, before anybody can be in it. So when the same project was saved in both environments, one of the two stops: tests refuse a database that was deployed to, and **Deploy** refuses one that is for testing. A mark is never changed, but for the one step to "families are here".
 
-| It says                                                | Do this                                                                                                                                                       |
-| ------------------------------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| This database belongs to the live app                  | The keys of `production` were saved in `staging`. Save those of the other project                                                                             |
-| This database is for testing                           | **Deploy** found the testing project in `production`. If it really was meant to be the live one, keep it for testing, and make a new project for `production` |
-| It isn't marked, and it isn't empty                    | Look which project it is. If it is the one for testing, remove what is there at Supabase and Cloudflare yourself, once                                        |
-| The place is being used by another live test           | Wait. If a machine died, it is free again after 60 minutes                                                                                                    |
-| Supabase counts the passwords of all visitors together | Switch on **IP address forwarding** in the testing project, as in step 2 above, and run it again                                                              |
-| This is still there                                    | Run **Empty the test place** again. A file with a name Anvaya never gives must be removed at Cloudflare                                                       |
+| It says                                           | Do this                                                                                                                                                       |
+| ------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| This database belongs to the live app             | The keys of `production` were saved in `staging`. Save those of the other project                                                                             |
+| This database is for testing                      | **Deploy** found the testing project in `production`. If it really was meant to be the live one, keep it for testing, and make a new project for `production` |
+| It isn't marked, and it isn't empty               | Look which project it is. If it is the one for testing, remove what is there at Supabase and Cloudflare yourself, once                                        |
+| The place is being used by another live test      | Wait. If a machine died, it is free again after 60 minutes                                                                                                    |
+| This run goes slowly                              | Look at **IP address forwarding** in the testing project, as in step 2 above                                                                                  |
+| SUPABASE_SECRET_KEY doesn't start with sb_secret_ | Copy a **secret key** from **API Keys**, not a legacy one, and save it again                                                                                  |
+| This is still there                               | Run **Empty the test place** again. A file with a name Anvaya never gives must be removed at Cloudflare                                                       |
 
 ### How long a live test takes
 
@@ -323,7 +324,7 @@ Nothing, and it can't: AI only rehearses, no email is sent, no key for either is
 
 There are at most 3 runs in a day and 24 in 31 days, and the database keeps count. So nothing gets past a tenth of what is free. Runs that failed count too, and so does one that somebody stopped. The place for testing and the live one share most of these amounts. The free amounts were looked up in December 2026, so look again when something changes at Supabase or Cloudflare.
 
-A run also asks the database about 70,000 small questions and Supabase's sign-in about 1,110, 460 of them with a password. There is no monthly limit on those, but Supabase allows only 150 with a password in 5 minutes from one internet connection. So **IP address forwarding** must be on: each journey then has a connection of its own, and none asks more than about 20 times. **Live test** tries this before it begins. While it is off, it stops there with one sentence, and that uses up none of the three runs of a day.
+A run also asks the database about 70,000 small questions and Supabase's sign-in about 1,110, 460 of them with a password. There is no monthly limit on those, but Supabase allows only 150 with a password in 5 minutes from one internet connection. So each journey says that it has a connection of its own, which needs **IP address forwarding**. **Live test** tries before it begins which kind of address does for that. When none does, a yellow note on the page of the run says that it goes slowly: the journeys wait before each password. One that is refused all the same is still red.
 
 GitHub's machines cost nothing for a public repository. The tests that run on every pull request ask no real service at all.
 

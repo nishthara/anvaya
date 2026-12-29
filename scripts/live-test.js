@@ -67,6 +67,7 @@ try {
 }
 clearTimeout(limit)
 if (why) say(why)
+if (process.env.JOURNEYS_FROM === 'slowly') say('This run waited before each password.')
 isEnding = true
 await Promise.all([...running].map(end))
 for (const title of waiting) say(`LEFT   ${title}`)

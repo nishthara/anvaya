@@ -5,6 +5,7 @@ import { NEEDS, onlyWithItsNeeds } from './place'
 import type { Need, Place } from './place'
 import { goesHome, joins, joinsWithPasskey, opensAccount, opensAccountWithPasskey, phoneIn } from './person'
 import type { Around, Person } from './person'
+import { newHome } from './home'
 import type { Phone } from './phone'
 import { expectOnly } from './seen-by'
 import type { Thing } from './seen-by'
@@ -34,10 +35,9 @@ type Tells = (journey: Journey) => Promise<void>
 const LONG = 300_000
 /** With others beside it, and a database far away. The longest took 210 seconds there, and grows. */
 const LONG_FAR_AWAY = 600_000
-const some = () => crypto.getRandomValues(new Uint16Array(1))[0]?.toString(16) ?? '0'
 
 export function journeyIn(place: Place, onSay: (what: string) => void = () => undefined): Journey {
-  const around: Around = { place, home: `2001:db8:${some()}:${some()}::1`, run: crypto.randomUUID().slice(0, 8) }
+  const around: Around = { place, home: newHome(), run: crypto.randomUUID().slice(0, 8) }
   const everybody: Person[] = []
   const stranger = phoneIn(around, 'somebody signed out')
   const comes = async (coming: Promise<Person>) => {

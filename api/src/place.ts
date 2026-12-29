@@ -27,8 +27,11 @@ import { migrateLive } from './migrate'
 import { sizeOf } from './size-of'
 import { farSentence, whatToChange } from './what-to-change'
 import { refuseWrongPlace } from './which-place'
+import { chosenFrom, refuseOldKey } from './who-counts'
 
 type Print = (text: string) => void
+/** For the steps after this one. */
+type Keep = (name: string, value: string) => void
 
 interface Needs extends EmptyingNeeds {
   logins: ReturnType<typeof connectLogins>
@@ -37,6 +40,7 @@ interface Needs extends EmptyingNeeds {
   /** Which run of a workflow this is, so that its own turn never stands in its way. */
   run: string
   print: Print
+  keep: Keep
 }
 
 const HOW = `How to use it:
@@ -67,7 +71,12 @@ const COMMANDS: Record<string, { of: 'testing' | 'production'; work: (needs: Nee
 }
 
 /** Says only kinds, counts and sizes, because the logs of our repository are public. Gives back the exit code. */
-export async function place(settings: Settings, words: string[], print: Print): Promise<number> {
+export async function place(
+  settings: Settings,
+  words: string[],
+  print: Print,
+  keep: Keep = () => undefined,
+): Promise<number> {
   const asked = words.join(' ')
   const command = COMMANDS[asked]
   if (!command && asked !== 'live mark') {
@@ -78,7 +87,7 @@ export async function place(settings: Settings, words: string[], print: Print): 
     if (!command) await markLive(settings, print)
     else {
       refuseWrongPlace(settings, command.of)
-      await reaching(settings, print, command.work)
+      await reaching(settings, { print, keep }, command.work)
     }
     return 0
   } catch (error) {
@@ -87,12 +96,16 @@ export async function place(settings: Settings, words: string[], print: Print): 
   }
 }
 
-async function reaching(settings: Settings, print: Print, work: (needs: Needs) => Promise<void>): Promise<void> {
+async function reaching(
+  settings: Settings,
+  tells: Pick<Needs, 'print' | 'keep'>,
+  work: (needs: Needs) => Promise<void>,
+): Promise<void> {
   const files = connectFiles(settings, fetch)
   const logins = connectLogins(settings, fetch)
   const { database: db, close } = connectDatabase(settings)
   try {
-    await work({ db, files, logins, settings, run: needed(settings, 'RUN'), print })
+    await work({ db, files, logins, settings, run: needed(settings, 'RUN'), ...tells })
   } finally {
     await close()
   }
@@ -100,6 +113,7 @@ async function reaching(settings: Settings, print: Print, work: (needs: Needs) =
 
 async function setUp(needs: Needs): Promise<void> {
   const { db, run, settings, print } = needs
+  refuseOldKey(settings)
   const purpose = await purposeOf(db)
   if (purpose !== null) await refuseUnlessTesting(db, run)
   // Every service is asked before this counts as one of the few runs of a day: a wrong key can be saved anew at once.
@@ -128,12 +142,9 @@ async function tryFiles({ files }: Needs): Promise<void> {
   await files.remove([path])
 }
 
-/** The journeys are many people behind one machine. Counted as one of them, they would be stopped halfway. */
-async function tryPasswords({ logins }: Needs): Promise<void> {
-  if (await logins.countsEachAddress()) return
-  throw new PlainError(
-    'Supabase counts the passwords of all visitors together. In the project for testing, under Authentication, Rate Limits, switch on IP address forwarding. It needs a key that starts with sb_secret_. Nothing was touched, and this was no live test.',
-  )
+/** The journeys are many people behind one machine, so each needs an address of its own. */
+async function tryPasswords({ logins, print, keep }: Needs): Promise<void> {
+  keep('JOURNEYS_FROM', chosenFrom(await logins.kindToldApart(), print))
 }
 
 async function timesOf(db: DatabasePort): Promise<number[]> {

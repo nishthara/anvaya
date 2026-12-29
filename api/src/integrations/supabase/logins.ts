@@ -1,6 +1,6 @@
 import { createService } from './service'
 import type { AskSupabase, SupabaseNeeds } from './service'
-import { countsEachAddress } from './visitors'
+import { kindToldApart } from './visitors'
 
 export interface Login {
   id: string
@@ -13,7 +13,7 @@ const PAGE = 1000
 
 export function createSupabaseLogins(needs: SupabaseNeeds) {
   const logins = createLogins(createService(needs))
-  return { ...logins, countsEachAddress: () => countsEachAddress((...tried) => logins.check(...tried)) }
+  return { ...logins, kindToldApart: () => kindToldApart((...tried) => logins.check(...tried)) }
 }
 
 /** The logins Supabase keeps for us. It only checks passwords, and never writes to anybody. */
