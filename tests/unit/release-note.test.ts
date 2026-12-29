@@ -84,6 +84,7 @@ const told: Told = {
     { what: 'Every test', result: 'success', said: '4,000 tests' },
     { what: 'Live test', result: 'skipped', said: 'The keys are not saved' },
   ],
+  redBefore: [],
   score: { total: 61, lines: [{ what: 'Film', points: 0, most: 10, why: 'Not tested', raise: 'Film it' }] },
 }
 
@@ -109,6 +110,14 @@ describe('the note', () => {
     const read = note.replaceAll('\\', '')
     for (const said of ['/v1/me', 'What the two people call it', 'MADE_UP_KEY', 'Searching', '4,000 tests', 'Film it'])
       expect(read).toContain(said)
+  })
+
+  it('says plainly when only the small live test was played, and which big ones went wrong', () => {
+    expect(note).not.toContain('small live test')
+    const small = noteOf({ ...told, redBefore: ['2026-12-29 10:47 UTC, run 700: Files of every kind'] })
+    expect(small.replaceAll('\\', '')).toMatch(
+      /## Only the small live test was played\n\n.*no big live test[^]*- 2026-12-29 10:47 UTC, run 700: Files of/,
+    )
   })
 
   it('calls nobody, whatever a title says', () => {

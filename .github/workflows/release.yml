@@ -163,10 +163,40 @@ jobs:
           echo "missing=${missing# }" >> "$GITHUB_OUTPUT"
           if [ -z "$missing" ]; then echo "is-ready=yes" >> "$GITHUB_OUTPUT"; else echo "So there is no live test."; fi
 
-  live-test:
+  # The big one, unless the last three went wrong. It knows no key, and asks only how those went.
+  which-live-test:
+    name: which live test
     needs: testing-place
     if: needs.testing-place.outputs.is-ready == 'yes'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      actions: read
+      contents: read
+    outputs:
+      what: ${{ steps.which.outputs.what }}
+      before: ${{ steps.which.outputs.before }}
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6.1.0
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38 # v6.5.0
+        with:
+          node-version-file: .nvmrc
+          package-manager-cache: false
+      - name: Which one?
+        id: which
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+        run: node scripts/release/which-live-test.js
+
+  live-test:
+    needs: [testing-place, which-live-test]
+    # When nobody knows which, it is the big one.
+    if: "!cancelled() && needs.testing-place.outputs.is-ready == 'yes'"
     uses: ./.github/workflows/live-test.yml
+    with:
+      what: ${{ needs.which-live-test.outputs.what || 'all' }}
     # It reads only the seven that it names, from the environment staging.
     secrets: inherit
 
@@ -181,7 +211,7 @@ jobs:
 
   check:
     name: put together
-    needs: [begin, regression, design, compatible, testing-place, live-test, film]
+    needs: [begin, regression, design, compatible, testing-place, which-live-test, live-test, film]
     # Also when something failed, to say so.
     if: always() && needs.begin.result == 'success'
     runs-on: ubuntu-latest
@@ -224,6 +254,8 @@ jobs:
           COMPATIBLE: ${{ needs.compatible.result }}
           LIVE: ${{ needs.live-test.result }}
           JOURNEYS: ${{ needs.live-test.outputs.journeys }}
+          WHICH: ${{ needs.which-live-test.outputs.what }}
+          BEFORE: ${{ needs.which-live-test.outputs.before }}
           TESTING_PLACE: ${{ needs.testing-place.result }}
           MISSING: ${{ needs.testing-place.outputs.missing }}
           LIVE_TEST: ${{ vars.LIVE_TEST }}
@@ -234,7 +266,7 @@ jobs:
 
   publish:
     name: release
-    needs: [begin, live-test, check]
+    needs: [begin, which-live-test, live-test, check]
     if: always() && needs.check.result == 'success' && inputs.what == 'release' && !cancelled()
     runs-on: ubuntu-latest
     timeout-minutes: 10
@@ -271,5 +303,6 @@ jobs:
           NOTE: ${{ needs.check.outputs.note }}
           SCORE: ${{ needs.check.outputs.score }}
           LIVE: ${{ needs.live-test.result }}
+          WHICH: ${{ needs.which-live-test.outputs.what }}
           GITHUB_TOKEN: ${{ github.token }}
         run: node scripts/release/publish.js

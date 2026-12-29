@@ -52,6 +52,7 @@ const proven = {
   live: setting('LIVE'),
   testingPlace: howIsTheTestingPlace(),
   isFirst: last === null,
+  isSmall: setting('WHICH') === 'one family',
   isLiveNeeded: setting('LIVE_TEST') === 'required',
   // When in doubt, there is no release. Only while nothing can be played yet, and the teaser is in front, nobody
   // could need it there.
@@ -83,6 +84,7 @@ const note = noteOf({
   migrations: migrationsSince(lastCommit),
   settings: settingsSince(lastCommit),
   limits: knownLimits(),
+  redBefore: proven.isSmall ? JSON.parse(setting('BEFORE')).map(inWords) : [],
   checks: [
     {
       what: 'Every test, also in Postgres and in a browser',
@@ -97,7 +99,12 @@ const note = noteOf({
       said: last === null ? 'It is the first release' : `Compared with ${last}`,
       link: run,
     },
-    { what: 'Live test on the testing place', result: proven.live, said: aboutLive(), link: run },
+    {
+      what: `${proven.isSmall ? 'Small live test' : 'Live test'} on the testing place`,
+      result: proven.live,
+      said: aboutLive(),
+      link: run,
+    },
     { what: 'Help for somebody who isn’t well', result: film.help, said: HELP[film.help] ?? '', link: run },
     { what: 'A film of the app', ...aboutFilm(), link: run },
     {
@@ -126,6 +133,11 @@ function counted(name, what) {
   return count === '' ? '' : `${count} ${what}`
 }
 
+/** @param {import('./live-tests-before.js').Red} red */
+function inWords({ run: id, when, wrong }) {
+  return `${when.slice(0, 16).replace('T', ' ')} UTC, run ${id}: ${wrong.join('; ') || 'its log says which journeys'}`
+}
+
 /** @returns {'ready' | 'missing' | 'unknown'} */
 function howIsTheTestingPlace() {
   if (setting('TESTING_PLACE') !== 'success') return 'unknown'
@@ -134,6 +146,7 @@ function howIsTheTestingPlace() {
 
 function aboutLive() {
   if (proven.testingPlace === 'unknown') return 'Nobody could look whether the testing place has its keys'
+  if (proven.isSmall) return 'Only one family, because the last three big ones went wrong'
   if (proven.live !== 'skipped') return counted('JOURNEYS', 'journeys')
   return proven.testingPlace === 'ready'
     ? 'It was never started'

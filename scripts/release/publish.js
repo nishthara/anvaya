@@ -12,6 +12,8 @@ import { isVersion } from './versions.js'
 const [version, commit, score] = [setting('VERSION'), setting('COMMIT'), setting('SCORE')]
 const note = gunzipSync(Buffer.from(setting('NOTE'), 'base64')).toString()
 const repository = `${setting('GITHUB_SERVER_URL')}/${setting('GITHUB_REPOSITORY')}`
+/** With families there, only the big one counts. So Deploy hears nothing of the small one. */
+const isSmall = setting('WHICH') === 'one family'
 if (!isVersion(version)) stop('That is no version.')
 
 const { status } = await ask('POST', '/git/refs', { ref: `refs/tags/${version}`, sha: commit })
@@ -28,7 +30,7 @@ const release = await must('POST', '/releases', {
   prerelease: true,
 })
 const record = {
-  ...{ version, commit, score: Number(score), live: setting('LIVE') === 'success' ? 'went well' : '' },
+  ...{ version, commit, score: Number(score), live: setting('LIVE') === 'success' && !isSmall ? 'went well' : '' },
   // Deploy asks for both: what is live may be another one by then, and only the workflow Release makes releases.
   ...{ last: setting('LAST') || null, run: Number(setting('GITHUB_RUN_ID')) },
 }
@@ -40,6 +42,7 @@ const { html_url: issue } = await must('POST', '/issues', {
   title: `Release ${version}`,
   body: [
     `${OWNERS.map((one) => `@${one}`).join(' and ')}: ${version} is ready. How sure we are: **${score} of 100**.`,
+    ...(isSmall ? ['**Only the small live test was played,** because the last three big ones went wrong.'] : []),
     `[What is in it, and how it was checked](${address})`,
     `**Nothing is live yet.** To put it online, open [Deploy](${repository}/actions/workflows/deploy.yml), press **Run workflow**, and give it \`${version}\`. How that went will be told here.`,
   ].join('\n\n'),
