@@ -2,8 +2,8 @@ import type { MediaKind } from '@anvaya/shared'
 import { readAll, streamed, textAt, Unclean } from './bytes'
 import type { Bytes, Heard, Upload } from './bytes'
 import { changing } from './changes'
-import { sourceOf } from './ebml'
-import type { Source } from './ebml'
+import { createSource } from './ebml'
+import type { Source, Steps } from './ebml'
 import { cleanJpeg } from './jpeg'
 import { cleanMp3 } from './mp3'
 import { planMp4 } from './mp4'
@@ -82,7 +82,7 @@ export async function clean(kind: MediaKind, contentType: string, file: Upload):
   return { bytes: file.size, content, heard }
 }
 
-type Pass = (source: Source, size: number, heard: Heard, isVoice: boolean) => AsyncGenerator<Bytes>
+type Pass = (source: Source, size: number, heard: Heard, isVoice: boolean) => Steps
 /** These are cleaned while they stream past. */
 const PASSING: Partial<Record<string, Pass>> = {
   'video/webm': cleanWebm,
@@ -106,15 +106,18 @@ async function cleanWav(kind: MediaKind, file: Upload): Promise<Cleaned> {
   return { bytes: header.length + size + (size % 2), content: streamOf(all()), heard: { ms } }
 }
 
-async function* passingBy(
-  file: Upload,
-  pass: (source: Source) => AsyncGenerator<Bytes>,
-): AsyncGenerator<Bytes, undefined> {
-  const source = sourceOf(await file.read(0, file.size))
+async function* passingBy(file: Upload, pass: (source: Source) => Steps): AsyncGenerator<Bytes, undefined> {
+  const source = createSource()
+  const reader = (await file.read(0, file.size)).getReader()
+  const more = async () => {
+    const { done, value } = await reader.read()
+    if (done) throw new Unclean()
+    source.add(value)
+  }
   try {
-    yield* packed(pass(source))
+    yield* packed(pass(source), more)
   } finally {
-    await source.close()
+    await reader.cancel()
   }
 }
 

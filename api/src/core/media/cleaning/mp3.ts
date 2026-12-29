@@ -1,6 +1,6 @@
 import { bytesOf, joined, lettersOf, numberAt, textAt, Unclean, zerosFor } from './bytes'
 import type { Bytes, Heard } from './bytes'
-import type { Source } from './ebml'
+import type { Source, Steps } from './ebml'
 
 /** An MP3 is one frame of sound after the other, and each begins by saying how it was made. */
 const FRAME_HEADER = 4
@@ -22,12 +22,12 @@ const [NEW_BITS, OLD_BITS] = [
 const AFTER = /^(?:TAG|APET|LYRI|\0\0\0)/
 
 /** Hides the titles of an MP3 while it streams past, before the sound and behind it. Everything keeps its size. */
-export async function* cleanMp3(source: Source, size: number, heard: Heard): AsyncGenerator<Bytes> {
+export function* cleanMp3(source: Source, size: number, heard: Heard): Steps {
   heard.ms = 0
   let frames = 0
   while (source.at() < size) {
     const left = size - source.at()
-    const header = await source.take(Math.min(FRAME_HEADER, left))
+    const header = yield* source.take(Math.min(FRAME_HEADER, left))
     const start = textAt(header, 0, header.length)
     const frame = frameIn(header)
     if (frame) {
@@ -41,21 +41,21 @@ export async function* cleanMp3(source: Source, size: number, heard: Heard): Asy
     } else {
       if (frames === 0 || (header.length === FRAME_HEADER && !AFTER.test(start))) throw new Unclean()
       yield* zerosFor(left)
-      await source.skip(left - header.length)
+      yield* source.skip(left - header.length)
     }
   }
   if (frames === 0) throw new Unclean()
 }
 
 /** The first of it has just been read. */
-async function* hideTitles(source: Source): AsyncGenerator<Bytes> {
-  const rest = await source.take(TITLES_HEADER - FRAME_HEADER)
+function* hideTitles(source: Source): Steps {
+  const rest = yield* source.take(TITLES_HEADER - FRAME_HEADER)
   // Seven bits a byte. The same header may stand behind them once more.
   const titles = [2, 3, 4, 5].reduce((sum, i) => sum * 128 + (numberAt(rest, i, 1) & 0x7f), 0)
   const size = titles + ((numberAt(rest, 1, 1) & 0x10) > 0 ? TITLES_HEADER : 0)
   const written = [21, 14, 7, 0].map((bits) => (size >> bits) & 0x7f)
   yield joined([lettersOf('ID3\x04'), bytesOf(0, 2), Uint8Array.from(written)])
-  await source.skip(size)
+  yield* source.skip(size)
   yield* zerosFor(size)
 }
 
