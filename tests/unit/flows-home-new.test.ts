@@ -8,7 +8,12 @@ const FAMILY = {
   hasNew: false,
 }
 const at = (hour: number) => `2026-12-26T${String(hour).padStart(2, '0')}:00:00.000Z`
-const said = (kind: string, hour: number) => ({ kind, turnId: `${kind}-${String(hour)}`, arrivedAt: at(hour) })
+const said = (kind: string, hour: number) => ({
+  kind,
+  circleId: 'family',
+  turnId: `${kind}-${String(hour)}`,
+  arrivedAt: at(hour),
+})
 const came = (kind: 'post' | 'letter' | 'memory', hour: number, about: object = {}) => ({
   ...{ id: `${kind}-${String(hour)}`, kind, arrivedAt: at(hour), from: { personId: 'arjun', name: 'Arjun' } },
   ...{ circles: [{ id: 'family', name: 'Raman family' }], private: false, isNew: true },
@@ -138,4 +143,82 @@ describe('asking for what is new', () => {
     expect(times('seeTimeline')).toBe(4)
     flow.close()
   })
+
+  describe('once more, when a circle has something new that isn’t here', () => {
+    const [post, story] = [came('post', 9), said('story', 9)]
+    const circles = (...hasNew: boolean[]) =>
+      yes({ items: hasNew.map((one, n) => ({ ...FAMILY, id: ['family', 'cousins'][n], hasNew: one })), next: null })
+    const list = (...items: object[]) => yes({ items, next: null })
+
+    it.each([
+      ['a post', { seeTimeline: [list(), list(post)] }, 'post-9'],
+      ['a story', { seeNews: [list(), list(story)] }, 'story-9'],
+    ])('finds %s that came between the answers', async (_, comes, key) => {
+      const backend = scripted({ ...answers, seeCircles: circles(true) })
+      const flow = createHome(inTurn(backend, comes))
+      await flow.open()
+      expect(flow.now()).toMatchObject({ data: { whatsNew: { first: { key }, isMore: false } } })
+      expect([backend.times('seeTimeline'), backend.times('seeNews')]).toEqual([2, 2])
+      flow.close()
+    })
+
+    it('keeps what it had when there is no second answer, and asks again next time', async () => {
+      vi.useFakeTimers()
+      const backend = scripted({ ...answers, seeCircles: circles(true, true) })
+      const comes = { seeTimeline: [list(post), no('internal'), list(post)], seeNews: [list(story), no('internal')] }
+      const flow = createHome(inTurn(backend, comes), 10_000)
+      await flow.open()
+      const both = { data: { whatsNew: { all: [{ key: 'story-9' }, { key: 'post-9' }] } } }
+      expect(flow.now()).toMatchObject(both)
+      backend.answers.seeNews = list(story)
+      await vi.advanceTimersByTimeAsync(10_000)
+      expect(flow.now()).toMatchObject(both)
+      expect(backend.times('seeTimeline')).toBe(3)
+      flow.close()
+    })
+
+    it('not over and over: only after a change, or when it is in another circle', async () => {
+      vi.useFakeTimers()
+      const { call, answers: now, times } = scripted({ ...answers, seeCircles: circles(true, false) })
+      const flow = createHome(call, 10_000)
+      await flow.open()
+      expect([times('seeCircles'), times('seeTimeline')]).toEqual([1, 2])
+      await vi.advanceTimersByTimeAsync(TEN_MINUTES)
+      expect([times('seeCircles'), times('seeTimeline')]).toEqual([61, 2])
+      now.seeCircles = circles(true, true)
+      await vi.advanceTimersByTimeAsync(TEN_MINUTES)
+      expect(times('seeTimeline')).toBe(3)
+      flow.kept.look(false)
+      await vi.advanceTimersByTimeAsync(TEN_MINUTES)
+      expect(times('seeTimeline')).toBe(5)
+      flow.close()
+    })
+
+    it('not when it is here, when there is more than home looks at, or when there was no answer', async () => {
+      const asks = async (there: object) => {
+        const { call, times } = scripted({ ...answers, seeCircles: circles(true), ...there })
+        const flow = createHome(call)
+        await flow.open()
+        flow.close()
+        return [times('seeTimeline'), times('seeNews')]
+      }
+      for (const there of [
+        { seeTimeline: list(post) },
+        { seeNews: list(story) },
+        { seeTimeline: yes({ items: [], next: 'older' }) },
+        { seeNews: yes({ items: [], next: 'older' }) },
+        { seeTimeline: no('internal') },
+      ])
+        expect(await asks(there)).toEqual([1, 1])
+    })
+  })
 })
+
+/** Of these it gives one answer after the other. */
+function inTurn({ call, answers }: ReturnType<typeof scripted>, comes: Record<string, object[]>): typeof call {
+  return (name, input) => {
+    const next = comes[name]?.shift()
+    if (next) Object.assign(answers, { [name]: next })
+    return call(name, input)
+  }
+}

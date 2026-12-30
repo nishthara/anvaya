@@ -1,4 +1,3 @@
-import type { CircleAtHome } from '@anvaya/shared'
 import type { Home, NewPerson, NewThing } from '../../web/src/flows'
 
 /** What home shows while it is open, and what there is by now. */
@@ -14,16 +13,13 @@ const idsOf = ({ home: { whatsNew, circles, envelopes }, people }: AtHome) =>
     ...people.map(({ key }) => key),
     ...[...circles, ...envelopes].map(({ id }) => id),
   ])
-const newIn = (circles: CircleAtHome[]) => circles.filter(({ hasNew }) => hasNew).map(({ id }) => id)
 
-/** Whether anything has come that isn't shown yet. */
+/** Whether anything has come that isn't shown yet, and can be. That a circle has something new is not enough. */
 export function hasCome(opened: AtHome, now: AtHome): boolean {
   const known = idsOf(opened)
-  const wasNew = newIn(opened.home.circles)
   const { openedAgainAt } = now.home.me
   return (
     [...idsOf(now)].some((id) => !known.has(id)) ||
-    newIn(now.home.circles).some((id) => !wasNew.includes(id)) ||
     (openedAgainAt !== undefined && openedAgainAt !== opened.home.me.openedAgainAt)
   )
 }
