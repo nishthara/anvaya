@@ -43,12 +43,18 @@ describe('home while it is open', () => {
     const came: There[] = [
       { things: [thing('letter'), thing('post')] },
       { ...post, circles: [circle('family'), circle('cousins')] },
-      { ...post, circles: [circle('family', { hasNew: true })] },
       { ...post, envelopes: [{ id: 'envelope' }] },
       { ...post, people: [{ key: 'family appa' }] },
       { ...post, me: { openedAgainAt: '2026-12-27T01:00:00.000Z' } },
     ]
     for (const one of came) expect(hasCome(opened, atHome(one))).toBe(true)
+  })
+
+  it('says it only once what has come can be shown', () => {
+    const family = [circle('family', { hasNew: true })]
+    const isNew = atHome({ things: [thing('post')], circles: family })
+    expect(hasCome(opened, isNew)).toBe(false)
+    expect(hasCome(opened, atHome({ things: [thing('letter'), thing('post')], circles: family }))).toBe(true)
   })
 
   it('says nothing when something goes, nor when a fifth thing moves up into sight', () => {

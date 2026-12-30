@@ -11,7 +11,8 @@ import { no, scripted, yes } from '../support/flows'
 import { aChildsPhone, aThing, list, meera } from '../support/true-page'
 
 const HOME = { id: 'home', name: 'Raman family', members: [], pinned: null }
-const card = (isNew: boolean) => list({ id: 'p', kind: 'post', from: { personId: 'arjun' }, arrivedAt: '1', isNew })
+const card = (isNew: boolean) =>
+  list({ id: 'p', kind: 'post', from: { personId: 'arjun' }, arrivedAt: '1', circles: [], isNew })
 
 beforeEach(() => {
   vi.useFakeTimers()
