@@ -49,6 +49,7 @@ import { SignUpScreen } from './screens/sign-up'
 import { TakenOutScreen } from './screens/taken-out'
 import { TalkingScreen } from './screens/talking'
 import { TellScreen } from './screens/tell'
+import type { Landing } from './parts/replies'
 import { ThingScreen } from './screens/thing'
 import { WaysInScreen } from './screens/ways-in'
 
@@ -159,6 +160,8 @@ interface More {
   then: string | undefined
   which: string | undefined
   isNew: boolean
+  /** `?replied=`, the circle whose last reply they come for. */
+  repliedIn: string | null
   /** `?in=`, where the page they come from shows it. */
   circleIds: CircleId[]
   /** `?from=`, where "back" leads. */
@@ -188,7 +191,7 @@ const ONE = new Map<string, Show>([
     'posts',
     withId(PostId, (id, { then, ...more }) => {
       if (then === 'reply') return <ToReply to={{ kind: 'post', id }} {...more} />
-      return <ThingScreen key={id} which={{ kind: 'post', id }} circleIds={more.circleIds} hasReplied={more.isNew} />
+      return <ThingScreen key={id} which={{ kind: 'post', id }} circleIds={more.circleIds} landsAt={landingOf(more)} />
     }),
   ],
   ['letters', withId(LetterId, (id) => <ThingScreen key={id} which={{ kind: 'letter', id }} />)],
@@ -197,7 +200,9 @@ const ONE = new Map<string, Show>([
     withId(MemoryId, (id, { then, ...more }) => {
       if (then === 'change') return <ChangeMemoryScreen key={id} memoryId={id} />
       if (then === 'reply') return <ToReply to={{ kind: 'memory', id }} {...more} />
-      return <ThingScreen key={id} which={{ kind: 'memory', id }} circleIds={more.circleIds} hasReplied={more.isNew} />
+      return (
+        <ThingScreen key={id} which={{ kind: 'memory', id }} circleIds={more.circleIds} landsAt={landingOf(more)} />
+      )
     }),
   ],
   [
@@ -209,6 +214,10 @@ const ONE = new Map<string, Show>([
     }),
   ],
 ])
+
+/** Which reply the page opens at: the one they have just sent, or the last in that circle. */
+const landingOf = ({ isNew, repliedIn }: Pick<More, 'isNew' | 'repliedIn'>): Landing | null =>
+  isNew ? { reply: 'mine' } : repliedIn === null ? null : { reply: 'last', circleId: repliedIn }
 
 /** A reply goes to one circle, so an address without one leads nowhere. */
 function ToReply({ to, circleIds: [first, ...others], from }: Pick<More, 'circleIds' | 'from'> & { to: HasReplies }) {
@@ -244,8 +253,13 @@ function OneOf({ pathname, asked }: { pathname: string; asked: URLSearchParams }
   const [, place = '', id = '', then, which] = pathname.split('/')
   const circleIds = asked.getAll('in').flatMap((given) => CircleId.safeParse(given).data ?? [])
   return (
-    ONE.get(place)?.(id, { then, which, isNew: asked.has('added'), circleIds, from: asked.get('from') }) ?? (
-      <NothingHere />
-    )
+    ONE.get(place)?.(id, {
+      then,
+      which,
+      isNew: asked.has('added'),
+      repliedIn: asked.get('replied'),
+      circleIds,
+      from: asked.get('from'),
+    }) ?? <NothingHere />
   )
 }

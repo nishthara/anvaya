@@ -116,7 +116,7 @@ Someone who already has an account returns, usually from a link.
 - **8.9** What is new goes by when somebody could first hear it. A story confirmed days after it was told comes first, as on the circle’s timeline. What was there before they came into the circle isn’t new.
 - **8.10** Only what somebody has seen stops being new. A reply that comes while they listen is still new afterwards. What waits for them alone, such as a question from before they joined, is new until then too.
 - **8.11** A post, a letter or a memory from somebody else is new until this person has opened it. Nobody else is ever told whether they have.
-- **8.12** What is their own is never new, nor what came before they were in the circle, unless it is for them alone, nor what they can’t see. A letter is new once it has landed.
+- **8.12** What is their own is never new until somebody replies to it (31.19), nor what came before they were in the circle, unless it is for them alone, nor what they can’t see. A letter is new once it has landed.
 - **8.13** What somebody began to say, type or record and hasn’t sent belongs to them alone. If they are signed out on that page, it is still there when they sign in again there. If somebody else signs in, it is gone before anything is shown. An answer that wasn’t sent waits on that phone also when the page was closed, and is shown to nobody else, until they send it, delete it or sign out there. Signing out clears whatever they began, in every open tab of that browser.
 - **8.14** Nothing is ever done in the name of somebody who isn’t the one it was begun by. If somebody else has signed in beside a page, what is sent from there does nothing, and the page begins anew. A page opened without a connection belongs to whoever is signed in when it first reaches us.
 - **8.15** Everything new is one list, by when it came, with the newest first. A question stays in it until it is heard, however much has come since.
@@ -673,7 +673,7 @@ At the school Arjun is "Meera's dad", and in the family he is "Chotu". His daugh
 
 ### 31. Replies
 
-Arjun shares a photo of the garden with the family. Paati says under it, in her own voice, who planted the mango tree. The page comes in a later step. Until then this is what the server does.
+Arjun shares a photo of the garden with the family. Paati says under it, in her own voice, who planted the mango tree. It stands below the photo for the family, and the photo comes up again.
 
 - **31.1** Whoever sees a post or a memory in a circle can answer it there with words, a recording, or both. Everybody who sees it in that circle finds that below it, the oldest first.
 - **31.2** A reply is in that one circle. Nobody in another circle learns that it is there, also when the post is in both.
@@ -692,6 +692,14 @@ Arjun shares a photo of the garden with the family. Paati says under it, in her 
 - **31.15** Under such a memory a reply waits only when whoever sends it can see that something there is for a child, so nobody learns of a child by a wait.
 - **31.16** What was said before anything for the child came into the memory stays where it is for everybody.
 - **31.17** Once somebody can't see the child anywhere any more, those replies go from their screens too, and none of them comes back when the child's profile is deleted. From then on nobody finds one from before they came into the circle, or came back into it.
+- **31.18** A post or a memory comes up on the timeline when somebody replies, and is new again until it is opened. It says who replied: whoever was the last to say something that is new to this person, or else the last of all. That goes by the replies which the person looking can see.
+- **31.19** One's own post or memory is new to them too when somebody else replies. One's own reply is never new.
+- **31.20** A reply does this in its own circle only. In another circle nothing comes up and nothing lights up, also not for somebody who is in both.
+- **31.21** By the day when things happened nothing comes up, nor in Just me, nor among one's own posts.
+- **31.22** While somebody turns the pages, what comes up meanwhile is neither missed nor there twice.
+- **31.23** When a reply is deleted or taken out, what it stands under goes back to its place. For whoever doesn't see a reply, nothing ever came up.
+- **31.24** What was opened stays opened when somebody leaves another circle. What was said before somebody came into the circle isn't new to them.
+- **31.25** While a reply waits, nothing comes up for anybody. After that it does for those who find that reply.
 
 **Rules behind it**
 

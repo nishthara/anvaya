@@ -50,6 +50,8 @@ export interface Entry {
   turn: { threadId: string; turnId: string; forChild?: ForChild } | null
   /** Only of a question with everything that belongs to it, which is one entry. */
   gathering?: GatheringCard
+  /** What was said under it last. */
+  lastReply?: { from: { personId: string; name: string }; circleId: string; isThingNew: boolean }
 }
 export interface Page {
   items: Entry[]

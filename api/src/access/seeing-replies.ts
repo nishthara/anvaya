@@ -57,7 +57,16 @@ export const maySeeReply = (viewer: Viewer, by?: Clock) => `(post.reply_in is no
   and (post.author_id = ${viewer} or (${IS_REPLY_OPEN(by)} and not ${isAboutAHiddenChild(viewer)})) and ${isUnderSomethingSeen(viewer, by)}
   and ${isSafeFor({ kind: 'post', id: 'post.id', author: 'post.author_id' }, viewer)})`
 
-/** The same, whether or not somebody has reported it, or an admin has yet to look at it. */
+/**
+ * What brings a thing up on the timeline, says who replied and is new, as SQL over `post`. One that hasn't opened or was
+ * taken out does none of it, also for its writer. `circle`: null for any of theirs. Their circles come first, so that
+ * Postgres looks at no reply elsewhere.
+ */
+export const hasRepliedIn = (circle: string, viewer: Viewer) =>
+  `(post.reply_in = any(array(select circle_id from circle_member where person_id = ${viewer} and removed_at is null))
+  and (${circle} is null or post.reply_in = ${circle}) and ${IS_REPLY_OPEN()} and ${maySeeReply(viewer)})`
+
+/** As `maySeeReply` for others, whether or not somebody has reported it, or an admin has yet to look at it. */
 export const isReplyThere = (viewer: Viewer) =>
   `(post.reply_in is not null and ${IS_REPLY_OPEN()} and not ${isAboutAHiddenChild(viewer)} and ${isUnderSomethingSeen(viewer)})`
 

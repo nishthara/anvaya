@@ -18,6 +18,7 @@ import { MyPost, TakeAway, Trouble } from '../parts/mine'
 import { OutOfCircle } from '../parts/out-of-circle'
 import { NotNow, Page } from '../parts/page'
 import { Replies } from '../parts/replies'
+import type { Landing } from '../parts/replies'
 import { SomethingWrong } from '../parts/something-wrong'
 import { IsOut, TakingOut } from '../parts/taking-out'
 import type { Taking } from '../parts/taking-out'
@@ -31,7 +32,7 @@ type Seen = Pick<ThingPage, 'me' | 'members' | 'circles'> & {
   /** Where the page they come from shows it. */
   circleIds: CircleId[]
   /** They have just replied to it. */
-  hasReplied: boolean
+  landsAt: Landing | null
   /** What they can take out of a circle here. `not_known` as long as it isn't, or null where they come from no circle. */
   taking: Taking | 'not_known' | null
 }
@@ -39,18 +40,18 @@ interface ThingProps {
   which: Which
   /** Where the page they come from shows it. */
   circleIds?: CircleId[]
-  hasReplied?: boolean
+  landsAt?: Landing | null
 }
 
 /** A post, a letter or a memory by itself. */
-export function ThingScreen({ which, circleIds = [], hasReplied = false }: ThingProps) {
-  const about = { circleIds, hasReplied }
+export function ThingScreen({ which, circleIds = [], landsAt = null }: ThingProps) {
+  const about = { circleIds, landsAt }
   if (which.kind === 'letter' || circleIds.length === 0) return <OneThing which={which} taking={null} {...about} />
   return <Takeable what={which} {...about} />
 }
 
 /** Above the thing, because that is gone for them once they took it out. */
-type About = Pick<Seen, 'circleIds' | 'hasReplied'>
+type About = Pick<Seen, 'circleIds' | 'landsAt'>
 function Takeable({ what, ...about }: About & { what: Exclude<Which, { kind: 'letter' }> }) {
   const [state, flow] = useTakingDown(what, about.circleIds)
   const [isOut, setIsOut] = useState(false)
@@ -62,7 +63,7 @@ function Takeable({ what, ...about }: About & { what: Exclude<Which, { kind: 'le
   return <OneThing which={what} taking={taking} alsoOpen={() => void flow.open()} {...about} />
 }
 
-interface OneThingProps extends Pick<Seen, 'taking' | 'circleIds' | 'hasReplied'> {
+interface OneThingProps extends Pick<Seen, 'taking' | 'circleIds' | 'landsAt'> {
   which: Which
   /** What was loaded beside it, for whoever had to sign in or had no connection. */
   alsoOpen?: () => void
@@ -245,14 +246,14 @@ interface UnderProps {
 }
 /** The replies, and what stands below them. Whoever comes from no list is asked in no circle: we look in each of theirs. */
 function Under({ to, sharedIn, seen, children }: UnderProps) {
-  const { circles, circleIds, hasReplied, me, members, sounds } = seen
+  const { circles, circleIds, landsAt, me, members, sounds } = seen
   const shownIn = sharedIn ?? (circleIds.length > 0 ? circleIds : circles.map(({ id }) => id))
   return (
     <Replies
       to={to}
       circles={circles.filter(({ id }) => shownIn.includes(id))}
       isGuessed={!sharedIn && circleIds.length === 0}
-      hasSent={hasReplied}
+      landsAt={landsAt}
       {...{ me, members, sounds }}
     >
       {children}

@@ -79,12 +79,18 @@ export function createReplies(call: Call, to: HasReplies, circleId: CircleId, ev
     ...{ isAll: older.now().more === 'none', from: now[0]?.at ?? '' },
   })
 
+  /** What they have before them isn't new any more. If that doesn't arrive, it is only new once more. */
+  function shows(now: Reply[]): void {
+    shown.set(allOf(now))
+    if (now.length > 0) void call('markSeen', { what: to })
+  }
+
   function putInPlace(): void {
     if (page.now().show !== 'ready') return
     const now = oldestFirst()
     const before = shown.now()
     if (!before) {
-      shown.set(allOf(now))
+      shows(now)
       return
     }
     const there = new Map(now.map((reply) => [reply.id, reply]))
@@ -134,7 +140,7 @@ export function createReplies(call: Call, to: HasReplies, circleId: CircleId, ev
       asksForOlder = false
     },
     showNew() {
-      shown.set(allOf(oldestFirst()))
+      shows(oldestFirst())
     },
     async remove(postId) {
       if (did.now().doing === 'working') return false

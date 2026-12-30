@@ -4,6 +4,7 @@ import { isAdded, isLetterFromElsewhere, isTheirsAlone } from '../../access/just
 import { maySeeLetter } from '../../access/seeing-letters'
 import { maySeeMemory } from '../../access/seeing-memories'
 import { isMemoryOpenIn, isPostOpenIn, maySeePost } from '../../access/seeing-posts'
+import { hasRepliedIn } from '../../access/seeing-replies'
 import type { DatabasePort } from '../../integrations/ports'
 import { keptQuestion } from '../kept-question'
 import { named } from '../named'
@@ -98,7 +99,7 @@ const MEMORIES = (circle: string) => `
 /** A day begins where the person looking lives. */
 const MIDNIGHT = (day: string) =>
   `(${day})::timestamp at time zone coalesce((select time_zone from person where id = $1), 'UTC')`
-const UP_TO_THAT_DAY = `($4::date is null or arrived_at < ${MIDNIGHT('$4::date + 1')})`
+const UP_TO_THAT_DAY = (at = 'arrived_at') => `($4::date is null or ${at} < ${MIDNIGHT('$4::date + 1')})`
 
 /**
  * Where the last thing in it that they may hear, up to the last of these days, brought it. Every thread of a gathering
@@ -109,7 +110,7 @@ const GATHERINGS = (circle: string, { since, only } = { since: heardSince('$1'),
     from (select thread.gathering_id, thread.asked_by, thread.circle_id, ${since} as arrived_at
             from turn join thread on thread.id = turn.thread_id
            where ${mayHear('$1')} and ${only} and (${circle} is null or thread.circle_id = ${circle})) heard
-   where ($5::timestamptz is null or arrived_at <= $5) and ${UP_TO_THAT_DAY}
+   where ($5::timestamptz is null or arrived_at <= $5) and ${UP_TO_THAT_DAY()}
    group by gathering_id, asked_by, circle_id`
 
 const OWN_MEMORIES = `${MEMORIES(ASKED)} and memory.owner_id = $1`
@@ -117,6 +118,17 @@ const OWN_POSTS = `${POSTS(ASKED)} and post.author_id = $1`
 
 const everythingIn = (circle: string) =>
   [POSTS, MEMORIES, GATHERINGS, LETTERS].map((of) => of(circle)).join(' union all ')
+
+/**
+ * When the last reply came that they may see, under each thing. It comes up then, in the circle of that reply only. As
+ * with a gathering, the next pages count only what had arrived when the first was shown, and nothing from after the last
+ * of these days.
+ */
+const REPLIED = (circle: string) => `
+  select coalesce(post.under_post, post.under_memory) as id, max(post.reply_opens_at) as replied_at from post
+   where ${hasRepliedIn(circle, '$1')} and ($5::timestamptz is null or post.reply_opens_at <= $5)
+     and ${UP_TO_THAT_DAY('post.reply_opens_at')}
+   group by 1`
 
 /** One's own keeps its day, also once it is shared. What somebody else made stands where they added it. */
 const added = (kind: 'post' | 'memory' | 'letter', of: string) => `
@@ -143,7 +155,7 @@ const SHOWN = {
   just_me: JUST_ME,
   everything: everythingIn(ASKED),
   unopened: `select * from (${[POSTS, MEMORIES, LETTERS].map((of) => of(ASKED)).join(' union all ')}) shared
-    where ${isNewEntry('shared', '$1')}`,
+    where ${isNewEntry('shared', '$1', ASKED)}`,
   letters: LETTERS(ASKED),
   memories: MEMORIES(ASKED),
   own_memories: OWN_MEMORIES,
@@ -160,7 +172,7 @@ const IN_THESE_DAYS = `case when $6 = 'happened'
         or first in (${AS_NUMBER('$12')} / 100 * 100, ${AS_NUMBER('$12')} / 10000 * 10000))
    and ($4::date is null or first <= ${AS_NUMBER('$4')})
   else ($12::date is null or arrived_at >= ${MIDNIGHT('$12::date')})
-   and ${UP_TO_THAT_DAY} end`
+   and ${UP_TO_THAT_DAY()} end`
 
 /** Which circles the entries on this page are shared with. */
 const SHARED = `
@@ -170,10 +182,21 @@ const SHARED = `
   select memory.id, circle_id from memory_circle at join memory on memory.id = at.memory_id
    where memory.id in (select id from page) and ${isKnownIn('at', 'memory', 'owner_id')}`
 
+/** Lists where a thing comes up when somebody replies. The others say nothing about replies. */
+export const WITH_REPLIES: readonly Shown[] = ['everything', 'unopened']
+/** By when they happened, nothing comes up. Side by side and not joined, or Postgres goes through all replies for each entry. */
+const comesUp = (entries: string) => `
+  select id, kind, case when $6 = 'happened' then arrived_at else greatest(arrived_at, last_reply_at) end as arrived_at,
+         happened, happened_on, from_id, circle_id
+    from (select *, max(replied_at) over (partition by id) as last_reply_at from (
+            select *, null::timestamptz as replied_at from (${entries}) shown union all
+            select id, null, null, null, null, null, null, replied_at from (${REPLIED(ASKED)}) replied) beside) known
+   where kind is not null`
+
 /** Not every kind asks for the time, a child or what had arrived, and Postgres refuses a parameter that nothing mentions. */
 const entriesOf = (show: Shown) => `
      with clock as (select $3::timestamptz, $11::uuid, $5::timestamptz),
-     entry as (${SHOWN[show]}),
+     entry as (${WITH_REPLIES.includes(show) ? comesUp(SHOWN[show]) : SHOWN[show]}),
      sorted as (select *, case when $6 = 'happened' then happened_on else 0 end as first from entry),
      page as (
        select * from sorted
@@ -191,14 +214,14 @@ const entriesOf = (show: Shown) => `
                      or circle.id in (select shared.circle_id from shared where shared.id = page.id))
             ) as circles,
             page.kind in ('post', 'memory') and not exists (select 1 from shared where shared.id = page.id) as private,
-            ${isNewEntry('page', '$1')} as "isNew",
+            ${isNewEntry('page', '$1', ASKED)} as "isNew",
             json_build_array(page.first, ${EXACTLY}, page.id) as place
        from page join person sender on sender.id = page.from_id
       order by page.first desc, page.arrived_at desc, page.id desc`
 
 /** What everybody opens first, and the longest of them. The other kinds are asked for far less often. */
 export const TIMELINE = keptQuestion<EntryRow>(
-  'timeline_2',
+  'timeline_3',
   // prettier-ignore
   ['uuid', 'uuid', 'timestamptz', 'date', 'timestamptz', 'text', 'integer', 'timestamptz', 'uuid', 'bigint', 'uuid', 'date'],
   entriesOf('everything'),
@@ -226,11 +249,14 @@ export function readEntries(db: DatabasePort, wanted: Wanted): Promise<EntryRow[
 }
 
 export const LAST_ARRIVED = keptQuestion<{ id: CircleId; at: string | null }>(
-  'last_arrived_2',
+  'last_arrived_3',
   ['uuid', 'uuid[]', 'timestamptz', 'date', 'timestamptz'],
   `with clock as (select $3::timestamptz, $4::date, $5::timestamptz)
      select wanted.id, ${isoTime('newest.at')} as at from unnest($2::uuid[]) as wanted (id)
-      cross join lateral (select max(arrived_at) as at from (${everythingIn('wanted.id')}) entry) newest`,
+      cross join lateral (
+        select max(arrived_at) as at from (
+          select arrived_at from (${everythingIn('wanted.id')}) entry
+          union all select replied_at from (${REPLIED('wanted.id')}) replied) came) newest`,
 )
 
 /** When the newest came that this person can see on the timeline of each, exactly as `arrivedAt` of its first entry. */

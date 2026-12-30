@@ -28,7 +28,20 @@ describe('what is said under a photo', () => {
     const { backend, lines, data } = await opened()
     expect(lines()).toEqual(['a', 'b'])
     expect(data()).toMatchObject({ more: 'none', isSomebodyNew: false, doing: 'nothing', trouble: null })
-    expect(backend.asked).toEqual([{ name: 'seeReplies', input: { circleId: 'home', ...PHOTO } }])
+    expect(backend.asked[0]).toEqual({ name: 'seeReplies', input: { circleId: 'home', ...PHOTO } })
+  })
+
+  it('counts as opened once it is before them, and what waits only when they show it', async () => {
+    const { flow, backend } = await opened()
+    const marks = () => backend.asked.filter(({ name }) => name === 'markSeen')
+    expect(marks()).toEqual([{ name: 'markSeen', input: { what: PHOTO } }])
+    backend.answers.seeReplies = page(['a', 'b', 'c'])
+    await flow.open()
+    expect(marks()).toHaveLength(1)
+    flow.showNew()
+    expect(marks()).toHaveLength(2)
+    const nothingThere = await opened({ seeReplies: page([]) })
+    expect(nothingThere.backend.asked.map(({ name }) => name)).toEqual(['seeReplies'])
   })
 
   it('stays as it is when somebody replies, until they ask for it', async () => {

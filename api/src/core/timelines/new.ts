@@ -2,6 +2,7 @@ import type { CircleId, PersonId, SeenThing } from '@anvaya/shared'
 import { maySeeLetter } from '../../access/seeing-letters'
 import { maySeeMemory } from '../../access/seeing-memories'
 import { isMemoryOpenIn, isPostOpenIn, maySeePost } from '../../access/seeing-posts'
+import { hasRepliedIn, KINDS_WITH_REPLIES, maySeeReply, UNDER } from '../../access/seeing-replies'
 import { holdEveryPlaceOf, mustStillBeHere } from '../../access/still-in'
 import type { Param } from '../../access/viewer'
 import type { DatabasePort } from '../../integrations/ports'
@@ -38,23 +39,42 @@ const landedSince = (viewer: Param) => `(not letter.to_everyone or exists (
    where came.letter_id = letter.id and came.person_id = ${viewer} and came.lands_at > mine.came_at))`
 
 /** As SQL over the table of its kind, for what they may see. The same wherever they see it. */
-const isNew = (kind: Kind, viewer: Param) => `(${kind}.${MAKER[kind]} <> ${viewer}
+export const isNew = (kind: Kind, viewer: Param) => `(${kind}.${MAKER[kind]} <> ${viewer}
   and ${kind === 'letter' ? landedSince(viewer) : cameSince(kind, viewer)}
   and not exists (select 1 from seen where seen.person_id = ${viewer} and seen.${kind}_id = ${kind}.id))`
 
-/** Whether a row with a `kind` and an `id`, under this name, is new, as SQL. */
-export const isNewEntry = (row: string, viewer: Param) => `case ${row}.kind
-  ${KINDS.map((kind) => `when '${kind}' then exists (select 1 from ${kind} where ${kind}.id = ${row}.id and ${isNew(kind, viewer)})`).join('\n  ')}
-  else false end`
+/** A reply of somebody else's, sent since they came there, and they haven't opened what it stands under since then. */
+export const isNewReply = (
+  circle: string,
+  viewer: Param,
+) => `(post.author_id <> ${viewer} and ${hasRepliedIn(circle, viewer)}
+  and exists (select 1 from circle_member mine where mine.circle_id = post.reply_in and mine.person_id = ${viewer}
+                 and mine.removed_at is null and post.reply_opens_at > mine.came_at)
+  and not exists (select 1 from seen where seen.person_id = ${viewer} and seen.post_id = post.id))`
+
+/**
+ * Whether a row with a `kind` and an `id`, under this name, is new, as SQL. Of what was said under it, only in this
+ * circle, or in any of theirs for null: a circle and its timeline say the same. The long rule stands here once, and each
+ * kind is found by its own index.
+ */
+export const isNewEntry = (row: string, viewer: Param, circle: string) => `(case ${row}.kind
+  ${KINDS.map(
+    (kind) =>
+      `when '${kind}' then exists (select 1 from ${kind} where ${kind}.id = ${row}.id and ${isNew(kind, viewer)})`,
+  ).join('\n  ')}
+  else false end or exists (
+  select 1 from (${KINDS_WITH_REPLIES.map((kind) => `select * from post where ${UNDER[kind]} = ${row}.id`).join(' union all ')}) post
+   where ${isNewReply(circle, viewer)}))`
 
 const newThings = (kind: 'post' | 'memory') => `
     select at.circle_id from ${kind} join ${kind}_circle at on at.${kind}_id = ${kind}.id
      where ${isThere[kind]('$1')} and ${isNew(kind, '$1')} and ${maySee(kind, '$1', '$2')}`
 export const WITH_NEW_THINGS = keptQuestion<{ id: CircleId }>(
-  'circles_with_new_things_2',
+  'circles_with_new_things_3',
   ['uuid', 'timestamptz'],
   `select distinct circle_id as id from (
        ${newThings('post')} union all ${newThings('memory')} union all
+       select post.reply_in from post where ${isNewReply('null::uuid', '$1')} union all
        select letter.circle_id from letter
         where ${isNew('letter', '$1')} and ${maySee('letter', '$1', '$2')}) things`,
 )
@@ -65,7 +85,7 @@ export async function circlesWithNewThings(db: DatabasePort, viewer: PersonId, n
   return found.map(({ id }) => id)
 }
 
-/** They have opened it. Only what they can see, and what is their own was never new. */
+/** They have opened it, with what others said under it. Only what they can see, and what is their own was never new. */
 export function markSeen(
   db: DatabasePort,
   viewer: PersonId,
@@ -81,6 +101,14 @@ export function markSeen(
       [viewer, now.toISOString(), id],
     )
     if (!thing) return 'not_found'
+    if (kind !== 'letter') {
+      await tx.query(
+        `insert into seen (person_id, post_id) select $1::uuid, post.id from post
+          where post.${UNDER[kind]} = $2 and post.author_id <> $1 and ${maySeeReply('$1')} for key share of post
+         on conflict do nothing`,
+        [viewer, id],
+      )
+    }
     if (thing.isTheirs) return 'seen'
     await tx.query(`insert into seen (person_id, ${kind}_id) values ($1, $2) on conflict do nothing`, [viewer, id])
     return 'seen'
@@ -93,17 +121,20 @@ export async function forgetSeenBy(tx: DatabasePort, personId: PersonId): Promis
 
 /**
  * When somebody leaves a circle, or everybody because it closes. What is still shared with another circle of theirs
- * stays. By what is left and not by what was shared here, because that may have been taken back before.
+ * stays, and so does a reply that was sent there. By what is left and not by what was shared here, because that may
+ * have been taken back before.
  */
 export async function forgetSeenIn(tx: DatabasePort, circleId: CircleId, personId: PersonId | null): Promise<void> {
   const isNowhereElse = (kind: 'post' | 'memory') => `(seen.${kind}_id is not null and not exists (
     select 1 from ${kind}_circle other join circle_member mine on mine.circle_id = other.circle_id
      where other.${kind}_id = seen.${kind}_id and other.circle_id <> $1
        and mine.person_id = seen.person_id and mine.removed_at is null))`
+  const isReplyElsewhere = `exists (
+    select 1 from post replied where replied.id = seen.post_id and replied.reply_in <> $1)`
   await tx.query(
     `delete from seen
       where seen.person_id in (select person_id from circle_member where circle_id = $1 and person_id = coalesce($2, person_id))
-        and (${isNowhereElse('post')} or ${isNowhereElse('memory')}
+        and ((${isNowhereElse('post')} and not ${isReplyElsewhere}) or ${isNowhereElse('memory')}
              or seen.letter_id in (select id from letter where circle_id = $1 and to_everyone))`,
     [circleId, personId],
   )
