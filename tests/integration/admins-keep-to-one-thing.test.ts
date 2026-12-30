@@ -181,8 +181,11 @@ it('whoever takes their report back still decides nothing about it', async () =>
   const { id } = await onlyCase(meera.call)
   const [mine] = must(await seeReports(meera.call)).items
   must(await takeBackReport(meera.call, mine?.id ?? ''))
-  expect(await decide(meera.call, id, 'open')).toMatchObject({ error: 'not_yours_to_decide' })
+  expect(await decide(meera.call, id, 'open')).toEqual(NOT_FOUND)
   expect(must(await seePost(meera.call, postId)).id).toBe(postId)
+  must(await report(family.appa.call, postOf(postId), 'intimate'))
+  const again = await onlyCase(meera.call)
+  expect(await decide(meera.call, again.id, 'open')).toMatchObject({ error: 'not_yours_to_decide' })
 
   // Nor can they take an order about what is theirs, or what they reported.
   const own = await writes(meera.call, 'Mine', [family.circle])

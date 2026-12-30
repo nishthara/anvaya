@@ -89,6 +89,7 @@ For somebody's own page:
 - A letter to one person is on its circle's timeline for the two alone. Its card says who it is from, and "Only for you" or, for its sender, "Only for Meera". Leave out its words, its files, whom it is about and its `check`: somebody may be looking on. Its own page shows all of it, and the page after sending has the `check` first, with whom to call.
 - `useLettersOut` has the letters they sent that haven't arrived everywhere. On home, lead to them only while `sentOnTheWay` of `useHome` isn't 0: it counts exactly these, without a request of its own. Each opens as any letter does, and can be taken back there while `canTakeBack` says so.
 - When `me.openedAgainAt` is there on the first page, an admin had closed their account and opened it again, perhaps because somebody else was in it. Show it with a way to `useWaysIn`: "Your account is open again. Please look at how one can sign in, and take away what isn't yours." It goes after 30 days, and one phone can't make it go on another. `home.ways-in` is its step.
+- When `me.somethingWaits` is there on the first page, they are one of the two admins, and something waits that they may decide. Show one quiet line that leads to `/admin`: "Something waits for you to look at." Never say how much or what, because somebody may stand beside them. `home.something-waits` is its step.
 - `useWaysIn` has the passkeys and the password. While `provesBy` is `password`, ask for the one they have before each change, and give it as `proof`. Otherwise the phone asks them by itself. At `recovery_code`, show nothing else until `writtenDown()`.
 
 For Just me:
@@ -462,6 +463,8 @@ Saying that something is wrong, on anything that somebody else shared. What they
 | `report.person`, `report.circle`, `report.thread`                                                       | "Something is wrong with this name", of somebody, of a circle and of a story's title                                                                                  |
 | `report.kind`                                                                                           | Each kind of harm to choose                                                                                                                                           |
 | `report.only-an-admin`                                                                                  | Seen for `child_sexual` before they send it: only an admin can open it again                                                                                          |
+| `report.told-at-once`                                                                                   | Seen for each kind of `TOLD_AT_ONCE` before they send it: an admin can look, and nobody watches day and night                                                         |
+| `report.in-danger`                                                                                      | For violence and a threat: whom to call, before they send it and afterwards                                                                                           |
 | `report.send`, `report.done`                                                                            | Sending it, and seen once it arrived                                                                                                                                  |
 | `report.take-back`, `report.taken-back`                                                                 | Right afterwards or in the list, and seen once it was done                                                                                                            |
 | `reports.open`, `reports.report`                                                                        | From their own page to the list, and each of them                                                                                                                     |
@@ -490,17 +493,18 @@ Saying that something is wrong, on anything that somebody else shared. What they
 
 The pages of the two admins, at `/admin`. Nothing in the app leads there:
 
-| Step                                | On what                                                                       |
-| ----------------------------------- | ----------------------------------------------------------------------------- |
-| `admin.password`, `admin.enter`     | Proving once more who they are. Without a password, the button asks the phone |
-| `admin.case`                        | Each one that waits                                                           |
-| `admin.look`                        | What shows the evidence                                                       |
-| `admin.child-yes`, `admin.child-no` | Only when a child may be in it, after a tap on `admin.look`                   |
-| `admin.evidence`                    | What was shared                                                               |
-| `admin.open`, `admin.closed`        | Letting it be seen, only after a look, and keeping it closed                  |
-| `admin.whose`, `admin.because`      | Asking whose it is, and each reason. Only for a child or an order             |
-| `admin.done`, `admin.back`          | Seen once it was decided, and back to all that waits                          |
-| `admin.leave`                       | Stopping                                                                      |
+| Step                                | On what                                                                                                                                                 |
+| ----------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `admin.password`, `admin.enter`     | Proving once more who they are. Without a password, the button asks the phone                                                                           |
+| `admin.case`                        | Each one that waits                                                                                                                                     |
+| `admin.look`                        | What shows the evidence                                                                                                                                 |
+| `admin.others`                      | Whether others can still see what somebody reported                                                                                                     |
+| `admin.child-yes`, `admin.child-no` | Only when a child may be in it, after a tap on `admin.look`                                                                                             |
+| `admin.evidence`                    | What was shared                                                                                                                                         |
+| `admin.open`, `admin.closed`        | Letting it be seen, only after a look, and keeping it closed. While `isStillOpen`: leaving it open, or closing it for everybody, both only after a look |
+| `admin.whose`, `admin.because`      | Asking whose it is, and each reason. Only for a child or an order                                                                                       |
+| `admin.done`, `admin.back`          | Seen once it was decided, and back to all that waits                                                                                                    |
+| `admin.leave`                       | Stopping                                                                                                                                                |
 
 Talking to Anvaya, at `/talk`. In web-grey it leads to the ordinary pages, and sends nothing itself:
 
@@ -851,7 +855,7 @@ They have to be in sight before he can record. The question and the big button c
 ### Reporting, blocking, and asking a person
 
 - `useReport({ kind, id })` is for one thing. Put it above whatever loads the thing: once it is reported, the thing is `not_found` for them. **Never say whom it was about, that anybody was told, or what happens to somebody.** "Thank you. You won't see it any more." is enough. Whoever shared it never learns that somebody reported it.
-- `needsAdmin` says that an admin has to open it again. Say it before they send `child_sexual`, and when they take it back.
+- `needsAdmin` says that an admin has to open it again. Say it before they send what `closesAtOnce(kind, category)`, and when they take it back. One report closes no name and no picture of a person. That somebody's picture is about a child reaches the admins at once, so say there what you say before a threat.
 - Names can be reported too: `person` beside each person on the circle's page but never beside themselves, `circle` on the same page, and `thread` for the title of a story. The page to report says which it is, such as "A name or a picture of somebody".
 - `useReports` lists them by kind and day only. What was in it stays hidden, so it isn't linked.
 - `useBlocking` has everybody in their circles, and whom they blocked. Nobody else ever sees that.

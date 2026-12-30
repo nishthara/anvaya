@@ -1,5 +1,8 @@
 import type { AdminCase, CircleId, Input, PersonId } from '@anvaya/shared'
+import { isOpenIn } from '../../access/seeing-posts'
 import { tellNew } from '../../access/sight'
+import { isDownIn } from '../../access/taken-down'
+import { isOneOf } from '../../access/prints'
 import type { DatabasePort } from '../../integrations/ports'
 import { microseconds } from '../page'
 import type { Place } from '../page'
@@ -49,10 +52,18 @@ const IN_THEIR_CIRCLE = `exists (
  */
 const IS_HERE = `(admins_said in ('waiting', 'open', 'closed') and author_id <> $1 and lifted_by is distinct from 'whoever_did' and exists (
   select 1 from safety_check looked where looked.thing_id = taken_down.thing_id
-     and looked.content = taken_down.content and looked.status = 'fine'))`
+     and ${isOneOf('taken_down.content', 'looked.content')} and looked.status = 'fine'))`
+const isIn = (kind: 'post' | 'memory') => `exists (select 1 from ${kind}_circle at
+  where at.${kind}_id = taken_down.thing_id and ${isOpenIn('at')} and not ${isDownIn('at', kind)})`
+/** In another circle, or here again after a yes. */
+const IS_SEEN = `(${isIn('post')} or ${isIn('memory')})`
 const SHOWN = `taken_down.id, taken_down.kind, 'taken_down' as why, null as about, '[]'::json as reasons,
-  ${isoTime('admins_asked_at')} as "openedAt", admins_said as decision, version, false as "stillClosed", 0 as "heldBefore",
+  ${isoTime('admins_asked_at')} as "openedAt", admins_said as decision, version, ${IS_SEEN} as "othersCanSee", null as part, false as "yesOpensAll", false as "needsBoth", false as "stillClosed", 0 as "heldBefore",
   not ${IS_INVOLVED} as "mayDecide", ${IN_THEIR_CIRCLE} as "inYourCircle", '[]'::json as closures`
+
+/** As SQL: somebody asks for something back, and this admin may decide it. */
+export const HAS_ASKED = `exists (
+  select 1 from taken_down where ${IS_HERE} and admins_said = 'waiting' and not ${IS_INVOLVED})`
 
 export async function seeAsked(db: DatabasePort, admin: PersonId, id: string): Promise<AdminCase | null> {
   const [found] = await db.query<AdminCase>(`select ${SHOWN} from taken_down where id = $2 and ${IS_HERE}`, [admin, id])
