@@ -84,6 +84,8 @@ export function createReading({ call, files, into, read, isSending }: ReadingNee
   const forget = () => {
     latest += 1
     clearTimeout(timer)
+    // The server keeps those it was made from for that one reading, so whatever goes from now on goes up anew.
+    if (state.now().is !== 'none') files.forget()
     made = null
     outside = null
     state.set({ is: 'none' })
