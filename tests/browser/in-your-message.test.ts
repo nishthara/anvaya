@@ -23,6 +23,7 @@ const OUT_OF_SIGHT = `['post.takes-out', 'post.yes-out', 'post.keep-it'].filter(
   const { top, bottom } = document.querySelector('[data-step="' + step + '"]').getBoundingClientRect()
   return top < 0 || bottom > innerHeight
 })`
+const BEFORE_SEND = `document.querySelector('[data-step="post.send"]').previousElementSibling.dataset.step`
 const TAMIL = `document.querySelector('[data-step="language.choose"][lang="ta-IN"]').click()`
 const top = (step: string) => `document.querySelector('[data-step="${step}"]').getBoundingClientRect().top`
 /** Until every frame that a tap brought about is over. */
@@ -64,6 +65,8 @@ it('Arjun sees all that is in the message, whichever way is open, and takes out 
   expect(await goes('post.way-say', () => arjun.tab.run(PRESSES_STOP))).toBeLessThan(1)
   await says(voice)
   await arjun.sees('post.how', 'Add more')
+  // One thing alone needs no line above "Send".
+  expect(await arjun.isThere('post.goes-along')).toBe(false)
   await told('Arjun', 'has said it')
 
   await arjun.taps('post.way-picture')
@@ -85,6 +88,11 @@ it('Arjun sees all that is in the message, whichever way is open, and takes out 
   await told('Arjun', 'has all four in it')
   expect(await arjun.tab.run(`document.querySelectorAll('.ways .dot').length`)).toBe(0)
   expect(await movesIn(arjun.tab)).toEqual([])
+  // The list is out of sight by now, and this is right above the button.
+  // A number stays with its word.
+  await arjun.sees('post.goes-along', 'You send: your voice, your words, 2\u00a0photos, 1\u00a0page')
+  expect(await arjun.tab.run(BEFORE_SEND)).toBe('post.goes-along')
+  await told('Arjun', 'reads what goes right above the button')
 
   // With a keyboard, which doesn't lose its place.
   await arjun.tab.run(
@@ -157,6 +165,9 @@ it('Arjun sees all that is in the message, whichever way is open, and takes out 
   await arjun.open(`${origin}/post?only=me`)
   await arjun.types('post.words', WORDS)
   await arjun.sees('post.message', 'What you keep')
+  await arjun.taps('post.way-picture')
+  await arjun.tab.run(choosesPicture('post.choose-picture'))
+  await arjun.sees('post.goes-along', 'You keep: your words, 1\u00a0photo')
 }, 180_000)
 
 it('all four go together, and Paati gets them', async () => {

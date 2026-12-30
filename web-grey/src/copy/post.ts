@@ -24,6 +24,11 @@ export const post = {
       video: say({ one: '1 film', other: '{count} films' }),
       page: say({ one: '1 page', other: '{count} pages' }),
     },
+    /** Right above the button. `what` is all of it, one after the other. */
+    youSend: say('You send: {what}'),
+    /** Instead, when nobody else gets it. */
+    youKeep: say('You keep: {what}'),
+    along: { voice: 'your voice', words: 'your words' },
     /** Only for a screen reader. `what` is one of those above. */
     takeOut: say('Take out: {what}'),
     /** Asked before it goes, because it is nowhere else. */

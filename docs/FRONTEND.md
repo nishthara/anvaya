@@ -370,6 +370,7 @@ Sharing something, at `/post?circle=...`, and what its writer can do with it aft
 | `post.again`, `post.replaces`                                         | Recording again, and the question before it                                                                   |
 | `post.yes-again`, `post.keep-voice`                                   | Yes and no to that                                                                                            |
 | `post.takes-out`, `post.yes-out`, `post.keep-it`                      | The question before the voice or the words go, yes and no                                                     |
+| `post.goes-along`                                                     | Right above "Send", once more than one kind is in it: all that goes                                           |
 | `post.record`, `post.stop`, `post.play-back`                          | As for asking                                                                                                 |
 | `post.words`                                                          | The field                                                                                                     |
 | `post.choose-picture`, `post.choose-page`                             | The fields for files, which may be out of sight. The first one takes films too                                |

@@ -4,7 +4,7 @@ import { isPost, isReadyToPost, isWithAi, nameIn, nobodyIn, usePosting } from '.
 import type { PostingState } from '../../../web/src/flows'
 import { useLanguage, useWords } from '../copy'
 import type { Said } from '../copy'
-import { InYourMessage } from '../parts/in-message'
+import { GoesAlong, InYourMessage } from '../parts/in-message'
 import type { Way } from '../parts/in-message'
 import { NotYet } from '../parts/not-yet'
 import { NotNow, Page } from '../parts/page'
@@ -204,6 +204,10 @@ function TroubleNote({ why, onlyMe }: { why: Writing['trouble']; onlyMe: boolean
 const isStuck = ({ trouble, notAllowed }: Writing) =>
   trouble === 'already_sent' || notAllowed.some(({ needsMyYes }) => needsMyYes)
 
+/** Not above a button that isn't there. */
+const AllThatGoes = (state: Writing) =>
+  isStuck(state) ? null : <GoesAlong has={state} isForMe={state.onlyMe} part="post" />
+
 function Send({ state, flow }: Props) {
   const [{ words: copy, langs }] = useLanguage()
   const { trouble, circles, chosen, sending, sentTo, cityNeeded } = state
@@ -225,6 +229,7 @@ function Send({ state, flow }: Props) {
       <CityNeeded people={cityNeeded} me={state.me.id} />
       {sentTo.length > 0 && <p>{copy.post.sentTo({ names: names(sentTo) })}</p>}
       {trouble === 'signed_out' && <SignInForm done={() => void flow.signedIn()} />}
+      <AllThatGoes {...state} />
       {trouble === 'check_needed' ? (
         <>
           <p className="small soft" lang={langs.ask.checkFirst}>

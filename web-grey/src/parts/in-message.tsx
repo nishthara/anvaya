@@ -157,6 +157,28 @@ function Question({ asks, off, yes, no, part }: QuestionProps) {
   )
 }
 
+interface GoesAlongProps {
+  has: InMessage
+  /** Nobody else gets it. */
+  isForMe: boolean
+  part: 'post'
+}
+
+/** Right above the button, because the list may be out of sight by then. One thing alone needs no line. */
+export function GoesAlong({ has, isForMe, part }: GoesAlongProps) {
+  const { post: copy } = useWords()
+  const inIt = inMessage(has)
+  if (inIt.length < 2) return null
+  const what = inIt.map((one) => alongOf(one, copy)).join(', ')
+  return <p data-step={`${part}.goes-along`}>{isForMe ? copy.youKeep({ what }) : copy.youSend({ what })}</p>
+}
+
+function alongOf(one: InIt, copy: Said['post']): string {
+  if (isGoneForGood(one)) return copy.along[one.is]
+  // A number stays on one line with its word.
+  return copy.files[one.is]({ count: one.keys.length }).replaceAll(' ', '\u00a0')
+}
+
 function textOf(one: InIt, copy: Said['post']): string {
   if (one.is === 'words') return `“${one.words}”`
   if (one.is === 'voice') return one.seconds === null ? copy.voice : copy.voiceOf({ time: clock(one.seconds) })

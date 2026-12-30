@@ -2368,6 +2368,26 @@
         },
         "unread": true
       },
+      "post.youSend": {
+        "en": "You send: {what}",
+        "to": "நீங்கள் அனுப்புவது: {what}",
+        "unread": true
+      },
+      "post.youKeep": {
+        "en": "You keep: {what}",
+        "to": "நீங்கள் வைத்திருப்பது: {what}",
+        "unread": true
+      },
+      "post.along.voice": {
+        "en": "your voice",
+        "to": "உங்கள் குரல்",
+        "unread": true
+      },
+      "post.along.words": {
+        "en": "your words",
+        "to": "உங்கள் வார்த்தைகள்",
+        "unread": true
+      },
       "post.takeOut": {
         "en": "Take out: {what}",
         "to": "நீக்குங்கள்: {what}",
