@@ -65,6 +65,7 @@ function Write({ state, flow, back, first }: Props & { back: string; first: Way 
   return (
     <Page title={title} heading={<span lang={lang}>{title}</span>} back={back}>
       <InYourMessage
+        title={state.onlyMe ? copy.post.kept : copy.post.message}
         has={state}
         flow={flow}
         ways={WAYS}

@@ -65,12 +65,20 @@ export function Talk({ recorder, sound, secondsAllowed, part, idle, limit, asksF
 function Again({ part, asksFirst, again }: Pick<TalkProps, 'part'> & { asksFirst: boolean; again: () => void }) {
   const copy = useWords()
   const [isAsking, setIsAsking] = useState(false)
+  /** Then the focus comes back to the button. */
+  const [wasAsked, setWasAsked] = useState(false)
   const ask = (is: boolean) => () => {
     setIsAsking(is)
+    setWasAsked(true)
   }
   if (!isAsking) {
     return (
-      <button className="plain" onClick={asksFirst ? ask(true) : again} data-step={`${part}.again`}>
+      <button
+        className="plain"
+        autoFocus={wasAsked}
+        onClick={asksFirst ? ask(true) : again}
+        data-step={`${part}.again`}
+      >
         {copy.recording.again}
       </button>
     )

@@ -15,6 +15,8 @@ export const post = {
     addMore: 'Add more',
     /** Above all that goes: what they said, wrote and chose. */
     message: 'In your message',
+    /** Instead, when nobody else gets it. */
+    kept: 'What you keep',
     voice: 'Your voice',
     voiceOf: say('Your voice, {time}'),
     files: {
@@ -24,6 +26,8 @@ export const post = {
     },
     /** Only for a screen reader. `what` is one of those above. */
     takeOut: say('Take out: {what}'),
+    /** Asked before it goes, because it is nowhere else. */
+    takesOut: { voice: 'This takes out what you said.', words: 'This takes out what you wrote.' },
     ways: { say: 'Say', write: 'Write', picture: 'Photo', page: 'Paper' },
     idle: 'Press and talk',
     words: 'Your words',

@@ -12,6 +12,8 @@ const WAY_OF = { voice: 'say', words: 'write', picture: 'picture', video: 'pictu
 export type Way = keyof typeof ICONS
 
 interface InYourMessageProps {
+  /** Above the list. */
+  title: string
   has: InMessage
   flow: Parameters<typeof takeOut>[0]
   ways: readonly Way[]
@@ -23,44 +25,79 @@ interface InYourMessageProps {
 }
 
 /** All that is in what they are about to send, whichever way is open, and below it the ways to add more. */
-export function InYourMessage({ has, flow, ways, way, choose, isSending, part }: InYourMessageProps) {
+export function InYourMessage({ title, has, flow, ways, way, choose, isSending, part }: InYourMessageProps) {
   const { post: copy } = useWords()
   const inIt = inMessage(has)
   const more = useRef<HTMLHeadingElement>(null)
   const room = usePushesUp()
   const [isResting, rest] = useRest()
+  const [asked, setAsked] = useState<Asked | null>(null)
+  // It went some other way, and the next one of its kind begins anew.
+  if (asked && !inIt.some(({ is }) => is === asked.of)) setAsked(null)
+  const off = offWhile({ isWorking: isSending, isResting })
+
+  const takesOut = (one: InIt) => {
+    takeOut(flow, one)
+    setAsked(null)
+    rest()
+    // Its button goes with it, and a keyboard would begin at the top of the page again.
+    more.current?.focus({ preventScroll: true })
+  }
+  const line = (one: InIt) => {
+    const isAsked = asked?.of === one.is
+    return (
+      <li key={one.is}>
+        <div className="row" data-step={`${part}.in-it`}>
+          <Icon name={ICONS[WAY_OF[one.is]]} />
+          <span className={one.is === 'words' ? 'grow one-line' : 'grow'}>{textOf(one, copy)}</span>
+          {!(isAsked && asked.isOpen) && (
+            <button
+              className="plain"
+              autoFocus={isAsked}
+              aria-label={copy.takeOut({ what: shortOf(one, copy) })}
+              {...off}
+              onClick={() => {
+                if (!isGoneForGood(one)) {
+                  takesOut(one)
+                  return
+                }
+                setAsked({ of: one.is, isOpen: true })
+                rest()
+              }}
+              data-step={`${part}.take-out`}
+            >
+              {copy.remove}
+            </button>
+          )}
+        </div>
+        {isAsked && asked.isOpen && isGoneForGood(one) && (
+          <Question
+            asks={copy.takesOut[one.is]}
+            off={off}
+            yes={() => {
+              takesOut(one)
+            }}
+            no={() => {
+              setAsked({ of: one.is, isOpen: false })
+            }}
+            part={part}
+          />
+        )}
+      </li>
+    )
+  }
+
   return (
     <div className="col">
       <div ref={room} className="in-message">
         {inIt.length > 0 && (
-          <section aria-label={copy.message} data-step={`${part}.message`}>
-            <h2>{copy.message}</h2>
-            <ul>
-              {inIt.map((one) => (
-                <li key={one.is} className="row" data-step={`${part}.in-it`}>
-                  <Icon name={ICONS[WAY_OF[one.is]]} />
-                  <span className={one.is === 'words' ? 'grow one-line' : 'grow'}>{textOf(one, copy)}</span>
-                  <button
-                    className="plain"
-                    aria-label={copy.takeOut({ what: shortOf(one, copy) })}
-                    {...offWhile({ isWorking: isSending, isResting })}
-                    onClick={() => {
-                      takeOut(flow, one)
-                      rest()
-                      // Its button goes with it, and a keyboard would begin at the top of the page again.
-                      more.current?.focus({ preventScroll: true })
-                    }}
-                    data-step={`${part}.take-out`}
-                  >
-                    {copy.remove}
-                  </button>
-                </li>
-              ))}
-            </ul>
+          <section aria-label={title} data-step={`${part}.message`}>
+            <h2>{title}</h2>
+            <ul>{inIt.map(line)}</ul>
           </section>
         )}
         <p role="status" className="unseen">
-          {inIt.length > 0 && `${copy.message}: ${inIt.map((one) => shortOf(one, copy)).join(', ')}`}
+          {inIt.length > 0 && `${title}: ${inIt.map((one) => shortOf(one, copy)).join(', ')}`}
         </p>
       </div>
       <h2 ref={more} tabIndex={-1} id={`${part}-how`} data-step={`${part}.how`}>
@@ -81,6 +118,41 @@ export function InYourMessage({ has, flow, ways, way, choose, isSending, part }:
           </button>
         ))}
       </div>
+    </div>
+  )
+}
+
+/** Whether to ask before one goes. Once they said no, its button is there again and has the focus. */
+interface Asked {
+  of: InIt['is']
+  isOpen: boolean
+}
+
+type GoneForGood = Extract<InIt, { is: 'voice' | 'words' }>
+/** A photo is still on the phone. What they said and wrote is only here. */
+const isGoneForGood = (one: InIt): one is GoneForGood => one.is === 'voice' || one.is === 'words'
+
+interface QuestionProps {
+  asks: string
+  off: ReturnType<typeof offWhile>
+  yes: () => void
+  no: () => void
+  part: string
+}
+
+function Question({ asks, off, yes, no, part }: QuestionProps) {
+  const copy = useWords()
+  return (
+    <div className="card" role="group" aria-label={asks}>
+      <p role="status" data-step={`${part}.takes-out`}>
+        {asks}
+      </p>
+      <button className="big quiet" {...off} onClick={yes} data-step={`${part}.yes-out`}>
+        {copy.post.remove}
+      </button>
+      <button className="plain" autoFocus onClick={no} data-step={`${part}.keep-it`}>
+        {copy.mine.no}
+      </button>
     </div>
   )
 }

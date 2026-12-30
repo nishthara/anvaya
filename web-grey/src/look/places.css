@@ -360,7 +360,7 @@
 .in-message section {
   padding-bottom: 14px;
 }
-.in-message li {
+.in-message .row {
   flex-wrap: wrap;
   min-height: 52px;
 }
@@ -376,7 +376,7 @@
   white-space: nowrap;
   text-overflow: ellipsis;
 }
-.in-message .plain {
+.in-message .row > .plain {
   width: auto;
   margin-left: auto;
   flex: none;

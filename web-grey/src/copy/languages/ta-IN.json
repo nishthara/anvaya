@@ -2320,6 +2320,11 @@
         "to": "உங்கள் செய்தியில்",
         "unread": true
       },
+      "post.kept": {
+        "en": "What you keep",
+        "to": "நீங்கள் வைத்திருப்பது",
+        "unread": true
+      },
       "post.voice": {
         "en": "Your voice",
         "to": "உங்கள் குரல்",
@@ -2366,6 +2371,16 @@
       "post.takeOut": {
         "en": "Take out: {what}",
         "to": "நீக்குங்கள்: {what}",
+        "unread": true
+      },
+      "post.takesOut.voice": {
+        "en": "This takes out what you said.",
+        "to": "நீங்கள் சொன்னது இதில் நீக்கப்படும்.",
+        "unread": true
+      },
+      "post.takesOut.words": {
+        "en": "This takes out what you wrote.",
+        "to": "நீங்கள் எழுதியது இதில் நீக்கப்படும்.",
         "unread": true
       },
       "post.ways.say": {

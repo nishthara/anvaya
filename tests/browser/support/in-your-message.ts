@@ -20,7 +20,7 @@ const BROKEN = `[...document.querySelectorAll('.in-message .grow:not(.one-line)'
   return new Set([...range.getClientRects()].map((one) => Math.round(one.top))).size > 1
 })).map((one) => one.textContent)`
 const TAMIL = `document.querySelector('[data-step="language.choose"][lang="ta-IN"]').click()`
-const top = (step: string) => `Math.round(document.querySelector('[data-step="${step}"]').getBoundingClientRect().top)`
+const top = (step: string) => `document.querySelector('[data-step="${step}"]').getBoundingClientRect().top`
 /** Until every frame that a tap brought about is over. */
 const PRESSES_STOP = `document.querySelector('[data-step="post.stop"]').click()`
 const RESTS = 'new Promise((done) => setTimeout(done, 700))'
@@ -40,12 +40,12 @@ export function sharesAllAtOnce(design: string): void {
     const voice = expect.stringMatching(/^Your voice, 0:0\d$/) as string
     const place = (step: string) => arjun.tab.run(top(step))
     const rests = () => arjun.tab.run(RESTS)
-    /** Does it, and says how far `step` went on the screen. */
+    /** Does it, and says how far `step` went on the screen. Nobody sees less than a pixel. */
     const goes = async (step: string, does: () => Promise<unknown>) => {
       const before = Number(await place(step))
       await does()
       await rests()
-      return Number(await place(step)) - before
+      return Math.abs(Number(await place(step)) - before)
     }
 
     await watchesMoves(arjun.tab)
@@ -59,7 +59,7 @@ export function sharesAllAtOnce(design: string): void {
     await talks()
     // What is under the finger stays there when the list comes.
     await arjun.sees('post.stop')
-    expect(await goes('post.way-say', () => arjun.tab.run(PRESSES_STOP))).toBe(0)
+    expect(await goes('post.way-say', () => arjun.tab.run(PRESSES_STOP))).toBeLessThan(1)
     await says(voice)
     await arjun.sees('post.how', 'Add more')
     await told('Arjun', 'has said it')
@@ -68,7 +68,7 @@ export function sharesAllAtOnce(design: string): void {
     await says(voice)
     await arjun.sees('post.message')
     await told('Arjun', 'looks for a photo, and the voice is still there')
-    expect(await goes('post.way-picture', () => arjun.tab.run(choosesPicture('post.choose-picture')))).toBe(0)
+    expect(await goes('post.way-picture', () => arjun.tab.run(choosesPicture('post.choose-picture')))).toBeLessThan(1)
     await arjun.tab.run(choosesPicture('post.choose-picture', '#363'))
     await says(voice, '2 photos')
 
@@ -77,7 +77,7 @@ export function sharesAllAtOnce(design: string): void {
     await says(voice, '2 photos', '1 page')
     await arjun.taps('post.way-write')
     await arjun.taps('post.words')
-    expect(await goes('post.words', () => arjun.tab.ask('Input.insertText', { text: WORDS }))).toBe(0)
+    expect(await goes('post.words', () => arjun.tab.ask('Input.insertText', { text: WORDS }))).toBeLessThan(1)
     await says(voice, `“${WORDS}”`, '2 photos', '1 page')
     await arjun.sees('post.message')
     await told('Arjun', 'has all four in it')
@@ -93,7 +93,7 @@ export function sharesAllAtOnce(design: string): void {
       await arjun.tab.ask('Input.dispatchKeyEvent', { type: 'keyDown', ...enter })
       await arjun.tab.ask('Input.dispatchKeyEvent', { type: 'keyUp', ...enter })
     }
-    expect(await goes('post.way-say', presses)).toBe(0)
+    expect(await goes('post.way-say', presses)).toBeLessThan(1)
     await says(voice, `“${WORDS}”`, '1 page')
     expect(await arjun.tab.run('document.activeElement.dataset.step')).toBe('post.how')
     // At the very top the page can't go along, so what is below comes up at once, and nothing moves later.
@@ -105,23 +105,50 @@ export function sharesAllAtOnce(design: string): void {
     await arjun.sees('post.message')
     await told('Arjun', 'has taken out the photos')
 
+    // His voice and his words can't be chosen again like a photo, so taking them out asks first.
+    for (const [n, asks] of ['This takes out what you said.', 'This takes out what you wrote.'].entries()) {
+      await arjun.tab.run('scrollTo(0, 200)')
+      const taps = () => arjun.tab.run(`document.querySelectorAll('[data-step="post.take-out"]')[${String(n)}].click()`)
+      expect(await goes('post.way-say', taps)).toBeLessThan(1)
+      await arjun.sees('post.takes-out', asks)
+      if (n === 0) await told('Arjun', 'is asked before he takes out his voice')
+      await says(voice, `“${WORDS}”`)
+      expect(await arjun.tab.run('document.activeElement.dataset.step')).toBe('post.keep-it')
+      await arjun.taps('post.keep-it')
+      await says(voice, `“${WORDS}”`)
+      expect(await arjun.tab.run('document.activeElement.dataset.step')).toBe('post.take-out')
+    }
+
     // Recording again asks first.
     await arjun.taps('post.way-say')
     await arjun.taps('post.again')
     await arjun.sees('post.replaces', 'This replaces what you said.')
     await told('Arjun', 'is asked before the voice goes')
     await arjun.taps('post.keep-voice')
+    expect(await arjun.tab.run('document.activeElement.dataset.step')).toBe('post.again')
     await says(voice, `“${WORDS}”`)
     await arjun.taps('post.again')
     await arjun.taps('post.yes-again')
     await says(`“${WORDS}”`)
     await arjun.sees('post.record')
+    await arjun.taps('post.take-out')
+    await rests()
+    await arjun.taps('post.yes-out')
+    await says()
+    await arjun.sees('post.how', 'How?')
+    await arjun.taps('post.way-write')
+    await arjun.types('post.words', WORDS)
+    await says(`“${WORDS}”`)
     await fitsLargeLetters(arjun)
 
     // A page that is loaded anew keeps nothing, as before, and says so.
     await arjun.open(`${origin}/post?circle=${circle.id}`)
     await arjun.sees('post.how', 'How?')
     expect(await list()).toEqual([])
+    // Nobody gets a message when he keeps it for himself.
+    await arjun.open(`${origin}/post?only=me`)
+    await arjun.types('post.words', WORDS)
+    await arjun.sees('post.message', 'What you keep')
   }, 180_000)
 
   it('all four go together, and Paati gets them', async () => {
