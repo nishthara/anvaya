@@ -11,9 +11,9 @@ import { isSameAs } from '../../access/taken-down'
 import { wholeOf } from '../../access/prints'
 import type { DatabasePort } from '../../integrations/ports'
 import { childrenOf, parentsOf } from '../admins'
-import { areRecognised, holdCheck } from '../safety'
+import { holdCheck } from '../safety'
 import type { CheckHeld } from '../safety'
-import { holdAll, holdCirclesOf, takeAway } from './there'
+import { holdAll, holdCirclesOf, takeAway, unknownThere } from './there'
 import type { What } from './there'
 
 export interface Taking {
@@ -24,21 +24,24 @@ export interface Taking {
   now: Date
 }
 
-/** It may go out, but a file of it isn't recognised. Nothing has changed yet. */
+/** It may go out, but there are files to recognise first. Nothing has changed yet. */
 class NotRecognisedYet extends Error {
   override readonly name = 'NotRecognisedYet'
+  constructor(readonly paths: string[]) {
+    super()
+  }
 }
 
-/** Then recognises it and begins anew. */
+/** Then recognises them and begins anew. */
 export async function onceRecognised<T>(
-  recognise: () => Promise<void>,
+  recognise: (paths: string[]) => Promise<void>,
   work: (isTried: boolean) => Promise<T>,
 ): Promise<T> {
   try {
     return await work(false)
   } catch (error) {
     if (!(error instanceof NotRecognisedYet)) throw error
-    await recognise()
+    await recognise(error.paths)
     return work(true)
   }
 }
@@ -98,7 +101,10 @@ async function goes(
   held: CheckHeld,
   others: Awaited<ReturnType<typeof holdCirclesOf>>,
 ): Promise<void> {
-  if (!taking.isTried && !(await areRecognised(tx, held.thing.files))) throw new NotRecognisedYet()
+  if (!taking.isTried) {
+    const unknown = await unknownThere(tx, taking.circleId, taking.what)
+    if (unknown.length > 0) throw new NotRecognisedYet(unknown)
+  }
   await takeAway(tx, taking.circleId, [taking.what, ...others], () => write(tx, taking, held))
   if (held.author) await tellNew(tx, [held.author])
 }

@@ -8,6 +8,7 @@ import { tellNew, whileWatched } from '../../access/sight'
 import { isStillIn } from '../../access/still-in'
 import type { DatabasePort } from '../../integrations/ports'
 import { contentOf, holdCheck } from '../safety'
+import type { Checking } from '../safety'
 import { isoTime } from '../time'
 import type { Trash } from '../trash'
 import { endIfChanged } from './ended'
@@ -23,7 +24,7 @@ export interface TakenDownNeeds {
   trash: Pick<Trash, 'add'>
   counting: Pick<Counting, 'within'>
   /** What goes out is known again wherever it comes back. */
-  recognise: (what: What) => Promise<void>
+  safety: Pick<Checking, 'recogniseAt'>
   /** The two admins hear that something waits. */
   noteWaiting: (tx: DatabasePort, takenDownId: string) => Promise<void>
   wake: () => void
@@ -55,16 +56,7 @@ const ASKED_A_DAY = 10
  * case, no copy. Its author can't tell the two apart, or they'd learn that there is a child.
  * Owns: taken_down.
  */
-export function createTakenDown({
-  db,
-  linkSecret,
-  trash,
-  counting,
-  recognise,
-  noteWaiting,
-  wake,
-  now,
-}: TakenDownNeeds) {
+export function createTakenDown({ db, linkSecret, trash, counting, safety, noteWaiting, wake, now }: TakenDownNeeds) {
   return {
     async takeDown(taking: Asked): Promise<'taken' | 'not_found' | 'too_many_tries'> {
       const outcome = await counting.within(
@@ -164,9 +156,8 @@ export function createTakenDown({
   }
 
   function goesOut<T>(taking: Asked, once: GoesOnce<T>): Promise<T> {
-    return onceRecognised(
-      () => recognise(taking.what),
-      (isTried) => unlessMoved(db, (tx) => once(tx, linkSecret, { ...taking, now: now(), isTried })),
+    return onceRecognised(safety.recogniseAt, (isTried) =>
+      unlessMoved(db, (tx) => once(tx, linkSecret, { ...taking, now: now(), isTried })),
     )
   }
 

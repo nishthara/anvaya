@@ -14,7 +14,17 @@ export { forgetSafetyOf, forgetTitlesOf, handOverSafety } from './forgetting'
 export { addPerson } from './new-person'
 export { isTakenOut } from './taking-out'
 export type { SharedFile, Thing, Which } from './things'
-export { areRecognised, besideOf, circlesOf, contentOf, holdThing, ownWords, printsOf, readThing } from './things'
+export {
+  areRecognised,
+  besideOf,
+  circlesOf,
+  contentOf,
+  holdThing,
+  ownWords,
+  printsOf,
+  readThing,
+  READY,
+} from './things'
 export { keepForThePolice } from './child-case'
 export { closeName } from './opening'
 export { reasonToClose } from './closing'

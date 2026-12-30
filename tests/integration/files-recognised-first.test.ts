@@ -10,7 +10,7 @@ import { appaTellsAStory, must } from '../support/people'
 import { sendReply, speaks, under } from '../support/replies'
 import { badPicture, decide, dispute, DOUBTFUL, onlyCase, twoAdmins } from '../support/safety'
 import { childAtHome, takeDown } from '../support/taken-down'
-import { joins, sharePost, writes } from '../support/timelines'
+import { joins, seesIn, sharePost, writes } from '../support/timelines'
 import { createWorld } from '../support/world'
 
 /** A file is recognised first, wherever it is. SPEC 30.16 and 31.8 go by that. */
@@ -148,6 +148,43 @@ it('a post has its file recognised before it is shared with one more circle, and
   await forgets()
   must(await takeDown(meera.call, circle, { kind: 'post', id }))
   expect(await isRecognised(mediaId)).toBe(true)
+})
+
+it.each(['takeDown', 'takeOutPost'] as const)('a file from before is recognised first, by %s', async (how) => {
+  const { world, meera, appa, circle } = family
+  const [one, other] = [await photo(), await photo()]
+  const id = await writes(appa.call, 'The river', [circle], { mediaIds: [one] })
+  await writes(appa.call, 'The same river', [circle], { mediaIds: [other] })
+  await writes(appa.call, 'The garden', [circle])
+  await settles()
+  await world.db.query('update media set print = null')
+  world.safety.asked = []
+  must(
+    await (how === 'takeDown'
+      ? takeDown(meera.call, circle, { kind: 'post', id })
+      : meera.call('takeOutPost', { circleId: circle.id, postId: id })),
+  )
+  expect(await seesIn(meera.call, circle)).toEqual(['The garden'])
+  expect([await isRecognised(one), await isRecognised(other)]).toEqual([true, true])
+  expect(world.safety.asked).toEqual([])
+})
+
+it('a memory with many photos has every one of them recognised before it is taken out', async () => {
+  const { world, meera, appa, circle } = family
+  const sent = (each: number) =>
+    sends(world, appa.call, badPicture(`the river ${String(each)}`), { contentType: 'image/jpeg' })
+  const photos: string[] = []
+  for (let each = 1; each <= 11; each += 1) photos.push(await sent(each))
+  const things = photos.map((mediaId) => put('media', mediaId))
+  const { id } = must(await createMemory(appa.call, { title: 'The river', things, circleIds: [circle.id] }))
+  await settles()
+  await world.db.query('update media set print = null')
+  must(await takeDown(meera.call, circle, { kind: 'memory', id }))
+  for (let each = 1; each <= 11; each += 1)
+    await writes(appa.call, `Again ${String(each)}`, [circle], { mediaIds: [await sent(each)] })
+  await settles()
+  expect(await seesIn(meera.call, circle)).toEqual([])
+  expect(await Promise.all(photos.map(isRecognised))).toEqual(photos.map(() => true))
 })
 
 it('a recording that AI writes down is recognised like any other', async () => {
