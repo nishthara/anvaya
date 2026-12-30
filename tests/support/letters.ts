@@ -56,6 +56,7 @@ export type SendAs = 'now' | 'post' | { at: string }
 export type Written = Partial<{ to: { personId: string } | 'everyone'; text: string | null; mediaIds: string[] }> & {
   sendAs?: unknown
   draftId?: string
+  textFrom?: 'speech' | 'pages'
   forChildId?: string
 }
 type Home = Pick<Circle, 'id'>

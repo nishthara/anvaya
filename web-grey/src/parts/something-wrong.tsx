@@ -21,12 +21,18 @@ export function SomethingWrong({ what: { kind, id }, by, me, says = 'open' }: So
   )
 }
 
+interface WrongNameProps {
+  kind: 'person' | 'circle' | 'thread'
+  id: string
+  /** Of somebody. One report that a picture is about a child already reaches the admins, and one of a name doesn't. */
+  hasPicture?: boolean
+}
 /** Of a circle, of somebody in it, or the title of a story. */
-export function WrongName({ kind, id }: { kind: 'person' | 'circle' | 'thread'; id: string }) {
+export function WrongName({ kind, id, hasPicture = false }: WrongNameProps) {
   const [{ words: copy, langs }] = useLanguage()
   return (
     <Link
-      to={reportOf({ kind, id })}
+      to={reportOf({ kind, id, hasPicture })}
       className="plain small"
       lang={langs.report.openName[kind]}
       data-step={`report.${kind}`}
@@ -46,5 +52,5 @@ export function WrongTag({ tag: { id } }: { tag: MemberTag }) {
   )
 }
 
-const reportOf = ({ kind, id }: { kind: SafetyThing['kind']; id: string }) =>
-  `/report?${new URLSearchParams({ [kind]: id }).toString()}`
+const reportOf = ({ kind, id, hasPicture = false }: SafetyThing & { hasPicture?: boolean }) =>
+  `/report?${new URLSearchParams({ [kind]: id, ...(hasPicture && { picture: 'yes' }) }).toString()}`

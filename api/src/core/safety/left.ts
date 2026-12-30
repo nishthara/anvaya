@@ -4,7 +4,7 @@ import type { TellAdmins } from '../admins'
 import { keepForThePolice } from './child-case'
 import { closeForAChild } from './closing-for-a-child'
 import type { Looking } from './looking'
-import { contentOf, holdThing } from './things'
+import { printsOf, holdThing } from './things'
 import type { SharedFile, Thing } from './things'
 
 export interface LeftNeeds {
@@ -44,7 +44,7 @@ export async function lookAtLeft(
       await holdThing(tx, thing)
       if (seen.about === 'child_sexual') {
         await keepForThePolice(tx, thing, left.authorName)
-        await tellAdmins(tx, { ...thing, content: await contentOf(linkSecret, left.thing), about: seen.about }, 'child')
+        await tellAdmins(tx, { ...thing, content: await printsOf(linkSecret, left.thing), about: seen.about }, 'child')
         await closeForAChild(tx, thing, now())
       }
       await tx.query('delete from safety_left where id = $1', [id])

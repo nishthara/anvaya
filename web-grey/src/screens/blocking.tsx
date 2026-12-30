@@ -115,7 +115,7 @@ function Sure({ who, name, page, flow, keep }: Props & { who: Member; name: stri
       <button className="plain" onClick={keep} data-step="blocking.keep">
         {no}
       </button>
-      <WrongName kind="person" id={who.id} />
+      <WrongName kind="person" id={who.id} hasPicture={who.pictureId !== null} />
     </section>
   )
 }

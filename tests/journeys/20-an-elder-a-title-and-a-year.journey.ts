@@ -14,7 +14,10 @@ journey(
     for (const somebody of [meera, nila, vikram]) await somebody.cannot('addMember', paati)
     const added = await arjun.does('addMember', paati)
     expect(added).toMatchObject({ name: 'Kamala', callName: 'Paati', joined: false })
-    expect((await ravi.does('seeCircle', { circleId: circle.id })).members.map(({ name }) => name)).toContain('Kamala')
+    await place.eventually(async () => {
+      const { members } = await ravi.does('seeCircle', { circleId: circle.id })
+      expect(members.map(({ name }) => name)).toContain('Kamala')
+    })
 
     say('Meera asks Ravi something for her daughter. He sees whom it is for, and nobody else can ask for that child.')
     await arjun.does('changeMember', { circleId: circle.id, personId: meera.id, role: 'core' })
@@ -57,13 +60,14 @@ journey(
 )
 
 journey('Arjun and Meera give their conversation a title', { rules: ['5.4'] }, async (all) => {
-  const { say, place } = all
+  const { say, place, onlyTheseSee } = all
   const { arjun, meera, ravi, nila, vikram, circle } = await theRamans(all)
 
   say('Arjun asks, Meera tells, and he calls it "The well". Ravi, who hears the story, reads that too.')
   const { thread } = await asks(arjun, circle, meera.id)
   const threadId = thread.id
   const story = await meera.does('reply', { threadId, said: { kind: 'text', text: 'I fell into the well.' } })
+  await onlyTheseSee({ kind: 'turn', id: story.id }, [arjun, meera])
   await arjun.does('confirmSpeaker', { turnId: story.id })
   const { changedAt = '' } = await arjun.does('seeThread', { threadId })
   await arjun.does('renameThread', { threadId, title: 'The well', changedAt })

@@ -2341,8 +2341,101 @@
         "unread": true
       },
       "post.how": {
-        "en": "How",
-        "to": "எப்படி",
+        "en": "How?",
+        "to": "எப்படி?",
+        "unread": true
+      },
+      "post.addMore": {
+        "en": "Add more",
+        "to": "இன்னும் சேர்க்கவும்",
+        "unread": true
+      },
+      "post.message": {
+        "en": "In your message",
+        "to": "உங்கள் செய்தியில்",
+        "unread": true
+      },
+      "post.kept": {
+        "en": "What you keep",
+        "to": "நீங்கள் வைத்திருப்பது",
+        "unread": true
+      },
+      "post.voice": {
+        "en": "Your voice",
+        "to": "உங்கள் குரல்",
+        "unread": true
+      },
+      "post.voiceOf": {
+        "en": "Your voice, {time}",
+        "to": "உங்கள் குரல், {time}",
+        "unread": true
+      },
+      "post.files.picture": {
+        "en": {
+          "one": "1 photo",
+          "other": "{count} photos"
+        },
+        "to": {
+          "one": "1 புகைப்படம்",
+          "other": "{count} புகைப்படங்கள்"
+        },
+        "unread": true
+      },
+      "post.files.video": {
+        "en": {
+          "one": "1 film",
+          "other": "{count} films"
+        },
+        "to": {
+          "one": "1 வீடியோ",
+          "other": "{count} வீடியோக்கள்"
+        },
+        "unread": true
+      },
+      "post.files.page": {
+        "en": {
+          "one": "1 page",
+          "other": "{count} pages"
+        },
+        "to": {
+          "one": "1 பக்கம்",
+          "other": "{count} பக்கங்கள்"
+        },
+        "unread": true
+      },
+      "post.youSend": {
+        "en": "You send: {what}",
+        "to": "நீங்கள் அனுப்புவது: {what}",
+        "unread": true
+      },
+      "post.youKeep": {
+        "en": "You keep: {what}",
+        "to": "நீங்கள் வைத்திருப்பது: {what}",
+        "unread": true
+      },
+      "post.along.voice": {
+        "en": "your voice",
+        "to": "உங்கள் குரல்",
+        "unread": true
+      },
+      "post.along.words": {
+        "en": "your words",
+        "to": "உங்கள் வார்த்தைகள்",
+        "unread": true
+      },
+      "post.takeOut": {
+        "en": "Take out: {what}",
+        "to": "நீக்குங்கள்: {what}",
+        "unread": true
+      },
+      "post.takesOut.voice": {
+        "en": "This takes out what you said.",
+        "to": "நீங்கள் சொன்னது இதில் நீக்கப்படும்.",
+        "unread": true
+      },
+      "post.takesOut.words": {
+        "en": "This takes out what you wrote.",
+        "to": "நீங்கள் எழுதியது இதில் நீக்கப்படும்.",
         "unread": true
       },
       "post.ways.say": {
@@ -2363,11 +2456,6 @@
       "post.ways.page": {
         "en": "Paper",
         "to": "தாள்",
-        "unread": true
-      },
-      "post.inIt": {
-        "en": "something is in it",
-        "to": "இதில் ஏதோ ஒன்று இருக்கிறது",
         "unread": true
       },
       "post.idle": {
@@ -4324,6 +4412,11 @@
       "recording.again": {
         "en": "Record it again",
         "to": "மீண்டும் பதிவு செய்யுங்கள்",
+        "unread": true
+      },
+      "recording.replaces": {
+        "en": "This replaces what you said.",
+        "to": "இது நீங்கள் முன்பு சொன்னதற்குப் பதிலாக இருக்கும்.",
         "unread": true
       },
       "recording.tooShort": {
@@ -6796,6 +6889,14 @@
         "en": "It then closes for everybody. Only one of the two people who look after Anvaya can open it again.",
         "to": null
       },
+      "report.toldAtOnce": {
+        "en": "One of the two people who look after Anvaya can then look at it. They aren't told who reported it. Nobody watches day and night.",
+        "to": null
+      },
+      "report.inDanger": {
+        "en": "Is somebody in danger now?",
+        "to": null
+      },
       "report.send": {
         "en": "Send",
         "to": null
@@ -6814,6 +6915,14 @@
       },
       "report.done.closed": {
         "en": "It is closed for everybody now.",
+        "to": null
+      },
+      "report.done.others": {
+        "en": "Others may still see it.",
+        "to": null
+      },
+      "report.done.dontWait": {
+        "en": "If somebody is in danger, don't wait for us.",
         "to": null
       },
       "report.done.list": {
@@ -7648,6 +7757,10 @@
         "en": "Somebody here would rather not have this in the circle.",
         "to": null
       },
+      "admin.somethingWaits": {
+        "en": "Something waits for you to look at.",
+        "to": null
+      },
       "admin.title": {
         "en": "What waits",
         "to": null
@@ -7828,6 +7941,38 @@
         "en": "This file can't be shown.",
         "to": null
       },
+      "admin.others.see": {
+        "en": "Others can still see it.",
+        "to": null
+      },
+      "admin.others.dont": {
+        "en": "Others can't see it now.",
+        "to": null
+      },
+      "admin.part.name": {
+        "en": "Your answer is about the name. A no holds whatever stands beside it.",
+        "to": null
+      },
+      "admin.part.picture": {
+        "en": "Your answer is about the picture. A no holds for this picture.",
+        "to": null
+      },
+      "admin.part.picture_and_name": {
+        "en": "Your answer is about the picture. A no holds for this picture and for the name beside it.",
+        "to": null
+      },
+      "admin.yesOpensAll": {
+        "en": "A yes opens all that you see here.",
+        "to": null
+      },
+      "admin.leaveOpen": {
+        "en": "Leave it open",
+        "to": null
+      },
+      "admin.closeForAll": {
+        "en": "Close it for everybody",
+        "to": null
+      },
       "admin.open": {
         "en": "Let it be seen",
         "to": null
@@ -7840,8 +7985,24 @@
         "en": "It can be seen now.",
         "to": null
       },
+      "admin.did.needs_both": {
+        "en": "The name and the picture can be seen again once both have an answer.",
+        "to": null
+      },
+      "admin.did.saved": {
+        "en": "Your answer is saved.",
+        "to": null
+      },
       "admin.did.closed": {
         "en": "It stays closed.",
+        "to": null
+      },
+      "admin.did.stays_open": {
+        "en": "It stays open.",
+        "to": null
+      },
+      "admin.did.closed_for_all": {
+        "en": "It is closed for everybody now.",
         "to": null
       },
       "admin.did.shut": {

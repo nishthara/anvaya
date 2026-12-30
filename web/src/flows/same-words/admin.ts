@@ -9,6 +9,8 @@ const CHILD = {
 
 /** What the two admins see. */
 export const admin = byPeople({
+  /** On home, for the two of them alone. It says no more, because somebody may stand beside them. */
+  somethingWaits: 'Something waits for you to look at.',
   title: 'What waits',
   none: 'Nothing waits.',
   older: 'Show more',
@@ -64,11 +66,29 @@ export const admin = byPeople({
   },
   empty: 'There are no words or files in it.',
   broken: "This file can't be shown.",
+  /** Of what somebody reported. */
+  others: { see: 'Others can still see it.', dont: "Others can't see it now." },
+  /** Of a person. */
+  part: {
+    name: 'Your answer is about the name. A no holds whatever stands beside it.',
+    picture: 'Your answer is about the picture. A no holds for this picture.',
+    picture_and_name: 'Your answer is about the picture. A no holds for this picture and for the name beside it.',
+  } satisfies Record<NonNullable<AdminCase['part']>, string>,
+  /** Below that, but only when it is true. */
+  yesOpensAll: 'A yes opens all that you see here.',
+  leaveOpen: 'Leave it open',
+  closeForAll: 'Close it for everybody',
   open: 'Let it be seen',
   closed: 'Keep it closed',
   did: {
     open: 'It can be seen now.',
+    /** Also before an answer, while the other of the two waits for one as well. */
+    needs_both: 'The name and the picture can be seen again once both have an answer.',
+    /** After a yes, while something else keeps it closed. */
+    saved: 'Your answer is saved.',
     closed: 'It stays closed.',
+    stays_open: 'It stays open.',
+    closed_for_all: 'It is closed for everybody now.',
     shut: 'It is closed for now.',
     asked_for_good: 'You asked for it to be closed for good.',
     opened_again: 'It is open again.',

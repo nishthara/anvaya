@@ -1,4 +1,4 @@
-import type { LetterDraft, LetterDraftId } from '@anvaya/shared'
+import type { LetterDraft, LetterDraftId, TextFrom } from '@anvaya/shared'
 import type { Call } from '../api/client'
 import type { createFilesUp, FileToSend } from './files-up'
 import { hold } from './held'
@@ -37,6 +37,10 @@ export interface Reading extends Flow<ReadingState> {
   begin: (files: FileToSend[], mayUseAi: boolean) => Promise<void>
   /** Null when AI has nothing to do with it. */
   draft: () => { id: LetterDraftId; from: 'speech' | 'pages' } | null
+  /** Where AI got the words in the field, also once the voice or the page was taken out. Null when they typed them all. */
+  wrote: () => TextFrom | null
+  /** Nothing of AI's is left in the field. */
+  emptied: () => void
   /** What came while something was sent. */
   letIn: () => void
   forget: () => void
@@ -46,6 +50,7 @@ export interface Reading extends Flow<ReadingState> {
 export function createReading({ call, files, into, read, isSending }: ReadingNeeds): Reading {
   const state = hold<ReadingState>({ is: 'none' })
   let made: ReturnType<Reading['draft']> = null
+  let wrote: TextFrom | null = null
   let timer: ReturnType<typeof setTimeout> | undefined
   let latest = 0
   let outside: (() => void) | null = null
@@ -60,7 +65,10 @@ export function createReading({ call, files, into, read, isSending }: ReadingNee
       state.set({ is: 'waiting' })
       lookAgain(draft.id, from)
     } else if (draft.status === 'ready') {
-      if (draft.text) read(draft.text)
+      if (draft.text) {
+        read(draft.text)
+        wrote = from
+      }
       state.set({ is: 'ready', from, doubtful: draft.doubtful })
     } else failed(draft.status)
   }
@@ -84,6 +92,8 @@ export function createReading({ call, files, into, read, isSending }: ReadingNee
   const forget = () => {
     latest += 1
     clearTimeout(timer)
+    // The server keeps those it was made from for that one reading, so whatever goes from now on goes up anew.
+    if (state.now().is !== 'none') files.forget()
     made = null
     outside = null
     state.set({ is: 'none' })
@@ -93,6 +103,8 @@ export function createReading({ call, files, into, read, isSending }: ReadingNee
     const mine = latest
     state.set({ is: 'sending' })
     const sent = await files.send(some, into())
+    // What they take out while it goes up is never given to AI.
+    if (mine !== latest) return
     const draft = sent.ok ? await call('startLetterDraft', { mediaIds: sent.data }) : sent
     if (mine !== latest) return
     if (draft.ok) show(draft.data, some[0]?.kind === 'voice' ? 'speech' : 'pages')
@@ -111,6 +123,10 @@ export function createReading({ call, files, into, read, isSending }: ReadingNee
       else state.set({ is: 'may_we' })
     },
     draft: () => made,
+    wrote: () => wrote,
+    emptied() {
+      wrote = null
+    },
     letIn() {
       const comesIn = outside
       outside = null
