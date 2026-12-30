@@ -188,8 +188,20 @@ it('with a recording is out wherever that stands in the circle, and all of it is
   const own = must(await seeReplies(meera.call, circle, under('post', school))).items
   expect(own.map(({ takenDown }) => takenDown?.length)).toEqual([1])
   const [down] = must(await seeTakenDown(arjun.call)).items
+  expect(down).toMatchObject({ kind: 'post', isReply: true })
   must(await letItBack(arjun.call, down?.id ?? ''))
   expect(await there()).toEqual([[null], ['Listen'], ['Listen']])
+})
+
+it('stays a reply in the list of whoever took it out, also once it is deleted', async () => {
+  const { arjun, circle, appa, world } = family
+  const post = await writes(arjun.call, 'The old photo', [circle])
+  const id = await replies(world, appa, circle, under('post', post), 'Lovely')
+  must(await arjun.call('takeOutPost', { circleId: circle.id, postId: id }))
+  const before = must(await seeTakenDown(arjun.call)).items
+  expect(before).toMatchObject([{ kind: 'post', isReply: true }])
+  must(await deletePost(appa.call, id))
+  expect(must(await seeTakenDown(arjun.call)).items).toEqual(before)
 })
 
 it('keeps its words and its circle, whatever another release tries', async () => {

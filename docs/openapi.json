@@ -22803,6 +22803,9 @@
               "memory"
             ]
           },
+          "isReply": {
+            "type": "boolean"
+          },
           "circleId": {
             "$ref": "#/components/schemas/CircleId"
           },
@@ -22822,6 +22825,7 @@
         "required": [
           "id",
           "kind",
+          "isReply",
           "circleId",
           "author",
           "takenAt",

@@ -27,6 +27,7 @@ import { lent } from './lent'
 import { me } from './me'
 import { news } from './news'
 import { post } from './post'
+import { replies } from './replies'
 import { shelf } from './shelf'
 import { view } from './view'
 import { talking } from './talking'
@@ -49,6 +50,7 @@ export const en = withSameWords({
   ...me,
   ...news,
   ...post,
+  ...replies,
   ...shelf,
   ...view,
   ...talking,
