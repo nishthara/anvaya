@@ -106,6 +106,14 @@ const OPENS = `(async () => {
   await rests()
 })()`
 
+/** As when an answer comes late: a hand’s breadth more above the bar. */
+const GROWS = `(() => {
+  const more = document.createElement('div')
+  more.style.height = '120px'
+  document.querySelector('main').append(more)
+  return more.getBoundingClientRect().height
+})()`
+
 async function measures(phone: Phone, page: string): Promise<string[]> {
   await phone.tab.run(OPENS)
   const { count, words, bad } = await readsEverything(phone.tab)
@@ -189,6 +197,29 @@ describe('as it is painted, with everything open that folds, and the signs too',
     bad.push(...(await measures(other, 'before he sends it')))
     expect(bad).toEqual([])
   }, 60_000)
+
+  it.each([
+    ['its own colours', 'var(--cream)', []],
+    ['the colour of its ground', 'var(--night)', ['Home', 'Share', 'Circles']],
+  ])('a page that grows while it is measured is measured anew, the bar in %s', async (_which, colour, hardToRead) => {
+    const { origin, arjun } = played()
+    await arjun.open('about:blank')
+    await arjun.open(`${origin}/children/${family.child}`)
+    await arjun.sees('child.hand-over')
+    await arjun.tab.run(OPENS)
+    await arjun.tab.run(`document.querySelectorAll('.bar a:not(.ask)').forEach((a) => (a.style.color = '${colour}'))`)
+    let grown = 0
+    const { bad } = await readsEverything({
+      run: arjun.tab.run,
+      ask: async (what, more) => {
+        if (what === 'Page.captureScreenshot' && grown === 0) grown = (await arjun.tab.run(GROWS)) as number
+        return arjun.tab.ask(what, more)
+      },
+    })
+    expect(grown).toBeGreaterThan(0)
+    // Its signs are named after the words beside them.
+    expect(bad.filter((one) => !one.startsWith('the sign of')).map((one) => one.split(':')[0])).toEqual(hardToRead)
+  })
 
   it('every language in the list of the globe can be read', async () => {
     const { origin, arjun } = played()
