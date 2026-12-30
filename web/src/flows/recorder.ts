@@ -11,7 +11,8 @@ export type RecorderState =
   /** The phone is asking whether we may listen. */
   | { is: 'asking' }
   | { is: 'recording'; seconds: number; secondsLeft: number }
-  | { is: 'recorded'; recording: Recording }
+  /** `seconds` is left out for what the phone had kept. */
+  | { is: 'recorded'; recording: Recording; seconds?: number }
   | { is: 'no_microphone' }
 
 /** Also while the phone still asks whether it may, because a recording can begin at any moment then. */
@@ -72,11 +73,15 @@ export function createRecorder(seconds: () => number, listen: Listen): Recorder 
     running = null
     clearInterval(timer)
     const mine = latest
-    const isTooShort = Date.now() - startedAt < SHORTEST_MS
+    const lasted = Date.now() - startedAt
     try {
       const recording = await finish()
       if (mine !== latest) return
-      state.set(isTooShort ? { is: 'empty', tooShort: true } : { is: 'recorded', recording })
+      state.set(
+        lasted < SHORTEST_MS
+          ? { is: 'empty', tooShort: true }
+          : { is: 'recorded', recording, seconds: Math.floor(lasted / 1000) },
+      )
     } catch {
       if (mine === latest) state.set({ is: 'no_microphone' })
     }

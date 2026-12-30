@@ -165,6 +165,7 @@ export const en = withSameWords({
     play: 'Listen to your recording',
     stopPlaying: 'Stop playing',
     again: 'Record it again',
+    replaces: 'This replaces what you said.',
     tooShort: 'That was too short. Press once, talk, and press again.',
     noMicrophone: "We can't hear you. Allow the microphone for this page, and press again.",
     upTo: say({ one: 'You can talk for a minute.', other: 'You can talk for {count} minutes.' }),
