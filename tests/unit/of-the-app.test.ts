@@ -50,7 +50,7 @@ it.each([
 })
 
 describe('the live test of a release', () => {
-  const isPlayed = async (playedIn: string, isReady = 'yes') => {
+  const isPlayed = async (playedIn: string, isReady = 'yes', job = 'live-test') => {
     const { jobs } = await readWorkflow('release.yml')
     const needs = {
       'testing-place': { result: 'success' as const, outputs: { 'is-ready': isReady } },
@@ -58,13 +58,18 @@ describe('the live test of a release', () => {
       'same-app': { result: 'failure' as const, outputs: { 'played-in': playedIn } },
     }
     const how = { event: 'workflow_dispatch' as const, secret: () => '', needs }
-    return applies(inside(inside(jobs)['live-test']).if, how)
+    return applies(inside(inside(jobs)[job]).if, how)
   }
   it('is played unless somebody can say in which release it was', async () => {
     expect([await isPlayed(''), await isPlayed('v0.1.0'), await isPlayed('', '')]).toEqual([true, false, false])
     // GitHub leaves out a job after one that failed, unless it says this.
     const { jobs } = await readWorkflow('release.yml')
     expect(inside(inside(jobs)['live-test']).if).toMatch(/^!cancelled\(\) && /)
+  })
+
+  it('is chosen only when there will be one, and also when nobody can say whether it was this app', async () => {
+    const isAsked = (playedIn: string, isReady?: string) => isPlayed(playedIn, isReady, 'which-live-test')
+    expect([await isAsked(''), await isAsked('v0.1.0'), await isAsked('', '')]).toEqual([true, false, false])
   })
 
   it('is looked up without a key', async () => {
