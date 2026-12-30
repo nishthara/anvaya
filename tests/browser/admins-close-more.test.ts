@@ -13,6 +13,14 @@ beforeAll(async () => {
 }, 90_000)
 
 const ALL = 'document.body.innerText'
+/** With `isLost`, all goes on as before, and only a case doesn't come. */
+const MAY_LOSE_A_CASE = `(() => {
+  const asks = window.fetch
+  window.fetch = (at, how) =>
+    window.isLost && how.method === 'GET' && new URL(at, location).pathname.match('/admin/cases/[^/]+$')
+      ? Promise.reject(new TypeError('No connection'))
+      : asks(at, how)
+})()`
 const chooses = (reason: string) => `document.querySelector('[data-step="admin.reason"][value="${reason}"]').click()`
 
 it('an admin closes an account and a circle, opens them again, and takes an order', async () => {
@@ -25,6 +33,8 @@ it('an admin closes an account and a circle, opens them again, and takes an orde
   const ordered = await writes(family.call, 'Mangoes on the roof', [family.circle])
   await other.tab.ask('Network.clearBrowserCookies')
   await signsInWith(other, origin, LAKSHMI.email, LAKSHMI.password)
+  await other.tab.ask('Page.enable')
+  await other.tab.ask('Page.addScriptToEvaluateOnNewDocument', { source: MAY_LOSE_A_CASE })
   await other.open(`${origin}/admin`)
   await other.types('admin.password', LAKSHMI.password)
   await other.taps('admin.enter')
@@ -70,6 +80,21 @@ it('an admin closes an account and a circle, opens them again, and takes an orde
   await other.taps('admin.close-yes')
   await other.sees('admin.circle-closed')
   expect(await other.tab.run('document.querySelector("[aria-pressed=true]")')).toBeNull()
+  await other.taps('admin.open-again')
+  await other.sees('admin.close-circle')
+
+  // It is closed, and then its case doesn't come.
+  await other.tab.run('window.isLost = true')
+  await other.taps('admin.close-circle')
+  await other.taps('admin.close-yes')
+  expect(await other.says('admin.done')).toBe('It is closed for now.')
+  await other.sees('admin.records')
+  expect(await other.isThere('admin.trouble')).toBe(false)
+  await told('Kamala', 'reads that it was closed, though its case did not come')
+  await fitsLargeLetters(other)
+  await other.tab.run('window.isLost = false')
+  await other.taps('admin.case')
+  await other.sees('admin.circle-closed')
   await other.taps('admin.open-again')
   await other.sees('admin.close-circle')
 
