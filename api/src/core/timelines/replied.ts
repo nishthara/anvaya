@@ -26,13 +26,34 @@ const newest = (kind: HasReplies) => `
 export async function whoReplied(
   db: DatabasePort,
   { viewer, circleId }: Asked,
-  rows: Pick<EntryRow, 'id'>[],
+  rows: Pick<EntryRow, 'id' | 'kind'>[],
 ): Promise<Map<EntryId, Pick<Entry, 'lastReply'>>> {
-  if (rows.length === 0) return new Map()
+  const ids = await withReplies(db, { viewer, circleId }, rows)
+  if (ids.length === 0) return new Map()
   const found = await db.query<{ id: EntryId; lastReply: NonNullable<Entry['lastReply']> }>(
     `select replied.id, json_build_object('from', ${named('author')}, 'circleId', reply_in, 'isThingNew', is_new) as "lastReply" from (${KINDS_WITH_REPLIES.map(newest).join(' union all ')}) replied
        join person author on author.id = replied.author_id`,
-    [viewer, circleId, rows.map(({ id }) => id)],
+    [viewer, circleId, ids],
   )
   return new Map(found.map(({ id, lastReply }) => [id, { lastReply }]))
+}
+
+/**
+ * Planning the long question takes Postgres far longer than answering it, and nobody has replied to most things. This one
+ * goes by exactly what the viewer may find, as the long one does, and by nothing else.
+ */
+async function withReplies(
+  db: DatabasePort,
+  { viewer, circleId }: Asked,
+  rows: Pick<EntryRow, 'id' | 'kind'>[],
+): Promise<EntryId[]> {
+  const ids = rows.filter(({ kind }) => KINDS_WITH_REPLIES.some((one) => one === kind)).map(({ id }) => id)
+  if (ids.length === 0) return []
+  const found = await db.query<{ id: EntryId }>(
+    `select distinct coalesce(${KINDS_WITH_REPLIES.map((kind) => `post.${UNDER[kind]}`).join(', ')}) as id from post
+      where (${KINDS_WITH_REPLIES.map((kind) => `post.${UNDER[kind]} = any($3::uuid[])`).join(' or ')})
+        and ${hasRepliedIn('$2::uuid', '$1')}`,
+    [viewer, circleId, ids],
+  )
+  return found.map(({ id }) => id)
 }

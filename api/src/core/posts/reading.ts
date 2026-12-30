@@ -14,6 +14,7 @@ import { happened } from './happened'
 
 /** Posts as one person may see them, in no particular order. Any they may not see are left out. */
 export async function readPosts(db: DatabasePort, viewer: PersonId, postIds: string[]): Promise<Post[]> {
+  if (postIds.length === 0) return []
   const posts = await db.query<Found<Post>>(
     `select post.id, ${named('author')} as author, post.text, post.changed,
             post.text_from as "textFrom",

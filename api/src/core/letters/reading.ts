@@ -20,6 +20,7 @@ export async function readLetters(
   letterIds: string[],
   now: Date,
 ): Promise<Letter[]> {
+  if (letterIds.length === 0) return []
   const letters = await db.query<Found<Omit<Letter, 'opensAt'>> & { opensAt: string | null }>(
     `select letter.id, letter.text, letter.text_from as "textFrom", ${isoTime('letter.sent_at')} as "sentAt",
             ${forChild('letter', '$1')} as "forChild",
