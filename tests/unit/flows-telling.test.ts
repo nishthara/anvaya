@@ -37,7 +37,13 @@ describe('telling a story from an account', () => {
     const backend = scripted({ ...all, ...answers })
     const sound = fakeSound()
     const flow = createTell({
-      ...{ call: backend.call, threadId: 'thread' as never, drafts, put: () => Promise.resolve(true) },
+      ...{
+        call: backend.call,
+        threadId: 'thread' as never,
+        drafts,
+        typed: createMemoryDrafts(),
+        put: () => Promise.resolve(true),
+      },
       ...{ listen: fakeMicrophone().listen, sound: () => sound },
     })
     await flow.open()
@@ -59,7 +65,9 @@ describe('telling a story from an account', () => {
     flow.allowAi(false)
     await flow.send()
     expect(sentTo(backend, 'setConsent')).toEqual([{ kind: 'ai_processing', granted: false }])
-    expect(sentTo(backend, 'reply')).toEqual([{ threadId: 'thread', said: { kind: 'audio', audioId: 'audio-1' } }])
+    expect(sentTo(backend, 'reply')).toEqual([
+      { threadId: 'thread', onlyAsStory: true, said: { kind: 'audio', audioId: 'audio-1' } },
+    ])
     expect(flow.now()).toMatchObject({ show: 'sent', check: null })
     // Only now, so the question waits at home until it is answered.
     expect(sentTo(backend, 'markHeard')).toEqual([{ threadId: 'thread', turnId: 's' }])

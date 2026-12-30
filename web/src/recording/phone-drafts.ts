@@ -3,13 +3,13 @@ import type { Draft, DraftStore } from './outbox'
 const DATABASE = 'anvaya'
 const TABLE = 'drafts'
 
-/** Keeps recordings in the browser's own database, which survives a closed page or a restart. */
-export function createPhoneDrafts(): DraftStore {
+/** Keeps recordings, and what was typed, in the browser's own database, which survives a closed page or a restart. */
+export function createPhoneDrafts<Kept = Draft>(): DraftStore<Kept> {
   return {
     save: async (key, draft) => {
       await inTable('readwrite', (table) => table.put(draft, key))
     },
-    load: async (key) => ((await inTable('readonly', (table) => table.get(key))) as Draft | undefined) ?? null,
+    load: async (key) => ((await inTable('readonly', (table) => table.get(key))) as Kept | undefined) ?? null,
     remove: async (key) => {
       await inTable('readwrite', (table) => table.delete(key))
     },
