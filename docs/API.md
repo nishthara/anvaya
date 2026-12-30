@@ -169,6 +169,7 @@ The first thing that whoever was asked sends with `reply` is their story. A page
 - A reply is `{ id, circleId, author, text, media, at }`. Only its author also gets `opensAt` for as long as it waits, `takenDown` and `check`.
 - Everything else is done with its id as with a post: `DELETE /posts/:postId`, `DELETE /circles/:circleId/posts/:postId`, `POST /reports` and `POST /circles/:circleId/removals`. It has no address of its own, so `GET /posts/:postId` is `not_found`. It can't be changed or shared, and there is no reply to a reply.
 - `GET /me/changes` says of a reply that it has gone or is new as it does of a post, with the kind `post` and the id of the reply.
+- On a timeline a post or a memory stands where its last reply brought it, as far as the reader can see, and by `order=happened` where it stood. `lastReply` is `{ from, circleId, isThingNew }`, of the last reply that they haven't opened, or else of the last. On the timeline of a circle it is of that circle only. `isNew` is also for a reply that they haven't opened, and `isThingNew` only for the post or memory itself. `PUT /me/seen` with the post or memory covers what stands under it at that moment, also under one's own. Pages go on as they do for a gathering.
 
 ## Lists that can be narrowed
 

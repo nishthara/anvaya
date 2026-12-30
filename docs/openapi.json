@@ -20237,6 +20237,25 @@
           },
           "gathering": {
             "$ref": "#/components/schemas/GatheringCard"
+          },
+          "lastReply": {
+            "type": "object",
+            "properties": {
+              "from": {
+                "$ref": "#/components/schemas/Named"
+              },
+              "circleId": {
+                "$ref": "#/components/schemas/CircleId"
+              },
+              "isThingNew": {
+                "type": "boolean"
+              }
+            },
+            "required": [
+              "from",
+              "circleId",
+              "isThingNew"
+            ]
           }
         },
         "required": [
