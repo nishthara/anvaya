@@ -174,7 +174,7 @@ export function createPosting({ call, put, listen, sound, start = {} }: PostingN
     const sent = await filesUp.send(filesOf(now, draft?.from === 'pages'), into)
     if (!sent.ok) return sent
     const { words, happened, forChild } = now
-    const written = { text: words.trim() || null, mediaIds: sent.data, happened, forChild }
+    const written = { text: words.trim() || null, mediaIds: sent.data, happened, forChild, textFrom: reading.wrote() }
     const shared = await go({ ...written, draftId: draft?.id ?? null, sendId })
     if (!shared.ok) return shared
     gone = [...gone, shared.data]
@@ -233,6 +233,7 @@ export function createPosting({ call, put, listen, sound, start = {} }: PostingN
     },
     isThem,
     write(words) {
+      if (words.trim() === '' && !isSending()) reading.emptied()
       changeIt(() => ({ words }))
     },
     async record() {

@@ -2,7 +2,7 @@ import type { ChildId, CircleId, MediaId, MemoryId, SafetyThing, TakenDownId, Th
 import { useEffect, useState, useSyncExternalStore } from 'react'
 import type { Call } from '../api/client'
 import { startRecording } from '../recording/microphone'
-import { createPhoneDrafts } from '../recording/phone-drafts'
+import { createPhoneDrafts, isOnPhone } from '../recording/phone-drafts'
 import { createPutFile } from '../recording/put-file'
 import { makeSmallPicture } from '../recording/small-picture'
 import { asSample } from '../recording/sample'
@@ -70,6 +70,7 @@ import { createSignUp } from './sign-up'
 import { createSounds } from './sounds'
 import { createStartCircle } from './start-circle'
 import { createTell } from './tell'
+import { allUnsentOf } from './tell-kept'
 import { createHiddenStories, createHidingStory, createShowingMine, type HidingIn } from './hidden-stories'
 import { createAskingBack, createTakenDown, createTakingDown, type CanBeTakenDown } from './taking-down'
 import { theirsAlone, type Screen } from './theirs'
@@ -157,7 +158,7 @@ export const useCloseAccount = () => useFlow((call) => createCloseAccount(call, 
 /** With `useSecret()`. Give the screen the secret as its `key`. */
 export const useNewPassword = (secret: string | null) => useAnybodys(() => createNewPassword(call, secret))
 export const useLettersOut = () => useFlow((call) => createLettersOut(call))
-export const useProfile = () => useFlow((call) => createProfile(call))
+export const useProfile = () => useFlow((call) => createProfile(call, (whose) => isOnPhone(allUnsentOf(whose))))
 /** The picture beside their name. With the profile of the same page. */
 export const useMyPicture = (profile: ProfileFlow) =>
   useFlow((call) => createMyPicture({ call, put: phone.put, makeSmall: makeSmallPicture, profile }))
@@ -261,7 +262,7 @@ export const useSide = (threadId: ThreadId) => useFlow((call) => createSide({ ca
 /** Something only for whoever told a story, or for whoever asked for it. */
 export const useSayTo = (threadId: ThreadId) => useFlow((call) => createSayTo({ call, threadId, ...phone }))
 export const useTell = (threadId: ThreadId) =>
-  useFlow((call) => createTell({ call, threadId, drafts: createPhoneDrafts(), ...phone }))
+  useFlow((call) => createTell({ call, threadId, drafts: createPhoneDrafts(), typed: createPhoneDrafts(), ...phone }))
 
 export const useAnswer = (secret: string) =>
   useAnybodys(() =>

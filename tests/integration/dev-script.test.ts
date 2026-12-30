@@ -3,7 +3,7 @@ import { readFile } from 'node:fs/promises'
 import { expect, it, vi } from 'vitest'
 import { appaSends, browsersFor, listen, madeUpRecording, startsLocally, watchTerminal } from '../support/local'
 import { ARJUN, arjunAsksAppa, must, storyIn } from '../support/people'
-import { copyRepository, freePort, runsScripts } from '../support/terminal'
+import { copyRepository, runsScripts } from '../support/terminal'
 import { temporaryFolders } from '../support/temporary'
 
 const WEB_ORIGIN = 'http://localhost:4001'
@@ -18,11 +18,12 @@ it('npm run dev:api keeps everything in a folder, even when it crashes', async (
   // The Worker has no database of its own, and asks the network when it starts.
   expect(await readFile(`${folder}/api/package.json`, 'utf8')).not.toContain('"dev": "wrangler')
   const DATA_FOLDER = `${folder}/kept`
-  const url = `http://127.0.0.1:${String(await freePort())}`
 
-  const script = run(folder, 'dev:api', { AI: 'rehearsal', DATA_FOLDER, PORT: new URL(url).port })
+  const script = run(folder, 'dev:api', { AI: 'rehearsal', DATA_FOLDER, PORT: '0' })
+  let url = ''
   await vi.waitFor(
     async () => {
+      url = /Anvaya is at (http:\S+)\./.exec(script.output())?.[1] ?? ''
       const health = await fetch(`${url}/health`).catch(() => null)
       expect(health?.status, script.output()).toBe(200)
     },

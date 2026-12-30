@@ -7,6 +7,7 @@ import { createRecorder } from '../../web/src/flows/recorder'
 import { createSayTo } from '../../web/src/flows/say-to'
 import { createSide } from '../../web/src/flows/side'
 import { createTell } from '../../web/src/flows/tell'
+import type { Typed } from '../../web/src/flows/tell-kept'
 import { startRecording } from '../../web/src/recording/microphone'
 import { createMemoryDrafts } from '../support/drafts'
 import { fakeMicrophone, fakeSound, no, scripted, yes } from '../support/flows'
@@ -66,7 +67,13 @@ function phone(answers: object = {}, microphone: ReturnType<typeof slowMicrophon
     ...answers,
   })
   const of = {
-    ...{ call: backend.call, threadId: 't1' as never, drafts: createMemoryDrafts(), secret: 'secret-of-the-link' },
+    ...{
+      call: backend.call,
+      threadId: 't1' as never,
+      drafts: createMemoryDrafts(),
+      typed: createMemoryDrafts<Typed>(),
+      secret: 'secret-of-the-link',
+    },
     start: { circleId: 'home', personId: 'raman' },
     asSample: (audio: Blob) => Promise.resolve({ audio, ms: 9000 }),
     ...{ put: () => Promise.resolve(true), listen: microphone.listen, sound: fakeSound },

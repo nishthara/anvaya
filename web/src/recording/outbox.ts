@@ -11,9 +11,9 @@ export interface Draft {
 }
 
 /** Somewhere on this phone that survives closing the page. */
-export interface DraftStore {
-  save: (key: string, draft: Draft) => Promise<void>
-  load: (key: string) => Promise<Draft | null>
+export interface DraftStore<Kept = Draft> {
+  save: (key: string, draft: Kept) => Promise<void>
+  load: (key: string) => Promise<Kept | null>
   remove: (key: string) => Promise<void>
 }
 

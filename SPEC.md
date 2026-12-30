@@ -47,6 +47,8 @@ Arjun records or types a question. It is translated and read aloud in Appa's lan
 
 Appa opens the link, hears the question and talks. Every instruction is also spoken. Before sending, he says whether Anvaya may write his story down and translate it. If he says no, Arjun still gets the recording.
 
+Somebody with an account can also type the answer, where they are asked in Anvaya. When they have recorded and typed, the recording is sent, and the page says so. Typed words are only translated when they said yes to AI before.
+
 - **3.1** Appa can send his first story without signing in.
 - **3.2** That link lets him answer once and see nothing else.
 - **3.3** If the connection drops, his recording isn't lost.
@@ -115,7 +117,7 @@ Someone who already has an account returns, usually from a link.
 - **8.10** Only what somebody has seen stops being new. A reply that comes while they listen is still new afterwards. What waits for them alone, such as a question from before they joined, is new until then too.
 - **8.11** A post, a letter or a memory from somebody else is new until this person has opened it. Nobody else is ever told whether they have.
 - **8.12** What is their own is never new, nor what came before they were in the circle, unless it is for them alone, nor what they can’t see. A letter is new once it has landed.
-- **8.13** What somebody began to say, type or record and hasn’t sent belongs to them alone. If they are signed out on that page, it is still there when they sign in again there. If somebody else signs in, it is gone before anything is shown.
+- **8.13** What somebody began to say, type or record and hasn’t sent belongs to them alone. If they are signed out on that page, it is still there when they sign in again there. If somebody else signs in, it is gone before anything is shown. An answer that wasn’t sent waits on that phone also when the page was closed, and is shown to nobody else, until they send it, delete it or sign out there. Signing out clears whatever they began, in every open tab of that browser.
 - **8.14** Nothing is ever done in the name of somebody who isn’t the one it was begun by. If somebody else has signed in beside a page, what is sent from there does nothing, and the page begins anew. A page opened without a connection belongs to whoever is signed in when it first reaches us.
 - **8.15** Everything new is one list, by when it came, with the newest first. A question stays in it until it is heard, however much has come since.
 - **8.16** What is new says of a story, a side or a reply that it was typed, so that nobody is asked to listen where there is nothing to hear. It never says so of a recording, not even while its file isn’t there.
@@ -250,7 +252,7 @@ Anyone in a circle can send words, voice, a picture, a video or a photo of a han
 - **14.4** It lands once, at the right moment in any time zone, even if the server was asleep.
 - **14.5** If either person leaves the circle before it lands, it isn't delivered.
 - **14.6** Someone who can't or won't type can speak a letter. It is written neatly, and they see or hear it before it goes. Their recording can go with it.
-- **14.7** A handwritten page or recipe card can be read and typed out. The picture always stays beside it, because the reading may be wrong.
+- **14.7** A handwritten page or recipe card can be read and typed out. The picture stays beside it, because the reading may be wrong. Its writer can take the picture out, and the recording too. The words still say that AI wrote them down.
 - **14.8** A letter can be read in the reader's own language, with the original one tap away. A family's private letter is translated only if its writer has allowed AI.
 
 ### 15. Memories

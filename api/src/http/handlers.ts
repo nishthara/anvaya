@@ -243,11 +243,6 @@ export function createHandlers({
       allow(orInvalid(await stories.markHeard(caller.personId, heard)), 'heard')
       return DONE
     },
-    reply: async (input, { caller, wasThere }) => {
-      const { turn, isNew } = orRefused(orInvalid(await stories.reply(caller.personId, input)))
-      if (!isNew) wasThere()
-      return turn
-    },
     deleteTurn: async ({ turnId }) => {
       allow(await stories.deleteTurn(turnId), 'deleted')
       return DONE

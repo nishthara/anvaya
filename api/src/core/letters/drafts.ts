@@ -30,7 +30,7 @@ const PAGES_MAX_BYTES = 25 * 1024 * 1024
 
 const TYPED: FromDraft = { mediaIds: null, from: null, language: null }
 
-type Written = Pick<Input<'createPost'>, 'text' | 'mediaIds' | 'draftId'>
+type Written = Pick<Input<'createPost'>, 'text' | 'mediaIds' | 'draftId' | 'textFrom'>
 
 /** What goes into a letter or a post. */
 export interface Contents {
@@ -39,6 +39,10 @@ export interface Contents {
   /** Null for the one its writer uses. */
   language: Language | null
 }
+
+/** Whoever writes can say that AI did, but never take away what the draft says. */
+const sourceOf = ({ text, textFrom }: Written, { from }: FromDraft): LetterSource | null =>
+  text === null ? null : (from ?? textFrom ?? null)
 
 /** Found out only after something had already changed, so it undoes everything. */
 class Unusable extends Error {}
@@ -88,7 +92,7 @@ export function createDrafts({ db, media, wake }: DraftNeeds) {
     const mediaIds = draft?.mediaIds ?? chosen
     if (!draft || (text === null && mediaIds.length === 0)) throw new Unusable()
     if (!(await media.areFree(tx, writer, mediaIds))) throw new Unusable()
-    return { mediaIds, textFrom: text === null ? null : draft.from, language: draft.language }
+    return { mediaIds, textFrom: sourceOf(written, draft), language: draft.language }
   }
 
   return {
