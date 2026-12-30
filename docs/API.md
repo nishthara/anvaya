@@ -219,6 +219,7 @@ A private link is only for somebody's first story. When they are asked again, `l
 2. `GET /letter-drafts/:draftId` until its `status` is `ready`. Then `text` is for the writer to check, and `doubtful` has the words to ask them about.
    All pages together may have 25 MB. More is `file_too_big`.
 3. Send the letter, or make the post with `POST /posts`, with the `draftId` and the text they agreed to. The pages always go along, and a recording only when it is in `mediaIds`. `textFrom` then says where the words came from. A draft that isn't used is cleared after a day.
+   When the writer takes the recording or a page out, but keeps the words, send no `draftId`, and `textFrom` as `speech` or `pages` instead. It counts only with words, and a draft that says otherwise goes first. So it can only add that AI wrote them.
 
 `PUT /letters/:letterId/translations/:language` asks for a translation, and `GET` there says how it is going. The `GET` never starts one: it is `not_found` until somebody has asked. Show it beside the letter, as made by AI.
 

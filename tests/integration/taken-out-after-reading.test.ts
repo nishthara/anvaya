@@ -107,3 +107,53 @@ describe('something goes at the first press', () => {
     expect(seen.media.map(({ kind }) => kind)).toEqual(['voice', 'page'])
   })
 })
+
+describe('words that AI wrote stay marked', () => {
+  const files = ({ media }: Awaited<ReturnType<typeof goes>>) => media.map(({ kind }) => kind)
+
+  it('when the voice is taken out, and he corrected them', async () => {
+    await speaks()
+    await reads('voice')
+    flow.write('Dear Meera, the MANGOES came!')
+    flow.recordAgain()
+    const seen = await goes()
+    expect(seen).toMatchObject({ text: 'Dear Meera, the MANGOES came!', textFrom: 'speech', media: [] })
+  })
+
+  it('when a new recording goes, and never the old one', async () => {
+    await speaks()
+    await reads('voice')
+    flow.recordAgain()
+    await speaks()
+    const seen = await goes()
+    expect([seen.textFrom, files(seen)]).toEqual(['speech', ['voice']])
+  })
+
+  it('when the page is taken out, which then stays with him', async () => {
+    flow.add([page(1)], 'page')
+    await reads('page')
+    takesOutPage(0)
+    const seen = await goes()
+    expect(seen).toMatchObject({ text: WRITTEN, textFrom: 'pages', media: [] })
+  })
+
+  it('in a letter to one person too', async () => {
+    await speaks()
+    await reads('voice')
+    flow.recordAgain()
+    flow.sendTo('one')
+    flow.chooseReader(family.meera.id)
+    await flow.send()
+    const { items } = must(await family.meera.call('seeLetters', {}))
+    expect(items).toMatchObject([{ text: SPOKEN, textFrom: 'speech', media: [] }])
+  })
+
+  it('and not once he emptied the field and typed his own', async () => {
+    await speaks()
+    await reads('voice')
+    flow.recordAgain()
+    flow.write('')
+    flow.write('My own words')
+    expect(await goes()).not.toHaveProperty('textFrom')
+  })
+})
