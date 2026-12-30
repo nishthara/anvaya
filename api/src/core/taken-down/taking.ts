@@ -7,6 +7,7 @@ import { isStillIn, mustStillBeHere } from '../../access/still-in'
 import { maySeeMemory } from '../../access/seeing-memories'
 import { isMemoryOpenIn, isPostOpenIn, maySeePost } from '../../access/seeing-posts'
 import { isSameAs } from '../../access/taken-down'
+import { wholeOf } from '../../access/prints'
 import type { DatabasePort } from '../../integrations/ports'
 import { childrenOf, parentsOf } from '../admins'
 import { holdCheck } from '../safety'
@@ -135,7 +136,7 @@ async function isForThem(tx: DatabasePort, { by, circleId, what: { kind, id } }:
       where ${kind}.id = $1 and (${maySee[kind]} or ${had[kind]} or exists (select 1 from report where report.check_id = $4 and report.by_id = $3))
         and not exists (select 1 from taken_down back where back.circle_id = $2 and back.is_for_child and back.admins_said = 'open'
                            and back.lifted_at is not null and back.content = $5 and $3 = any(back.guardian_ids))`,
-    [id, circleId, by, held.id, held.content],
+    [id, circleId, by, held.id, wholeOf(held.content)],
   )
   return theirs.length > 0
 }
@@ -154,5 +155,5 @@ const write = (
               union ${parentsOf(childrenOf('$5::uuid'))}),
             $4, $5, $6, $7::text[],
             array(select distinct print from media where path = any($7::text[]) and print is not null), $8::boolean`,
-    [circleId, author, by, kind, id, content, thing.files.map(({ path }) => path), isForChild],
+    [circleId, author, by, kind, id, wholeOf(content), thing.files.map(({ path }) => path), isForChild],
   )

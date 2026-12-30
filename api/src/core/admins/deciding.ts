@@ -1,11 +1,24 @@
 import { PersonId } from '@anvaya/shared'
 import type { Input, SafetyThing } from '@anvaya/shared'
 import type { Counting } from '../../access/counting'
-import { closedForAdmins, isOpenChildCase, isOfItsFiles } from '../../access/decided'
+import { closedForAdmins } from '../../access/decided'
 import { ONLY_IF_OPENED } from '../../access/opened'
 import { isName } from '../../access/names'
+import { isOneOf, wholeOf } from '../../access/prints'
+import type { Prints } from '../../access/prints'
 import type { DatabasePort } from '../../integrations/ports'
-import { besideOf, closeName, contentOf, createClosedFiles, holdCheck, holdThing, readThing, watched } from '../safety'
+import {
+  besideOf,
+  closeName,
+  createClosedFiles,
+  holdCheck,
+  holdThing,
+  noteWhatIsBeside,
+  printsOf,
+  readThing,
+  reasonToClose,
+  watched,
+} from '../safety'
 import type { Checking, Thing, Which } from '../safety'
 import type { Trash } from '../trash'
 import { decideAsked, findAsked } from './asked-back'
@@ -15,6 +28,7 @@ import type { Case, NoCase } from './case'
 import { disputeOnce } from './disputing'
 import type { TellAdmins } from './opening'
 import { createHolds } from './holds'
+import { noteReports } from './noting'
 import { writeDown } from './records'
 
 export interface DecidingNeeds {
@@ -40,23 +54,36 @@ export function createDeciding(needs: DecidingNeeds) {
   /** Null when it says something else by now, or has gone. */
   async function holdLooked(tx: DatabasePort, { what, content }: Case): Promise<Looked | null> {
     const [check] = await tx.query<Looked['check']>(
-      'select id, status from safety_check where thing_id = $1 and content = $2 for update',
+      `select id, status, not coalesce(${isOneOf('$2', 'content')}, false) as "isOlder",
+              coalesce(${isOneOf('$2', 'shown_content')}, status = 'fine') as "isSeen" from safety_check
+        where thing_id = $1 and (${isOneOf('$2', 'content')} or ${isOneOf('$2', 'shown_content')}) for update`,
       [what.id, content],
     )
-    const thing = check && (await readThing(tx, what))
+    const thing = check && (await readThing(tx, what, check.isOlder ? 'shown' : undefined))
     return thing ? { check, thing } : null
   }
 
-  async function letThrough(tx: DatabasePort, { what, content }: Case, { check, thing }: Looked): Promise<void> {
+  /** Whatever else keeps it closed after a yes, or `fine`. */
+  async function whatCloses(tx: DatabasePort, thing: Thing, now: Prints): Promise<string> {
+    const closed = await closedForAdmins(tx, thing.id)
+    if (closed) return closed
+    const paths = isName(thing) ? [] : thing.files.map(({ path }) => path)
+    if (await createClosedFiles(tx).isClosedBesides(paths, thing)) return 'held'
+    // Somebody may have said something of words that the admin didn't see.
+    const isReported = thing.kind === 'person' && (await reasonToClose(tx, thing, now)) !== null
+    return isReported ? 'reported' : 'fine'
+  }
+
+  async function letThrough(tx: DatabasePort, { what, content, whole }: Case, { check, thing }: Looked): Promise<void> {
     if (check.status === 'fine') return
     // Its author may have said more while it was closed, and nobody has looked at that.
-    const now = await contentOf(linkSecret, thing)
-    const paths = isName(what) ? [] : thing.files.map(({ path }) => path)
-    const isClosed = await createClosedFiles(tx).isClosedBesides(paths, thing)
-    const closed = (await closedForAdmins(tx, what.id)) ?? (isClosed ? 'held' : 'fine')
+    const now = await printsOf(linkSecret, thing)
+    // What is closed beside it stays as it is, with its own question.
+    if ((await reasonToClose(tx, thing, now)) === 'waits') return
+    const closed = await whatCloses(tx, thing, now)
     // Nor has an admin seen what somebody is called beside it.
     const beside = await besideOf(linkSecret, thing)
-    const status = now !== content || (closed === 'fine' && beside !== '') ? 'checking' : closed
+    const status = wholeOf(now) !== (whole ?? content) || (closed === 'fine' && beside !== '') ? 'checking' : closed
     await tx.query(
       `update safety_check set status = $2, content = $3, beside = $5, pending = $4::jsonb, attempts = 0, began_at = now(),
               next_try_at = now(), about = case when $2 in ('held', 'for_admin') then null else about end,
@@ -87,11 +114,19 @@ export function createDeciding(needs: DecidingNeeds) {
       [
         what.id,
         JSON.stringify(thing),
-        await contentOf(linkSecret, thing),
+        await printsOf(linkSecret, thing),
         await besideOf(linkSecret, thing),
         decision === 'open',
       ],
     )
+  }
+
+  async function settle(tx: DatabasePort, held: Case, looked: Looked, decision: 'open' | 'closed'): Promise<void> {
+    const { check } = looked
+    if (decision === 'closed' && check.isOlder) await closeName(tx, held.what)
+    if (check.isOlder) return
+    if (decision === 'open') await letThrough(tx, held, looked)
+    else await close(tx, held.what, check, held.why === 'child' && !isName(held.what))
   }
 
   /** False when there is nothing left to decide about. */
@@ -99,27 +134,14 @@ export function createDeciding(needs: DecidingNeeds) {
     const looked = await holdLooked(tx, held)
     if (!looked && !['child', 'order'].includes(held.why)) return false
     const older = await answer(tx, held, decision)
-    // Closing says nothing against an answer about something else that it said before.
-    await tx.query(
-      `update report set answered = $3 where check_id = (select id from safety_check where thing_id = $1)
-          and (content = $2 or ($3 and content = any($5)) or (${isOfItsFiles('$4')} and $3 and not exists (
-                select 1 from admin_case where thing_id = $1 and content = report.content and ${isOpenChildCase()})))`,
-      [
-        held.what.id,
-        held.content,
-        decision === 'open',
-        looked?.thing.files.map(({ path }) => path) ?? [],
-        older.map(({ content }) => content),
-      ],
-    )
+    await noteReports(tx, linkSecret, held, { thing: looked?.thing ?? null, isYes: decision === 'open', older })
     // First, so that nothing but another reason keeps it closed.
     await holds.decide(tx, held, decision, older)
     if (!looked) {
       await lookAnew(tx, held.what, decision)
       return true
     }
-    if (decision === 'open') await letThrough(tx, held, looked)
-    else await close(tx, held.what, looked.check, held.why === 'child' && !isName(held.what))
+    await settle(tx, held, looked, decision)
     return true
   }
 
@@ -131,11 +153,14 @@ export function createDeciding(needs: DecidingNeeds) {
       const decided = await db.transaction(async (tx) => {
         const found = await findCase(tx, admin, caseId)
         if (found) await holdThing(tx, found.what)
+        if (found) await noteWhatIsBeside(tx, linkSecret, found.what)
         const held = await holdCase(tx, admin, caseId)
         if (typeof held === 'string') return held
         if (!held.isHere) return 'not_found'
         if (held.version !== version || held.isOvertaken) return 'look_again'
         if (!(await watched(tx, held.what, clock(), () => carryOut(tx, held, decision)))) return 'not_found'
+        // A yes to the name changes what a no to the picture beside it means.
+        await noteWhatIsBeside(tx, linkSecret, held.what)
         await writeDown(tx, admin, decision === 'open' ? 'let_through' : 'kept_closed', held, {
           reason: reason ?? null,
         })
@@ -163,9 +188,7 @@ export function createDeciding(needs: DecidingNeeds) {
           if (typeof held === 'string') throw new NotTheirs()
           const paths = [...thing.files, ...seen.files].map(({ path }) => path)
           await watched(tx, what, clock(), async () => {
-            await close(tx, what, checked, true)
-            // Also the name that others still see, while a new one waits.
-            await closeName(tx, what)
+            await close(tx, what, { ...checked, isSeen: true }, true)
             await holds.takeOrder(tx, id, paths)
           })
           // What an admin let through as not about a child is from now on only about the order.
@@ -199,7 +222,8 @@ export function createDeciding(needs: DecidingNeeds) {
 
 /** While it says what the case is about. */
 interface Looked {
-  check: { id: string; status: string }
+  /** `isOlder`: a newer name is looked at or held by itself. `isSeen`: others see this one. */
+  check: { id: string; status: string; isOlder: boolean; isSeen: boolean }
   thing: Thing
 }
 
@@ -209,8 +233,8 @@ class NotTheirs extends Error {
 }
 
 async function closeToday(tx: DatabasePort, what: Which): Promise<void> {
-  const [check] = await tx.query<{ id: string; status: string }>(
-    `select id, status from safety_check where thing_id = $1 and content <> '' for update`,
+  const [check] = await tx.query<{ id: string; isSeen: boolean }>(
+    `select id, status = 'fine' as "isSeen" from safety_check where thing_id = $1 and content <> '' for update`,
     [what.id],
   )
   if (check) await close(tx, what, check, true)
@@ -220,7 +244,7 @@ async function closeToday(tx: DatabasePort, what: Which): Promise<void> {
 async function close(
   tx: DatabasePort,
   what: Which,
-  { id, status }: { id: string; status: string },
+  { id, isSeen }: { id: string; isSeen: boolean },
   isForAdmins: boolean,
 ): Promise<void> {
   await tx.query(
@@ -229,5 +253,5 @@ async function close(
       where id = $1`,
     [id, isForAdmins],
   )
-  if (status === 'fine') await closeName(tx, what)
+  if (isSeen) await closeName(tx, what)
 }
