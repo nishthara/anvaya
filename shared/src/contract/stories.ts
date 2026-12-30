@@ -212,8 +212,15 @@ export const stories = endpoints({
     tag: 'Stories',
     statuses: [201, 200],
     access: member('reply', 'thread'),
-    /** `onlyAsReply`: about a story that is there, and never one itself. */
-    input: z.object({ threadId: ThreadId, said: Said, onlyAsReply: z.boolean().optional() }),
+    /**
+     * `onlyAsReply`: about a story that is there, and never one itself. `onlyAsStory`: the first answer to a question,
+     * or `already_sent` when there is one, so it never becomes a reply below something else. The same thing sent again under the same
+     * `sendId` gives back the first, with 200.
+     */
+    input: z.object({
+      ...{ threadId: ThreadId, said: Said },
+      ...{ onlyAsReply: z.boolean().optional(), onlyAsStory: z.boolean().optional(), sendId: SendId.optional() },
+    }),
     output: Turn,
   },
   /** What they told, or a question of theirs that nobody else can see yet. */

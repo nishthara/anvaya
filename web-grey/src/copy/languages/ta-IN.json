@@ -794,6 +794,26 @@
         "to": "உங்கள் கதையைச் சொல்லுங்கள்",
         "unread": true
       },
+      "tell.words": {
+        "en": "Your story",
+        "to": "உங்கள் கதை",
+        "unread": true
+      },
+      "tell.recordingGoes": {
+        "en": "You have recorded your story, so the recording is sent, and not what you typed.",
+        "to": "உங்கள் கதையைப் பதிவு செய்துள்ளீர்கள். அதனால் அந்தப் பதிவுதான் அனுப்பப்படும், நீங்கள் எழுதியது அனுப்பப்படாது.",
+        "unread": true
+      },
+      "tell.wordsGo": {
+        "en": "What you typed is sent.",
+        "to": "நீங்கள் எழுதியது அனுப்பப்படும்.",
+        "unread": true
+      },
+      "tell.wordsInstead": {
+        "en": "Delete the recording, and use what I typed",
+        "to": "பதிவை நீக்கிவிட்டு, நான் எழுதியதைப் பயன்படுத்து",
+        "unread": true
+      },
       "tell.trouble.offline": {
         "en": "No connection. Your story is safe on this phone.",
         "to": "இணைய இணைப்பு இல்லை. உங்கள் கதை இந்தப் போனில் பாதுகாப்பாக உள்ளது.",
@@ -834,6 +854,11 @@
         "to": "நீங்கள் அவர்களைத் தடுத்திருக்கிறீர்கள், அதனால் அவர்களுக்கு எதையும் அனுப்ப முடியாது.",
         "unread": true
       },
+      "tell.trouble.already_sent": {
+        "en": "This was sent already, as it was before you changed it.",
+        "to": "நீங்கள் மாற்றுவதற்கு முன்பு இருந்தபடி இது ஏற்கனவே அனுப்பப்பட்டுவிட்டது.",
+        "unread": true
+      },
       "tell.trouble.failed": {
         "en": "That didn't work. Please try again in a moment. Your story is safe on this phone.",
         "to": "அது வேலை செய்யவில்லை. தயவுசெய்து சிறிது நேரம் கழித்து மீண்டும் முயற்சி செய்யுங்கள். உங்கள் கதை இந்தப் போனில் பாதுகாப்பாக உள்ளது.",
@@ -842,6 +867,11 @@
       "tell.thanks.open": {
         "en": "{name} can hear your story now.",
         "to": "{name} இப்போது உங்கள் கதையைக் கேட்கலாம்.",
+        "unread": true
+      },
+      "tell.thanks.typed": {
+        "en": "{name} can read your story now.",
+        "to": "{name} இப்போது உங்கள் கதையைப் படிக்கலாம்.",
         "unread": true
       },
       "tell.thanks.closed": {
@@ -6155,6 +6185,10 @@
       },
       "tell.aiKnown": {
         "en": "What you said about AI before counts here too.",
+        "to": null
+      },
+      "tell.asTyped": {
+        "en": "They read it just as you typed it. It isn't translated.",
         "to": null
       },
       "tell.check.checking": {

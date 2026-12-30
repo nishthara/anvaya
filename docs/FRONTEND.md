@@ -148,7 +148,7 @@ For the way in:
 - At `recovery_code`, show the code, and call `writtenDown()` once they have it. It never comes again.
 - `useJoin` takes what `useSecret` gives, as `useAnswer` does. With `me`, they only `accept()`. Somebody with an account signs in on top of the page, and then `open()` shows it anew.
 - In `useAsk`, `add()` puts somebody without an account into a circle in `addTo`, and chooses them. `people` can be empty while `addTo` isn't.
-- `useTell` is for somebody who was asked and has an account. Open it for a thread whose `teller` is the person looking, while there is no story. Ask about AI only when `mayAskAi`. The recording survives a reload. While the question is being put into their language, it looks for that by itself. Once `late` isn't null, offer `showTheirWords` below everything else, so that nothing moves. `showsAndReads` then brings the question into sight.
+- `useTell` is for somebody who was asked and has an account. Open it for a thread whose `teller` is the person looking, while there is no story. They talk or type, as in `useSide`, and a recording goes first: when both are there, say which one is sent, and offer to delete the recording (`recordAgain()`) and send the words. Say nothing of that while they still talk. Ask about AI only when `mayAskAi`, and only for a recording. While nobody has asked them, typed words are never translated, so say that. What they recorded or typed survives a reload, and `isTyped` says afterwards which one went. At `already_sent`, lead to the story. When it isn't there any more, because they deleted it, the trouble is `failed`, and what they typed goes when they press once more. While the question is being put into their language, it looks for that by itself. Once `late` isn't null, offer `showTheirWords` below everything else, so that nothing moves. `showsAndReads` then brings the question into sight.
 
 ### The steps
 
@@ -176,6 +176,8 @@ Every page has a way on, so that nobody is stuck and a test can tap its way anyw
 | `theirs.show`                                                           | Optional. The question came in their language while it was open, and a tap shows it                             |
 | `theirs.by-ai`, `theirs.original`                                       | There and at `/threads/:threadId`: that AI translated it, and what was typed                                    |
 | `answer.record`, `answer.stop`, `answer.play-back`                      | As for asking                                                                                                   |
+| `answer.words-instead`                                                  | Only when both are there. Deletes the recording, so that what they typed can go                                 |
+| `answer.say`, `answer.write`, `answer.words`, `answer.which-goes`       | Only with an account: the two ways, the field, and which one is sent when both are there                        |
 | `answer.ai-yes`, `answer.ai-no`                                         | "May Anvaya write this down and translate it?" Neither is chosen for him, and he can't send before              |
 | `answer.send`                                                           | Sending his story                                                                                               |
 | `answer.thanks`                                                         | Seen once it has arrived. Never while it is still only on his phone                                             |
@@ -760,20 +762,20 @@ The app says "delete", and the backend "close". Offer it at the end of "Look aft
 
 ### Sending once
 
-`createPost`, `sendLetter`, `createMemory`, `ask` and `startCircle` take a `sendId`, so that pressing "Send" again never sends a second one.
+`createPost`, `sendLetter`, `createMemory`, `ask`, `startCircle` and `reply` take a `sendId`, so that pressing "Send" again never sends a second one.
 
 - Make it with `crypto.randomUUID()` when somebody begins to write or record, and keep it beside the draft, also over a reload. Send the same one until an answer comes: at `offline`, `failed`, or after closing the page.
 - Any answer that works is the thing they sent, whether it was new or not. Show it as sent.
 - Keep the files that are up already, with their ids. Another `mediaId` or `audioId` is other content. Only at `invalid_request` upload them again, and that can keep the `sendId`.
-- At `already_sent`, what they sent first did arrive, and they changed something afterwards. Say "This was sent already, as it was before you changed it." Show them the first one, where they can correct it. Never make a new `sendId` by yourself.
+- At `already_sent`, what they sent first did arrive, and they changed something afterwards. Say "This was sent already, as it was before you changed it." Show them the first one, where they can correct it. Never make a new `sendId` by yourself, unless you looked and it isn't there any more. `useTell` does that, since `onlyAsStory` lets in one story at most.
 - At `not_found`, it was sent and then deleted, or the circle is gone. Don't send it again by yourself.
 - Make a new one for the next thing.
 
-`usePosting`, `useNewMemory`, `useAsk` and `useStartCircle` do this by themselves. At the trouble `already_sent`, say the sentence above and lead to the circle. For a memory, lead to Just me. For starting a circle, say that it was started with the name from before, and lead to their circles.
+`usePosting`, `useNewMemory`, `useAsk`, `useStartCircle` and `useTell` do this by themselves. At the trouble `already_sent`, say the sentence above and lead to the circle. For a memory, lead to Just me. For starting a circle, say that it was started with the name from before, and lead to their circles.
 
-- **They keep nothing over a reload**, neither the words nor the `sendId`, so nobody else who uses that phone finds them. When the page was closed before an answer came, the thing may be in the circle already. So go to the circle first when they come back, not to an empty field.
-- Two tabs are two things, because somebody pressed "Send" in both.
-- The backend forgets a `sendId` after 30 days, and then the same one makes a second thing. Whoever keeps a draft on the phone has to throw it away before that, and when they sign out.
+- **Only `useTell` keeps something over a reload**, on the phone and under the name of whoever told it. The others keep neither the words nor the `sendId`, so nobody else who uses that phone finds them. When the page was closed before an answer came, the thing may be in the circle already. So go to the circle first when they come back, not to an empty field.
+- Two tabs are two things, because somebody pressed "Send" in both. Only a story is one all the same.
+- The backend forgets a `sendId` after 30 days, and then the same one makes a second thing. So whoever keeps a draft on the phone longer looks first whether the thing is there. `useTell` does: it opens the conversation, and only offers to send while there is no story. Its draft stays until it was sent or rubbed out, also when they sign out, and no other account sees it.
 
 ### Asking, listening and replying
 
