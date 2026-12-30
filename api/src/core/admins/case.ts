@@ -2,6 +2,7 @@ import type { AdminCase, CircleId, PersonId, SafetyCategory } from '@anvaya/shar
 import { isOpenChildCase, isOvertaken, isSerious, seriousness } from '../../access/decided'
 import { isNameKind } from '../../access/names'
 import { isOneOf, isSaidByTwo } from '../../access/prints'
+import { marksIn } from '../../access/seeing-memories'
 import type { DatabasePort } from '../../integrations/ports'
 import type { Which } from '../safety'
 import { isoTime } from '../time'
@@ -40,12 +41,16 @@ export type NoCase = 'not_found' | 'not_yours_to_decide'
 export const isTheirs = (admin: string) => `(coalesce(admin_case.author_id = ${admin}, false) or exists (
   select 1 from safety_check mine where mine.thing_id = admin_case.thing_id and mine.author_id = ${admin}))`
 
-/** As SQL: the mark of every child that something was ever made for, also an answer or a side to what was asked for that child. */
+/**
+ * As SQL: the mark of every child that something was ever made for, also an answer or a side to what was asked for that
+ * child, and a memory with any of it in it.
+ */
 export const childrenOf = (id: string) => `select unnest(was_for) from post where id = ${id}
+  union ${marksIn(id)}
   union select unnest(was_for) from letter where id = ${id}
   union select unnest(asked.was_for) from turn asked join thread on thread.id = asked.thread_id
-         where gathering_id in (select gathering_id from thread
-                                 where id = ${id} or id = (select thread_id from turn where id = ${id}))`
+         join thread near on near.gathering_id = thread.gathering_id or near.told_under = thread.id
+         where near.id = ${id} or near.id = (select thread_id from turn where id = ${id})`
 
 /** As SQL: whoever is a parent of one of them, or ever was. */
 export const parentsOf = (children: string) => `select person_id from was_parent where child_mark in (${children})`
