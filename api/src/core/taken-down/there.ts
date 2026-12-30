@@ -3,7 +3,7 @@ import { holdAlone } from '../../access/in-line'
 import { noteWhenItOpens } from '../../access/opened'
 import { whileWatched } from '../../access/sight'
 import { isReplyFor, placesOfPost } from '../../access/seeing-replies'
-import { FILES, isSameAs, MAKER } from '../../access/taken-down'
+import { AS_BIG_AS, FILES, isSameAs, MAKER } from '../../access/taken-down'
 import type { DatabasePort } from '../../integrations/ports'
 import { childrenOf, parentsOf } from '../admins'
 import { deleteNobodys } from '../letters'
@@ -20,7 +20,7 @@ const AT = {
   letter: 'letter other join letter at on at.id = other.id and at.to_everyone',
 }
 
-const ITS_FILES = `select media.path, media.print from media where media.id in (
+const ITS_FILES = `select media.path, media.print, ${AS_BIG_AS} as size from media where media.id in (
   select media_id from post_media where post_id = $2 union select media_id from memory_thing where memory_id = $2)`
 
 /** Something of this was shared with yet another circle before the circles were held. Nothing has changed yet. */
@@ -81,9 +81,9 @@ async function sameThings(tx: DatabasePort, circleId: CircleId, what: What): Pro
      where at.circle_id = $1 and other.id <> $2
        and other.${MAKER[kind]} = (select ${MAKER[what.kind]} from ${what.kind} where id = $2)
        and case when exists (${ITS_FILES}) then exists (
-             select 1 from (select media.path, media.print from media
+             select 1 from (select media.path, media.print, ${AS_BIG_AS} as size from media
                              where media.id in (select media_id from ${FILES[kind]} where ${kind}_id = other.id)) its
-               join (${ITS_FILES}) same on same.path = its.path or same.print = its.print)
+               join (${ITS_FILES}) same on same.path = its.path or same.print = its.print or same.size = its.size)
            else exists (select 1 from safety_check said join safety_check mine on mine.content = said.content
                          where said.${kind}_id = other.id and mine.${what.kind}_id = $2 and mine.content <> '')
                     and ${stoodUnder(kind, 'other.id')} is not distinct from ${stoodUnder(what.kind, '$2')} end`

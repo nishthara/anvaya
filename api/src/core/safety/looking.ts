@@ -48,7 +48,7 @@ export class NotCleanedYet extends Error {
 }
 
 const FINE: Verdict = { verdict: 'fine', about: null, help: false, sure: 0, intimate: 0 }
-/** A bigger file is known by its place, because reading all of it would take a Worker's whole memory. */
+/** A bigger file is known by its place, because reading all of it would take a Worker's whole memory. As in 0334. */
 const READ_UP_TO_BYTES = 12_000_000
 /** The same file can be sent as either. */
 const SAME_AS: Partial<Record<SharedFile['kind'], string>> = { page: 'picture', voice_sample: 'voice' }
