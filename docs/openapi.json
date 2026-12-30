@@ -7912,6 +7912,9 @@
                   "draftId": {
                     "$ref": "#/components/schemas/LetterDraftId"
                   },
+                  "textFrom": {
+                    "$ref": "#/components/schemas/TextFrom"
+                  },
                   "forChildId": {
                     "$ref": "#/components/schemas/ChildId"
                   },
@@ -16505,6 +16508,9 @@
                   },
                   "draftId": {
                     "$ref": "#/components/schemas/LetterDraftId"
+                  },
+                  "textFrom": {
+                    "$ref": "#/components/schemas/TextFrom"
                   },
                   "forChildId": {
                     "$ref": "#/components/schemas/ChildId"
