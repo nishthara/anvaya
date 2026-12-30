@@ -64,6 +64,10 @@ describe('31 replies that somebody takes out or reports', () => {
     expect(await readsUnder(arjun, circle, to)).toEqual(['Lovely', 'And big'])
     expect(await lines()).toEqual([undefined, undefined])
     expect(await others()).toEqual([['Lovely'], ['Lovely'], true, 1])
+    // Nor does a post that is taken out take a reply with it, or refuse one.
+    must(await takeDown(meera.call, circle, { kind: 'post', id: own }))
+    await replies(world, appa, circle, sea, 'Lovely')
+    expect((await others()).slice(0, 3)).toEqual([['Lovely'], ['Lovely', 'Lovely'], false])
   })
 
   it('31.13 the admins’ yes brings one back that was taken out, and an admin in the circle can decide about a report, but no parent of the child above', async () => {

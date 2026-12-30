@@ -680,7 +680,7 @@ Arjun shares a photo of the garden with the family. Paati says under it, in her 
 - **31.5** It can't be changed, shared, or put into a memory or Just me, and nobody replies to a reply. It stands in no list of its writer's, only under what it answers. Whoever wrote it can delete it.
 - **31.6** Under something for a child it opens after ten minutes, as what is shared for a child does. Until then nobody else hears of it, and whoever sent it can delete it.
 - **31.7** Whoever blocked somebody doesn't see their replies, and nobody is told.
-- **31.8** Whoever runs the circle can take a reply out, and let it back. It then stands where it stood. Meanwhile the same words can't be sent again under the same thing, and whoever tries reads why. The same words under anything else stay. The same recording is out of sight wherever it stands in that circle, and whoever sent it reads that. Letting one back never deletes anything.
+- **31.8** Whoever runs the circle can take a reply out, and let it back. It then stands where it stood. Meanwhile the same words can't be sent again under the same thing, and whoever tries reads why. The same words under anything else stay, and so do a post and a reply that say the same. The same recording is out of sight wherever it stands in that circle, and whoever sent it reads that. Letting one back never deletes anything.
 - **31.9** Whoever has left the circle finds nothing there. What they said stays, and they can still delete it.
 - **31.10** When what it stands under is deleted, or the account of whoever shared that is closed, or the circle has gone for good, the replies go with it, and their recordings.
 - **31.11** Sent twice, it is one reply. Only words and recordings can be sent for now, no pictures and no films.
