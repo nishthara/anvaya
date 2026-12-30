@@ -65,6 +65,15 @@ describe('what somebody says about themselves', () => {
     flow.close()
   })
 
+  it('opens also when the phone never says whether something waits', async () => {
+    const backend = scripted({ seeProfile: yes(ME), seeConsents: list([]) })
+    const flow = createProfile(backend.call, () => new Promise(() => undefined))
+    void flow.open()
+    await vi.advanceTimersByTimeAsync(3000)
+    expect(flow.now()).toMatchObject({ show: 'profile', hasUnsent: false })
+    flow.close()
+  })
+
   it('says no more about an answer that went when they pressed "sign out"', async () => {
     const backend = scripted({ seeProfile: yes(ME), seeConsents: list([]), signOut: no('offline') })
     const flow = createProfile(backend.call, () => Promise.resolve(true))

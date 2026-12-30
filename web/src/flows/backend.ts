@@ -4,6 +4,7 @@ import { createTruePage } from '../changes/true-page'
 import { forgetOnPhone } from '../recording/phone-drafts'
 import { createChildsPhone } from './childs-phone'
 import { createKeptTyping } from './kept-typing'
+import { createOpenTabs } from './open-tabs'
 import { createOverheard } from './overheard'
 import { allUnsentOf } from './tell-kept'
 import { createUnsent } from './unsent'
@@ -24,7 +25,10 @@ export const childsPhone = createChildsPhone({
     localStorage.removeItem(name)
   },
 })
-const unsent = createUnsent({ who: whoIsHere.who, forget: (whose) => forgetOnPhone(allUnsentOf(whose)) })
+const unsent = createUnsent({
+  ...{ here: whoIsHere, overheard, tabs: createOpenTabs() },
+  forget: (whose) => forgetOnPhone(allUnsentOf(whose)),
+})
 export const plainBackend: Call = createClient({ baseUrl: BASE_URL })
 /** For every flow. The language of the screens hears in it who is here. */
 export const backend = (secrets: Pick<ClientOptions, 'linkToken' | 'invitationToken'> = {}): Call =>
