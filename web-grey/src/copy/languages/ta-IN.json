@@ -8224,7 +8224,7 @@
         "to": null
       },
       "admin.did.opened_again": {
-        "en": "It is open again.",
+        "en": "This case no longer keeps it closed.",
         "to": null
       },
       "admin.did.took_order": {

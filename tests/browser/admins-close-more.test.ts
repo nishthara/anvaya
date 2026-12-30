@@ -22,6 +22,7 @@ const MAY_LOSE_A_CASE = `(() => {
       : asks(at, how)
 })()`
 const chooses = (reason: string) => `document.querySelector('[data-step="admin.reason"][value="${reason}"]').click()`
+const OLDEST_CASE = `[...document.querySelectorAll('[data-step="admin.case"]')].at(-1).click()`
 
 it('an admin closes an account and a circle, opens them again, and takes an order', async () => {
   const { origin, arjun, other, told } = played()
@@ -113,6 +114,23 @@ it('an admin closes an account and a circle, opens them again, and takes an orde
   await other.taps('admin.order-yes')
   await other.sees('admin.done')
   expect(await other.tab.run(ALL)).toContain('It is closed for everybody now')
+
+  // Two cases close the same account, and one of them lets go of it. It stays closed.
+  await other.taps('admin.close-account')
+  await other.taps('admin.close-yes')
+  await other.sees('admin.account-closed')
+  await other.taps('admin.back')
+  await other.sees('admin.case')
+  await other.tab.run(OLDEST_CASE)
+  await other.taps('admin.close-account')
+  await other.taps('admin.close-yes')
+  await other.taps('admin.open-again')
+  await other.sees('admin.close-account')
+  expect(await other.says('admin.done')).toBe('This case no longer keeps it closed.')
+  await arjun.open(`${origin}/`)
+  await arjun.sees('sign-in.email')
+  await told('Kamala', 'reads that this case no longer keeps it closed')
+  await fitsLargeLetters(other)
 
   await other.taps('admin.back')
   await other.taps('admin.records')

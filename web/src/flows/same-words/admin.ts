@@ -91,7 +91,8 @@ export const admin = byPeople({
     closed_for_all: 'It is closed for everybody now.',
     shut: 'It is closed for now.',
     asked_for_good: 'You asked for it to be closed for good.',
-    opened_again: 'It is open again.',
+    /** Something else may still keep it closed, and nobody is told that here. */
+    opened_again: 'This case no longer keeps it closed.',
     took_order: 'It is closed for everybody now.',
     ...CHILD,
   },
