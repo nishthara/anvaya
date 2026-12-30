@@ -9,7 +9,7 @@ import type { DatabasePort } from '../../integrations/ports'
 import { contentOf, holdCheck } from '../safety'
 import { isoTime } from '../time'
 import type { Trash } from '../trash'
-import { takeDownOnce, takeOutOnce } from './taking'
+import { onceRecognised, takeDownOnce, takeOutOnce } from './taking'
 import type { Taking } from './taking'
 import { forgetHidden, unlessMoved } from './there'
 import type { What } from './there'
@@ -19,6 +19,8 @@ export interface TakenDownNeeds {
   linkSecret: string
   trash: Pick<Trash, 'add'>
   counting: Pick<Counting, 'within'>
+  /** What goes out is known again wherever it comes back. */
+  recognise: (what: What) => Promise<void>
   /** The two admins hear that something waits. */
   noteWaiting: (tx: DatabasePort, takenDownId: string) => Promise<void>
   wake: () => void
@@ -33,6 +35,8 @@ const IS_UNHEARD_OF = `case when exists (select 1 from post where id = down.thin
                 where post.id = down.thing_id and post.reply_in is not null and (post.reply_opens_at > now() or said.id is null))
   else cardinality(down.paths) = 0 and cardinality(down.prints) > 0 end`
 
+type GoesOnce<T> = (tx: DatabasePort, linkSecret: string, taking: Taking & { isTried: boolean }) => Promise<T>
+
 /** So that nobody clears a circle. */
 const TAKEN_A_DAY = 5
 /** As many as somebody can dispute. */
@@ -43,20 +47,19 @@ const ASKED_A_DAY = 10
  * case, no copy. Its author can't tell the two apart, or they'd learn that there is a child.
  * Owns: taken_down.
  */
-export function createTakenDown({ db, linkSecret, trash, counting, noteWaiting, wake }: TakenDownNeeds) {
+export function createTakenDown({ db, linkSecret, trash, counting, recognise, noteWaiting, wake }: TakenDownNeeds) {
   return {
     async takeDown(taking: Taking): Promise<'taken' | 'not_found' | 'too_many_tries'> {
       const outcome = await counting.within(
         [{ kind: 'take_down', of: taking.by, most: TAKEN_A_DAY }],
-        () => unlessMoved(db, (tx) => takeDownOnce(tx, linkSecret, taking)),
+        () => goesOut(taking, takeDownOnce),
         (done) => done === 'taken',
       )
       return outcome === 'again' ? 'taken' : outcome
     },
 
     /** For a core member, as often as they need to. */
-    takeOut: (taking: Taking): Promise<'taken' | 'not_found'> =>
-      unlessMoved(db, (tx) => takeOutOnce(tx, linkSecret, taking)),
+    takeOut: (taking: Taking): Promise<'taken' | 'not_found'> => goesOut(taking, takeOutOnce),
 
     /** The last one first, for the circles that they are still in, or still run when they took it out for that. */
     of: (by: PersonId): Promise<TakenDown[]> =>
@@ -124,6 +127,13 @@ export function createTakenDown({ db, linkSecret, trash, counting, noteWaiting, 
       wake()
       return outcome === 'nothing_new' ? 'asked' : outcome
     },
+  }
+
+  function goesOut<T>(taking: Taking, once: GoesOnce<T>): Promise<T> {
+    return onceRecognised(
+      () => recognise(taking.what),
+      (isTried) => unlessMoved(db, (tx) => once(tx, linkSecret, { ...taking, isTried })),
+    )
   }
 
   async function askOnce(tx: DatabasePort, author: PersonId, id: string) {

@@ -1,0 +1,151 @@
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
+import { membersOf, updateProfile } from '../support/circles'
+import type { Someone } from '../support/circles'
+import { sendLetter } from '../support/letters'
+import { seeMedia, sends } from '../support/media'
+import { createMemory, put } from '../support/memories'
+import { NO_CITY } from '../support/named-family'
+import type { TwoCircles } from '../support/parents'
+import { appaTellsAStory, must } from '../support/people'
+import { sendReply, speaks, under } from '../support/replies'
+import { badPicture, decide, dispute, DOUBTFUL, onlyCase, twoAdmins } from '../support/safety'
+import { childAtHome, takeDown } from '../support/taken-down'
+import { joins, sharePost, writes } from '../support/timelines'
+import { createWorld } from '../support/world'
+
+/** A file is recognised first, wherever it is. SPEC 30.16 and 31.8 go by that. */
+vi.setConfig({ testTimeout: 90_000, hookTimeout: 60_000 })
+
+/** Meera's child is there. Raman sends something, and Arjun is somebody else who would see it. */
+let family: TwoCircles
+let admin: Someone
+beforeEach(async () => {
+  family = await childAtHome()
+  admin = (await twoAdmins(family.world)).first
+})
+afterEach(() => {
+  expect(family.world.problems).toEqual([])
+})
+
+const settles = async () => {
+  await family.world.settle()
+  await family.world.tick()
+  await family.world.settle()
+}
+const photo = () => sends(family.world, family.appa.call, badPicture('the river'), { contentType: 'image/jpeg' })
+const recording = () => speaks(family.world, family.appa)
+const garden = async () => under('post', await writes(family.arjun.call, 'The garden', [family.circle]))
+const replies = async (mediaId: string, text: string) => {
+  const { id } = must(await sendReply(family.appa.call, family.circle, await garden(), { text, recordingId: mediaId }))
+  return { kind: 'post', id } as const
+}
+
+interface Way {
+  file: () => Promise<string>
+  /** With a file that is already there. */
+  shares: (mediaId: string, text: string) => Promise<Parameters<typeof dispute>[1]>
+}
+const WAYS: Record<string, Way> = {
+  'a post': {
+    file: photo,
+    shares: async (mediaId, text) => ({
+      kind: 'post',
+      id: await writes(family.appa.call, text, [family.circle], { mediaIds: [mediaId] }),
+    }),
+  },
+  'a letter to everyone': {
+    file: photo,
+    shares: async (mediaId, text) => {
+      const { call } = family.appa
+      const { id } = must(await sendLetter(call, family.circle, { to: 'everyone', text, mediaIds: [mediaId] }))
+      return { kind: 'letter', id }
+    },
+  },
+  'a memory': {
+    file: photo,
+    shares: async (mediaId, title) => {
+      const memory = { title, things: [put('media', mediaId)], circleIds: [family.circle.id] }
+      return { kind: 'memory', id: must(await createMemory(family.appa.call, memory)).id }
+    },
+  },
+  'the picture beside a name': {
+    file: photo,
+    shares: async (pictureId, name) => {
+      must(await updateProfile(family.appa.call, { ...NO_CITY, name, pictureId }))
+      return { kind: 'person', id: family.appa.id }
+    },
+  },
+  'a reply with a recording': {
+    file: recording,
+    shares: replies,
+  },
+}
+
+const opens = async (mediaId: string) => (await seeMedia(family.arjun.call, mediaId)).ok
+const hasFace = async () =>
+  (await membersOf(family.arjun.call, family.circle)).some(({ id, pictureId }) => id === family.appa.id && pictureId)
+const isSeen = async (mediaId: string) => (await opens(mediaId)) || (await hasFace())
+
+const isRecognised = async (mediaId: string) => {
+  const { rows } = await family.world.db.query('select 1 from media where id = $1 and print is not null', [mediaId])
+  return rows.length > 0
+}
+
+describe.each(Object.entries(WAYS))('%s', (_kind, way) => {
+  it.each(['Look', `Look ${DOUBTFUL}`])('has its file recognised, with the words %s', async (words) => {
+    const mediaId = await way.file()
+    expect(await isRecognised(mediaId)).toBe(false)
+    await way.shares(mediaId, words)
+    await settles()
+    expect(await isRecognised(mediaId)).toBe(true)
+  })
+
+  it.each([true, false])('opens with a yes once its file is recognised, readable at once: %s', async (isReadable) => {
+    const { world, appa } = family
+    const mediaId = await way.file()
+    const what = await way.shares(mediaId, `Look ${DOUBTFUL}`)
+    await settles()
+    must(await dispute(appa.call, what))
+    await settles()
+    const { rows } = await world.db.query<{ path: string }>(
+      'update media set print = null where id = $1 returning path',
+      [mediaId],
+    )
+    const path = rows[0]?.path ?? ''
+    if (!isReadable) world.files.unreadable.add(path)
+    world.safety.asked = []
+    must(await decide(admin.call, (await onlyCase(admin.call)).id, 'open'))
+    expect([await isSeen(mediaId), await isRecognised(mediaId)]).toEqual([isReadable, isReadable])
+    await settles()
+    expect(await isSeen(mediaId)).toBe(isReadable)
+    world.files.unreadable.delete(path)
+    await world.db.query('update safety_check set next_try_at = now()')
+    await settles()
+    expect([await isSeen(mediaId), await isRecognised(mediaId)]).toEqual([true, true])
+    expect(world.safety.asked).toEqual([])
+  })
+})
+
+it('a post has its file recognised before it is shared with one more circle, and before it is taken out', async () => {
+  const { world, meera, appa, circle, cousins } = family
+  await joins(world, cousins, appa)
+  const mediaId = await photo()
+  const id = await writes(appa.call, 'The river', [circle], { mediaIds: [mediaId] })
+  await settles()
+  const forgets = () => world.db.query('update media set print = null where id = $1', [mediaId])
+  await forgets()
+  must(await sharePost(appa.call, id, cousins))
+  expect(await isRecognised(mediaId)).toBe(true)
+  await forgets()
+  must(await takeDown(meera.call, circle, { kind: 'post', id }))
+  expect(await isRecognised(mediaId)).toBe(true)
+})
+
+it('a recording that AI writes down is recognised like any other', async () => {
+  const world = await createWorld()
+  await appaTellsAStory(world, false)
+  await world.settle()
+  expect(world.ai.calls).toContain('transcribe')
+  const { rows } = await world.db.query('select status, print is not null as "isRecognised" from media')
+  expect(rows).toEqual([{ status: 'ready', isRecognised: true }])
+})

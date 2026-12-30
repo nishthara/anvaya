@@ -6,10 +6,11 @@ import type { TellAdmins } from '../admins'
 import { keepForThePolice } from './child-case'
 import { isLetThrough, staysClosed, tellOfReports } from './closing'
 import { PENDING } from './due'
+import { NotCleanedYet } from './looking'
 import { closeName } from './opening'
 import type { Opening } from './opening'
 import type { Verdict } from './rules'
-import { holdThing } from './things'
+import { areRecognised, holdThing } from './things'
 import type { Thing } from './things'
 import { watched } from './watched'
 
@@ -40,9 +41,11 @@ export interface ConcludingNeeds {
 export function createConclude({ db, now, tellAdmins, wake, forgetWritten }: ConcludingNeeds, open: Opening) {
   /** A look is no reason to open what somebody reported. */
   async function statusOf(tx: DatabasePort, thing: Thing, { content }: Check, seen: Verdict, isLet: boolean) {
-    if (!isLet && seen.verdict !== 'fine') return seen.verdict
+    const isKnown = await areRecognised(tx, thing.files)
+    if (!(isLet && isKnown) && seen.verdict !== 'fine') return seen.verdict
     const closed = await closedForAdmins(tx, thing.id)
     if (closed) return closed
+    if (!isKnown) throw new NotCleanedYet()
     return (await staysClosed(tx, thing, content, seen.intimate)) ? 'reported' : 'fine'
   }
 

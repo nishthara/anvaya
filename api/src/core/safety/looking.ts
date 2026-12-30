@@ -94,6 +94,16 @@ export function createLooking(needs: LookingNeeds) {
     return print
   }
 
+  /** Reads each that is ready, which costs nothing. What can't be read now has none yet. */
+  async function recognise(files: SharedFile[]): Promise<Map<string, string>> {
+    const prints = new Map<string, string>()
+    for (const file of files.filter(({ id, status }) => id !== null && status === 'ready')) {
+      const print = await printOf(file).catch(() => null)
+      if (print !== null) prints.set(file.path, print)
+    }
+    return prints
+  }
+
   /**
    * What we counted ourselves is what a voice costs, whatever the service says. Nobody knows how long a film lasts
    * before it was heard. So all that is left of the day is set aside for it, up to the longest, and the rest comes back.
@@ -131,9 +141,14 @@ export function createLooking(needs: LookingNeeds) {
    * What is known of it already comes first, whatever an earlier look said. What only others
    * reported makes no child case: whoever shares a copy of that may know nothing of it.
    */
-  async function lookAtFile(payer: string | null, file: SharedFile, thing: Which & { author: PersonId | null }) {
+  async function lookAtFile(
+    payer: string | null,
+    file: SharedFile,
+    thing: Which & { author: PersonId | null },
+    prints: Map<string, string>,
+  ) {
     if (file.status !== 'ready') return lookInto(payer, file, '')
-    const print = await printOf(file)
+    const print = prints.get(file.path) ?? (await printOf(file))
     const known = await closed.find(print)
     if (known?.isClosed) return known.isFound ? noteFound(file, thing.id, FOUND_BEFORE) : CANT_BE_OPENED
     if (!known) return noteFound(file, thing.id, await lookInto(payer, file, print))
@@ -185,16 +200,17 @@ export function createLooking(needs: LookingNeeds) {
   }
 
   /** With a yes to AI, a story is written down once: for this, and for all that is made of it. */
-  async function lookAtTurn(payer: string | null, turn: Thing): Promise<Verdict> {
+  async function lookAtTurn(payer: string | null, turn: Thing, prints: Map<string, string>): Promise<Verdict> {
     const { id, files } = turn
     const written = files.length > 0 ? await needs.writtenDown(id) : null
     if (written?.text === null) throw new NotWrittenYet()
     if (written?.text?.trim()) return lookAtWords(payer, written.text)
-    return untilNotFine(files.map((file) => () => lookAtFile(payer, file, turn)))
+    return untilNotFine(files.map((file) => () => lookAtFile(payer, file, turn, prints)))
   }
 
   return {
     lengths,
+    recognise,
     /** Null when there is no such file any more. */
     async printAt(path: string): Promise<string | null> {
       const file = await fileAt(db, path)
@@ -219,11 +235,12 @@ export function createLooking(needs: LookingNeeds) {
       if (lengths.isLongStory(thing)) throw new TooLongToShare()
       const { kind, author, payer, words, files: shared } = thing
       const pays = payer ?? author
+      const prints = await recognise(shared)
       return untilNotFine([
         ...words.map((text) => () => lookAtWords(pays, text)),
         ...(kind === 'turn'
-          ? [() => lookAtTurn(pays, thing)]
-          : shared.map((file) => () => lookAtFile(pays, file, thing))),
+          ? [() => lookAtTurn(pays, thing, prints)]
+          : shared.map((file) => () => lookAtFile(pays, file, thing, prints))),
       ])
     },
   }
