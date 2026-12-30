@@ -4,11 +4,12 @@ import { readLetters } from '../letters'
 import { readMemories } from '../memories'
 import { readPosts } from '../posts'
 import { readGatherings } from '../stories'
-import { readEntries } from './entries'
+import { readEntries, WITH_REPLIES } from './entries'
 import type { Days, EntryRow, Place, Shown } from './entries'
 import { addToJustMe, takeOutOfJustMe } from './just-me'
 import { markSeen } from './new'
 import { createPlaces } from './places'
+import { whoReplied } from './replied'
 
 /** Which entries, in which order, and up to when a letter must have landed. */
 interface Asked {
@@ -43,13 +44,14 @@ export function createTimelines(db: DatabasePort, now: () => Date) {
     return { rows, upTo, next: last ? await places.write(timeline, [...last.place, upTo]) : null }
   }
 
-  async function open(rows: EntryRow[], viewer: PersonId, at: Date, upTo?: string): Promise<Entry[]> {
+  async function open(rows: EntryRow[], { viewer, circleId, now: at, show }: Asked, upTo?: string) {
     const idsOf = (kind: EntryRow['kind']) => rows.filter((row) => row.kind === kind).map(({ id }) => id)
-    const [posts, letters, memories, gatherings] = await Promise.all([
+    const [posts, letters, memories, gatherings, replied] = await Promise.all([
       readPosts(db, viewer, idsOf('post')).then(byId),
       readLetters(db, viewer, idsOf('letter'), at).then(byId),
       readMemories(db, viewer, idsOf('memory')).then(byId),
       readGatherings(db, viewer, idsOf('gathering'), upTo ?? null),
+      whoReplied(db, { viewer, circleId }, WITH_REPLIES.includes(show) ? rows : []),
     ])
     return rows.flatMap(({ place: _place, kind, ...row }): Entry[] => {
       const gathering = gatherings.get(row.id)
@@ -59,7 +61,8 @@ export function createTimelines(db: DatabasePort, now: () => Date) {
       if (gathering) return [{ ...row, ...gathering, post, letter, memory }]
       // Taken back or deleted while we were looking.
       const isGone = kind === 'gathering' || !(post ?? letter ?? memory)
-      return isGone ? [] : [{ ...row, kind, post, letter, memory, turn: null }]
+      if (isGone) return []
+      return [{ ...row, ...replied.get(row.id), kind, post, letter, memory, turn: null }]
     })
   }
 
@@ -75,7 +78,7 @@ export function createTimelines(db: DatabasePort, now: () => Date) {
     const page = await readPage(asked, paging)
     // In Just me a conversation stands where it was added, which says nothing about what has come since.
     const upTo = show === 'just_me' ? undefined : page?.upTo
-    return page && { items: await open(page.rows, viewer, asked.now, upTo), next: page.next }
+    return page && { items: await open(page.rows, asked, upTo), next: page.next }
   }
 
   async function memoriesIn(...asked: Parameters<typeof listed>): Promise<Output<'seeMemories'> | null> {

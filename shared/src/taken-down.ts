@@ -10,6 +10,8 @@ export type CanBeTakenDown = z.infer<typeof CanBeTakenDown>
 export const TakenDown = z.object({
   id: TakenDownId,
   kind: CanBeTakenDown.shape.kind,
+  /** A reply to a post or a memory. Its kind is `post`, and it stands there again by itself after a yes. */
+  isReply: z.boolean(),
   circleId: CircleId,
   author: Named,
   takenAt: Timestamp,

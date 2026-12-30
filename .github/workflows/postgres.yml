@@ -37,8 +37,11 @@ jobs:
           cache: npm
       - run: npm ci --ignore-scripts
       # It is thrown away afterwards, so nothing has to reach the disk. A busy disk can hold a test up for many seconds.
-      - name: Postgres doesn't wait for the disk
-        run: docker exec "$SERVER" psql -U postgres -c 'alter system set fsync = off' -c 'select pg_reload_conf()'
+      # It looks at its tables only when a test asks for it, so that every run chooses the same way through them.
+      - name: Postgres doesn't wait for the disk, and does nothing by itself
+        run: >-
+          docker exec "$SERVER" psql -U postgres -c 'alter system set fsync = off'
+          -c 'alter system set autovacuum = off' -c 'select pg_reload_conf()'
         env:
           SERVER: ${{ job.services.postgres.id }}
       - run: npm run test:postgres -- --shard=${{ matrix.shard }}/5

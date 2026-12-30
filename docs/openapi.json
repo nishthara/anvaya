@@ -13302,6 +13302,274 @@
         }
       }
     },
+    "/v1/circles/{circleId}/replies": {
+      "post": {
+        "operationId": "sendReply",
+        "summary": "Reply to a post or a memory, with words, a recording or both. Only this circle sees it",
+        "tags": [
+          "Timelines"
+        ],
+        "security": [
+          {
+            "session": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "circleId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "$ref": "#/components/schemas/CircleId"
+            }
+          },
+          {
+            "$ref": "#/components/parameters/person"
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "to": {
+                    "$ref": "#/components/schemas/HasReplies"
+                  },
+                  "text": {
+                    "anyOf": [
+                      {
+                        "type": "string",
+                        "maxLength": 5000
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ]
+                  },
+                  "recordingId": {
+                    "anyOf": [
+                      {
+                        "$ref": "#/components/schemas/MediaId"
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ]
+                  },
+                  "sendId": {
+                    "$ref": "#/components/schemas/SendId"
+                  }
+                },
+                "required": [
+                  "to",
+                  "text",
+                  "recordingId"
+                ]
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Here it is.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Reply"
+                }
+              }
+            }
+          },
+          "201": {
+            "description": "Made.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Reply"
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/BadRequest"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          },
+          "404": {
+            "$ref": "#/components/responses/NotFound"
+          },
+          "405": {
+            "$ref": "#/components/responses/MethodNotAllowed"
+          },
+          "409": {
+            "$ref": "#/components/responses/Conflict"
+          },
+          "410": {
+            "$ref": "#/components/responses/Gone"
+          },
+          "413": {
+            "$ref": "#/components/responses/ContentTooLarge"
+          },
+          "415": {
+            "$ref": "#/components/responses/UnsupportedMediaType"
+          },
+          "429": {
+            "$ref": "#/components/responses/TooManyRequests"
+          },
+          "500": {
+            "$ref": "#/components/responses/InternalServerError"
+          },
+          "501": {
+            "$ref": "#/components/responses/NotImplemented"
+          },
+          "503": {
+            "$ref": "#/components/responses/ServiceUnavailable"
+          }
+        }
+      }
+    },
+    "/v1/circles/{circleId}/replies/{kind}/{id}": {
+      "get": {
+        "operationId": "seeReplies",
+        "summary": "See the replies to a post or a memory in one circle",
+        "tags": [
+          "Timelines"
+        ],
+        "security": [
+          {
+            "session": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "circleId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "$ref": "#/components/schemas/CircleId"
+            }
+          },
+          {
+            "name": "kind",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "enum": [
+                "post",
+                "memory"
+              ]
+            }
+          },
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+            }
+          },
+          {
+            "name": "before",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 500
+            }
+          },
+          {
+            "name": "limit",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "default": 20,
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 50
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Here it is.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "items": {
+                      "type": "array",
+                      "items": {
+                        "$ref": "#/components/schemas/Reply"
+                      }
+                    },
+                    "next": {
+                      "type": [
+                        "string",
+                        "null"
+                      ]
+                    }
+                  },
+                  "required": [
+                    "items",
+                    "next"
+                  ]
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/BadRequest"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          },
+          "404": {
+            "$ref": "#/components/responses/NotFound"
+          },
+          "405": {
+            "$ref": "#/components/responses/MethodNotAllowed"
+          },
+          "409": {
+            "$ref": "#/components/responses/Conflict"
+          },
+          "410": {
+            "$ref": "#/components/responses/Gone"
+          },
+          "413": {
+            "$ref": "#/components/responses/ContentTooLarge"
+          },
+          "415": {
+            "$ref": "#/components/responses/UnsupportedMediaType"
+          },
+          "429": {
+            "$ref": "#/components/responses/TooManyRequests"
+          },
+          "500": {
+            "$ref": "#/components/responses/InternalServerError"
+          },
+          "501": {
+            "$ref": "#/components/responses/NotImplemented"
+          },
+          "503": {
+            "$ref": "#/components/responses/ServiceUnavailable"
+          }
+        }
+      }
+    },
     "/v1/me/agreement": {
       "get": {
         "operationId": "seeAgreement",
@@ -18838,6 +19106,20 @@
           "othersCanSee": {
             "type": "boolean"
           },
+          "replyTo": {
+            "anyOf": [
+              {
+                "type": "string",
+                "enum": [
+                  "post",
+                  "memory"
+                ]
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
           "part": {
             "anyOf": [
               {
@@ -19955,6 +20237,25 @@
           },
           "gathering": {
             "$ref": "#/components/schemas/GatheringCard"
+          },
+          "lastReply": {
+            "type": "object",
+            "properties": {
+              "from": {
+                "$ref": "#/components/schemas/Named"
+              },
+              "circleId": {
+                "$ref": "#/components/schemas/CircleId"
+              },
+              "isThingNew": {
+                "type": "boolean"
+              }
+            },
+            "required": [
+              "from",
+              "circleId",
+              "isThingNew"
+            ]
           }
         },
         "required": [
@@ -20213,6 +20514,27 @@
         },
         "required": [
           "year"
+        ]
+      },
+      "HasReplies": {
+        "type": "object",
+        "properties": {
+          "kind": {
+            "type": "string",
+            "enum": [
+              "post",
+              "memory"
+            ]
+          },
+          "id": {
+            "type": "string",
+            "format": "uuid",
+            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+          }
+        },
+        "required": [
+          "kind",
+          "id"
         ]
       },
       "HelperConversationId": {
@@ -22148,6 +22470,55 @@
         "format": "uuid",
         "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
       },
+      "Reply": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "$ref": "#/components/schemas/PostId"
+          },
+          "circleId": {
+            "$ref": "#/components/schemas/CircleId"
+          },
+          "author": {
+            "$ref": "#/components/schemas/Named"
+          },
+          "text": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "media": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/Media"
+            }
+          },
+          "at": {
+            "$ref": "#/components/schemas/Timestamp"
+          },
+          "opensAt": {
+            "$ref": "#/components/schemas/Timestamp"
+          },
+          "takenDown": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/DownHere"
+            }
+          },
+          "check": {
+            "$ref": "#/components/schemas/Check"
+          }
+        },
+        "required": [
+          "id",
+          "circleId",
+          "author",
+          "text",
+          "media",
+          "at"
+        ]
+      },
       "Report": {
         "type": "object",
         "properties": {
@@ -22451,6 +22822,9 @@
               "memory"
             ]
           },
+          "isReply": {
+            "type": "boolean"
+          },
           "circleId": {
             "$ref": "#/components/schemas/CircleId"
           },
@@ -22470,6 +22844,7 @@
         "required": [
           "id",
           "kind",
+          "isReply",
           "circleId",
           "author",
           "takenAt",

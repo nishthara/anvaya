@@ -25,6 +25,7 @@ import {
   takeBackAsking,
 } from '../../support/parents'
 import { askFor, takeVoiceBack } from '../../support/readings'
+import { sendReply, under } from '../../support/replies'
 import { childs, inviteAs, members, removeMyTag, setMyTag, takeOutTag } from '../../support/tags'
 import { takeDown } from '../../support/taken-down'
 import { changePost, createPost, deletePost, sharePost, unsharePost } from '../../support/timelines'
@@ -188,6 +189,10 @@ export const WRITES: Record<string, Write> = {
   createPost: ({ ravi, circle }) => createPost(ravi.call, { text: 'Hello', circleIds: [circle.id] }),
   sharePost: ({ ravi, circle, myPostId }) => sharePost(ravi.call, myPostId, circle),
   changePost: ({ ravi, postId }) => changePost(ravi.call, postId, { text: 'Changed' }),
+  replyToPost: ({ ravi, circle, meerasPostId }) =>
+    sendReply(ravi.call, circle, under('post', meerasPostId), { text: 'Lovely' }),
+  replyToMemory: ({ meera, circle, memoryId }) =>
+    sendReply(meera.call, circle, under('memory', memoryId), { text: 'Lovely' }),
   sendLetter: ({ ravi, meera, circle }) => writeTo(ravi.call, circle, meera, 'Hello'),
   createMemory: ({ ravi, circle, myPostId }) =>
     createMemory(ravi.call, { title: 'New', circleIds: [circle.id], things: [put('post', myPostId)] }),

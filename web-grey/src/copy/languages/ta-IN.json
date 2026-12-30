@@ -2939,8 +2939,8 @@
         "unread": true
       },
       "mine.sure.delete": {
-        "en": "It goes from every circle, for good.",
-        "to": "இது எல்லா வட்டங்களிலிருந்தும் நிரந்தரமாக நீக்கப்படும்.",
+        "en": "It goes from every circle, for good. What others said under it goes too.",
+        "to": "இது எல்லா வட்டங்களிலிருந்தும் நிரந்தரமாக நீக்கப்படும். இதன் கீழ் மற்றவர்கள் சொன்னவையும் நீக்கப்படும்.",
         "unread": true
       },
       "mine.sure.takeBack": {
@@ -3116,6 +3116,176 @@
       "envelopes.lands": {
         "en": "It comes on {day}",
         "to": "இது {day} அன்று வரும்",
+        "unread": true
+      },
+      "replies.reply": {
+        "en": "Reply",
+        "to": "பதில் சொல்லுங்கள்",
+        "unread": true
+      },
+      "replies.replyIn": {
+        "en": "Reply in {circle}",
+        "to": "{circle} வட்டத்தில் பதில் சொல்லுங்கள்",
+        "unread": true
+      },
+      "replies.title": {
+        "en": "Replies",
+        "to": "பதில்கள்",
+        "unread": true
+      },
+      "replies.titleIn": {
+        "en": "Replies in {circle}",
+        "to": "{circle} வட்டத்தில் வந்த பதில்கள்",
+        "unread": true
+      },
+      "replies.you": {
+        "en": "You",
+        "to": "நீங்கள்",
+        "unread": true
+      },
+      "replies.earlier": {
+        "en": "See earlier replies",
+        "to": "முந்தைய பதில்களைப் பாருங்கள்",
+        "unread": true
+      },
+      "replies.loadingEarlier": {
+        "en": "Looking…",
+        "to": "தேடுகிறோம்…",
+        "unread": true
+      },
+      "replies.earlierFailed": {
+        "en": "The earlier replies didn't come. Please try again.",
+        "to": "முந்தைய பதில்கள் வரவில்லை. தயவுசெய்து மீண்டும் முயற்சி செய்யுங்கள்.",
+        "unread": true
+      },
+      "replies.somebodyNew": {
+        "en": "Somebody has replied. Show it",
+        "to": "யாரோ பதில் சொல்லியிருக்கிறார்கள். அதைக் காட்டு",
+        "unread": true
+      },
+      "replies.more": {
+        "en": "More",
+        "to": "மேலும்",
+        "unread": true
+      },
+      "replies.moreOf": {
+        "en": "More about what {name} said",
+        "to": "{name} சொன்னதைப் பற்றி மேலும்",
+        "unread": true
+      },
+      "replies.moreOfMine": {
+        "en": "More about your reply",
+        "to": "உங்கள் பதிலைப் பற்றி மேலும்",
+        "unread": true
+      },
+      "replies.delete": {
+        "en": "Delete it",
+        "to": "இதை அழித்துவிடுங்கள்",
+        "unread": true
+      },
+      "replies.sure": {
+        "en": "It goes for good.",
+        "to": "இது நிரந்தரமாக நீக்கப்படும்.",
+        "unread": true
+      },
+      "replies.deleted": {
+        "en": "Deleted.",
+        "to": "நீக்கப்பட்டது.",
+        "unread": true
+      },
+      "replies.trouble.offline": {
+        "en": "No connection. Your reply is still here.",
+        "to": "இணைய இணைப்பு இல்லை. உங்கள் பதில் இன்னும் இங்கேயே உள்ளது.",
+        "unread": true
+      },
+      "replies.trouble.signed_out": {
+        "en": "You were signed out. Sign in, and try again.",
+        "to": "நீங்கள் கணக்கிலிருந்து வெளியேறிவிட்டீர்கள். மீண்டும் உள்நுழைந்து முயற்சிக்கவும்.",
+        "unread": true
+      },
+      "replies.trouble.failed": {
+        "en": "That didn't work. Please try again in a moment.",
+        "to": "இது வேலை செய்யவில்லை. தயவுசெய்து சிறிது நேரம் கழித்து மீண்டும் முயற்சிக்கவும்.",
+        "unread": true
+      },
+      "replies.page.title": {
+        "en": "Your reply",
+        "to": "உங்கள் பதில்",
+        "unread": true
+      },
+      "replies.page.message": {
+        "en": "In your reply",
+        "to": "உங்கள் பதிலில் உள்ளவை",
+        "unread": true
+      },
+      "replies.page.idle": {
+        "en": "Press and talk",
+        "to": "அழுத்திப் பேசுங்கள்",
+        "unread": true
+      },
+      "replies.page.send": {
+        "en": "Send it",
+        "to": "அனுப்புங்கள்",
+        "unread": true
+      },
+      "replies.page.sending": {
+        "en": "Sending… Please leave this page open.",
+        "to": "அனுப்புகிறது… தயவுசெய்து இந்தப் பக்கத்தை மூடாதீர்கள்.",
+        "unread": true
+      },
+      "replies.page.see": {
+        "en": "See it there",
+        "to": "அங்கே பாருங்கள்",
+        "unread": true
+      },
+      "replies.page.trouble.offline": {
+        "en": "No connection. Everything is still here.",
+        "to": "இணைய இணைப்பு இல்லை. அனைத்தும் இங்கேயே உள்ளன.",
+        "unread": true
+      },
+      "replies.page.trouble.signed_out": {
+        "en": "You were signed out. Sign in, and it is sent. Everything is still here.",
+        "to": "நீங்கள் வெளியேற்றப்பட்டுவிட்டீர்கள். உள்நுழைந்தால், இது அனுப்பப்படும். எல்லாம் இன்னும் இங்கேயே உள்ளது.",
+        "unread": true
+      },
+      "replies.page.trouble.check_needed": {
+        "en": "One thing first.",
+        "to": "முதலில் ஒரு விஷயம்.",
+        "unread": true
+      },
+      "replies.page.trouble.enough_today": {
+        "en": "That is all you can reply in one day. Try again tomorrow. Everything is still here.",
+        "to": "ஒரு நாளில் இவ்வளவு பதில்கள்தான் அனுப்ப முடியும். நாளை மீண்டும் முயற்சி செய்யுங்கள். எல்லாம் இன்னும் இங்கேயே உள்ளது.",
+        "unread": true
+      },
+      "replies.page.trouble.too_many_files": {
+        "en": "You have sent as much as one can in a day. Try again tomorrow, or send only words.",
+        "to": "ஒரு நாளில் அனுப்பக்கூடிய அளவு அனுப்பிவிட்டீர்கள். நாளை மீண்டும் முயற்சி செய்யுங்கள், அல்லது எழுத்தை மட்டும் அனுப்புங்கள்.",
+        "unread": true
+      },
+      "replies.page.trouble.storage_full": {
+        "en": "There is no more room for your files. Delete one first, or send only words.",
+        "to": "உங்கள் கோப்புகளுக்கு இனி இடம் இல்லை. முதலில் ஒன்றை நீக்குங்கள், அல்லது எழுத்தை மட்டும் அனுப்புங்கள்.",
+        "unread": true
+      },
+      "replies.page.trouble.too_long": {
+        "en": "It is longer than one can send. It is still here.",
+        "to": "இது அனுப்பக்கூடியதை விட நீளமாக உள்ளது. அது இன்னும் இங்கேயே உள்ளது.",
+        "unread": true
+      },
+      "replies.page.trouble.already_sent": {
+        "en": "This was sent already, as it was before you changed it.",
+        "to": "நீங்கள் மாற்றுவதற்கு முன்பு இருந்தபடி இது ஏற்கனவே அனுப்பப்பட்டுவிட்டது.",
+        "unread": true
+      },
+      "replies.page.trouble.not_open": {
+        "en": "What you reply to isn't here any more, or your reply was sent and deleted since.",
+        "to": "நீங்கள் பதில் சொல்வது இப்போது இங்கே இல்லை, அல்லது உங்கள் பதில் அனுப்பப்பட்ட பிறகு நீக்கப்பட்டுவிட்டது.",
+        "unread": true
+      },
+      "replies.page.trouble.failed": {
+        "en": "That didn't work. Please try again in a moment. Everything is still here.",
+        "to": "இது வேலை செய்யவில்லை. தயவுசெய்து சிறிது நேரம் கழித்து மீண்டும் முயற்சி செய்யுங்கள். அனைத்தும் இங்கேயே உள்ளன.",
         "unread": true
       },
       "shelf.choose": {
@@ -6649,6 +6819,10 @@
         "en": "Whoever wrote it doesn't want AI to read it.",
         "to": null
       },
+      "replies.page.who": {
+        "en": "It goes under this, in {circle}.",
+        "to": null
+      },
       "shelf.trouble.not_for_children": {
         "en": "This story can't go to a child. It has to be told aloud, you have to know the voice, and it has to be gentle.",
         "to": null
@@ -7059,6 +7233,10 @@
       },
       "calm.stop": {
         "en": "Stop it",
+        "to": null
+      },
+      "calm.tooLate": {
+        "en": "It has opened already.",
         "to": null
       },
       "calm.stopped.unseen": {
@@ -7617,6 +7795,10 @@
         "en": "The connection was lost, so it isn't known yet whether the circle is back. If it isn't among your circles once you are online, please try again.",
         "to": null
       },
+      "deletedCircles.trouble.not_found": {
+        "en": "It can't be brought back any more.",
+        "to": null
+      },
       "takenDown.take.open": {
         "en": "My child is in this",
         "to": null
@@ -7653,6 +7835,10 @@
         "en": "No, leave it",
         "to": null
       },
+      "takenDown.take.done": {
+        "en": "It is out of this circle.",
+        "to": null
+      },
       "takenDown.story.hide": {
         "en": "Hide it in this circle",
         "to": null
@@ -7669,8 +7855,16 @@
         "en": "Yes, hide it",
         "to": null
       },
+      "takenDown.story.done": {
+        "en": "It is hidden in this circle.",
+        "to": null
+      },
       "takenDown.story.show": {
         "en": "Show it here again",
+        "to": null
+      },
+      "takenDown.story.back": {
+        "en": "It is back in this circle.",
         "to": null
       },
       "takenDown.story.mine": {
@@ -7693,12 +7887,24 @@
         "en": "Somebody at Anvaya has looked at it. {name} may share it there again.",
         "to": null
       },
+      "takenDown.list.adminsReply": {
+        "en": "Somebody at Anvaya has looked at it, and it stands there again.",
+        "to": null
+      },
       "takenDown.list.allow": {
         "en": "It may come back",
         "to": null
       },
       "takenDown.list.allowHint": {
         "en": "{name} can share it there again. Nothing comes back by itself.",
+        "to": null
+      },
+      "takenDown.list.allowReply": {
+        "en": "It then stands there again at once.",
+        "to": null
+      },
+      "takenDown.mine.title": {
+        "en": "It is not in {circle} any more",
         "to": null
       },
       "takenDown.mine.text": {
@@ -7711,6 +7917,10 @@
       },
       "takenDown.mine.againWithout": {
         "en": "You can share it there once they have said yes.",
+        "to": null
+      },
+      "takenDown.mine.againReply": {
+        "en": "Once they have said yes, it stands here again.",
         "to": null
       },
       "takenDown.mine.mayReturn": {
@@ -8477,6 +8687,10 @@
         "en": "It stays in Just me too.",
         "to": null
       },
+      "justMe.betweenTwo": {
+        "en": "Between the two of you",
+        "to": null
+      },
       "naming.call.hint": {
         "en": "The others in the circle don't see this. A private link you send them greets them with it. You can leave it empty.",
         "to": null
@@ -8535,34 +8749,6 @@
       },
       "titling.check.disputed": {
         "en": "A person will look at your title. Until then, others see it as it was before.",
-        "to": null
-      },
-      "justMe.betweenTwo": {
-        "en": "Between the two of you",
-        "to": null
-      },
-      "takenDown.story.done": {
-        "en": "It is hidden in this circle.",
-        "to": null
-      },
-      "takenDown.take.done": {
-        "en": "It is out of this circle.",
-        "to": null
-      },
-      "deletedCircles.trouble.not_found": {
-        "en": "It can't be brought back any more.",
-        "to": null
-      },
-      "takenDown.story.back": {
-        "en": "It is back in this circle.",
-        "to": null
-      },
-      "calm.tooLate": {
-        "en": "It has opened already.",
-        "to": null
-      },
-      "takenDown.mine.title": {
-        "en": "It is not in {circle} any more",
         "to": null
       }
     }

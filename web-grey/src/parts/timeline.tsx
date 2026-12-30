@@ -109,17 +109,28 @@ function cardOf(seenBy: Seen, copy: Said, tag: string): Card | null {
   const from = isMine ? null : (nameIn(members, entry.from) ?? copy.somebody)
   const { post, letter, memory, turn, gathering } = entry
   const within = isMine ? '' : `?${new URLSearchParams(entry.circles.map(({ id }) => ['in', id])).toString()}`
+  const replied = whoReplied(entry, seenBy, copy)
   if (post)
     return {
       to: `/posts/${post.id}${within}`,
       from: from ?? copy.thing.you,
       text: post.text,
-      note: aboutPost(post, copy, tag),
+      note: together(replied, aboutPost(post, copy, tag)),
     }
   if (letter) return { to: `/letters/${letter.id}`, ...aboutLetter(letter, from, seenBy, copy) }
-  if (memory) return { to: `/memories/${memory.id}${within}`, ...aboutMemory(memory, from, copy, tag) }
+  if (memory) {
+    const about = aboutMemory(memory, from, copy, tag)
+    return { to: `/memories/${memory.id}${within}`, ...about, note: together(replied, about.note) }
+  }
   if (turn && gathering) return { to: `/threads/${turn.threadId}`, ...aboutGathering(gathering, members, me, copy) }
   return null
+}
+
+const together = (...parts: string[]) => parts.filter(Boolean).join(' · ')
+/** As on the card of a question, nothing for what they said themselves. */
+function whoReplied({ lastReply }: Entry, { me, circle: { members } }: Seen, copy: Said): string {
+  if (!lastReply || lastReply.from.personId === me) return ''
+  return copy.gathering.latest.reply({ name: nameIn(members, lastReply.from) ?? copy.somebody })
 }
 
 function aboutLetter({ text, media, to }: Letter, from: string | null, { circle, me }: Seen, copy: Said) {
