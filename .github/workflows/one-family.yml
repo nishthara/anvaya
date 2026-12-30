@@ -1,0 +1,17 @@
+name: Small live test
+
+# One family does each important thing once, at the real services of the testing place. Live test has the big one.
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  small:
+    name: small live test
+    uses: ./.github/workflows/live-test.yml
+    with:
+      what: one family
+    # It reads only the seven that it names, from the environment staging.
+    secrets: inherit

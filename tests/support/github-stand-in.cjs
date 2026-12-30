@@ -7,6 +7,7 @@ const timers = require('node:timers/promises')
 
 const { GITHUB_STATE: file } = process.env
 const REPOSITORY = '/repos/nishthara/anvaya'
+const GOING = 'Go through the journeys'
 const BOT = { login: 'github-actions[bot]' }
 timers.setTimeout = () => Promise.resolve()
 syncBuiltinESMExports()
@@ -42,8 +43,8 @@ globalThis.fetch = (
 )(globalThis.fetch)
 
 function answerTo(state, asked, sent, search) {
-  const [, id = '-'] = /\/(\d+|v[\d.]+|[0-9a-f]{40}\.\.\.main)(?:\/\w+)?$/.exec(asked) ?? []
-  const answer = ANSWERS[asked.replace(id, '*')]
+  const [, id = ''] = /\/(\d+|v[\d.]+|[0-9a-f]{40}\.\.\.main)(?:\/\w+)?$/.exec(asked) ?? []
+  const answer = ANSWERS[id === '' ? asked : asked.replace(id, '*')]
   return answer ? answer(state, id, sent, search) : [404, {}]
 }
 
@@ -53,6 +54,13 @@ const ANSWERS = {
   'GET /pulls/*': ({ pulls }, id) => (pulls[id] ? [200, pulls[id]] : [404, {}]),
   'GET /git/ref/tags/*': ({ tags }, id) =>
     tags[id] ? [200, { object: { type: 'commit', sha: tags[id] } }] : [404, {}],
+  // How the last big live tests went, the newest first. Null when it won't say.
+  'GET /actions/workflows/live-test.yml/runs': ({ liveTests }) => {
+    if (liveTests === null) return [403, {}]
+    const runs = liveTests.map((_how, n) => ({ id: 700 + n, run_started_at: `2026-12-${29 - n}T10:47:22Z` }))
+    return [200, { workflow_runs: runs }]
+  },
+  'GET /actions/workflows/release.yml/runs': () => [200, { workflow_runs: [] }],
   'GET /actions/runs/*': ({ releases, runs }, id) => {
     if (runs[id]) return [200, runs[id]]
     const records = releases.flatMap(({ assets }) => assets.map(({ content }) => content))
@@ -61,7 +69,9 @@ const ANSWERS = {
     const how = { event: 'workflow_dispatch', head_branch: 'main', head_sha: record.commit }
     return [200, { ...how, path: '.github/workflows/release.yml' }]
   },
-  'GET /actions/runs/*/jobs': ({ runs }, id) => {
+  'GET /actions/runs/*/jobs': ({ runs, liveTests }, id) => {
+    const conclusion = liveTests?.[id - 700]
+    if (conclusion) return [200, { jobs: [{ id, name: 'journeys', steps: [{ name: GOING, conclusion }] }] }]
     const went = (name) => ({ name, conclusion: 'success' })
     return [200, { jobs: runs[id]?.jobs ?? [went('put together'), went('release')] }]
   },

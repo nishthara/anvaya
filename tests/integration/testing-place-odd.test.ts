@@ -60,6 +60,25 @@ describe('the place for testing', () => {
     SLOW,
   )
 
+  it(
+    'the small live tests are counted by themselves, ten in a day, and use up none of the big ones',
+    async () => {
+      expect((await place.run(EMPTY)).code).toBe(0)
+      const began = async (kind: string, more = {}) => {
+        for (let runs = 0; ; runs += 1) {
+          const RUN = `${kind}-${String(runs)}`
+          const { code, said } = await place.run(SET_UP, { RUN, ...more })
+          if (code !== 0) return `${String(runs)}: ${said}`
+          await place.run(EMPTY, { RUN })
+        }
+      }
+      expect(await began('small', { WHICH: 'one family' })).toMatch(/^10: [^]*There were 10 live tests today/)
+      // The first one is from before.
+      expect(await began('big')).toMatch(/^3: [^]*There were 4 live tests today/)
+    },
+    SLOW,
+  )
+
   describe('after something went wrong', () => {
     it(
       'says how many logins stay, in numbers only, and keeps none of the others for them',

@@ -41,6 +41,7 @@ export const about = {
   lend: "Letting AI read tales in a copy of one's own voice. Often a grandparent reads this, and has to understand it well.",
   aloud: 'Tales that AI reads for a family. It must never seem as if somebody had really recorded them.',
   mine: 'What people can do with something they shared.',
+  replies: 'What people say to each other under something that somebody shared in the family. Short and warm.',
   letters: 'A letter takes days to arrive, as by post. The one who wrote it reads this.',
   envelopes: 'A letter that is still on its way to the reader. They see who it is from, and nothing else.',
   forgotten: 'For somebody who forgot their password, and gets an email with a link to choose a new one.',

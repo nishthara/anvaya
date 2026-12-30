@@ -19,6 +19,8 @@ const FOR_THE_BACKEND = [
 ]
 /** With one of these, something could cost money or be sent to somebody. */
 const NEVER = ['SARVAM_API_KEY', 'OLLAMA_API_KEY', 'RESEND_API_KEY']
+/** What a release takes when the big one went wrong too often. */
+const isSmall = process.env.WHICH === 'one family'
 const AS_IT_IS_HERE = {
   APP_ENV: 'building',
   DATABASE: 'supabase',
@@ -27,10 +29,11 @@ const AS_IT_IS_HERE = {
   EMAIL: 'off',
   AI: 'rehearsal',
   PORT: '0',
-  // All journeys together open about 175. Something that opens them without end is stopped.
-  NEW_ACCOUNTS_DAILY_MAX: '200',
+  // All journeys together open about 175, and one family 3. Something that opens them without end is stopped.
+  NEW_ACCOUNTS_DAILY_MAX: isSmall ? '5' : '200',
 }
 const LONGEST_MS = 90 * 60_000
+const SMALL_MS = 10 * 60_000
 /** Each has the testing place to itself. */
 const TOGETHER = 1
 const START_MS = 60_000
@@ -46,7 +49,7 @@ let isEnding = false
 /** @type {string | null} */
 let why = null
 for (const signal of /** @type {const} */ (['SIGINT', 'SIGTERM'])) process.on(signal, () => stop('It was stopped.'))
-const limit = setTimeout(() => stop('It took too long, so it was stopped.'), LONGEST_MS)
+const limit = setTimeout(() => stop('It took too long, so it was stopped.'), isSmall ? SMALL_MS : LONGEST_MS)
 
 const troubles = new Map()
 /** The journeys that haven't ended. @type {Set<string>} */
@@ -57,7 +60,7 @@ const looks = { all: 0, tooBusy: 0 }
 measureDatabase()
 try {
   const url = await startBackend()
-  const code = isStopped ? 1 : await goThrough(url, await place('begin-with'))
+  const code = isStopped ? 1 : await goThrough(url, isSmall ? '' : await place('begin-with'))
   say(`${count.passed} went well, ${count.failed} did not, ${count.skipped} were left out.`)
   // For Release, which puts it in its note.
   if (process.env.GITHUB_OUTPUT) appendFileSync(process.env.GITHUB_OUTPUT, `journeys=${count.passed}\n`)
@@ -72,8 +75,9 @@ if (process.env.JOURNEYS_FROM === 'slowly') say('This run waited before each pas
 isEnding = true
 await Promise.all([...running].map(end))
 for (const title of waiting) say(`LEFT   ${title}`)
-if (count.passed + count.failed + waiting.size > 0) await place('left-out', { LEFT_OUT: [...waiting].join('\n') })
-if (waiting.size > 0) say('The next live test begins with those.')
+if (!isSmall && count.passed + count.failed + waiting.size > 0)
+  await place('left-out', { LEFT_OUT: [...waiting].join('\n') })
+if (!isSmall && waiting.size > 0) say('The next live test begins with those.')
 if (looks.tooBusy > 0) {
   const often = `at ${looks.tooBusy} of the ${looks.all} times that we looked`
   say(`The database had too little processor, ${often}. A journey that went wrong then may have waited for that alone.`)
@@ -164,7 +168,8 @@ function goThrough(url, first) {
   // Its AI is only a rehearsal, so whatever needs AI costs nothing here.
   const journeys = JSON.stringify(['--at', url, '--with-ai'])
   const options = ['--project', 'journeys', '--maxWorkers=1', '--bail=3', '--reporter=./scripts/says-little.js']
-  const words = ['run', ...options, '--sequence.concurrent', ...process.argv.slice(2)]
+  const only = isSmall ? ['-t', '^One family '] : process.argv.slice(2)
+  const words = ['run', ...options, '--sequence.concurrent', ...only]
   // Closing every account again is as much work as many a journey. The next step empties the place in any case.
   const settings = {
     ...{ JOURNEYS: journeys, JOURNEYS_FIRST: first },

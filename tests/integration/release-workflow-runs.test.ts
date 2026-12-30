@@ -2,6 +2,7 @@ import { gunzipSync } from 'node:zlib'
 import { describe, expect, it } from 'vitest'
 import { releaseOf } from '../support/releases-on-github'
 import { releasesHere, SLOW } from '../support/releasing'
+import type { OnGitHub } from '../support/releases-on-github'
 import type { Asked, Went } from '../support/workflow'
 
 describe('Release, when it runs', () => {
@@ -106,6 +107,39 @@ describe('Release, when it runs', () => {
 
       const needed = await release({ ...without, variable: (name) => (name === 'LIVE_TEST' ? 'required' : '') }, LAST())
       expect([needed.isRed, needed.changes]).toEqual([true, []])
+    },
+    SLOW,
+  )
+
+  it(
+    'takes the small live test after three big ones went wrong, and never lets it look like a big one',
+    async () => {
+      const red = { ...LAST(), liveTests: ['failure', 'failure', 'failure'] as ['failure', 'failure', 'failure'] }
+      const { ran, changes, summary, isRed } = await release({}, red)
+      expect(isRed, JSON.stringify(ran)).toBe(false)
+      expect(ran['which-live-test']?.outputs.what).toBe('one family')
+      expect(changes[2]?.sent.live, 'what Deploy asks for once families are here').toBe('')
+      expect(String(changes[4]?.sent.body)).toContain('Only the small live test was played')
+      const read = summary.replaceAll('\\', '')
+      expect(read).toContain('| Small live test on the testing place | went well | Only one family')
+      for (const run of ['run 700', 'run 701', 'run 702']) expect(read).toContain(run)
+
+      const needed = await release({ variable: (name) => (name === 'LIVE_TEST' ? 'required' : '') }, red)
+      expect([needed.isRed, needed.changes]).toEqual([true, []])
+    },
+    SLOW,
+  )
+
+  it.each<[string, OnGitHub['liveTests']]>([
+    ['only two went wrong', ['failure', 'failure', 'success', 'failure']],
+    ['nobody can say how they went', null],
+  ])(
+    'takes the big live test when %s',
+    async (_what, liveTests) => {
+      const { ran, changes, isRed } = await release({}, { ...LAST(), liveTests })
+      expect(isRed).toBe(false)
+      expect(ran['which-live-test']?.outputs.what).toBe('all')
+      expect(changes[2]?.sent.live).toBe('went well')
     },
     SLOW,
   )

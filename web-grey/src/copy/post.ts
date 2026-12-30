@@ -135,7 +135,7 @@ export const post = {
     takeBack: 'Take it back',
     remove: 'Remove it for me',
     sure: {
-      delete: 'It goes from every circle, for good.',
+      delete: 'It goes from every circle, for good. What others said under it goes too.',
       takeBack: 'It never arrives. Its envelope goes too.',
       remove: 'It goes only for you. The others keep it.',
     },

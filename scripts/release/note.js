@@ -19,6 +19,7 @@ import { plain } from './plain.js'
  * @property {string | null} seenBefore the same with the last release
  * @property {string[]} settings
  * @property {string[]} limits
+ * @property {string[]} redBefore the big live tests that went wrong, when only the small one was played
  * @property {Check[]} checks
  * @property {{ total: number, lines: Line[] }} score
  */
@@ -52,6 +53,7 @@ export function noteOf(told) {
     part('For the database', forDatabase(migrations, last)),
     part('Settings to save or change', list(told.settings, 'Nothing.')),
     part('What was checked', checksTable(told.checks)),
+    ...(told.redBefore.length > 0 ? [part('Only the small live test was played', smallOnly(told.redBefore))] : []),
     part(`How sure we are: ${score.total} of 100`, scoreTable(score.lines)),
     part('Known limits', list(limits, 'None that we wrote down.')),
     part('After deploying', watch(told)),
@@ -153,6 +155,10 @@ const checksTable = (checks) =>
       return `| ${what} | ${shown} | ${[plain(said), link && `[look](${link})`].filter(Boolean).join(', ')} |`
     }),
   ].join('\n')
+
+/** @param {string[]} red */
+const smallOnly = (red) =>
+  `One family did each important thing once at the real services. That is no big live test, which went wrong these last times:\n\n${list(red, '')}`
 
 /** @param {Line[]} lines */
 const scoreTable = (lines) =>

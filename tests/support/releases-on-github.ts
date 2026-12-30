@@ -18,6 +18,8 @@ export interface OnGitHub {
   tags: Record<string, string>
   /** Runs that aren't what their release says: the run of a release is well when nothing else is said here. */
   runs: Record<string, unknown>
+  /** How the last big live tests went, the newest first. Null when it won’t say. */
+  liveTests: ('success' | 'failure')[] | null
   /** How main stands to the commit of a release. */
   compared: string
   /** What the live address answers. Null is nothing at all, and a list is one after the other. */
@@ -35,6 +37,7 @@ const NOTHING: OnGitHub = {
   pulls: {},
   tags: {},
   runs: {},
+  liveTests: [],
   compared: 'ahead',
   health: null,
   refusesFilms: false,

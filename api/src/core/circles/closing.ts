@@ -10,7 +10,7 @@ import { forgetConversationsOf, forgetShareOf } from '../helper'
 import { forgetDraftsOf, forgetLettersIn, forgetLettersOf } from '../letters'
 import { forgetPasskeysOf } from '../passkeys'
 import { forgetSpendingOf } from '../../jobs'
-import { forgetMediaOf } from '../media'
+import { filesOfReplies, forgetFiles, forgetMediaOf } from '../media'
 import { forgetMemoriesOf } from '../memories'
 import { forgetPostsOf } from '../posts'
 import { forgetWaitingIn } from '../sharing'
@@ -127,8 +127,8 @@ export function createClosing(needs: CloseNeeds) {
     await forgetWhoAsked(tx, person)
     await forgetConsentOf(tx, person)
     await forgetDraftsOf(tx, person)
-    await forgetMemoriesOf(tx, person)
-    await forgetPostsOf(tx, person)
+    await forgetMemoriesOf(tx, trash, person)
+    await forgetPostsOf(tx, trash, person)
     const readers = await forgetLettersOf(tx, trash, person, now())
     await tx.query(
       `update person set name = null, login_id = null, city_name = null, city_country = null, time_zone = null,
@@ -169,7 +169,7 @@ export type Closing = ReturnType<typeof createClosing>
 
 /**
  * For good. The circle must be locked `for update` by now. Posts stay with their authors, and only stop being shared here.
- * Members, each yes to a child, what they call each other and invitations go with the circle itself.
+ * Members, each yes to a child, what they call each other, invitations and replies go with the circle itself.
  */
 export async function closeCircle(tx: DatabasePort, circleId: CircleId, needs: CircleNeeds): Promise<void> {
   const withoutLogin = await tx.query<{ id: PersonId }>(
@@ -187,7 +187,9 @@ export async function closeCircle(tx: DatabasePort, circleId: CircleId, needs: C
   await forgetSeenIn(tx, circleId, null)
   await forgetJustMeIn(tx, circleId)
   await forgetWaitingIn(tx, circleId)
+  const theirs = await filesOfReplies(tx, { circleId })
   await tx.query('delete from circle where id = $1', [circleId])
+  await forgetFiles(tx, needs.trash, theirs)
   await forgetUnneeded(tx, needs.trash, [...withoutLogin.map(({ id }) => id), ...readers])
 }
 

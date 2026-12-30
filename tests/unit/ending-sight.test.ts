@@ -22,6 +22,8 @@ const ENDS_NOTHING: Record<string, string> = {
   'api/src/core/admins/opening.ts': 'It only puts a case before the admins.',
   'api/src/core/admins/asked-back.ts': 'A yes only opens, and a no goes through takeAway, which watches the thing.',
   'api/src/core/changes/index.ts': 'It tells of what the clock has opened.',
+  'api/src/core/posts/files.ts': 'It only puts files into something new.',
+  'api/src/core/posts/replies.ts': 'Something new. It can only be deleted, which posts does.',
   'api/src/core/circles/forgetting.ts': 'Only somebody goes who is in no circle, story or letter any more.',
   'api/src/core/circles/index.ts': 'Whoever starts a circle comes into it.',
   'api/src/core/circles/joining.ts': 'Joining only opens things.',
