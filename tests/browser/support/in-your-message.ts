@@ -19,6 +19,10 @@ const BROKEN = `[...document.querySelectorAll('.in-message .grow:not(.one-line)'
   range.setEnd(firstChild, index + word.length)
   return new Set([...range.getClientRects()].map((one) => Math.round(one.top))).size > 1
 })).map((one) => one.textContent)`
+const OUT_OF_SIGHT = `['post.takes-out', 'post.yes-out', 'post.keep-it'].filter((step) => {
+  const { top, bottom } = document.querySelector('[data-step="' + step + '"]').getBoundingClientRect()
+  return top < 0 || bottom > innerHeight
+})`
 const TAMIL = `document.querySelector('[data-step="language.choose"][lang="ta-IN"]').click()`
 const top = (step: string) => `document.querySelector('[data-step="${step}"]').getBoundingClientRect().top`
 /** Until every frame that a tap brought about is over. */
@@ -107,9 +111,15 @@ export function sharesAllAtOnce(design: string): void {
 
     // His voice and his words can't be chosen again like a photo, so taking them out asks first.
     for (const [n, asks] of ['This takes out what you said.', 'This takes out what you wrote.'].entries()) {
-      await arjun.tab.run('scrollTo(0, 200)')
-      const taps = () => arjun.tab.run(`document.querySelectorAll('[data-step="post.take-out"]')[${String(n)}].click()`)
-      expect(await goes('post.way-say', taps)).toBeLessThan(1)
+      // With its line right at the top, the question opens below it, where he looks.
+      const at = `document.querySelectorAll('[data-step="post.in-it"]')[${String(n)}].getBoundingClientRect().top`
+      await arjun.tab.run(`scrollBy(0, ${at} - 10)`)
+      const before = Number(await arjun.tab.run(at))
+      expect(Math.abs(before - 10)).toBeLessThan(1)
+      await arjun.tab.run(`document.querySelectorAll('[data-step="post.take-out"]')[${String(n)}].click()`)
+      await rests()
+      expect(await arjun.tab.run(OUT_OF_SIGHT)).toEqual([])
+      expect(Math.abs(Number(await arjun.tab.run(at)) - before)).toBeLessThan(1)
       await arjun.sees('post.takes-out', asks)
       if (n === 0) await told('Arjun', 'is asked before he takes out his voice')
       await says(voice, `“${WORDS}”`)

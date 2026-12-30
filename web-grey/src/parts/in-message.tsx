@@ -29,7 +29,7 @@ export function InYourMessage({ title, has, flow, ways, way, choose, isSending, 
   const { post: copy } = useWords()
   const inIt = inMessage(has)
   const more = useRef<HTMLHeadingElement>(null)
-  const room = usePushesUp()
+  const room = usePushesUp(inIt.map(({ is }) => is).join())
   const [isResting, rest] = useRest()
   const [asked, setAsked] = useState<Asked | null>(null)
   // It went some other way, and the next one of its kind begins anew.
@@ -186,16 +186,22 @@ function useRest(): [boolean, () => void] {
   ]
 }
 
-/** When it becomes higher or lower, the page goes along, so whatever stands below stays under the finger. */
-function usePushesUp(): RefObject<HTMLDivElement | null> {
+/**
+ * When one of the `lines` comes or goes, the page goes along, so whatever stands below stays under the finger. A question
+ * opens below its line instead: gone along, it would open out of sight.
+ */
+function usePushesUp(lines: string): RefObject<HTMLDivElement | null> {
   const room = useRef<HTMLDivElement>(null)
   const height = useRef<number | null>(null)
+  const last = useRef(lines)
   const heightNow = () => room.current?.getBoundingClientRect().height ?? 0
   useLayoutEffect(() => {
     const now = heightNow()
     const by = now - (height.current ?? now)
     height.current = now
-    if (by !== 0) window.scrollBy({ top: by, behavior: 'instant' })
+    const isSame = last.current === lines
+    last.current = lines
+    if (by !== 0 && !isSame) window.scrollBy({ top: by, behavior: 'instant' })
   })
   // Larger letters, or a phone that is turned, change it too, and then nothing has to go along.
   useEffect(() => {
