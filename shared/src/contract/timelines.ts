@@ -90,13 +90,14 @@ export const timelines = endpoints({
     ),
     output: Post,
   },
+  /** A reply too. What was said under it goes with it. */
   deletePost: {
     method: 'DELETE',
     path: '/posts/:postId',
     summary: 'Delete a post',
     tag: 'Timelines',
     statuses: [204],
-    access: member('change_post', 'post'),
+    access: member('delete_post', 'post'),
     input: One,
     output: Done,
   },

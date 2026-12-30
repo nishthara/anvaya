@@ -2,6 +2,7 @@ import type { CanBeTakenDown, CircleId } from '@anvaya/shared'
 import { holdAlone } from '../../access/in-line'
 import { noteWhenItOpens } from '../../access/opened'
 import { whileWatched } from '../../access/sight'
+import { placesOfPost } from '../../access/seeing-replies'
 import { FILES, isSameAs, MAKER } from '../../access/taken-down'
 import type { DatabasePort } from '../../integrations/ports'
 import { deleteNobodys } from '../letters'
@@ -12,7 +13,7 @@ export type What = CanBeTakenDown
 type Same = What | { kind: 'letter'; id: string }
 const KINDS = ['memory', 'post'] as const
 const AT = {
-  post: 'post other join post_circle at on at.post_id = other.id',
+  post: `post other cross join lateral (${placesOfPost('other.id')}) at (circle_id)`,
   memory: 'memory other join memory_circle at on at.memory_id = other.id',
   letter: 'letter other join letter at on at.id = other.id and at.to_everyone',
 }
@@ -58,11 +59,18 @@ export async function holdCirclesOf(
 async function circlesOf(tx: DatabasePort, things: readonly Same[]): Promise<CircleId[]> {
   const circles = await tx.query<{ id: CircleId }>(
     `select circle_id as id from post_circle where post_id = any($1::uuid[])
+     union select reply_in from post where id = any($1::uuid[]) and reply_in is not null
      union select circle_id from memory_circle where memory_id = any($1::uuid[])`,
     [things.map(({ id }) => id)],
   )
   return circles.map(({ id }) => id)
 }
+
+/** For a reply, what it is one to. Without a file, it is the same as another one only there. */
+const stoodUnder = (kind: Same['kind'], id: string) =>
+  kind === 'post'
+    ? `(select coalesce(under_post, under_memory, under_letter) from post one where one.id = ${id})`
+    : 'null::uuid'
 
 /** What else its author has there with one of the same files, or with the same words when it has none. */
 async function sameThings(tx: DatabasePort, circleId: CircleId, what: What): Promise<Same[]> {
@@ -75,7 +83,8 @@ async function sameThings(tx: DatabasePort, circleId: CircleId, what: What): Pro
                              where media.id in (select media_id from ${FILES[kind]} where ${kind}_id = other.id)) its
                join (${ITS_FILES}) same on same.path = its.path or same.print = its.print)
            else exists (select 1 from safety_check said join safety_check mine on mine.content = said.content
-                         where said.${kind}_id = other.id and mine.${what.kind}_id = $2 and mine.content <> '') end`
+                         where said.${kind}_id = other.id and mine.${what.kind}_id = $2 and mine.content <> '')
+                    and ${stoodUnder(kind, 'other.id')} is not distinct from ${stoodUnder(what.kind, '$2')} end`
   return tx.query<Same>([...KINDS, 'letter' as const].map(of).join(' union all '), [circleId, what.id])
 }
 
@@ -89,7 +98,10 @@ export async function holdAll(tx: DatabasePort, things: readonly Same[]): Promis
 
 const isShared = (one: Same): one is What => one.kind !== 'letter'
 
-/** Out of this circle, and out of every open screen there. Everything must be held. */
+/**
+ * Out of this circle, and out of every open screen there. Everything must be held. A reply has no other place, so it
+ * stays where it is, and is hidden for as long as it is down.
+ */
 export async function takeAway(
   tx: DatabasePort,
   circleId: CircleId,
@@ -105,7 +117,10 @@ export async function takeAway(
   for (const thing of things.filter(isShared)) await noteWhenItOpens(tx, thing)
 }
 
-/** What was sent there since, and nobody could see, so that a yes shows nothing by itself. Comes before the yes. */
+/**
+ * What was sent there since, and nobody could see, so that a yes shows nothing by itself. Comes before the yes. Of
+ * replies there is nothing: the same one can't be sent again meanwhile.
+ */
 export async function forgetHidden(tx: DatabasePort, trash: Pick<Trash, 'add'>, takenDownId: string): Promise<void> {
   for (const kind of KINDS) {
     await tx.query(

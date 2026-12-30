@@ -1,6 +1,6 @@
 import type { ChildId, CircleId, NewcomerId, PersonId } from '@anvaya/shared'
 import { holdChildren } from '../../access/in-line'
-import { isAllowedIn, isHiddenFrom, isNotShownTo, isParent } from '../../access/children-here'
+import { hasHiddenChild, isAllowedIn, isHiddenFrom, isNotShownTo, isParent } from '../../access/children-here'
 import { startAnew, tellNew } from '../../access/sight'
 import type { DatabasePort } from '../../integrations/ports'
 
@@ -183,4 +183,16 @@ export async function keepFromWhoIsNew(
       [childIds, only.circleId ?? null, only.by ?? null],
     )
   }
+}
+
+/** Before a profile goes: what was said beside something for the child stays hidden from whoever can't see the child now. */
+export async function keepRepliesFrom(tx: DatabasePort, childIds: ChildId[]): Promise<void> {
+  await tx.query(
+    `insert into kept_from (post_id, coming_id)
+     select post.id, place.coming_id from post join circle_member place on place.circle_id = post.reply_in
+      where post.was_for && array(select mark_of(id) from unnest($1::uuid[]) as going (id))
+        and ${hasHiddenChild('post.was_for', 'place.person_id')}
+     on conflict do nothing`,
+    [childIds],
+  )
 }
