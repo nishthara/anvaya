@@ -1,6 +1,7 @@
-import type { AddressInfo } from 'node:net'
-import { createServer as createSocket } from 'node:net'
+import { connect, createServer } from 'node:net'
+import type { AddressInfo, Server } from 'node:net'
 import { join } from 'node:path'
+import { pipeline } from 'node:stream'
 import { afterAll } from 'vitest'
 import { build, preview } from 'vite'
 import { temporaryFolders } from '../../support/temporary'
@@ -8,13 +9,15 @@ import { temporaryFolders } from '../../support/temporary'
 const ROOT = join(import.meta.dirname, '../../..')
 const newFolder = temporaryFolders()
 
-/** An address that nobody uses, so that the API can be told before the website is there. */
+const kept = new Map<number, Server>()
+const portOf = (server: Pick<Server, 'address'>) => (server.address() as AddressInfo).port
+
+/** A port for the website, so that the API can be told before the website is there. Nobody else gets it meanwhile. */
 export async function freePort(): Promise<number> {
-  const socket = createSocket()
-  await new Promise<void>((resolve) => socket.listen(0, '127.0.0.1', resolve))
-  const { port } = socket.address() as AddressInfo
-  await new Promise((resolve) => socket.close(resolve))
-  return port
+  const server = createServer().unref()
+  await new Promise<void>((resolve) => server.listen(0, '127.0.0.1', resolve))
+  kept.set(portOf(server), server)
+  return portOf(server)
 }
 
 /**
@@ -31,9 +34,19 @@ export async function startDesign(folder: string, port: number, api: string): Pr
     ...all,
     build: { outDir },
     preview: {
-      ...{ port, strictPort: true },
+      ...{ host: '127.0.0.1', port: 0 },
       proxy: { '/api': { target: api, rewrite: (path) => path.replace(/^\/api/, '') }, '/files': api },
     },
   })
-  afterAll(() => site.close())
+  // Whoever comes to the kept port is passed on, byte for byte.
+  const door = kept.get(port)
+  if (!door) throw new Error('Ask freePort for the port')
+  const inside = portOf(site.httpServer)
+  door.on('connection', (caller) => {
+    pipeline(caller, connect(inside, '127.0.0.1'), caller, () => undefined)
+  })
+  afterAll(async () => {
+    door.close()
+    await site.close()
+  })
 }

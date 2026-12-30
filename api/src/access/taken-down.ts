@@ -58,7 +58,7 @@ const mayBeIn = (kind: Brings, circle: string) =>
 
 /**
  * What its author reads of it, as SQL over the table of its kind: one line for each circle, never who did, or why. Once it
- * may return, only until they have shared it there again. Null for everybody else.
+ * may return, only until they have shared it there again. A reply is there again by itself. Null for everybody else.
  */
 export const takenDownOf = (kind: Brings, isTheirs: string) => `(
   select json_agg(json_build_object('id', id, 'circleId', circle_id, 'mayReturn', "mayReturn",
@@ -70,7 +70,7 @@ export const takenDownOf = (kind: Brings, isTheirs: string) => `(
            where is_down${
              kind === 'letter'
                ? ''
-               : ` or (kind = '${kind}' and thing_id = ${kind}.id and not exists (
+               : ` or (kind = '${kind}' and thing_id = ${kind}.id ${kind === 'post' ? 'and post.reply_in is null ' : ''}and not exists (
              select 1 from ${kind}_circle back where back.circle_id = down.circle_id and back.${kind}_id = ${kind}.id))`
            }
            order by down.circle_id, is_down desc, taken_at desc) told

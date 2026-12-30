@@ -21,7 +21,7 @@ interface InYourMessageProps {
   choose: (way: Way) => void
   isSending: boolean
   /** Which flow this is part of. It begins the names of the steps. */
-  part: 'post'
+  part: 'post' | 'reply'
 }
 
 /** All that is in what they are about to send, whichever way is open, and below it the ways to add more. */
@@ -161,7 +161,7 @@ interface GoesAlongProps {
   has: InMessage
   /** Nobody else gets it. */
   isForMe: boolean
-  part: 'post'
+  part: 'post' | 'reply'
 }
 
 /** Right above the button, because the list may be out of sight by then. One thing alone needs no line. */

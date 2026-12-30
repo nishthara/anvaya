@@ -1,4 +1,5 @@
 import { ChildId, CircleId, LetterId, MemoryId, PostId, ThreadId, TurnId } from '@anvaya/shared'
+import type { HasReplies } from '@anvaya/shared'
 import { Fragment, useEffect } from 'react'
 import type { ReactNode } from 'react'
 import { isAnybodys, useChildsPhone, useWhoIsHere } from '../../web/src/flows'
@@ -39,6 +40,7 @@ import { NewPasswordScreen } from './screens/new-password'
 import { OurWordsScreen } from './screens/our-words'
 import { PostScreen } from './screens/post'
 import { PutInMemoryScreen } from './screens/put-in-memory'
+import { ReplyScreen } from './screens/reply'
 import { ReportScreen } from './screens/report'
 import { ReportsScreen } from './screens/reports'
 import { SayToScreen } from './screens/say-to'
@@ -159,6 +161,8 @@ interface More {
   isNew: boolean
   /** `?in=`, where the page they come from shows it. */
   circleIds: CircleId[]
+  /** `?from=`, where "back" leads. */
+  from: string | null
 }
 type Show = (id: string, more: More) => ReactNode
 
@@ -182,14 +186,18 @@ const ONE = new Map<string, Show>([
   ],
   [
     'posts',
-    withId(PostId, (id, { circleIds }) => <ThingScreen key={id} which={{ kind: 'post', id }} circleIds={circleIds} />),
+    withId(PostId, (id, { then, ...more }) => {
+      if (then === 'reply') return <ToReply to={{ kind: 'post', id }} {...more} />
+      return <ThingScreen key={id} which={{ kind: 'post', id }} circleIds={more.circleIds} hasReplied={more.isNew} />
+    }),
   ],
   ['letters', withId(LetterId, (id) => <ThingScreen key={id} which={{ kind: 'letter', id }} />)],
   [
     'memories',
-    withId(MemoryId, (id, { then, circleIds }) => {
+    withId(MemoryId, (id, { then, ...more }) => {
       if (then === 'change') return <ChangeMemoryScreen key={id} memoryId={id} />
-      return <ThingScreen key={id} which={{ kind: 'memory', id }} circleIds={circleIds} />
+      if (then === 'reply') return <ToReply to={{ kind: 'memory', id }} {...more} />
+      return <ThingScreen key={id} which={{ kind: 'memory', id }} circleIds={more.circleIds} hasReplied={more.isNew} />
     }),
   ],
   [
@@ -201,6 +209,12 @@ const ONE = new Map<string, Show>([
     }),
   ],
 ])
+
+/** A reply goes to one circle, so an address without one leads nowhere. */
+function ToReply({ to, circleIds: [first, ...others], from }: Pick<More, 'circleIds' | 'from'> & { to: HasReplies }) {
+  if (first === undefined) return <NothingHere />
+  return <ReplyScreen key={`${to.id} ${first}`} to={to} circleIds={[first, ...others]} from={from} />
+}
 
 interface Reads<T> {
   safeParse: (given: string) => { success: true; data: T } | { success: false }
@@ -229,5 +243,9 @@ function whatToPutIn(asked: URLSearchParams): CanBePutIn | null {
 function OneOf({ pathname, asked }: { pathname: string; asked: URLSearchParams }) {
   const [, place = '', id = '', then, which] = pathname.split('/')
   const circleIds = asked.getAll('in').flatMap((given) => CircleId.safeParse(given).data ?? [])
-  return ONE.get(place)?.(id, { then, which, isNew: asked.has('added'), circleIds }) ?? <NothingHere />
+  return (
+    ONE.get(place)?.(id, { then, which, isNew: asked.has('added'), circleIds, from: asked.get('from') }) ?? (
+      <NothingHere />
+    )
+  )
 }

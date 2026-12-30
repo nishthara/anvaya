@@ -38,9 +38,10 @@ export const isMemoryOpenIn = (shared: string, by?: Clock, reach?: Reach) =>
 /**
  * Who may see a post, as SQL over `post`. The one definition: can() and every list use it.
  * Its author always does. Others do while they are in a circle it has opened in, once it was looked at.
+ * A reply is never one of them, not even for its writer: `maySeeReply` is asked by name where replies belong.
  */
 export function maySeePost(viewer: Viewer, by?: Clock, reach?: Reach): string {
-  return `(post.id in (
+  return `(post.reply_in is null and post.id in (
     select own.id from post own where own.author_id = ${viewer}
     union all
     select shared.post_id from post_circle shared

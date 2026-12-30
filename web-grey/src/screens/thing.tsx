@@ -1,4 +1,4 @@
-import type { Check, CircleId, ForChild, Letter, Memory, Named, Post, SafetyThing } from '@anvaya/shared'
+import type { Check, CircleId, ForChild, HasReplies, Letter, Memory, Named, Post, SafetyThing } from '@anvaya/shared'
 import { useState } from 'react'
 import type { ReactNode } from 'react'
 import { canTakeBack, nameIn, useSounds, useTakingDown, useThing } from '../../../web/src/flows'
@@ -17,6 +17,7 @@ import { PutIntoAMemory } from '../parts/memory'
 import { MyPost, TakeAway, Trouble } from '../parts/mine'
 import { OutOfCircle } from '../parts/out-of-circle'
 import { NotNow, Page } from '../parts/page'
+import { Replies } from '../parts/replies'
 import { SomethingWrong } from '../parts/something-wrong'
 import { IsOut, TakingOut } from '../parts/taking-out'
 import type { Taking } from '../parts/taking-out'
@@ -27,6 +28,10 @@ import { useWayBack } from '../way-back'
 type Seen = Pick<ThingPage, 'me' | 'members' | 'circles'> & {
   sounds: Sounds
   again: () => void
+  /** Where the page they come from shows it. */
+  circleIds: CircleId[]
+  /** They have just replied to it. */
+  hasReplied: boolean
   /** What they can take out of a circle here. `not_known` as long as it isn't, or null where they come from no circle. */
   taking: Taking | 'not_known' | null
 }
@@ -34,32 +39,35 @@ interface ThingProps {
   which: Which
   /** Where the page they come from shows it. */
   circleIds?: CircleId[]
+  hasReplied?: boolean
 }
 
 /** A post, a letter or a memory by itself. */
-export function ThingScreen({ which, circleIds = [] }: ThingProps) {
-  if (which.kind === 'letter' || circleIds.length === 0) return <OneThing which={which} taking={null} />
-  return <Takeable what={which} circleIds={circleIds} />
+export function ThingScreen({ which, circleIds = [], hasReplied = false }: ThingProps) {
+  const about = { circleIds, hasReplied }
+  if (which.kind === 'letter' || circleIds.length === 0) return <OneThing which={which} taking={null} {...about} />
+  return <Takeable what={which} {...about} />
 }
 
 /** Above the thing, because that is gone for them once they took it out. */
-function Takeable({ what, circleIds }: { what: Exclude<Which, { kind: 'letter' }>; circleIds: CircleId[] }) {
-  const [state, flow] = useTakingDown(what, circleIds)
+type About = Pick<Seen, 'circleIds' | 'hasReplied'>
+function Takeable({ what, ...about }: About & { what: Exclude<Which, { kind: 'letter' }> }) {
+  const [state, flow] = useTakingDown(what, about.circleIds)
   const [isOut, setIsOut] = useState(false)
   if (isOut) return <IsOut />
   const take: Taking['take'] = (circleId, since) => {
     void flow.take(circleId, since).then(setIsOut)
   }
   const taking = state.show === 'ready' ? { page: state.data, take } : 'not_known'
-  return <OneThing which={what} taking={taking} alsoOpen={() => void flow.open()} />
+  return <OneThing which={what} taking={taking} alsoOpen={() => void flow.open()} {...about} />
 }
 
-interface OneThingProps extends Pick<Seen, 'taking'> {
+interface OneThingProps extends Pick<Seen, 'taking' | 'circleIds' | 'hasReplied'> {
   which: Which
   /** What was loaded beside it, for whoever had to sign in or had no connection. */
   alsoOpen?: () => void
 }
-function OneThing({ which, taking, alsoOpen }: OneThingProps) {
+function OneThing({ which, alsoOpen, ...about }: OneThingProps) {
   const [state, flow] = useThing(which)
   const copy = useWords()
   const sounds = useSounds()
@@ -69,7 +77,7 @@ function OneThing({ which, taking, alsoOpen }: OneThingProps) {
   }
   if (state.show !== 'ready') return <NotNow show={state.show} again={again} />
   const { me, members, circles, thing } = state.data
-  const seen = { me, members, circles, sounds, taking, again }
+  const seen = { me, members, circles, sounds, again, ...about }
   if (state.data.doing.is === 'taken_away') return <Gone thing={thing} how={state.data.doing.how} />
   switch (thing.kind) {
     case 'post':
@@ -152,10 +160,12 @@ function PostPage({ post, seen, children }: { post: Post; seen: Seen; children: 
         <OutOfCircle lines={post.takenDown} media={post.media} {...seen} />
         <Said thing={post} sounds={seen.sounds} />
       </HeldWhile>
-      {children}
-      <PutIntoAMemory what={{ kind: 'post', id: post.id }} />
-      <ThisToJustMe what={{ kind: 'post', id: post.id }} thing={post} by={post.author} seen={seen} />
-      <Beside what={{ kind: 'post', id: post.id }} by={post.author} seen={seen} />
+      <Under to={{ kind: 'post', id: post.id }} sharedIn={circles} seen={seen}>
+        {children}
+        <PutIntoAMemory what={{ kind: 'post', id: post.id }} />
+        <ThisToJustMe what={{ kind: 'post', id: post.id }} thing={post} by={post.author} seen={seen} />
+        <Beside what={{ kind: 'post', id: post.id }} by={post.author} seen={seen} />
+      </Under>
     </HeldPage>
   )
 }
@@ -217,10 +227,36 @@ function MemoryPage({ memory, seen, children }: { memory: Memory; seen: Seen; ch
         ))}
         {someForOthers && <p className="soft">{copy.thing.more}</p>}
       </HeldWhile>
-      {children}
-      <ThisToJustMe what={{ kind: 'memory', id: memory.id }} thing={memory} by={owner} seen={seen} />
-      <Beside what={{ kind: 'memory', id: memory.id }} by={owner} seen={seen} />
+      <Under to={{ kind: 'memory', id: memory.id }} sharedIn={circles} seen={seen}>
+        {children}
+        <ThisToJustMe what={{ kind: 'memory', id: memory.id }} thing={memory} by={owner} seen={seen} />
+        <Beside what={{ kind: 'memory', id: memory.id }} by={owner} seen={seen} />
+      </Under>
     </HeldPage>
+  )
+}
+
+interface UnderProps {
+  to: HasReplies
+  /** Only its owner is told. */
+  sharedIn: CircleId[] | null | undefined
+  seen: Seen
+  children: ReactNode
+}
+/** The replies, and what stands below them. Whoever comes from no list is asked in no circle: we look in each of theirs. */
+function Under({ to, sharedIn, seen, children }: UnderProps) {
+  const { circles, circleIds, hasReplied, me, members, sounds } = seen
+  const shownIn = sharedIn ?? (circleIds.length > 0 ? circleIds : circles.map(({ id }) => id))
+  return (
+    <Replies
+      to={to}
+      circles={circles.filter(({ id }) => shownIn.includes(id))}
+      isGuessed={!sharedIn && circleIds.length === 0}
+      hasSent={hasReplied}
+      {...{ me, members, sounds }}
+    >
+      {children}
+    </Replies>
   )
 }
 

@@ -14,6 +14,7 @@ import type { NoRoom } from './start'
 import { areFree, bytesOf, hold, letterSourceOf } from './uses'
 
 export { dropMedia, dropRecording, forgetFiles, forgetMediaOf, forgetRecordings, handOverMedia } from './clearing'
+export { filesOfReplies } from './of-replies'
 export { UNUSED, UNUSED_BUT_FOR_DRAFTS } from './uses'
 export type { Recording } from './recordings'
 export type { MediaLimits, Refusal } from './rules'
