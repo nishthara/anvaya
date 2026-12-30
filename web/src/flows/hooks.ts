@@ -261,7 +261,7 @@ export const useSide = (threadId: ThreadId) => useFlow((call) => createSide({ ca
 /** Something only for whoever told a story, or for whoever asked for it. */
 export const useSayTo = (threadId: ThreadId) => useFlow((call) => createSayTo({ call, threadId, ...phone }))
 export const useTell = (threadId: ThreadId) =>
-  useFlow((call) => createTell({ call, threadId, drafts: createPhoneDrafts(), ...phone }))
+  useFlow((call) => createTell({ call, threadId, drafts: createPhoneDrafts(), typed: createPhoneDrafts(), ...phone }))
 
 export const useAnswer = (secret: string) =>
   useAnybodys(() =>

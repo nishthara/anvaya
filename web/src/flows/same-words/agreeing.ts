@@ -56,6 +56,8 @@ export const agreeing = {
   },
   tell: {
     aiKnown: byPeople('What you said about AI before counts here too.'),
+    /** For typed words, before anybody has asked them about AI. */
+    asTyped: byPeople("They read it just as you typed it. It isn't translated."),
     trouble: {
       being_checked: byPeople('What you told before is still being checked. You can send this after that.'),
     },

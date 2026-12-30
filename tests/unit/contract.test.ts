@@ -180,6 +180,7 @@ describe('the contract', () => {
       'removeMember.personId',
       'removePasskey.passkeyId',
       'reply.said',
+      'reply.sendId',
       'report.what',
       'seeCase.caseId',
       'seeChildStory.turnId',

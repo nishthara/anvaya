@@ -6,10 +6,21 @@ import { WAIT } from '../../support/calm'
 import { clearsAll, daysPass } from '../../support/housekeeping'
 import { minutesPass } from '../../support/letter-drafts'
 import { asksWhoseChild, createWorld } from '../../support/world'
+import type { World } from '../../support/world'
 import type { Place } from './place'
 
 /** Work that waits for somebody else, such as writing down a recording, is looked at again every minute or two. */
 const SOME = 3
+
+/**
+ * As with a database that is busy: whoever shares something mostly hears that it is still being checked, and the others
+ * see it later. `JOURNEYS_CHECK=slowly npm run test:journeys` shows where a journey doesn't wait for that. A link to
+ * pass on waits five times as long, so it still comes when it is ready.
+ */
+function checksSlowly(world: World): void {
+  world.change({ safetyWaitMs: 100 })
+  world.safety.before = () => new Promise((resolve) => setTimeout(resolve, 200))
+}
 
 /** All of Anvaya in memory, with a real database and the made-up AI, post and storage that every other test has. */
 export async function inMemory(): Promise<Place> {
@@ -17,6 +28,7 @@ export async function inMemory(): Promise<Place> {
   await asksWhoseChild(world)
   // The other tests share at once. Here it is as in the live app.
   world.change({ shareWaitMinutes: WAIT })
+  if (process.env.JOURNEYS_CHECK === 'slowly') checksSlowly(world)
   return {
     has: new Set(['time', 'emails', 'planted', 'ai', 'rehearsal']),
     origin: WEB_ORIGIN,

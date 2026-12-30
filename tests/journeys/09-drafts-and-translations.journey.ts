@@ -56,6 +56,17 @@ journey(
     await onlyTheseSee({ kind: 'file', id: page }, [arjun, meera, ravi])
     expect(await ravi.does('seePost', { postId: post.id })).toMatchObject({ textFrom: 'pages', media: [{ id: page }] })
 
+    say('He lets another page be typed out, and takes it away again. The words still say that a computer wrote them.')
+    const other = await sends(place, arjun, 'page')
+    const { text } = await draftOf(arjun, other)
+    const alone = { text, mediaIds: [], happened: null, circleIds: [circle.id], textFrom: 'pages' as const }
+    const { id: postId } = await arjun.does('createPost', alone)
+    await onlyTheseSee({ kind: 'post', id: postId }, [arjun, meera, ravi])
+    await onlyTheseSee({ kind: 'file', id: other }, [arjun])
+    expect(await ravi.does('seePost', { postId })).toMatchObject({ text, textFrom: 'pages', media: [] })
+    const wrong = { ...alone, textFrom: 'somebody' } as unknown as RequestInput<'createPost'>
+    await arjun.cannot('createPost', wrong, 'invalid_request')
+
     say(
       'Meera asks for his letter in Tamil. She gets it beside his own words. Ravi, who can’t read the letter, can’t have it in Tamil.',
     )

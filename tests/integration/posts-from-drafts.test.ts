@@ -96,6 +96,27 @@ describe('a post that was spoken or handwritten', () => {
     expect(world.problems.splice(0).map(String).join()).toContain('NothingWritten')
   })
 
+  it('may say itself that AI wrote its words, but only of words, and never against its draft', async () => {
+    const { arjun, meera } = family
+    const own = must(await posts({ text: WRITTEN, textFrom: 'pages' }))
+    expect(must(await seePost(meera.call, own.id))).toMatchObject({ text: WRITTEN, textFrom: 'pages', media: [] })
+    const picture = await sends(world, arjun.call, jpeg(), { contentType: 'image/jpeg' })
+    expect(must(await posts({ text: null, mediaIds: [picture], textFrom: 'pages' }))).not.toHaveProperty('textFrom')
+    const draftId = await drafted([await speaks(world, arjun.call)])
+    expect(must(await posts({ text: SPOKEN, draftId, textFrom: 'pages' }))).toMatchObject({ textFrom: 'speech' })
+
+    const letter = { to: 'everyone', text: SPOKEN } as const
+    expect(must(await sendLetter(arjun.call, family.circle, { ...letter, textFrom: 'speech' }))).toMatchObject({
+      textFrom: 'speech',
+    })
+    const before = await everything(world)
+    for (const textFrom of ['typed', null, '']) {
+      expect(await posts({ text: WRITTEN, textFrom })).toEqual(INVALID)
+      expect(await sendLetter(arjun.call, family.circle, { ...letter, textFrom: textFrom as never })).toEqual(INVALID)
+    }
+    expect(await everything(world)).toEqual(before)
+  })
+
   it('stays as it was posted when the words come later', async () => {
     world.helpers.working = true
     const page = await showsPage(world, family.arjun.call)

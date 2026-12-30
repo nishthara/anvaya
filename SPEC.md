@@ -47,6 +47,8 @@ Arjun records or types a question. It is translated and read aloud in Appa's lan
 
 Appa opens the link, hears the question and talks. Every instruction is also spoken. Before sending, he says whether Anvaya may write his story down and translate it. If he says no, Arjun still gets the recording.
 
+Somebody with an account can also type the answer, where they are asked in Anvaya. When they have recorded and typed, the recording is sent, and the page says so. Typed words are only translated when they said yes to AI before.
+
 - **3.1** Appa can send his first story without signing in.
 - **3.2** That link lets him answer once and see nothing else.
 - **3.3** If the connection drops, his recording isn't lost.
@@ -250,7 +252,7 @@ Anyone in a circle can send words, voice, a picture, a video or a photo of a han
 - **14.4** It lands once, at the right moment in any time zone, even if the server was asleep.
 - **14.5** If either person leaves the circle before it lands, it isn't delivered.
 - **14.6** Someone who can't or won't type can speak a letter. It is written neatly, and they see or hear it before it goes. Their recording can go with it.
-- **14.7** A handwritten page or recipe card can be read and typed out. The picture always stays beside it, because the reading may be wrong.
+- **14.7** A handwritten page or recipe card can be read and typed out. The picture stays beside it, because the reading may be wrong. Its writer can take the picture out, and the recording too. The words still say that AI wrote them down.
 - **14.8** A letter can be read in the reader's own language, with the original one tap away. A family's private letter is translated only if its writer has allowed AI.
 
 ### 15. Memories
