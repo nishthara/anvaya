@@ -47,6 +47,8 @@ Arjun records or types a question. It is translated and read aloud in Appa's lan
 
 Appa opens the link, hears the question and talks. Every instruction is also spoken. Before sending, he says whether Anvaya may write his story down and translate it. If he says no, Arjun still gets the recording.
 
+Somebody with an account can also type the answer, where they are asked in Anvaya. When they have recorded and typed, the recording is sent, and the page says so. Typed words are only translated when they said yes to AI before.
+
 - **3.1** Appa can send his first story without signing in.
 - **3.2** That link lets him answer once and see nothing else.
 - **3.3** If the connection drops, his recording isn't lost.

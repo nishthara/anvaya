@@ -3,6 +3,8 @@ import { createCan } from '../../access/can'
 import type { LinkCaller } from '../../access/can'
 import { saidNotThem } from '../../access/knowing'
 import { hasBlocked } from '../../access/safe'
+import { onceOnly } from '../../access/sent-once'
+import type { Sending } from '../../access/sent-once'
 import { stillMay } from '../../access/still-may'
 import type { DatabasePort } from '../../integrations/ports'
 import type { Jobs } from '../../jobs'
@@ -86,23 +88,26 @@ export function createStories(needs: StoriesNeeds) {
      * Their first answer to a question is their story, and everything after it is a reply. Null as for ask, but the
      * same recording sent here again gives the same turn, so a phone that lost the first reply can be sure. With
      * `onlyAsReply` it is a reply or nothing: `no_story_yet` when there is no story that they can hear.
+     * With `onlyAsStory` it is their first answer or nothing: `already_sent` when there is one.
      */
     async reply(
       author: PersonId,
-      { threadId, said, onlyAsReply = false }: Input<'reply'>,
+      { threadId, said, onlyAsReply = false, onlyAsStory = false }: Input<'reply'>,
+      sending?: Sending,
     ): Promise<
-      | { turn: Turn; isNew: boolean }
+      | { id: TurnId; turn: Turn; isNew: boolean }
       | Refusal
       | 'not_found'
       | 'said_not_them'
       | 'you_blocked_them'
       | 'still_working'
       | 'no_story_yet'
+      | 'already_sent'
       | null
     > {
       const content = await readSaid(author, said)
       if (!content || typeof content === 'string') return content
-      const replied = await db.transaction(async (tx) => {
+      const say = async (tx: DatabasePort) => {
         if (!(await stillMay(tx, author, 'reply', { kind: 'thread', id: threadId }))) return 'not_found'
         const [thread] = await tx.query<{ kind: 'story' | 'reply'; circleId: CircleId; reader: PersonId }>(
           `select circle_id as "circleId", case when asked_by = $2 then teller_id else asked_by end as reader, case when teller_id = $2
@@ -116,7 +121,9 @@ export function createStories(needs: StoriesNeeds) {
         const no = await whyNoReply(tx, author, { ...thread, threadId })
         if (no) return no
         const isSentAgain = (await sentBefore(tx, { threadId, authorId: author, ...content })) !== null
-        const notYet = isSentAgain ? null : await whyNotYet(tx, { threadId, author, onlyAsReply })
+        const notYet = isSentAgain
+          ? null
+          : await whyNotYet(tx, { threadId, author, onlyAsReply, onlyAsStory, ...thread })
         if (notYet) return notYet
         const isNew = await mayUse(tx, content)
         const id = isNew
@@ -125,12 +132,20 @@ export function createStories(needs: StoriesNeeds) {
         if (!id) return null
         const { turns } = await readThread(tx, author, threadId, describe)
         const turn = turns.find((added) => added.id === id)
-        return turn ? { turn, isNew } : null
-      })
+        return turn ? { id, turn, isNew } : null
+      }
+      const replied = await db.transaction(onceOnly(sending, say))
       if (!replied || typeof replied === 'string') return replied
       await looked([replied.turn])
       const seen = await findThread(db, author, threadId, describe)
       return { ...replied, turn: seen?.turns.find(({ id }) => id === replied.turn.id) ?? replied.turn }
+    },
+
+    /** What they said there under an id that comes again. Null when it is gone. */
+    async saidBefore(author: PersonId, threadId: ThreadId, id: TurnId) {
+      const seen = await findThread(db, author, threadId, describe)
+      const turn = seen?.turns.find((one) => one.id === id)
+      return turn ? { id, turn, isNew: false } : null
     },
 
     /** `not_found` for a question that has just opened. */
@@ -196,8 +211,10 @@ export function createStories(needs: StoriesNeeds) {
 
 async function whyNotYet(
   tx: DatabasePort,
-  { threadId, author, onlyAsReply }: { threadId: ThreadId; author: PersonId; onlyAsReply: boolean },
+  asked: { threadId: ThreadId; author: PersonId; kind: string; onlyAsReply: boolean; onlyAsStory: boolean },
 ) {
+  const { threadId, author, kind, onlyAsReply, onlyAsStory } = asked
+  if (onlyAsStory && kind === 'reply') return 'already_sent'
   // The thread is held, so nobody can delete the story from here on.
   if (onlyAsReply && !(await hearsStory(tx, threadId, author))) return 'no_story_yet'
   // Else a reply would show the other that something before it is held.

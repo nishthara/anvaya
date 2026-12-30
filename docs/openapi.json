@@ -15843,6 +15843,12 @@
                   },
                   "onlyAsReply": {
                     "type": "boolean"
+                  },
+                  "onlyAsStory": {
+                    "type": "boolean"
+                  },
+                  "sendId": {
+                    "$ref": "#/components/schemas/SendId"
                   }
                 },
                 "required": [

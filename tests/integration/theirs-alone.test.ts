@@ -19,6 +19,7 @@ import { createThing } from '../../web/src/flows/thing'
 import { createWhoIsHere } from '../../web/src/flows/who-is-here'
 import type { Draft, DraftStore } from '../../web/src/recording/outbox'
 import { PASSWORD, relativeIn, send } from '../support/circles'
+import { createMemoryDrafts } from '../support/drafts'
 import { fakeMicrophone, fakeSound } from '../support/flows'
 import { arjunStartsACircle, ARJUN, ask, must, QUESTION } from '../support/people'
 import { createMemory } from '../support/memories'
@@ -152,7 +153,8 @@ const WITH_DRAFTS: Record<string, () => Row<Made>> = {
   'tell.ts': () => {
     const kept = drafts()
     return row({
-      make: (call) => createTell({ call, threadId: askedOfArjun, drafts: kept, ...needs() }),
+      make: (call) =>
+        createTell({ call, threadId: askedOfArjun, drafts: kept, typed: createMemoryDrafts(), ...needs() }),
       begins: (flow) => records(flow),
       sends: (flow) => flow.send(),
     })

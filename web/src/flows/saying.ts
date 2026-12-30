@@ -1,10 +1,11 @@
 import type { ThreadId, Turn, Input } from '@anvaya/shared'
 import type { Call, Result } from '../api/client'
+import type { Recording } from '../recording/microphone'
 import type { PutFile } from '../recording/outbox'
 import { hold } from './held'
 import type { Flow } from './held'
 import { createPlayer } from './player'
-import type { PlayerState, Sound } from './player'
+import type { Player, PlayerState, Sound } from './player'
 import { createRecorder, isListening } from './recorder'
 import type { Listen, RecorderState } from './recorder'
 import { createUploads } from './upload'
@@ -44,6 +45,10 @@ export interface SayingActs {
 type Said = Input<'reply'>['said']
 interface SayingFlow extends Flow<Saying> {
   acts: SayingActs
+  /** For what else is heard on that page, because only one thing plays at a time. */
+  player: Player
+  /** What this phone had kept. */
+  putBack: (kept: { recording: Recording | null; words: string }) => void
   /** Asks what they said about AI, and how long they may talk. */
   load: () => Promise<Result<unknown>>
   /** The recording goes up first, and only once. */
@@ -82,6 +87,11 @@ export function createSaying({ call, put, listen, sound }: SayingNeeds, isClosed
   return {
     now: state.now,
     watch: state.watch,
+    player,
+    putBack({ recording, words }) {
+      if (recording) recorder.put(recording)
+      change({ words })
+    },
     async load() {
       const [limits, consents] = await Promise.all([call('seeLimits', {}), call('seeConsents', {})])
       if (!limits.ok) return limits
