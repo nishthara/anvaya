@@ -4,7 +4,7 @@ import { PlainError } from '../plain-error'
 /** Keeps every free allowance of a month below a tenth. docs/GOING_LIVE.md has the sums. */
 const MOST = { big: { day: 4, month: 24 }, small: { day: 10, month: 100 } }
 /** Longer than both halves of a live test together may take. After that its machine must have died. */
-const LONGEST_MINUTES = 120
+const LONGEST_MINUTES = 130
 
 const TABLE = `create table if not exists building.live_test (
   run text not null,

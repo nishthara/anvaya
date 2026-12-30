@@ -3,7 +3,7 @@ import type { Call, Result } from '../api/client'
 import { createActing } from './admin-acting'
 import { createDoubting } from './admin-doubts'
 import { troubleOf } from './admin-state'
-import type { AdminFlow, AdminState, AdminTrouble, Cases, Decided, Door, One, Records } from './admin-state'
+import type { AdminFlow, AdminState, AdminTrouble, Cases, Changed, Decided, Door, One, Records } from './admin-state'
 import { hold } from './held'
 import type { Refused } from './page'
 import type { Passkeys } from './passkeys'
@@ -23,8 +23,8 @@ export function createAdmin(call: Call, passkeys: Passkeys): AdminFlow {
   let isInside = false
   /** Grows when the page is put away, so that no answer comes after that. */
   let visit = 0
-  /** What they decided just now, until they have read it above the list. */
-  let unsaid: Decided | null = null
+  /** What they did just now, until they have read it above the list. */
+  let unsaid: Decided | Changed | null = null
   /** Only the last time the list was asked for counts. */
   let asked = 0
 
@@ -102,7 +102,7 @@ export function createAdmin(call: Call, passkeys: Passkeys): AdminFlow {
     return passkey ? { passkey } : 'no_passkey'
   }
 
-  /** One case, without anything of what was shared. */
+  /** One case, without anything of what was shared. What was done just now counts for more than that it doesn't come. */
   async function show(caseId: AdminCase['id'], more: Partial<Pick<One, 'did' | 'trouble'>> = {}): Promise<void> {
     const mine = visit
     const seen = await call('seeCase', { caseId })
@@ -110,7 +110,8 @@ export function createAdmin(call: Call, passkeys: Passkeys): AdminFlow {
     if (seen.ok) {
       const fresh = { evidence: null, whose: null, isWorking: false, did: null, trouble: null }
       state.set({ show: 'case', one: seen.data, ...fresh, ...more })
-    } else await load({ trouble: seen.error === 'not_found' ? 'look_again' : troubleOf(seen.error) })
+    } else if (more.did) await load({ did: more.did })
+    else await load({ trouble: seen.error === 'not_found' ? 'look_again' : troubleOf(seen.error) })
   }
 
   async function enter(password = ''): Promise<void> {

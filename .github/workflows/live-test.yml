@@ -39,7 +39,7 @@ jobs:
     # Before anything can read a setting.
     if: github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
-    timeout-minutes: 100
+    timeout-minutes: 110
     environment: staging
     outputs:
       journeys: ${{ steps.go.outputs.journeys }}
@@ -74,7 +74,7 @@ jobs:
             exit 1
           fi
       - name: Set up
-        timeout-minutes: 5
+        timeout-minutes: 13
         env:
           PLACE: ${{ vars.PLACE || 'testing' }}
           DATABASE_CA: ${{ secrets.DATABASE_CA }}

@@ -33,6 +33,8 @@ export type Closable = AdminClosure['of']
 
 export type Decided =
   'open' | 'needs_both' | 'saved' | 'closed' | 'stays_open' | 'closed_for_all' | 'child_shown' | 'child_hidden'
+/** To an account or a circle, or by an order. */
+export type Changed = 'shut' | 'asked_for_good' | 'opened_again' | 'took_order'
 
 export type AdminState =
   /**
@@ -42,8 +44,8 @@ export type AdminState =
   | { show: 'nothing_here' }
   /** Only for whoever got to the door before. */
   | { show: 'loading' }
-  /** With `did`, what they decided just now was saved, and only the list didn't come. Say so. */
-  | { show: 'offline' | 'failed'; did?: Decided }
+  /** With `did`, what they did just now was saved, and only the list didn't come. Say so. */
+  | { show: 'offline' | 'failed'; did?: Decided | Changed }
   /** They prove once more who they are. `isOver` when their 15 minutes have ended. */
   | {
       show: 'door'
@@ -63,8 +65,8 @@ export type AdminState =
       doubts: Doubt[]
       hasMore: boolean
       isWorking: boolean
-      /** What they decided just now. */
-      did: Decided | null
+      /** What they decided just now, or else did, when its case can't be shown any more. */
+      did: Decided | Changed | null
       trouble: AdminTrouble | null
     }
   | {
@@ -76,7 +78,7 @@ export type AdminState =
       whose: Whose | null
       isWorking: boolean
       /** What they did just now about an account, a circle or an order. */
-      did: 'shut' | 'asked_for_good' | 'opened_again' | 'took_order' | null
+      did: Changed | null
       trouble: AdminTrouble | null
     }
   | {
