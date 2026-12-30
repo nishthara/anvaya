@@ -7,6 +7,7 @@ import { writeToAll } from './letters'
 import { createMemory } from './memories'
 import { must } from './people'
 import { askFor } from './readings'
+import { replies, under } from './replies'
 import { answerTo, expectNowhere, isForAdmins, REQUESTS } from './requests'
 import type { World } from './world'
 
@@ -14,6 +15,8 @@ import type { World } from './world'
 export async function idsIn(world: World, family: Family) {
   const { arjun, meera, circle, threadId, storyId, postId, pictureId } = family
   await allowAi(arjun)
+  // Only in this circle, also when the post is in another one too.
+  await replies(world, { call: arjun }, circle, under('post', postId), 'There were mangoes that day.')
   return {
     circleId: circle.id,
     personId: meera.id,
@@ -27,6 +30,9 @@ export async function idsIn(world: World, family: Family) {
     draftId: must(await startDraft(arjun, [await showsPage(world, arjun)])).id,
     readingId: must(await askFor(arjun, circle, { what: { kind: 'story', turnId: storyId }, language: 'ta-IN' })).id,
     language: 'ta-IN',
+    // What the replies are under.
+    kind: 'post',
+    id: postId,
   }
 }
 
