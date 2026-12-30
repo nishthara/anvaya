@@ -22,6 +22,8 @@ export interface Overheard {
   /** They have opened or heard something, so it isn't new any more. */
   watchSeen: (heard: () => void) => void
   moment: () => number
+  /** They signed out in another tab. */
+  leaves: () => void
 }
 
 /** So that no screen has to tell the language who signed in or out. */
@@ -60,6 +62,10 @@ export function createOverheard(): Overheard {
       watchingSeen.add(heard)
     },
     moment,
+    leaves() {
+      known.forget()
+      tell({ who: 'nobody' }, moment())
+    },
   }
 }
 
@@ -69,6 +75,9 @@ function createKnown() {
   /** Requests that will say it. */
   let coming = 0
   return {
+    forget() {
+      isKnown = false
+    },
     asked(name: EndpointName) {
       if (name in WHO) coming += 1
     },

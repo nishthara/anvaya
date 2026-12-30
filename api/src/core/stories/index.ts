@@ -109,12 +109,14 @@ export function createStories(needs: StoriesNeeds) {
       if (!content || typeof content === 'string') return content
       const say = async (tx: DatabasePort) => {
         if (!(await stillMay(tx, author, 'reply', { kind: 'thread', id: threadId }))) return 'not_found'
+        // First the lock, and then a look of its own. Never both in one.
+        await tx.query('select 1 from thread where id = $1 for update', [threadId])
         const [thread] = await tx.query<{ kind: 'story' | 'reply'; circleId: CircleId; reader: PersonId }>(
           `select circle_id as "circleId", case when asked_by = $2 then teller_id else asked_by end as reader, case when teller_id = $2
                     and exists (select 1 from turn where turn.thread_id = thread.id and turn.kind = 'question')
                     and not exists (select 1 from turn where turn.thread_id = thread.id and turn.kind = 'story')
                   then 'story' else 'reply' end as kind
-             from thread where id = $1 for update`,
+             from thread where id = $1`,
           [threadId, author],
         )
         if (!thread) return null
@@ -188,6 +190,11 @@ export function createStories(needs: StoriesNeeds) {
         // The thread comes before what is in it, as when a circle closes, so the two can't wait for each other.
         const open = await tx.query('select 1 from thread where id = $1 for key share', [threadId])
         if (!teller || open.length === 0) return 'link_used'
+        // A look of its own, now that the thread is held, and before anything is taken.
+        if (await hasToldAsThemselves(tx, teller, threadId)) {
+          const same = await sentBefore(tx, { threadId, authorId: teller.id, recording })
+          return same ? { id: same } : 'link_used'
+        }
         if (await recordings.use(tx, recording)) {
           if (!teller.isLinkGood || !(await useLink(tx, linkId))) return 'link_used'
           // Since they have joined, only they decide, and no longer a link that somebody else may hold.
@@ -208,6 +215,10 @@ export function createStories(needs: StoriesNeeds) {
     },
   }
 }
+
+/** Before they joined, a link may still bring their story, and says nothing about one that is held. */
+const hasToldAsThemselves = async (tx: DatabasePort, { hasJoined }: { hasJoined: boolean }, threadId: ThreadId) =>
+  hasJoined && (await tx.query(`select 1 from turn where thread_id = $1 and kind = 'story'`, [threadId])).length > 0
 
 async function whyNotYet(
   tx: DatabasePort,

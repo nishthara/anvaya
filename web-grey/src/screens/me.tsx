@@ -56,6 +56,11 @@ export function MeScreen() {
       <Link to="/me/blocked" className="plain" lang={langs.blocking.title} data-step="blocking.open">
         {copy.blocking.title}
       </Link>
+      {state.hasUnsent && (
+        <p lang={langs.me.unsent} data-step="me.unsent">
+          {copy.me.unsent}
+        </p>
+      )}
       <button className="plain" disabled={isBusy} onClick={() => void flow.signOut()} data-step="me.sign-out">
         {copy.me.signOut}
       </button>
