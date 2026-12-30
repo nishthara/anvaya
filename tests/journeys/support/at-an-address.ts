@@ -13,8 +13,7 @@ export type Where = Omit<ReturnType<typeof whereTo>, 'rest'>
 
 /**
  * Long enough for the made-up AI to finish, one step after the other. Not as long as a minute: whatever only comes with
- * the work of the next minute comes too late for a family. It asks once a second, so that asking doesn’t hold up what it
- * waits for.
+ * the work of the next minute comes too late for a family. Once a second is often enough to ask.
  */
 const PATIENCE = { forMs: 30_000, everyMs: 1000 }
 

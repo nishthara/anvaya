@@ -297,14 +297,14 @@ The testing place has no address of its own. To try something there by hand, run
 | This database belongs to the live app             | The keys of `production` were saved in `staging`. Save those of the other project                                                                             |
 | This database is for testing                      | **Deploy** found the testing project in `production`. If it really was meant to be the live one, keep it for testing, and make a new project for `production` |
 | It isn't marked, and it isn't empty               | Look which project it is. If it is the one for testing, remove what is there at Supabase and Cloudflare yourself, once                                        |
-| The place is being used by another live test      | Wait. If a machine died, it is free again after 120 minutes                                                                                                   |
+| The place is being used by another live test      | Wait. If a machine died, it is free again after 130 minutes                                                                                                   |
 | This run goes slowly                              | Look at **IP address forwarding** in the testing project, as in step 2 above                                                                                  |
 | SUPABASE_SECRET_KEY doesn't start with sb_secret_ | Copy a **secret key** from **API Keys**, not a legacy one, and save it again                                                                                  |
 | This is still there                               | Run **Empty the test place** again. A file with a name Anvaya never gives must be removed at Cloudflare                                                       |
 
 ### How long a live test takes
 
-Nearly all of it is waiting for the database: a journey asks it 1,500 questions or more, one after the other. The journeys go one after the other, so that each has the testing place to itself. That takes an hour or more.
+Nearly all of it is waiting for answers from the database, which is far away. The journeys go one after the other, so that each has the testing place to itself. That takes an hour or more.
 
 The people in the journeys leave everything where it is, because the second half of the run empties the place in any case. Closing an account and closing a circle have journeys of their own.
 
@@ -312,7 +312,7 @@ After 90 minutes it is stopped, tidied up and red, and so is the release that as
 
 Every 30 seconds it also says how the database is, in numbers only. `base` is how long the shortest question takes, how old the oldest transaction is, and how many connections there are in each state, with what they wait for in brackets. `not shown` are those of other logins. `pool` is the backend's own connections, and how many questions wait for a free one. When that can't be measured, the live test goes on all the same.
 
-`the database has too little processor just now` means that even the shortest question had to wait, while others were being worked on. At the end the log says how often that was. A journey that went wrong at such a time may have waited for that alone, but it is red all the same, and has to go well before families come.
+`the database has too little processor just now` means that even the shortest question took longer than usual. At the end the log says how often that was. A journey that went wrong at such a time is red all the same, and has to go well before families come.
 
 ### The small live test
 
