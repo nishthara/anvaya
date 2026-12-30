@@ -19,6 +19,7 @@ type Card = MemoryCard & Pick<Memory, 'changed' | 'changedAt'>
 
 /** Memories as one person may see them, in no particular order and without what is in them. Any they may not see are left out. */
 export async function readMemories(db: DatabasePort, viewer: PersonId, memoryIds: string[]): Promise<Card[]> {
+  if (memoryIds.length === 0) return []
   const memories = await db.query<Unchecked<Card>>(
     `select memory.id, ${named('owner')} as owner, memory.title, memory.text,
             ${sharedCheck('memory', '$1')} as check, ${happened('memory')} as happened,
