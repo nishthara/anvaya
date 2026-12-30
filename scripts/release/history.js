@@ -21,6 +21,18 @@ export const fileAt = (path, at = 'HEAD') => git('show', `${at}:${path}`)
 /** @param {string} last @param {string[]} paths */
 export const changedSince = (last, ...paths) => linesOf(git('diff', '--name-only', last, 'HEAD', '--', ...paths))
 
+/**
+ * Every file that is another one now, also one that was removed. What was moved is at both places, and git changes no
+ * letter of a name.
+ *
+ * @param {string} commit
+ */
+export const everyChangeSince = (commit) =>
+  git('diff', '--name-only', '--no-renames', '-z', commit, 'HEAD').split('\0').filter(Boolean)
+
+/** Whether what is here was built upon it. @param {string} commit */
+export const isBefore = (commit) => git('merge-base', commit, 'HEAD') === commit
+
 /** Whole days since anything changed there, or null. @param {string} path */
 export function daysSince(path) {
   const [then, now] = [git('log', '-1', '--format=%ct', '--', path), git('log', '-1', '--format=%ct')]

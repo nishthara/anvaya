@@ -40,9 +40,9 @@ export const STILL_LISTENING = 'StillListening'
  */
 export interface SafetyPort {
   listen: (sound: Sound, listening: Listening) => Promise<Heard>
-  /** By a model that writes nothing. */
-  look: (part: Part) => Promise<Chances>
-  /** In paise, rounded up. */
+  /** By a model that writes nothing. `paid` is told what it cost, in paise, when the answer says so. */
+  look: (part: Part, paid?: (paise: number) => void) => Promise<Chances>
+  /** In paise, rounded up. What is set aside before a look, and what counts when nobody says what it cost. */
   prices: SafetyPrices
 }
 

@@ -234,7 +234,7 @@ If something isn't right, repair it and release again. The teaser stays in front
 
 3. Open your own accounts in Anvaya. Save their two ids as `ADMINS`, with a comma between them, and run **Deploy** again. You find yours at `/api/v1/me` while you are signed in. Until then, nobody can decide about what is held, and everything else works. Every release sets `ADMINS` at Cloudflare to what is saved on GitHub, and to the word `none` when it isn't saved there. That means that there are no admins. So does anything badly written, and then the release says so in its log, without the value. So to stop being one, take the id away on GitHub and run **Deploy** again. Only then can that account be closed.
 
-**Deploy** has let a made-up family try it, unless you unticked that. To do it again, or for the first time, on a computer with the repository: `npm run try-live -- https://anvaya.dabll.ing`. It needs no key. A made-up family signs up, asks, answers aloud and listens, a neighbour is refused, and then all of them are gone again. It takes a few minutes at most, and costs less than half a rupee at Sarvam. Each run opens two accounts, so while only 6 accounts a day may be opened, there are three runs a day for everybody together, and your own accounts count too. Later one internet connection has five. If the last line says no, somebody made up is still there: see [Start fresh](#starting-afresh-before-families-come).
+**Deploy** has let a made-up family try it, unless you unticked that. To do it again, or for the first time, on a computer with the repository: `npm run try-live -- https://anvaya.dabll.ing`. It needs no key. A made-up family signs up, asks, answers aloud and listens, a neighbour is refused, and then all of them are gone again. It takes a few minutes at most, and costs less than half a rupee at Sarvam. Each run opens two accounts, and they count towards the 30 that one internet connection may open in a day, as your own do. If the last line says no, somebody made up is still there: see [Start fresh](#starting-afresh-before-families-come).
 
 Then try everything yourselves, at the real address. Everything you made can go again: see [Start fresh](#starting-afresh-before-families-come). **Before the first family comes, run Families are here.**
 
@@ -394,12 +394,12 @@ To have another person agree each time, make an environment called `start-fresh`
 
 Everything else is in [api/wrangler.jsonc](../api/wrangler.jsonc), and is no secret.
 
-**Before families come, go back to** `DAILY_LIMIT_INR` 75, `SAFETY_DAILY_LIMIT_INR` 25, `SAFETY_PERSON_DAILY_INR` 5, `DAILY_SHARE_INR` 20 and `NEW_ACCOUNTS_DAILY_MAX` 200. While we only try things they are 10, 5, 2, 5 and 6. With those, one person can share about three spoken things in a day, and a recording can have 3 minutes at most.
+**These are set for many people in a day:** `DAILY_LIMIT_INR` 75, `SAFETY_DAILY_LIMIT_INR` 25, `SAFETY_PERSON_DAILY_INR` 5, `DAILY_SHARE_INR` 10, `HELPER_DAILY_MAX` 20, `MEDIA_DAILY_MB_MAX` 200, `NEW_ACCOUNTS_DAILY_MAX` 200 and `NEW_ACCOUNTS_NETWORK_MAX` 30. The first two together are what AI may use in a day, ₹100 as Anvaya counts it, at Sarvam's prices without tax. A test keeps their sum at 100 or less.
 
 Some of those hold down what the AI costs:
 
 - `DAILY_LIMIT_INR` is what everybody together may spend on it in a day, in rupees.
-- `DAILY_SHARE_INR` is how much of that one person's things may cost in a day. With 20 of 75, four people can use up a day, so raise both before a demo.
+- `DAILY_SHARE_INR` is how much of that one person's things may cost in a day. With 10 of 75, one person can't use up the day for the others.
 - `HELPER_DAILY_MAX` is how many things one person can say to the voice helper in a day. `HELPER` set to `off` takes the helper away.
 - `SAFETY_DAILY_LIMIT_INR` is what looking at everything that is shared may cost in a day, and `SAFETY_PERSON_DAILY_INR` one person's part of that. It is apart from the first. One person's part also says how long a recording or film can be at most, whatever the next two settings allow: 9 minutes with ₹5, and half an hour with ₹16. When it is used up, new things wait until the next day, and only their author sees them. There is no way to switch the look off, so without `SARVAM_API_KEY` nothing can be shared, and **Deploy** stops and says so.
 - `MESSAGE_MOST_SECONDS` (60) is how long a recording or film in a post, a letter, a question or a reply can be, and `STORY_MOST_SECONDS` (300) a story told as an answer. They are short at first, to be raised slowly. The screens ask for them, so nothing else has to change. A longer message is refused before it is saved, and a longer story is kept closed, and opens within a day after you raise its number. For more than 9 minutes, raise `SAFETY_PERSON_DAILY_INR` as well. AI never works on more than half an hour (1800).
@@ -431,7 +431,7 @@ The free plan has 100,000 requests to the Worker, 100,000 to objects and 13,000 
 
 `NEW_ACCOUNTS_DAILY_MAX` is how many accounts can be opened in a day, by everybody together. A good invitation still works after that. `NEW_ACCOUNTS_NETWORK_MAX` is how many of them can come from one internet connection, invited or not.
 
-Raise `NEW_ACCOUNTS_NETWORK_MAX` before many people open accounts in one place, such as a wedding, an office or a hall with judges, because they all share one connection. Phone companies also put thousands of people behind one, so raise it too when strangers are turned away. If more than 200 may come in a day, raise `NEW_ACCOUNTS_DAILY_MAX` as well. Then run **Release** and **Deploy**, because these are part of the code. Put them back afterwards, because they stop programs that open accounts without end.
+It is 30. Raise it before more people than that open accounts in one place, such as a wedding, an office or a hall with judges, because they all share one connection. Phone companies also put thousands of people behind one, so raise it too when strangers are turned away. If more than 200 may come in a day, raise `NEW_ACCOUNTS_DAILY_MAX` as well. Then run **Release** and **Deploy**, because these are part of the code. Put them back afterwards, because they stop programs that open accounts without end.
 
 ## When something changes later
 

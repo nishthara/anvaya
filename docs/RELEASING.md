@@ -19,6 +19,8 @@ It works on what `main` was when you pressed. These must go well, or there is no
 - **Every test**, also in Postgres and in a browser. The browser plays grey, and nearly every page once more in the lamp. When the lamp goes online, there is no release unless it was played.
 - **What people have now goes on working.** No page that is open breaks, by the rules in [API.md](API.md#the-version). Nothing that families made is lost by new migrations. And the release that is live still works with the changed database.
 - **The live test**, when the keys of the testing place are saved. Without them it is left out, and the note says so. When nobody could look whether they are saved, there is no release. With the repository variable `LIVE_TEST` set to `required`, there is no release without the big one. Set that before families come. **Deploy** refuses such a release then anyway.
+  - **It counts for the app it was played with.** When nothing of that app changed since, for at most 7 days, it isn't played again, and the note says in which release it was. The front page, the guides, most tests and the scripts of a release may change: [a closed list](../scripts/release/of-the-app.js) says what exactly. For anything that isn't on it, and in any doubt, the live test is played.
+  - Such a release had no live test of its own. So with `LIVE_TEST` set to `required` it is played every time, and once families are here **Deploy** refuses a release without one.
 - **The design that goes online** is there and complete. See [which design goes online](#which-design-goes-online).
 - **Help for somebody who isn't well**, as soon as the app has screens. See [the film](#the-film).
 
@@ -28,7 +30,10 @@ Then both owners get one message, as an issue called `Release v0.2.0`. How the d
 
 ## Which live test
 
-There is a big one with every journey, and a small one with one family. A release plays the big one.
+There is a big one with every journey, and a small one with one family. A release asks two things, one after the other:
+
+1. Was this same app played already? Then neither is played.
+2. If not, which one? The big one, unless the rule below says the small one.
 
 **When the last three big ones went wrong, with none that went well since, it takes the small one by itself.** Only those count that really began: not one that somebody stopped, or that couldn't be set up. GitHub's own list of runs on `main` says how they went. When it can't be read, the release plays the big one. A big one that goes well, also by hand with **Live test**, starts the count anew.
 
@@ -36,6 +41,7 @@ A small one that went well is not a big one that went well:
 
 - The note says which one was played, and names the last three big ones with the journeys that went wrong.
 - It gives a third of the points.
+- It never counts for a later release of the same app.
 - Once families are here, it isn't enough. **Deploy** then refuses such a release, and with `LIVE_TEST` set to `required` there is none at all.
 
 The big ones have a few turns a day. When they are used up, the release stops and says so, unless the small one is due.

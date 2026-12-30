@@ -72,19 +72,50 @@ it('is called just Anvaya, because a tab cuts off anything longer', async () => 
   expect(page).toContain('<meta property="og:title" content="Anvaya" />')
 })
 
-it('has the films right after the first one, and says how far we are', async () => {
-  const page = await readFile(`${TEASER}index.html`, 'utf8')
-  const sections = [...page.matchAll(/<section class="[^"]*"(?: id="([^"]*)")?/g)].map(([, id]) => id)
-  expect(sections[sections.indexOf('film-part') + 1]).toBe('demos')
-  expect(page).toContain('href="#demos"')
+const words = (html = '') => html.replaceAll(/<[^>]+>/g, '').replaceAll(/\s+/g, ' ')
 
+it('sells Anvaya from the first words to the last, also where a link to it is shared', async () => {
+  const page = await readFile(`${TEASER}index.html`, 'utf8')
+  const sections = [...page.matchAll(/<section class="([^" ]*)/g)].map(([, name]) => name)
+  expect(sections).toEqual(['film', 'steps-part', 'more', 'safe', 'sarvam', 'last', 'demos'])
+
+  const hero = 'Unconditional love. One interaction away.'
+  expect(words(/<h1>[\s\S]*?<\/h1>/.exec(page)?.[0])).toBe(hero)
+  const shared = [...page.matchAll(/(?:name|property)="(?:og:)?description"\s+content="([^"]*)"/g)].map(
+    ([, text]) => text,
+  )
+  expect(shared).toEqual([expect.stringContaining(hero), expect.stringContaining(hero)])
+})
+
+it('says where to sign up and where to sign in, and what the big button does', async () => {
+  const page = await readFile(`${TEASER}index.html`, 'utf8')
+  const top = /<nav[\s\S]*?<\/nav>/.exec(page)?.[0] ?? ''
+  const links = [...top.matchAll(/<a href="([^"]*)">([^<]*)<\/a>/g)].map(([, to, says]) => [to, says])
+  expect(links).toEqual([
+    ['/circles', 'Sign in'],
+    ['/sign-up', 'Sign up'],
+  ])
+  const big = page.match(/<a class="big" href="\/sign-up"[^>]*>Ask them for a story<\/a>/g)
+  expect(big).toHaveLength(2)
+  expect(words(page).split('Asking needs a free account. Their first answer doesn’t.')).toHaveLength(3)
+})
+
+it('has its film in the page, and leads to it on GitHub without JavaScript', async () => {
+  const page = await readFile(`${TEASER}index.html`, 'utf8')
+  const film = /<section[^>]*id="film"[\s\S]*?<\/section>/.exec(page)?.[0] ?? ''
+  expect(film).toMatch(/<a[^>]*href="https:\/\/github\.com\/nishthara\/anvaya\/blob\/demos\/film\.mp4"/)
+  expect(page).not.toMatch(/<iframe|autoplay/)
+  // Whoever doesn’t hear it can read it.
+  expect(page).toMatch(/WEBVTT\n\n1\n00:00:00\.\d{3} --> /)
+})
+
+it('still has demo day 1, whose address was given to others', async () => {
+  const page = await readFile(`${TEASER}index.html`, 'utf8')
   const demos = /<section[^>]*id="demos"[\s\S]*?<\/section>/.exec(page)?.[0] ?? ''
-  // Given to others, so it never changes. The next one is demo-day-2.
+  // It never changes. The next one is demo-day-2.
   expect(demos).toContain('id="demo-day-1"')
   expect(demos).toMatch(/<h3[^>]*>Demo day 1<[\s\S]*Stage 1. Plain vanilla\./)
   expect(demos).toContain('Appa’s voice was made by Sarvam’s Bulbul')
-  // Whoever can't tell colours apart, or has it read to them, still learns which one it is.
-  expect(demos.match(/<li aria-current="step">[\s\S]*?<\/li>/g)?.join()).toMatch(/Plain vanilla[\s\S]*Now/)
   // Without JavaScript there is the link and nothing else to press.
   expect(demos).toContain('href="https://github.com/nishthara/anvaya/blob/demos/stage-1.mp4"')
   expect(demos.match(/<button[^>]*>/g)?.every((button) => button.includes(' hidden'))).toBe(true)

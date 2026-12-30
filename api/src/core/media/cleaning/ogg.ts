@@ -1,6 +1,6 @@
 import { bytesOf, joined, numberAt, textAt, Unclean } from './bytes'
 import type { Bytes, Heard } from './bytes'
-import type { Source } from './ebml'
+import type { Source, Steps } from './ebml'
 import { opusHead, opusMs } from './opus'
 import { beginsWith, noOpusTags, noVorbisComments, VORBIS } from './vorbis'
 
@@ -20,11 +20,11 @@ interface Sofar {
 }
 
 /** Hides what an Ogg tells beside its sound, while it streams past. Everything keeps its size. */
-export async function* cleanOgg(source: Source, size: number, heard: Heard): AsyncGenerator<Bytes> {
+export function* cleanOgg(source: Source, size: number, heard: Heard): Steps {
   const sofar: Sofar = { packet: ABOUT, isOpus: false, goesOn: false }
   let voice: string | null = null
   while (source.at() < size) {
-    const { header, lengths, body } = await readPage(source)
+    const { header, lengths, body } = yield* readPage(source)
     const name = textAt(header, 14, 4)
     voice ??= name
     const isFirst = (numberAt(header, 5, 1) & FIRST_PAGE) !== 0
@@ -65,11 +65,11 @@ function listen(piece: Bytes, { packet, isOpus }: Sofar, heard: Heard): void {
   if (heard.ms !== null) heard.ms += opusMs(piece)
 }
 
-async function readPage(source: Source): Promise<{ header: Bytes; lengths: Bytes; body: Bytes }> {
-  const header = await source.take(HEADER)
+function* readPage(source: Source): Steps<{ header: Bytes; lengths: Bytes; body: Bytes }> {
+  const header = yield* source.take(HEADER)
   if (textAt(header, 0, 5) !== 'OggS\0') throw new Unclean()
-  const lengths = await source.take(numberAt(header, HEADER - 1, 1))
-  return { header, lengths, body: await source.take(lengths.reduce((sum, one) => sum + one, 0)) }
+  const lengths = yield* source.take(numberAt(header, HEADER - 1, 1))
+  return { header, lengths, body: yield* source.take(lengths.reduce((sum, one) => sum + one, 0)) }
 }
 
 /** Where each packet lies in a page, or as much of it as there is. */

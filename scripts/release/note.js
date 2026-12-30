@@ -34,6 +34,7 @@ const RESULTS = /** @type {Record<string, string>} */ ({
   success: 'went well',
   partly: 'partly',
   skipped: 'not tested',
+  before: 'not played again',
   nothing: 'nothing to compare',
   failure: '**failed**',
   cancelled: '**stopped**',

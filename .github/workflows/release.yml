@@ -163,11 +163,42 @@ jobs:
           echo "missing=${missing# }" >> "$GITHUB_OUTPUT"
           if [ -z "$missing" ]; then echo "is-ready=yes" >> "$GITHUB_OUTPUT"; else echo "So there is no live test."; fi
 
-  # The big one, unless the last three went wrong. It knows no key, and asks only how those went.
+  # A live test counts for the app that it was played with.
+  same-app:
+    name: is it the app that was played
+    needs: [begin, testing-place]
+    if: needs.testing-place.outputs.is-ready == 'yes'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      actions: read
+      contents: read
+    outputs:
+      played-in: ${{ steps.same.outputs.played-in }}
+      played-run: ${{ steps.same.outputs.played-run }}
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6.1.0
+        with:
+          persist-credentials: false
+          fetch-depth: 0
+      - uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38 # v6.5.0
+        with:
+          node-version-file: .nvmrc
+          package-manager-cache: false
+      - name: Was this app played already?
+        id: same
+        env:
+          LAST: ${{ needs.begin.outputs.last }}
+          LIVE_TEST: ${{ vars.LIVE_TEST }}
+          GITHUB_TOKEN: ${{ github.token }}
+        run: node scripts/release/same-app.js
+
+  # When it has to be played: the big one, unless the last three went wrong. It knows no key, and asks only how those went.
   which-live-test:
     name: which live test
-    needs: testing-place
-    if: needs.testing-place.outputs.is-ready == 'yes'
+    needs: [testing-place, same-app]
+    # When nobody can say whether it was this app, it is played.
+    if: "!cancelled() && needs.testing-place.outputs.is-ready == 'yes' && needs.same-app.outputs.played-in == ''"
     runs-on: ubuntu-latest
     timeout-minutes: 5
     permissions:
@@ -191,9 +222,9 @@ jobs:
         run: node scripts/release/which-live-test.js
 
   live-test:
-    needs: [testing-place, which-live-test]
-    # When nobody knows which, it is the big one.
-    if: "!cancelled() && needs.testing-place.outputs.is-ready == 'yes'"
+    needs: [testing-place, same-app, which-live-test]
+    # When nobody can say, it is played, and when nobody knows which, it is the big one.
+    if: "!cancelled() && needs.testing-place.outputs.is-ready == 'yes' && needs.same-app.outputs.played-in == ''"
     uses: ./.github/workflows/live-test.yml
     with:
       what: ${{ needs.which-live-test.outputs.what || 'all' }}
@@ -211,7 +242,7 @@ jobs:
 
   check:
     name: put together
-    needs: [begin, regression, design, compatible, testing-place, which-live-test, live-test, film]
+    needs: [begin, regression, design, compatible, testing-place, same-app, which-live-test, live-test, film]
     # Also when something failed, to say so.
     if: always() && needs.begin.result == 'success'
     runs-on: ubuntu-latest
@@ -254,6 +285,8 @@ jobs:
           COMPATIBLE: ${{ needs.compatible.result }}
           LIVE: ${{ needs.live-test.result }}
           JOURNEYS: ${{ needs.live-test.outputs.journeys }}
+          PLAYED_IN: ${{ needs.same-app.outputs.played-in }}
+          PLAYED_RUN: ${{ needs.same-app.outputs.played-run }}
           WHICH: ${{ needs.which-live-test.outputs.what }}
           BEFORE: ${{ needs.which-live-test.outputs.before }}
           TESTING_PLACE: ${{ needs.testing-place.result }}
@@ -266,7 +299,7 @@ jobs:
 
   publish:
     name: release
-    needs: [begin, which-live-test, live-test, check]
+    needs: [begin, same-app, which-live-test, live-test, check]
     if: always() && needs.check.result == 'success' && inputs.what == 'release' && !cancelled()
     runs-on: ubuntu-latest
     timeout-minutes: 10
@@ -302,6 +335,7 @@ jobs:
           LAST: ${{ needs.begin.outputs.last }}
           NOTE: ${{ needs.check.outputs.note }}
           SCORE: ${{ needs.check.outputs.score }}
+          PLAYED_IN: ${{ needs.same-app.outputs.played-in }}
           LIVE: ${{ needs.live-test.result }}
           WHICH: ${{ needs.which-live-test.outputs.what }}
           GITHUB_TOKEN: ${{ github.token }}

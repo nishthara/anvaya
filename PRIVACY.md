@@ -1,6 +1,6 @@
 # Privacy
 
-**Anvaya isn't live yet.** Nobody can sign up, and it holds nobody's data. This page says what we're building towards. It will become a full privacy notice before the first real family uses it.
+**Anvaya is an early version, made for the Sarvam Year-End Hackathon.** This page says what it keeps and who else handles it. It isn't a full privacy notice yet. A full one comes before we invite families. Until then, please use made-up stories.
 
 ## What we promise
 
@@ -52,7 +52,7 @@ Private links, invitations and recovery codes are stored only in a scrambled for
 | [Supabase](https://supabase.com/privacy)                | Signing in, and the database. When somebody types a password, it also learns their internet address, so that it can stop whoever keeps guessing                                                                                                                                                                                                                                                                                                                                                                                                                                        |
 | [Resend](https://resend.com/legal/privacy-policy)       | Sending emails, only if we turn email on                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                               |
 
-All of them are built in. None holds anybody's data yet.
+All of them are built in.
 
 ## In this repository
 

@@ -32,6 +32,7 @@ const OLD_DAYS = 90
  * @property {string} compatible
  * @property {string} design whether the one that goes online could be built, and is complete where it has to be
  * @property {string} live
+ * @property {string} playedIn the release in which the live test was played with this same app. Empty when there is none
  * @property {'ready' | 'missing' | 'unknown'} testingPlace whether its keys are saved. Unknown when nobody could look
  * @property {boolean} isFirst so there was nothing to compare with
  * @property {boolean} isSmall only one family was played there, because the big live test went wrong too often
@@ -52,13 +53,21 @@ const OLD_DAYS = 90
  * @typedef {{ what: string, points: number, most: number, why: string, raise: string }} Line
  */
 
+/** Nobody played it now, and nobody had to. @param {Proven} proven */
+export const isPlayedBefore = ({ live, playedIn, testingPlace, isLiveNeeded }) =>
+  live === 'skipped' && playedIn !== '' && testingPlace === 'ready' && !isLiveNeeded
+
+/** What is said of it, everywhere the same. @param {string} version */
+export const beforeIn = (version) => `Played in ${version}, and nothing of the app changed since`
+
 /** Everything that must go well and didn't. @param {Proven} proven @returns {string[]} */
 export function whatFailed(proven) {
   const { regression, design, compatible, live, isLiveNeeded, isSmall, testingPlace } = proven
   const { isHelpMissing, isUnplayed, isUntested } = proven
   // Without its keys there is no live test. Everything else has to be known.
   const isLeftOut = live === 'skipped' && testingPlace === 'missing' && !isLiveNeeded
-  const isFine = isLeftOut || (live === 'success' && testingPlace !== 'unknown' && !(isSmall && isLiveNeeded))
+  const isWell = live === 'success' && testingPlace !== 'unknown' && !(isSmall && isLiveNeeded)
+  const isFine = isLeftOut || isPlayedBefore(proven) || isWell
   return [
     ...(regression === 'success' ? [] : ['Every test']),
     ...(design === 'success' ? [] : ['The design that goes online is there and complete']),
@@ -109,13 +118,16 @@ const tested = (what, most, isTested, [why, raise]) =>
 const shareOf = (most, some, all) => (all === 0 ? 0 : Math.floor((most * some) / all) / most)
 
 /** @param {Proven} proven */
-function ofLive({ live, isSmall }) {
+function ofLive(proven) {
+  const { live, isSmall, playedIn } = proven
+  const what = 'The real database, storage and sign-in'
+  if (isPlayedBefore(proven)) return line(what, WEIGHTS.live, 1, beforeIn(playedIn), '')
   const share = live !== 'success' ? 0 : isSmall ? 1 / 3 : 1
   const why = isSmall ? 'Only the small live test went well, with one family' : 'The live test went well'
   const raise = isSmall
     ? 'Run Live test by hand until it goes well'
     : 'Save the keys of the testing place, as docs/GOING_LIVE.md says'
-  return line('The real database, storage and sign-in', WEIGHTS.live, share, share === 0 ? 'Not tested' : why, raise)
+  return line(what, WEIGHTS.live, share, share === 0 ? 'Not tested' : why, raise)
 }
 
 /** @param {Proven['film']} film */

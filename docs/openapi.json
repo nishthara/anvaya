@@ -8803,6 +8803,10 @@
                     "newPasswordByEmail": {
                       "type": "boolean",
                       "const": true
+                    },
+                    "typesOutPages": {
+                      "type": "boolean",
+                      "const": true
                     }
                   },
                   "required": [
