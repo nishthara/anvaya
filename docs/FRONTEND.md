@@ -81,7 +81,7 @@ For a question that gathers the family:
 
 For somebody's own page:
 
-- `useProfile` has `save`, `allowAi` and `signOut`. A country is one of `countriesIn(language)`. Never choose one for them: leave it open until they have. A no to AI deletes at once what AI made of what they said. After a yes, ask once more before that, and say what goes and that their recordings stay. While something is `working`, their answer waits and is sent right after it, so pass on every tap, and switch those two buttons off only while `isLeaving`. Pass on a no always, also when the page shows one: after a lost answer their yes may have been kept. At `left`, go to where people sign in. `aiAnsweredAt` is when they last answered.
+- `useProfile` has `save`, `allowAi` and `signOut`. While `hasUnsent`, an answer that wasn't sent waits on this phone: say above the button that signing out deletes it. A country is one of `countriesIn(language)`. Never choose one for them: leave it open until they have. A no to AI deletes at once what AI made of what they said. After a yes, ask once more before that, and say what goes and that their recordings stay. While something is `working`, their answer waits and is sent right after it, so pass on every tap, and switch those two buttons off only while `isLeaving`. Pass on a no always, also when the page shows one: after a lost answer their yes may have been kept. At `left`, go to where people sign in. `aiAnsweredAt` is when they last answered.
 - Where a thread of `useGathering` has `changedAt`, the person looking is one of the two who talk, and can give it a title: `entitle(thread, typed)`. An empty one takes it away. `titled` says how it went. A new title is checked first, and until then others see the one from before. `thread.check` says so to whoever gave it, and nobody else has it.
 - `useMyPicture(profile)` is for the picture beside their name, with the flow of `useProfile` of the same page: `choose(file)` and `takeAway()`. Switch these and `save` off while the other one is working. Only a small square from the middle leaves the phone, and at `not_readable` nothing did. After `kept`, look at `me.check` as well, with the words of `me.checkWithPicture` while `me.pictureId` is there: until the new one was looked at, others see the one from before. One that was taken away is gone at once, so never say then that others still see it. Nobody has to have one.
 - `useFace(mediaId)` shows somebody's picture wherever their first letter stands. Draw the letter first and the picture over it, so nobody without one looks unfinished, and nothing moves. Take the id from a member's `pictureId`, or with `pictureIn(members, personId)` where there is only a name. Null means the letter, and never say why. A child has none, and neither does anybody on a page behind a private link.
@@ -89,6 +89,7 @@ For somebody's own page:
 - A letter to one person is on its circle's timeline for the two alone. Its card says who it is from, and "Only for you" or, for its sender, "Only for Meera". Leave out its words, its files, whom it is about and its `check`: somebody may be looking on. Its own page shows all of it, and the page after sending has the `check` first, with whom to call.
 - `useLettersOut` has the letters they sent that haven't arrived everywhere. On home, lead to them only while `sentOnTheWay` of `useHome` isn't 0: it counts exactly these, without a request of its own. Each opens as any letter does, and can be taken back there while `canTakeBack` says so.
 - When `me.openedAgainAt` is there on the first page, an admin had closed their account and opened it again, perhaps because somebody else was in it. Show it with a way to `useWaysIn`: "Your account is open again. Please look at how one can sign in, and take away what isn't yours." It goes after 30 days, and one phone can't make it go on another. `home.ways-in` is its step.
+- When `me.somethingWaits` is there on the first page, they are one of the two admins, and something waits that they may decide. Show one quiet line that leads to `/admin`: "Something waits for you to look at." Never say how much or what, because somebody may stand beside them. `home.something-waits` is its step.
 - `useWaysIn` has the passkeys and the password. While `provesBy` is `password`, ask for the one they have before each change, and give it as `proof`. Otherwise the phone asks them by itself. At `recovery_code`, show nothing else until `writtenDown()`.
 
 For Just me:
@@ -308,6 +309,7 @@ Somebody's own page, at `/me`, and how they sign in, at `/me/ways-in`:
 | `me.ai-since`                                             | When they last answered                                                         |
 | `me.ways-in`                                              | To how they sign in                                                             |
 | `me.sign-out`                                             | Signing out on this phone                                                       |
+| `me.unsent`                                               | Above it, only while an answer that wasn't sent waits: signing out deletes it   |
 | `ways-in.add-passkey`, `ways-in.new-password`             | Beginning either                                                                |
 | `ways-in.proof`                                           | The password they have now                                                      |
 | `ways-in.email`, `ways-in.password`                       | Only the first password needs an email                                          |
@@ -461,6 +463,8 @@ Saying that something is wrong, on anything that somebody else shared. What they
 | `report.person`, `report.circle`, `report.thread`                                                       | "Something is wrong with this name", of somebody, of a circle and of a story's title                                                                                  |
 | `report.kind`                                                                                           | Each kind of harm to choose                                                                                                                                           |
 | `report.only-an-admin`                                                                                  | Seen for `child_sexual` before they send it: only an admin can open it again                                                                                          |
+| `report.told-at-once`                                                                                   | Seen for each kind of `TOLD_AT_ONCE` before they send it: an admin can look, and nobody watches day and night                                                         |
+| `report.in-danger`                                                                                      | For violence and a threat: whom to call, before they send it and afterwards                                                                                           |
 | `report.send`, `report.done`                                                                            | Sending it, and seen once it arrived                                                                                                                                  |
 | `report.take-back`, `report.taken-back`                                                                 | Right afterwards or in the list, and seen once it was done                                                                                                            |
 | `reports.open`, `reports.report`                                                                        | From their own page to the list, and each of them                                                                                                                     |
@@ -489,17 +493,18 @@ Saying that something is wrong, on anything that somebody else shared. What they
 
 The pages of the two admins, at `/admin`. Nothing in the app leads there:
 
-| Step                                | On what                                                                       |
-| ----------------------------------- | ----------------------------------------------------------------------------- |
-| `admin.password`, `admin.enter`     | Proving once more who they are. Without a password, the button asks the phone |
-| `admin.case`                        | Each one that waits                                                           |
-| `admin.look`                        | What shows the evidence                                                       |
-| `admin.child-yes`, `admin.child-no` | Only when a child may be in it, after a tap on `admin.look`                   |
-| `admin.evidence`                    | What was shared                                                               |
-| `admin.open`, `admin.closed`        | Letting it be seen, only after a look, and keeping it closed                  |
-| `admin.whose`, `admin.because`      | Asking whose it is, and each reason. Only for a child or an order             |
-| `admin.done`, `admin.back`          | Seen once it was decided, and back to all that waits                          |
-| `admin.leave`                       | Stopping                                                                      |
+| Step                                | On what                                                                                                                                                 |
+| ----------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `admin.password`, `admin.enter`     | Proving once more who they are. Without a password, the button asks the phone                                                                           |
+| `admin.case`                        | Each one that waits                                                                                                                                     |
+| `admin.look`                        | What shows the evidence                                                                                                                                 |
+| `admin.others`                      | Whether others can still see what somebody reported                                                                                                     |
+| `admin.child-yes`, `admin.child-no` | Only when a child may be in it, after a tap on `admin.look`                                                                                             |
+| `admin.evidence`                    | What was shared                                                                                                                                         |
+| `admin.open`, `admin.closed`        | Letting it be seen, only after a look, and keeping it closed. While `isStillOpen`: leaving it open, or closing it for everybody, both only after a look |
+| `admin.whose`, `admin.because`      | Asking whose it is, and each reason. Only for a child or an order                                                                                       |
+| `admin.done`, `admin.back`          | Seen once it was decided, and back to all that waits                                                                                                    |
+| `admin.leave`                       | Stopping                                                                                                                                                |
 
 Talking to Anvaya, at `/talk`. In web-grey it leads to the ordinary pages, and sends nothing itself:
 
@@ -782,7 +787,7 @@ The app says "delete", and the backend "close". Offer it at the end of "Look aft
 
 - **Only `useTell` keeps something over a reload**, on the phone and under the name of whoever told it. The others keep neither the words nor the `sendId`, so nobody else who uses that phone finds them. When the page was closed before an answer came, the thing may be in the circle already. So go to the circle first when they come back, not to an empty field.
 - Two tabs are two things, because somebody pressed "Send" in both. Only a story is one all the same.
-- The backend forgets a `sendId` after 30 days, and then the same one makes a second thing. So whoever keeps a draft on the phone longer looks first whether the thing is there. `useTell` does: it opens the conversation, and only offers to send while there is no story. Its draft stays until it was sent or rubbed out, also when they sign out, and no other account sees it.
+- The backend forgets a `sendId` after 30 days, and then the same one makes a second thing. So whoever keeps a draft on the phone longer looks first whether the thing is there. `useTell` does: it opens the conversation, and only offers to send while there is no story. An answer that wasn't sent stays on the phone, spoken or typed, until they delete it or sign out. It goes when they press "sign out", whatever is answered. Once they are signed out, every other open tab of theirs begins anew. Closing the account clears it too. When they are only signed out from elsewhere, it is there again once they are back. No other account sees it. For all this you do nothing.
 
 ### Asking, listening and replying
 
@@ -850,7 +855,7 @@ They have to be in sight before he can record. The question and the big button c
 ### Reporting, blocking, and asking a person
 
 - `useReport({ kind, id })` is for one thing. Put it above whatever loads the thing: once it is reported, the thing is `not_found` for them. **Never say whom it was about, that anybody was told, or what happens to somebody.** "Thank you. You won't see it any more." is enough. Whoever shared it never learns that somebody reported it.
-- `needsAdmin` says that an admin has to open it again. Say it before they send `child_sexual`, and when they take it back.
+- `needsAdmin` says that an admin has to open it again. Say it before they send what `closesAtOnce(kind, category)`, and when they take it back. One report closes no name and no picture of a person. That somebody's picture is about a child reaches the admins at once, so say there what you say before a threat.
 - Names can be reported too: `person` beside each person on the circle's page but never beside themselves, `circle` on the same page, and `thread` for the title of a story. The page to report says which it is, such as "A name or a picture of somebody".
 - `useReports` lists them by kind and day only. What was in it stays hidden, so it isn't linked.
 - `useBlocking` has everybody in their circles, and whom they blocked. Nobody else ever sees that.

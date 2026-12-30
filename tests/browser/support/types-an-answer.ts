@@ -22,6 +22,27 @@ const LOSES_ONE = `(() => {
   }
 })()`
 
+/** The names of all that waits on her phone. */
+const waiting = async ({ tab }: Phone) =>
+  (await tab.run(`new Promise((done, fails) => {
+    const opening = indexedDB.open('anvaya', 1)
+    opening.onerror = () => fails(opening.error)
+    opening.onsuccess = () => {
+      const names = opening.result.transaction('drafts').objectStore('drafts').getAllKeys()
+      names.onsuccess = () => (opening.result.close(), done(names.result))
+    }
+  })`)) as string[]
+const SOMEBODY_ELSES = 'tell-somebody-else-another-question'
+const somebodyElseHasOne = ({ tab }: Phone) =>
+  tab.run(`new Promise((done) => {
+    const opening = indexedDB.open('anvaya', 1)
+    opening.onsuccess = () => {
+      const change = opening.result.transaction('drafts', 'readwrite')
+      change.objectStore('drafts').put({}, '${SOMEBODY_ELSES}')
+      change.oncomplete = () => (opening.result.close(), done(true))
+    }
+  })`)
+
 const answersTo = async (call: Awaited<ReturnType<typeof arjunAndPaati>>['call'], threadId: string) =>
   must(await call('seeThread', { threadId: threadId })).turns.map(({ kind, text: words }) => [kind, words])
 
@@ -153,4 +174,39 @@ export async function typesAnAnswer(play: Played): Promise<void> {
   await paati.taps('sign-in.go')
   await paati.sees('answer.thanks')
   expect((await answersTo(call, cat))[1]).toEqual(['story', 'Two of them'])
+
+  // Nothing of hers waits, so nothing is said about it.
+  await somebodyElseHasOne(paati)
+  await paati.open(`${origin}/me`)
+  await paati.sees('me.sign-out')
+  expect(await paati.isThere('me.unsent')).toBe(false)
+
+  // She says and types something, sends neither, and signs out. Then only somebody else's is still on the phone.
+  const songs = await asked('What did you sing?')
+  await paati.open(`${origin}/threads/${songs}/tell`)
+  await paati.taps('answer.write')
+  await paati.types('answer.words', 'Everything')
+  await paati.taps('answer.say')
+  await paati.taps('answer.record')
+  await paati.sees('answer.stop')
+  await talks()
+  await paati.taps('answer.stop')
+  await paati.sees('answer.play-back')
+  await expect.poll(() => waiting(paati)).toHaveLength(3)
+  await paati.open(`${origin}/me`)
+  await paati.sees('me.sign-out')
+  expect(await paati.says('me.unsent')).toBe("If you sign out, the answer you haven't sent is deleted.")
+  await told('Kamala', 'is about to sign out')
+  await fitsLargeLetters(paati)
+  // The same page is open in another tab, with what she typed. It goes there too, and nothing comes back from there.
+  const inOther = (code: string) => paati.tab.run(`((other) => ${code})(window.otherTab.document)`)
+  const typedThere = `other.querySelector('[data-step="answer.words"] textarea, textarea[data-step="answer.words"]')`
+  await paati.tab.run(`void (window.otherTab = window.open('/threads/${songs}/tell'))`)
+  await expect.poll(() => inOther(`Boolean(other.querySelector('[data-step="answer.write"]'))`)).toBe(true)
+  await inOther(`other.querySelector('[data-step="answer.write"]').click()`)
+  await expect.poll(() => inOther(`${typedThere}?.value`)).toBe('Everything')
+  await paati.taps('me.sign-out')
+  await expect.poll(() => waiting(paati)).toEqual([SOMEBODY_ELSES])
+  await expect.poll(() => inOther(`${typedThere} === null`)).toBe(true)
+  await expect.poll(() => waiting(paati)).toEqual([SOMEBODY_ELSES])
 }

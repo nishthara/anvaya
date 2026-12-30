@@ -7,6 +7,7 @@ import { isStillIn, mustStillBeHere } from '../../access/still-in'
 import { maySeeMemory } from '../../access/seeing-memories'
 import { isMemoryOpenIn, isPostOpenIn, maySeePost } from '../../access/seeing-posts'
 import { isSameAs } from '../../access/taken-down'
+import { wholeOf } from '../../access/prints'
 import type { DatabasePort } from '../../integrations/ports'
 import { childrenOf, parentsOf } from '../admins'
 import { holdCheck } from '../safety'
@@ -126,6 +127,18 @@ async function isThere(tx: DatabasePort, { by, circleId, what: { kind, id } }: T
 }
 
 /**
+ * As SQL: the yes an admin gave to `back` was also about whatever `$3` could say. So it was for whoever took it down, and
+ * for those who look after a child with them, but never for a parent of another child that it was made for.
+ */
+const isAnswered = `($3 = any(back.guardian_ids)
+  and (back.by_id is null or back.by_id = $3 or exists (
+    select 1 from was_parent did join was_parent mine using (child_mark)
+     where did.person_id = back.by_id and mine.person_id = $3))
+  and not exists (select 1 from was_parent mine
+     where mine.person_id = $3 and mine.child_mark in (${childrenOf('$1')})
+       and not exists (select 1 from was_parent did where did.person_id = back.by_id and did.child_mark = mine.child_mark)))`
+
+/**
  * They see it, or did until they reported it. What an admin let back stays, for these parents, as long as it says the same.
  * An answer about what a core member took out says nothing about a child.
  */
@@ -134,8 +147,8 @@ async function isForThem(tx: DatabasePort, { by, circleId, what: { kind, id } }:
     `select 1 from ${kind}
       where ${kind}.id = $1 and (${maySee[kind]} or ${had[kind]} or exists (select 1 from report where report.check_id = $4 and report.by_id = $3))
         and not exists (select 1 from taken_down back where back.circle_id = $2 and back.is_for_child and back.admins_said = 'open'
-                           and back.lifted_at is not null and back.content = $5 and $3 = any(back.guardian_ids))`,
-    [id, circleId, by, held.id, held.content],
+                           and back.lifted_at is not null and back.content = $5 and ${isAnswered})`,
+    [id, circleId, by, held.id, wholeOf(held.content)],
   )
   return theirs.length > 0
 }
@@ -154,5 +167,5 @@ const write = (
               union ${parentsOf(childrenOf('$5::uuid'))}),
             $4, $5, $6, $7::text[],
             array(select distinct print from media where path = any($7::text[]) and print is not null), $8::boolean`,
-    [circleId, author, by, kind, id, content, thing.files.map(({ path }) => path), isForChild],
+    [circleId, author, by, kind, id, wholeOf(content), thing.files.map(({ path }) => path), isForChild],
   )

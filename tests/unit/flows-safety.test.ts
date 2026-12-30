@@ -15,7 +15,10 @@ describe('something is wrong here', () => {
     await Promise.all([flow.send('threats'), flow.send('threats')])
     expect(times('report')).toBe(1)
     expect(asked[0]?.input).toEqual({ what: LETTER, category: 'threats' })
-    expect(flow.now()).toEqual({ show: 'reported', needsAdmin: false, isWorking: false, trouble: null })
+    expect(flow.now()).toEqual({
+      ...{ show: 'reported', category: 'threats', needsAdmin: false },
+      ...{ isWorking: false, trouble: null },
+    })
     await Promise.all([flow.takeBack(), flow.takeBack()])
     expect(asked.slice(1)).toEqual([{ name: 'takeBackReport', input: { reportId: 'r1' } }])
     expect(flow.now()).toEqual({ show: 'taken_back', needsAdmin: false })
@@ -27,6 +30,12 @@ describe('something is wrong here', () => {
     expect(flow.now()).toMatchObject({ show: 'reported', needsAdmin: true })
     await flow.takeBack()
     expect(flow.now()).toEqual({ show: 'taken_back', needsAdmin: true })
+  })
+
+  it.each(['person', 'circle', 'thread', 'tag'] as const)('but one report closes no name: %s', async (kind) => {
+    const flow = createReport(scripted({ report: yes({ id: 'r1' }) }).call, { kind, id: 'x' })
+    await flow.send('child_sexual')
+    expect(flow.now()).toMatchObject({ show: 'reported', needsAdmin: false })
   })
 
   it.each([

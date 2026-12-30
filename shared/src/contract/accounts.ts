@@ -77,7 +77,10 @@ export const accounts = endpoints({
     statuses: [200],
     access: signedIn,
     input: none,
-    output: Profile,
+    output: Profile.extend({
+      /** Only for one of the two admins, and never what it is or how much. It waits at `/admin`. */
+      somethingWaits: z.literal(true).optional(),
+    }),
   },
   updateProfile: {
     method: 'PUT',

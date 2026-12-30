@@ -60,6 +60,8 @@ export function createConclude({ db, now, tellAdmins, wake, forgetWritten }: Con
       await closeName(tx, found)
       await tellOfReports(tx, tellAdmins, found, check.content)
     } else if (found.kind === 'turn') await forgetWritten(tx, found.id)
+    // A look that holds something beside it takes nothing from what was said of the name or the picture.
+    else if (found.kind === 'person') return (await tellOfReports(tx, tellAdmins, found, check.content)) !== null
     return status === 'reported'
   }
 

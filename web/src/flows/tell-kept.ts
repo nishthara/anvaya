@@ -8,6 +8,11 @@ export interface Typed {
   words: string
 }
 
+const ofThem = (me: PersonId) => `tell-${me}-`
+const typedAs = (key: string) => `typed-${key}`
+/** How everything is named that this person has recorded or typed here: its beginnings. */
+export const allUnsentOf = (me: PersonId) => [ofThem(me), typedAs(ofThem(me))]
+
 /** What somebody has recorded or typed for one question, on their phone until it has arrived. */
 export function createTellKept(recordings: DraftStore, typing: DraftStore<Typed>, threadId: ThreadId) {
   const [spoken, typed] = [inMemoryIfNeeded(recordings), inMemoryIfNeeded(typing)]
@@ -23,11 +28,9 @@ export function createTellKept(recordings: DraftStore, typing: DraftStore<Typed>
   let saving: Promise<void> = Promise.resolve()
 
   const keepWords = (words: string) => {
-    saving = saving.then(() =>
-      words.trim() === '' ? typed.remove(`typed-${key}`) : typed.save(`typed-${key}`, { words }),
-    )
+    saving = saving.then(() => (words.trim() === '' ? typed.remove(typedAs(key)) : typed.save(typedAs(key), { words })))
   }
-  const forgetWords = () => (saving = saving.then(() => typed.remove(`typed-${key}`)))
+  const forgetWords = () => (saving = saving.then(() => typed.remove(typedAs(key))))
 
   return {
     keepWords,
@@ -42,8 +45,8 @@ export function createTellKept(recordings: DraftStore, typing: DraftStore<Typed>
       ;[sendId, isTried] = [newSendId(), false]
     },
     async load(me: PersonId): Promise<{ recording: Recording | null; words: string }> {
-      key = `tell-${me}-${threadId}`
-      const [draft, before] = await Promise.all([spoken.load(key), typed.load(`typed-${key}`)])
+      key = `${ofThem(me)}${threadId}`
+      const [draft, before] = await Promise.all([spoken.load(key), typed.load(typedAs(key))])
       last = draft && { audio: draft.recording, contentType: draft.contentType }
       return { recording: last, words: before?.words ?? '' }
     },

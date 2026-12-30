@@ -143,11 +143,23 @@ describe('somebody types what they were asked', () => {
   })
 
   it('leads to their story when a recording finds one there', async () => {
-    const { flow } = await opened({ reply: no('already_sent') })
+    const { flow, backend, kept } = await opened({ reply: no('already_sent') })
     await says(flow)
     flow.allowAi(false)
+    backend.answers.seeThread = thread(question, story)
     await flow.send()
     expect(flow.now()).toMatchObject({ trouble: 'already_sent', recorder: { is: 'recorded' } })
+    expect(kept.drafts.drafts.size, 'it never arrived, so it stays').toBe(1)
+  })
+
+  it('keeps a recording, and doesn’t look for it, when it isn’t open to them', async () => {
+    const { flow, backend, kept } = await opened({ reply: no('not_found') })
+    await says(flow)
+    flow.allowAi(false)
+    const looked = backend.times('seeThread')
+    await flow.send()
+    expect(flow.now()).toMatchObject({ trouble: 'not_open', recorder: { is: 'recorded' } })
+    expect([backend.times('seeThread'), kept.drafts.drafts.size]).toEqual([looked, 1])
   })
 
   it('says that it isn’t open to them, when nothing of it can have arrived', async () => {
@@ -159,7 +171,7 @@ describe('somebody types what they were asked', () => {
     expect(sent()).toHaveLength(2)
   })
 
-  it('leads to their story when that is there, and keeps nothing on the phone', async () => {
+  it('leads to their story when that is there, and keeps the other words on the phone', async () => {
     const { flow, backend, kept, sent } = await opened({ reply: no('offline') })
     flow.write('We walked.')
     await flow.send()
@@ -167,7 +179,7 @@ describe('somebody types what they were asked', () => {
     flow.write('We ran.')
     await flow.send()
     expect(flow.now()).toMatchObject({ trouble: 'already_sent', words: 'We ran.' })
-    expect(kept.typed.drafts.size).toBe(0)
+    expect([...kept.typed.drafts.values()], 'they never arrived, so they stay').toEqual([{ words: 'We ran.' }])
     expect(new Set(sent().map(({ sendId }) => sendId)).size).toBe(1)
   })
 

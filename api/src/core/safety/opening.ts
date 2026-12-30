@@ -113,6 +113,7 @@ export type Opening = ReturnType<typeof createOpening>
 export async function closeName(tx: DatabasePort, { kind, id }: Which): Promise<void> {
   if (!isName({ kind })) return
   await startAnew(tx, await readersOf(tx, { kind, id }))
+  await tx.query('update safety_check set shown_content = null where thing_id = $1', [id])
   if (kind === 'circle') {
     await tx.query(`update circle set wanted_name = coalesce(wanted_name, name), name = '?' where id = $1`, [id])
   }

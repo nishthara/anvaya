@@ -16,6 +16,21 @@ export function createPhoneDrafts<Kept = Draft>(): DraftStore<Kept> {
   }
 }
 
+/** Forgets everything whose name begins with one of these. */
+export async function forgetOnPhone(beginnings: string[]): Promise<void> {
+  // A browser that keeps nothing has nothing to forget.
+  if (!('indexedDB' in globalThis)) return
+  for (const one of beginnings) await inTable('readwrite', (table) => table.delete(allFrom(one))).catch(() => null)
+}
+
+export async function isOnPhone(beginnings: string[]): Promise<boolean> {
+  if (!('indexedDB' in globalThis)) return false
+  const counts = beginnings.map((one) => inTable('readonly', (table) => table.count(allFrom(one))).catch(() => 0))
+  return (await Promise.all(counts)).some((count) => count !== 0)
+}
+
+const allFrom = (beginning: string) => IDBKeyRange.bound(beginning, `${beginning}\uffff`)
+
 /** Resolves only once the browser says the change is safely stored. */
 async function inTable(mode: IDBTransactionMode, work: (table: IDBObjectStore) => IDBRequest): Promise<unknown> {
   const db = await open()
