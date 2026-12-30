@@ -52,6 +52,28 @@ describe('what somebody says about themselves', () => {
     flow.close()
   })
 
+  it.each([true, false])('says whether an answer of theirs waits on this phone: %s', async (waits) => {
+    const asked: string[] = []
+    const backend = scripted({ seeProfile: yes(ME), seeConsents: list([]) })
+    const flow = createProfile(backend.call, (whose) => {
+      asked.push(whose)
+      return Promise.resolve(waits)
+    })
+    await flow.open()
+    expect(flow.now()).toMatchObject({ show: 'profile', hasUnsent: waits })
+    expect(asked).toEqual([ME.id])
+    flow.close()
+  })
+
+  it('says no more about an answer that went when they pressed "sign out"', async () => {
+    const backend = scripted({ seeProfile: yes(ME), seeConsents: list([]), signOut: no('offline') })
+    const flow = createProfile(backend.call, () => Promise.resolve(true))
+    await flow.open()
+    await flow.signOut()
+    expect(flow.now()).toMatchObject({ show: 'profile', trouble: 'offline', hasUnsent: false })
+    flow.close()
+  })
+
   it('saves a name on an old page without taking away a picture that was chosen on another phone since', async () => {
     const { flow, backend, sent } = await open({
       ...{ seeProfile: yes({ ...ME, pictureId: null }), updateProfile: yes(ME) },

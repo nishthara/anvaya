@@ -1,9 +1,12 @@
 import { createClient } from '../api/client'
 import type { Call, ClientOptions } from '../api/client'
 import { createTruePage } from '../changes/true-page'
+import { forgetOnPhone } from '../recording/phone-drafts'
 import { createChildsPhone } from './childs-phone'
 import { createKeptTyping } from './kept-typing'
 import { createOverheard } from './overheard'
+import { allUnsentOf } from './tell-kept'
+import { createUnsent } from './unsent'
 import { createWhoIsHere } from './who-is-here'
 
 const BASE_URL = '/api'
@@ -21,10 +24,13 @@ export const childsPhone = createChildsPhone({
     localStorage.removeItem(name)
   },
 })
+const unsent = createUnsent({ who: whoIsHere.who, forget: (whose) => forgetOnPhone(allUnsentOf(whose)) })
 export const plainBackend: Call = createClient({ baseUrl: BASE_URL })
 /** For every flow. The language of the screens hears in it who is here. */
 export const backend = (secrets: Pick<ClientOptions, 'linkToken' | 'invitationToken'> = {}): Call =>
-  whoIsHere.listenIn(childsPhone.listenIn(overheard.listenIn(createClient({ baseUrl: BASE_URL, ...secrets }))))
+  unsent.listenIn(
+    whoIsHere.listenIn(childsPhone.listenIn(overheard.listenIn(createClient({ baseUrl: BASE_URL, ...secrets })))),
+  )
 /** For what needs no secret of a link. */
 export const call = backend()
 /** One for the whole page, however many flows are open. */

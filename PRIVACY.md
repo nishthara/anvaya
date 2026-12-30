@@ -32,6 +32,7 @@
 - What you reported and whom you blocked.
 - What you took down in a circle, and that somebody took down something of yours. It has no copy of it.
 - Which posts, letters and memories you have opened, and how far you have heard a conversation, so that they aren't shown to you as new again. Nobody else is ever told, not even whoever wrote them. It is deleted with the thing itself and with your account. What you opened in a circle goes when you leave it, or when it is deleted. We also keep when you came into a circle, because nothing from before is new to you.
+- An answer that you haven't sent waits on the phone where you said or typed it. If you have an account, it goes when you send it, delete it or sign out there.
 - What you added to Just me, the page that only you see: only which thing it is and when you added it. Nobody else is ever told. When you leave the circle it is from, you can't see it any more, but this stays, so that it is there again if you come back. It is deleted with the thing itself, when you take it out, and with your account.
 - For a day, which things a person's open screens have to take away: only their kind and number. And for a few minutes, who got a link to which file, so that we can end it.
 - **One exception to deleting:** something the check takes for sexual with a child is closed for everybody and kept, with its files, its words and whose it is, because the police may need it. Neither its author nor we can delete it in the app.

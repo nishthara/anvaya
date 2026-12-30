@@ -1855,6 +1855,11 @@
         "to": "இந்தப் போனில் வெளியேறுங்கள்",
         "unread": true
       },
+      "me.unsent": {
+        "en": "If you sign out, the answer you haven't sent is deleted.",
+        "to": "நீங்கள் வெளியேறினால், இன்னும் அனுப்பாத பதில் நீக்கப்படும்.",
+        "unread": true
+      },
       "me.trouble.name": {
         "en": "That can't be a name. Please write it without a web address.",
         "to": "இது பெயராக இருக்க முடியாது. இணையதள முகவரி இல்லாமல் எழுதுங்கள்.",

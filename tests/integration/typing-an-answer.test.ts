@@ -131,15 +131,70 @@ it.each([false, true])(
   },
 )
 
+it.each([false, true])(
+  'a recording that arrived without her knowing can be told anew too, page opened again: %s',
+  async (isAnew) => {
+    const phone = aPhone()
+    let flow = tellsWith(losingTheFirst(), phone)
+    await flow.open()
+    await records(flow)
+    await flow.send()
+    const [, arrived] = await seen(meera.call)
+    must(await send(meera.call, 'deleteTurn', { turnId: arrived?.id }))
+    if (isAnew) {
+      flow = tellsWith(meera.call, phone)
+      await flow.open()
+      flow.allowAi(false)
+    }
+    await flow.send()
+    expect(flow.now()).toMatchObject({ show: 'sent' })
+    expect((await told()).slice(1)).toEqual([['story', 'spoken']])
+    await world.settle()
+  },
+)
+
 it('she types, and then records', async () => {
-  const flow = tellsWith(losingTheFirst(), aPhone())
+  const phone = aPhone()
+  const flow = tellsWith(losingTheFirst(), phone)
   await flow.open()
   flow.write(TYPED.text)
   await flow.send()
   await records(flow)
   await flow.send()
-  expect(flow.now()).toMatchObject({ show: 'question', trouble: 'already_sent' })
+  expect(flow.now()).toMatchObject({ show: 'question', trouble: 'already_sent', recorder: { is: 'recorded' } })
   expect((await told()).slice(1)).toEqual([['story', TYPED.text]])
+
+  // The recording never arrived. Once the first answer is deleted, the page still has it, ready to be sent.
+  const [, arrived] = await seen(meera.call)
+  must(await send(meera.call, 'deleteTurn', { turnId: arrived?.id }))
+  const later = tellsWith(meera.call, phone)
+  await later.open()
+  expect(later.now()).toMatchObject({ show: 'question', recorder: { is: 'recorded' } })
+  later.allowAi(false)
+  await later.send()
+  expect((await told()).slice(1)).toEqual([['story', 'spoken']])
+  await world.settle()
+})
+
+it('she types, and then types something longer', async () => {
+  const [phone, longer] = [aPhone(), `${TYPED.text} It was June.`]
+  const flow = tellsWith(losingTheFirst(), phone)
+  await flow.open()
+  flow.write(TYPED.text)
+  await flow.send()
+  flow.write(longer)
+  await flow.send()
+  expect(flow.now()).toMatchObject({ show: 'question', trouble: 'already_sent', words: longer })
+
+  // The longer one never arrived. Opening the page while the short one is there doesn't lose it either.
+  const [, arrived] = await seen(meera.call)
+  await tellsWith(meera.call, phone).open()
+  must(await send(meera.call, 'deleteTurn', { turnId: arrived?.id }))
+  const later = tellsWith(meera.call, phone)
+  await later.open()
+  expect(later.now()).toMatchObject({ show: 'question', words: longer })
+  await later.send()
+  expect((await told()).slice(1)).toEqual([['story', longer]])
   await world.settle()
 })
 
