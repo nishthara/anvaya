@@ -206,7 +206,7 @@ Every relative has a job. So does every model.
 | **Clef**             | Looks at pictures and films before others see them.<br>_The only one who looks at every single holiday photo._                                                                                    |
 | **Dictate**          | Turns a spoken letter into a neat one.<br>_It leaves out the "um". The recording can go along, for people who love the "um"._                                                                     |
 | **Sarvam Translate** | Puts a letter into the reader's language.<br>_The original always stays above it._                                                                                                                |
-| **Transliteration**  | Spells a word from a story in your own letters. Built, not on a page yet.<br>_Between two Indian scripts, we once turned Grandma into a beard. She's fine now._                                   |
+| **Transliteration**  | Tap a word AI picked in a story, and read how it sounds: Tamil in English letters, English in Tamil.<br>_Between two Indian scripts, we once turned Grandma into a beard. She's fine now._        |
 | **Document AI**      | Reads handwritten letters and recipe cards.<br>_Built, and switched off on the live site. Grandpa's handwriting is still winning._                                                                |
 
 ## How a story travels
