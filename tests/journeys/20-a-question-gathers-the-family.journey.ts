@@ -35,6 +35,7 @@ journey(
     await nila.cannot('seeSideHint', { threadId, text: car })
     expect(await ravi.does('seeSideHint', { threadId, text: car })).toEqual({ soundsLikeItsOwn: false })
     const ravis = await ravi.does('addSide', { threadId, said: inWriting(car) })
+    await onlyTheseSee({ kind: 'turn', id: ravis.id }, [arjun, meera, ravi])
     expect(await inIt(meera)).toContain(car)
 
     say('On the timeline it is all one, and Ravi’s car brought it there.')
@@ -87,6 +88,7 @@ journey(
 
     say('Kamala tells it. The circle hears her, and finds no trace of Appa having been asked.')
     const story = await kamala.does('reply', { threadId: thread.id, said: inWriting('You hid all the spoons.') })
+    await onlyTheseSee({ kind: 'turn', id: story.id }, [arjun, kamala])
     await arjun.does('confirmSpeaker', { turnId: story.id })
     await onlyTheseSee({ kind: 'turn', id: story.id }, [arjun, meera, ravi, kamala])
     const seen = await meera.does('seeGathering', { threadId: thread.id })

@@ -86,6 +86,8 @@ journey('Arjun, who runs the circle, takes things out of it', { rules: ['21.19']
     ['takeOutMemory', { circleId: circle.id, memoryId: memory.id }],
     ['takeOutStory', { circleId: circle.id, turnId: storyId }],
   ] as const
+  await onlyTheseSee({ kind: 'post', id: post.id }, [arjun, meera, ravi])
+  await onlyTheseSee({ kind: 'memory', id: memory.id }, [arjun, meera, ravi])
 
   say('Ravi, who runs nothing, can take nothing out. Nor can Nila, who runs another circle.')
   for (const [name, input] of things) {

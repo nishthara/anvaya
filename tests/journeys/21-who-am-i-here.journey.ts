@@ -33,13 +33,16 @@ journey(
   'Arjun is Chotu at home, and a colleague at work',
   { rules: ['30.1', '30.2', '30.3', '30.4', '30.7'], needs: [] },
   async (all) => {
-    const { say, phone } = all
+    const { say, phone, place } = all
     const { arjun, meera, ravi, nila, circle, office } = await twoWorlds(all)
+    const reads = (person: Person, home: Home, of: Person, tag: object) =>
+      place.eventually(async () => {
+        expect(await tagOf(person, home, of)).toMatchObject(tag)
+      })
 
     say('At home he says that he is Chotu. Ravi is there too, and nobody outside reads it.')
     await arjun.does('setMyTag', { circleId: circle.id, tag: { words: 'Chotu' } })
-    for (const somebody of [arjun, meera, ravi])
-      expect(await tagOf(somebody, circle, arjun)).toMatchObject({ words: 'Chotu' })
+    for (const somebody of [arjun, meera, ravi]) await reads(somebody, circle, arjun, { words: 'Chotu' })
     for (const asks of ['seeMyTag', 'removeMyTag'] as const) await nila.cannot(asks, { circleId: circle.id })
     await nila.cannot('setMyTag', { circleId: circle.id, tag: { words: 'Me too' } })
     await phone().cannot('seeMyTag', { circleId: circle.id }, 'sign_in_required')
