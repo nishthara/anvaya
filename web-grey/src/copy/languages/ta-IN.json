@@ -2306,8 +2306,66 @@
         "unread": true
       },
       "post.how": {
-        "en": "How",
-        "to": "எப்படி",
+        "en": "How?",
+        "to": "எப்படி?",
+        "unread": true
+      },
+      "post.addMore": {
+        "en": "Add more",
+        "to": "இன்னும் சேர்க்கவும்",
+        "unread": true
+      },
+      "post.message": {
+        "en": "In your message",
+        "to": "உங்கள் செய்தியில்",
+        "unread": true
+      },
+      "post.voice": {
+        "en": "Your voice",
+        "to": "உங்கள் குரல்",
+        "unread": true
+      },
+      "post.voiceOf": {
+        "en": "Your voice, {time}",
+        "to": "உங்கள் குரல், {time}",
+        "unread": true
+      },
+      "post.files.picture": {
+        "en": {
+          "one": "1 photo",
+          "other": "{count} photos"
+        },
+        "to": {
+          "one": "1 புகைப்படம்",
+          "other": "{count} புகைப்படங்கள்"
+        },
+        "unread": true
+      },
+      "post.files.video": {
+        "en": {
+          "one": "1 film",
+          "other": "{count} films"
+        },
+        "to": {
+          "one": "1 வீடியோ",
+          "other": "{count} வீடியோக்கள்"
+        },
+        "unread": true
+      },
+      "post.files.page": {
+        "en": {
+          "one": "1 page",
+          "other": "{count} pages"
+        },
+        "to": {
+          "one": "1 பக்கம்",
+          "other": "{count} பக்கங்கள்"
+        },
+        "unread": true
+      },
+      "post.takeOut": {
+        "en": "Take out: {what}",
+        "to": "நீக்குங்கள்: {what}",
         "unread": true
       },
       "post.ways.say": {
@@ -2328,11 +2386,6 @@
       "post.ways.page": {
         "en": "Paper",
         "to": "தாள்",
-        "unread": true
-      },
-      "post.inIt": {
-        "en": "something is in it",
-        "to": "இதில் ஏதோ ஒன்று இருக்கிறது",
         "unread": true
       },
       "post.idle": {
@@ -4289,6 +4342,11 @@
       "recording.again": {
         "en": "Record it again",
         "to": "மீண்டும் பதிவு செய்யுங்கள்",
+        "unread": true
+      },
+      "recording.replaces": {
+        "en": "This replaces what you said.",
+        "to": "இது நீங்கள் முன்பு சொன்னதற்குப் பதிலாக இருக்கும்.",
         "unread": true
       },
       "recording.tooShort": {

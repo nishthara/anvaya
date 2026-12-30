@@ -10,9 +10,21 @@ export const post = {
     title: 'Share something',
     /** In no circle yet. */
     nobody: { text: 'You can share something once you are in a circle.' },
-    how: 'How',
+    how: 'How?',
+    /** Instead of `how`, once something is in it. */
+    addMore: 'Add more',
+    /** Above all that goes: what they said, wrote and chose. */
+    message: 'In your message',
+    voice: 'Your voice',
+    voiceOf: say('Your voice, {time}'),
+    files: {
+      picture: say({ one: '1 photo', other: '{count} photos' }),
+      video: say({ one: '1 film', other: '{count} films' }),
+      page: say({ one: '1 page', other: '{count} pages' }),
+    },
+    /** Only for a screen reader. `what` is one of those above. */
+    takeOut: say('Take out: {what}'),
     ways: { say: 'Say', write: 'Write', picture: 'Photo', page: 'Paper' },
-    inIt: 'something is in it',
     idle: 'Press and talk',
     words: 'Your words',
     caption: 'A few words about it, if you like',

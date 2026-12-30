@@ -353,11 +353,38 @@
 }
 
 /* SHARING */
+/* This page goes along by itself when the list grows: see in-message.tsx. The browser would do it once more. */
+.page:has(.in-message) {
+  overflow-anchor: none;
+}
+.in-message section {
+  padding-bottom: 14px;
+}
+.in-message li {
+  flex-wrap: wrap;
+  min-height: 52px;
+}
+/* A word that is too long beside the button gets a line of its own, whole. */
+.in-message .grow {
+  min-width: min-content;
+  overflow-wrap: normal;
+}
+/* What they wrote stays on one line, so nothing moves while they write on. */
+.in-message .one-line {
+  min-width: 0;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+.in-message .plain {
+  width: auto;
+  margin-left: auto;
+  flex: none;
+}
 .ways.four {
   grid-template-columns: repeat(auto-fit, minmax(4.4rem, 1fr));
 }
 .ways.four button {
-  position: relative;
   flex-direction: column;
   gap: 2px;
   min-height: 72px;

@@ -4,7 +4,8 @@ import { isPost, isReadyToPost, isWithAi, nameIn, nobodyIn, usePosting } from '.
 import type { PostingState } from '../../../web/src/flows'
 import { useLanguage, useWords } from '../copy'
 import type { Said } from '../copy'
-import { Icon } from '../parts/icons'
+import { InYourMessage } from '../parts/in-message'
+import type { Way } from '../parts/in-message'
 import { NotYet } from '../parts/not-yet'
 import { NotNow, Page } from '../parts/page'
 import { Picker, WholePages } from '../parts/picker'
@@ -53,8 +54,6 @@ function backTo({ circleId, childId, onlyMe }: Omit<From, 'personId'>): string {
 }
 
 const WAYS = ['say', 'write', 'picture', 'page'] as const
-type Way = (typeof WAYS)[number]
-const ICONS = { say: 'microphone', write: 'pen', picture: 'picture', page: 'page' } as const
 
 /** `first`: a few lines at night begin with writing. */
 function Write({ state, flow, back, first }: Props & { back: string; first: Way }) {
@@ -65,27 +64,18 @@ function Write({ state, flow, back, first }: Props & { back: string; first: Way 
     : { title: copy.post.title, lang: undefined }
   return (
     <Page title={title} heading={<span lang={lang}>{title}</span>} back={back}>
-      <div role="group" aria-label={copy.post.how} className="ways four">
-        {WAYS.map((one) => (
-          <button
-            key={one}
-            aria-pressed={way === one}
-            onClick={() => {
-              void flow.stop()
-              setWay(one)
-            }}
-            data-step={`post.way-${one}`}
-          >
-            <Icon name={ICONS[one]} />
-            {copy.post.ways[one]}
-            {isInIt(one, state) && (
-              <i className="dot">
-                <span className="unseen">{copy.post.inIt}</span>
-              </i>
-            )}
-          </button>
-        ))}
-      </div>
+      <InYourMessage
+        has={state}
+        flow={flow}
+        ways={WAYS}
+        way={way}
+        choose={(one) => {
+          void flow.stop()
+          setWay(one)
+        }}
+        isSending={state.sending}
+        part="post"
+      />
       <Panel way={way} state={state} flow={flow} />
       {/* What goes is what they pressed "send" for, so nothing here can be tapped while it does. */}
       <fieldset disabled={state.sending}>
@@ -123,7 +113,7 @@ function Panel({ way, state, flow }: Props & { way: Way }) {
   return (
     <>
       {way === 'say' ? (
-        <Talk {...state} part="post" idle={copy.post.idle} flow={flow} />
+        <Talk {...state} part="post" idle={copy.post.idle} flow={flow} asksFirst />
       ) : (
         <Picker
           kind={way}
