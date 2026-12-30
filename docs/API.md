@@ -95,6 +95,7 @@ A passkey takes two requests. The first gives `{ options }`, in the JSON that br
 - `POST /password-resets/completion` ends every session, every passkey and the recovery code.
 - A new account, joining and recovering answer `{ person, recoveryCode }`. The code is never shown again.
 - Every refused passkey or code is `wrong_credentials`, and never says why. Removing the last way in is `last_way_in`. Removing any other passkey also ends the recovery code. `GET /me/ways-in` has `recoveryCodeMadeAt`.
+- `GET /me` has `somethingWaits: true` only for one of the two admins, and only while something waits that they may decide. It never says what or how much. For everybody else the field isn't there.
 - `POST /circles/:circleId/invitations` answers with `invitationId`, to take that very one back. Without an `email` it also answers with `linkUrl`, once.
 - When someone who was here already joins, each member says whether it is them: `PATCH /circles/:circleId/members/:personId/relationship` with `{ "isThem": true }`. It answers with that member. Every member has `invitedBy` and `confirmed`: `invited`, `waiting`, `yes`, `no`, or null when there is nothing to say. `invited` is for whoever invited them and hasn't said it yet: private things are open between the two, but a copied voice stays closed until their own yes. After a no, anything private to them is `said_not_them`. When the same account later takes another place that was kept for somebody, every yes is asked for again, and a no stays.
 - A phone app sends our own address as `Origin`, and its signing name goes in `PASSKEY_ORIGINS`.
@@ -219,6 +220,7 @@ A private link is only for somebody's first story. When they are asked again, `l
 2. `GET /letter-drafts/:draftId` until its `status` is `ready`. Then `text` is for the writer to check, and `doubtful` has the words to ask them about.
    All pages together may have 25 MB. More is `file_too_big`.
 3. Send the letter, or make the post with `POST /posts`, with the `draftId` and the text they agreed to. The pages always go along, and a recording only when it is in `mediaIds`. `textFrom` then says where the words came from. A draft that isn't used is cleared after a day.
+   When the writer takes the recording or a page out, but keeps the words, send no `draftId`, and `textFrom` as `speech` or `pages` instead. It counts only with words, and a draft that says otherwise goes first. So it can only add that AI wrote them.
 
 `PUT /letters/:letterId/translations/:language` asks for a translation, and `GET` there says how it is going. The `GET` never starts one: it is `not_found` until somebody has asked. Show it beside the letter, as made by AI.
 

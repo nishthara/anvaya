@@ -25,7 +25,11 @@ export function AdminCasePage({ state, flow }: AdminCaseProps) {
         <About one={one} />
         <AdminDid what={did} />
         <AdminTroubleNote why={trouble} />
-        {evidence ? <Evidences evidence={evidence} /> : <Look state={state} flow={flow} />}
+        {evidence ? (
+          <Evidences evidence={evidence} isForAll={one.kind !== 'person'} />
+        ) : (
+          <Look state={state} flow={flow} />
+        )}
         <AdminDecide state={state} flow={flow} />
         {(one.why === 'child' || one.why === 'order') && <Whose state={state} flow={flow} />}
         <button className="plain" onClick={() => void flow.back()} data-step="admin.back">
@@ -37,30 +41,11 @@ export function AdminCasePage({ state, flow }: AdminCaseProps) {
 }
 
 function About({ one }: { one: AdminCase }) {
-  const [{ words: copy, langs, tag }] = useLanguage()
-  const { reasons, reason, noReasons, heldBefore, inYourCircle, invitation } = copy.admin
-  const { things, harm } = copy.safety
+  const [{ words: copy }] = useLanguage()
+  const { reasons, reason, noReasons, heldBefore, inYourCircle } = copy.admin
   return (
     <>
-      <p>
-        {one.kind === 'invitation' ? (
-          invitation
-        ) : (
-          <span lang={langs.safety.things[one.kind] ?? tag}>{things[one.kind]}</span>
-        )}
-        {one.about && (
-          <>
-            <br />
-            <b>{harm[one.about]}</b>
-          </>
-        )}
-        {one.decision !== 'waiting' && (
-          <>
-            <br />
-            {copy.admin.did[one.decision]}
-          </>
-        )}
-      </p>
+      <What one={one} />
       {one.why === 'taken_down' ? (
         one.inYourCircle && <p className="small soft">{inYourCircle}</p>
       ) : (
@@ -77,6 +62,40 @@ function About({ one }: { one: AdminCase }) {
         </section>
       )}
     </>
+  )
+}
+
+/** What it is, and how it is now. */
+function What({ one }: { one: AdminCase }) {
+  const [{ words: copy, langs, tag }] = useLanguage()
+  const { invitation, others, did } = copy.admin
+  const { things, harm } = copy.safety
+  return (
+    <p>
+      {one.kind === 'invitation' ? (
+        invitation
+      ) : (
+        <span lang={langs.safety.things[one.kind] ?? tag}>{things[one.kind]}</span>
+      )}
+      {one.about && (
+        <>
+          <br />
+          <b>{harm[one.about]}</b>
+        </>
+      )}
+      {one.why === 'reported' && one.decision === 'waiting' && (
+        <span data-step="admin.others">
+          <br />
+          {one.othersCanSee ? others.see : others.dont}
+        </span>
+      )}
+      {one.decision !== 'waiting' && (
+        <>
+          <br />
+          {did[one.decision]}
+        </>
+      )}
+    </p>
   )
 }
 
@@ -124,8 +143,13 @@ function Look({ state: { one, isWorking }, flow }: AdminCaseProps) {
   )
 }
 
-/** The newest, and beneath it what its author changed since. One answer is for all of it. */
-function Evidences({ evidence }: { evidence: Evidence }) {
+interface EvidencesProps {
+  evidence: Evidence
+  /** One answer is for all that its author changed since. Not of a person: a yes or no to a picture says which names it is for. */
+  isForAll: boolean
+}
+/** The newest, and beneath it what it was before. */
+function Evidences({ evidence, isForAll }: EvidencesProps) {
   const [{ words: copy }] = useLanguage()
   const { evidence: title, before } = copy.admin
   const { earlier } = evidence
@@ -147,11 +171,13 @@ function Evidences({ evidence }: { evidence: Evidence }) {
               ))}
             </ol>
           </section>
-          <section className="card" data-step="admin.for-all">
-            <p>{before.one}</p>
-            <p>{before.open}</p>
-            <p>{before.closed}</p>
-          </section>
+          {isForAll && (
+            <section className="card" data-step="admin.for-all">
+              <p>{before.one}</p>
+              <p>{before.open}</p>
+              <p>{before.closed}</p>
+            </section>
+          )}
         </>
       )}
     </>

@@ -224,3 +224,70 @@ it('AI writes down what Arjun says and types out a page, and Paati reads what Ar
   await told('Arjun', 'has two pages')
   await fitsLargeLetters(arjun)
 }, 240_000)
+
+/** From the next page on, files wait until `window.lineIsBack()`, and `window.drafts` counts what was asked of AI. */
+const SLOW_LINE = `(() => {
+  const goes = window.fetch
+  const line = new Promise((done) => (window.lineIsBack = done))
+  window.drafts = 0
+  window.fetch = async (input, init) => {
+    const method = init?.method ?? input.method
+    if (method === 'PUT') {
+      window.isGoing = true
+      await line
+    }
+    if (method === 'POST' && new URL(input.url ?? input, location.href).pathname.endsWith('/letter-drafts')) window.drafts += 1
+    return goes(input, init)
+  }
+})()`
+
+it('what Arjun takes out while it still goes up is never given to AI', async () => {
+  const all = played()
+  const { arjun, origin, told } = all
+  await arjun.tab.ask('Page.enable')
+  await arjun.tab.ask('Page.addScriptToEvaluateOnNewDocument', { source: SLOW_LINE })
+  const drafts = () => arjun.tab.run('window.drafts')
+  const isGoing = () => expect.poll(() => arjun.tab.run('window.isGoing === true')).toBe(true)
+  const says = async () => {
+    await arjun.taps('post.record')
+    await arjun.sees('post.stop')
+    await new Promise((resolve) => setTimeout(resolve, 1500))
+    await arjun.taps('post.stop')
+    await arjun.sees('post.read')
+  }
+
+  await arjun.open(`${origin}/`)
+  await writesToPaati(all, 'say')
+  await says()
+  await arjun.taps('post.read')
+  await isGoing()
+  await arjun.taps('post.take-out')
+  await arjun.taps('post.yes-out')
+  await arjun.sees('post.record')
+  await told('Arjun', 'has taken out the voice while it goes up')
+  // The next one is read as ever. By then the first has long gone up, and is the only one that AI never got.
+  await says()
+  await arjun.tab.run('window.lineIsBack()')
+  await arjun.taps('post.read')
+  await arjun.taps('post.way-write')
+  await expect.poll(() => arjun.reads('post.words'), SOON).toBe(HEARD)
+  expect(await drafts()).toBe(1)
+
+  sarvam.page = ON_PAPER
+  await arjun.open(`${origin}/`)
+  await writesToPaati(all, 'page')
+  await arjun.tab.run(photographs(['Not this one.']))
+  await arjun.taps('post.read')
+  await isGoing()
+  await arjun.taps('post.take-out')
+  await expect.poll(() => arjun.isThere('post.file')).toBe(false)
+  await arjun.tab.run(photographs(['Two cups of rice.']))
+  await arjun.tab.run('window.lineIsBack()')
+  await arjun.taps('post.read')
+  await expect.poll(() => arjun.reads('post.words'), SOON).not.toBe('')
+  expect(await drafts()).toBe(1)
+  expect(sarvam.asked.filter((one) => one.startsWith('POST'))).toEqual([
+    'POST /v2/dictate/jobs',
+    'POST /doc-ai/v1/job/parse',
+  ])
+}, 120_000)

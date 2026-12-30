@@ -1,11 +1,11 @@
 import { spawn } from 'node:child_process'
 import { createServer, request as ask } from 'node:http'
 import type { IncomingMessage, ServerResponse } from 'node:http'
+import type { AddressInfo } from 'node:net'
 import { buffer } from 'node:stream/consumers'
 import { fileURLToPath } from 'node:url'
 import { afterAll, expect, it, vi } from 'vitest'
 import { browsersFor, startsLocally, watchTerminal } from '../support/local'
-import { freePort } from '../support/terminal'
 
 const SLOW = 60_000
 vi.setConfig({ testTimeout: SLOW })
@@ -38,8 +38,11 @@ const STEPS = [
 /** One public address, as when it is live: the API at /api, with files beside it. */
 async function opensPublicly(breaks: (what: string) => boolean = () => false, settings: Record<string, string> = {}) {
   watchTerminal()
-  const port = await freePort()
-  const address = `http://127.0.0.1:${String(port)}`
+  // It listens first, so that nobody else can have its port while the API starts.
+  const server = createServer()
+  await new Promise<void>((resolve) => server.listen(0, '127.0.0.1', resolve))
+  closing.push(() => server.close())
+  const address = `http://127.0.0.1:${String((server.address() as AddressInfo).port)}`
   const local = await start({ DATABASE: 'memory', FILES: 'memory', WEB_ORIGIN: address, ...settings })
   const asked: { what: string; body: string }[] = []
   const secrets = new Set<string>()
@@ -63,11 +66,7 @@ async function opensPublicly(breaks: (what: string) => boolean = () => false, se
     })
     on.end(body)
   }
-  const server = createServer((from, to) => void passOn(from, to))
-  await new Promise<void>((resolve) => {
-    server.listen(port, '127.0.0.1', resolve)
-  })
-  closing.push(() => server.close())
+  server.on('request', (from, to) => void passOn(from, to))
 
   const accounts = () =>
     asked

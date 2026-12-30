@@ -15,8 +15,16 @@ interface ActingNeeds {
   show: (caseId: AdminCase['id'], more?: Partial<Pick<One, 'did' | 'trouble'>>) => Promise<void>
 }
 
+type Behind = Pick<AdminCase, 'kind' | 'why' | 'about' | 'closures'>
+
+/** Somebody reported it, and others can see it until an admin says otherwise. */
+export const isStillOpen = ({ why, decision, othersCanSee }: AdminCase) =>
+  (why === 'reported' || why === 'child') && decision === 'waiting' && othersCanSee
+
 /** Which of the two could be closed for this case. Nobody says whose they are. */
-export function closableFor({ kind, closures }: Pick<AdminCase, 'kind' | 'closures'>): Closable[] {
+export function closableFor({ kind, why, about, closures }: Behind): Closable[] {
+  // It would cut them off from their family just then.
+  if (why === 'reported' && about === 'self_harm') return []
   const all: Closable[] = kind === 'person' ? ['account'] : ['account', 'circle']
   return all.filter((of) => !closures.some((one) => one.of === of && one.state === 'for_good'))
 }
@@ -71,10 +79,15 @@ export function createActing({ call, state, visit, load, show }: ActingNeeds): A
     },
     async decide(decision, reason) {
       const before = state.now()
-      if (before.show !== 'case' || (decision === 'open' && before.evidence === null)) return
+      if (before.show !== 'case') return
+      const isOpen = isStillOpen(before.one)
+      if (before.evidence === null && (isOpen || decision === 'open')) return
       const { id: caseId, version } = before.one
       const decided = { caseId, decision, version, ...(reason && { reason }) }
-      if (await askAbout(() => call('decideCase', decided))) await load({ did: decision })
+      const mine = visit()
+      if (!(await askAbout(() => call('decideCase', decided)))) return
+      const did = decision === 'open' ? await whatAYesDid(caseId, isOpen) : isOpen ? 'closed_for_all' : 'closed'
+      if (mine === visit()) await load({ did })
     },
     shut: (of, long, reason) =>
       change(
@@ -96,6 +109,13 @@ export function createActing({ call, state, visit, load, show }: ActingNeeds): A
       else if (taken.error === 'not_found') await isStillInside()
       else state.set({ show: 'order', isWorking: false, trouble: troubleOf(taken.error) })
     },
+  }
+
+  /** Something else may keep it closed, so only the server knows. */
+  async function whatAYesDid(caseId: AdminCase['id'], wasOpen: boolean): Promise<Cases['did']> {
+    const now = await call('seeCase', { caseId })
+    if (now.ok && now.data.othersCanSee) return wasOpen ? 'stays_open' : 'open'
+    return now.ok && now.data.needsBoth ? 'needs_both' : 'saved'
   }
 
   /** There is no such thing, or their time is over. */

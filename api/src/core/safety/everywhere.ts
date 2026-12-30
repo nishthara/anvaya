@@ -6,7 +6,7 @@ import type { DatabasePort } from '../../integrations/ports'
 import { createClosedFiles } from './closed-files'
 import type { Due } from './closed-files'
 import type { Looking } from './looking'
-import { contentOf, holdThing, readThing, whatHolds } from './things'
+import { printsOf, holdThing, readThing, whatHolds } from './things'
 import type { Which } from './things'
 import { readersOf, watched } from './watched'
 
@@ -24,7 +24,7 @@ export function createEverywhere(db: DatabasePort, looking: Looking, linkSecret:
       if (!thing) return
       const paths = thing.files.map(({ path }) => path)
       const opens = isOpen && !(await createClosedFiles(tx).isReportedHere(paths, thing))
-      const content = await contentOf(linkSecret, thing)
+      const content = await printsOf(linkSecret, thing)
       await watched(tx, which, now(), () =>
         tx.query(
           `update safety_check set status = 'checking', about = null, opened_at = ${ONLY_IF_OPENED}, content = $2, pending = $3::jsonb, attempts = 0,

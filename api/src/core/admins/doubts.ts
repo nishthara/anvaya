@@ -33,6 +33,10 @@ const SHOWN = `child_doubt.id, ${isoTime('opened_at')} as "openedAt", decision, 
   not ($1 = any(said_no) or exists (
     select 1 from whose_child where whose_child.child_id = child_doubt.child_id and whose_child.person_id = $1)) as "mayDecide"`
 
+/** As SQL: a doubt waits that this admin may decide. */
+export const HAS_DOUBT = `exists (select 1 from (
+  select ${SHOWN} from child_doubt where decision = 'waiting' and not ${isHiddenFromAdmin('$1')}) doubt where "mayDecide")`
+
 type NotDecided = 'not_found' | 'not_yours_to_decide' | 'look_again'
 
 /** What somebody said against a parent, or what nobody said for them, for the two admins. It says nothing of the child but that there is one. */

@@ -59,7 +59,16 @@ export type AdminState =
       hasMore: boolean
       isWorking: boolean
       /** What they decided just now. */
-      did: 'open' | 'closed' | 'child_shown' | 'child_hidden' | null
+      did:
+        | 'open'
+        | 'needs_both'
+        | 'saved'
+        | 'closed'
+        | 'stays_open'
+        | 'closed_for_all'
+        | 'child_shown'
+        | 'child_hidden'
+        | null
       trouble: AdminTrouble | null
     }
   | {
@@ -113,7 +122,7 @@ export interface AdminFlow extends Flow<AdminState> {
   look: (mayShowAChild?: boolean) => Promise<void>
   /** Of a case or a doubt, whichever is open. So is `decide`. */
   askWhose: (because: Because) => Promise<void>
-  /** Letting it be seen needs a look before. A reason is only written down for the two of them. */
+  /** Letting it be seen needs a look before, and so does closing what others can see. A reason is only written down for the two of them. */
   decide: (decision: 'open' | 'closed', reason?: DecisionReason) => Promise<void>
   /**
    * Say before what it does to the family, and ask once more. `good` makes it so only once the other admin asks for the

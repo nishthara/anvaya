@@ -89,6 +89,7 @@ For somebody's own page:
 - A letter to one person is on its circle's timeline for the two alone. Its card says who it is from, and "Only for you" or, for its sender, "Only for Meera". Leave out its words, its files, whom it is about and its `check`: somebody may be looking on. Its own page shows all of it, and the page after sending has the `check` first, with whom to call.
 - `useLettersOut` has the letters they sent that haven't arrived everywhere. On home, lead to them only while `sentOnTheWay` of `useHome` isn't 0: it counts exactly these, without a request of its own. Each opens as any letter does, and can be taken back there while `canTakeBack` says so.
 - When `me.openedAgainAt` is there on the first page, an admin had closed their account and opened it again, perhaps because somebody else was in it. Show it with a way to `useWaysIn`: "Your account is open again. Please look at how one can sign in, and take away what isn't yours." It goes after 30 days, and one phone can't make it go on another. `home.ways-in` is its step.
+- When `me.somethingWaits` is there on the first page, they are one of the two admins, and something waits that they may decide. Show one quiet line that leads to `/admin`: "Something waits for you to look at." Never say how much or what, because somebody may stand beside them. `home.something-waits` is its step.
 - `useWaysIn` has the passkeys and the password. While `provesBy` is `password`, ask for the one they have before each change, and give it as `proof`. Otherwise the phone asks them by itself. At `recovery_code`, show nothing else until `writtenDown()`.
 
 For Just me:
@@ -110,6 +111,7 @@ For a story in somebody's voice:
 
 For sharing something, `usePosting({ circleId })`, where a circle is only what they came from. Nothing else is chosen for them, not even their only circle:
 
+- `inMessage(state)` is all that would go, in an order that never changes: the voice with its `seconds`, the words, the photos, the films and the pages. Show it above the ways, whichever is open, with a "Take out" for each: `takeOut(flow, one)`. Ask before the voice or the words go, because they are nowhere else. When it grows, let the page go along, so that what is below stays under the finger as far as the page can scroll. A page that is loaded anew begins with nothing in it.
 - `keepForMe()` is "Just me", among the circles, also for somebody who is in none. While `onlyMe`, nobody else gets it: leave out whom it is for, when it goes and what others learn of a child, say `memory.forYou`, and say "Keep it" on the button. A circle leaves it out, and it leaves out every circle. Coming from Just me, at `/post?only=me`, start with `usePosting({ onlyMe: true })` and open the field for words. Afterwards its `circleIds` are empty: say "Only you have this", and lead to Just me. From there it can be shared later, like any post of theirs.
 - One screen can have it all: words, a recording, up to nine pictures or films with `add(files, 'picture')`, and paper with `add(files, 'page')`. They go together. Show what is in it, also what isn't on the part they look at. `FILE_TYPES` is for `accept`.
 - `when` is `now`, a `day`, or `slow_post`. Now makes one post for all `chosen` circles. The other two make a letter for each circle, which its people see as an envelope until it lands. A letter needs somebody who can open it: `nobodyIn(state)` are the chosen circles where nobody else is yet. Say so beside the choice. It goes only to the others, and nowhere when there are none. `happened` counts only for a post, so ask for it only when `isPost(state)`.
@@ -367,6 +369,12 @@ Sharing something, at `/post?circle=...`, and what its writer can do with it aft
 | --------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------- |
 | `post.open`                                                           | "Share something", on the page of a circle                                                                    |
 | `post.way-say`, `post.way-write`, `post.way-picture`, `post.way-page` | The ways. Optional when all of them are in sight                                                              |
+| `post.message`, `post.in-it`, `post.take-out`                         | The list of all that is in it, each line, and the button that takes it out                                    |
+| `post.how`                                                            | The line above the ways: "How?", then "Add more"                                                              |
+| `post.again`, `post.replaces`                                         | Recording again, and the question before it                                                                   |
+| `post.yes-again`, `post.keep-voice`                                   | Yes and no to that                                                                                            |
+| `post.takes-out`, `post.yes-out`, `post.keep-it`                      | The question before the voice or the words go, yes and no                                                     |
+| `post.goes-along`                                                     | Right above "Send", once more than one kind is in it: all that goes                                           |
 | `post.record`, `post.stop`, `post.play-back`                          | As for asking                                                                                                 |
 | `post.words`                                                          | The field                                                                                                     |
 | `post.choose-picture`, `post.choose-page`                             | The fields for files, which may be out of sight. The first one takes films too                                |
@@ -455,6 +463,8 @@ Saying that something is wrong, on anything that somebody else shared. What they
 | `report.person`, `report.circle`, `report.thread`                                                       | "Something is wrong with this name", of somebody, of a circle and of a story's title                                                                                  |
 | `report.kind`                                                                                           | Each kind of harm to choose                                                                                                                                           |
 | `report.only-an-admin`                                                                                  | Seen for `child_sexual` before they send it: only an admin can open it again                                                                                          |
+| `report.told-at-once`                                                                                   | Seen for each kind of `TOLD_AT_ONCE` before they send it: an admin can look, and nobody watches day and night                                                         |
+| `report.in-danger`                                                                                      | For violence and a threat: whom to call, before they send it and afterwards                                                                                           |
 | `report.send`, `report.done`                                                                            | Sending it, and seen once it arrived                                                                                                                                  |
 | `report.take-back`, `report.taken-back`                                                                 | Right afterwards or in the list, and seen once it was done                                                                                                            |
 | `reports.open`, `reports.report`                                                                        | From their own page to the list, and each of them                                                                                                                     |
@@ -483,17 +493,18 @@ Saying that something is wrong, on anything that somebody else shared. What they
 
 The pages of the two admins, at `/admin`. Nothing in the app leads there:
 
-| Step                                | On what                                                                       |
-| ----------------------------------- | ----------------------------------------------------------------------------- |
-| `admin.password`, `admin.enter`     | Proving once more who they are. Without a password, the button asks the phone |
-| `admin.case`                        | Each one that waits                                                           |
-| `admin.look`                        | What shows the evidence                                                       |
-| `admin.child-yes`, `admin.child-no` | Only when a child may be in it, after a tap on `admin.look`                   |
-| `admin.evidence`                    | What was shared                                                               |
-| `admin.open`, `admin.closed`        | Letting it be seen, only after a look, and keeping it closed                  |
-| `admin.whose`, `admin.because`      | Asking whose it is, and each reason. Only for a child or an order             |
-| `admin.done`, `admin.back`          | Seen once it was decided, and back to all that waits                          |
-| `admin.leave`                       | Stopping                                                                      |
+| Step                                | On what                                                                                                                                                 |
+| ----------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `admin.password`, `admin.enter`     | Proving once more who they are. Without a password, the button asks the phone                                                                           |
+| `admin.case`                        | Each one that waits                                                                                                                                     |
+| `admin.look`                        | What shows the evidence                                                                                                                                 |
+| `admin.others`                      | Whether others can still see what somebody reported                                                                                                     |
+| `admin.child-yes`, `admin.child-no` | Only when a child may be in it, after a tap on `admin.look`                                                                                             |
+| `admin.evidence`                    | What was shared                                                                                                                                         |
+| `admin.open`, `admin.closed`        | Letting it be seen, only after a look, and keeping it closed. While `isStillOpen`: leaving it open, or closing it for everybody, both only after a look |
+| `admin.whose`, `admin.because`      | Asking whose it is, and each reason. Only for a child or an order                                                                                       |
+| `admin.done`, `admin.back`          | Seen once it was decided, and back to all that waits                                                                                                    |
+| `admin.leave`                       | Stopping                                                                                                                                                |
 
 Talking to Anvaya, at `/talk`. In web-grey it leads to the ordinary pages, and sends nothing itself:
 
@@ -844,7 +855,7 @@ They have to be in sight before he can record. The question and the big button c
 ### Reporting, blocking, and asking a person
 
 - `useReport({ kind, id })` is for one thing. Put it above whatever loads the thing: once it is reported, the thing is `not_found` for them. **Never say whom it was about, that anybody was told, or what happens to somebody.** "Thank you. You won't see it any more." is enough. Whoever shared it never learns that somebody reported it.
-- `needsAdmin` says that an admin has to open it again. Say it before they send `child_sexual`, and when they take it back.
+- `needsAdmin` says that an admin has to open it again. Say it before they send what `closesAtOnce(kind, category)`, and when they take it back. One report closes no name and no picture of a person. That somebody's picture is about a child reaches the admins at once, so say there what you say before a threat.
 - Names can be reported too: `person` beside each person on the circle's page but never beside themselves, `circle` on the same page, and `thread` for the title of a story. The page to report says which it is, such as "A name or a picture of somebody".
 - `useReports` lists them by kind and day only. What was in it stays hidden, so it isn't linked.
 - `useBlocking` has everybody in their circles, and whom they blocked. Nobody else ever sees that.
@@ -969,7 +980,7 @@ Every open screen asks `seeChanges`. First ask without `since`, and only then fo
 
 - `sendLetter` goes `now`, by `post`, or `at` a time. By post it takes days, as it really would between the two cities. For `city_needed`, ask where those people live.
 - Until it lands, the other person gets an envelope from `seeEnvelopes`: who it is from, and nothing of what is in it. Its sender can still use `takeBackLetter`, also after its day while it waits for their "Yes, that's them".
-- `startLetterDraft` writes down a spoken letter, or types out a handwritten page. The writer always checks the words first. Keep the picture of the page next to them. Offer it for a page only while `seeLimits` has `typesOutPages`, which the posting flow says as `typesOutPages`. Without it a page goes as a picture.
+- `startLetterDraft` writes down a spoken letter, or types out a handwritten page. The writer always checks the words first. Keep the picture of the page next to them. Offer it for a page only while `seeLimits` has `typesOutPages`, which the posting flow says as `typesOutPages`. Without it a page goes as a picture. When they take out the voice or the page, but keep the words, give `createPost` or `sendLetter` the `textFrom` instead of the `draftId`, until the field is empty: `usePosting` does it by itself.
 - `readLetterIn` asks for a translation, and `seeLetterIn` says how it is going. Show the original beside it, because AI can get a person wrong.
 
 ### Memories
@@ -1095,6 +1106,7 @@ All of it in `/v1`, before anybody used it. The types in `shared/` have it alrea
 | `seeChildPosts`                                                                                                                     |                                                                      | New: `GET /children/:childId/posts`                                                                                                                                                                              |
 | **Written by hand, or spoken**                                                                                                      |                                                                      |                                                                                                                                                                                                                  |
 | `createPost`                                                                                                                        |                                                                      | New, and may be left out: `draftId`                                                                                                                                                                              |
+| `sendLetter`, `createPost`                                                                                                          |                                                                      | New, and may be left out: `textFrom`                                                                                                                                                                             |
 | Posts, wherever they are shown                                                                                                      |                                                                      | New: `textFrom`                                                                                                                                                                                                  |
 | **Ways in**                                                                                                                         |                                                                      |                                                                                                                                                                                                                  |
 | `closeAccount`                                                                                                                      | `{ password }` or `{ passkey }`                                      | `{ proof }`, with one of the two inside                                                                                                                                                                          |

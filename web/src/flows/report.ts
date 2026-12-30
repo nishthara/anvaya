@@ -14,13 +14,26 @@ export type ReportState =
   | { show: 'choosing'; isSending: boolean; trouble: SafetyTrouble | null }
   /**
    * It is hidden from them. `needsAdmin`: closed for everybody, and only an admin opens it again. Never say that somebody
-   * was told, and never whom it was about.
+   * was told, and never whom it was about. For a `category` of `TOLD_AT_ONCE`, and for any name, others may still see it, and where to
+   * find help has to stay in sight.
    */
-  | { show: 'reported'; needsAdmin: boolean; isWorking: boolean; trouble: SafetyTrouble | null }
+  | {
+      show: 'reported'
+      category: SafetyCategory
+      needsAdmin: boolean
+      isWorking: boolean
+      trouble: SafetyTrouble | null
+    }
   | { show: 'taken_back'; needsAdmin: boolean }
 
+/** What one person says of these closes them for nobody else. */
+const NEEDS_TWO: SafetyThing['kind'][] = ['person', 'circle', 'thread', 'tag']
+/** One report closes it for everybody, and only an admin opens it again. */
+export const closesAtOnce = (kind: SafetyThing['kind'], category: SafetyCategory | null) =>
+  category === 'child_sexual' && !NEEDS_TWO.includes(kind)
+
 export interface ReportFlow extends Flow<ReportState> {
-  /** Say before `child_sexual` that only an admin can open it again. */
+  /** Say before that only an admin can open it again, when it `closesAtOnce`. */
   send: (category: SafetyCategory) => Promise<void>
   /** They see it again, if others can. */
   takeBack: () => Promise<void>
@@ -43,7 +56,8 @@ export function createReport(call: Call, what: SafetyThing): ReportFlow {
         return
       }
       reportId = sent.data.id
-      state.set({ show: 'reported', needsAdmin: category === 'child_sexual', isWorking: false, trouble: null })
+      const needsAdmin = closesAtOnce(what.kind, category)
+      state.set({ show: 'reported', category, needsAdmin, isWorking: false, trouble: null })
     },
     async takeBack() {
       const before = state.now()

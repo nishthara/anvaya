@@ -1,12 +1,13 @@
-import type { AdminCase, Input, PersonId } from '@anvaya/shared'
+import type { AdminCase, Input, Output, PersonId, Profile } from '@anvaya/shared'
 import type { DatabasePort, SignInPort } from '../../integrations/ports'
 import type { Messages } from '../messages'
-import { isTheirs } from './case'
+import { HAS_ASKED } from './asked-back'
+import { HAS_CASE, isTheirs } from './case'
 import { createClosures } from './closures'
 import type { ClosuresNeeds } from './closures'
 import { createDeciding } from './deciding'
 import type { DecidingNeeds } from './deciding'
-import { createDoubts, isHiddenFromAdmin } from './doubts'
+import { createDoubts, HAS_DOUBT, isHiddenFromAdmin } from './doubts'
 import { createReading } from './reading'
 import type { ReadingNeeds } from './reading'
 import { readRecords } from './records'
@@ -45,6 +46,16 @@ export function createAdmins({ admins = [], ...others }: AdminsNeeds) {
     doubts: createDoubts(needs),
     records: (admin: PersonId, paging: Input<'seeRecords'>) => readRecords(db, admin, paging),
     ...createDeciding(needs),
+
+    /** For home, where they have proved nothing. So it says no more than that, and nobody else is even asked about. */
+    async withWhatWaits(personId: PersonId, profile: Profile): Promise<Output<'seeProfile'>> {
+      if (!admins.includes(personId)) return profile
+      const [found] = await db.query<{ waits: boolean }>(
+        `select ${HAS_CASE} or ${HAS_ASKED} or ${HAS_DOUBT} as waits`,
+        [personId],
+      )
+      return found?.waits ? { ...profile, somethingWaits: true } : profile
+    },
 
     /** Says to each of them that something waits, and nothing about it. */
     async tell(caseId: string): Promise<void> {

@@ -147,7 +147,7 @@ function People({ page, flow }: PeopleProps) {
             named={page.named}
             flow={flow}
           />
-          <WrongName kind="person" id={tapped.id} />
+          <WrongName kind="person" id={tapped.id} hasPicture={tapped.pictureId !== null} />
         </div>
       )}
       <Link to={`/post?circle=${circleId}`} className="big" data-step="post.open">

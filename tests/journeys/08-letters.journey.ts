@@ -48,7 +48,7 @@ journey('A letter that arrives at once, to one person and to everyone', { rules:
 })
 
 journey('A letter only for Meera stands in the circle, and only for the two', { rules: ['11.20'] }, async (all) => {
-  const { say } = all
+  const { say, place } = all
   const { arjun, meera, ravi, nila, circle } = await theRamans(all)
   const lettersIn = async (person: Person) =>
     (await person.does('seeCircleTimeline', { circleId: circle.id })).items.filter(({ kind }) => kind === 'letter')
@@ -57,7 +57,9 @@ journey('A letter only for Meera stands in the circle, and only for the two', { 
 
   say('Arjun writes to Meera from the family’s circle. There it lights up for her, and for nobody else.')
   const { id } = await writes(arjun, circle, meera, { text: 'The jackfruit is ripe' })
-  expect(await lettersIn(meera)).toMatchObject([{ id, isNew: true }])
+  await place.eventually(async () => {
+    expect(await lettersIn(meera)).toMatchObject([{ id, isNew: true }])
+  })
   expect(await isLit(meera)).toBe(true)
   expect(await lettersIn(arjun)).toMatchObject([{ id, isNew: false }])
 
@@ -74,7 +76,7 @@ journey('A letter only for Meera stands in the circle, and only for the two', { 
 })
 
 journey('Letters by post, and one taken back on its way', { rules: ['14.2', '14.3'] }, async (all) => {
-  const { say, onlyTheseSee } = all
+  const { say, place, onlyTheseSee } = all
   const family = await theRamans(all)
   const { arjun, meera, ravi, circle } = family
 
@@ -84,8 +86,10 @@ journey('Letters by post, and one taken back on its way', { rules: ['14.2', '14.
 
   say('Now it is on its way. Meera sees an envelope with his name and a day, and nothing of what is inside.')
   const letter = await writes(arjun, circle, meera, { text: 'Slowly, like before', sendAs: 'post' })
-  const [envelope] = await comingTo(meera)
-  expect(envelope).toMatchObject({ id: letter.id, from: { personId: arjun.id }, onItsWay: true })
+  await place.eventually(async () => {
+    const [envelope] = await comingTo(meera)
+    expect(envelope).toMatchObject({ id: letter.id, from: { personId: arjun.id }, onItsWay: true })
+  })
   expect(JSON.stringify(await meera.does('seeEnvelopes'))).not.toContain('Slowly')
   expect(await comingTo(ravi)).toEqual([])
   await onlyTheseSee({ kind: 'letter', id: letter.id }, [arjun])

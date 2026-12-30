@@ -87,7 +87,7 @@ it('nor does an ordinary report after that turn it into a child case again', asy
   await letAllThrough()
   must(await changePost(arjun.call, id, { text: 'Look at these' }))
   expect(await isOpen(id)).toBe(true)
-  await says(appa, id, 'violence')
+  await says(appa, id, 'other')
   const waiting = (await casesOf(admins.first.call)).filter(({ decision }) => decision === 'waiting')
   expect(waiting).toEqual([])
 })
