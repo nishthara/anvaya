@@ -141,12 +141,20 @@ const KEPT = `words, coalesce((select json_agg(json_build_object('path', path, '
               from unnest(paths, file_kinds) with ordinality as one (path, file_kind, place)
              where path is not null), '[]') as files`
 
-/** Also of this one, each name that stood beside the same picture when somebody spoke of it. */
+/**
+ * What was kept for its other cases, and each name that stood beside the same picture when somebody spoke of it. Each of
+ * them once, and not what the admin is reading already.
+ */
 const readEarlier = (db: DatabasePort, { id, what }: Case, { words }: Kept) =>
   db.query<Kept>(
-    `select ${KEPT} from admin_case join child_case kept on kept.thing_id = admin_case.thing_id and (kept.id = child_case_id
-        or (admin_case.id = $2 and kept.paths = (select paths from child_case where id = admin_case.child_case_id)))
-      where admin_case.thing_id = $1 and (admin_case.id <> $2 or words is distinct from $4) order by opened_at desc, found_at desc limit $3`,
+    `select ${KEPT} from child_case kept
+       join (select paths as those from child_case where id = (select child_case_id from admin_case where id = $2)) now
+         on kept.paths <> now.those or words is distinct from $4
+       cross join lateral (
+         select opened_at, file_kinds from admin_case
+          where thing_id = $1 and (case when id = $2 then kept.paths = now.those else child_case_id = kept.id end)
+          order by id = $2, opened_at desc limit 1) of_case
+      where thing_id = $1 order by opened_at desc, found_at desc limit $3`,
     [what.id, id, MOST_EARLIER, words],
   )
 
