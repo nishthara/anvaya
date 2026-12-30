@@ -13,6 +13,7 @@ import { MoreNew, NewLines } from '../parts/new-lines'
 import type { LineProps } from '../parts/new-lines'
 import { NotNow, Page } from '../parts/page'
 import { SomebodyNew } from '../parts/somebody-new'
+import { SomethingWaits } from '../parts/something-waits'
 import { ParentRequestsOf, useRequests } from '../parts/parent-requests'
 import type { Requests } from '../parts/parent-requests'
 import { ToTalking } from '../parts/to-talking'
@@ -67,6 +68,7 @@ function AsOpened({ now, flow, newPeople, whose, requests }: Props) {
       bar
     >
       <OpenedAgain at={me.openedAgainAt} />
+      <SomethingWaits me={me} />
       {circles.length === 0 && <StartCircle done={() => void flow.open().then(showsAll)} />}
       <ParentRequestsOf requests={requests} came="first" />
       <SomebodyNew people={newPeople} first={now.newPeople} only={only} most={3} />

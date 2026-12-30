@@ -64,8 +64,8 @@ export async function seeCase(call: Call, caseId: string) {
   if (answer.ok) sees(call, answer.data)
   return answer
 }
-export const lookAt = (call: Call, caseId: string) =>
-  send<{ words: string | null; files: { url: string }[] }>(call, 'lookAtCase', { caseId })
+export const lookAt = (call: Call, caseId: string, more: { mayShowAChild?: true } = {}) =>
+  send<{ words: string | null; files: { url: string }[] }>(call, 'lookAtCase', { caseId, ...more })
 /** Decides about what this admin saw last, as a screen does. Whoever saw nothing of it yet looks first. */
 export async function decide(call: Call, caseId: string, decision: 'open' | 'closed') {
   if (lastSeen.get(call)?.get(caseId) === undefined) await seeCase(call, caseId)

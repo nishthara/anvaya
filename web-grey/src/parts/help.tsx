@@ -25,6 +25,23 @@ export function Help({ forChild }: { forChild: boolean }) {
   )
 }
 
+/** Before somebody waits for us. The number of the country, and what to do anywhere else. */
+export function InDanger() {
+  const [{ words: copy, langs }] = useLanguage()
+  const line = everyHelpline(HOME_COUNTRY).find(({ id }) => id === 'emergency')
+  return (
+    <section className="card help" lang={langs.report.inDanger} data-step="report.in-danger">
+      <p role="status">{copy.report.inDanger}</p>
+      {line && (
+        <div className="calls">
+          <Calls line={line} />
+        </div>
+      )}
+      <p className="small">{copy.help.danger}</p>
+    </section>
+  )
+}
+
 /** Always there, for everybody. It opens in place, so that no address says who looked. */
 export function NeedHelp() {
   const [{ words: copy, langs }] = useLanguage()

@@ -9,6 +9,7 @@ import type {
   LetterDraftId,
   LetterId,
   MediaId,
+  TextFrom,
 } from '@anvaya/shared'
 import type { MemoryId, Post, PostId, SendId, Wait } from '@anvaya/shared'
 import type { Call, Result } from '../api/client'
@@ -27,6 +28,8 @@ export interface Written {
   mediaIds: MediaId[]
   happened: Happened | null
   draftId: LetterDraftId | null
+  /** AI wrote the words, wherever the draft is by now. */
+  textFrom: TextFrom | null
   /** The same whenever this one thing is sent again. */
   sendId: SendId
   forChild: ChildId | null
@@ -100,14 +103,14 @@ type How = Pick<Input<'sendLetter'>, 'circleId' | 'to' | 'sendAs'>
 /** The only place from which a post or letter goes to circles. */
 export function createSharing(call: Call) {
   return {
-    async post({ draftId, forChild, ...written }: Written, circleIds: CircleId[]): Promise<Result<Shared>> {
-      const more = { ...(draftId && { draftId }), ...asForChild(forChild) }
+    async post({ draftId, textFrom, forChild, ...written }: Written, circleIds: CircleId[]): Promise<Result<Shared>> {
+      const more = { ...(draftId && { draftId }), ...(textFrom && { textFrom }), ...asForChild(forChild) }
       const posted = await call('createPost', { ...written, circleIds, ...more })
       return made(posted, (post) => ofPost(post, circleIds))
     },
     async letter(written: Written, how: How): Promise<Result<Shared>> {
-      const { text, mediaIds, draftId, forChild, sendId } = written
-      const more = { ...(draftId && { draftId }), ...asForChild(forChild) }
+      const { text, mediaIds, draftId, textFrom, forChild, sendId } = written
+      const more = { ...(draftId && { draftId }), ...(textFrom && { textFrom }), ...asForChild(forChild) }
       const letter = { ...how, text, mediaIds, sendId, ...more }
       return made(await call('sendLetter', letter), (sent) => ofLetter(sent, [how.circleId]))
     },

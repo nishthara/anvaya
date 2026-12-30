@@ -154,7 +154,7 @@ export function createHandlers({
       return DONE
     },
 
-    seeProfile: (_input, { caller }) => profiles.see(caller.personId),
+    seeProfile: async (_input, { caller: { personId: id } }) => admins.withWhatWaits(id, await profiles.see(id)),
     closeAccount: async ({ proof }, { caller: { personId }, address, setSession }) => {
       allow(await passkeys.waysIn.proveToClose(personId, 'close_account', proof, address), 'proved')
       if (admins.sessions.isNamed(personId)) throw new AppError('still_an_admin')
@@ -242,11 +242,6 @@ export function createHandlers({
     markHeard: async (heard, { caller }) => {
       allow(orInvalid(await stories.markHeard(caller.personId, heard)), 'heard')
       return DONE
-    },
-    reply: async (input, { caller, wasThere }) => {
-      const { turn, isNew } = orRefused(orInvalid(await stories.reply(caller.personId, input)))
-      if (!isNew) wasThere()
-      return turn
     },
     deleteTurn: async ({ turnId }) => {
       allow(await stories.deleteTurn(turnId), 'deleted')

@@ -138,6 +138,10 @@ it('22.4 the list says only what is needed to decide, and nothing about whose it
       openedAt: expect.any(String) as string,
       decision: 'waiting',
       version: expect.any(Number) as number,
+      othersCanSee: false,
+      part: null,
+      yesOpensAll: false,
+      needsBoth: false,
       stillClosed: false,
       heldBefore: 1,
       mayDecide: true,
@@ -155,7 +159,7 @@ it('22.5 no admin hears of anything else but a child case, something serious tha
   const { call } = await admin(world)
   await heldPost(family)
   const mild = await writes(arjun.call, 'We sold the house', [circle])
-  must(await report(meera.call, postOf(mild)))
+  must(await report(meera.call, postOf(mild), 'other'))
   await world.settle()
   expect(await casesOf(call)).toEqual([])
 

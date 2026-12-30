@@ -1,6 +1,5 @@
 import { spawn } from 'node:child_process'
 import { readFile } from 'node:fs/promises'
-import { createServer } from 'node:net'
 import { join } from 'node:path'
 import process from 'node:process'
 import { runnerImport } from 'vite'
@@ -13,6 +12,8 @@ export const PROJECT = join(import.meta.dirname, '../..')
 const STARTS_WITHIN_MS = 60_000
 const PATIENCE_MS = 30_000
 const SAID_MAX = 20_000
+/** What it says once it listens, on whichever port was free. */
+const IS_AT = /Anvaya is at http:\/\/127\.0\.0\.1:(\d+)\./
 
 /**
  * Starts the real backend, which forgets everything when it stops, with a made-up family in it. It gets none of our
@@ -23,16 +24,18 @@ const SAID_MAX = 20_000
  * @param {string} [project] whose backend
  */
 export async function openHouse(origin, voice, project = PROJECT) {
-  const port = await freePort()
   const { PATH = '', HOME = '' } = process.env
   const backend = spawn(process.execPath, ['api/run-local.js'], {
     cwd: project,
-    env: { PATH, HOME, PORT: String(port), WEB_ORIGIN: origin, DATABASE: 'memory', FILES: 'memory', AI: 'rehearsal' },
+    env: { PATH, HOME, PORT: '0', WEB_ORIGIN: origin, DATABASE: 'memory', FILES: 'memory', AI: 'rehearsal' },
     stdio: ['ignore', 'pipe', 'pipe'],
   })
-  let said = ''
+  let [said, port] = ['', 0]
   for (const from of [backend.stdout, backend.stderr]) {
-    from.on('data', (some) => (said = (said + String(some)).slice(-SAID_MAX)))
+    from.on('data', (some) => {
+      said = (said + String(some)).slice(-SAID_MAX)
+      port ||= Number(IS_AT.exec(said)?.[1] ?? 0)
+    })
   }
   const ended = new Promise((resolve) => backend.once('exit', resolve))
   const close = async () => {
@@ -40,12 +43,12 @@ export async function openHouse(origin, voice, project = PROJECT) {
     await ended
   }
 
-  const url = `http://127.0.0.1:${port}`
   try {
     await eventually(STARTS_WITHIN_MS, async () => {
       if (backend.exitCode !== null) throw new Error('It ended')
-      return (await fetch(`${url}/health`)).ok
+      return port !== 0 && (await fetch(`http://127.0.0.1:${port}/health`)).ok
     })
+    const url = `http://127.0.0.1:${port}`
     const family = await moveIn({ url, origin, project }, await readFile(voice))
     return { port, close, said: () => said, ...family }
   } catch (error) {
@@ -139,12 +142,3 @@ export function knownIn({ API_VERSION, contract }) {
     return shapes.some((one) => one.method === asked && one.shape.test(address))
   }
 }
-
-/** @returns {Promise<number>} */
-const freePort = () =>
-  new Promise((resolve) => {
-    const server = createServer().listen(0, '127.0.0.1', () => {
-      const { port } = /** @type {import('node:net').AddressInfo} */ (server.address())
-      server.close(() => resolve(port))
-    })
-  })

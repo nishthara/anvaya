@@ -1,7 +1,7 @@
 import { z } from 'zod'
 import { endpoints } from '../endpoint'
 import { ChildId, CircleId, LetterDraftId, LetterId, PersonId, SendId } from '../ids'
-import { Envelope, Letter, LetterDraft, LetterTranslation } from '../letter'
+import { Envelope, Letter, LetterDraft, LetterTranslation, TextFrom } from '../letter'
 import { Language, Timestamp } from '../models'
 import { Done, listOf, MediaIds, member, none, Paging, signedIn, Text } from './parts'
 
@@ -29,6 +29,8 @@ export const letters = endpoints({
         sendAs: SendAs,
         /** Gone once the letter is sent. Its pages always go along, and a recording only when it is in `mediaIds`. */
         draftId: LetterDraftId.optional(),
+        /** AI wrote the words, though no draft says so, because what they came from was taken out. It counts only with words. */
+        textFrom: TextFrom.optional(),
         /** Their own child, whom they send it for. They stay its writer. */
         forChildId: ChildId.optional(),
         /** The same thing sent again under the same id gives back the first, with 200. */

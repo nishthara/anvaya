@@ -1,7 +1,9 @@
 import type { AdminCase, PersonId, SafetyThing } from '@anvaya/shared'
-import { isAfterANo } from '../../access/decided'
+import { isAfterANo, isOpenChildCase } from '../../access/decided'
+import { nameIn, partOf, unseenIn, wholeOf } from '../../access/prints'
+import type { Prints } from '../../access/prints'
 import type { DatabasePort } from '../../integrations/ports'
-import { besideOf, contentOf, holdThing, keepForThePolice, readThing } from '../safety'
+import { besideOf, holdThing, keepForThePolice, noteWhatIsBeside, printsOf, readThing } from '../safety'
 import type { Thing } from '../safety'
 import type { TellAdmins } from './opening'
 
@@ -16,6 +18,8 @@ interface Held {
   id: string
   status: string
   content: string
+  /** What others go on reading meanwhile. */
+  shown: string | null
   about: AdminCase['about']
 }
 
@@ -31,23 +35,25 @@ export async function disputeOnce(
   what: SafetyThing,
 ): Promise<'disputed' | 'nothing_new' | 'not_found'> {
   await holdThing(tx, what)
+  await noteWhatIsBeside(tx, linkSecret, what)
   const [check] = await tx.query<Held>(
-    `select id, status, content, about from safety_check where ${what.kind}_id = $1 and author_id = $2 for update`,
+    `select id, status, content, shown_content as shown, about from safety_check where ${what.kind}_id = $1 and author_id = $2 for update`,
     [what.id, author],
   )
   const thing = check && (await readThing(tx, what))
   if (!thing) return 'not_found'
   const isOfAChild = await isAfterANo(tx, what.id)
   if (isNothingToAsk(check, thing, isOfAChild)) return 'nothing_new'
-  const content = isOfAChild ? await contentOf(linkSecret, thing) : check.content
+  const content = isOfAChild || what.kind === 'person' ? await printsOf(linkSecret, thing) : check.content
   // Asked first, so that repeating it doesn't make an admin look again.
-  if (!(await mayDispute(tx, what.id, content))) return 'nothing_new'
+  const part = await whatToAsk(tx, what.id, { ...check, content })
+  if (part === null) return 'nothing_new'
   const caseId = isOfAChild
     ? await askOfToday(tx, { linkSecret, tellAdmins }, { ...thing, author }, { ...check, content })
-    : await tellAdmins(tx, { ...thing, author, content, about: check.about }, 'disputed')
+    : await tellAdmins(tx, { ...thing, author, content, part, about: check.about }, 'disputed')
   const [disputed] = await tx.query<Pick<AdminCase, 'decision'>>(
-    'update admin_case set disputes = disputes + 1, is_disputed = true where id = $1 returning decision',
-    [caseId],
+    'update admin_case set disputes = least(disputes + 1, $2), is_disputed = true where id = $1 returning decision',
+    [caseId, MOST_DISPUTES],
   )
   await tx.query(`update safety_check set status = ${DISPUTED}, disputed_from = status where id = $1`, [check.id])
   if (disputed && disputed.decision !== 'waiting') await tellAdmins.again(tx, caseId)
@@ -79,13 +85,60 @@ async function askOfToday(
   return caseId
 }
 
-/** Once and once more, and not while an admin hasn't answered the last time. */
-async function mayDispute(tx: DatabasePort, thingId: string, content: string): Promise<boolean> {
-  const over = await tx.query(
-    `select 1 from (select disputes, is_disputed and decision = 'waiting' as waits
-                      from admin_case where thing_id = $1 and content = $2 for update) before
-      where waits or disputes >= $3`,
-    [thingId, content, MOST_DISPUTES],
+/**
+ * Of a name and the picture beside it, what is closed: by an admin first, then by what was reported, and then as the look
+ * found it. Null when they have asked about that often enough, or are still waiting. Beside something else than what the
+ * admin saw then, they can always ask: nobody loses their name for good because of what stood there once.
+ */
+async function whatToAsk(
+  tx: DatabasePort,
+  thingId: string,
+  { content, shown, about }: { content: Prints; shown: Prints | null; about: AdminCase['about'] },
+): Promise<string | null> {
+  const unseen = unseenIn(content, shown)
+  const parts = unseen.length > 0 ? unseen : [wholeOf(content)]
+  const asked = await tx.query<Asked>(
+    `select content, stands is not distinct from 'closed' or ${isOpenChildCase()} as "isClosed", not (is_disputed and decision = 'waiting')
+              and (disputes < $3 or coalesce(answered_for, content) <> $4) as "mayBeAsked"
+       from admin_case where thing_id = $1 and content = any($2::text[]) order by array_position($2::text[], content) desc for update`,
+    [thingId, parts, MOST_DISPUTES, wholeOf(content)],
   )
-  return over.length === 0
+  const mayAsk = (part: string) => asked.find((one) => one.content === part)?.mayBeAsked !== false
+  const closed = asked.filter(({ isClosed }) => isClosed).map((one) => one.content)
+  // A no to a picture closed the name, too.
+  const name = nameIn(content)
+  if (parts.includes(name) && (await isClosedBeside(tx, thingId, name))) closed.push(name)
+  if (closed.length > 0) return closed.find(mayAsk) ?? null
+  const part = (await mostReported(tx, thingId, parts)) ?? whatIsHeld(content, parts, about)
+  return mayAsk(part) ? part : null
+}
+
+/** By a look, which is about all of it: the name or the picture, if that is new, or else all that is there, such as a city. */
+function whatIsHeld(content: Prints, unseen: string[], about: AdminCase['about']): string {
+  const part = partOf(content, about)
+  return unseen.includes(part) ? part : (unseen[0] ?? wholeOf(content))
+}
+
+interface Asked {
+  content: string
+  isClosed: boolean
+  mayBeAsked: boolean
+}
+
+async function isClosedBeside(tx: DatabasePort, thingId: string, name: string): Promise<boolean> {
+  const noes = await tx.query(`select 1 from admin_case where thing_id = $1 and $2 = any(no_to_names) limit 1`, [
+    thingId,
+    name,
+  ])
+  return noes.length > 0
+}
+
+async function mostReported(tx: DatabasePort, thingId: string, parts: string[]): Promise<string | null> {
+  const [said] = await tx.query<{ content: string }>(
+    `select report.content from report join safety_check looked on looked.id = check_id
+      where thing_id = $1 and report.content = any($2::text[]) and not answered
+      group by report.content order by count(*) desc, array_position($2::text[], report.content) limit 1`,
+    [thingId, parts],
+  )
+  return said?.content ?? null
 }

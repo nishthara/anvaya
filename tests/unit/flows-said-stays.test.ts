@@ -134,7 +134,7 @@ describe('a story', () => {
   const TOLD = yes(story)
   async function telling(slow: EndpointName[], reply: unknown) {
     const { backend, of } = needs(slow, { reply, seeProfile: yes({ id: 'raman' }), seeThread: thread(question) })
-    const flow = createTell({ ...of, drafts: createMemoryDrafts() })
+    const flow = createTell({ ...of, drafts: createMemoryDrafts(), typed: createMemoryDrafts() })
     await flow.open()
     await says(flow)
     flow.allowAi(false)

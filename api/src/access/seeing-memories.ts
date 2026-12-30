@@ -53,6 +53,18 @@ const wasForAChild = `(post.was_for <> '{}' or letter.was_for <> '{}' or exists 
    where asked.was_for <> '{}' and (near.gathering_id = thread.gathering_id or near.id = thread.told_under)))`
 
 /**
+ * As SQL: the marks of all children that something in this memory was ever made for. With `sees`, a rule over
+ * `memory_thing` with the same tables joined, only what fits it.
+ */
+export const marksIn = (memory: string, sees = 'true') => `select mark from memory_thing
+    left join post on post.id = memory_thing.post_id left join letter on letter.id = memory_thing.letter_id
+    left join turn on turn.id = memory_thing.turn_id left join thread on thread.id = turn.thread_id
+    cross join lateral (select unnest(post.was_for || letter.was_for) union
+      select unnest(asked.was_for) from turn asked join thread near on near.id = asked.thread_id
+       where near.gathering_id = thread.gathering_id or near.id = thread.told_under) made_for (mark)
+   where memory_thing.memory_id = ${memory} and ${sees}`
+
+/**
  * Whether a thing in a memory is held, or is between this person and somebody who has yet to say "Yes, that's them", as
  * SQL like the one above. They are never told that there is such a thing, not even after "Not them".
  * Nor of one that was made for a child, whoever may see it. A post that nobody else has ever seen is as good as private, so nothing changes for them when somebody shares it.

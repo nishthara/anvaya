@@ -84,7 +84,7 @@ it('takes a passkey where there is no password', async () => {
 })
 
 it('shows no evidence before a tap, and lets nothing be seen unread', async () => {
-  const { flow, times, asked } = await open({ decideCase: DONE })
+  const { flow, times, asked, answers } = await open({ decideCase: DONE })
   await flow.choose(C1)
   expect(flow.now()).toMatchObject({ show: 'case', evidence: null, whose: null })
   expect(times('lookAtCase')).toBe(0)
@@ -93,6 +93,7 @@ it('shows no evidence before a tap, and lets nothing be seen unread', async () =
   await flow.look()
   expect(asked.at(-1)?.input).toEqual({ caseId: 'c1' })
   expect(flow.now()).toMatchObject({ evidence: SEEN })
+  answers.seeCase = yes({ ...ONE, othersCanSee: true })
   await flow.decide('open')
   expect(asked.find(({ name }) => name === 'decideCase')?.input).toEqual({
     ...{ caseId: 'c1', decision: 'open', version: 3 },
