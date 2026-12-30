@@ -22,6 +22,7 @@ beforeEach(async () => {
   world = await draftWorld()
   family = await twoWriters(world)
   await allowAi(family.arjun.call)
+  meanwhile = null
   const wav = new Blob([VOICES['audio/wav']?.() ?? new Uint8Array()], { type: 'audio/wav' })
   const { listen } = fakeMicrophone({ audio: wav, contentType: 'audio/wav' })
   const { call } = family.arjun
@@ -33,7 +34,11 @@ afterEach(() => {
   expect(world.problems).toEqual([])
 })
 
+/** Happens in the middle of the next upload. */
+let meanwhile: (() => void) | null = null
 const put = async (url: string, file: Blob) => {
+  meanwhile?.()
+  meanwhile = null
   world.upload(url, new Uint8Array(await file.arrayBuffer()))
   return true
 }
@@ -105,6 +110,53 @@ describe('something goes at the first press', () => {
     flow.add([page(1)], 'page')
     const seen = await goes()
     expect(seen.media.map(({ kind }) => kind)).toEqual(['voice', 'page'])
+  })
+})
+
+describe('what he takes out while it goes up is never given to AI', () => {
+  const drafts = async () => (await world.db.query('select 1 from letter_draft')).rows.length
+  async function reading(what: Readable, does: () => void): Promise<void> {
+    meanwhile = () => {
+      expect(now().reading).toEqual({ is: 'sending' })
+      does()
+    }
+    await flow.read(what)
+    expect(meanwhile).toBeNull()
+    await catchUp(world, 5)
+  }
+
+  it('his voice', async () => {
+    await speaks()
+    await reading('voice', flow.recordAgain)
+    expect([await drafts(), now().reading, now().words]).toEqual([0, { is: 'none' }, ''])
+    // Another one is read as ever.
+    await speaks()
+    await reads('voice')
+    expect([await drafts(), now().words]).toEqual([1, SPOKEN])
+  })
+
+  it('a page', async () => {
+    flow.add([page(1)], 'page')
+    await reading('page', () => {
+      takesOutPage(0)
+    })
+    expect([await drafts(), now().reading, now().words]).toEqual([0, { is: 'none' }, ''])
+  })
+
+  it('one page of two, and the other only when he asks again', async () => {
+    flow.add([page(1), page(2)], 'page')
+    await reading('page', () => {
+      takesOutPage(0)
+    })
+    expect(await drafts()).toBe(0)
+    await reads('page')
+    expect((await goes()).media.map(({ kind }) => kind)).toEqual(['page'])
+  })
+
+  it('and nothing at all, once he has left the page', async () => {
+    await speaks()
+    await reading('voice', flow.close)
+    expect(await drafts()).toBe(0)
   })
 })
 

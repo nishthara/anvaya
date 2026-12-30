@@ -103,6 +103,8 @@ export function createReading({ call, files, into, read, isSending }: ReadingNee
     const mine = latest
     state.set({ is: 'sending' })
     const sent = await files.send(some, into())
+    // What they take out while it goes up is never given to AI.
+    if (mine !== latest) return
     const draft = sent.ok ? await call('startLetterDraft', { mediaIds: sent.data }) : sent
     if (mine !== latest) return
     if (draft.ok) show(draft.data, some[0]?.kind === 'voice' ? 'speech' : 'pages')
