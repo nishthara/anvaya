@@ -1,4 +1,4 @@
-import type { City, Language, Profile } from '@anvaya/shared'
+import type { City, Language, PersonId, Profile } from '@anvaya/shared'
 import { NewName } from '@anvaya/shared'
 import type { Call, Result } from '../api/client'
 import { hold, madeOf } from './held'
@@ -21,6 +21,8 @@ export type ProfileState =
       aiAllowed: boolean | null
       /** When they said so. Null while they never did. */
       aiAnsweredAt: string | null
+      /** An answer of theirs waits on this phone, and goes when they sign out here. Say so above that button. */
+      hasUnsent: boolean
       doing: 'nothing' | 'working' | 'saved'
       trouble: ProfileTrouble | null
       /** While they sign out. Nothing about AI can be chosen there until it is done. */
@@ -58,15 +60,21 @@ interface Said {
 
 const NOTHING: Said = { doing: 'nothing', trouble: null, isLeaving: false, hasLeft: false }
 
-export function createProfile(call: Call): ProfileFlow {
+export function createProfile(
+  call: Call,
+  waitsHere: (whose: PersonId) => Promise<boolean> = () => Promise.resolve(false),
+): ProfileFlow {
   const said = hold<Said>(NOTHING)
+  /** Once they pressed "sign out", also when no answer came. */
+  let isForgotten = false
   const page = createPage(
     async () => {
       const all = await together(call('seeProfile', {}), call('seeConsents', {}))
       if (!all.ok) return all
       const [me, consents] = all.data
       const answered = consents.items.find(({ kind }) => kind === 'ai_processing')
-      return { ok: true, data: { me, aiAllowed: answered?.granted ?? null, aiAnsweredAt: answered?.changedAt ?? null } }
+      const about = { aiAllowed: answered?.granted ?? null, aiAnsweredAt: answered?.changedAt ?? null }
+      return { ok: true, data: { me, ...about, hasUnsent: await waitsHere(me.id) } }
     },
     ({ me }) => (me.check && ['checking', 'waiting'].includes(me.check.status) ? LOOK_EVERY_MS : undefined),
   )
@@ -75,7 +83,8 @@ export function createProfile(call: Call): ProfileFlow {
     const { hasLeft, ...rest } = said.now()
     if (hasLeft) return { show: 'left' }
     const seen = page.now()
-    return seen.show === 'ready' ? { show: 'profile', ...seen.data, ...rest } : seen
+    if (seen.show !== 'ready') return seen
+    return { show: 'profile', ...seen.data, ...rest, hasUnsent: seen.data.hasUnsent && !isForgotten }
   }
   const state = madeOf([page, said], now)
 
@@ -143,7 +152,14 @@ export function createProfile(call: Call): ProfileFlow {
       if (said.now().doing === 'working') waiting = granted
       else await answers(granted)
     },
-    signOut: () => does(() => call('signOut', {}), { hasLeft: true }),
+    signOut: () =>
+      does(
+        () => {
+          isForgotten = true
+          return call('signOut', {})
+        },
+        { hasLeft: true },
+      ),
   }
 }
 

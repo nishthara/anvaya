@@ -109,12 +109,14 @@ export function createStories(needs: StoriesNeeds) {
       if (!content || typeof content === 'string') return content
       const say = async (tx: DatabasePort) => {
         if (!(await stillMay(tx, author, 'reply', { kind: 'thread', id: threadId }))) return 'not_found'
+        // First the lock, and then a look of its own. Never both in one.
+        await tx.query('select 1 from thread where id = $1 for update', [threadId])
         const [thread] = await tx.query<{ kind: 'story' | 'reply'; circleId: CircleId; reader: PersonId }>(
           `select circle_id as "circleId", case when asked_by = $2 then teller_id else asked_by end as reader, case when teller_id = $2
                     and exists (select 1 from turn where turn.thread_id = thread.id and turn.kind = 'question')
                     and not exists (select 1 from turn where turn.thread_id = thread.id and turn.kind = 'story')
                   then 'story' else 'reply' end as kind
-             from thread where id = $1 for update`,
+             from thread where id = $1`,
           [threadId, author],
         )
         if (!thread) return null

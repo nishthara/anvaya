@@ -77,3 +77,22 @@ it.each(['the word', 'the deleting'] as const)(
   },
   120_000,
 )
+
+it.each([{ onlyAsStory: true }, {}])('one question always gets one story: %j', async (how) => {
+  const { threadId, storyId } = await tellsAStory()
+  const { pool, heldUp } = database()
+  await pool.query(`update turn set kind = 'reply' where id = $1`, [storyId])
+  const first = await pool.connect()
+  await first.query('begin')
+  await first.query('select 1 from thread where id = $1 for update', [threadId])
+  await first.query(`update turn set kind = 'story' where id = $1`, [storyId])
+  const second = replies(threadId, WORDS, how)
+  await heldUp(1)
+  await first.query('commit')
+  first.release()
+  const said = await second
+  if (how.onlyAsStory) expect(said).toEqual({ ok: false, error: 'already_sent' })
+  else expect(must(said).kind).toBe('reply')
+  const { rows } = await pool.query(`select id from turn where thread_id = $1 and kind = 'story'`, [threadId])
+  expect(rows).toEqual([{ id: storyId }])
+})
