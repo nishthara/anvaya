@@ -220,7 +220,7 @@ export function createAnvaya(outside: Ports, settings: Settings): Anvaya {
     noteClosed: (tx, loginId) => saveEvent(tx, 'account_closed', loginId),
     wake,
   })
-  const posts = createPosts({ db: database, media, safety, waiting, contentsOf: letters.contentsOf })
+  const posts = createPosts({ db: database, now, media, safety, waiting, counting, contentsOf: letters.contentsOf })
   const memories = createMemories({ db: database, media, now, safety, waiting })
   const sharing = createSharing({ ...settings, ...forWaiting, db: database, safety })
   const takenDown = createTakenDown({ ...common, trash, counting, noteWaiting, wake })

@@ -6,8 +6,10 @@ import type { Sending } from '../../access/sent-once'
 import { whileWatched } from '../../access/sight'
 import { holdEveryPlaceOf, isLeftBehind, isStillIn, mustStillBeHere } from '../../access/still-in'
 import type { DatabasePort } from '../../integrations/ports'
+import { filesOfReplies, forgetFiles } from '../media'
 import type { Checking } from '../safety'
 import type { Waiting } from '../sharing'
+import type { Trash } from '../trash'
 import { CHANGED_AT, readMemory } from './reading'
 import { filesLeftOut, filesOf, homesOfThings, mayPut, putIn, withUnseen } from './things'
 import type { MediaNeeds } from './things'
@@ -139,17 +141,18 @@ export function createMemories({ db, media, now, safety, waiting }: MemoriesNeed
       return checked(owner, outcome)
     },
 
-    /** Its own files go with it. Everything else in it stays where it was. False when it was already deleted. */
+    /** Its own files go with it, and what others said under it. Everything else in it stays where it was. False when it was already deleted. */
     async remove(memoryId: MemoryId): Promise<boolean> {
       const removed = await db.transaction(async (tx) => {
         await holdWhereItIsAlone(tx, 'memory', memoryId)
         if (!(await hold(tx, memoryId))) return false
         await media.hold(tx, await filesOf(tx, memoryId))
         const files = await filesOf(tx, memoryId)
+        const theirs = await filesOfReplies(tx, { memoryId })
         await whileWatched(tx, [{ kind: 'memory', id: memoryId }], () =>
           tx.query('delete from memory where id = $1', [memoryId]),
         )
-        for (const id of files) await media.drop(tx, id)
+        for (const id of [...files, ...theirs]) await media.drop(tx, id)
         return true
       })
       media.emptyTrash()
@@ -177,9 +180,11 @@ async function writtenIn(tx: DatabasePort, memoryId: MemoryId): Promise<string> 
 
 export type Memories = ReturnType<typeof createMemories>
 
-/** For an account that closes. Their files are still there, and nothing uses them any more. */
-export async function forgetMemoriesOf(tx: DatabasePort, owner: PersonId): Promise<void> {
+/** For an account that closes. Their files are still there, and nothing uses them any more. Replies go with theirs. */
+export async function forgetMemoriesOf(tx: DatabasePort, trash: Pick<Trash, 'add'>, owner: PersonId): Promise<void> {
+  const theirs = await filesOfReplies(tx, { thingsOf: owner })
   await tx.query('delete from memory where owner_id = $1', [owner])
+  await forgetFiles(tx, trash, theirs)
 }
 
 /** So it can't be changed or deleted halfway through. */

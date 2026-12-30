@@ -1,5 +1,6 @@
 import type { CircleId, Named, PersonId, Sharing } from '@anvaya/shared'
 import { isNotShownTo, wasKeptFrom } from '../../access/children-here'
+import type { Viewer } from '../../access/viewer'
 import { isFine, nameFor } from '../../access/safe'
 import { maySeeThing } from '../../access/seeing-memories'
 import { isOpenIn } from '../../access/seeing-posts'
@@ -35,21 +36,32 @@ export const circlesWith = (kind: Shared['kind']) => `(
   select coalesce(json_agg(circle_id order by shared_at, circle_id), '[]')
     from ${kind}_circle at where ${kind}_id = ${kind}.id and not ${isDownIn('at', kind)})`
 
-/** What its owner put in a memory and can't see any more is there for nobody, so it doesn't count. */
-const FOR_CHILD = `exists (
+/** What this viewer can't see in a memory doesn't count: for its owner because it is then there for nobody. */
+const hasForChild = (viewer: Viewer) => `exists (
   select 1 from memory join memory_thing on memory_thing.memory_id = memory.id
     left join post on post.id = memory_thing.post_id
     left join turn on turn.id = memory_thing.turn_id
     left join thread on thread.id = turn.thread_id
     left join letter on letter.id = memory_thing.letter_id
    where memory.id = $1 and coalesce(post.child_id, letter.child_id, turn.child_id) is not null
-     and ${maySeeThing('memory.owner_id', '$2')})`
+     and ${maySeeThing(viewer, '$2')})`
 
 export async function isForChild(db: DatabasePort, { kind, id }: Shared, now: Date): Promise<boolean> {
   const [found] =
     kind === 'post'
       ? await db.query<{ is: boolean }>('select child_id is not null as is from post where id = $1', [id])
-      : await db.query<{ is: boolean }>(`select ${FOR_CHILD} as is`, [id, now.toISOString()])
+      : await db.query<{ is: boolean }>(`select ${hasForChild('memory.owner_id')} as is`, [id, now.toISOString()])
+  return found?.is ?? false
+}
+
+/** The same for somebody who replies to it. Else a wait would tell them of what they can't see. */
+export async function isForChildSeenBy(db: DatabasePort, viewer: PersonId, thing: Shared, now: Date): Promise<boolean> {
+  if (thing.kind === 'post') return isForChild(db, thing, now)
+  const [found] = await db.query<{ is: boolean }>(`select ${hasForChild('$3')} as is`, [
+    thing.id,
+    now.toISOString(),
+    viewer,
+  ])
   return found?.is ?? false
 }
 

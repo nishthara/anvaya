@@ -5,6 +5,7 @@ import { maySeeMemory } from './seeing-memories'
 import { maySeePost, SOON } from './seeing-posts'
 import type { Clock } from './seeing-posts'
 import { maySeeReading, READING_PLACE } from './seeing-readings'
+import { maySeeReply } from './seeing-replies'
 
 /** All as SQL over `watcher`, who is a person. */
 interface Watched {
@@ -43,13 +44,19 @@ const orItsEnvelope = (
 const hearsSomething = (by?: Clock) =>
   `exists (select 1 from turn where turn.thread_id = thread.id and ${mayHear(WATCHER, by)})`
 
+/** A reply is a post that is in one circle in another way. */
+const postOrReply = (by?: Clock) => `(${maySeePost(WATCHER, by)} or ${maySeeReply(WATCHER, by)})`
+
 /** Everything that an open screen can be told to drop. A new kind doesn't compile until it says who sees it. */
 export const KINDS: Record<Kind, Watched> = {
   post: {
     from: 'post',
-    people: `select post.author_id union ${membersWith('post')}`,
-    sees: maySeePost(WATCHER),
-    soon: { sees: maySeePost(WATCHER, SOON), opens: opensFor('post', 'author_id') },
+    people: `select post.author_id union ${membersWith('post')} union ${membersOf('post.reply_in')}`,
+    sees: postOrReply(),
+    soon: {
+      sees: postOrReply(SOON),
+      opens: `coalesce(${unlessTheirs('post.author_id', 'post.reply_opens_at')}, ${opensFor('post', 'author_id')})`,
+    },
     files: 'select path from media join post_media on media_id = media.id where post_id = gone.id',
   },
   memory: {

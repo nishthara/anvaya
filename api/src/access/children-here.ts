@@ -78,6 +78,23 @@ export const wasKeptFrom = (kind: 'post' | 'letter' | 'thread', id: Named, circl
   select 1 from kept_from join circle_member kept on kept.coming_id = kept_from.coming_id
    where kept_from.${kind}_id = ${id} and kept.circle_id = ${circle} and kept.person_id = ${viewer})`
 
+/**
+ * As SQL: the child is shown to them in a circle where they are now, or is theirs. It asks about the child, wherever
+ * something is, so it is for what somebody said about a child in a place where the child itself may not be.
+ */
+const isShownAnywhere = (child: Named, viewer: Named) => `(${isParent(child, viewer)} or exists (
+  select 1 from child_circle home join circle_member mine on mine.circle_id = home.circle_id
+   where home.child_id = ${child} and mine.person_id = ${viewer} and mine.removed_at is null
+     and ${isAllowedIn(child, 'home.circle_id')} and not ${isHiddenFrom(child, 'home.circle_id', viewer)}))`
+
+/** As SQL: these are marks of children, and one of them isn't shown to this viewer anywhere. See 0120 for the marks. */
+export const hasHiddenChild = (marks: Named, viewer: Named) => `exists (
+  select 1 from child about where mark_of(about.id) = any(${marks}) and not ${isShownAnywhere('about.id', viewer)})`
+
+/** As SQL: one of these marks leads to no child any more. */
+export const hasChildWhoWent = (marks: Named) => `exists (
+  select 1 from unnest(${marks}) went (mark) where not exists (select 1 from child where mark_of(child.id) = went.mark))`
+
 /** Its author shares a post there anew, and that is for everybody who may see it now. */
 export async function keepFromNobody(tx: DatabasePort, postId: string, circleIds: CircleId[]): Promise<void> {
   await tx.query(

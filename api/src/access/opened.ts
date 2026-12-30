@@ -3,7 +3,7 @@ import type { CheckedKind } from './safe'
 
 /** Since when others can see something that was found fine, as SQL. Null when it is in no circle. */
 const FROM: Partial<Record<CheckedKind, string>> = {
-  post: '(select min(shared_at) from post_circle where post_id = $1)',
+  post: `coalesce((select reply_opens_at from post where id = $1), (select min(shared_at) from post_circle where post_id = $1))`,
   memory: '(select min(shared_at) from memory_circle where memory_id = $1)',
   letter: '(select opens_at from letter where id = $1)',
   turn: '(select coalesce(opens_at, now()) from turn where id = $1)',

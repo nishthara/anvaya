@@ -36,6 +36,16 @@ async function suresh() {
   return theirs
 }
 
+/** Once the picture has its place, the buttons beneath it stay where they are. */
+async function looksAtIt() {
+  const { other } = played()
+  await other.taps('admin.look')
+  await other.sees('admin.evidence')
+  await other.tab.run(`Promise.all(
+    [...document.querySelectorAll('[data-step="admin.evidence"] img')].map((one) => one.decode().catch(() => null)),
+  )`)
+}
+
 it('an admin reads whether their answer is about a name or about the picture beside it', async () => {
   const { origin, arjun, other, told } = played()
   const what = { kind: 'person', id: must(await seeProfile(family.call)).id } as const
@@ -61,8 +71,7 @@ it('an admin reads whether their answer is about a name or about the picture bes
   await other.taps('admin.case')
   expect(await other.says('admin.part')).toBe('Your answer is about the name. A no holds whatever stands beside it.')
   expect(await other.says('admin.yes-opens-all')).toBe('A yes opens all that you see here.')
-  await other.taps('admin.look')
-  await other.sees('admin.evidence')
+  await looksAtIt()
   await told('Kamala', 'answers about a name')
   await fitsLargeLetters(other)
 
@@ -76,8 +85,7 @@ it('an admin reads whether their answer is about a name or about the picture bes
   )
   expect(await other.says('admin.needs-both')).toBe(BOTH)
   expect(await other.isThere('admin.yes-opens-all')).toBe(false)
-  await other.taps('admin.look')
-  await other.sees('admin.evidence')
+  await looksAtIt()
   await told('Kamala', 'reads that both need an answer')
   await fitsLargeLetters(other)
   await other.taps('admin.open')
@@ -88,8 +96,13 @@ it('an admin reads whether their answer is about a name or about the picture bes
   await other.taps('admin.case')
   expect(await other.says('admin.yes-opens-all')).toBe('A yes opens all that you see here.')
   expect(await other.isThere('admin.needs-both')).toBe(false)
-  await other.taps('admin.look')
-  await other.sees('admin.evidence')
+  await looksAtIt()
+  // The answer is saved, and then the list doesn't come.
+  await other.tab.ask('Network.enable')
+  await other.tab.ask('Network.setBlockedURLs', { urls: ['*/admin/doubts'] })
   await other.taps('admin.open')
   expect(await other.says('admin.done')).toBe('It can be seen now.')
+  expect(await other.isThere('admin.records')).toBe(false)
+  await told('Kamala', 'reads that it was saved, though the list did not come')
+  await fitsLargeLetters(other)
 }, 180_000)
