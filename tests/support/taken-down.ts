@@ -15,6 +15,7 @@ export interface What {
 export interface TakenDown {
   id: string
   kind: What['kind']
+  isReply: boolean
   circleId: string
   author: { personId: string; name: string | null }
   takenAt: string

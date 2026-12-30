@@ -18,7 +18,8 @@ export interface SendingModules {
   stories: Stories
 }
 
-/** What somebody sends to their family, and the circle it goes to. Sent twice under the same id, it is still one thing. */
+/** What somebody sends to their family, and the circle it goes to. Sent twice under the same id, it is still one thing.
+ * And what was said under something there. */
 export function createSendingHandlers({ circles, letters, memories, posts, sentOnce, stories }: SendingModules) {
   return {
     startCircle: async (input, { caller: { personId: by }, wasThere }) =>
@@ -35,6 +36,14 @@ export function createSendingHandlers({ circles, letters, memories, posts, sentO
           seeAgain: (postId: PostId) => posts.see(by, postId),
         }),
       ),
+    sendReply: async (input, { caller: { personId: by }, wasThere }) =>
+      orRefused(
+        await sentOnce.send({ by, action: 'reply_to_thing', input }, wasThere, {
+          make: (sending) => posts.replies.send(by, input, sending),
+          seeAgain: (replyId: PostId) => posts.replies.see(by, replyId),
+        }),
+      ),
+    seeReplies: async (which, { caller }) => orRefused(await posts.replies.under(caller.personId, which)),
     createMemory: async (input, { caller: { personId: by }, wasThere }) =>
       orRefused(
         await sentOnce.send({ by, action: 'memory', input }, wasThere, {

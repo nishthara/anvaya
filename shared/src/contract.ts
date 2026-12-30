@@ -13,6 +13,7 @@ import { media } from './contract/media'
 import { memories } from './contract/memories'
 import { parents } from './contract/parents'
 import { passkeys } from './contract/passkeys'
+import { replies } from './contract/replies'
 import { safety } from './contract/safety'
 import { stories } from './contract/stories'
 import { tags } from './contract/tags'
@@ -38,6 +39,7 @@ export const contract = {
   ...memories,
   ...passkeys,
   ...admin,
+  ...replies,
   ...safety,
   ...stories,
   ...timelines,

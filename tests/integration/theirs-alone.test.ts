@@ -9,6 +9,7 @@ import { createNewMemory } from '../../web/src/flows/new-memory'
 import { createOverheard } from '../../web/src/flows/overheard'
 import { createPosting } from '../../web/src/flows/posting'
 import { createPuttingIn } from '../../web/src/flows/putting-in'
+import { createReplying } from '../../web/src/flows/replying'
 import { createReport } from '../../web/src/flows/report'
 import { createSayTo } from '../../web/src/flows/say-to'
 import { createSide } from '../../web/src/flows/side'
@@ -104,6 +105,14 @@ const WITH_DRAFTS: Record<string, () => Row<Made>> = {
   'say-to.ts': () =>
     row({
       make: (call) => createSayTo({ call, threadId: storyIn, ...needs() }),
+      begins: (flow) => {
+        flow.write(WORDS)
+      },
+      sends: (flow) => flow.send(),
+    }),
+  'replying.ts': () =>
+    row({
+      make: (call) => createReplying({ call, to: { kind: 'post', id: postId }, circleId: circle.id, ...needs() }),
       begins: (flow) => {
         flow.write(WORDS)
       },

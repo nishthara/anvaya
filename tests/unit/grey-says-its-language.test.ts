@@ -223,6 +223,8 @@ it.each<[string, () => string[]]>([
         things: [
           { ...taken, kind: 'post' },
           { ...taken, id: 't2', kind: 'memory', adminsLetItBack: true },
+          { ...taken, id: 't3', kind: 'post', isReply: true, isAskedFor: true },
+          { ...taken, id: 't4', kind: 'post', isReply: true, adminsLetItBack: true },
         ],
       }),
       onPage(ReportsScreen, 'reports', { reports: [], didTakeBack: true }),

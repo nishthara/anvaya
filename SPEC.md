@@ -671,6 +671,34 @@ At the school Arjun is "Meera's dad", and in the family he is "Chotu". His daugh
 - **The admins** read that there is a doubt, and not whose. With a reason, which is written down, they see who says that they are the parent and who said no, if anybody did. Whoever was ever a parent of the child, or was ever in that circle, hears nothing of it and decides nothing. If that is both admins, the child stays hidden until somebody in the circle says yes, and after a no for good. The doubt stays when the profile is removed. It closes no account by itself.
 - **What it doesn't show.** It is no proof of an identity or of the right to look after a child, and no such right follows from it. We show only the admins that somebody said no, and never tell a parent or anybody else.
 
+### 31. Replies
+
+Arjun shares a photo of the garden with the family. Paati says under it, in her own voice, who planted the mango tree. The page comes in a later step. Until then this is what the server does.
+
+- **31.1** Whoever sees a post or a memory in a circle can answer it there with words, a recording, or both. Everybody who sees it in that circle finds that below it, the oldest first.
+- **31.2** A reply is in that one circle. Nobody in another circle learns that it is there, also when the post is in both.
+- **31.3** It is there for as long as what it stands under is. Shared there again, the replies are there again too.
+- **31.4** It is looked at before others see it, as anything else is. A report is about the reply alone, and what it stands under stays.
+- **31.5** It can't be changed, shared, or put into a memory or Just me, and nobody replies to a reply. It stands in no list of its writer's, only under what it answers. Whoever wrote it can delete it.
+- **31.6** Under something for a child it opens after ten minutes, as what is shared for a child does. Until then nobody else hears of it, and whoever sent it can delete it.
+- **31.7** Whoever blocked somebody doesn't see their replies, and nobody is told.
+- **31.8** Whoever runs the circle can take a reply out, and let it back. It then stands where it stood. Meanwhile the same words can't be sent again under the same thing, and whoever tries reads why. The same words under anything else stay, and so do a post and a reply that say the same. The same recording is out of sight wherever it stands in that circle, and whoever sent it reads that. Letting one back never deletes anything.
+- **31.9** Whoever has left the circle finds nothing there. What they said stays, and they can still delete it.
+- **31.10** When what it stands under is deleted, or the account of whoever shared that is closed, or the circle has gone for good, the replies go with it, and their recordings.
+- **31.11** Sent twice, it is one reply. Only words and recordings can be sent for now, no pictures and no films.
+- **31.12** One person can send 50 a day. A long list comes a page at a time.
+- **31.13** A yes from an admin brings one back that was taken out. An admin who is in that circle may decide about it, and that is noted, as in 22.9. An admin who is or was a parent of the child doesn't, whether the post above is for the child or something in the memory above.
+- **31.14** Under a memory with something for a child in it, a reply of somebody who can see that is only there for whoever wrote it and those who can see the child. The others aren't told that there is more, and find what others said who can't see the child either.
+- **31.15** Under such a memory a reply waits only when whoever sends it can see that something there is for a child, so nobody learns of a child by a wait.
+- **31.16** What was said before anything for the child came into the memory stays where it is for everybody.
+- **31.17** Once somebody can't see the child anywhere any more, those replies go from their screens too, and none of them comes back when the child's profile is deleted. From then on nobody finds one from before they came into the circle, or came back into it.
+
+**Rules behind it**
+
+- **It goes with the post, whoever said it.** Closing an account takes the replies of others along with the posts under which they stand. They were said to those posts, and nobody could find them by themselves.
+- **One that still waits goes when its writer leaves,** or when the circle is closed. Nobody had seen it, and nobody could find it again.
+- **Letters have none yet.** What is under a letter must stay with whoever may read that letter, and comes in a step of its own.
+
 ## Stage 6 in detail: the shadow theatre
 
 Sarvam's product list has no image or video generation. Sarvam directs the scenes, and Anvaya draws them from its own puppet set.
