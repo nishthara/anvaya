@@ -1,5 +1,5 @@
 import type { Circle, HasReplies } from '@anvaya/shared'
-import { useEffect, useRef, useState } from 'react'
+import { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react'
 import type { ReactNode } from 'react'
 import { useReplies } from '../../../web/src/flows'
 import type { RepliesPage, ReplyLine } from '../../../web/src/flows'
@@ -33,8 +33,16 @@ export function Replies({ to, circles, isGuessed, hasSent, children, ...seen }: 
     setSettled((all) => new Set([...all, id]))
     setThere((all) => new Set([...[...all].filter((one) => one !== id), ...(isThere ? [id] : [])]))
   }
+  const { loading } = useWords()
+  const [isOver, end] = useEnds(hasSent)
   return (
     <>
+      {/* The page opens where their reply stands. Until that is known, nobody can tap what would move away. */}
+      {hasSent && !wasSettled && !isOver && (
+        <p role="status" className="until-there" data-step="replies.coming">
+          {loading}
+        </p>
+      )}
       {circles.map((circle) => (
         <InCircle
           key={circle.id}
@@ -42,7 +50,8 @@ export function Replies({ to, circles, isGuessed, hasSent, children, ...seen }: 
           circle={circle}
           isOneOfMore={there.size > 1}
           isWaiting={!wasSettled}
-          hasSent={hasSent}
+          hasSent={hasSent && !isOver}
+          landed={end}
           settles={settles}
           address={{ to, circles: circles.filter(({ id }) => there.has(id)) }}
           isGuessed={isGuessed}
@@ -54,6 +63,31 @@ export function Replies({ to, circles, isGuessed, hasSent, children, ...seen }: 
   )
 }
 
+/** Nobody waits longer than that to use the page. */
+const LONGEST_WAIT_MS = 3000
+/**
+ * When the page doesn't go to the reply any more: once it has, after a while, or when they have done something there
+ * themselves. Then it would move away under their finger.
+ */
+function useEnds(goesThere: boolean): [isOver: boolean, end: () => void] {
+  const [isOver, setIsOver] = useState(false)
+  const end = useCallback(() => {
+    setIsOver(true)
+  }, [])
+  useEffect(() => {
+    if (!goesThere || isOver) return
+    const timer = setTimeout(end, LONGEST_WAIT_MS)
+    window.addEventListener('click', end, { capture: true })
+    window.addEventListener('keydown', end, { capture: true })
+    return () => {
+      clearTimeout(timer)
+      window.removeEventListener('click', end, { capture: true })
+      window.removeEventListener('keydown', end, { capture: true })
+    }
+  }, [goesThere, isOver, end])
+  return [isOver, end]
+}
+
 type Address = Pick<RepliesProps, 'to' | 'circles'>
 interface InCircleProps extends Seen, Pick<RepliesProps, 'to' | 'hasSent' | 'isGuessed'> {
   circle: RepliesProps['circles'][number]
@@ -61,6 +95,8 @@ interface InCircleProps extends Seen, Pick<RepliesProps, 'to' | 'hasSent' | 'isG
   /** The others haven't come yet. */
   isWaiting: boolean
   settles: (circleId: string, isThere: boolean) => void
+  /** The reply is in sight. */
+  landed: () => void
   address: Address
 }
 
@@ -93,6 +129,7 @@ function InCircle({
   settles,
   address,
   hasSent,
+  landed,
   isGuessed,
   ...seen
 }: InCircleProps) {
@@ -113,7 +150,7 @@ function InCircle({
         {isOneOfMore ? copy.replyIn({ circle: circle.name }) : copy.reply}
       </Link>
       {state.show === 'ready' ? (
-        <List page={state.data} flow={flow} circle={circle} title={title} hasSent={hasSent} {...seen} />
+        <List page={state.data} flow={flow} circle={circle} title={title} hasSent={hasSent} landed={landed} {...seen} />
       ) : (
         state.show !== 'gone' &&
         state.show !== 'not_found' && <PartNotNow show={state.show} again={() => void flow.open()} />
@@ -122,11 +159,11 @@ function InCircle({
   )
 }
 
-interface ListProps extends AboutReplies, Pick<RepliesProps, 'hasSent'> {
+interface ListProps extends AboutReplies, Pick<RepliesProps, 'hasSent'>, Pick<InCircleProps, 'landed'> {
   title: string
 }
 
-function List({ page, flow, circle, title, hasSent, ...seen }: ListProps) {
+function List({ page, flow, circle, title, hasSent, landed, ...seen }: ListProps) {
   const { replies: copy } = useWords()
   const { lines, more, isSomebodyNew } = page
   const list = useRef<HTMLUListElement>(null)
@@ -149,6 +186,7 @@ function List({ page, flow, circle, title, hasSent, ...seen }: ListProps) {
             flow={flow}
             circle={circle}
             isJustSent={line.id === mine}
+            landed={landed}
             {...seen}
           />
         ))}
@@ -180,22 +218,25 @@ function Earlier({ more, show }: { more: RepliesPage['more']; show: () => void }
   )
 }
 
-interface LineProps extends AboutReplies {
+interface LineProps extends AboutReplies, Pick<InCircleProps, 'landed'> {
   line: ReplyLine
   isJustSent: boolean
 }
 
 /** As high as it ever was, so what stands below stays where it is when a note goes, or the whole reply. */
-function Line({ line, isJustSent, ...props }: LineProps) {
+function Line({ line, isJustSent, landed, ...props }: LineProps) {
   const [{ words: copy, langs }] = useLanguage()
   const place = useRef<HTMLLIElement>(null)
   const gone = useRef<HTMLParagraphElement>(null)
   const [height, setHeight] = useState<number | undefined>(undefined)
   const isGone = line.reply === null
   const isTheirDoing = line.by !== null
-  useEffect(() => {
-    if (isJustSent) place.current?.scrollIntoView({ block: 'center', behavior: 'instant' })
-  }, [isJustSent])
+  // Before anybody sees the page, or it would move away under a finger.
+  useLayoutEffect(() => {
+    if (!isJustSent) return
+    place.current?.scrollIntoView({ block: 'center', behavior: 'instant' })
+    landed()
+  }, [isJustSent, landed])
   // The button they tapped is gone. So whoever uses a keyboard goes on from here.
   useEffect(() => {
     if (isTheirDoing) gone.current?.focus({ preventScroll: true })

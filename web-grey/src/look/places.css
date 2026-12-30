@@ -483,3 +483,25 @@
 .replies > li > .col {
   width: 100%;
 }
+
+/* Over what may move away. "Need help?", the way back and the bar stay above it. */
+.until-there {
+  position: fixed;
+  inset: 0;
+  z-index: 1;
+  display: grid;
+  place-items: center;
+  background: var(--ground);
+}
+.above-all {
+  position: relative;
+  z-index: 2;
+}
+.bar {
+  z-index: 2;
+}
+/* The languages open from there, over the bar too. */
+.page > .top {
+  position: relative;
+  z-index: 3;
+}
