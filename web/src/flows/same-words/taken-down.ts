@@ -54,10 +54,14 @@ export const takenDown = {
       none: 'You have taken nothing out.',
       post: say('A post from {name}'),
       memory: say('A memory from {name}'),
+      reply: say('A reply from {name}'),
       asked: say('{name} asks whether it may come back.'),
       admins: say('Somebody at Anvaya has looked at it. {name} may share it there again.'),
+      /** Instead, for a reply. That one stands there again by itself. */
+      adminsReply: 'Somebody at Anvaya has looked at it, and it stands there again.',
       allow: 'It may come back',
       allowHint: say('{name} can share it there again. Nothing comes back by itself.'),
+      allowReply: 'It then stands there again at once.',
       put: 'All right',
       trouble: TROUBLE,
     }),
@@ -68,6 +72,8 @@ export const takenDown = {
       again: 'You can share it there without the picture, or once they have said yes.',
       /** Instead of `again`, when there is no picture or film in it. */
       againWithout: 'You can share it there once they have said yes.',
+      /** Instead of both, for a reply. That one stands there again by itself. */
+      againReply: 'Once they have said yes, it stands here again.',
       mayReturn: say('You can share it in {circle} again.'),
       ask: 'Ask them',
       asked: 'They can read that you asked.',

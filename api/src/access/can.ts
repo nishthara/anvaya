@@ -1,25 +1,14 @@
-import {
-  ChildId,
-  CircleId,
-  LetterId,
-  MediaId,
-  MemoryId,
-  PostId,
-  ReadingId,
-  ThreadId,
-  TurnId,
-  WordId,
-} from '@anvaya/shared'
+import { ChildId, CircleId, LetterId, MediaId, MemoryId, ReadingId, ThreadId, TurnId, WordId } from '@anvaya/shared'
 import type { Action, ActionsOn, PersonId, ThingKind } from '@anvaya/shared'
 import type { DatabasePort } from '../integrations/ports'
 import { isParentOf } from './children-here'
+import { isAuthor, isShownPost, isShownReply, mayChangePost } from './can-posts'
 import { mayBringBack } from './closed-circles'
 import { isDrafting } from './drafting'
 import { isKeptFrom, isTalking, isTheirOwn, isWaiting, mayHear } from './hearing'
 import { maySeeLetter } from './seeing-letters'
 import { maySeeMedia } from './seeing-media'
 import { maySeeMemory } from './seeing-memories'
-import { maySeePost } from './seeing-posts'
 import { maySeeReading } from './seeing-readings'
 import { isOf } from './taken-down'
 
@@ -58,7 +47,7 @@ export type Can = <T extends ThingKind>(
 ) => Promise<boolean>
 
 /** Some things can be seen only from a certain moment. */
-interface Asked {
+export interface Asked {
   db: DatabasePort
   now: Date
 }
@@ -93,7 +82,9 @@ const RULES: Record<Action, Rule> = {
   see_media: maySee,
   change_media: isOwner,
   see_post: isShownPost,
-  change_post: isAuthor,
+  see_reply: isShownReply,
+  change_post: mayChangePost,
+  delete_post: isAuthor,
   send_letter: isInCircle,
   see_letter: isOpenLetter,
   take_back_letter: isSender,
@@ -202,19 +193,6 @@ async function maySee({ db, now }: Asked, personId: PersonId, mediaId: string): 
     now.toISOString(),
   ])
   return rows.length > 0
-}
-
-async function isShownPost({ db }: Asked, personId: PersonId, postId: string): Promise<boolean> {
-  if (!PostId.safeParse(postId).success) return false
-  return (
-    (await db.query(`select 1 from post where post.id = $1 and ${maySeePost('$2')}`, [postId, personId])).length > 0
-  )
-}
-
-/** Stays true after leaving every circle it is in. */
-async function isAuthor({ db }: Asked, personId: PersonId, postId: string): Promise<boolean> {
-  if (!PostId.safeParse(postId).success) return false
-  return (await db.query('select 1 from post where id = $1 and author_id = $2', [postId, personId])).length > 0
 }
 
 /**

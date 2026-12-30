@@ -6,6 +6,7 @@ import { tellNew } from '../../access/sight'
 import { isStillIn, mustStillBeHere } from '../../access/still-in'
 import { maySeeMemory } from '../../access/seeing-memories'
 import { isMemoryOpenIn, isPostOpenIn, maySeePost } from '../../access/seeing-posts'
+import { isReplyThere, maySeeReply } from '../../access/seeing-replies'
 import { isSameAs } from '../../access/taken-down'
 import { wholeOf } from '../../access/prints'
 import type { DatabasePort } from '../../integrations/ports'
@@ -23,7 +24,7 @@ export interface Taking {
 
 /** For whoever asks, `$3`. */
 const isOpen = { post: isPostOpenIn('at', '$3'), memory: isMemoryOpenIn('at') }
-const maySee = { post: maySeePost('$3'), memory: maySeeMemory('$3') }
+const maySee = { post: `(${maySeePost('$3')} or ${maySeeReply('$3')})`, memory: maySeeMemory('$3') }
 /** The same until its author changed it a moment ago. */
 const wasOpen = {
   post: isPostOpenIn('at', '$3', undefined, 'before'),
@@ -113,6 +114,12 @@ async function isDownAlready(tx: DatabasePort, { by, circleId, what: { kind, id 
   return down.length > 0
 }
 
+/** The same of a reply, which nobody can change. */
+const IS_REPLY_THERE = `select 1 from post join safety_check said on said.id = $4
+  where post.id = $1 and post.reply_in = $2 and ${isReplyThere('$3')} and (said.status = 'fine'
+     or (said.status in ('reported', 'for_admin', 'disputed')
+         and exists (select 1 from report where report.check_id = said.id and report.by_id = $3)))`
+
 /** It is there, and fine, or was until it was changed, or closed since they reported it themselves. Else nobody may learn of it. */
 async function isThere(tx: DatabasePort, { by, circleId, what: { kind, id } }: Taking, held: CheckHeld) {
   const there = await tx.query(
@@ -120,7 +127,8 @@ async function isThere(tx: DatabasePort, { by, circleId, what: { kind, id } }: T
       where at.${kind}_id = $1 and at.circle_id = $2 and ((${isOpen[kind]} and said.status = 'fine')
          or ${wasOpen[kind]}
          or (${isOpen[kind]} and said.status in ('reported', 'for_admin', 'disputed')
-             and exists (select 1 from report where report.check_id = said.id and report.by_id = $3)))`,
+             and exists (select 1 from report where report.check_id = said.id and report.by_id = $3)))
+     ${kind === 'post' ? `union all ${IS_REPLY_THERE}` : ''}`,
     [id, circleId, by, held.id],
   )
   return there.length > 0
@@ -160,12 +168,13 @@ const write = (
   { author, content, thing }: CheckHeld,
 ) =>
   tx.query(
-    `insert into taken_down (circle_id, author_id, by_id, guardian_ids, kind, thing_id, content, paths, prints, is_for_child)
+    `insert into taken_down (circle_id, author_id, by_id, guardian_ids, kind, thing_id, content, paths, prints, is_for_child, stood_under)
      select $1, $2, $3, array(select $3::uuid union
               select other.person_id from was_parent mine join was_parent other on other.child_mark = mine.child_mark
                where mine.person_id = $3 and $8::boolean
               union ${parentsOf(childrenOf('$5::uuid'))}),
             $4, $5, $6, $7::text[],
-            array(select distinct print from media where path = any($7::text[]) and print is not null), $8::boolean`,
+            array(select distinct print from media where path = any($7::text[]) and print is not null), $8::boolean,
+            (select coalesce(under_post, under_memory, under_letter) from post where id = $5::uuid)`,
     [circleId, author, by, kind, id, wholeOf(content), thing.files.map(({ path }) => path), isForChild],
   )

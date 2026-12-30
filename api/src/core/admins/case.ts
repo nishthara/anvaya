@@ -3,6 +3,7 @@ import { isOpenChildCase, isOvertaken, isSerious, seriousness } from '../../acce
 import { isNameKind } from '../../access/names'
 import { isOneOf, isSaidByTwo } from '../../access/prints'
 import { marksIn } from '../../access/seeing-memories'
+import { placesOfPost } from '../../access/seeing-replies'
 import type { DatabasePort } from '../../integrations/ports'
 import type { Which } from '../safety'
 import { isoTime } from '../time'
@@ -43,10 +44,12 @@ export const isTheirs = (admin: string) => `(coalesce(admin_case.author_id = ${a
 
 /**
  * As SQL: the mark of every child that something was ever made for, also an answer or a side to what was asked for that
- * child, and a memory with any of it in it.
+ * child, a memory with any of it in it, and a reply to any of these.
  */
 export const childrenOf = (id: string) => `select unnest(was_for) from post where id = ${id}
   union ${marksIn(id)}
+  union select unnest(above.was_for) from post reply join post above on above.id = reply.under_post where reply.id = ${id}
+  union ${marksIn(`(select under_memory from post where id = ${id})`)}
   union select unnest(was_for) from letter where id = ${id}
   union select unnest(asked.was_for) from turn asked join thread on thread.id = asked.thread_id
          join thread near on near.gathering_id = thread.gathering_id or near.told_under = thread.id
@@ -60,7 +63,7 @@ const IS_INVOLVED = `($1 = any(admin_case.reported_by || admin_case.guardian_ids
   or $1 in (${parentsOf(`select unnest(admin_case.child_marks) union ${childrenOf('admin_case.thing_id')}`)}) or exists (
   select 1 from safety_check looked where looked.thing_id = admin_case.thing_id and $1 = any(looked.reporters)))`
 const IS_SHARED = `(admin_case.kind not in ('post', 'memory')
-  or exists (select 1 from post_circle where post_id = admin_case.thing_id)
+  or exists (${placesOfPost('admin_case.thing_id')})
   or exists (select 1 from memory_circle where memory_id = admin_case.thing_id)
   or exists (select 1 from taken_down where thing_id = admin_case.thing_id))`
 const looksSo = (how: string) => `exists (select 1 from safety_check looked
@@ -130,6 +133,8 @@ const NEEDS_BOTH = `(decision <> 'closed' and ${isAllThatCloses(IS_THE_OTHER)}
 /** Everything an admin reads in a list, as SQL. Expects their id as $1. */
 export const SHOWN = `admin_case.id, admin_case.kind, why, ${ABOUT} as about, reasons, ${isoTime('opened_at')} as "openedAt", decision, version,
   (${IS_SHARED} and ${IS_SEEN}) as "othersCanSee",
+  (select case when under_post is not null then 'post' when under_memory is not null then 'memory' end
+     from post where id = admin_case.thing_id) as "replyTo",
   case when name_beside is not null then 'picture_and_name' else part end as part,
   ${YES_OPENS_ALL} as "yesOpensAll", ${NEEDS_BOTH} as "needsBoth",
   (decision = 'open' and ${IS_CLOSED}) as "stillClosed",
