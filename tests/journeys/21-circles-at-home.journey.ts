@@ -52,7 +52,7 @@ journey(
   'Arjun posts about the rain, and it is new for Meera until she has opened it',
   { rules: ['8.11', '8.12', '11.15'] },
   async (all) => {
-    const { say } = all
+    const { say, place } = all
     const { arjun, meera, nila, circle } = await theRamans(all)
     const post = await posts(arjun, 'Rain, at last', [circle])
     const what = { kind: 'post', id: post.id } as const
@@ -62,7 +62,9 @@ journey(
       (await person.does('seeCircleTimeline', { circleId: circle.id })).items.find(({ kind }) => kind === 'post')?.isNew
 
     say('It lights up the family for Meera, and not for Arjun, whose own it is.')
-    expect([await isLit(meera), await isNew(meera)]).toEqual([true, true])
+    await place.eventually(async () => {
+      expect([await isLit(meera), await isNew(meera)]).toEqual([true, true])
+    })
     expect([await isLit(arjun), await isNew(arjun)]).toEqual([false, false])
 
     say('Nila can’t see it, so she can’t have opened it either.')

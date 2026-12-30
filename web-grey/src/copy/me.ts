@@ -21,6 +21,7 @@ export const me = {
     saved: 'Saved.',
     waysIn: 'How you sign in',
     signOut: 'Sign out on this phone',
+    unsent: "If you sign out, the answer you haven't sent is deleted.",
     trouble: {
       name: "That can't be a name. Please write it without a web address.",
       city: 'Please give both the city and its country, or leave both empty.',

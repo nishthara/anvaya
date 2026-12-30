@@ -200,10 +200,8 @@ export function createTell(needs: TellNeeds): TellFlow {
     if (error !== 'not_found' && error !== 'already_sent') return troubleOf(error)
     const seen = await call('seeThread', { threadId })
     if (!seen.ok) return troubleOf(seen.error)
-    if (seen.data.turns.some(({ kind }) => kind === 'story')) {
-      await kept.forgetWords()
-      return 'already_sent'
-    }
+    // What is there isn't what they have here, so this stays on the phone.
+    if (seen.data.turns.some(({ kind }) => kind === 'story')) return 'already_sent'
     // Nothing goes by itself. They press "send" once more.
     kept.startAnew()
     return wasTried || error === 'already_sent' ? 'failed' : 'not_open'
