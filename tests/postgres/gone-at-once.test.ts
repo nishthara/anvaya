@@ -2,12 +2,13 @@ import { afterEach, beforeAll, beforeEach, describe, expect, it } from 'vitest'
 import { newPerson, removeMember, setRole } from '../support/circles'
 import { must } from '../support/people'
 import { TALES } from '../support/readings'
+import { sendReply, under } from '../support/replies'
 import { realDatabase } from './support/database'
 import { createOutside } from './support/servers'
 import type { Outside, Server } from './support/servers'
 import { endsAlone, stoppable } from './support/stopping'
 import { aFamily, CORE_WRITES, WRITES } from './support/writes'
-import type { Family, People } from './support/writes'
+import type { Family, People, Write } from './support/writes'
 
 const database = realDatabase()
 /** Of a request's own questions. The longest has 65 on 27 December 2026, as often as it was counted. */
@@ -44,8 +45,9 @@ const TABLES = `circle circle_member call_name member_confirmation invitation th
   show_choice post post_circle memory memory_circle memory_thing letter letter_delivery voice_circle reading child seen`.split(
   /\s+/,
 )
-/** What he shared before he was out may still be found fine. Then its place moves, and a name that he gave is read. */
-const AS_SHARED = `(to_jsonb(t) - array['created_at', 'shared_at', 'sent_at', 'lands_at', 'told_at', 'wanted_name']
+/** What he shared before he was out may still be found fine. Then its place moves, screens hear of it, and a name is read. */
+const AS_SHARED = `(to_jsonb(t) - array['created_at', 'shared_at', 'sent_at', 'lands_at', 'told_at', 'reply_opens_at', 'reply_told_at',
+  'wanted_name']
   || jsonb_build_object('name', coalesce(to_jsonb(t) ->> 'wanted_name', to_jsonb(t) ->> 'name')))::text`
 async function everythingThere(postsWhere = 'true'): Promise<Record<string, string>> {
   const all = TABLES.map(
@@ -93,19 +95,25 @@ async function arrivesLate(
 const takenOut = async ({ arjun, ravi, circle }: Family) => must(await removeMember(arjun.call, circle, ravi.id))
 const roleTaken = async ({ arjun, ravi, circle }: Family) => must(await setRole(arjun.call, circle, ravi.id, 'member'))
 
+/** There it is Meera's. Here it has to be of whoever is taken out. */
+const replyToMemory: Write = ({ ravi, circle, memoryId }) =>
+  sendReply(ravi.call, circle, under('memory', memoryId), { text: 'Lovely' })
 const { changePost, ...OTHER_WRITES } = WRITES
 /** SPEC 17.14. These take a parent who is in the circle, and nobody has to run it. */
 const { askForChild, createPostForChild, sendLetterForChild, ...ONLY_CORE } = CORE_WRITES
 const FOR_CHILD = { askForChild, createPostForChild, sendLetterForChild }
 
 describe('whoever is out has written their last', () => {
-  it.each(Object.entries({ ...OTHER_WRITES, ...CORE_WRITES }))('%s, while Ravi is taken out', async (_name, write) => {
-    // First by itself, or a refusal would prove nothing.
-    must(await write(await aFamily(database().pool, people), { ...server, ...outside }))
-    // What a worker still makes of that one would look as if Ravi had written it later.
-    await outside.settle()
-    expect(await arrivesLate((family) => write(family, { ...server, ...outside }), takenOut)).toEqual([])
-  })
+  it.each(Object.entries({ ...OTHER_WRITES, replyToMemory, ...CORE_WRITES }))(
+    '%s, while Ravi is taken out',
+    async (_name, write) => {
+      // First by itself, or a refusal would prove nothing.
+      must(await write(await aFamily(database().pool, people), { ...server, ...outside }))
+      // What a worker still makes of that one would look as if Ravi had written it later.
+      await outside.settle()
+      expect(await arrivesLate((family) => write(family, { ...server, ...outside }), takenOut)).toEqual([])
+    },
+  )
 
   describe('a post is changed while Ravi is taken out', () => {
     const changes = (family: Family) => {

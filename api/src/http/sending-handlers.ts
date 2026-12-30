@@ -1,4 +1,4 @@
-import type { CircleId, LetterId, MemoryId, PostId, ThreadId } from '@anvaya/shared'
+import type { CircleId, LetterId, MemoryId, PostId, ThreadId, TurnId } from '@anvaya/shared'
 import type { SentOnce } from '../access/sent-once'
 import type { Circles } from '../core/circles'
 import type { Letters } from '../core/letters'
@@ -18,7 +18,8 @@ export interface SendingModules {
   stories: Stories
 }
 
-/** What somebody sends to their family, and the circle it goes to. Sent twice under the same id, it is still one thing. */
+/** What somebody sends to their family, and the circle it goes to. Sent twice under the same id, it is still one thing.
+ * And what was said under something there. */
 export function createSendingHandlers({ circles, letters, memories, posts, sentOnce, stories }: SendingModules) {
   return {
     startCircle: async (input, { caller: { personId: by }, wasThere }) =>
@@ -35,6 +36,14 @@ export function createSendingHandlers({ circles, letters, memories, posts, sentO
           seeAgain: (postId: PostId) => posts.see(by, postId),
         }),
       ),
+    sendReply: async (input, { caller: { personId: by }, wasThere }) =>
+      orRefused(
+        await sentOnce.send({ by, action: 'reply_to_thing', input }, wasThere, {
+          make: (sending) => posts.replies.send(by, input, sending),
+          seeAgain: (replyId: PostId) => posts.replies.see(by, replyId),
+        }),
+      ),
+    seeReplies: async (which, { caller }) => orRefused(await posts.replies.under(caller.personId, which)),
     createMemory: async (input, { caller: { personId: by }, wasThere }) =>
       orRefused(
         await sentOnce.send({ by, action: 'memory', input }, wasThere, {
@@ -59,5 +68,14 @@ export function createSendingHandlers({ circles, letters, memories, posts, sentO
           }),
         ),
       ),
+    reply: async (input, { caller: { personId: by }, wasThere }) => {
+      const sent = await sentOnce.send({ by, action: 'reply', input }, wasThere, {
+        make: (sending) => stories.reply(by, input, sending),
+        seeAgain: (turnId: TurnId) => stories.saidBefore(by, input.threadId, turnId),
+      })
+      const { turn, isNew } = orRefused(orInvalid(sent))
+      if (!isNew) wasThere()
+      return turn
+    },
   } satisfies Handlers
 }

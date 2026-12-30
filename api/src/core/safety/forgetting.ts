@@ -7,6 +7,7 @@ import { inOrder } from './closed-files'
 export async function forgetSafetyOf(tx: DatabasePort, person: PersonId): Promise<void> {
   await tx.query('delete from block where $1 in (by_id, person_id)', [person])
   await tx.query('update report set by_id = null where by_id = $1', [person])
+  await tx.query('update report set picture_by = null where picture_by = $1', [person])
   await tx.query('delete from safety_check where person_id = $1', [person])
   await tx.query(
     `update safety_check set reporters = array_remove(reporters, $1)

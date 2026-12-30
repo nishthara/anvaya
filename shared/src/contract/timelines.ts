@@ -1,6 +1,7 @@
 import { z } from 'zod'
 import { endpoints } from '../endpoint'
 import { ChildId, CircleId, LetterDraftId, PostId, SendId } from '../ids'
+import { TextFrom } from '../letter'
 import { AddedThing } from '../memory'
 import { Entry, Happened, Post, SeenThing, Sharing } from '../timeline'
 import { Done, listOf, Mark, MediaIds, member, MOST_CIRCLES, Only, Paging, signedIn, Text } from './parts'
@@ -43,6 +44,8 @@ export const timelines = endpoints({
         circleIds: z.array(CircleId).max(MOST_CIRCLES),
         /** Gone once the post is made. Its pages always go along, and a recording only when it is in `mediaIds`. */
         draftId: LetterDraftId.optional(),
+        /** AI wrote the words, though no draft says so, because what they came from was taken out. It counts only with words. */
+        textFrom: TextFrom.optional(),
         /** Their own child, whom they post it for. They stay its writer. */
         forChildId: ChildId.optional(),
         /** The same thing sent again under the same id gives back the first, with 200. */
@@ -90,13 +93,14 @@ export const timelines = endpoints({
     ),
     output: Post,
   },
+  /** A reply too. What was said under it goes with it. */
   deletePost: {
     method: 'DELETE',
     path: '/posts/:postId',
     summary: 'Delete a post',
     tag: 'Timelines',
     statuses: [204],
-    access: member('change_post', 'post'),
+    access: member('delete_post', 'post'),
     input: One,
     output: Done,
   },

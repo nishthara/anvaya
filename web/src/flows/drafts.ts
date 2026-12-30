@@ -1,8 +1,8 @@
 import type { Draft, DraftStore } from '../recording/outbox'
 
 /** Some browsers keep nothing, as in a private window. Then a recording lives as long as the page, and can still be sent. */
-export function inMemoryIfNeeded(phone: DraftStore): DraftStore {
-  const memory = new Map<string, Draft>()
+export function inMemoryIfNeeded<Kept = Draft>(phone: DraftStore<Kept>): DraftStore<Kept> {
+  const memory = new Map<string, Kept>()
   return {
     async save(key, draft) {
       try {

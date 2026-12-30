@@ -193,9 +193,23 @@ function without(some: Sees[], others: Sees[]): Sees[] {
 
 /**
  * A story takes its question, the replies, what is read aloud of it and its words along. The question may be in another
- * thread: whoever hears a side hears the one it was told under.
+ * thread: whoever hears a side hears the one it was told under. A post and a memory take their replies along.
  */
 async function withWhatHangsOn(tx: DatabasePort, things: readonly Seen[]): Promise<Seen[]> {
+  return [...(await withStory(tx, things)), ...(await repliesUnder(tx, things))]
+}
+
+function repliesUnder(tx: DatabasePort, things: readonly Seen[]): Promise<Seen[]> {
+  const above = things.filter(({ kind }) => kind === 'post' || kind === 'memory').map(({ id }) => id)
+  if (above.length === 0) return Promise.resolve([])
+  return tx.query(
+    `select 'post' as kind, id from post where under_post = any($1::uuid[])
+     union all select 'post', id from post where under_memory = any($1::uuid[])`,
+    [above],
+  )
+}
+
+async function withStory(tx: DatabasePort, things: readonly Seen[]): Promise<Seen[]> {
   const turns = things.filter(({ kind }) => kind === 'turn').map(({ id }) => id)
   if (turns.length === 0) return [...things]
   const more = await tx.query<{ kind: 'thread' | 'turn' | 'reading' | 'word'; id: string }>(
@@ -226,7 +240,11 @@ async function tell(tx: DatabasePort, gone: Sees[], opened: Sees[]): Promise<voi
     tx,
     `with gone as (select * from unnest($1::uuid[], $2::text[], $3::uuid[]) as gone (person_id, kind, id)),
           opened as (select * from unnest($4::uuid[], $5::text[], $6::uuid[]) as opened (person_id, kind, id)),
-          told_post as (${open('post')}), told_memory as (${open('memory')})
+          told_post as (${open('post')}), told_memory as (${open('memory')}),
+          told_reply as (
+            update post set reply_told_at = now()
+             where id in (select id from opened where kind = 'post') and reply_in is not null and reply_told_at is null
+               and reply_opens_at <= clock_timestamp())
      insert into change (person_id, what, kind, thing_id)
        select person_id, 'gone', kind, gone.id from gone join person on person.id = person_id where login_id is not null
        union all

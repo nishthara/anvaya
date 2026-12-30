@@ -111,6 +111,21 @@ const opened = (kind: 'post' | 'memory') => `
           and exists (select 1 from safety_check looked where looked.${kind}_id = waited.${kind}_id and looked.status = 'fine')
         order by ${kind}_id, circle_id limit 1000 for update skip locked)
     returning ${kind}_id as id, circle_id)`
+/** A reply is in one circle for good. */
+const OPENED_REPLIES = `
+  opened_reply as (
+    update post set reply_told_at = now()
+     where id in (
+       select id from post waited where reply_in is not null and reply_told_at is null and reply_opens_at <= now()
+          and exists (select 1 from safety_check looked where looked.post_id = waited.id and looked.status = 'fine')
+        order by id limit 1000 for no key update skip locked)
+    returning id)`
+const REPLY_READERS = `
+  select watcher.id from opened_reply opened join post on post.id = opened.id
+    join circle_member member on member.circle_id = post.reply_in and member.removed_at is null
+    join person watcher on watcher.id = member.person_id
+   where watcher.login_id is not null and watcher.id <> post.author_id and ${KINDS.post.sees}`
+
 /** Only those in the circle where it opened, and not whoever could see it before, somewhere else or as its author. */
 const readers = (kind: 'post' | 'memory') => `
   select watcher.id from opened_${kind} opened join ${kind} on ${kind}.id = opened.id
@@ -126,9 +141,9 @@ const EVERY_MINUTE = `
   with old as (delete from change where created_at < now() - interval '1 day'),
        ended_by_now as (delete from hang_up where wanted_at < now() - interval '1 hour'),
        ended as (delete from file_link where until < now()),
-       ${opened('post')}, ${opened('memory')},
+       ${opened('post')}, ${opened('memory')}, ${OPENED_REPLIES},
        told as (
-         insert into change (person_id, what) select distinct id, 'new' from (${readers('post')} union ${readers('memory')}) reader
+         insert into change (person_id, what) select distinct id, 'new' from (${readers('post')} union ${readers('memory')} union ${REPLY_READERS}) reader
          returning 1)
   select exists (select 1 from file_place where move_wanted_at is not null or left_behind <> '{}') as "hasToMove",
          exists (select 1 from told) or exists (select 1 from change where rung_at is null)

@@ -18,6 +18,7 @@ const LONG: Record<string, number> = {
   'lock-order-children.test.ts': 210,
   'lock-order-others.test.ts': 203,
   'lock-order-a-no.test.ts': 200, // As the others with as many pairs, not yet measured there.
+  'lock-order-replies.test.ts': 180, // As the others with as many pairs, not yet measured there.
   'newcomer-attacks-at-once.test.ts': 147,
   'lock-order-taken-down.test.ts': 145,
   'gatherings-attacked.test.ts': 143,

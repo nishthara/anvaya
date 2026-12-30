@@ -1,5 +1,5 @@
 import { isHiddenFrom, wasKeptFrom } from './children-here'
-import { isLookedAtAgain, isSafeFor } from './safe'
+import { isBefore, isLookedAtAgain, isSafeFor } from './safe'
 import type { Reach } from './safe'
 import { isDownIn } from './taken-down'
 import type { Viewer } from './viewer'
@@ -29,18 +29,19 @@ const isForAHiddenChildIn = (shared: string, viewer: Viewer) => `(exists (
 
 /** The same as `isOpenIn` for a post and one viewer, over a row of `post_circle`. One for a child may be hidden from them. */
 export const isPostOpenIn = (shared: string, viewer: Viewer, by?: Clock, reach?: Reach) =>
-  `(${reach === 'before' ? wasOpenIn(shared, 'post') : isOpenIn(shared, by)} and not ${isForAHiddenChildIn(shared, viewer)} and not ${isDownIn(shared, 'post')})`
+  `(${isBefore(reach) ? wasOpenIn(shared, 'post') : isOpenIn(shared, by)} and not ${isForAHiddenChildIn(shared, viewer)} and not ${isDownIn(shared, 'post')})`
 
 /** The same for a memory, over a row of `memory_circle`. */
 export const isMemoryOpenIn = (shared: string, by?: Clock, reach?: Reach) =>
-  `(${reach === 'before' ? wasOpenIn(shared, 'memory') : isOpenIn(shared, by)} and not ${isDownIn(shared, 'memory')})`
+  `(${isBefore(reach) ? wasOpenIn(shared, 'memory') : isOpenIn(shared, by)} and not ${isDownIn(shared, 'memory')})`
 
 /**
  * Who may see a post, as SQL over `post`. The one definition: can() and every list use it.
  * Its author always does. Others do while they are in a circle it has opened in, once it was looked at.
+ * A reply is never one of them, not even for its writer: `maySeeReply` is asked by name where replies belong.
  */
 export function maySeePost(viewer: Viewer, by?: Clock, reach?: Reach): string {
-  return `(post.id in (
+  return `(post.reply_in is null and post.id in (
     select own.id from post own where own.author_id = ${viewer}
     union all
     select shared.post_id from post_circle shared

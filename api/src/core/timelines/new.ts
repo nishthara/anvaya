@@ -51,7 +51,7 @@ const newThings = (kind: 'post' | 'memory') => `
     select at.circle_id from ${kind} join ${kind}_circle at on at.${kind}_id = ${kind}.id
      where ${isThere[kind]('$1')} and ${isNew(kind, '$1')} and ${maySee(kind, '$1', '$2')}`
 export const WITH_NEW_THINGS = keptQuestion<{ id: CircleId }>(
-  'circles_with_new_things_1',
+  'circles_with_new_things_2',
   ['uuid', 'timestamptz'],
   `select distinct circle_id as id from (
        ${newThings('post')} union all ${newThings('memory')} union all

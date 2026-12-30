@@ -13,12 +13,13 @@ import { LONGEST_LOOK, PENDING, takeDue } from './due'
 import { createEverywhere } from './everywhere'
 import { restAfter, whatWentWrong } from './failures'
 import type { Rest } from './failures'
+import { noteWhatIsBeside } from './beside'
 import { createLooking, NotCleanedYet, TooLongToShare } from './looking'
 import type { LookingNeeds } from './looking'
 import { createOpening } from './opening'
 import type { OpeningNeeds } from './opening'
 import { CANT_BE_OPENED } from './rules'
-import { besideOf, contentOf, holdThing, readThing, wasOpen } from './things'
+import { besideOf, holdThing, printsOf, readThing, wasOpen } from './things'
 import type { SharedFile, Thing, Which } from './things'
 import { watched } from './watched'
 
@@ -100,14 +101,14 @@ export function createChecking(needs: CheckingNeeds) {
       await tx.query(
         `update safety_check set content = $2, beside = $4, pending = $3::jsonb, next_try_at = now()
           where ${which.kind}_id = $1 and (content <> $2 or beside <> $4) and ${PENDING}`,
-        [which.id, await contentOf(linkSecret, thing), JSON.stringify(thing), await besideOf(linkSecret, thing)],
+        [which.id, await printsOf(linkSecret, thing), JSON.stringify(thing), await besideOf(linkSecret, thing)],
       )
     })
   }
 
   async function hasChanged(which: Which, { content, beside }: Check): Promise<boolean> {
     const thing = await readThing(db, which)
-    if (!thing || (await contentOf(linkSecret, thing)) !== content) return true
+    if (!thing || (await printsOf(linkSecret, thing)) !== content) return true
     return (await besideOf(linkSecret, thing)) !== beside
   }
 
@@ -224,7 +225,8 @@ export function createChecking(needs: CheckingNeeds) {
       const paths = thing.files.map(({ path }) => path)
       // It may be somewhere else already, and now come to where it was reported.
       const isReportedHere = await createClosedFiles(tx).isReportedHere(paths, thing)
-      const [content, beside] = [await contentOf(linkSecret, thing), await besideOf(linkSecret, thing)]
+      const [content, beside] = [await printsOf(linkSecret, thing), await besideOf(linkSecret, thing)]
+      await noteWhatIsBeside(tx, linkSecret, which)
       const changed = await watched(tx, which, needs.now(), () =>
         tx.query(
           `insert into safety_check (${which.kind}_id, author_id, content, pending, status, next_try_at, beside)

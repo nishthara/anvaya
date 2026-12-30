@@ -55,25 +55,13 @@ interface OutProps {
 function Out({ one, isOver, isResting, trouble, allow }: OutProps) {
   const [{ words: copy, langs, tag }] = useLanguage()
   const [words, lang] = [copy.takenDown.list, langs.takenDown.list]
+  const what = one.isReply ? 'reply' : one.kind
   const name = one.author.name ?? copy.somebody
   return (
     <section className="card outlined" data-step="taken.thing">
-      <h2 lang={lang[one.kind]}>{words[one.kind]({ name })}</h2>
+      <h2 lang={lang[what]}>{words[what]({ name })}</h2>
       <p className="small soft">{arrived(one.takenAt, copy.dates, tag)}</p>
-      {one.adminsLetItBack ? (
-        <p lang={lang.admins}>{words.admins({ name })}</p>
-      ) : (
-        <>
-          {one.isAskedFor && (
-            <p lang={lang.asked} data-step="taken.asked">
-              {words.asked({ name })}
-            </p>
-          )}
-          <p className="small soft" lang={lang.allowHint}>
-            {words.allowHint({ name })}
-          </p>
-        </>
-      )}
+      <WhatComes one={one} name={name} />
       <button
         className="big quiet"
         {...offWhile({ isWorking: isOver, isResting })}
@@ -85,5 +73,30 @@ function Out({ one, isOver, isResting, trouble, allow }: OutProps) {
       </button>
       <p role="alert">{trouble && <span data-step="taken.trouble">{trouble}</span>}</p>
     </section>
+  )
+}
+
+/** What their yes does, or did when it was an admin's. Only a reply stands there again by itself. */
+function WhatComes({ one, name }: { one: Line; name: string }) {
+  const [{ words: copy, langs }] = useLanguage()
+  const [words, lang] = [copy.takenDown.list, langs.takenDown.list]
+  if (one.adminsLetItBack) {
+    return one.isReply ? (
+      <p lang={lang.adminsReply}>{words.adminsReply}</p>
+    ) : (
+      <p lang={lang.admins}>{words.admins({ name })}</p>
+    )
+  }
+  return (
+    <>
+      {one.isAskedFor && (
+        <p lang={lang.asked} data-step="taken.asked">
+          {words.asked({ name })}
+        </p>
+      )}
+      <p className="small soft" lang={one.isReply ? lang.allowReply : lang.allowHint}>
+        {one.isReply ? words.allowReply : words.allowHint({ name })}
+      </p>
+    </>
   )
 }

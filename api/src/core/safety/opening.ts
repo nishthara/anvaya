@@ -30,7 +30,14 @@ export function createOpening({ now, beginJobs, noteLeft, noteInvited, dropMedia
     )
   }
   const open: Record<Which['kind'], (tx: DatabasePort, id: string, checkId: string) => Promise<void>> = {
-    post: inCircles('post'),
+    async post(tx, id, checkId) {
+      await inCircles('post')(tx, id, checkId)
+      await tx.query(
+        `update post set reply_opens_at = greatest(reply_opens_at, now())
+          where id = $1 and reply_in is not null and ${arrives('reply_opens_at')}`,
+        [id, checkId],
+      )
+    },
     memory: inCircles('memory'),
     async letter(tx, id, checkId) {
       // Only the first time, so one that has come is never on its way again.
@@ -113,6 +120,7 @@ export type Opening = ReturnType<typeof createOpening>
 export async function closeName(tx: DatabasePort, { kind, id }: Which): Promise<void> {
   if (!isName({ kind })) return
   await startAnew(tx, await readersOf(tx, { kind, id }))
+  await tx.query('update safety_check set shown_content = null where thing_id = $1', [id])
   if (kind === 'circle') {
     await tx.query(`update circle set wanted_name = coalesce(wanted_name, name), name = '?' where id = $1`, [id])
   }

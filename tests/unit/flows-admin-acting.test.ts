@@ -47,6 +47,84 @@ it('sends no reason that nobody gave', async () => {
   expect(input('decideCase')).not.toHaveProperty('reason')
 })
 
+it('what others can see is decided only after a look, and is said to stay open or to be closed', async () => {
+  const said = { ...ONE, why: 'reported', about: 'threats', decision: 'waiting', othersCanSee: true }
+  const evidence = { words: 'You will be sorry', files: [], earlier: [] }
+  const answers = { seeCase: yes(said), decideCase: DONE, lookAtCase: yes(evidence) }
+  for (const [decision, did] of [
+    ['open', 'stays_open'],
+    ['closed', 'closed_for_all'],
+  ] as const) {
+    const { flow, times } = await open(answers)
+    await flow.choose(C1)
+    await flow.decide(decision)
+    expect(times('decideCase')).toBe(0)
+    await flow.look()
+    await flow.decide(decision)
+    expect(flow.now()).toMatchObject({ show: 'cases', did })
+  }
+})
+
+it.each([
+  [{ othersCanSee: true, needsBoth: false }, 'open'],
+  [{ othersCanSee: false, needsBoth: true }, 'needs_both'],
+  [{ othersCanSee: false, needsBoth: false }, 'saved'],
+  [null, 'saved'],
+])('after a yes it says only what the server says is so: %o', async (now, did) => {
+  const { flow, answers } = await open({ decideCase: DONE, lookAtCase: yes({ words: '', files: [], earlier: [] }) })
+  await flow.choose(C1)
+  await flow.look()
+  answers.seeCase = now ? yes({ ...ONE, ...now }) : no('offline')
+  await flow.decide('open')
+  expect(flow.now()).toMatchObject({ show: 'cases', did })
+})
+
+it.each([
+  ['offline', 'offline'],
+  ['internal_error', 'failed'],
+] as const)('says that an answer was saved, also when the list can’t be loaded after it: %s', async (error, show) => {
+  const { flow, answers } = await open({ decideCase: DONE })
+  await flow.choose(C1)
+  answers.seeDoubts = no(error)
+  await flow.decide('closed')
+  expect(flow.now()).toEqual({ show, did: 'closed' })
+  await flow.open()
+  expect(flow.now()).toEqual({ show, did: 'closed' })
+  answers.seeDoubts = page([])
+  await flow.open()
+  expect(flow.now()).toMatchObject({ show: 'cases', did: 'closed' })
+  await flow.open()
+  expect(flow.now()).toMatchObject({ show: 'cases', did: null })
+})
+
+it('says it once they are in again, when their time ended just after an answer, and never to whoever opens the page later', async () => {
+  const door = { startAdmin: no('invalid_request'), seeWaysIn: yes({ hasPassword: true }) }
+  for (const [isPutAway, did] of [
+    [false, 'closed'],
+    [true, null],
+  ] as const) {
+    const { flow, answers } = await open({ decideCase: DONE, ...door })
+    await flow.choose(C1)
+    answers.seeCases = no('not_found')
+    await flow.decide('closed')
+    expect(flow.now()).toMatchObject({ show: 'door', isOver: true })
+    if (isPutAway) flow.close()
+    answers.seeCases = page([ONE])
+    await flow.open()
+    expect(flow.now()).toMatchObject({ show: 'cases', did })
+  }
+})
+
+it('says it also after they asked for the list twice at the same moment', async () => {
+  const { flow, answers } = await open({ decideCase: DONE })
+  await flow.choose(C1)
+  answers.seeCases = no('offline')
+  await flow.decide('closed')
+  answers.seeCases = page([ONE])
+  await Promise.all([flow.open(), flow.open()])
+  expect(flow.now()).toMatchObject({ show: 'cases', did: 'closed' })
+})
+
 it('sends the reason with a decision', async () => {
   const { flow, input } = await open({ decideCase: DONE })
   await flow.choose(C1)
@@ -117,7 +195,10 @@ it('keeps no records on the screen once the time is over', async () => {
 
 it('offers only what there can be to close', () => {
   const closures = [{ of: 'account', state: 'for_good' }] as const
-  expect(closableFor({ kind: 'post', closures: [] })).toEqual(['account', 'circle'])
-  expect(closableFor({ kind: 'person', closures: [] })).toEqual(['account'])
-  expect(closableFor({ kind: 'post', closures: [...closures] })).toEqual(['circle'])
+  const about = { why: 'reported', about: 'threats' } as const
+  expect(closableFor({ ...about, kind: 'post', closures: [] })).toEqual(['account', 'circle'])
+  expect(closableFor({ ...about, kind: 'person', closures: [] })).toEqual(['account'])
+  expect(closableFor({ ...about, kind: 'post', closures: [...closures] })).toEqual(['circle'])
+  // It would cut them off from their family.
+  expect(closableFor({ ...about, about: 'self_harm', kind: 'post', closures: [] })).toEqual([])
 })

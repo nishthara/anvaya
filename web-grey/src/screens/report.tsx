@@ -1,9 +1,9 @@
-import { SafetyCategory, SafetyThing } from '@anvaya/shared'
+import { isToldAtOnce, SafetyCategory, SafetyThing } from '@anvaya/shared'
 import { useState } from 'react'
-import { useReport } from '../../../web/src/flows'
+import { closesAtOnce, useReport } from '../../../web/src/flows'
 import type { ReportState } from '../../../web/src/flows'
 import { useLanguage } from '../copy'
-import { Help } from '../parts/help'
+import { Help, InDanger } from '../parts/help'
 import { NothingHere } from '../parts/nothing-here'
 import { Page } from '../parts/page'
 import { SafetyTroubleNote } from '../parts/safety-trouble'
@@ -18,14 +18,14 @@ const NAMES = { person: true, circle: true, thread: true, tag: true }
 export function ReportScreen({ asked }: { asked: URLSearchParams }) {
   const [[kind, id] = []] = asked
   const what = SafetyThing.safeParse({ kind, id })
-  return what.success ? <Reporting what={what.data} /> : <NothingHere />
+  return what.success ? <Reporting what={what.data} hasPicture={asked.has('picture')} /> : <NothingHere />
 }
 
-function Reporting({ what }: { what: SafetyThing }) {
+function Reporting({ what, hasPicture }: { what: SafetyThing; hasPicture: boolean }) {
   const [state, flow] = useReport(what)
   switch (state.show) {
     case 'choosing':
-      return <Choosing state={state} send={flow.send} what={what} />
+      return <Choosing state={state} send={flow.send} what={what} hasPicture={hasPicture} />
     case 'reported':
       return <Reported state={state} takeBack={flow.takeBack} />
     case 'taken_back':
@@ -39,8 +39,9 @@ interface ChoosingProps {
   state: Extract<ReportState, { show: 'choosing' }>
   send: (category: SafetyCategory) => Promise<void>
   what: SafetyThing
+  hasPicture: boolean
 }
-function Choosing({ state: { isSending, trouble }, send, what }: ChoosingProps) {
+function Choosing({ state: { isSending, trouble }, send, what, hasPicture }: ChoosingProps) {
   const [{ words: copy, langs }] = useLanguage()
   const [chosen, setChosen] = useState<SafetyCategory | null>(null)
   const { title, text, onlyAnAdmin, sending, send: go } = copy.report
@@ -68,12 +69,17 @@ function Choosing({ state: { isSending, trouble }, send, what }: ChoosingProps) 
           </button>
         ))}
       </div>
-      {chosen === 'child_sexual' && (
+      {closesAtOnce(what.kind, chosen) && (
         <p role="status" className="card" lang={langs.report.onlyAnAdmin} data-step="report.only-an-admin">
           {onlyAnAdmin}
         </p>
       )}
-      {chosen === 'self_harm' && <Help forChild={false} />}
+      <Urgent kind={chosen} />
+      {(isToldAtOnce(chosen) || (chosen === 'child_sexual' && hasPicture)) && (
+        <p role="status" className="card" lang={langs.report.toldAtOnce} data-step="report.told-at-once">
+          {copy.report.toldAtOnce}
+        </p>
+      )}
       <SafetyTroubleNote why={trouble} />
       <button
         className="big end"
@@ -90,19 +96,30 @@ function Choosing({ state: { isSending, trouble }, send, what }: ChoosingProps) 
   )
 }
 
+const HURTS: (SafetyCategory | null)[] = ['self_harm', 'violence', 'threats']
+
+/** Whom to call instead of waiting for anybody here. */
+function Urgent({ kind }: { kind: SafetyCategory | null }) {
+  if (kind === 'self_harm') return <Help forChild={false} />
+  return HURTS.includes(kind) ? <InDanger /> : null
+}
+
 interface ReportedProps {
   state: Extract<ReportState, { show: 'reported' }>
   takeBack: () => Promise<void>
 }
-function Reported({ state: { needsAdmin, isWorking, trouble }, takeBack }: ReportedProps) {
+function Reported({ state: { category, needsAdmin, isWorking, trouble }, takeBack }: ReportedProps) {
   const [{ words: copy, langs }] = useLanguage()
-  const { title, text, closed, list } = copy.report.done
+  const { title, text, closed, others, dontWait, list } = copy.report.done
   const inEnglish = langs.report.done.text
   return (
     <Page title={title} heading={<span lang={inEnglish}>{title}</span>}>
       <p role="status" lang={inEnglish} data-step="report.done">
         {text} {needsAdmin && closed}
+        {(isToldAtOnce(category) || (category === 'child_sexual' && !needsAdmin)) && others}{' '}
+        {HURTS.includes(category) && dontWait}
       </p>
+      <Urgent kind={category} />
       <p className="soft" lang={inEnglish}>
         {list}
       </p>

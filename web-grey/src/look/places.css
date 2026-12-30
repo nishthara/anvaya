@@ -353,11 +353,38 @@
 }
 
 /* SHARING */
+/* This page goes along by itself when the list grows: see in-message.tsx. The browser would do it once more. */
+.page:has(.in-message) {
+  overflow-anchor: none;
+}
+.in-message section {
+  padding-bottom: 14px;
+}
+.in-message .row {
+  flex-wrap: wrap;
+  min-height: 52px;
+}
+/* A word that is too long beside the button gets a line of its own, whole. */
+.in-message .grow {
+  min-width: min-content;
+  overflow-wrap: normal;
+}
+/* What they wrote stays on one line, so nothing moves while they write on. */
+.in-message .one-line {
+  min-width: 0;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+.in-message .row > .plain {
+  width: auto;
+  margin-left: auto;
+  flex: none;
+}
 .ways.four {
   grid-template-columns: repeat(auto-fit, minmax(4.4rem, 1fr));
 }
 .ways.four button {
-  position: relative;
   flex-direction: column;
   gap: 2px;
   min-height: 72px;
@@ -429,4 +456,52 @@
 
 .roomy-row {
   padding: 12px 0;
+}
+
+/* What people say under a post or a memory. */
+.replies {
+  display: flex;
+  flex-direction: column;
+  gap: 22px;
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+.replies > li {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 9px;
+  border-top: 1px solid var(--line);
+  padding-top: 13px;
+}
+.replies > li > * {
+  max-width: 100%;
+}
+.replies > li > .row,
+.replies > li > .card,
+.replies > li > .col {
+  width: 100%;
+}
+
+/* Over what may move away. "Need help?", the way back and the bar stay above it. */
+.until-there {
+  position: fixed;
+  inset: 0;
+  z-index: 1;
+  display: grid;
+  place-items: center;
+  background: var(--ground);
+}
+.above-all {
+  position: relative;
+  z-index: 2;
+}
+.bar {
+  z-index: 2;
+}
+/* The languages open from there, over the bar too. */
+.page > .top {
+  position: relative;
+  z-index: 3;
 }

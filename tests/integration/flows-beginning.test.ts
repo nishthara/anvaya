@@ -83,7 +83,7 @@ describe('a family begins, with the real backend', () => {
     if (news?.kind !== 'question') throw new Error('Nobody told Kamala about the question')
     const tell = createTell({
       ...{ call: later, threadId: news.threadId, drafts: createMemoryDrafts(), put: world.put },
-      ...{ listen: fakeMicrophone().listen, sound: fakeSound },
+      ...{ typed: createMemoryDrafts(), listen: fakeMicrophone().listen, sound: fakeSound },
     })
     await tell.open()
     expect(tell.now()).toMatchObject({ show: 'question', mayAskAi: true, question: { author: { name: 'Arjun' } } })

@@ -10,24 +10,26 @@ interface Props {
   media: Pick<Media, 'kind'>[]
   /** Loads the thing again. */
   again: () => void
+  isReply?: boolean
 }
 
 /** Why something of theirs isn't in a circle any more. It never says who, or that it may have been a parent. */
-export function OutOfCircle({ lines = [], circles, media, again }: Props) {
-  const isSeen = media.some(({ kind }) => kind !== 'voice')
+export function OutOfCircle({ lines = [], circles, media, again, isReply = false }: Props) {
+  const text = isReply ? 'againReply' : media.some(({ kind }) => kind !== 'voice') ? 'again' : 'againWithout'
   return lines.map((line) => {
     const circle = circles.find(({ id }) => id === line.circleId)
-    return circle && <Line key={line.id} line={line} circle={circle.name} isSeen={isSeen} again={again} />
+    return circle && <Line key={line.id} line={line} circle={circle.name} text={text} again={again} />
   })
 }
 
 interface LineProps {
   line: DownHere
   circle: string
-  isSeen: boolean
+  /** How it can come back. */
+  text: 'again' | 'againWithout' | 'againReply'
   again: () => void
 }
-function Line({ line, circle, isSeen, again }: LineProps) {
+function Line({ line, circle, text, again }: LineProps) {
   const [{ words: copy, langs }] = useLanguage()
   const words = copy.takenDown.mine
   return (
@@ -38,7 +40,7 @@ function Line({ line, circle, isSeen, again }: LineProps) {
       ) : (
         <>
           <p>{words.text}</p>
-          <p>{isSeen ? words.again : words.againWithout}</p>
+          <p>{words[text]}</p>
           <AskBack line={line} again={again} />
         </>
       )}

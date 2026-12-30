@@ -1,8 +1,8 @@
 import type { Draft, DraftStore } from '../../web/src/recording/outbox'
 
 /** A phone's storage, without a phone. */
-export function createMemoryDrafts(): DraftStore & { drafts: Map<string, Draft> } {
-  const drafts = new Map<string, Draft>()
+export function createMemoryDrafts<Kept = Draft>(): DraftStore<Kept> & { drafts: Map<string, Kept> } {
+  const drafts = new Map<string, Kept>()
   return {
     drafts,
     save: (key, draft) => {

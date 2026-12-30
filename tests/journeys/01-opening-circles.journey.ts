@@ -69,8 +69,11 @@ journey(
       pictureId: null,
     })
     expect(await meera.does('seeProfile')).toMatchObject({ language: 'hi-IN', timeZone: 'Asia/Singapore' })
-    const asSeen = await arjun.does('seeMember', who)
-    expect(asSeen.city).toEqual({ name: 'Singapore', country: 'SG' })
+    const asSeen = await place.eventually(async () => {
+      const seen = await arjun.does('seeMember', who)
+      expect(seen.city).toEqual({ name: 'Singapore', country: 'SG' })
+      return seen
+    })
     expect(JSON.stringify(asSeen)).not.toContain('Asia/Singapore')
   },
 )

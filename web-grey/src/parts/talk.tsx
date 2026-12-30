@@ -1,3 +1,4 @@
+import { useState } from 'react'
 import type { PlayerState, RecorderState } from '../../../web/src/flows'
 import { useWords } from '../copy'
 import type { Said } from '../copy'
@@ -9,11 +10,13 @@ interface TalkProps {
   sound: PlayerState
   secondsAllowed: number
   /** Which flow this is part of. It begins the names of the steps. */
-  part: 'ask' | 'answer' | 'post' | 'side' | 'say-to' | 'voice'
+  part: 'ask' | 'answer' | 'post' | 'reply' | 'side' | 'say-to' | 'voice'
   /** What it says before they press. */
   idle?: string
   /** How long it may be, where minutes don't say it. */
   limit?: string
+  /** Before what they said goes for a new one. */
+  asksFirst?: boolean
   flow: {
     record: () => Promise<void>
     stop: () => Promise<void>
@@ -24,7 +27,7 @@ interface TalkProps {
 }
 
 /** The one big button: press to talk, press to stop, press to hear it. */
-export function Talk({ recorder, sound, secondsAllowed, part, idle, limit, flow }: TalkProps) {
+export function Talk({ recorder, sound, secondsAllowed, part, idle, limit, asksFirst = false, flow }: TalkProps) {
   const copy = useWords()
   const looks = lookOf(recorder, isOn(sound, 'mine'), flow, copy)
   return (
@@ -52,11 +55,46 @@ export function Talk({ recorder, sound, secondsAllowed, part, idle, limit, flow 
       {recorder.is === 'recorded' && (
         <>
           <SoundTrouble sound={sound} what="mine" />
-          <button className="plain" onClick={flow.recordAgain}>
-            {copy.recording.again}
-          </button>
+          <Again part={part} asksFirst={asksFirst} again={flow.recordAgain} />
         </>
       )}
+    </div>
+  )
+}
+
+function Again({ part, asksFirst, again }: Pick<TalkProps, 'part'> & { asksFirst: boolean; again: () => void }) {
+  const copy = useWords()
+  const [isAsking, setIsAsking] = useState(false)
+  /** Then the focus comes back to the button. */
+  const [wasAsked, setWasAsked] = useState(false)
+  const ask = (is: boolean) => () => {
+    setIsAsking(is)
+    setWasAsked(true)
+  }
+  if (!isAsking) {
+    return (
+      <button
+        className="plain"
+        autoFocus={wasAsked}
+        onClick={asksFirst ? ask(true) : again}
+        data-step={`${part}.again`}
+      >
+        {copy.recording.again}
+      </button>
+    )
+  }
+  return (
+    <div className="card" role="group" aria-label={copy.recording.again}>
+      <p role="status" data-step={`${part}.replaces`}>
+        {copy.recording.replaces}
+      </p>
+      <button className="big quiet" onClick={again} data-step={`${part}.yes-again`}>
+        {copy.recording.again}
+      </button>
+      {/* The button they pressed has gone, so a keyboard goes on with the one that changes nothing. */}
+      <button className="plain" autoFocus onClick={ask(false)} data-step={`${part}.keep-voice`}>
+        {copy.mine.no}
+      </button>
     </div>
   )
 }
@@ -92,4 +130,4 @@ function noteOf(recorder: RecorderState, limit: string, copy: Said): string {
   }
 }
 
-const clock = (seconds: number) => `${String(Math.floor(seconds / 60))}:${String(seconds % 60).padStart(2, '0')}`
+export const clock = (seconds: number) => `${String(Math.floor(seconds / 60))}:${String(seconds % 60).padStart(2, '0')}`

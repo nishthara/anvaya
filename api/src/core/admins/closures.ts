@@ -6,6 +6,7 @@ import type { DatabasePort } from '../../integrations/ports'
 import type { Lines } from '../changes'
 import { goOnWaiting, holdWaitsOf, pauseWaits } from '../sharing'
 import { stopLinksOf } from '../stories'
+import { bringUpToDate, readAsItWas } from './as-it-was'
 import { findCase, holdCase } from './case'
 import type { Case, NoCase } from './case'
 import { writeDown } from './records'
@@ -15,6 +16,7 @@ import type { SigningOutNeeds } from './signing-out'
 type Of = AdminClosure['of']
 
 export interface ClosuresNeeds extends SigningOutNeeds {
+  linkSecret: string
   report: (error: unknown) => void
   admins: readonly string[]
   /** For how long something waits before others see it. */
@@ -25,14 +27,15 @@ export interface ClosuresNeeds extends SigningOutNeeds {
 
 /** Closing whoever made something, or wherever it was shared. Nothing is deleted, so it can always be undone but for good. */
 export function createClosures(needs: ClosuresNeeds) {
-  const { db, admins, shareWaitMinutes, hangUp, report } = needs
+  const { db, linkSecret, admins, shareWaitMinutes, hangUp, report } = needs
   return {
     /** When their sessions can't be ended now, it is closed all the same, and they are ended before it opens again. */
     async shut(admin: PersonId, { caseId, of, for: long, reason }: Input<'shutDown'>): Promise<'shut' | NoCase> {
+      await bringUpToDate(db, linkSecret, caseId)
       const shut = await db.transaction<Pick<Case, 'authorId'> | NoCase>(async (tx) => {
         const { held, waits } = await holdAll(tx, admin, caseId)
         if (typeof held === 'string') return held
-        if (held.isOpenAgain || !hasOne(held, of)) return 'not_found'
+        if (!canBeShut(held, of) || !(await isStillThere(tx, linkSecret, held))) return 'not_found'
         // They couldn't come in to undo it, and nobody else could.
         if (of === 'account' && admins.some((id) => id === held.authorId)) return 'not_yours_to_decide'
         // Whom it is about can change with an order. Whoever was closed before has to be opened first.
@@ -102,6 +105,15 @@ export function createClosures(needs: ClosuresNeeds) {
     )
   }
 }
+
+/** It would cut them off from their family just then. */
+const isAboutSelfHarm = ({ why, about }: Case) => why === 'reported' && about === 'self_harm'
+
+/** Nobody closes anything for words that aren't there any more, but taking it out of a circle saves nobody. What is about a child or an order was kept as it was. */
+const isStillThere = async (tx: DatabasePort, linkSecret: string, held: Case): Promise<boolean> =>
+  ['child', 'order'].includes(held.why) || (!held.isOpenAgain && (await readAsItWas(tx, linkSecret, held)) !== null)
+
+const canBeShut = (held: Case, of: Of) => !isAboutSelfHarm(held) && hasOne(held, of)
 
 /** The name of a person belongs to no circle in particular. */
 const hasOne = ({ authorId, circleIds, what }: Case, of: Of) =>

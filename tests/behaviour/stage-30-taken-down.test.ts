@@ -76,8 +76,15 @@ it('30.14 A parent whose child is allowed in a circle can take somebody else’s
   // Again, as when the answer got lost.
   must(await takeDown(meera.call, circle, post))
   expect(must(await seeTakenDown(meera.call)).items).toMatchObject([
-    { kind: 'memory', circleId: circle.id, author: { personId: arjun.id }, isAskedFor: false, adminsLetItBack: false },
-    { kind: 'post', circleId: circle.id },
+    {
+      kind: 'memory',
+      isReply: false,
+      circleId: circle.id,
+      author: { personId: arjun.id },
+      isAskedFor: false,
+      adminsLetItBack: false,
+    },
+    { kind: 'post', isReply: false, circleId: circle.id },
   ])
 })
 
@@ -217,6 +224,7 @@ it('30.18 Its author can ask whoever took it down, and the two admins once. No a
   must(await askAdmins(arjun.call, id))
   const one = await onlyCase(first.call)
   expect(one).toMatchObject({ kind: 'post', why: 'taken_down', about: null, reasons: [], decision: 'waiting' })
+  expect(one.othersCanSee).toBe(false)
   expect(one).toMatchObject({ mayDecide: true, inYourCircle: false, closures: [], heldBefore: 0 })
   expect(must(await lookAt(first.call, one.id))).toMatchObject({ words: 'Look at this', files: [expect.anything()] })
   must(await decide(first.call, one.id, 'closed'))

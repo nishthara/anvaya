@@ -27,6 +27,7 @@ import { lent } from './lent'
 import { me } from './me'
 import { news } from './news'
 import { post } from './post'
+import { replies } from './replies'
 import { shelf } from './shelf'
 import { view } from './view'
 import { talking } from './talking'
@@ -49,6 +50,7 @@ export const en = withSameWords({
   ...me,
   ...news,
   ...post,
+  ...replies,
   ...shelf,
   ...view,
   ...talking,
@@ -165,6 +167,7 @@ export const en = withSameWords({
     play: 'Listen to your recording',
     stopPlaying: 'Stop playing',
     again: 'Record it again',
+    replaces: 'This replaces what you said.',
     tooShort: 'That was too short. Press once, talk, and press again.',
     noMicrophone: "We can't hear you. Allow the microphone for this page, and press again.",
     upTo: say({ one: 'You can talk for a minute.', other: 'You can talk for {count} minutes.' }),

@@ -9,6 +9,7 @@ import { createNewMemory } from '../../web/src/flows/new-memory'
 import { createOverheard } from '../../web/src/flows/overheard'
 import { createPosting } from '../../web/src/flows/posting'
 import { createPuttingIn } from '../../web/src/flows/putting-in'
+import { createReplying } from '../../web/src/flows/replying'
 import { createReport } from '../../web/src/flows/report'
 import { createSayTo } from '../../web/src/flows/say-to'
 import { createSide } from '../../web/src/flows/side'
@@ -19,6 +20,7 @@ import { createThing } from '../../web/src/flows/thing'
 import { createWhoIsHere } from '../../web/src/flows/who-is-here'
 import type { Draft, DraftStore } from '../../web/src/recording/outbox'
 import { PASSWORD, relativeIn, send } from '../support/circles'
+import { createMemoryDrafts } from '../support/drafts'
 import { fakeMicrophone, fakeSound } from '../support/flows'
 import { arjunStartsACircle, ARJUN, ask, must, QUESTION } from '../support/people'
 import { createMemory } from '../support/memories'
@@ -108,6 +110,14 @@ const WITH_DRAFTS: Record<string, () => Row<Made>> = {
       },
       sends: (flow) => flow.send(),
     }),
+  'replying.ts': () =>
+    row({
+      make: (call) => createReplying({ call, to: { kind: 'post', id: postId }, circleId: circle.id, ...needs() }),
+      begins: (flow) => {
+        flow.write(WORDS)
+      },
+      sends: (flow) => flow.send(),
+    }),
   'posting.ts': () =>
     row({
       make: (call) => createPosting({ call, start: { circleId: circle.id }, ...needs() }),
@@ -152,7 +162,8 @@ const WITH_DRAFTS: Record<string, () => Row<Made>> = {
   'tell.ts': () => {
     const kept = drafts()
     return row({
-      make: (call) => createTell({ call, threadId: askedOfArjun, drafts: kept, ...needs() }),
+      make: (call) =>
+        createTell({ call, threadId: askedOfArjun, drafts: kept, typed: createMemoryDrafts(), ...needs() }),
       begins: (flow) => records(flow),
       sends: (flow) => flow.send(),
     })
@@ -270,8 +281,8 @@ describe('no flow is left out', () => {
       .filter((file) => file.endsWith('.ts'))
       .filter((file) => /^ {4,6}(write|record)\b[(:]/m.test(read(file)) || /^ {2}(write|record): \(/m.test(read(file)))
     // The answer from a private link is its holder's, whoever is signed in. The others are parts of flows in the table,
-    // and ask-state.ts and posting-flow.ts hold only their types.
-    const others = ['answer.ts', 'ask-state.ts', 'change-draft.ts', 'posting-flow.ts', 'saying.ts']
+    // ask-state.ts and posting-flow.ts hold only their types, and in-message.ts holds nothing: it reads what a flow holds.
+    const others = ['answer.ts', 'ask-state.ts', 'change-draft.ts', 'in-message.ts', 'posting-flow.ts', 'saying.ts']
     expect(typedInto.filter((file) => !(file in WITH_DRAFTS) && !others.includes(file))).toEqual([])
   })
 

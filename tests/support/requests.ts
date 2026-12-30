@@ -160,6 +160,8 @@ export const REQUESTS: Record<string, Asked> = {
   seeMemorySharing: is('GET /memories/:memoryId/circles/:circleId', 200),
   shareMemory: is('PUT /memories/:memoryId/circles/:circleId', 204),
   unshareMemory: is('DELETE /memories/:memoryId/circles/:circleId', 204),
+  sendReply: is('POST /circles/:circleId/replies', 201, { later: 200 }),
+  seeReplies: is('GET /circles/:circleId/replies/:kind/:id', 200),
   seeCircleMemories: is('GET /circles/:circleId/memories', 200),
 
   seeVoices: is('GET /circles/:circleId/voices', 200),

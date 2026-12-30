@@ -19,7 +19,7 @@ describe('recording', () => {
     await vi.advanceTimersByTimeAsync(5000)
     expect(recorder.now()).toEqual({ is: 'recording', seconds: 5, secondsLeft: 55 })
     await recorder.stop()
-    expect(recorder.now()).toEqual({ is: 'recorded', recording: VOICE })
+    expect(recorder.now()).toEqual({ is: 'recorded', recording: VOICE, seconds: 5 })
     expect(microphone.isOpen).toBe(false)
   })
 
@@ -27,7 +27,7 @@ describe('recording', () => {
     const recorder = createRecorder(() => 60, fakeMicrophone().listen)
     await recorder.start()
     await vi.advanceTimersByTimeAsync(60_500)
-    expect(recorder.now()).toEqual({ is: 'recorded', recording: VOICE })
+    expect(recorder.now()).toEqual({ is: 'recorded', recording: VOICE, seconds: 60 })
   })
 
   it('says so when the phone doesn’t let us listen, and can be tried again', async () => {

@@ -101,6 +101,14 @@ describe('the phone lost the answer, and sends it again', () => {
     expect(must(await once()).id).toBe(must(await once()).id)
   })
 
+  it('nor are words that AI wrote, and saying that somebody typed them isn’t the same again', async () => {
+    const once = (more: object) => shares({ text: WRITTEN, ...more })
+    const first = must(await once({ textFrom: 'pages' }))
+    expect(must(await once({ textFrom: 'pages' }))).toMatchObject({ id: first.id, textFrom: 'pages' })
+    expect(await once({})).toEqual({ ok: false, error: 'already_sent' })
+    expect(await countOf('post')).toBe(1)
+  })
+
   it('an id belongs to one person, so another can have the same', async () => {
     const { call } = await newPerson(world, 'Meera')
     must(await shares())

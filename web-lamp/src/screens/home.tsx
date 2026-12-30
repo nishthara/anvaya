@@ -13,6 +13,7 @@ import { NotNow } from '../../../web-grey/src/parts/page'
 import { ParentRequestsOf, useRequests } from '../../../web-grey/src/parts/parent-requests'
 import type { Requests } from '../../../web-grey/src/parts/parent-requests'
 import { SomebodyNew } from '../../../web-grey/src/parts/somebody-new'
+import { SomethingWaits } from '../../../web-grey/src/parts/something-waits'
 import { StartCircle } from '../../../web-grey/src/parts/start-circle'
 import { ToTalking } from '../../../web-grey/src/parts/to-talking'
 import { useWhose, WhoseQuestions } from '../../../web-grey/src/parts/whose-question'
@@ -72,6 +73,7 @@ function AsOpened({ now, flow, newPeople, whose, requests }: Props) {
       bar
     >
       <OpenedAgain at={me.openedAgainAt} />
+      <SomethingWaits me={me} />
       {circles.length === 0 && <StartCircle done={() => void flow.open().then(showsAll)} />}
       <ParentRequestsOf requests={requests} came="first" />
       <SomebodyNew people={newPeople} first={now.newPeople} only={only} most={3} />

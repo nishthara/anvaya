@@ -9,26 +9,28 @@ import { peopleWhoSee, tellNew, whileWatched } from '../../access/sight'
 import { holdEveryPlaceOf, isLeftBehind, isStillIn, mustStillBeHere } from '../../access/still-in'
 import type { DatabasePort } from '../../integrations/ports'
 import { orUnusable } from '../letters'
-import type { Letters } from '../letters'
+import { filesOfReplies, forgetFiles } from '../media'
 import type { MediaDoor } from '../media'
-import type { Checking } from '../safety'
 import { isAllowedWhereItIs } from '../sharing'
 import type { Waiting } from '../sharing'
+import type { Trash } from '../trash'
+import { addMedia } from './files'
 import { readPosts } from './reading'
+import { createReplies } from './replies'
+import type { RepliesNeeds } from './replies'
 
 export { happened, happenedOn } from './happened'
 export { readPosts } from './reading'
 
-export interface PostsNeeds {
-  db: DatabasePort
+export interface PostsNeeds extends Omit<RepliesNeeds, 'waiting'> {
   media: Pick<MediaDoor, 'drop' | 'emptyTrash'>
-  contentsOf: Letters['contentsOf']
-  safety: Pick<Checking, 'mark' | 'settled'>
-  waiting: Pick<Waiting, 'shareNew' | 'waitAnew'>
+  waiting: Pick<Waiting, 'shareNew' | 'waitAnew' | 'minutesFor'>
 }
 
 /** What people write for themselves and their circles. Owns: post, post_media. */
-export function createPosts({ db, media, contentsOf, safety, waiting }: PostsNeeds) {
+export function createPosts(needs: PostsNeeds) {
+  const { db, media, contentsOf, safety, waiting } = needs
+
   async function see(viewer: PersonId, postId: PostId, on: DatabasePort = db): Promise<Post | null> {
     const [post] = await readPosts(on, viewer, [postId])
     return post ?? null
@@ -66,6 +68,7 @@ export function createPosts({ db, media, contentsOf, safety, waiting }: PostsNee
   }
 
   return {
+    replies: createReplies(needs),
     see: (viewer: PersonId, postId: PostId) => see(viewer, postId),
 
     /** Nothing is made unless all of it can be as asked. */
@@ -114,7 +117,7 @@ export function createPosts({ db, media, contentsOf, safety, waiting }: PostsNee
       return checked(author, changed)
     },
 
-    /** Its pictures and voices go with it. False when somebody else deleted it a moment ago. */
+    /** Its pictures and voices go with it, and so does what others said under it. False when somebody else deleted it a moment ago. */
     async remove(postId: PostId): Promise<boolean> {
       const removed = await db.transaction(async (tx) => {
         await holdWhereItIsAlone(tx, 'post', postId)
@@ -123,10 +126,11 @@ export function createPosts({ db, media, contentsOf, safety, waiting }: PostsNee
           'select media_id as id from post_media where post_id = $1 order by media_id',
           [postId],
         )
+        const theirs = await filesOfReplies(tx, { postId })
         await whileWatched(tx, [{ kind: 'post', id: postId }], () =>
           tx.query('delete from post where id = $1', [postId]),
         )
-        for (const { id } of files) await media.drop(tx, id)
+        for (const id of [...files.map(({ id }) => id), ...theirs]) await media.drop(tx, id)
         return true
       })
       media.emptyTrash()
@@ -135,9 +139,14 @@ export function createPosts({ db, media, contentsOf, safety, waiting }: PostsNee
   }
 }
 
-/** For an account that closes. Their files are still there, and nothing uses them any more. */
-export async function forgetPostsOf(tx: DatabasePort, author: PersonId): Promise<void> {
+/**
+ * For an account that closes, after their memories. Their files are still there, and nothing uses them any more. What
+ * others said under these goes with its files.
+ */
+export async function forgetPostsOf(tx: DatabasePort, trash: Pick<Trash, 'add'>, author: PersonId): Promise<void> {
+  const theirs = await filesOfReplies(tx, { thingsOf: author })
   await tx.query('delete from post where author_id = $1', [author])
+  await forgetFiles(tx, trash, theirs)
 }
 
 type Refused = NotForChild | 'invalid_request'
@@ -177,11 +186,3 @@ async function isForAnother(tx: DatabasePort, postId: PostId, childId: ChildId |
 }
 
 const partsOf = (happened: Happened | null) => [happened?.year ?? null, happened?.month ?? null, happened?.day ?? null]
-
-async function addMedia(tx: DatabasePort, postId: PostId, mediaIds: MediaId[]): Promise<void> {
-  await tx.query(
-    `insert into post_media (post_id, media_id, place)
-     select $1, chosen.id, chosen.place - 1 from unnest($2::uuid[]) with ordinality as chosen (id, place)`,
-    [postId, mediaIds],
-  )
-}

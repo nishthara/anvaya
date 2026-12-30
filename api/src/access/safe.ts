@@ -1,6 +1,7 @@
 import type { PersonId } from '@anvaya/shared'
 import type { DatabasePort } from '../integrations/ports'
 import type { Clock } from './seeing-posts'
+import { isOneOf, REPORTED_BY } from './prints'
 import { isFaceDownIn } from './taken-down'
 
 /** Whatever others may see is looked at first. Each kind has a column of its own in `safety_check`. */
@@ -59,9 +60,12 @@ export const isLookedAtAgain = ({ kind, id }: Pick<Checked, 'kind' | 'id'>) =>
 
 /**
  * `before` is what others had until a moment ago: it was changed, and nobody has said yet whether they still can see it.
- * Only for whoever says something against it. What is held isn't there for them, as ever.
+ * Only for whoever says something against it. What is held isn't there for them, as ever. `but_for_report` is what they
+ * would see now if they hadn't reported it.
  */
-export type Reach = 'now' | 'before'
+export type Reach = 'now' | 'before' | 'before_but_for_report' | 'but_for_report'
+export const isBefore = (reach?: Reach) => reach === 'before' || reach === 'before_but_for_report'
+const isDespiteReport = (reach: Reach) => reach === 'but_for_report' || reach === 'before_but_for_report'
 
 /** They blocked whoever something is from, as SQL. */
 export const isBlocked = (author: string, viewer: string) =>
@@ -70,7 +74,7 @@ export const isBlocked = (author: string, viewer: string) =>
 /** They reported it, or blocked whoever it is from. Nobody else is told, not even its author. */
 export const isUnwanted = ({ kind, id, author }: Checked, viewer: string) => `(
   exists (select 1 from report join safety_check reported on reported.id = report.check_id
-           where reported.${kind}_id = ${id} and report.by_id = ${viewer})
+           where reported.${kind}_id = ${id} and ${kind === 'person' ? REPORTED_BY : 'report.by_id'} = ${viewer})
   or ${isBlocked(author, viewer)})`
 
 /**
@@ -81,7 +85,7 @@ export const isSafeFor = (thing: Checked, viewer: string, reach: Reach = 'now') 
   // What a memory's owner reported or blocked is hidden from them alone. A gap for others would tell who did that.
   viewer === 'memory.owner_id' && thing.kind !== 'memory'
     ? `(${thing.author} = ${viewer} or ${isFine(thing)})`
-    : `(${thing.author} = ${viewer} or (${reach === 'now' ? isFine(thing) : isLookedAtAgain(thing)} and not ${isUnwanted(thing, viewer)}))`
+    : `(${thing.author} = ${viewer} or (${isBefore(reach) ? isLookedAtAgain(thing) : isFine(thing)} and not ${isDespiteReport(reach) ? isBlocked(thing.author, viewer) : isUnwanted(thing, viewer)}))`
 
 /** Shared, but not there for them, as SQL. Nobody may tell them so. */
 export const isHeldFrom = (thing: Checked, viewer: string) =>
@@ -89,12 +93,17 @@ export const isHeldFrom = (thing: Checked, viewer: string) =>
     and not ${isSafeFor(thing, viewer)})`
 
 /** What only an admin can open keeps its status, but its author must not be able to tell it from the rest. */
-const IS_DISPUTED = `exists (select 1 from admin_case where thing_id = mine.thing_id and content = mine.content
+const IS_DISPUTED = `exists (select 1 from admin_case where thing_id = mine.thing_id and ${isOneOf('content', 'mine.content')}
   and is_disputed and decision = 'waiting')`
 
-/** Null unless they asked for it, so nobody learns from it that an admin looked for another reason. */
-const ANSWERED = `(select case when disputes > 1 then 'twice' else 'once' end from admin_case
-  where thing_id = mine.thing_id and content = mine.content and disputes > 0 and stands = 'closed' and not is_disputed)`
+/**
+ * Null unless they asked for it, so nobody learns from it that an admin looked for another reason. When both a name and
+ * the picture beside it are closed, they can still ask about the one that they haven't asked about, and always once more
+ * beside something else than what the admin saw.
+ */
+const IS_AS_ANSWERED = `coalesce(answered_for, content) = regexp_replace(mine.content, '^.* ', '')`
+const ANSWERED = `(select case when bool_and(disputes > 1 and ${IS_AS_ANSWERED}) then 'twice' when min(disputes) > 0 then 'once' end from admin_case
+  where thing_id = mine.thing_id and ${isOneOf('content', 'mine.content')} and stands = 'closed' and not is_disputed)`
 
 /**
  * What its author hears of it, as SQL over the thing. Null for anybody else, and once there is nothing to say. Once
