@@ -2,6 +2,7 @@ import type { MediaKind, PersonId } from '@anvaya/shared'
 import { holding } from '../../access/in-line'
 import { wasOpened } from '../../access/safe'
 import type { CheckedKind } from '../../access/safe'
+import { placesOfPost } from '../../access/seeing-replies'
 import { signedWith } from '../../access/secret-token'
 import type { Prints } from '../../access/prints'
 import type { DatabasePort } from '../../integrations/ports'
@@ -61,7 +62,7 @@ const LOOKED_AT: Record<
     author: 'post.author_id',
     words: 'post.text',
     files: filesIn('post_media', 'post_media.post_id = post.id'),
-    isShared: 'exists (select 1 from post_circle where post_id = post.id)',
+    isShared: '(post.reply_in is not null or exists (select 1 from post_circle where post_id = post.id))',
   },
   letter: {
     author: 'letter.from_id',
@@ -154,10 +155,7 @@ export const ownWords = ({ words, besides = [] }: Pick<Thing, 'words' | 'besides
 /** Its circles or its conversation come first, then the thing, then its check, always, so two at once can't wait for each other. */
 export async function holdThing(tx: DatabasePort, { kind, id }: Which): Promise<void> {
   if (kind === 'post' || kind === 'memory') {
-    await tx.query(
-      holding('circle', `id in (select circle_id from ${kind}_circle where ${kind}_id = $1)`, 'key share'),
-      [id],
-    )
+    await tx.query(holding('circle', `id in (${CIRCLES[kind]('$1')})`, 'key share'), [id])
   }
   if (kind === 'turn') {
     await tx.query('select 1 from thread where id = (select thread_id from turn where id = $1) for no key update', [id])
@@ -228,7 +226,7 @@ export const withoutPrint = (db: DatabasePort, print: string) =>
   )
 
 const CIRCLES: Record<CheckedKind, (id: string) => string> = {
-  post: (id) => `select circle_id from post_circle where post_id = ${id}`,
+  post: placesOfPost,
   memory: (id) => `select circle_id from memory_circle where memory_id = ${id}`,
   letter: (id) => `select circle_id from letter where id = ${id}`,
   turn: (id) => `select circle_id from thread where id = (select thread_id from turn where id = ${id})`,

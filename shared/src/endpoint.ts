@@ -23,7 +23,7 @@ export interface ActionsOn {
   turn: 'hear' | 'confirm_speaker' | 'keep_word' | 'direct_show' | 'delete'
   word: 'let_word_go'
   media: 'see_media' | 'change_media'
-  post: 'see_post' | 'change_post'
+  post: 'see_post' | 'see_reply' | 'change_post' | 'delete_post'
   letter: 'see_letter' | 'take_back_letter'
   letter_draft: 'see_letter_draft'
   memory: 'see_memory' | 'change_memory'

@@ -128,7 +128,7 @@ async function setUp(needs: Needs): Promise<void> {
     await markAs(db, 'testing')
     print('It is empty, and now marked as the place for testing.')
   }
-  await beginTurn(db, run)
+  await beginTurn(db, run, settings.WHICH === 'one family')
   if ((await migrateLive(settings, print)) !== 0) throw new PlainError('So the place is not ready.')
   await emptyAll(needs)
   const far = farSentence(await timesOf(db))

@@ -142,7 +142,7 @@ A core member sees who is still invited with `GET /circles/:circleId/invitations
 
 ## Sending again when no answer came
 
-A phone can lose the answer although everything was saved. So `POST /posts`, `/letters`, `/memories`, `/circles`, `/circles/:circleId/threads` and `/threads/:threadId/turns` take a `sendId`: a UUID that the phone makes up once for each thing somebody sends. It may be left out, and then sending twice makes two, as before.
+A phone can lose the answer although everything was saved. So `POST /posts`, `/letters`, `/memories`, `/circles`, `/circles/:circleId/threads`, `/circles/:circleId/replies` and `/threads/:threadId/turns` take a `sendId`: a UUID that the phone makes up once for each thing somebody sends. It may be left out, and then sending twice makes two, as before.
 
 - **The same `sendId` with the same content gives back the first one,** with `200` instead of `201`. Nothing is made, counted, paid for or told to anybody again, and it doesn't matter that its files or its draft are used by now. It comes back as it is today: one for a child that still waits opens when it would have, one that was unshared stays unshared, and a private link that was cancelled stays dead. A question has the same `linkUrl` and `expiresAt` as the first time.
 - **`404 not_found`** when the first one was deleted or taken back since, or its circle can't be opened any more. It is never made again.
@@ -161,6 +161,15 @@ The first thing that whoever was asked sends with `reply` is their story. A page
 - `PATCH /circles/:circleId/members/:personId` takes `role`. For somebody who hasn't joined, it also takes `name`, `language`, `city` and `timeZone`, and for anybody else those are `invalid_request`. A new `city` without its `timeZone` clears the old time zone, and a `timeZone` can't come alone.
 - `PATCH /circles/:circleId/members/:personId/relationship` takes `isThem`, `callName`, or both. Only the person who sent it ever sees either.
 - `PATCH /posts/:postId` takes `text` and `happened`. Afterwards the post is `changed` for everybody who sees it. Nobody is told when, and it keeps its place on every timeline. While it is shared with a circle its writer has left or was taken out of, it is `left_circle`. `DELETE /posts/:postId/circles/:circleId` takes it out of there, and then it can change. Deleting it always works. Memories are the same.
+
+## Replies to a post or a memory
+
+- `POST /circles/:circleId/replies` takes `to`, as `{ kind, id }` of a `post` or a `memory` that they see in that circle, `text` or null, and `recordingId` or null, and at least one of the two. The recording is media of the kind `voice`. Any other file is `invalid_request`, and so is a letter. It is `taken_out` while the same was taken out there and isn't let back yet. After 50 in a day it is `too_many_tries`. It takes a `sendId`.
+- `GET /circles/:circleId/replies/:kind/:id` has what stands under it in that circle. The first page has the newest ones, and each page has the oldest first, so an earlier page goes above. Under a memory not everybody may find the same ones, and nothing says so: an app must not say that there are more.
+- A reply is `{ id, circleId, author, text, media, at }`. Only its author also gets `opensAt` for as long as it waits, `takenDown` and `check`.
+- Everything else is done with its id as with a post: `DELETE /posts/:postId`, `DELETE /circles/:circleId/posts/:postId`, `POST /reports` and `POST /circles/:circleId/removals`. It has no address of its own, so `GET /posts/:postId` is `not_found`. It can't be changed or shared, and there is no reply to a reply.
+- `GET /me/changes` says of a reply that it has gone or is new as it does of a post, with the kind `post` and the id of the reply.
+- On a timeline a post or a memory stands where its last reply brought it, as far as the reader can see, and by `order=happened` where it stood. `lastReply` is `{ from, circleId, isThingNew }`, of the last reply that they haven't opened, or else of the last. On the timeline of a circle it is of that circle only. `isNew` is also for a reply that they haven't opened, and `isThingNew` only for the post or memory itself. `PUT /me/seen` with the post or memory covers what stands under it at that moment, also under one's own. Pages go on as they do for a gathering.
 
 ## Lists that can be narrowed
 

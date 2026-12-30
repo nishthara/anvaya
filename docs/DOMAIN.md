@@ -283,6 +283,8 @@ The home screen has no address, because it is a screen: `/me`, `/circles` and `/
 | GET    | /memories/{id}/circles/{circleId}     | Who would see it, and when. Shares nothing                              | `seeMemorySharing` |
 | PUT    | /memories/{id}/circles/{circleId}     | With the mark from the GET                                              | `shareMemory`      |
 | DELETE | /memories/{id}/circles/{circleId}     |                                                                         | `unshareMemory`    |
+| POST   | /circles/{id}/replies                 | `to` in the body. In that circle only                                   | `sendReply`        |
+| GET    | /circles/{id}/replies/{kind}/{id}     | Of a `post` or a `memory`                                               | `seeReplies`       |
 | POST   | /media                                |                                                                         | `startMedia`       |
 | GET    | /media/{id}                           |                                                                         | `seeMedia`         |
 | DELETE | /media/{id}                           |                                                                         | `deleteMedia`      |

@@ -3,7 +3,7 @@ import type { Call, Result } from '../api/client'
 import { createActing } from './admin-acting'
 import { createDoubting } from './admin-doubts'
 import { troubleOf } from './admin-state'
-import type { AdminFlow, AdminState, AdminTrouble, Cases, Door, One, Records } from './admin-state'
+import type { AdminFlow, AdminState, AdminTrouble, Cases, Changed, Decided, Door, One, Records } from './admin-state'
 import { hold } from './held'
 import type { Refused } from './page'
 import type { Passkeys } from './passkeys'
@@ -23,10 +23,15 @@ export function createAdmin(call: Call, passkeys: Passkeys): AdminFlow {
   let isInside = false
   /** Grows when the page is put away, so that no answer comes after that. */
   let visit = 0
+  /** What they did just now, until they have read it above the list. */
+  let unsaid: Decided | Changed | null = null
+  /** Only the last time the list was asked for counts. */
+  let asked = 0
 
   /** A stranger without a connection would else see that there is something to load. */
   const unless = (one: AdminState): AdminState => (isKnown ? one : { show: 'nothing_here' })
-  const notNow = (error: Refused) => unless({ show: error === 'offline' ? 'offline' : 'failed' })
+  const notNow = (error: Refused) =>
+    unless({ show: error === 'offline' ? 'offline' : 'failed', ...(unsaid && { did: unsaid }) })
 
   const forget = (then: AdminState) => {
     clearTimeout(timer)
@@ -71,8 +76,10 @@ export function createAdmin(call: Call, passkeys: Passkeys): AdminFlow {
 
   async function load(more: Partial<Pick<Cases, 'did' | 'trouble'>> = {}): Promise<void> {
     const mine = visit
+    const mineAsked = (asked += 1)
+    unsaid = more.did ?? unsaid
     const all = await together(call('seeCases', {}), call('seeDoubts', {}))
-    if (mine !== visit) return
+    if (mine !== visit || mineAsked !== asked) return
     if (!all.ok) {
       if (all.error === 'not_found') await toTheDoor()
       else forget(notNow(all.error))
@@ -82,7 +89,8 @@ export function createAdmin(call: Call, passkeys: Passkeys): AdminFlow {
     const [seen, { items: doubts }] = all.data
     ;({ next } = seen)
     const cases = { cases: seen.items, doubts, hasMore: next !== null }
-    state.set({ show: 'cases', ...cases, isWorking: false, did: null, trouble: null, ...more })
+    state.set({ show: 'cases', ...cases, isWorking: false, trouble: null, ...more, did: unsaid })
+    unsaid = null
   }
 
   async function prove(password: string): Promise<RequestInput<'startAdmin'>['proof'] | AdminTrouble> {
@@ -94,7 +102,7 @@ export function createAdmin(call: Call, passkeys: Passkeys): AdminFlow {
     return passkey ? { passkey } : 'no_passkey'
   }
 
-  /** One case, without anything of what was shared. */
+  /** One case, without anything of what was shared. What was done just now counts for more than that it doesn't come. */
   async function show(caseId: AdminCase['id'], more: Partial<Pick<One, 'did' | 'trouble'>> = {}): Promise<void> {
     const mine = visit
     const seen = await call('seeCase', { caseId })
@@ -102,7 +110,8 @@ export function createAdmin(call: Call, passkeys: Passkeys): AdminFlow {
     if (seen.ok) {
       const fresh = { evidence: null, whose: null, isWorking: false, did: null, trouble: null }
       state.set({ show: 'case', one: seen.data, ...fresh, ...more })
-    } else await load({ trouble: seen.error === 'not_found' ? 'look_again' : troubleOf(seen.error) })
+    } else if (more.did) await load({ did: more.did })
+    else await load({ trouble: seen.error === 'not_found' ? 'look_again' : troubleOf(seen.error) })
   }
 
   async function enter(password = ''): Promise<void> {
@@ -166,6 +175,7 @@ export function createAdmin(call: Call, passkeys: Passkeys): AdminFlow {
     close() {
       visit += 1
       isKnown = false
+      unsaid = null
       forget({ show: 'nothing_here' })
     },
     enter,
@@ -185,6 +195,7 @@ export function createAdmin(call: Call, passkeys: Passkeys): AdminFlow {
     async leave() {
       visit += 1
       isInside = false
+      unsaid = null
       forget(unless({ show: 'loading' }))
       const ended = await call('endAdmin', {})
       state.set(ended.ok || ended.error === 'not_found' ? { show: 'left' } : notNow(ended.error))

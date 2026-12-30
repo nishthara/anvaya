@@ -1,5 +1,6 @@
 import type { ChildId, CircleId, LetterId, PersonId } from '@anvaya/shared'
 import type { DatabasePort } from '../integrations/ports'
+import { placesOfPost, UNDER } from './seeing-replies'
 
 type What = 'circle' | 'child'
 type How = 'key share' | 'share' | 'no key update' | 'update'
@@ -37,12 +38,14 @@ export const holdAllOfTheirsAlone = (tx: DatabasePort, person: PersonId) =>
     [person],
   )
 
+/** Where it is, and where its replies are: one can stand in a circle that the thing has already left. */
+const wherever = (kind: 'post' | 'memory') => `id in (
+  ${kind === 'post' ? placesOfPost('$1') : 'select circle_id from memory_circle where memory_id = $1'}
+  union all select reply_in from post where ${UNDER[kind]} = $1)`
+
 /** For something that its author deletes, or takes out of a circle. Comes before the thing itself is held. */
 export const holdWhereItIsAlone = (tx: DatabasePort, kind: 'post' | 'memory', id: string) =>
-  tx.query(
-    holding('circle', `id in (select circle_id from ${kind}_circle where ${kind}_id = $1)`, 'no key update', 'alone'),
-    [id],
-  )
+  tx.query(holding('circle', wherever(kind), 'no key update', 'alone'), [id])
 
 /** The same for a letter, for whoever takes it back or removes it. It is in one circle, or in none once that is gone. */
 export const holdItsCircleAlone = (tx: DatabasePort, letterId: LetterId) =>

@@ -2,6 +2,7 @@ import type { AdminCaseId, SafetyThing } from '@anvaya/shared'
 import { afterEach, beforeEach, expect, it, vi } from 'vitest'
 import { closableFor } from '../../web/src/flows'
 import { createAdmin } from '../../web/src/flows/admin'
+import type { AdminFlow } from '../../web/src/flows/admin-state'
 import { no, NO_PASSKEYS, scripted, yes } from '../support/flows'
 
 const C1 = 'c1' as AdminCaseId
@@ -79,6 +80,52 @@ it.each([
   expect(flow.now()).toMatchObject({ show: 'cases', did })
 })
 
+it.each([
+  ['offline', 'offline'],
+  ['internal_error', 'failed'],
+] as const)('says that an answer was saved, also when the list can’t be loaded after it: %s', async (error, show) => {
+  const { flow, answers } = await open({ decideCase: DONE })
+  await flow.choose(C1)
+  answers.seeDoubts = no(error)
+  await flow.decide('closed')
+  expect(flow.now()).toEqual({ show, did: 'closed' })
+  await flow.open()
+  expect(flow.now()).toEqual({ show, did: 'closed' })
+  answers.seeDoubts = page([])
+  await flow.open()
+  expect(flow.now()).toMatchObject({ show: 'cases', did: 'closed' })
+  await flow.open()
+  expect(flow.now()).toMatchObject({ show: 'cases', did: null })
+})
+
+it('says it once they are in again, when their time ended just after an answer, and never to whoever opens the page later', async () => {
+  const door = { startAdmin: no('invalid_request'), seeWaysIn: yes({ hasPassword: true }) }
+  for (const [isPutAway, did] of [
+    [false, 'closed'],
+    [true, null],
+  ] as const) {
+    const { flow, answers } = await open({ decideCase: DONE, ...door })
+    await flow.choose(C1)
+    answers.seeCases = no('not_found')
+    await flow.decide('closed')
+    expect(flow.now()).toMatchObject({ show: 'door', isOver: true })
+    if (isPutAway) flow.close()
+    answers.seeCases = page([ONE])
+    await flow.open()
+    expect(flow.now()).toMatchObject({ show: 'cases', did })
+  }
+})
+
+it('says it also after they asked for the list twice at the same moment', async () => {
+  const { flow, answers } = await open({ decideCase: DONE })
+  await flow.choose(C1)
+  answers.seeCases = no('offline')
+  await flow.decide('closed')
+  answers.seeCases = page([ONE])
+  await Promise.all([flow.open(), flow.open()])
+  expect(flow.now()).toMatchObject({ show: 'cases', did: 'closed' })
+})
+
 it('sends the reason with a decision', async () => {
   const { flow, input } = await open({ decideCase: DONE })
   await flow.choose(C1)
@@ -100,6 +147,37 @@ it('opens again, and says what is wrong when it can’t', async () => {
   answers.shutDown = no('not_yours_to_decide')
   await flow.shut('account', 'now')
   expect(flow.now()).toMatchObject({ show: 'case', trouble: 'not_yours' })
+})
+
+it.each(['offline', 'internal_error', 'not_found'] as const)(
+  'says what was done, also when its case can’t be loaded after it: %s',
+  async (error) => {
+    const changes = [
+      ['shut', (flow: AdminFlow) => flow.shut('account', 'now')],
+      ['asked_for_good', (flow: AdminFlow) => flow.shut('circle', 'good')],
+      ['opened_again', (flow: AdminFlow) => flow.openAgain('account')],
+      ['took_order', (flow: AdminFlow) => flow.takeOrder(ORDER)],
+    ] as const
+    for (const [did, change] of changes) {
+      const { flow, answers } = await open({ shutDown: DONE, openAgain: DONE, takeOrder: yes(ONE) })
+      if (did === 'took_order') flow.beginOrder()
+      else await flow.choose(C1)
+      answers.seeCase = no(error)
+      await change(flow)
+      expect(flow.now()).toMatchObject({ show: 'cases', did, trouble: null })
+      // Whoever only looks still hears what is wrong.
+      await flow.choose(C1)
+      expect(flow.now()).toMatchObject({ show: 'cases', did: null, trouble: expect.any(String) as string })
+    }
+  },
+)
+
+it('says what was done when neither its case nor the list comes', async () => {
+  const { flow, answers } = await open({ shutDown: DONE })
+  await flow.choose(C1)
+  Object.assign(answers, { seeCase: no('offline'), seeCases: no('offline') })
+  await flow.shut('account', 'now')
+  expect(flow.now()).toEqual({ show: 'offline', did: 'shut' })
 })
 
 it('takes an order, and leads to its case', async () => {

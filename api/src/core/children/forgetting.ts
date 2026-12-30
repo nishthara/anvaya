@@ -5,7 +5,7 @@ import { peopleWhoSee, startAnew, tellNew } from '../../access/sight'
 import type { Seen } from '../../access/sight'
 import type { DatabasePort } from '../../integrations/ports'
 import { endWithoutParents, takeBackYes } from './ending'
-import { keepFromWhoIsNew } from './showing'
+import { keepFromWhoIsNew, keepRepliesFrom } from './showing'
 
 /** As SQL over `child`: they are its parent. */
 const IS_THEIRS = 'id in (select child_id from guardian where person_id = $1 and agreed_at is not null)'
@@ -49,6 +49,7 @@ export async function forgetChildren(tx: DatabasePort, which: { id: ChildId }[])
   const made = await madeFor(tx, ids)
   const named = await whoReadsNames(tx, ids)
   await keepFromWhoIsNew(tx, ids)
+  await keepRepliesFrom(tx, ids)
   await tx.query('delete from child where id = any($1::uuid[])', [ids])
   // Only now, so that nothing opens with the nickname after we looked.
   await startAnew(tx, [...named, ...(await peopleWhoSee(tx, made))])

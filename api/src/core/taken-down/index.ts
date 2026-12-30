@@ -52,7 +52,9 @@ export function createTakenDown({ db, linkSecret, trash, counting, noteWaiting, 
     /** The last one first, for the circles that they are still in, or still run when they took it out for that. */
     of: (by: PersonId): Promise<TakenDown[]> =>
       db.query<TakenDown>(
-        `select down.id, down.kind, down.circle_id as "circleId", ${isoTime('down.taken_at')} as "takenAt",
+        `select down.id, down.kind,
+                down.stood_under is not null as "isReply",
+                down.circle_id as "circleId", ${isoTime('down.taken_at')} as "takenAt",
                 json_build_object('personId', person.id, 'name', ${nameFor('person', '$1')}) as author,
                 (down.lifted_at is null and down.asked_at is not null and not ${isBlocked('person.id', '$1')}) as "isAskedFor",
                 down.lifted_at is not null as "adminsLetItBack"

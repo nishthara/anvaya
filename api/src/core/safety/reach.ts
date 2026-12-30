@@ -73,7 +73,7 @@ export function createReach(db: DatabasePort, can: Can, linkSecret: string) {
 
   async function reaches(personId: PersonId, { kind, id }: SafetyThing): Promise<boolean> {
     const caller = { kind: 'member', personId } as const
-    if (kind === 'post') return can(caller, 'see_post', { kind, id })
+    if (kind === 'post') return (await can(caller, 'see_post', { kind, id })) || can(caller, 'see_reply', { kind, id })
     if (kind === 'letter') return can(caller, 'see_letter', { kind, id })
     if (kind === 'memory') return can(caller, 'see_memory', { kind, id })
     if (kind === 'turn') return can(caller, 'hear', { kind, id })

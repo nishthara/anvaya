@@ -76,8 +76,15 @@ it('30.14 A parent whose child is allowed in a circle can take somebody else’s
   // Again, as when the answer got lost.
   must(await takeDown(meera.call, circle, post))
   expect(must(await seeTakenDown(meera.call)).items).toMatchObject([
-    { kind: 'memory', circleId: circle.id, author: { personId: arjun.id }, isAskedFor: false, adminsLetItBack: false },
-    { kind: 'post', circleId: circle.id },
+    {
+      kind: 'memory',
+      isReply: false,
+      circleId: circle.id,
+      author: { personId: arjun.id },
+      isAskedFor: false,
+      adminsLetItBack: false,
+    },
+    { kind: 'post', isReply: false, circleId: circle.id },
   ])
 })
 

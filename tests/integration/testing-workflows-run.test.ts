@@ -77,6 +77,8 @@ case "$*" in *"$(cat '${tools}/fails')"*) exit 1;; esac
         expect(npm).toEqual([SET_UP, JOURNEYS, SHOW, EMPTY])
         expect(env).toMatch(/^R2_BUCKET=anvaya-staging$/m)
         expect(env).toMatch(/^PLACE=testing$/m)
+        expect(env).toMatch(/^WHICH=all$/m)
+        expect((await run('live-test.yml', { inputs: { what: 'one family' } })).env).toMatch(/^WHICH=one family$/m)
         // Nothing here can cost a rupee, or write to anybody.
         expect(env).toMatch(/^AI=rehearsal$/m)
         expect(env).toMatch(/^EMAIL=off$/m)

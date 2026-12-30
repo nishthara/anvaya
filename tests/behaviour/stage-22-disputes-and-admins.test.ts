@@ -146,6 +146,7 @@ it('22.4 the list says only what is needed to decide, and nothing about whose it
       heldBefore: 1,
       mayDecide: true,
       inYourCircle: false,
+      replyTo: null,
       closures: [],
     },
   ])

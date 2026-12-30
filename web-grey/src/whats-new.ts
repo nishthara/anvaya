@@ -13,6 +13,7 @@ export interface NewLine {
   /** What a tap does. */
   open: string
 }
+type LastReply = NonNullable<Entry['lastReply']>
 interface Looking {
   me: PersonId
   members: Member[]
@@ -43,15 +44,29 @@ function openOf({ kind, isWritten }: NewsItem, { home }: Said): string {
 }
 
 function lineOfShared(entry: Entry, { me, members }: Looking, copy: Said): NewLine {
-  const { post, letter, circles } = entry
+  const { post, letter, lastReply } = entry
   const name = nameIn(members, entry.from) ?? copy.somebody
+  // They have opened the thing itself, so what is new is that somebody replied, in that circle.
+  const reply = lastReply?.isThingNew === false ? lastReply : null
+  const circles = entry.circles.filter(({ id }) => !reply || id === reply.circleId)
   const forChild = (post ?? letter)?.forChild
   const names = [...circles.map((circle) => circle.name), forChild && copy.forChild({ name: forChild.name })]
   return {
-    ...whatCame(entry, name, copy),
+    ...(reply ? whoReplied(entry, reply, { me, members }, copy) : whatCame(entry, name, copy)),
     where: isOnlyFor(me, entry) ? copy.home.onlyForYou : together(...names),
     open: copy.home.open,
   }
+}
+
+/** The page opens at the reply. */
+function whoReplied(entry: Entry, { from, circleId }: LastReply, { me, members }: Looking, copy: Said) {
+  const name = nameIn(members, from) ?? copy.somebody
+  const to = whatCame(entry, name, copy).to
+  const [path = '', around = ''] = to.split('?')
+  // Their own knows its circles by itself.
+  const asked = new URLSearchParams(entry.from.personId === me ? '' : around)
+  asked.set('replied', circleId)
+  return { to: `${path}?${asked.toString()}`, step: 'home.new-reply', title: copy.gathering.latest.reply({ name }) }
 }
 
 function whatCame({ post, letter, memory, circles }: Entry, name: string, { home, thing }: Said) {

@@ -3,7 +3,7 @@ import { keepFromNobody } from '../../access/children-here'
 import { noteWhenItOpens } from '../../access/opened'
 import { whileWatched } from '../../access/sight'
 import type { DatabasePort } from '../../integrations/ports'
-import { isForChild } from './reading'
+import { isForChild, isForChildSeenBy } from './reading'
 
 export interface Shared {
   kind: 'post' | 'memory'
@@ -38,6 +38,10 @@ export function createWaiting({ shareWaitMinutes, now }: Wait) {
 
   return {
     shareWith,
+
+    /** For how long a reply of theirs to it waits. */
+    minutesFor: async (tx: DatabasePort, author: PersonId, thing: Shared): Promise<number> =>
+      (await isForChildSeenBy(tx, author, thing, now())) ? shareWaitMinutes : 0,
 
     /** For something just made straight into these circles, with all that is in it. Only what is for a child waits. */
     async shareNew(tx: DatabasePort, thing: Shared, circleIds: CircleId[]): Promise<void> {
@@ -95,4 +99,19 @@ async function forgetWaiting(tx: DatabasePort, circleId: CircleId, person: Perso
     )
     for (const id of ids) await noteWhenItOpens(tx, { kind, id })
   }
+  await forgetWaitingReplies(tx, circleId, person)
+}
+
+/** Nobody could ever see one of these, not even whoever sent it. Its recording goes a day later, as nothing uses it. */
+async function forgetWaitingReplies(tx: DatabasePort, circleId: CircleId, person: PersonId | null): Promise<void> {
+  const waiting = await tx.query<{ id: string }>(
+    `select id from post where reply_in = $1 and author_id = coalesce($2, author_id) and reply_opens_at > now() order by id`,
+    [circleId, person],
+  )
+  const ids = waiting.map(({ id }) => id)
+  await whileWatched(
+    tx,
+    ids.map((id) => ({ kind: 'post', id })),
+    () => tx.query('delete from post where id = any($1::uuid[])', [ids]),
+  )
 }
