@@ -124,6 +124,36 @@ describe('a release of the same app', () => {
     SLOW,
   )
 
+  const RED: OnGitHub['liveTests'] = ['failure', 'failure', 'failure']
+  it(
+    'needs no small live test either, whatever went wrong before',
+    async () => {
+      const { isRed, ran, changes, playedIn, summary } = await releases(FRONT, { ...after(), liveTests: RED })
+      expect([isRed, playedIn, ran['which-live-test']?.ran, ran['live-test']?.ran]).toEqual([
+        ...[false, 'v0.1.0'],
+        ...[false, false],
+      ])
+      expect(changes[2]?.sent).toMatchObject({ live: '', playedIn: 'v0.1.0' })
+      expect(summary.toLowerCase()).not.toContain('small live test')
+    },
+    SLOW,
+  )
+
+  it.each<[string, Record<string, string>, Parameters<typeof after>[0]]>([
+    ['the app changed', { 'api/src/z.ts': '' }, {}],
+    ['only the small one was played last time', FRONT, { live: '', run: { live: { name: 'live-test / one family' } } }],
+    ['a record says too much of a small one', FRONT, { run: { live: { name: 'live-test / one family' } } }],
+  ])(
+    'gets the small live test after three big ones went wrong, when %s',
+    async (_what, files, about) => {
+      const { isRed, ran, changes, playedIn, summary } = await releases(files, { ...after(about), liveTests: RED })
+      expect([isRed, playedIn, ran['which-live-test']?.outputs.what]).toEqual([false, '', 'one family'])
+      expect(changes[2]?.sent).toMatchObject({ live: '', playedIn: null })
+      expect(summary).toContain('| Small live test on the testing place | went well')
+    },
+    SLOW,
+  )
+
   it(
     'is played when every release needs a live test',
     async () => {

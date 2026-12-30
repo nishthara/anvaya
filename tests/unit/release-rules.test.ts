@@ -58,6 +58,7 @@ const EVERYTHING: Proven = {
   playedIn: '',
   testingPlace: 'ready',
   isFirst: false,
+  isSmall: false,
   isLiveNeeded: false,
   isHelpMissing: false,
   isUnplayed: false,
@@ -81,6 +82,7 @@ describe('how sure we are', () => {
 
   it.each<[string, Partial<Proven>]>([
     ['no live test', { live: 'skipped' }],
+    ['only the small one', { isSmall: true }],
     ['no film', { film: { played: 0, all: 4 } }],
     ['a film that stops halfway', { film: { played: 3, all: 4 } }],
     ['nothing to compare with', { isFirst: true }],
@@ -135,6 +137,11 @@ describe('how sure we are', () => {
     [{ live: 'failure' }, 1],
     [{ live: 'cancelled' }, 1],
     [{ live: 'skipped', testingPlace: 'missing' }, 0],
+    // One family is enough, but not when the big one is asked for.
+    [{ isSmall: true }, 0],
+    [{ isSmall: true, isLiveNeeded: true }, 1],
+    [{ isSmall: true, live: 'failure' }, 1],
+    [{ isSmall: true, live: 'success', playedIn: 'v0.1.0', isLiveNeeded: true }, 1],
     [{ live: 'skipped', testingPlace: 'missing', isLiveNeeded: true }, 1],
     // Nobody knows whether there are keys, or there are and it never began.
     [{ live: 'skipped', testingPlace: 'unknown' }, 1],

@@ -101,6 +101,25 @@ describe('a live test', () => {
   )
 
   it(
+    'the small one plays only one family, and leaves what the big one had no time for as it is',
+    async () => {
+      const LEFT_OUT = 'Appa’s story'
+      await place.run(['testing', 'left-out'], { LEFT_OUT })
+      const { ended, said } = live('Files of every kind', { WHICH: 'one family' })
+      expect(await ended, said()).toBe(0)
+      expect(said()).toMatch(/^well {3}One family does each important thing once/m)
+      expect(said()).toMatch(/1 went well, 0 did not/)
+      expectFitForAll(said())
+      // Meera closed her account. Arjun and Nila are for the next step.
+      expect(place.supabase.logins).toHaveLength(2)
+      expect((await place.run(['testing', 'begin-with'])).said).toBe(LEFT_OUT)
+      expect((await place.run(['testing', 'empty'])).code).toBe(0)
+      expect(await place.left()).toEqual({ rows: 0, logins: 0, files: 0 })
+    },
+    SLOW,
+  )
+
+  it(
     'goes as well when nothing can be measured',
     async () => {
       const { ended, said } = live('Files of every kind', { MEASURE_LATE_MS: '0' })

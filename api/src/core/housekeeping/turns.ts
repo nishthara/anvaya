@@ -2,8 +2,7 @@ import type { DatabasePort } from '../../integrations/ports'
 import { PlainError } from '../plain-error'
 
 /** Keeps every free allowance of a month below a tenth. docs/GOING_LIVE.md has the sums. */
-const DAILY_MAX = 4
-const MONTHLY_MAX = 24
+const MOST = { big: { day: 4, month: 24 }, small: { day: 10, month: 100 } }
 /** Longer than both halves of a live test together may take. After that its machine must have died. */
 const LONGEST_MINUTES = 120
 
@@ -18,21 +17,24 @@ const OTHERS = `select 1 from building.live_test
 const enough = (most: number, when: string) =>
   new PlainError(`There were ${String(most)} live tests ${when}, and that is the most. Nothing was started.`)
 
-/** One live test at a time, and only a few in a day, however they end. The place must have its mark. */
-export const beginTurn = (db: DatabasePort, run: string) =>
+/** One live test at a time, and only a few of each size in a day, however they end. The place must have its mark. */
+export const beginTurn = (db: DatabasePort, run: string, isSmall: boolean) =>
   db.transaction(async (tx) => {
     // Its row can't be changed, so holding it only makes the next one wait.
     await tx.query('select 1 from building.purpose for update')
     await refuseWhileBusy(tx, run)
     await tx.query(TABLE)
+    await tx.query('alter table building.live_test add column if not exists is_small boolean not null default false')
     await tx.query(`delete from building.live_test where began_at < now() - interval '31 days'`)
     const [ran = { today: 0, month: 0 }] = await tx.query<{ today: number; month: number }>(
       `select count(*) filter (where began_at > now() - interval '1 day')::int as today, count(*)::int as month
-         from building.live_test`,
+         from building.live_test where is_small = $1`,
+      [isSmall],
     )
-    if (ran.today >= DAILY_MAX) throw enough(DAILY_MAX, 'today')
-    if (ran.month >= MONTHLY_MAX) throw enough(MONTHLY_MAX, 'in the last 31 days')
-    await tx.query('insert into building.live_test (run) values ($1)', [run])
+    const { day, month } = isSmall ? MOST.small : MOST.big
+    if (ran.today >= day) throw enough(day, 'today')
+    if (ran.month >= month) throw enough(month, 'in the last 31 days')
+    await tx.query('insert into building.live_test (run, is_small) values ($1, $2)', [run, isSmall])
   })
 
 /** Which journeys a run had no time for. An empty list says that it got through them all. */

@@ -22,7 +22,7 @@ it('says what was wrong when it never comes', async () => {
   expect(looks).toBeGreaterThan(1)
 })
 
-it('doesn’t begin again after a long look that found it wrong', async () => {
+it('looks once more when a long look ends after the time, and then no more', async () => {
   let looks = 0
   const look = async () => {
     looks += 1
@@ -30,5 +30,17 @@ it('doesn’t begin again after a long look that found it wrong', async () => {
     throw new Error('Somebody sees too much')
   }
   await expect(patiently(look, PATIENCE)).rejects.toThrow('Somebody sees too much')
-  expect(looks).toBe(1)
+  expect(looks).toBe(2)
+})
+
+it('sees what came during a long look', async () => {
+  let isThere = false
+  const look = async () => {
+    const seen = isThere
+    await sleep(150)
+    isThere = true
+    if (!seen) throw new Error('Not yet')
+    return 'here'
+  }
+  await expect(patiently(look, PATIENCE)).resolves.toBe('here')
 })

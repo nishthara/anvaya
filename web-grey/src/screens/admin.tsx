@@ -32,7 +32,7 @@ function Shown({ state, flow }: { state: Exclude<AdminState, { show: 'left' | 'n
     case 'loading':
     case 'offline':
     case 'failed':
-      return <NotNow show={state.show} again={() => void flow.open()} />
+      return <NotLoaded state={state} flow={flow} />
     case 'door':
       return <Door state={state} enter={flow.enter} />
     case 'cases':
@@ -43,6 +43,11 @@ function Shown({ state, flow }: { state: Exclude<AdminState, { show: 'left' | 'n
     case 'records':
       return <Opened state={state} flow={flow} />
   }
+}
+
+function NotLoaded({ state, flow }: { state: Showing<'loading' | 'offline' | 'failed'>; flow: Flow }) {
+  const did = state.show !== 'loading' && state.did && <AdminDid what={state.did} />
+  return <NotNow show={state.show} again={() => void flow.open()} did={did} />
 }
 
 /** What they opened from the list. */

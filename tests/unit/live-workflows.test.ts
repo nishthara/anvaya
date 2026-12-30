@@ -47,7 +47,7 @@ last: ''`
 })
 
 /** The journeys wait for a database that is far away, so they get longer. */
-const mostMinutes = (job: Settings) => (job.name === 'journeys' ? 100 : 30)
+const mostMinutes = (job: Settings) => (words(job.name).includes('journeys') ? 100 : 30)
 
 /** The ones that may touch what is live. */
 const LIVE = ['clean-up.yml', 'deploy.yml', 'families-are-here.yml', 'set-up.yml', 'start-fresh.yml', 'teaser.yml']
@@ -212,10 +212,16 @@ it('whatever empties the testing place cannot know what is live, and never runs 
   }
 })
 
+it('the small live test is the same workflow with one family, and has a button of its own', async () => {
+  const { on, jobs } = await readWorkflow('one-family.yml')
+  expect(on).toEqual({ workflow_dispatch: '' })
+  expect(jobs).toMatchObject({ small: { uses: './.github/workflows/live-test.yml', with: { what: 'one family' } } })
+})
+
 it('a live test always tidies up on a machine of its own, and has no choice that could cost money', async () => {
   const { on, jobs } = await readWorkflow('live-test.yml')
   expect(inside(on).workflow_dispatch).toBe('')
-  expect(Object.keys(inside(inside(on).workflow_call))).toEqual(['outputs'])
+  expect(Object.keys(inside(inside(on).workflow_call))).toEqual(['inputs', 'outputs'])
   const { 'leave-nothing': last = {} } = inside(jobs)
   expect(inside(last).needs).toBe('journeys')
   expect(applies(inside(last).if, { event: 'workflow_dispatch', secret }, true)).toBe(true)

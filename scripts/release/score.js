@@ -35,7 +35,8 @@ const OLD_DAYS = 90
  * @property {string} playedIn the release in which the live test was played with this same app. Empty when there is none
  * @property {'ready' | 'missing' | 'unknown'} testingPlace whether its keys are saved. Unknown when nobody could look
  * @property {boolean} isFirst so there was nothing to compare with
- * @property {boolean} isLiveNeeded
+ * @property {boolean} isSmall only one family was played there, because the big live test went wrong too often
+ * @property {boolean} isLiveNeeded and then the big one
  * @property {boolean} isHelpMissing people get screens, and whoever isn't well wasn't seen to get every helpline
  * @property {boolean} isUnplayed a design would be in front, and not every flow of it was played to the end
  * @property {boolean} isUntested the lamp would go online, and nobody saw every browser test go well in it
@@ -61,16 +62,17 @@ export const beforeIn = (version) => `Played in ${version}, and nothing of the a
 
 /** Everything that must go well and didn't. @param {Proven} proven @returns {string[]} */
 export function whatFailed(proven) {
-  const { regression, design, compatible, live, isLiveNeeded, testingPlace } = proven
+  const { regression, design, compatible, live, isLiveNeeded, isSmall, testingPlace } = proven
   const { isHelpMissing, isUnplayed, isUntested } = proven
   // Without its keys there is no live test. Everything else has to be known.
   const isLeftOut = live === 'skipped' && testingPlace === 'missing' && !isLiveNeeded
-  const isFine = isLeftOut || isPlayedBefore(proven) || (live === 'success' && testingPlace !== 'unknown')
+  const isWell = live === 'success' && testingPlace !== 'unknown' && !(isSmall && isLiveNeeded)
+  const isFine = isLeftOut || isPlayedBefore(proven) || isWell
   return [
     ...(regression === 'success' ? [] : ['Every test']),
     ...(design === 'success' ? [] : ['The design that goes online is there and complete']),
     ...(compatible === 'success' ? [] : ['What people have now goes on working']),
-    ...(isFine ? [] : ['The live test on the testing place']),
+    ...(isFine ? [] : [isLiveNeeded ? 'The big live test on the testing place' : 'The live test on the testing place']),
     ...(isHelpMissing ? ['Help for somebody who isn’t well'] : []),
     ...(isUnplayed ? ['Every flow of the design that would be in front, played to its end'] : []),
     ...(isUntested ? ['Every browser test, played in the design that goes online'] : []),
@@ -82,15 +84,7 @@ export function scoreOf(proven) {
   const lines = [
     line('Every test', WEIGHTS.tests, 1, 'It went well', ''),
     ofComparison(proven.isFirst),
-    tested(
-      'The real database, storage and sign-in',
-      WEIGHTS.live,
-      proven.live === 'success' || isPlayedBefore(proven),
-      [
-        isPlayedBefore(proven) ? beforeIn(proven.playedIn) : 'The live test went well',
-        'Save the keys of the testing place, as docs/GOING_LIVE.md says',
-      ],
-    ),
+    ofLive(proven),
     ofFilm(proven.film),
     tested('Real phones, with Safari too', WEIGHTS.phones, proven.phones, [
       'An owner says so',
@@ -122,6 +116,19 @@ const tested = (what, most, isTested, [why, raise]) =>
 
 /** Rounds down: only everything is enough for every point. @param {number} most @param {number} some @param {number} all */
 const shareOf = (most, some, all) => (all === 0 ? 0 : Math.floor((most * some) / all) / most)
+
+/** @param {Proven} proven */
+function ofLive(proven) {
+  const { live, isSmall, playedIn } = proven
+  const what = 'The real database, storage and sign-in'
+  if (isPlayedBefore(proven)) return line(what, WEIGHTS.live, 1, beforeIn(playedIn), '')
+  const share = live !== 'success' ? 0 : isSmall ? 1 / 3 : 1
+  const why = isSmall ? 'Only the small live test went well, with one family' : 'The live test went well'
+  const raise = isSmall
+    ? 'Run Live test by hand until it goes well'
+    : 'Save the keys of the testing place, as docs/GOING_LIVE.md says'
+  return line(what, WEIGHTS.live, share, share === 0 ? 'Not tested' : why, raise)
+}
 
 /** @param {Proven['film']} film */
 function ofFilm({ played, all }) {
