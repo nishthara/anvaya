@@ -167,6 +167,10 @@ export const begin = {
   },
   tell: {
     open: 'Tell your story',
+    words: 'Your story',
+    recordingGoes: 'You have recorded your story, so the recording is sent, and not what you typed.',
+    wordsGo: 'What you typed is sent.',
+    wordsInstead: 'Delete the recording, and use what I typed',
     trouble: {
       offline: 'No connection. Your story is safe on this phone.',
       signed_out: 'You were signed out. Sign in, and then send it. Your story is safe on this phone.',
@@ -177,9 +181,14 @@ export const begin = {
       storage_full: 'There is no more room for your recordings. Delete one first. Your story is safe on this phone.',
       said_not_them: "You said that this isn't them, so you can't send them anything private.",
       you_blocked_them: "You have blocked them, so you can't send them anything.",
+      already_sent: 'This was sent already, as it was before you changed it.',
       failed: `${FAILED} Your story is safe on this phone.`,
     },
-    thanks: { open: say('{name} can hear your story now.'), closed: 'Your story has arrived.' },
+    thanks: {
+      open: say('{name} can hear your story now.'),
+      typed: say('{name} can read your story now.'),
+      closed: 'Your story has arrived.',
+    },
     see: 'See it',
   },
 }

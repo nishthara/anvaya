@@ -141,7 +141,7 @@ A core member sees who is still invited with `GET /circles/:circleId/invitations
 
 ## Sending again when no answer came
 
-A phone can lose the answer although everything was saved. So `POST /posts`, `/letters`, `/memories`, `/circles` and `/circles/:circleId/threads` take a `sendId`: a UUID that the phone makes up once for each thing somebody sends. It may be left out, and then sending twice makes two, as before.
+A phone can lose the answer although everything was saved. So `POST /posts`, `/letters`, `/memories`, `/circles`, `/circles/:circleId/threads` and `/threads/:threadId/turns` take a `sendId`: a UUID that the phone makes up once for each thing somebody sends. It may be left out, and then sending twice makes two, as before.
 
 - **The same `sendId` with the same content gives back the first one,** with `200` instead of `201`. Nothing is made, counted, paid for or told to anybody again, and it doesn't matter that its files or its draft are used by now. It comes back as it is today: one for a child that still waits opens when it would have, one that was unshared stays unshared, and a private link that was cancelled stays dead. A question has the same `linkUrl` and `expiresAt` as the first time.
 - **`404 not_found`** when the first one was deleted or taken back since, or its circle can't be opened any more. It is never made again.
@@ -149,9 +149,9 @@ A phone can lose the answer although everything was saved. So `POST /posts`, `/l
 - What was refused isn't remembered, so it can be corrected and sent again with the same `sendId`. Two tries at the same moment for the last private link of the day are one question, but one of them can answer `too_many_tries`. Sent again, it gives back the question.
 - Each person has their own. We keep the `sendId`, the id of what was made, and a fingerprint made with our own secret, but nothing of the content. That goes after 30 days (`KEEP_ENDED_LINKS`), and with the account. After that, the same `sendId` would make a new thing.
 
-`reply` and `addSide` need none for a recording: the same `audioId` gives the same turn.
+`reply` and `addSide` need none for a recording: the same `audioId` gives the same turn. What is typed needs one with `reply`.
 
-The first thing that whoever was asked sends with `reply` is their story. A page for a word that only one person hears sends `onlyAsReply: true`. Then it is a reply about a story that they can hear, or `409 no_story_yet`, and never a story itself.
+The first thing that whoever was asked sends with `reply` is their story. A page for a word that only one person hears sends `onlyAsReply: true`. Then it is a reply about a story that they can hear, or `409 no_story_yet`, and never a story itself. A page for answering sends `onlyAsStory: true`. Then it is the story, or `409 already_sent` when there is one, also when that was something else. Without it, whatever comes after the story is a reply below it.
 
 ## Changing some of a thing
 
@@ -219,6 +219,7 @@ A private link is only for somebody's first story. When they are asked again, `l
 2. `GET /letter-drafts/:draftId` until its `status` is `ready`. Then `text` is for the writer to check, and `doubtful` has the words to ask them about.
    All pages together may have 25 MB. More is `file_too_big`.
 3. Send the letter, or make the post with `POST /posts`, with the `draftId` and the text they agreed to. The pages always go along, and a recording only when it is in `mediaIds`. `textFrom` then says where the words came from. A draft that isn't used is cleared after a day.
+   When the writer takes the recording or a page out, but keeps the words, send no `draftId`, and `textFrom` as `speech` or `pages` instead. It counts only with words, and a draft that says otherwise goes first. So it can only add that AI wrote them.
 
 `PUT /letters/:letterId/translations/:language` asks for a translation, and `GET` there says how it is going. The `GET` never starts one: it is `not_found` until somebody has asked. Show it beside the letter, as made by AI.
 

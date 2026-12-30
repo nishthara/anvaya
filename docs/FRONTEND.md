@@ -110,6 +110,7 @@ For a story in somebody's voice:
 
 For sharing something, `usePosting({ circleId })`, where a circle is only what they came from. Nothing else is chosen for them, not even their only circle:
 
+- `inMessage(state)` is all that would go, in an order that never changes: the voice with its `seconds`, the words, the photos, the films and the pages. Show it above the ways, whichever is open, with a "Take out" for each: `takeOut(flow, one)`. Ask before the voice or the words go, because they are nowhere else. When it grows, let the page go along, so that what is below stays under the finger as far as the page can scroll. A page that is loaded anew begins with nothing in it.
 - `keepForMe()` is "Just me", among the circles, also for somebody who is in none. While `onlyMe`, nobody else gets it: leave out whom it is for, when it goes and what others learn of a child, say `memory.forYou`, and say "Keep it" on the button. A circle leaves it out, and it leaves out every circle. Coming from Just me, at `/post?only=me`, start with `usePosting({ onlyMe: true })` and open the field for words. Afterwards its `circleIds` are empty: say "Only you have this", and lead to Just me. From there it can be shared later, like any post of theirs.
 - One screen can have it all: words, a recording, up to nine pictures or films with `add(files, 'picture')`, and paper with `add(files, 'page')`. They go together. Show what is in it, also what isn't on the part they look at. `FILE_TYPES` is for `accept`.
 - `when` is `now`, a `day`, or `slow_post`. Now makes one post for all `chosen` circles. The other two make a letter for each circle, which its people see as an envelope until it lands. A letter needs somebody who can open it: `nobodyIn(state)` are the chosen circles where nobody else is yet. Say so beside the choice. It goes only to the others, and nowhere when there are none. `happened` counts only for a post, so ask for it only when `isPost(state)`.
@@ -148,7 +149,7 @@ For the way in:
 - At `recovery_code`, show the code, and call `writtenDown()` once they have it. It never comes again.
 - `useJoin` takes what `useSecret` gives, as `useAnswer` does. With `me`, they only `accept()`. Somebody with an account signs in on top of the page, and then `open()` shows it anew.
 - In `useAsk`, `add()` puts somebody without an account into a circle in `addTo`, and chooses them. `people` can be empty while `addTo` isn't.
-- `useTell` is for somebody who was asked and has an account. Open it for a thread whose `teller` is the person looking, while there is no story. Ask about AI only when `mayAskAi`. The recording survives a reload. While the question is being put into their language, it looks for that by itself. Once `late` isn't null, offer `showTheirWords` below everything else, so that nothing moves. `showsAndReads` then brings the question into sight.
+- `useTell` is for somebody who was asked and has an account. Open it for a thread whose `teller` is the person looking, while there is no story. They talk or type, as in `useSide`, and a recording goes first: when both are there, say which one is sent, and offer to delete the recording (`recordAgain()`) and send the words. Say nothing of that while they still talk. Ask about AI only when `mayAskAi`, and only for a recording. While nobody has asked them, typed words are never translated, so say that. What they recorded or typed survives a reload, and `isTyped` says afterwards which one went. At `already_sent`, lead to the story. When it isn't there any more, because they deleted it, the trouble is `failed`, and what they typed goes when they press once more. While the question is being put into their language, it looks for that by itself. Once `late` isn't null, offer `showTheirWords` below everything else, so that nothing moves. `showsAndReads` then brings the question into sight.
 
 ### The steps
 
@@ -176,6 +177,8 @@ Every page has a way on, so that nobody is stuck and a test can tap its way anyw
 | `theirs.show`                                                           | Optional. The question came in their language while it was open, and a tap shows it                             |
 | `theirs.by-ai`, `theirs.original`                                       | There and at `/threads/:threadId`: that AI translated it, and what was typed                                    |
 | `answer.record`, `answer.stop`, `answer.play-back`                      | As for asking                                                                                                   |
+| `answer.words-instead`                                                  | Only when both are there. Deletes the recording, so that what they typed can go                                 |
+| `answer.say`, `answer.write`, `answer.words`, `answer.which-goes`       | Only with an account: the two ways, the field, and which one is sent when both are there                        |
 | `answer.ai-yes`, `answer.ai-no`                                         | "May Anvaya write this down and translate it?" Neither is chosen for him, and he can't send before              |
 | `answer.send`                                                           | Sending his story                                                                                               |
 | `answer.thanks`                                                         | Seen once it has arrived. Never while it is still only on his phone                                             |
@@ -364,6 +367,12 @@ Sharing something, at `/post?circle=...`, and what its writer can do with it aft
 | --------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------- |
 | `post.open`                                                           | "Share something", on the page of a circle                                                                    |
 | `post.way-say`, `post.way-write`, `post.way-picture`, `post.way-page` | The ways. Optional when all of them are in sight                                                              |
+| `post.message`, `post.in-it`, `post.take-out`                         | The list of all that is in it, each line, and the button that takes it out                                    |
+| `post.how`                                                            | The line above the ways: "How?", then "Add more"                                                              |
+| `post.again`, `post.replaces`                                         | Recording again, and the question before it                                                                   |
+| `post.yes-again`, `post.keep-voice`                                   | Yes and no to that                                                                                            |
+| `post.takes-out`, `post.yes-out`, `post.keep-it`                      | The question before the voice or the words go, yes and no                                                     |
+| `post.goes-along`                                                     | Right above "Send", once more than one kind is in it: all that goes                                           |
 | `post.record`, `post.stop`, `post.play-back`                          | As for asking                                                                                                 |
 | `post.words`                                                          | The field                                                                                                     |
 | `post.choose-picture`, `post.choose-page`                             | The fields for files, which may be out of sight. The first one takes films too                                |
@@ -760,20 +769,20 @@ The app says "delete", and the backend "close". Offer it at the end of "Look aft
 
 ### Sending once
 
-`createPost`, `sendLetter`, `createMemory`, `ask` and `startCircle` take a `sendId`, so that pressing "Send" again never sends a second one.
+`createPost`, `sendLetter`, `createMemory`, `ask`, `startCircle` and `reply` take a `sendId`, so that pressing "Send" again never sends a second one.
 
 - Make it with `crypto.randomUUID()` when somebody begins to write or record, and keep it beside the draft, also over a reload. Send the same one until an answer comes: at `offline`, `failed`, or after closing the page.
 - Any answer that works is the thing they sent, whether it was new or not. Show it as sent.
 - Keep the files that are up already, with their ids. Another `mediaId` or `audioId` is other content. Only at `invalid_request` upload them again, and that can keep the `sendId`.
-- At `already_sent`, what they sent first did arrive, and they changed something afterwards. Say "This was sent already, as it was before you changed it." Show them the first one, where they can correct it. Never make a new `sendId` by yourself.
+- At `already_sent`, what they sent first did arrive, and they changed something afterwards. Say "This was sent already, as it was before you changed it." Show them the first one, where they can correct it. Never make a new `sendId` by yourself, unless you looked and it isn't there any more. `useTell` does that, since `onlyAsStory` lets in one story at most.
 - At `not_found`, it was sent and then deleted, or the circle is gone. Don't send it again by yourself.
 - Make a new one for the next thing.
 
-`usePosting`, `useNewMemory`, `useAsk` and `useStartCircle` do this by themselves. At the trouble `already_sent`, say the sentence above and lead to the circle. For a memory, lead to Just me. For starting a circle, say that it was started with the name from before, and lead to their circles.
+`usePosting`, `useNewMemory`, `useAsk`, `useStartCircle` and `useTell` do this by themselves. At the trouble `already_sent`, say the sentence above and lead to the circle. For a memory, lead to Just me. For starting a circle, say that it was started with the name from before, and lead to their circles.
 
-- **They keep nothing over a reload**, neither the words nor the `sendId`, so nobody else who uses that phone finds them. When the page was closed before an answer came, the thing may be in the circle already. So go to the circle first when they come back, not to an empty field.
-- Two tabs are two things, because somebody pressed "Send" in both.
-- The backend forgets a `sendId` after 30 days, and then the same one makes a second thing. Whoever keeps a draft on the phone has to throw it away before that, and when they sign out.
+- **Only `useTell` keeps something over a reload**, on the phone and under the name of whoever told it. The others keep neither the words nor the `sendId`, so nobody else who uses that phone finds them. When the page was closed before an answer came, the thing may be in the circle already. So go to the circle first when they come back, not to an empty field.
+- Two tabs are two things, because somebody pressed "Send" in both. Only a story is one all the same.
+- The backend forgets a `sendId` after 30 days, and then the same one makes a second thing. So whoever keeps a draft on the phone longer looks first whether the thing is there. `useTell` does: it opens the conversation, and only offers to send while there is no story. Its draft stays until it was sent or rubbed out, also when they sign out, and no other account sees it.
 
 ### Asking, listening and replying
 
@@ -966,7 +975,7 @@ Every open screen asks `seeChanges`. First ask without `since`, and only then fo
 
 - `sendLetter` goes `now`, by `post`, or `at` a time. By post it takes days, as it really would between the two cities. For `city_needed`, ask where those people live.
 - Until it lands, the other person gets an envelope from `seeEnvelopes`: who it is from, and nothing of what is in it. Its sender can still use `takeBackLetter`, also after its day while it waits for their "Yes, that's them".
-- `startLetterDraft` writes down a spoken letter, or types out a handwritten page. The writer always checks the words first. Keep the picture of the page next to them. Offer it for a page only while `seeLimits` has `typesOutPages`, which the posting flow says as `typesOutPages`. Without it a page goes as a picture.
+- `startLetterDraft` writes down a spoken letter, or types out a handwritten page. The writer always checks the words first. Keep the picture of the page next to them. Offer it for a page only while `seeLimits` has `typesOutPages`, which the posting flow says as `typesOutPages`. Without it a page goes as a picture. When they take out the voice or the page, but keep the words, give `createPost` or `sendLetter` the `textFrom` instead of the `draftId`, until the field is empty: `usePosting` does it by itself.
 - `readLetterIn` asks for a translation, and `seeLetterIn` says how it is going. Show the original beside it, because AI can get a person wrong.
 
 ### Memories
@@ -1092,6 +1101,7 @@ All of it in `/v1`, before anybody used it. The types in `shared/` have it alrea
 | `seeChildPosts`                                                                                                                     |                                                                      | New: `GET /children/:childId/posts`                                                                                                                                                                              |
 | **Written by hand, or spoken**                                                                                                      |                                                                      |                                                                                                                                                                                                                  |
 | `createPost`                                                                                                                        |                                                                      | New, and may be left out: `draftId`                                                                                                                                                                              |
+| `sendLetter`, `createPost`                                                                                                          |                                                                      | New, and may be left out: `textFrom`                                                                                                                                                                             |
 | Posts, wherever they are shown                                                                                                      |                                                                      | New: `textFrom`                                                                                                                                                                                                  |
 | **Ways in**                                                                                                                         |                                                                      |                                                                                                                                                                                                                  |
 | `closeAccount`                                                                                                                      | `{ password }` or `{ passkey }`                                      | `{ proof }`, with one of the two inside                                                                                                                                                                          |

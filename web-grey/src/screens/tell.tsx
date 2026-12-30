@@ -1,17 +1,19 @@
 import type { Thread, ThreadId } from '@anvaya/shared'
-import { useRef } from 'react'
+import { useRef, useState } from 'react'
 import type { RefObject } from 'react'
-import { nameIn, showsAndReads, useTell } from '../../../web/src/flows'
+import { isReadyToAdd, nameIn, showsAndReads, useTell } from '../../../web/src/flows'
 import type { TellState } from '../../../web/src/flows'
 import { useLanguage, useWords } from '../copy'
 import type { Said } from '../copy'
 import { CheckNote } from '../parts/check-note'
+import { Icon } from '../parts/icons'
 import { MayAi } from '../parts/may-ai'
 import { NotNow, Page } from '../parts/page'
 import { SignInForm } from '../parts/sign-in-form'
 import { PlayButton, SoundTrouble } from '../parts/sound'
 import { Talk } from '../parts/talk'
 import { Original } from '../parts/their-words'
+import { AboutAi, WhichGoes } from '../parts/which-goes'
 import { Link } from '../router'
 import { GatheringScreen } from './gathering'
 
@@ -32,48 +34,39 @@ export function TellScreen({ threadId }: { threadId: ThreadId }) {
 
 function Tell({ state, flow }: { state: Telling; flow: Flow }) {
   const [{ words: copy, langs }] = useLanguage()
-  const { recorder, aiAllowed, mayAskAi, sending, trouble } = state
+  const { recorder, words } = state
+  const isSpoken = recorder.is === 'recorded'
+  const [isWriting, setIsWriting] = useState(!isSpoken && words !== '')
   const from = whoAsked(state, copy)
   const question = useRef<HTMLParagraphElement>(null)
+  // Until it is recorded, nobody knows which of the two will go.
+  const isTalking = recorder.is === 'asking' || recorder.is === 'recording'
   const showIt = () => {
     showsAndReads(flow.showTheirWords, question)
-  }
-  const talking = {
-    ...{ record: flow.record, stop: flow.stop, quiet: flow.quiet },
-    playBack: () => void flow.playMine(),
-    recordAgain: () => void flow.recordAgain(),
   }
   return (
     <Page title={copy.answer.asks({ from })} back="/" className="for-elders">
       <TheQuestion state={state} flow={flow} words={question} />
-      <Talk {...state} part="answer" idle={copy.answer.idle} flow={talking} />
-      {recorder.is === 'recorded' && (
-        <>
-          {mayAskAi && <MayAi allowed={aiAllowed} choose={flow.allowAi} />}
-          {!mayAskAi && (
-            <p className="small soft" lang={langs.tell.aiKnown}>
-              {copy.tell.aiKnown}
-            </p>
-          )}
-          <Trouble trouble={trouble} sending={sending} flow={flow} />
-          {trouble !== 'check_needed' && (
-            <div className="col tight">
-              {aiAllowed === null && (
-                <p className="small soft" lang={langs.answer.chooseFirst}>
-                  {copy.answer.chooseFirst}
-                </p>
-              )}
-              <button
-                className="big"
-                disabled={aiAllowed === null || sending}
-                onClick={() => void flow.send()}
-                data-step="answer.send"
-              >
-                {sending ? copy.ask.sending : copy.answer.send({ name: from })}
-              </button>
-            </div>
-          )}
-        </>
+      <SayOrWrite
+        isWriting={isWriting}
+        choose={(writes) => {
+          if (writes) void flow.stop()
+          setIsWriting(writes)
+        }}
+      />
+      {isWriting ? (
+        <TheirWords state={state} write={flow.write} />
+      ) : (
+        <Talk {...state} part="answer" idle={copy.answer.idle} flow={flow} />
+      )}
+      {!isTalking && (isSpoken || isWriting || words.trim() !== '') && (
+        <WhatGoes
+          {...{ state, flow, isWriting, from }}
+          sendWords={() => {
+            void flow.recordAgain()
+            setIsWriting(true)
+          }}
+        />
       )}
       <div role="status">
         {state.late && (
@@ -83,6 +76,86 @@ function Tell({ state, flow }: { state: Telling; flow: Flow }) {
         )}
       </div>
     </Page>
+  )
+}
+
+function SayOrWrite({ isWriting, choose }: { isWriting: boolean; choose: (writes: boolean) => void }) {
+  const { ask } = useWords()
+  return (
+    <div role="group" aria-label={ask.how} className="ways">
+      {[false, true].map((writes) => (
+        <button
+          key={String(writes)}
+          aria-pressed={isWriting === writes}
+          onClick={() => {
+            choose(writes)
+          }}
+          data-step={writes ? 'answer.write' : 'answer.say'}
+        >
+          <Icon name={writes ? 'pen' : 'microphone'} />
+          {writes ? ask.write : ask.say}
+        </button>
+      ))}
+    </div>
+  )
+}
+
+function TheirWords({ state, write }: { state: Telling; write: Flow['write'] }) {
+  const { tell } = useWords()
+  return (
+    <label className="col tight">
+      <span className="small soft">{tell.words}</span>
+      <textarea
+        className="field"
+        maxLength={1000}
+        value={state.words}
+        readOnly={state.sending}
+        onChange={({ target }) => {
+          write(target.value)
+        }}
+        data-step="answer.words"
+      />
+    </label>
+  )
+}
+
+interface GoesProps {
+  state: Telling
+  flow: Flow
+  isWriting: boolean
+  from: string
+  /** What they typed is to go, so the recording is thrown away. */
+  sendWords: () => void
+}
+/** Which of the two it is, what they said about AI, and the button. */
+function WhatGoes({ state, flow, isWriting, from, sendWords }: GoesProps) {
+  const [{ words: copy, langs }] = useLanguage()
+  const { recorder, words, aiAllowed, mayAskAi, sending, trouble } = state
+  const isSpoken = recorder.is === 'recorded'
+  return (
+    <>
+      <WhichGoes {...{ isSpoken, words, isWriting, sending, sendWords }} />
+      {isSpoken && mayAskAi && <MayAi allowed={aiAllowed} choose={flow.allowAi} />}
+      {!(isSpoken && mayAskAi) && <AboutAi isKnown={!mayAskAi} />}
+      <Trouble trouble={trouble} sending={sending} flow={flow} threadId={state.thread.id} />
+      {trouble !== 'check_needed' && (
+        <div className="col tight">
+          {isSpoken && aiAllowed === null && (
+            <p className="small soft" lang={langs.answer.chooseFirst}>
+              {copy.answer.chooseFirst}
+            </p>
+          )}
+          <button
+            className="big"
+            disabled={sending || !isReadyToAdd(state)}
+            onClick={() => void flow.send()}
+            data-step="answer.send"
+          >
+            {sending ? copy.ask.sending : copy.answer.send({ name: from })}
+          </button>
+        </div>
+      )}
+    </>
   )
 }
 
@@ -99,7 +172,7 @@ function TheQuestion({ state, flow, words: here }: QuestionProps) {
     <div className="card" data-step="answer.question">
       <div className="row">
         {(hasAudio || readAloud) && <Hear isOriginal={hasAudio} state={state} flow={flow} />}
-        <p ref={here} tabIndex={-1} className={`grow ${words ? 'quote' : ''}`}>
+        <p ref={here} tabIndex={-1} className={`grow to-tap ${words ? 'quote' : ''}`}>
           {words ?? copy.listen.spoken}
         </p>
       </div>
@@ -140,7 +213,11 @@ function ByAi({ hasOriginal, flow }: { hasOriginal: boolean; flow: Flow }) {
   )
 }
 
-function Trouble({ trouble, sending, flow }: Pick<Telling, 'trouble' | 'sending'> & { flow: Flow }) {
+interface TroubleProps extends Pick<Telling, 'trouble' | 'sending'> {
+  flow: Flow
+  threadId: ThreadId
+}
+function Trouble({ trouble, sending, flow, threadId }: TroubleProps) {
   const [{ words: copy, langs }] = useLanguage()
   return (
     <>
@@ -148,6 +225,11 @@ function Trouble({ trouble, sending, flow }: Pick<Telling, 'trouble' | 'sending'
         {trouble && copy.tell.trouble[trouble]}
       </p>
       {trouble === 'signed_out' && <SignInForm done={() => void flow.signedIn()} />}
+      {trouble === 'already_sent' && (
+        <Link to={`/threads/${threadId}`} className="big quiet" data-step="answer.see-sent">
+          {copy.tell.see}
+        </Link>
+      )}
       {trouble === 'check_needed' && (
         <>
           <p className="small soft" lang={langs.ask.checkFirst}>
@@ -172,7 +254,7 @@ function Thanks({ state }: { state: Sent }) {
       <p data-step="answer.thanks">
         {check && check.status !== 'fine'
           ? copy.tell.thanks.closed
-          : copy.tell.thanks.open({ name: whoAsked(state, copy) })}
+          : copy.tell.thanks[state.isTyped ? 'typed' : 'open']({ name: whoAsked(state, copy) })}
       </p>
       <CheckNote check={check} about="story" forChild={isForChild(thread)} />
       <div className="col end">
