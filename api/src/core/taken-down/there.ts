@@ -2,9 +2,10 @@ import type { CanBeTakenDown, CircleId } from '@anvaya/shared'
 import { holdAlone } from '../../access/in-line'
 import { noteWhenItOpens } from '../../access/opened'
 import { whileWatched } from '../../access/sight'
-import { placesOfPost } from '../../access/seeing-replies'
+import { isReplyFor, placesOfPost } from '../../access/seeing-replies'
 import { FILES, isSameAs, MAKER } from '../../access/taken-down'
 import type { DatabasePort } from '../../integrations/ports'
+import { childrenOf, parentsOf } from '../admins'
 import { deleteNobodys } from '../letters'
 import type { Trash } from '../trash'
 
@@ -118,10 +119,11 @@ export async function takeAway(
 }
 
 /**
- * What was sent there since, and nobody could see, so that a yes shows nothing by itself. Comes before the yes. Of
- * replies there is nothing: the same one can't be sent again meanwhile.
+ * What was sent there since, and nobody could see, so that a yes shows nothing by itself. Comes before the yes. A reply
+ * has no other place, so it is kept and waits for a yes of its own.
  */
 export async function forgetHidden(tx: DatabasePort, trash: Pick<Trash, 'add'>, takenDownId: string): Promise<void> {
+  await keepRepliesDown(tx, takenDownId)
   for (const kind of KINDS) {
     await tx.query(
       `delete from ${kind}_circle at using taken_down down, ${kind} hidden
@@ -146,3 +148,29 @@ export async function forgetHidden(tx: DatabasePort, trash: Pick<Trash, 'add'>, 
   )
   await deleteNobodys(tx, trash, ids)
 }
+
+/**
+ * Replies with one of the same files that weren't there for all to see when this was taken down. Each is down by itself
+ * from now on, and whoever took this down finds it in their list, if they would find the reply. Only this one: it names
+ * no file, so it matches nothing else. In place of a print stands what it was the same as, which is how the list knows it,
+ * see `IS_UNHEARD_OF`. The minute is for a look that ended while somebody took it down.
+ */
+const keepRepliesDown = (tx: DatabasePort, takenDownId: string) =>
+  tx.query(
+    `insert into taken_down (circle_id, author_id, by_id, guardian_ids, kind, thing_id, content, paths, prints, is_for_child, stood_under)
+     select lifting.circle_id, lifting.author_id, case when ${isReplyFor('lifting.by_id')} then lifting.by_id end,
+            array(select unnest(lifting.guardian_ids) union ${parentsOf(childrenOf('one.reply'))}),
+            'post', post.id, said.content, '{}', array[lifting.thing_id::text], lifting.is_for_child,
+            coalesce(post.under_post, post.under_memory, post.under_letter)
+       from taken_down lifting
+       join post on post.reply_in = lifting.circle_id and post.author_id = lifting.author_id and post.id <> lifting.thing_id
+       join safety_check said on said.post_id = post.id
+       cross join lateral (select post.id as reply) one
+      where lifting.id = $1 and lifting.lifted_at is null and cardinality(lifting.paths) > 0 and ${isSameAs('lifting', 'post', 'post.id')}
+        and (said.opened_at <= lifting.taken_at - interval '1 minute' and post.reply_opens_at <= lifting.taken_at) is not true
+        and not exists (select 1 from taken_down its
+          where its.circle_id = lifting.circle_id and its.kind = 'post' and its.thing_id = post.id
+            and (its.lifted_at is null or its.lifted_at > lifting.taken_at))
+      order by post.created_at, post.id`,
+    [takenDownId],
+  )

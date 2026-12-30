@@ -70,6 +70,9 @@ export const hasRepliedIn = (circle: string, viewer: Viewer) =>
 export const isReplyThere = (viewer: Viewer) =>
   `(post.reply_in is not null and ${IS_REPLY_OPEN()} and not ${isAboutAHiddenChild(viewer)} and ${isUnderSomethingSeen(viewer)})`
 
+/** Whether they would find it, whether or not it has opened, or somebody took it out. */
+export const isReplyFor = (viewer: Viewer) => `(not ${isAboutAHiddenChild(viewer)} and ${isUnderSomethingSeen(viewer)})`
+
 /** Either of the two, as SQL over `post`: whatever hangs on a row of `post`, such as its files or a report of it. */
 export const placesOfPost = (post: string) => `select circle_id from post_circle where post_id = ${post}
   union all select replied.reply_in from post replied where replied.id = ${post} and replied.reply_in is not null`

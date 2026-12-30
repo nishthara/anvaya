@@ -161,7 +161,7 @@ it('stands last when its look took longer than that of another one, so nobody mi
   expect(await readsUnder(arjun, circle, to)).toEqual([null, 'Said second', 'Said first'])
 })
 
-it('with a recording is out wherever that stands in the circle, and all of it is there again once one is let back', async () => {
+it('with a recording is out wherever that stands in the circle, and comes back one by one', async () => {
   const { world, arjun, meera, circle } = family
   const { said, to } = await answered('post')
   const [sea, school] = [
@@ -187,10 +187,14 @@ it('with a recording is out wherever that stands in the circle, and all of it is
   expect(await there()).toEqual([[], [], []])
   const own = must(await seeReplies(meera.call, circle, under('post', school))).items
   expect(own.map(({ takenDown }) => takenDown?.length)).toEqual([1])
-  const [down] = must(await seeTakenDown(arjun.call)).items
-  expect(down).toMatchObject({ kind: 'post', isReply: true })
-  must(await letItBack(arjun.call, down?.id ?? ''))
-  expect(await there()).toEqual([[null], ['Listen'], ['Listen']])
+  const list = async () => must(await seeTakenDown(arjun.call)).items
+  expect(await list()).toMatchObject([{ kind: 'post', isReply: true }])
+  for (const left of [2, 1, 0]) {
+    must(await letItBack(arjun.call, (await list())[0]?.id ?? ''))
+    const now = await there()
+    expect([now[0], now.flat().filter((text) => text === 'Listen').length]).toEqual([[null], 2 - left])
+    expect(await list()).toHaveLength(left)
+  }
 })
 
 it('stays a reply in the list of whoever took it out, also once it is deleted', async () => {

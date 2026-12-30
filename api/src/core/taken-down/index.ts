@@ -24,6 +24,15 @@ export interface TakenDownNeeds {
   wake: () => void
 }
 
+/**
+ * As SQL over `down`: a reply that others couldn't have found yet, or one that waited for a yes of its own and that its
+ * writer has deleted since.
+ */
+const IS_UNHEARD_OF = `case when exists (select 1 from post where id = down.thing_id)
+  then exists (select 1 from post left join safety_check said on said.post_id = post.id and said.opened_at <= now()
+                where post.id = down.thing_id and post.reply_in is not null and (post.reply_opens_at > now() or said.id is null))
+  else cardinality(down.paths) = 0 and cardinality(down.prints) > 0 end`
+
 /** So that nobody clears a circle. */
 const TAKEN_A_DAY = 5
 /** As many as somebody can dispute. */
@@ -61,7 +70,7 @@ export function createTakenDown({ db, linkSecret, trash, counting, noteWaiting, 
            from taken_down down join person on person.id = down.author_id
            join circle_member mine on mine.circle_id = down.circle_id and mine.person_id = $1 and mine.removed_at is null
           where down.by_id = $1 and (down.is_for_child or mine.role = 'core')
-            and down.lifted_by is distinct from 'whoever_did' order by down.taken_at desc, down.id`,
+            and down.lifted_by is distinct from 'whoever_did' and not (${IS_UNHEARD_OF}) order by down.taken_at desc, down.id`,
         [by],
       ),
 
