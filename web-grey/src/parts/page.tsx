@@ -112,8 +112,14 @@ function OtherWaysIn() {
   )
 }
 
+interface NotNowProps {
+  show: 'loading' | 'gone' | PageTrouble
+  again: () => void
+  /** What went well before it, above all else. */
+  did?: ReactNode
+}
 /** While something loads, or when it can't be shown. Whoever is signed out signs in here, and stays where they were going. */
-export function NotNow({ show, again }: { show: 'loading' | 'gone' | PageTrouble; again: () => void }) {
+export function NotNow({ show, again, did }: NotNowProps) {
   const copy = useWords()
   if (show === 'loading') {
     return (
@@ -134,6 +140,7 @@ export function NotNow({ show, again }: { show: 'loading' | 'gone' | PageTrouble
   const { title, text } = copy.trouble[show]
   return (
     <Page title={title} {...(show === 'not_found' && { back: '/' })}>
+      {did}
       <p className="soft">{text}</p>
       {show !== 'not_found' && (
         <button className="big end" onClick={again}>

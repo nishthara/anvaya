@@ -79,6 +79,52 @@ it.each([
   expect(flow.now()).toMatchObject({ show: 'cases', did })
 })
 
+it.each([
+  ['offline', 'offline'],
+  ['internal_error', 'failed'],
+] as const)('says that an answer was saved, also when the list can’t be loaded after it: %s', async (error, show) => {
+  const { flow, answers } = await open({ decideCase: DONE })
+  await flow.choose(C1)
+  answers.seeDoubts = no(error)
+  await flow.decide('closed')
+  expect(flow.now()).toEqual({ show, did: 'closed' })
+  await flow.open()
+  expect(flow.now()).toEqual({ show, did: 'closed' })
+  answers.seeDoubts = page([])
+  await flow.open()
+  expect(flow.now()).toMatchObject({ show: 'cases', did: 'closed' })
+  await flow.open()
+  expect(flow.now()).toMatchObject({ show: 'cases', did: null })
+})
+
+it('says it once they are in again, when their time ended just after an answer, and never to whoever opens the page later', async () => {
+  const door = { startAdmin: no('invalid_request'), seeWaysIn: yes({ hasPassword: true }) }
+  for (const [isPutAway, did] of [
+    [false, 'closed'],
+    [true, null],
+  ] as const) {
+    const { flow, answers } = await open({ decideCase: DONE, ...door })
+    await flow.choose(C1)
+    answers.seeCases = no('not_found')
+    await flow.decide('closed')
+    expect(flow.now()).toMatchObject({ show: 'door', isOver: true })
+    if (isPutAway) flow.close()
+    answers.seeCases = page([ONE])
+    await flow.open()
+    expect(flow.now()).toMatchObject({ show: 'cases', did })
+  }
+})
+
+it('says it also after they asked for the list twice at the same moment', async () => {
+  const { flow, answers } = await open({ decideCase: DONE })
+  await flow.choose(C1)
+  answers.seeCases = no('offline')
+  await flow.decide('closed')
+  answers.seeCases = page([ONE])
+  await Promise.all([flow.open(), flow.open()])
+  expect(flow.now()).toMatchObject({ show: 'cases', did: 'closed' })
+})
+
 it('sends the reason with a decision', async () => {
   const { flow, input } = await open({ decideCase: DONE })
   await flow.choose(C1)

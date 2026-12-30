@@ -8,7 +8,7 @@ Powered by [Sarvam AI](https://www.sarvam.ai), from the first word to the last p
 
 ## See it happen
 
-**Dad gets a link.** No account, no password, nothing to type. We removed everything except Dad.
+**Dad gets a link.** For his first story: no account, no password, nothing to type. We removed everything except Dad.
 
 <p align="center"><img src="docs/images/loop-talks.webp" alt="Dad opens the question in Tamil on his phone. He presses one big button, talks, and then says yes to AI writing it down." width="720"></p>
 
@@ -72,16 +72,16 @@ Open a drawer. On the right is whoever does the work: a Sarvam model, or just us
 <summary><b>💬 Ask</b>: one question, one link, one big button</summary>
 <br>
 
-| What you get                                                                                               | Who does it                  |
-| ---------------------------------------------------------------------------------------------------------- | ---------------------------- |
-| Ask aloud or in writing. Aloud, they hear your own voice, and can tell that you haven't slept              | Ours                         |
-| Send the link in any chat. No account, no app. It opens that one question, works once, and you can stop it | Ours                         |
-| They hear the question in their own language, with the original beside it                                  | Sarvam-105B, Bulbul v4 Flash |
-| One big button to answer. Listen first, and tell it again if the first take was too modest                 | Ours                         |
-| The connection drops? The story waits on their phone and goes by itself later                              | Ours                         |
-| They decide about AI. With a no, you still hear every word. It just isn't written down for you             | Ours                         |
-| Uncle doesn't answer? Pass the same question to Aunty. That'll teach him                                   | Ours                         |
-| An idea for the next question, from what they just told you                                                | Sarvam-105B                  |
+| What you get                                                                                                                  | Who does it                  |
+| ----------------------------------------------------------------------------------------------------------------------------- | ---------------------------- |
+| Ask aloud or in writing. Aloud, they hear your own voice, and can tell that you haven't slept                                 | Ours                         |
+| Send the link in any chat. For a first story: no account, no app. It opens that one question, works once, and you can stop it | Ours                         |
+| They hear the question in their own language, with the original beside it                                                     | Sarvam-105B, Bulbul v4 Flash |
+| One big button to answer. Listen first, and tell it again if the first take was too modest                                    | Ours                         |
+| The connection drops? The story waits on their phone and goes by itself later                                                 | Ours                         |
+| They decide about AI. With a no, you still hear every word. It just isn't written down for you                                | Ours                         |
+| Uncle doesn't answer? Pass the same question to Aunty. That'll teach him                                                      | Ours                         |
+| An idea for the next question, from what they just told you                                                                   | Sarvam-105B                  |
 
 </details>
 
@@ -206,7 +206,7 @@ Every relative has a job. So does every model.
 | **Clef**             | Looks at pictures and films before others see them.<br>_The only one who looks at every single holiday photo._                                                                                    |
 | **Dictate**          | Turns a spoken letter into a neat one.<br>_It leaves out the "um". The recording can go along, for people who love the "um"._                                                                     |
 | **Sarvam Translate** | Puts a letter into the reader's language.<br>_The original always stays above it._                                                                                                                |
-| **Transliteration**  | Spells a word from a story in your own letters. Built, not on a page yet.<br>_Between two Indian scripts, we once turned Grandma into a beard. She's fine now._                                   |
+| **Transliteration**  | Tap a word AI picked in a story, and read how it sounds: Tamil in English letters, English in Tamil.<br>_Between two Indian scripts, we once turned Grandma into a beard. She's fine now._        |
 | **Document AI**      | Reads handwritten letters and recipe cards.<br>_Built, and switched off on the live site. Grandpa's handwriting is still winning._                                                                |
 
 ## How a story travels
