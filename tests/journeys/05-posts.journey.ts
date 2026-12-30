@@ -1,6 +1,7 @@
 import { expect } from 'vitest'
 import { posts, sends, shares, theRamans, theWaitGoesBy } from './support/doings'
 import { journey } from './support/journey'
+import type { Person } from './support/person'
 
 journey(
   'Meera writes something for herself, shares it, corrects it and takes it back',
@@ -109,18 +110,24 @@ journey('The family answers under a post, aloud and in words', { rules: ['31.1',
   say('Meera shares something with the family. Ravi says something about it, and Arjun writes a few words.')
   const post = await posts(meera, 'The mango tree', [circle])
   const to = { kind: 'post', id: post.id } as const
+  await onlyTheseSee(to, [arjun, meera, ravi])
   const recordingId = await sends(place, ravi, 'voice')
   const inThere = { circleId: circle.id, to }
   const spoken = await ravi.does('sendReply', { ...inThere, text: null, recordingId })
-  await arjun.does('sendReply', { ...inThere, text: 'I fell out of it', recordingId: null })
   const under = { circleId: circle.id, ...to }
-  for (const somebody of [arjun, meera, ravi]) {
-    const { items } = await somebody.does('seeReplies', under)
-    expect(items.map(({ text, media }) => [text, media.length])).toEqual([
+  const finds = (somebody: Person, replies: [string | null, number][]) =>
+    place.eventually(async () => {
+      const { items } = await somebody.does('seeReplies', under)
+      expect(items.map(({ text, media }) => [text, media.length])).toEqual(replies)
+    })
+  // Each is looked at first, and stands where it arrived.
+  await finds(arjun, [[null, 1]])
+  await arjun.does('sendReply', { ...inThere, text: 'I fell out of it', recordingId: null })
+  for (const somebody of [arjun, meera, ravi])
+    await finds(somebody, [
       [null, 1],
       ['I fell out of it', 0],
     ])
-  }
   await onlyTheseSee({ kind: 'file', id: recordingId }, [arjun, meera, ravi])
 
   say('Nobody outside the family finds any of it, or can say something there.')
