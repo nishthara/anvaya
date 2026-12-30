@@ -21,6 +21,8 @@ export interface WhoIsHere extends Flow<number> {
   who: () => string | null
   /** The same as `look`, for whoever can't go on without the answer. */
   ask: () => Promise<Result<unknown>>
+  /** They signed out in another tab, so every page of theirs begins anew. */
+  leaves: () => void
 }
 
 /** After these, somebody else may be here. */
@@ -89,5 +91,10 @@ export function createWhoIsHere(overheard: Pick<Overheard, 'watch' | 'moment'>):
     },
     who: () => who,
     ask: askNow,
+    leaves() {
+      who = null
+      since = overheard.moment()
+      turn.set(turn.now() + 1)
+    },
   }
 }

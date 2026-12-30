@@ -1,6 +1,7 @@
 import type { City, Language, PersonId, Profile } from '@anvaya/shared'
 import { NewName } from '@anvaya/shared'
 import type { Call, Result } from '../api/client'
+import { atMost } from './at-most'
 import { hold, madeOf } from './held'
 import type { Flow } from './held'
 import { createPage, troubleWith } from './page'
@@ -74,7 +75,7 @@ export function createProfile(
       const [me, consents] = all.data
       const answered = consents.items.find(({ kind }) => kind === 'ai_processing')
       const about = { aiAllowed: answered?.granted ?? null, aiAnsweredAt: answered?.changedAt ?? null }
-      return { ok: true, data: { me, ...about, hasUnsent: await waitsHere(me.id) } }
+      return { ok: true, data: { me, ...about, hasUnsent: await atMost(waitsHere(me.id), false) } }
     },
     ({ me }) => (me.check && ['checking', 'waiting'].includes(me.check.status) ? LOOK_EVERY_MS : undefined),
   )

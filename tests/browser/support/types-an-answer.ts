@@ -198,6 +198,15 @@ export async function typesAnAnswer(play: Played): Promise<void> {
   expect(await paati.says('me.unsent')).toBe("If you sign out, the answer you haven't sent is deleted.")
   await told('Kamala', 'is about to sign out')
   await fitsLargeLetters(paati)
+  // The same page is open in another tab, with what she typed. It goes there too, and nothing comes back from there.
+  const inOther = (code: string) => paati.tab.run(`((other) => ${code})(window.otherTab.document)`)
+  const typedThere = `other.querySelector('[data-step="answer.words"] textarea, textarea[data-step="answer.words"]')`
+  await paati.tab.run(`void (window.otherTab = window.open('/threads/${songs}/tell'))`)
+  await expect.poll(() => inOther(`Boolean(other.querySelector('[data-step="answer.write"]'))`)).toBe(true)
+  await inOther(`other.querySelector('[data-step="answer.write"]').click()`)
+  await expect.poll(() => inOther(`${typedThere}?.value`)).toBe('Everything')
   await paati.taps('me.sign-out')
+  await expect.poll(() => waiting(paati)).toEqual([SOMEBODY_ELSES])
+  await expect.poll(() => inOther(`${typedThere} === null`)).toBe(true)
   await expect.poll(() => waiting(paati)).toEqual([SOMEBODY_ELSES])
 }
