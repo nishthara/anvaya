@@ -1,4 +1,4 @@
-import type { CircleId, LetterId, MemoryId, PostId, ThreadId } from '@anvaya/shared'
+import type { CircleId, LetterId, MemoryId, PostId, ThreadId, TurnId } from '@anvaya/shared'
 import type { SentOnce } from '../access/sent-once'
 import type { Circles } from '../core/circles'
 import type { Letters } from '../core/letters'
@@ -68,5 +68,14 @@ export function createSendingHandlers({ circles, letters, memories, posts, sentO
           }),
         ),
       ),
+    reply: async (input, { caller: { personId: by }, wasThere }) => {
+      const sent = await sentOnce.send({ by, action: 'reply', input }, wasThere, {
+        make: (sending) => stories.reply(by, input, sending),
+        seeAgain: (turnId: TurnId) => stories.saidBefore(by, input.threadId, turnId),
+      })
+      const { turn, isNew } = orRefused(orInvalid(sent))
+      if (!isNew) wasThere()
+      return turn
+    },
   } satisfies Handlers
 }

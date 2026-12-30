@@ -7975,6 +7975,9 @@
                   "draftId": {
                     "$ref": "#/components/schemas/LetterDraftId"
                   },
+                  "textFrom": {
+                    "$ref": "#/components/schemas/TextFrom"
+                  },
                   "forChildId": {
                     "$ref": "#/components/schemas/ChildId"
                   },
@@ -16171,6 +16174,12 @@
                   },
                   "onlyAsReply": {
                     "type": "boolean"
+                  },
+                  "onlyAsStory": {
+                    "type": "boolean"
+                  },
+                  "sendId": {
+                    "$ref": "#/components/schemas/SendId"
                   }
                 },
                 "required": [
@@ -16830,6 +16839,9 @@
                   },
                   "draftId": {
                     "$ref": "#/components/schemas/LetterDraftId"
+                  },
+                  "textFrom": {
+                    "$ref": "#/components/schemas/TextFrom"
                   },
                   "forChildId": {
                     "$ref": "#/components/schemas/ChildId"
