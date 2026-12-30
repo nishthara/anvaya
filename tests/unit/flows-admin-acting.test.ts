@@ -2,6 +2,7 @@ import type { AdminCaseId, SafetyThing } from '@anvaya/shared'
 import { afterEach, beforeEach, expect, it, vi } from 'vitest'
 import { closableFor } from '../../web/src/flows'
 import { createAdmin } from '../../web/src/flows/admin'
+import type { AdminFlow } from '../../web/src/flows/admin-state'
 import { no, NO_PASSKEYS, scripted, yes } from '../support/flows'
 
 const C1 = 'c1' as AdminCaseId
@@ -146,6 +147,37 @@ it('opens again, and says what is wrong when it can’t', async () => {
   answers.shutDown = no('not_yours_to_decide')
   await flow.shut('account', 'now')
   expect(flow.now()).toMatchObject({ show: 'case', trouble: 'not_yours' })
+})
+
+it.each(['offline', 'internal_error', 'not_found'] as const)(
+  'says what was done, also when its case can’t be loaded after it: %s',
+  async (error) => {
+    const changes = [
+      ['shut', (flow: AdminFlow) => flow.shut('account', 'now')],
+      ['asked_for_good', (flow: AdminFlow) => flow.shut('circle', 'good')],
+      ['opened_again', (flow: AdminFlow) => flow.openAgain('account')],
+      ['took_order', (flow: AdminFlow) => flow.takeOrder(ORDER)],
+    ] as const
+    for (const [did, change] of changes) {
+      const { flow, answers } = await open({ shutDown: DONE, openAgain: DONE, takeOrder: yes(ONE) })
+      if (did === 'took_order') flow.beginOrder()
+      else await flow.choose(C1)
+      answers.seeCase = no(error)
+      await change(flow)
+      expect(flow.now()).toMatchObject({ show: 'cases', did, trouble: null })
+      // Whoever only looks still hears what is wrong.
+      await flow.choose(C1)
+      expect(flow.now()).toMatchObject({ show: 'cases', did: null, trouble: expect.any(String) as string })
+    }
+  },
+)
+
+it('says what was done when neither its case nor the list comes', async () => {
+  const { flow, answers } = await open({ shutDown: DONE })
+  await flow.choose(C1)
+  Object.assign(answers, { seeCase: no('offline'), seeCases: no('offline') })
+  await flow.shut('account', 'now')
+  expect(flow.now()).toEqual({ show: 'offline', did: 'shut' })
 })
 
 it('takes an order, and leads to its case', async () => {
