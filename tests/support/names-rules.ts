@@ -159,18 +159,21 @@ export class NameRules {
     this.besideYes = this.cases.filter((one) => one.id !== id && isOther(one))
     for (const one of this.besideYes) {
       const of = one.part === 'name' ? name : one.part === null ? (this.city ?? '') : beside
-      if ((this.isClosed() && !this.isAlone(one, [name, beside])) || this.isOfHeld(one, of)) this.kept.set(one.id, of)
+      if ((this.isClosed() && !this.isAlone(one, { name, beside })) || this.isOfHeld(one, of)) this.kept.set(one.id, of)
     }
   }
-  /** What one person says of a child closes nothing. */
-  private readonly isAlone = ({ why }: Case, of: string[]) => why === 'child' && NameRules.people(this.saidOf(of)) < 2
+  /** What one person says of a child closes nothing. Of a picture that has gone, only what was said of that one counts. */
+  private readonly isAlone = ({ id, part, why }: Case, { name, beside }: Read) => {
+    const of = part === 'name' ? beside : this.pictureOf.get(id)
+    return why === 'child' && NameRules.people(this.saidOf(of === beside ? [name, beside] : [of])) < 2
+  }
   /** While others see an older picture, a case about that says nothing of the one that the look held. */
   private readonly isOfHeld = ({ id, part }: Case, of: string) =>
     this.held.has(of) && (!part?.startsWith('picture') || this.pictureOf.get(id) === of)
   private isNotAllOpen(): string | null {
     if (!this.allOpened || !this.now) return null
-    const { name, beside } = this.allOpened
-    const isOpen = this.now.name === name && (this.now.picture ?? '') === beside && this.now.isPictureOpen
+    const { name, picture, isPictureOpen } = this.now
+    const isOpen = name === this.allOpened.name && (picture ?? '') === this.allOpened.beside && isPictureOpen
     return isOpen ? null : 'a yes opens all, the admin read, and it did not'
   }
   private isOpenedByOther(): string | null {
@@ -219,8 +222,7 @@ export class NameRules {
   }
   private isReadAllTheSame(): string | null {
     if (!this.now) throw new Error('Nobody has read this one')
-    const { name, city } = this.now
-    const picture = this.now.picture ?? ''
+    const { name, city, picture } = { ...this.now, picture: this.now.picture ?? '' }
     if (this.closedNames.get(name)?.size) return `others read ${name}, which an admin has closed`
     if (this.closedPictures.has(picture)) return 'others see a picture that an admin has closed'
     if (this.held.has(picture)) return 'others see a picture that the look held'
@@ -288,13 +290,11 @@ export class NameRules {
     if (!was || !now || was.name === '?' || this.reports.at(-1)?.at !== this.step) return null
     const said = this.saidOf([was.name, was.picture, this.name, this.picture])
     if (NameRules.people(said.filter(this.isAnew)) > 1) return null
-    const isSame = was.name === now.name && was.picture === now.picture
-    return isSame && was.isPictureOpen === now.isPictureOpen ? null : 'one person alone took it from the others'
+    const isSame = was.name === now.name && was.picture === now.picture && was.isPictureOpen === now.isPictureOpen
+    return isSame ? null : 'one person alone took it from the others'
   }
   private isWithoutItsPicture(): string | null {
-    const { now } = this
-    return now && !this.isClosed() && !now.isPictureOpen
-      ? 'others read the name, and the picture beside it is closed'
-      : null
+    const isWithout = this.now !== null && !this.isClosed() && !this.now.isPictureOpen
+    return isWithout ? 'others read the name, and the picture beside it is closed' : null
   }
 }

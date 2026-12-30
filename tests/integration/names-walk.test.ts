@@ -59,6 +59,7 @@ const WITH_ONE: Step[][] = [
   ['lata child_sexual', 'lata goes', 'suresh other', 'yes to the first', 'suresh threats'],
   ['suresh other', 'kavya child_sexual', 'another picture', 'yes to the first', 'kavya child_sexual'],
   ['suresh threats', 'suresh child_sexual', 'no to the last', 'asks', 'yes to the last', 'another name'],
+  ['suresh child_sexual', 'suresh other', 'without a picture', 'kavya child_sexual', 'no to the first'],
   ['suresh child_sexual', 'another name', 'another picture', 'suresh child_sexual', 'yes to the first', 'another name'],
   ['suresh child_sexual', 'another name', 'another picture', 'suresh child_sexual', 'no to the first', 'another name'],
 ]
