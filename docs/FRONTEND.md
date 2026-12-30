@@ -503,7 +503,7 @@ The pages of the two admins, at `/admin`. Nothing in the app leads there:
 | `admin.evidence`                    | What was shared                                                                                                                                         |
 | `admin.open`, `admin.closed`        | Letting it be seen, only after a look, and keeping it closed. While `isStillOpen`: leaving it open, or closing it for everybody, both only after a look |
 | `admin.whose`, `admin.because`      | Asking whose it is, and each reason. Only for a child or an order                                                                                       |
-| `admin.done`, `admin.back`          | Seen once it was decided, and back to all that waits                                                                                                    |
+| `admin.done`, `admin.back`          | Seen once it was decided, also when the list can't be loaded after it, and back to all that waits                                                       |
 | `admin.leave`                       | Stopping                                                                                                                                                |
 
 Talking to Anvaya, at `/talk`. In web-grey it leads to the ordinary pages, and sends nothing itself:
