@@ -31,6 +31,9 @@ export type WhoseDoubt = Output<'askWhoseDoubt'>['people']
 export type Because = NonNullable<AdminRecord['because']>
 export type Closable = AdminClosure['of']
 
+export type Decided =
+  'open' | 'needs_both' | 'saved' | 'closed' | 'stays_open' | 'closed_for_all' | 'child_shown' | 'child_hidden'
+
 export type AdminState =
   /**
    * For everybody who isn't an admin, signed in or not, and until we know, also when nothing can be reached. Show exactly
@@ -38,7 +41,9 @@ export type AdminState =
    */
   | { show: 'nothing_here' }
   /** Only for whoever got to the door before. */
-  | { show: 'loading' | 'offline' | 'failed' }
+  | { show: 'loading' }
+  /** With `did`, what they decided just now was saved, and only the list didn't come. Say so. */
+  | { show: 'offline' | 'failed'; did?: Decided }
   /** They prove once more who they are. `isOver` when their 15 minutes have ended. */
   | {
       show: 'door'
@@ -59,16 +64,7 @@ export type AdminState =
       hasMore: boolean
       isWorking: boolean
       /** What they decided just now. */
-      did:
-        | 'open'
-        | 'needs_both'
-        | 'saved'
-        | 'closed'
-        | 'stays_open'
-        | 'closed_for_all'
-        | 'child_shown'
-        | 'child_hidden'
-        | null
+      did: Decided | null
       trouble: AdminTrouble | null
     }
   | {
