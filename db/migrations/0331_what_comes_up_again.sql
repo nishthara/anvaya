@@ -717,7 +717,7 @@ begin
                      or circle.id in (select shared.circle_id from shared where shared.id = page.id))
             ) as circles,
             page.kind in ('post', 'memory') and not exists (select 1 from shared where shared.id = page.id) as private,
-            case page.kind
+            (case page.kind
   when 'post' then exists (select 1 from post where post.id = page.id and (post.author_id <> $1
   and exists (
   select 1 from post_circle at join circle_member mine on mine.circle_id = at.circle_id
@@ -731,76 +731,12 @@ begin
    where down.circle_id = at.circle_id and down.lifted_at is null and down.author_id = brought.author_id
      and is_same_as(down, 'post', at.post_id::uuid))) and at.shared_at > mine.came_at)
   and not exists (select 1 from seen where seen.person_id = $1 and seen.post_id = post.id)))
-    or exists (select 1 from post where post.under_post = page.id and (post.author_id <> $1 and (post.reply_in = any(array(select circle_id from circle_member where person_id = $1 and removed_at is null))
-  and ($2::uuid is null or post.reply_in = $2::uuid) and (post.reply_opens_at <= now() and not (
-  select exists (
-  select 1 from taken_down down join post brought on brought.id = replied.post_id
-   where down.circle_id = replied.circle_id and down.lifted_at is null and down.author_id = brought.author_id
-     and is_same_as(down, 'post', replied.post_id::uuid)) from (select post.id as post_id, post.reply_in as circle_id) replied)) and (post.reply_in is not null
-  and (post.author_id = $1 or ((post.reply_opens_at <= now() and not (
-  select exists (
-  select 1 from taken_down down join post brought on brought.id = replied.post_id
-   where down.circle_id = replied.circle_id and down.lifted_at is null and down.author_id = brought.author_id
-     and is_same_as(down, 'post', replied.post_id::uuid)) from (select post.id as post_id, post.reply_in as circle_id) replied)) and not (cardinality(post.was_for) > 0 and (
-  exists (
-  select 1 from child about where mark_of(about.id) = any(post.was_for) and not (exists (
-  select 1 from guardian mine where mine.child_id = about.id and mine.person_id = $1 and mine.agreed_at is not null) or exists (
-  select 1 from child_circle home join circle_member mine on mine.circle_id = home.circle_id
-   where home.child_id = about.id and mine.person_id = $1 and mine.removed_at is null
-     and (
-  exists (select 1 from guardian allowed where allowed.child_id = about.id and allowed.agreed_at is not null)
-  and not exists (
-    select 1 from guardian missing
-     where missing.child_id = about.id and missing.agreed_at is not null and not exists (
-       select 1 from child_circle yes
-        where yes.child_id = missing.child_id and yes.person_id = missing.person_id and yes.circle_id = home.circle_id
-          and yes.has_answered))) and not (is_unanswered(about.id::uuid, home.circle_id::uuid) or (is_new_to(about.id::uuid, home.circle_id::uuid, $1::uuid) or is_unconfirmed(about.id::uuid, home.circle_id::uuid, $1::uuid)))))) or exists (
-  select 1 from kept_from join circle_member kept on kept.coming_id = kept_from.coming_id
-   where kept_from.post_id = post.id and kept.circle_id = post.reply_in and kept.person_id = $1)
-  or (exists (
-  select 1 from unnest(post.was_for) went (mark) where not exists (select 1 from child where mark_of(child.id) = went.mark)) and not exists (
-    select 1 from circle_member came where came.circle_id = post.reply_in and came.person_id = $1
-       and came.came_at <= post.created_at)))))) and (exists (select 1 from post above where above.id = post.under_post
-      and exists (
-  select 1 from post_circle at join circle_member reader on reader.circle_id = at.circle_id
-   where at.post_id = above.id and at.circle_id = post.reply_in and reader.person_id = $1 and reader.removed_at is null
-     and (at.shared_at <= now() and not (exists (
-  select 1 from post made where made.id = at.post_id and (is_unanswered(made.child_id::uuid, at.circle_id::uuid) or (is_new_to(made.child_id::uuid, at.circle_id::uuid, $1::uuid) or is_unconfirmed(made.child_id::uuid, at.circle_id::uuid, $1::uuid))))
-  or exists (
-  select 1 from kept_from join circle_member kept on kept.coming_id = kept_from.coming_id
-   where kept_from.post_id = at.post_id and kept.circle_id = at.circle_id and kept.person_id = $1)) and not exists (
-  select 1 from taken_down down join post brought on brought.id = at.post_id
-   where down.circle_id = at.circle_id and down.lifted_at is null and down.author_id = brought.author_id
-     and is_same_as(down, 'post', at.post_id::uuid))) and exists (select 1 from safety_check looked where looked.post_id = above.id and looked.status = 'fine')
-     and (above.author_id = $1 or (exists (select 1 from safety_check looked where looked.post_id = above.id and looked.status = 'fine') and not (
-  exists (select 1 from report join safety_check reported on reported.id = report.check_id
-           where reported.post_id = above.id and report.by_id = $1)
-  or exists (select 1 from block where block.by_id = $1 and block.person_id = above.author_id)))))) or exists (select 1 from memory above where above.id = post.under_memory
-      and exists (
-  select 1 from memory_circle at join circle_member reader on reader.circle_id = at.circle_id
-   where at.memory_id = above.id and at.circle_id = post.reply_in and reader.person_id = $1 and reader.removed_at is null
-     and (at.shared_at <= now() and not exists (
-  select 1 from taken_down down join memory brought on brought.id = at.memory_id
-   where down.circle_id = at.circle_id and down.lifted_at is null and down.author_id = brought.owner_id
-     and is_same_as(down, 'memory', at.memory_id::uuid))) and exists (select 1 from safety_check looked where looked.memory_id = above.id and looked.status = 'fine')
-     and (above.owner_id = $1 or (exists (select 1 from safety_check looked where looked.memory_id = above.id and looked.status = 'fine') and not (
-  exists (select 1 from report join safety_check reported on reported.id = report.check_id
-           where reported.memory_id = above.id and report.by_id = $1)
-  or exists (select 1 from block where block.by_id = $1 and block.person_id = above.owner_id)))))))
-  and (post.author_id = $1 or (exists (select 1 from safety_check looked where looked.post_id = post.id and looked.status = 'fine') and not (
-  exists (select 1 from report join safety_check reported on reported.id = report.check_id
-           where reported.post_id = post.id and report.by_id = $1)
-  or exists (select 1 from block where block.by_id = $1 and block.person_id = post.author_id))))))
-  and exists (select 1 from circle_member mine where mine.circle_id = post.reply_in and mine.person_id = $1
-                 and mine.removed_at is null and post.reply_opens_at > mine.came_at)
-  and not exists (select 1 from seen where seen.person_id = $1 and seen.post_id = post.id)))
   when 'letter' then exists (select 1 from letter where letter.id = page.id and (letter.from_id <> $1
   and (not letter.to_everyone or exists (
   select 1 from letter_delivery came join circle_member mine
       on mine.circle_id = letter.circle_id and mine.person_id = came.person_id
    where came.letter_id = letter.id and came.person_id = $1 and came.lands_at > mine.came_at))
   and not exists (select 1 from seen where seen.person_id = $1 and seen.letter_id = letter.id)))
-    
   when 'memory' then exists (select 1 from memory where memory.id = page.id and (memory.owner_id <> $1
   and exists (
   select 1 from memory_circle at join circle_member mine on mine.circle_id = at.circle_id
@@ -810,7 +746,9 @@ begin
    where down.circle_id = at.circle_id and down.lifted_at is null and down.author_id = brought.owner_id
      and is_same_as(down, 'memory', at.memory_id::uuid))) and at.shared_at > mine.came_at)
   and not exists (select 1 from seen where seen.person_id = $1 and seen.memory_id = memory.id)))
-    or exists (select 1 from post where post.under_memory = page.id and (post.author_id <> $1 and (post.reply_in = any(array(select circle_id from circle_member where person_id = $1 and removed_at is null))
+  else false end or exists (
+  select 1 from (select * from post where under_post = page.id union all select * from post where under_memory = page.id) post
+   where (post.author_id <> $1 and (post.reply_in = any(array(select circle_id from circle_member where person_id = $1 and removed_at is null))
   and ($2::uuid is null or post.reply_in = $2::uuid) and (post.reply_opens_at <= now() and not (
   select exists (
   select 1 from taken_down down join post brought on brought.id = replied.post_id
@@ -872,8 +810,7 @@ begin
   or exists (select 1 from block where block.by_id = $1 and block.person_id = post.author_id))))))
   and exists (select 1 from circle_member mine where mine.circle_id = post.reply_in and mine.person_id = $1
                  and mine.removed_at is null and post.reply_opens_at > mine.came_at)
-  and not exists (select 1 from seen where seen.person_id = $1 and seen.post_id = post.id)))
-  else false end as "isNew",
+  and not exists (select 1 from seen where seen.person_id = $1 and seen.post_id = post.id)))) as "isNew",
             json_build_array(page.first, to_char(arrived_at at time zone 'utc', 'YYYY-MM-DD"T"HH24:MI:SS.US"Z"'), page.id) as place
        from page join person sender on sender.id = page.from_id
       order by page.first desc, page.arrived_at desc, page.id desc) kept;

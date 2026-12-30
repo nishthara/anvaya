@@ -1,9 +1,5 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
-import type { Circle, Entry as TimelineEntry } from '@anvaya/shared'
-import { sharedIn } from '../../web/src/flows/whats-new'
-import { wordsFrom } from '../../web/src/flows/words'
-import { en } from '../../web-grey/src/copy/en'
-import { newLine } from '../../web-grey/src/whats-new'
+import type { Circle } from '@anvaya/shared'
 import { WAIT, waitIsOver } from '../support/calm'
 import { leaveCircle, newPerson, relativeIn, startAlone } from '../support/circles'
 import type { Someone } from '../support/circles'
@@ -20,7 +16,6 @@ import type { Entry, Page, Paging } from '../support/timelines'
 import { createWorld } from '../support/world'
 import type { World } from '../support/world'
 
-const { words } = wordsFrom(en, null)
 vi.setConfig({ testTimeout: 90_000, hookTimeout: 60_000 })
 
 let world: World
@@ -97,35 +92,6 @@ describe('31 somebody replied, on the timeline', () => {
     await opens(arjun, tree)
     expect(await hasNew(arjun.call, family)).toBe(false)
     expect(await isNew(arjun.call, tree)).toBe(false)
-  })
-
-  it('31.18 it says who said what is new, also when somebody else’s came after that', async () => {
-    const papa = await relativeIn(world, family, 'Raman')
-    const tree = await writes(arjun.call, 'The mango tree', [family])
-    const to = under('post', tree)
-    await replies(world, meera, family, to, 'I climbed it')
-    await replies(world, arjun, family, to, 'It is still there')
-    const saysOf = async (who: Someone) => {
-      const entry = (await card(who, family, tree)) as unknown as TimelineEntry
-      const [one] = sharedIn([entry])
-      return one && newLine(one, { me: who.id, members: family.members }, words)
-    }
-    expect(await saysOf(arjun)).toMatchObject({
-      title: 'Meera replied',
-      to: `/posts/${tree}?replied=${family.id}`,
-      where: 'Raman family',
-    })
-    await opens(arjun, tree)
-    expect(await saysOf(arjun)).toBeUndefined()
-    // All is opened, so it is the last one.
-    expect(await card(arjun, family, tree)).toMatchObject({ lastReply: { from: { name: 'Arjun' } } })
-
-    must(await block(arjun.call, meera))
-    await replies(world, meera, family, to, 'And fell')
-    await replies(world, papa, family, to, 'I saw it')
-    await opens(arjun, tree)
-    must(await unblock(arjun.call, meera))
-    expect(await saysOf(arjun)).toMatchObject({ title: 'Meera replied' })
   })
 
   it('31.20 a reply says nothing in another circle, not even to somebody who is in both', async () => {

@@ -2,7 +2,7 @@ import type { CircleId, PersonId, SeenThing } from '@anvaya/shared'
 import { maySeeLetter } from '../../access/seeing-letters'
 import { maySeeMemory } from '../../access/seeing-memories'
 import { isMemoryOpenIn, isPostOpenIn, maySeePost } from '../../access/seeing-posts'
-import { hasRepliedIn, maySeeReply, UNDER } from '../../access/seeing-replies'
+import { hasRepliedIn, KINDS_WITH_REPLIES, maySeeReply, UNDER } from '../../access/seeing-replies'
 import { holdEveryPlaceOf, mustStillBeHere } from '../../access/still-in'
 import type { Param } from '../../access/viewer'
 import type { DatabasePort } from '../../integrations/ports'
@@ -54,16 +54,17 @@ export const isNewReply = (
 
 /**
  * Whether a row with a `kind` and an `id`, under this name, is new, as SQL. Of what was said under it, only in this
- * circle, or in any of theirs for null: a circle and its timeline say the same.
+ * circle, or in any of theirs for null: a circle and its timeline say the same. The long rule stands here once, and each
+ * kind is found by its own index.
  */
-export const isNewEntry = (row: string, viewer: Param, circle: string) => `case ${row}.kind
+export const isNewEntry = (row: string, viewer: Param, circle: string) => `(case ${row}.kind
   ${KINDS.map(
-    (
-      kind,
-    ) => `when '${kind}' then exists (select 1 from ${kind} where ${kind}.id = ${row}.id and ${isNew(kind, viewer)})
-    ${kind === 'letter' ? '' : `or exists (select 1 from post where post.${UNDER[kind]} = ${row}.id and ${isNewReply(circle, viewer)})`}`,
+    (kind) =>
+      `when '${kind}' then exists (select 1 from ${kind} where ${kind}.id = ${row}.id and ${isNew(kind, viewer)})`,
   ).join('\n  ')}
-  else false end`
+  else false end or exists (
+  select 1 from (${KINDS_WITH_REPLIES.map((kind) => `select * from post where ${UNDER[kind]} = ${row}.id`).join(' union all ')}) post
+   where ${isNewReply(circle, viewer)}))`
 
 const newThings = (kind: 'post' | 'memory') => `
     select at.circle_id from ${kind} join ${kind}_circle at on at.${kind}_id = ${kind}.id
