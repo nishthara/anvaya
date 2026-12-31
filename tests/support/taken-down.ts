@@ -20,6 +20,7 @@ export interface TakenDown {
   author: { personId: string; name: string | null }
   takenAt: string
   isAskedFor: boolean
+  mayOpen: boolean
   adminsLetItBack: boolean
 }
 export interface DownHere {
@@ -36,6 +37,8 @@ export interface MaybeDown {
 
 export const takeDown = (call: Call, { id }: Home, what: What) => send<object>(call, 'takeDown', { circleId: id, what })
 export const seeTakenDown = (call: Call) => send<List<TakenDown>>(call, 'seeTakenDown', {})
+export const openTakenDown = (call: Call, takenDownId: string) =>
+  send<{ text: string | null; media: { id: string; kind: string }[] }>(call, 'openTakenDown', { takenDownId })
 export const letItBack = (call: Call, takenDownId: string) => send<object>(call, 'letItBack', { takenDownId })
 export const askForItBack = (call: Call, takenDownId: string) => send<object>(call, 'askForItBack', { takenDownId })
 export const askAdmins = (call: Call, takenDownId: string) =>

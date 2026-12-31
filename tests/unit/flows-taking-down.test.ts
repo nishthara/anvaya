@@ -97,6 +97,45 @@ it('what they took out is read again after their yes', async () => {
   expect(flow.now()).toMatchObject({ data: { things: [{ id: 'down', isOver: true }], trouble: null } })
 })
 
+describe('opening it before they decide', () => {
+  const line = { id: 'down', kind: 'post', isAskedFor: true, mayOpen: true }
+  const seen = { text: 'The garden', media: [] }
+  const opensWith = async (answer: unknown, ...lists: unknown[]) => {
+    const backend = scripted({ openTakenDown: answer, letItBack: done })
+    inTurn(backend.answers, 'seeTakenDown', list(line), ...lists)
+    const flow = createTakenDown(backend.call)
+    await flow.open()
+    await flow.openIt('down' as never)
+    return { ...backend, flow }
+  }
+
+  it('shows it as it was, until it may not be seen any more', async () => {
+    const { flow } = await opensWith(yes(seen), list({ ...line, mayOpen: false }))
+    expect(flow.now()).toMatchObject({ data: { opened: { id: 'down', ...seen }, doing: 'nothing', trouble: null } })
+    await flow.open()
+    expect(flow.now()).toMatchObject({ data: { things: [{ id: 'down', isOver: false }], opened: null } })
+  })
+
+  it('it goes with their yes', async () => {
+    const { flow } = await opensWith(yes(seen), list())
+    await flow.letItBack('down' as never)
+    expect(flow.now()).toMatchObject({ data: { things: [{ id: 'down', isOver: true }], opened: null } })
+  })
+
+  it('when it can’t be opened any more, the list is read again', async () => {
+    const { flow } = await opensWith(no('not_found'), list({ ...line, mayOpen: false }))
+    expect(flow.now()).toMatchObject({ data: { things: [{ mayOpen: false }], opened: null, trouble: 'not_found' } })
+  })
+
+  it('asks for nothing where it may not be opened', async () => {
+    const { call, asked } = scripted({ seeTakenDown: list({ ...line, mayOpen: false }) })
+    const flow = createTakenDown(call)
+    await flow.open()
+    await flow.openIt('down' as never)
+    expect(asked.map(({ name }) => name)).toEqual(['seeTakenDown'])
+  })
+})
+
 describe('asking for it back', () => {
   const line = { id: 'down', circleId: 'family', mayReturn: false, hasAsked: false, admins: 'not_asked' }
 

@@ -1,4 +1,5 @@
 import { mayHear } from './hearing'
+import { filesIn, mayOpenAgain } from './opening-again'
 import { isClosedFile, maySeePictureOf } from './safe'
 import { maySeeLetter } from './seeing-letters'
 import { maySeeMemory } from './seeing-memories'
@@ -10,7 +11,8 @@ import type { Param } from './viewer'
  * Who may open a file, as SQL over `media`. The one definition. Whoever can see the thing it belongs to may: a post, a
  * letter, a memory, or a profile, which everyone in the same circle sees. Its owner may too, but a recording in a story
  * follows the story: whoever took somebody's place owns what they told, before anyone has said that it is them.
- * A picture or film in something that was closed opens for nobody. What was taken out of a circle comes back there through
+ * A picture or film in something that was closed opens for nobody. Whoever took something out may open it once more before
+ * they decide: see opening-again. For everybody else, what was taken out of a circle comes back there through
  * none of these: tests/integration/taken-down-doors.test.ts lists them, and a new one belongs there.
  */
 export function maySeeMedia(viewer: Param, nowParam: Param): string {
@@ -27,6 +29,9 @@ export function maySeeMedia(viewer: Param, nowParam: Param): string {
     or exists (
       select 1 from memory_thing join memory on memory.id = memory_thing.memory_id
        where memory_thing.media_id = media.id and ${maySeeMemory(viewer)})
+    or exists (
+      select 1 from taken_down down
+       where down.by_id = ${viewer} and down.may_be_opened and media.id in (select media_id from ${filesIn('down')} its) and ${mayOpenAgain('down', viewer, nowParam)})
     or exists (
       select 1 from person owner
         join circle_member theirs on theirs.person_id = owner.id and theirs.removed_at is null

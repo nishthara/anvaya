@@ -1,19 +1,28 @@
-import { useState } from 'react'
-import { offWhile, useTakenDown } from '../../../web/src/flows'
+import { useEffect, useState } from 'react'
+import { offWhile, useSounds, useTakenDown } from '../../../web/src/flows'
 import type { TakenDownPage } from '../../../web/src/flows'
 import { useLanguage } from '../copy'
 import { arrived } from '../dates'
+import type { Sounds } from '../parts/files'
+import { Said } from '../parts/inside'
 import { NotNow, Page } from '../parts/page'
 
 type Line = TakenDownPage['things'][number]
 
-/** What they took out, whose it was and when, and never what was in it. */
+/** What they took out, whose it was and when. What was in it only once its author asks for it back. */
 export function TakenOutScreen() {
   const [{ words: copy, langs }] = useLanguage()
   const [state, flow] = useTakenDown()
+  const sounds = useSounds()
   const [tapped, setTapped] = useState<string | null>(null)
+  const isOpen = state.show === 'ready' && state.data.opened !== null
+  const { quiet } = sounds[1]
+  // What they may not see any more can't be heard either.
+  useEffect(() => {
+    if (!isOpen) quiet()
+  }, [isOpen, quiet])
   if (state.show !== 'ready') return <NotNow show={state.show} again={() => void flow.open()} />
-  const { things, doing, isResting, trouble } = state.data
+  const { things, opened, doing, isResting, trouble } = state.data
   const words = copy.takenDown.list
   const allow = ({ id }: Line) => {
     setTapped(id)
@@ -37,6 +46,12 @@ export function TakenOutScreen() {
             allow={() => {
               allow(one)
             }}
+            opened={opened?.id === one.id ? opened : null}
+            open={() => {
+              setTapped(one.id)
+              void flow.openIt(one.id)
+            }}
+            sounds={sounds}
           />
         ))}
       </div>
@@ -51,8 +66,11 @@ interface OutProps {
   /** Below its button, so it moves nothing that they are tapping. */
   trouble: string | null
   allow: () => void
+  opened: TakenDownPage['opened']
+  open: () => void
+  sounds: Sounds
 }
-function Out({ one, isOver, isResting, trouble, allow }: OutProps) {
+function Out({ one, isOver, isResting, trouble, allow, opened, open, sounds }: OutProps) {
   const [{ words: copy, langs, tag }] = useLanguage()
   const [words, lang] = [copy.takenDown.list, langs.takenDown.list]
   const what = one.isReply ? 'reply' : one.kind
@@ -62,6 +80,25 @@ function Out({ one, isOver, isResting, trouble, allow }: OutProps) {
       <h2 lang={lang[what]}>{words[what]({ name })}</h2>
       <p className="small soft">{arrived(one.takenAt, copy.dates, tag)}</p>
       <WhatComes one={one} name={name} />
+      {one.mayOpen && !one.isOver && !opened && (
+        <button
+          className="big quiet"
+          {...offWhile({ isWorking: isOver, isResting })}
+          onClick={open}
+          lang={lang.open}
+          data-step="taken.look"
+        >
+          {words.open}
+        </button>
+      )}
+      {opened && (
+        <>
+          <p role="status" className="where-a-button-was" lang={lang.opened} data-step="taken.opened">
+            {words.opened}
+          </p>
+          <Said thing={opened} sounds={sounds} />
+        </>
+      )}
       <button
         className="big quiet"
         {...offWhile({ isWorking: isOver, isResting })}

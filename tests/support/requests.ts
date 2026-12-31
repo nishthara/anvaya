@@ -73,6 +73,7 @@ export const REQUESTS: Record<string, Asked> = {
   takeBackAsking: is('DELETE /children/:childId/parents/:personId', 204),
   takeDown: is('POST /circles/:circleId/removals', 204),
   seeTakenDown: is('GET /me/removals', 200),
+  openTakenDown: is('GET /me/removals/:takenDownId', 200),
   letItBack: is('DELETE /me/removals/:takenDownId', 204),
   askForItBack: is('PUT /removals/:takenDownId/question', 204),
   askAdminsAboutIt: is('PUT /removals/:takenDownId/admins', 204),

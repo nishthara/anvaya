@@ -72,6 +72,9 @@ export const takenDown = {
       admins: say('Somebody at Anvaya has looked at it. {name} may share it there again.'),
       /** Instead, for a reply. That one stands there again by itself. */
       adminsReply: 'Somebody at Anvaya has looked at it, and it stands there again.',
+      /** Before they decide, once its author has asked. It may be a photo or a voice. */
+      open: 'Open it first',
+      opened: 'This is how it was when you took it out.',
       allow: 'It may come back',
       allowHint: say('{name} can share it there again. Nothing comes back by itself.'),
       allowReply: 'It then stands there again at once.',
@@ -88,6 +91,9 @@ export const takenDown = {
       /** Instead of both, for a reply. That one stands there again by itself. */
       againReply: 'Once they have said yes, it stands here again.',
       mayReturn: say('You can share it in {circle} again.'),
+      /** Beside the button, before they tap it. Without it nobody may open anything. Never say who that is. It may stand beside something
+       * else with the same photo, and what opens is what was taken out. */
+      beforeThem: 'Whoever took it out may then see what they took out once more, and nothing else that you shared.',
       ask: 'Ask them',
       asked: 'They can read that you asked.',
       askAdmins: 'Ask somebody at Anvaya',

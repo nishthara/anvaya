@@ -1,0 +1,36 @@
+import { isAllowedIn } from './children-here'
+import { isOneOf } from './prints'
+import { isSafeFor } from './safe'
+import { isForAHiddenChildIn } from './seeing-posts'
+import { isReplyFor } from './seeing-replies'
+import { MAKER } from './taken-down'
+import type { Now, Viewer } from './viewer'
+
+const isPostFor = (down: string, viewer: Viewer, now: Now) => `exists (select 1 from post
+  where ${down}.kind = 'post' and post.id = ${down}.thing_id
+    and ${isSafeFor({ kind: 'post', id: 'post.id', author: `post.${MAKER.post}` }, viewer)}
+    and case when post.reply_in is not null then ${isReplyFor(viewer, now)}
+      else (cardinality(post.was_for) = 0 or ${isAllowedIn('post.child_id', `${down}.circle_id`)}) and not (
+        select ${isForAHiddenChildIn('there', viewer)} from (select post.id as post_id, ${down}.circle_id as circle_id) there) end)`
+
+const isMemoryFor = (down: string, viewer: Viewer) => `exists (select 1 from memory
+  where ${down}.kind = 'memory' and memory.id = ${down}.thing_id
+    and ${isSafeFor({ kind: 'memory', id: 'memory.id', author: `memory.${MAKER.memory}` }, viewer)})`
+
+/**
+ * Whether somebody may open again what they took out of a circle, as SQL over a row of `taken_down` under this name. The
+ * one definition. Only since its author asked for it back, who read there that they may, and only while it says what it
+ * said then. It opens nothing that they wouldn't find anyway, and they still have to be who may let it back.
+ */
+export const mayOpenAgain = (down: string, viewer: Viewer, now: Now) => `(${down}.by_id = ${viewer}
+  and ${down}.may_be_opened and not ${down}.says_else and ${down}.lifted_at is null
+  and exists (select 1 from circle_member mine where mine.circle_id = ${down}.circle_id and mine.person_id = ${viewer}
+               and mine.removed_at is null and (${down}.is_for_child or mine.role = 'core'))
+  and exists (select 1 from safety_check looked where looked.thing_id = ${down}.thing_id and looked.status = 'fine'
+               and ${isOneOf(`${down}.content`, 'looked.content')})
+  and (${isPostFor(down, viewer, now)} or ${isMemoryFor(down, viewer)}))`
+
+/** The files that are in it itself, as SQL over the same. Nothing else that is in a memory. */
+export const filesIn = (down: string) => `(
+  select media_id, place from post_media where ${down}.kind = 'post' and post_id = ${down}.thing_id
+  union all select media_id, place from memory_thing where ${down}.kind = 'memory' and memory_id = ${down}.thing_id and media_id is not null)`

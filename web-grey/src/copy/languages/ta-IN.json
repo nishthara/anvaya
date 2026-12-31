@@ -7922,6 +7922,14 @@
         "en": "Somebody at Anvaya has looked at it, and it stands there again.",
         "to": null
       },
+      "takenDown.list.open": {
+        "en": "Open it first",
+        "to": null
+      },
+      "takenDown.list.opened": {
+        "en": "This is how it was when you took it out.",
+        "to": null
+      },
       "takenDown.list.allow": {
         "en": "It may come back",
         "to": null
@@ -7956,6 +7964,10 @@
       },
       "takenDown.mine.mayReturn": {
         "en": "You can share it in {circle} again.",
+        "to": null
+      },
+      "takenDown.mine.beforeThem": {
+        "en": "Whoever took it out may then see what they took out once more, and nothing else that you shared.",
         "to": null
       },
       "takenDown.mine.ask": {

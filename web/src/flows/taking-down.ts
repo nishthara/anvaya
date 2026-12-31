@@ -1,4 +1,4 @@
-import type { CanBeTakenDown, CircleId, DownHere, TakenDown, TakenDownId } from '@anvaya/shared'
+import type { CanBeTakenDown, CircleId, DownHere, OpenedAgain, TakenDown, TakenDownId } from '@anvaya/shared'
 import type { Call, Result } from '../api/client'
 import { runs } from './askable'
 import { hold, madeOf } from './held'
@@ -91,10 +91,14 @@ export interface TakenDownPage {
    * page is opened again.
    */
   things: Still<TakenDown>[]
+  /** One at a time, as it was when they took it out. It goes by itself once they may not see it any more. */
+  opened: (OpenedAgain & { id: TakenDownId }) | null
   doing: 'nothing' | 'working'
   trouble: SafetyTrouble | null
 }
 export interface TakenDownFlow extends KeptPage<TakenDownPage> {
+  /** For a line with `mayOpen`, before they decide. */
+  openIt: (id: TakenDownId) => Promise<void>
   /** Its author may share it there again. That shares nothing by itself. */
   letItBack: (id: TakenDownId) => Promise<boolean>
 }
@@ -106,14 +110,32 @@ export function createTakenDown(call: Call): TakenDownFlow {
   const page = createPage(() => call('seeTakenDown', {}))
   // Something new comes in above the others.
   const rests = restsWhenMoved(page, ({ items }) => still(items).map(({ id }) => id))
-  const state = madeOf([rests, page, did], (): PageState<TakenDownPage> => {
+  const opened = hold<TakenDownPage['opened']>(null)
+  const isOpenStill = (id: TakenDownId) => {
     const seen = page.now()
-    return seen.show === 'ready'
-      ? { show: 'ready', data: { things: still(seen.data.items), ...did.now(), isResting: rests.now() } }
-      : seen
+    return seen.show === 'ready' && seen.data.items.some((one) => one.id === id && one.mayOpen)
+  }
+  page.watch(() => {
+    const now = opened.now()
+    if (now && !isOpenStill(now.id)) opened.set(null)
+  })
+  const state = madeOf([rests, page, did, opened], (): PageState<TakenDownPage> => {
+    const seen = page.now()
+    if (seen.show !== 'ready') return seen
+    const things = still(seen.data.items)
+    return { show: 'ready', data: { things, opened: opened.now(), ...did.now(), isResting: rests.now() } }
   })
   return {
     ...{ now: state.now, watch: state.watch, open: page.open, close: page.close, kept: page.kept },
+    async openIt(takenDownId) {
+      if (did.now().doing === 'working' || !isOpenStill(takenDownId)) return
+      did.set({ doing: 'working', trouble: null })
+      const seen = await call('openTakenDown', { takenDownId })
+      // It may have closed while they waited.
+      if (seen.ok && isOpenStill(takenDownId)) opened.set({ id: takenDownId, ...seen.data })
+      if (!seen.ok && seen.error === 'not_found') await page.open()
+      did.set(seen.ok ? NOTHING : { ...NOTHING, trouble: safetyTroubleWith(seen.error) })
+    },
     async letItBack(takenDownId) {
       const seen = state.now()
       const isOver = seen.show === 'ready' && seen.data.things.some((one) => one.id === takenDownId && one.isOver)

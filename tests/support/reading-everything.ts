@@ -9,6 +9,8 @@ import { must } from './people'
 import { askFor } from './readings'
 import { replies, under } from './replies'
 import { answerTo, expectNowhere, isForAdmins, REQUESTS } from './requests'
+import { askForItBack, onlyDown } from './taken-down'
+import { writes } from './timelines'
 import type { World } from './world'
 
 /** One of everything that a family has, by the name its id has in an address. */
@@ -17,12 +19,18 @@ export async function idsIn(world: World, family: Family) {
   await allowAi(arjun)
   // Only in this circle, also when the post is in another one too.
   await replies(world, { call: arjun }, circle, under('post', postId), 'There were mangoes that day.')
+  // Taken out by one, and asked for by the other, so whoever took it out can open it.
+  const out = await writes(meera.call, 'The way to the secret beach', [circle])
+  must(await arjun('takeOutPost', { circleId: circle.id, postId: out }))
+  const { id: takenDownId } = await onlyDown(meera.call, { kind: 'post', id: out })
+  must(await askForItBack(meera.call, takenDownId))
   return {
     circleId: circle.id,
     personId: meera.id,
     threadId,
     turnId: storyId,
     postId,
+    takenDownId,
     mediaId: pictureId,
     letterId: must(await writeToAll(arjun, circle, 'The mangoes came.')).id,
     memoryId: must(await createMemory(arjun, { title: 'The secret beach', circleIds: [circle.id] })).id,

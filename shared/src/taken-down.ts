@@ -1,6 +1,6 @@
 import { z } from 'zod'
 import { CircleId, TakenDownId } from './ids'
-import { Named, Timestamp } from './models'
+import { Media, Named, Timestamp } from './models'
 
 /** What can be taken down. A story told as an answer is only a voice, and never has a picture. */
 export const CanBeTakenDown = z.object({ kind: z.enum(['post', 'memory']), id: z.uuid() })
@@ -17,10 +17,16 @@ export const TakenDown = z.object({
   takenAt: Timestamp,
   /** Its author asks whether it may come back. Nobody has to answer. */
   isAskedFor: z.boolean(),
+  /** They can see it once more before they decide. Never says why not. */
+  mayOpen: z.boolean(),
   /** An admin has looked at it since, and its author may share it there again. */
   adminsLetItBack: z.boolean(),
 })
 export type TakenDown = z.infer<typeof TakenDown>
+
+/** What somebody took out, as it was then: what it says, and the files in it. Nothing else that is in a memory. */
+export const OpenedAgain = z.object({ text: z.string().nullable(), media: z.array(Media) })
+export type OpenedAgain = z.infer<typeof OpenedAgain>
 
 /**
  * For its author alone: somebody would rather not have it in this circle. It is the same whoever that was, and whatever

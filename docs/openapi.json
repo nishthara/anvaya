@@ -6666,6 +6666,79 @@
       }
     },
     "/v1/me/removals/{takenDownId}": {
+      "get": {
+        "operationId": "openTakenDown",
+        "summary": "See again what you took down, once its author asks for it back",
+        "tags": [
+          "Children"
+        ],
+        "security": [
+          {
+            "session": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "takenDownId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "$ref": "#/components/schemas/TakenDownId"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Here it is.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/OpenedAgain"
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/BadRequest"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          },
+          "404": {
+            "$ref": "#/components/responses/NotFound"
+          },
+          "405": {
+            "$ref": "#/components/responses/MethodNotAllowed"
+          },
+          "409": {
+            "$ref": "#/components/responses/Conflict"
+          },
+          "410": {
+            "$ref": "#/components/responses/Gone"
+          },
+          "413": {
+            "$ref": "#/components/responses/ContentTooLarge"
+          },
+          "415": {
+            "$ref": "#/components/responses/UnsupportedMediaType"
+          },
+          "429": {
+            "$ref": "#/components/responses/TooManyRequests"
+          },
+          "500": {
+            "$ref": "#/components/responses/InternalServerError"
+          },
+          "501": {
+            "$ref": "#/components/responses/NotImplemented"
+          },
+          "503": {
+            "$ref": "#/components/responses/ServiceUnavailable"
+          }
+        }
+      },
       "delete": {
         "operationId": "letItBack",
         "summary": "Say yes to something you took down",
@@ -21936,6 +22009,27 @@
           "isOpen"
         ]
       },
+      "OpenedAgain": {
+        "type": "object",
+        "properties": {
+          "text": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "media": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/Media"
+            }
+          }
+        },
+        "required": [
+          "text",
+          "media"
+        ]
+      },
       "Parent": {
         "type": "object",
         "properties": {
@@ -22847,6 +22941,9 @@
           "isAskedFor": {
             "type": "boolean"
           },
+          "mayOpen": {
+            "type": "boolean"
+          },
           "adminsLetItBack": {
             "type": "boolean"
           }
@@ -22859,6 +22956,7 @@
           "author",
           "takenAt",
           "isAskedFor",
+          "mayOpen",
           "adminsLetItBack"
         ]
       },

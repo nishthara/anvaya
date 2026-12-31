@@ -318,6 +318,7 @@ The home screen has no address, because it is a screen: `/me`, `/circles` and `/
 | GET    | /me/parent-requests                                    |                                                  | `seeParentRequests`     |
 | POST   | /circles/{id}/removals                                 | `what` in the body                               | `takeDown`              |
 | GET    | /me/removals                                           | What they took down or out                       | `seeTakenDown`          |
+| GET    | /me/removals/{id}                                      | See it again, once its author asks for it back   | `openTakenDown`         |
 | DELETE | /me/removals/{id}                                      | It may come back                                 | `letItBack`             |
 | PUT    | /removals/{id}/question                                | Its author asks whoever did it                   | `askForItBack`          |
 | PUT    | /removals/{id}/admins                                  | Its author asks the admins, once                 | `askAdminsAboutIt`      |

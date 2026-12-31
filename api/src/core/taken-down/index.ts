@@ -1,14 +1,17 @@
-import type { CircleId, PersonId, TakenDown } from '@anvaya/shared'
+import type { CircleId, OpenedAgain, PersonId, TakenDown } from '@anvaya/shared'
 import { holdBeside } from '../../access/in-line'
 import type { Counting } from '../../access/counting'
 import { isStillCore } from '../../access/core-member'
+import { mayOpenAgain } from '../../access/opening-again'
 import { isBlocked, nameFor } from '../../access/safe'
-import { tellNew } from '../../access/sight'
+import { tellNew, whileWatched } from '../../access/sight'
 import { isStillIn } from '../../access/still-in'
 import type { DatabasePort } from '../../integrations/ports'
 import { contentOf, holdCheck } from '../safety'
 import { isoTime } from '../time'
 import type { Trash } from '../trash'
+import { endIfChanged } from './ended'
+import { openAgain } from './opening-again'
 import { onceRecognised, takeDownOnce, takeOutOnce } from './taking'
 import type { Taking } from './taking'
 import { forgetHidden, unlessMoved } from './there'
@@ -28,6 +31,9 @@ export interface TakenDownNeeds {
 }
 type Asked = Omit<Taking, 'now'>
 
+/** As SQL over `down`: a reply that nobody took out. It waits for a yes of its own, see `keepRepliesDown`. */
+const WAITS_BY_ITSELF = '(cardinality(down.paths) = 0 and cardinality(down.prints) > 0)'
+
 /**
  * As SQL over `down`: a reply that others couldn't have found yet, or one that waited for a yes of its own and that its
  * writer has deleted since.
@@ -35,7 +41,7 @@ type Asked = Omit<Taking, 'now'>
 const IS_UNHEARD_OF = `case when exists (select 1 from post where id = down.thing_id)
   then exists (select 1 from post left join safety_check said on said.post_id = post.id and said.opened_at <= now()
                 where post.id = down.thing_id and post.reply_in is not null and (post.reply_opens_at > now() or said.id is null))
-  else cardinality(down.paths) = 0 and cardinality(down.prints) > 0 end`
+  else ${WAITS_BY_ITSELF} end`
 
 type GoesOnce<T> = (tx: DatabasePort, linkSecret: string, taking: Taking & { isTried: boolean }) => Promise<T>
 
@@ -80,13 +86,16 @@ export function createTakenDown({
                 down.circle_id as "circleId", ${isoTime('down.taken_at')} as "takenAt",
                 json_build_object('personId', person.id, 'name', ${nameFor('person', '$1')}) as author,
                 (down.lifted_at is null and down.asked_at is not null and not ${isBlocked('person.id', '$1')}) as "isAskedFor",
-                down.lifted_at is not null as "adminsLetItBack"
+                ${mayOpenAgain('down', '$1', '$2')} as "mayOpen", down.lifted_at is not null as "adminsLetItBack"
            from taken_down down join person on person.id = down.author_id
            join circle_member mine on mine.circle_id = down.circle_id and mine.person_id = $1 and mine.removed_at is null
           where down.by_id = $1 and (down.is_for_child or mine.role = 'core')
             and down.lifted_by is distinct from 'whoever_did' and not (${IS_UNHEARD_OF}) order by down.taken_at desc, down.id`,
-        [by],
+        [by, now().toISOString()],
       ),
+
+    openAgain: (by: PersonId, id: string): Promise<OpenedAgain | null> =>
+      openAgain(db, linkSecret, { by, id, now: now() }),
 
     /** After an admin let it back, it only goes from their list. */
     letItBack: (by: PersonId, id: string): Promise<'back' | 'not_found'> =>
@@ -100,10 +109,12 @@ export function createTakenDown({
         const may = down.isForChild ? isStillIn(tx, by, [down.circleId]) : isStillCore(tx, by, down.circleId)
         if (!(await may)) return 'not_found'
         await forgetHidden(tx, trash, id, now())
-        const lifted = await tx.query<{ author: PersonId }>(
-          `update taken_down set lifted_at = coalesce(lifted_at, now()), lifted_by = 'whoever_did'
+        const lifted = await whileWatched(tx, [{ kind: 'taken_down', id }], () =>
+          tx.query<{ author: PersonId }>(
+            `update taken_down set lifted_at = coalesce(lifted_at, now()), lifted_by = 'whoever_did'
             where id = $1 and by_id = $2 and lifted_by is distinct from 'whoever_did' returning author_id as author`,
-          [id, by],
+            [id, by],
+          ),
         )
         await tellNew(
           tx,
@@ -115,6 +126,13 @@ export function createTakenDown({
     /** Never says whether anybody is there to read it. */
     ask: (author: PersonId, id: string): Promise<'asked' | 'not_found'> =>
       db.transaction(async (tx) => {
+        const [asked] = await tx.query<What>(
+          'select kind, thing_id as id from taken_down where id = $1 and author_id = $2',
+          [id, author],
+        )
+        if (!asked) return 'not_found'
+        // It can't change while we look whether it is still as it was.
+        await holdCheck(tx, linkSecret, asked)
         const [down] = await tx.query<{ by: PersonId | null; isNew: boolean; isHeard: boolean }>(
           `select by_id as by, asked_at is null and lifted_at is null as "isNew",
                   not ${isBlocked('taken_down.author_id', 'taken_down.by_id')} as "isHeard"
@@ -123,7 +141,12 @@ export function createTakenDown({
         )
         if (!down) return 'not_found'
         if (!down.isNew) return 'asked'
-        await tx.query('update taken_down set asked_at = now() where id = $1', [id])
+        // They open only what they took out.
+        await tx.query(
+          `update taken_down down set asked_at = now(), may_be_opened = not ${WAITS_BY_ITSELF} where id = $1`,
+          [id],
+        )
+        await endIfChanged(tx, linkSecret, asked)
         if (down.by && down.isHeard) await tellNew(tx, [down.by])
         return 'asked'
       }),
