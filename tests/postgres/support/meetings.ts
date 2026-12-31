@@ -13,7 +13,8 @@ import { endsAlone, stoppable } from './stopping'
 import { aFamily, CORE_WRITES, JOINING, UNDOINGS, WRITES } from './writes'
 import type { Family, People, Write } from './writes'
 
-const MOST_STEPS = 90
+/** Leaving a circle has the most: 91, however many stories and files there are. */
+const MOST_STEPS = 100
 const briefly = (sql: string) => sql.replaceAll(/\s+/g, ' ').trim().slice(0, 90)
 
 /** Two of these are done at once. Those that wait for each other are ended by Postgres, which the server reports. */
