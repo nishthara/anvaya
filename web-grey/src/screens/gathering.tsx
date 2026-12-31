@@ -1,4 +1,4 @@
-import type { ThreadCard, ThreadId, TurnId } from '@anvaya/shared'
+import type { ThreadId, TurnId } from '@anvaya/shared'
 import { useEffect, useRef, useState } from 'react'
 import type { ComponentProps } from 'react'
 import { hasPrivateLink, isKnown, nameIn, useGathering } from '../../../web/src/flows'
@@ -9,11 +9,13 @@ import { cameThen } from '../parts/at-first'
 import { StoppedNote, StopTroubleNote } from '../parts/calm'
 import { DeletedNote, DeletedScreen } from '../parts/delete-mine'
 import { StoryIsHidden } from '../parts/hidden-stories'
+import { LedTo } from '../parts/led-to'
 import { NotNow, Page } from '../parts/page'
 import { StopLink } from '../parts/private-link'
 import { Story } from '../parts/story'
 import { useOneSound } from '../parts/story-aloud'
 import { IsOut } from '../parts/taking-out'
+import type { Out } from '../parts/taking-out'
 import { Title } from '../parts/title'
 import { Link } from '../router'
 import { useWayBack } from '../way-back'
@@ -23,16 +25,16 @@ type Flow = ReturnType<typeof useGathering>[1]
 interface Props {
   page: GatheringPage
   flow: Flow
-  /** They have just hidden a story. */
-  isOut: () => void
+  /** They have just hidden a story, or taken something out. */
+  isOut: (how: Out) => void
 }
 
 /** A question with its story, and what the family added to it. */
 export function GatheringScreen({ threadId, isNew = false }: { threadId: ThreadId; isNew?: boolean }) {
   const [state, flow] = useGathering(threadId)
-  const [isOut, setIsOut] = useState(false)
+  const [out, setOut] = useState<Out | null>(null)
   // Above the page, because that may be gone for them now.
-  if (isOut) return <IsOut isStory />
+  if (out) return <IsOut {...out} />
   if (state.show !== 'ready') return <NotNow show={state.show} again={() => void flow.open()} />
   const { parts, doing } = state.data
   const [main, ...added] = parts
@@ -41,11 +43,15 @@ export function GatheringScreen({ threadId, isNew = false }: { threadId: ThreadI
   const isAll = parts.some(({ thread, question }) => thread.id === threadId && question?.opensAt !== undefined)
   if (doing.is === 'stopped' && isAll) return <StoppedScreen how={doing.how} />
   if (doing.is === 'deleted' && doing.isAll) return <DeletedScreen />
-  const out = () => {
-    setIsOut(true)
-  }
   return (
-    <Gathering main={main} added={added} page={state.data} flow={flow} isOut={out} newOne={isNew ? threadId : null} />
+    <Gathering
+      main={main}
+      added={added}
+      page={state.data}
+      flow={flow}
+      isOut={setOut}
+      newOne={isNew ? threadId : null}
+    />
   )
 }
 
@@ -91,7 +97,7 @@ function Gathering({ main, added, page, flow: told, isOut, newOne }: AllProps) {
       ))}
       <WhatCameOfIt page={page} flow={flow} />
       <Next main={main} page={page} />
-      <Links page={page} />
+      <LedTo page={page} />
       {hiddenIn(parts)
         .filter((id) => !hiddenAtFirst.includes(id))
         .map((id) => (
@@ -224,14 +230,15 @@ function Waiting({ part, page }: { part: Part; page: GatheringPage }) {
 const askLink = (page: GatheringPage, more: Record<string, string>) =>
   `/ask?${new URLSearchParams({ circle: page.circleId, ...more }).toString()}`
 
-/** What can come next. Only one of them is loud, and it keeps its room while their own story is hidden here. */
+/** What can come next. Only one of them is loud, and it keeps its room while their own story is hidden or out. */
 function Next({ main, page }: { main: Part; page: GatheringPage }) {
   const [{ words: copy, langs }] = useLanguage()
   const { mayAddSide, mayAskFurther } = page
   if (!main.story && !mayAddSide) return null
+  const isAway = main.story?.isHiddenHere ?? main.story?.takenDown !== undefined
   return (
     <div className="col">
-      {(mayAddSide || main.story?.isHiddenHere) && (
+      {(mayAddSide || isAway) && (
         <div className={`col tight ${mayAddSide ? '' : 'only-room'}`}>
           <Link to={`/threads/${main.thread.id}/side`} className="big" data-step="gathering.add-side">
             {copy.gathering.addSide}
@@ -267,33 +274,5 @@ function AskFurther({ main: { thread, story }, page }: { main: Part; page: Gathe
         {copy.gathering.askFurther}
       </Link>
     </>
-  )
-}
-
-function Links({ page: { startedFrom, ledTo, members } }: Pick<Props, 'page'>) {
-  const copy = useWords()
-  return (
-    <>
-      {startedFrom && <Others title={copy.gathering.startedFrom} cards={[startedFrom]} members={members} />}
-      {ledTo.length > 0 && <Others title={copy.gathering.ledTo} cards={ledTo} members={members} />}
-    </>
-  )
-}
-
-type OthersProps = { title: string; cards: ThreadCard[] } & Pick<GatheringPage, 'members'>
-function Others({ title, cards, members }: OthersProps) {
-  const copy = useWords()
-  return (
-    <section className="col">
-      <h2>{title}</h2>
-      {cards.map((card) => (
-        <Link key={card.id} to={`/threads/${card.id}`} className="card outlined" data-step="gathering.link">
-          {card.title ??
-            card.readAloud?.text ??
-            card.question ??
-            copy.gathering.storyBy({ name: nameIn(members, card.teller) ?? copy.somebody })}
-        </Link>
-      ))}
-    </section>
   )
 }

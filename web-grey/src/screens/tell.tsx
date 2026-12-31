@@ -6,6 +6,7 @@ import type { TellState } from '../../../web/src/flows'
 import { useLanguage, useWords } from '../copy'
 import type { Said } from '../copy'
 import { CheckNote } from '../parts/check-note'
+import { SeenFiles } from '../parts/files'
 import { Icon } from '../parts/icons'
 import { MayAi } from '../parts/may-ai'
 import { NotNow, Page } from '../parts/page'
@@ -179,6 +180,7 @@ function TheQuestion({ state, flow, words: here }: QuestionProps) {
       {forChild && <p className="small soft">{copy.forChild({ name: forChild.name })}</p>}
       {readAloud && <ByAi hasOriginal={hasAudio} flow={flow} />}
       <Original turn={state.question} />
+      <SeenFiles turn={state.question} />
       <SoundTrouble sound={state.sound} what={hasAudio ? 'question' : 'read_aloud'} />
     </div>
   )

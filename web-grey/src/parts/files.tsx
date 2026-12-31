@@ -1,4 +1,4 @@
-import type { Media } from '@anvaya/shared'
+import type { Media, Turn } from '@anvaya/shared'
 import { useFile } from '../../../web/src/flows'
 import type { useSounds } from '../../../web/src/flows'
 import { useWords } from '../copy'
@@ -11,6 +11,11 @@ export function Files({ media, sounds }: { media: Media[]; sounds: Sounds }) {
   return media.map((file) =>
     file.kind === 'voice' ? <Voice key={file.id} file={file} sounds={sounds} /> : <Seen key={file.id} file={file} />,
   )
+}
+
+/** What came with something said, below its words or its voice. A recording has its own button, so none comes here. */
+export function SeenFiles({ turn: { media = [] } }: { turn: Pick<Turn, 'media'> }) {
+  return media.filter(({ kind }) => kind !== 'voice').map((file) => <Seen key={file.id} file={file} />)
 }
 
 function Voice({ file: { id }, sounds: [sound, flow] }: { file: Media; sounds: Sounds }) {

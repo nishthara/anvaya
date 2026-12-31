@@ -46,7 +46,13 @@ describe('choosing a story for a child', () => {
       name: 'previewForChild',
       input: { childId: 'k', turnId: 's', title: 'The tooth tree' },
     })
-    expect(flow.now()).toMatchObject({ show: 'preview', story: story(), heard: false })
+    expect(flow.now()).toMatchObject({ show: 'preview', story: story(), leavesFilesOut: false, heard: false })
+  })
+
+  it('says when photos came with the story, which don’t go along', async () => {
+    const { flow } = await opened({ previewForChild: yes({ story: story(), mark: 'm1', leavesFilesOut: true }) })
+    await flow.look('The tooth tree')
+    expect(flow.now()).toMatchObject({ show: 'preview', leavesFilesOut: true })
   })
 
   it('goes when the story is taken back meanwhile, and says when it is another one', async () => {

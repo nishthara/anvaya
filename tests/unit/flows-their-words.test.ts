@@ -1,6 +1,6 @@
 import type { Turn } from '@anvaya/shared'
 import { describe, expect, it } from 'vitest'
-import { asRead, createAsOpened, withTheirs } from '../../web/src/flows/their-words'
+import { asRead, asSaidIn, createAsOpened, withTheirs } from '../../web/src/flows/their-words'
 
 const read = (text: string) => ({ text, url: 'https://files.test/read', expiresAt: '2030-01-01T00:00:00Z' })
 const turn = (id: string, more: object = {}) =>
@@ -12,6 +12,12 @@ describe('what was said to somebody, in their language', () => {
     expect(asRead(turn('q', { text: null, readAloud: read('ஏன்?') }))).toMatchObject({ isByAi: true, original: null })
     for (const readAloud of [null, read('Why?')])
       expect(asRead(turn('q', { readAloud }))).toEqual({ text: 'Why?', isByAi: false, original: null })
+  })
+
+  it('is nothing at all when only photos came', () => {
+    const only = turn('s', { text: 'Load this page again', readAloud: read('Load'), hasOnlyFiles: true })
+    const { turns } = asSaidIn({ id: 't', turns: [turn('q'), only] } as never)
+    expect(turns).toEqual([turn('q'), { ...only, text: null, readAloud: null }])
   })
 
   it('stays as it was when the page was opened, and goes at once when it was taken back', () => {

@@ -24,6 +24,14 @@ export const takenDown = {
       staysToRun: say(`{name} keeps it, and reads: “${RATHER_NOT}” Not who or why.`),
       title: say('Take it out of {circle}?'),
       goes: 'It goes at once, for everybody in this circle.',
+      /** For a parent, about an answer or a side. */
+      answerGoes: say(
+        'The whole answer goes, with the voice. {name} keeps it, and nobody else finds it, not even whoever asked.',
+      ),
+      /** For a parent, about a question. */
+      questionGoes: say(
+        'The whole question goes. {name} keeps it, and nobody else finds it. An answer that is there already stays.',
+      ),
       other: 'If it is harmful, please report it too.',
       /** To choose from, and none of it is needed. It is never sent or kept, so `take` doesn't get it. */
       why: {
@@ -47,6 +55,7 @@ export const takenDown = {
     story: byPeople({
       hide: 'Hide it in this circle',
       stays: say('{name} keeps it, and reads that it is hidden here and whom to contact. Not who hid it.'),
+      stillHear: 'Whoever asked and whoever told it still hear it.',
       shownAgain: 'Everybody who runs this circle can show it here again.',
       yes: 'Yes, hide it',
       done: 'It is hidden in this circle.',
@@ -68,9 +77,12 @@ export const takenDown = {
       post: say('A post from {name}'),
       memory: say('A memory from {name}'),
       reply: say('A reply from {name}'),
+      question: say('A question from {name}'),
+      story: say('A story from {name}'),
+      side: say('What {name} added to a story'),
       asked: say('{name} asks whether it may come back.'),
       admins: say('Somebody at Anvaya has looked at it. {name} may share it there again.'),
-      /** Instead, for a reply. That one stands there again by itself. */
+      /** Instead, for a reply, a question or a story. That one stands there again by itself. */
       adminsReply: 'Somebody at Anvaya has looked at it, and it stands there again.',
       /** Before they decide, once its author has asked. It may be a photo or a voice. */
       open: 'Open it first',
@@ -88,7 +100,7 @@ export const takenDown = {
       again: 'You can share it there without the picture, or once they have said yes.',
       /** Instead of `again`, when there is no picture or film in it. */
       againWithout: 'You can share it there once they have said yes.',
-      /** Instead of both, for a reply. That one stands there again by itself. */
+      /** Instead of both, for a reply, a question or a story. That one stands there again by itself. */
       againReply: 'Once they have said yes, it stands here again.',
       mayReturn: say('You can share it in {circle} again.'),
       /** Beside the button, before they tap it. Without it nobody may open anything. Never say who that is. It may stand beside something

@@ -1,4 +1,4 @@
-import type { Turn, TurnId } from '@anvaya/shared'
+import type { Thread, Turn, TurnId } from '@anvaya/shared'
 
 type Said = Pick<Turn, 'text' | 'readAloud'>
 
@@ -12,6 +12,12 @@ export function asRead({ text, readAloud }: Said): AsRead {
   if (!readAloud || readAloud.text === text) return { text, isByAi: false, original: null }
   return { text: readAloud.text, isByAi: true, original: text }
 }
+
+/** With only files, the text is for pages from before, and nobody said it. So no page here shows it or reads it aloud. */
+export const asSaidIn = (thread: Thread): Thread => ({
+  ...thread,
+  turns: thread.turns.map((turn) => (turn.hasOnlyFiles ? { ...turn, text: null, readAloud: null } : turn)),
+})
 
 /** Never without a yes to AI, and not any more once it failed or has to wait for another day. */
 export const isBeingMade = (turn: Pick<Turn, 'understanding'> | undefined): boolean =>

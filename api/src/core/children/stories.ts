@@ -16,6 +16,8 @@ export interface GoodStory {
   /** What the teller is called. */
   from: string
   scenes: Scene[]
+  /** Photos, films or pages came with it. They never go to a child. */
+  hasFiles: boolean
   /** The fingerprint of all of it. A recording never changes, so the story itself stands for that. */
   seen: string
 }
@@ -24,6 +26,7 @@ interface Heard {
   guardianId: PersonId
   from: string
   isRecognisedStory: boolean
+  hasFiles: boolean
 }
 
 /** Each parent has a shelf of their own, because only they can hear what is on it. */
@@ -48,10 +51,10 @@ export function createReadForChild({ db, jobs, theatre }: ChildStoriesNeeds): Re
     const judgement = heard.isRecognisedStory ? await jobs.gentleJudgementOf(db, turnId) : null
     if (!judgement) return 'not_for_children'
 
-    const { from, guardianId } = heard
+    const { from, guardianId, hasFiles } = heard
     const scenes = await approvedScenes(guardianId, turnId)
     const seen = await hashToken(JSON.stringify([from, judgement.kind, judgement.mood, scenes]))
-    return { guardianId, from, scenes, seen }
+    return { guardianId, from, scenes, hasFiles, seen }
   }
 }
 
@@ -60,7 +63,7 @@ async function hearFor(db: DatabasePort, { childId, guardianId }: Shelf, turnId:
   const [heard] = await db.query<Heard>(
     `select adult.person_id as "guardianId", coalesce(called.name, teller.name) as "from",
             turn.kind = 'story' and turn.speaker_confirmed_by is not null and turn.audio_path is not null
-              as "isRecognisedStory"
+              as "isRecognisedStory", turn.has_files as "hasFiles"
        from child
        join guardian adult on adult.child_id = child.id and adult.person_id = $3 and adult.agreed_at is not null
        join turn on turn.id = $2

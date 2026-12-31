@@ -51,6 +51,18 @@ describe('taking something out of a circle', () => {
     })
   })
 
+  it('of a question or a story is only for a parent, and goes one way', async () => {
+    const { flow, asked } = await looksAt({ takeDown: done }, 'turn')
+    const { places } = (flow.now() as { data: { places: { circleId: string; since: string }[] } }).data
+    expect(places.map(({ circleId, since }) => [circleId, since])).toEqual([
+      ['family', 'child'],
+      ['cousins', 'child'],
+    ])
+    expect(await flow.take('family' as never, 'child')).toBe(true)
+    const what = { kind: 'turn', id: 'thing' }
+    expect(asked).toContainEqual({ name: 'takeDown', input: { circleId: 'family', what } })
+  })
+
   it('offers nothing to anybody else', async () => {
     const { flow } = await looksAt({}, 'post', ['appa'], ['cousins'])
     expect(flow.now()).toMatchObject({ data: { places: [] } })

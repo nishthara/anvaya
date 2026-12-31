@@ -60,6 +60,8 @@ export const children = {
     exactly: byPeople(
       say('This is exactly what {name} gets. Please listen to all of it first. Then you can put it on the shelf.'),
     ),
+    /** Below that, when photos, films or pages came with the story. */
+    onlyVoice: byPeople(say("The photos don't go along. {name} gets only the voice.")),
     changed: byPeople(say('It has changed. {name} can only hear it once you have looked at it again.')),
     trouble: {
       not_for_children: byPeople(

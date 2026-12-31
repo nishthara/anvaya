@@ -266,5 +266,8 @@
   "teaser/index.html: Grandma and the child laugh together under the moon, between lit lamps.": "was there before",
   "teaser/index.html: Parents decide who sees their child": "was there before",
   "teaser/index.html: AI turns Grandma’s story into a puppet show for little Kuttima.": "was there before",
-  "teaser/index.html: Both parents decide who sees her.": "was there before"
+  "teaser/index.html: Both parents decide who sees her.": "was there before",
+  "shelf.onlyVoice: The photos don't go along. {name} gets only the voice.": "2026-12-31",
+  "takenDown.take.answerGoes: The whole answer goes, with the voice. {name} keeps it, and nobody else finds it, not even whoever asked.": "2026-12-31",
+  "takenDown.take.questionGoes: The whole question goes. {name} keeps it, and nobody else finds it. An answer that is there already stays.": "2026-12-31"
 }

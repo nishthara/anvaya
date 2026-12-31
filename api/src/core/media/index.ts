@@ -21,6 +21,7 @@ export {
   forgetMediaOf,
   forgetRecordings,
   handOverMedia,
+  holdBoth,
 } from './clearing'
 export { filesOfReplies } from './of-replies'
 export { UNUSED, UNUSED_BUT_FOR_DRAFTS } from './uses'

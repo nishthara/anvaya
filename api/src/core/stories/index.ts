@@ -14,7 +14,7 @@ import type { MediaDoor, Recording, Refusal } from '../media'
 import { forgetWhatAiMadeOf } from '../readings'
 import type { Checking } from '../safety'
 import type { Trash } from '../trash'
-import { hearsStory, isFirstHeld } from './held'
+import { hearsStory, whyFirstHeld } from './held'
 import { deleteTurn } from './deleting'
 import type { DeletingNeeds } from './deleting'
 import { createAsking } from './asking'
@@ -101,6 +101,7 @@ export function createStories(needs: StoriesNeeds) {
       | 'said_not_them'
       | 'you_blocked_them'
       | 'still_working'
+      | 'taken_out'
       | 'no_story_yet'
       | 'already_sent'
       | null
@@ -229,7 +230,7 @@ async function whyNotYet(
   // The thread is held, so nobody can delete the story from here on.
   if (onlyAsReply && !(await hearsStory(tx, threadId, author))) return 'no_story_yet'
   // Else a reply would show the other that something before it is held.
-  return (await isFirstHeld(tx, threadId, author)) ? 'still_working' : null
+  return whyFirstHeld(tx, threadId, author)
 }
 
 /** The thread is held by now. The child it was asked for may have been kept out while we waited for it. */

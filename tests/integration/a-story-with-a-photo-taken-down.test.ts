@@ -85,7 +85,7 @@ it('whoever runs the circle hides only what is there, and whoever told it writes
   must(await takeDown(meera.call, circle, story(id)))
   const answers = [await hides(), await hides()]
   expect(answers).toEqual([NOT_FOUND, NOT_FOUND])
-  await expect(writesOn()).rejects.toThrow('still_working')
+  await expect(writesOn()).rejects.toThrow('taken_out')
   must(await letItBack(meera.call, must(await seeTakenDown(meera.call)).items[0]?.id ?? ''))
   expect(await reads(kavya, threadId)).toEqual(['What did we play?', 'On the swing.'])
   await writesOn()

@@ -12,6 +12,8 @@ export const TakenDown = z.object({
   kind: CanBeTakenDown.shape.kind,
   /** A reply to a post, a letter or a memory. Its kind is `post`, and it stands there again by itself after a yes. */
   isReply: z.boolean(),
+  /** Of a `turn`: what it was. `side` is what somebody added to a story. Left out for anything else. */
+  said: z.enum(['question', 'story', 'side', 'reply']).optional(),
   circleId: CircleId,
   author: Named,
   takenAt: Timestamp,

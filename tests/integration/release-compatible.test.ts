@@ -77,6 +77,17 @@ describe('whether what people have now goes on working', () => {
   )
 
   it(
+    'goes on when only a note beside the migrations was changed, or is gone',
+    async () => {
+      for (const home of [last, now]) await writeFile(join(home, 'db/migrations/README.md'), `Of ${home}`)
+      expect(await run('contract', last)).toMatchObject({ code: 0, outputs: 'migrations=0\n' })
+      await rm(join(now, 'db/migrations/README.md'))
+      expect((await run('contract', last)).code).toBe(0)
+    },
+    SLOW,
+  )
+
+  it(
     'tries new migrations on what people made with the last release',
     async () => {
       await leaves(`insert into person values (1, 'Meera'), (2, 'Appa')`)

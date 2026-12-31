@@ -72,6 +72,14 @@ async function putInTrash(tx: DatabasePort, trash: Bin, mediaId: string): Promis
   if (media) await trash.add(tx, [media.uploadPath, media.path])
 }
 
+/** Before some of both go: in one go and by their id, as whoever puts files to use holds them, so the two can't wait for each other. */
+export async function holdBoth(tx: DatabasePort, paths: string[], mediaIds: string[]): Promise<void> {
+  await tx.query('select 1 from media where path = any($1) or id = any($2::uuid[]) order by id for update', [
+    paths,
+    mediaIds,
+  ])
+}
+
 /** What somebody recorded and then deleted, unless another turn has the same recording. */
 export async function dropRecording(tx: DatabasePort, trash: Bin, path: string): Promise<void> {
   const [media] = await tx.query<{ id: string }>('select id from media where path = $1 for update', [path])

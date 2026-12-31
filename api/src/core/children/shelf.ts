@@ -78,7 +78,9 @@ export function createShelf({ db, read, stories, jobs, linkSecret }: ShelfNeeds)
       const good = await read({ childId: input.childId, guardianId }, input.turnId)
       if (typeof good === 'string') return good
       const story = await withSound(input, good)
-      return typeof story === 'string' ? story : { story, mark: await markOf(input, good) }
+      return typeof story === 'string'
+        ? story
+        : { story, mark: await markOf(input, good), ...(good.hasFiles && { leavesFilesOut: true as const }) }
     },
 
     /** What is kept is the fingerprint of what they saw, so a change at this very moment closes it again. */

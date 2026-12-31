@@ -6826,6 +6826,10 @@
         "en": "This is exactly what {name} gets. Please listen to all of it first. Then you can put it on the shelf.",
         "to": null
       },
+      "shelf.onlyVoice": {
+        "en": "The photos don't go along. {name} gets only the voice.",
+        "to": null
+      },
       "shelf.changed": {
         "en": "It has changed. {name} can only hear it once you have looked at it again.",
         "to": null
@@ -7822,6 +7826,14 @@
         "en": "It goes at once, for everybody in this circle.",
         "to": null
       },
+      "takenDown.take.answerGoes": {
+        "en": "The whole answer goes, with the voice. {name} keeps it, and nobody else finds it, not even whoever asked.",
+        "to": null
+      },
+      "takenDown.take.questionGoes": {
+        "en": "The whole question goes. {name} keeps it, and nobody else finds it. An answer that is there already stays.",
+        "to": null
+      },
       "takenDown.take.other": {
         "en": "If it is harmful, please report it too.",
         "to": null
@@ -7876,6 +7888,10 @@
       },
       "takenDown.story.stays": {
         "en": "{name} keeps it, and reads that it is hidden here and whom to contact. Not who hid it.",
+        "to": null
+      },
+      "takenDown.story.stillHear": {
+        "en": "Whoever asked and whoever told it still hear it.",
         "to": null
       },
       "takenDown.story.shownAgain": {
@@ -7940,6 +7956,18 @@
       },
       "takenDown.list.allowReply": {
         "en": "It then stands there again at once.",
+        "to": null
+      },
+      "takenDown.list.question": {
+        "en": "A question from {name}",
+        "to": null
+      },
+      "takenDown.list.story": {
+        "en": "A story from {name}",
+        "to": null
+      },
+      "takenDown.list.side": {
+        "en": "What {name} added to a story",
         "to": null
       },
       "takenDown.mine.title": {

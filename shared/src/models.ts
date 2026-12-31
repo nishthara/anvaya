@@ -196,6 +196,9 @@ export type Understanding = z.infer<typeof Understanding>
 export const ReadAloud = z.object({ text: z.string(), url: z.url(), expiresAt: Timestamp })
 export type ReadAloud = z.infer<typeof ReadAloud>
 
+/** What a page from before `media` shows in place of an answer that only has files. Nobody else shows it. */
+export const ONLY_FILES = 'There is a photo or a page here. Load this page again to see it.'
+
 export const Turn = z.object({
   id: TurnId,
   threadId: ThreadId,
@@ -203,7 +206,12 @@ export const Turn = z.object({
   kind: z.enum(['question', 'story', 'reply']),
   /** Of a question that its author asked for a child of theirs. Left out once the profile has gone. */
   forChild: ForChild.optional(),
+  /** With `hasOnlyFiles` it is `ONLY_FILES`, and nobody said it. */
   text: z.string().nullable(),
+  /** The photos, films and pages that came with it, in the order they were chosen. Left out when there are none. */
+  media: z.array(Media).optional(),
+  /** Neither a word nor a recording came with those. For whoever knows `media`: show no text at all. */
+  hasOnlyFiles: z.literal(true).optional(),
   hasAudio: z.boolean(),
   speakerConfirmed: z.boolean(),
   understanding: Understanding.nullable(),

@@ -11,6 +11,7 @@ import { troubleWith } from './page'
 import type { PageTrouble } from './page'
 import { createPlayer, voiceOf } from './player'
 import type { PlayerState, Sound } from './player'
+import { asSaidIn } from './their-words'
 import { together } from './together'
 import { stopTurn } from './waiting'
 import type { Stopped, Stopping } from './waiting'
@@ -128,7 +129,8 @@ export function createListen({
     state.set({ show: trouble === 'not_found' && wasShown ? 'gone' : trouble })
   }
 
-  function show(me: PersonId, thread: Thread): void {
+  function show(me: PersonId, seenThread: Thread): void {
+    const thread = asSaidIn(seenThread)
     const question = thread.turns.find(({ kind }) => kind === 'question') ?? null
     const story = thread.turns.find(({ kind }) => kind === 'story')
     const before = state.now()
