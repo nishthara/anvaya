@@ -121,4 +121,4 @@ The owner put this off on 25 December 2026. The design, so that it isn't lost:
 | Every night, or by hand   | Everything, in the browser in grey and in the lamp, plus the production build                                                                |
 | By hand only              | Tests that call paid services                                                                                                                |
 
-Nothing picks tests by what a change touches: many of them load, start or read a file that they don't import, so a choice would miss some. In five parts beside each other, all of them take no longer than those with a real Postgres. Each merged use case adds one smoke test.
+Nothing picks tests by what a change touches: many of them load, start or read a file that they don't import, so a choice would miss some. They run in five parts beside each other, and those with a real Postgres in six, so that all of them together take about ten minutes. Each merged use case adds one smoke test.
