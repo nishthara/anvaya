@@ -115,6 +115,10 @@ async function manyMore(each: number, like: string, kinds = [posts, memories, le
       `insert into ${table} (${kind}_id, place, media_id) select id, 0, id from ${kind} where id in (select id from media)`,
     )
   await allFoundFine(pool)
+  await pool.query(
+    `insert into safety_check (letter_id, author_id, content, status, opened_at)
+     select id, from_id, '', 'fine', now() from letter where text = 'Many'`,
+  )
 }
 
 /** Others who are in the circle too. */
