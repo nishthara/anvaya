@@ -127,7 +127,7 @@ export async function peopleWhoSee(db: DatabasePort, things: readonly Seen[]): P
 /** Of these, what this person can see now. */
 export async function stillSeen(db: DatabasePort, person: PersonId, things: readonly Seen[]): Promise<Gone[]> {
   const seen = await whoSees(db, things, person)
-  return seen.map(({ kind, id }) => ({ kind, id }))
+  return seen.flatMap(({ kind, id }) => (kind === 'taken_down' ? [] : [{ kind, id }]))
 }
 
 /**
@@ -193,21 +193,25 @@ function without(some: Sees[], others: Sees[]): Sees[] {
 
 /**
  * A story takes its question, the replies, what is read aloud of it and its words along. The question may be in another
- * thread: whoever hears a side hears the one it was told under. A post, a memory and a letter take their replies along.
+ * thread: whoever hears a side hears the one it was told under. A post, a memory and a letter take their replies along, and
+ * all of them what whoever took them out may open again.
  */
 async function withWhatHangsOn(tx: DatabasePort, things: readonly Seen[]): Promise<Seen[]> {
-  return [...(await withStory(tx, things)), ...(await repliesUnder(tx, things))]
+  return [...(await withStory(tx, things)), ...(await hangsOn(tx, things))]
 }
 
-function repliesUnder(tx: DatabasePort, things: readonly Seen[]): Promise<Seen[]> {
+function hangsOn(tx: DatabasePort, things: readonly Seen[]): Promise<Seen[]> {
   const above = things
     .filter(({ kind }) => kind === 'post' || kind === 'memory' || kind === 'letter')
     .map(({ id }) => id)
   if (above.length === 0) return Promise.resolve([])
   return tx.query(
-    `select 'post' as kind, id from post where under_post = any($1::uuid[])
-     union all select 'post', id from post where under_memory = any($1::uuid[])
-     union all select 'post', id from post where under_letter = any($1::uuid[])`,
+    `with reply as (select id from post where under_post = any($1::uuid[])
+       union all select id from post where under_memory = any($1::uuid[])
+       union all select id from post where under_letter = any($1::uuid[]))
+     select 'post' as kind, id from reply
+     union all select 'taken_down', id from taken_down
+      where may_be_opened and thing_id in (select unnest($1::uuid[]) union all select id from reply)`,
     [above],
   )
 }
@@ -249,9 +253,11 @@ async function tell(tx: DatabasePort, gone: Sees[], opened: Sees[]): Promise<voi
              where id in (select id from opened where kind = 'post') and reply_in is not null and reply_told_at is null
                and reply_opens_at <= clock_timestamp())
      insert into change (person_id, what, kind, thing_id)
-       select person_id, 'gone', kind, gone.id from gone join person on person.id = person_id where login_id is not null
+       select person_id, 'gone', kind, gone.id from gone join person on person.id = person_id
+        where login_id is not null and kind <> 'taken_down'
        union all
-       select id, 'new', null, null from person where id in (select person_id from opened) and login_id is not null`,
+       select id, 'new', null, null from person where login_id is not null and id in (
+         select person_id from opened union select person_id from gone where kind = 'taken_down')`,
     [...columns(gone), ...columns(opened)],
   )
 }

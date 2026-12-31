@@ -1,5 +1,5 @@
 import type { TakenDownDoor } from '../core/taken-down'
-import { allow, DONE, whole } from './results'
+import { allow, DONE, orMissing, whole } from './results'
 import type { Handlers } from './types'
 
 /** "Not right for my child", taking things out, and what its author can do then. */
@@ -18,6 +18,8 @@ export function createTakenDownHandlers(takenDown: TakenDownDoor) {
       return DONE
     },
     seeTakenDown: async (_input, { caller }) => whole(await takenDown.of(caller.personId)),
+    openTakenDown: async ({ takenDownId }, { caller }) =>
+      orMissing(await takenDown.openAgain(caller.personId, takenDownId)),
     letItBack: async ({ takenDownId }, { caller }) => {
       allow(await takenDown.letItBack(caller.personId, takenDownId), 'back')
       return DONE

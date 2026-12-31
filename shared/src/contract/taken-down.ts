@@ -1,7 +1,7 @@
 import { z } from 'zod'
 import { endpoints } from '../endpoint'
 import { CircleId, TakenDownId } from '../ids'
-import { CanBeTakenDown, TakenDown } from '../taken-down'
+import { CanBeTakenDown, OpenedAgain, TakenDown } from '../taken-down'
 import { Done, listOf, member, none, signedIn } from './parts'
 
 const One = z.object({ takenDownId: TakenDownId })
@@ -33,6 +33,17 @@ export const takenDown = endpoints({
     access: signedIn,
     input: none,
     output: listOf(TakenDown),
+  },
+  /** Only once its author asks for it back, and only as it was. `not_found` says nothing about why. */
+  openTakenDown: {
+    method: 'GET',
+    path: '/me/removals/:takenDownId',
+    summary: 'See again what you took down, once its author asks for it back',
+    tag: 'Children',
+    statuses: [200],
+    access: may('let_it_back'),
+    input: One,
+    output: OpenedAgain,
   },
   /** Shares nothing. Its author can do that again now. */
   letItBack: {

@@ -26,6 +26,7 @@ vi.mock(import('../../web/src/flows'), async (original) => {
     useBlocking: () => ready(pages.blocking),
     useReports: () => ready(pages.reports),
     useTakenDown: () => ready(pages.takenDown),
+    useSounds: () => [{ is: 'quiet' }, { quiet: () => null }] as never,
     useAskingBack: () => [{ doing: 'idle', trouble: 'offline' }, {}] as never,
     useShowingMine: () => [{ doing: 'idle', trouble: { of: 't1', why: 'offline' } }, {}] as never,
   }
@@ -225,7 +226,10 @@ it.each<[string, () => string[]]>([
           { ...taken, id: 't2', kind: 'memory', adminsLetItBack: true },
           { ...taken, id: 't3', kind: 'post', isReply: true, isAskedFor: true },
           { ...taken, id: 't4', kind: 'post', isReply: true, adminsLetItBack: true },
+          { ...taken, id: 't5', kind: 'post', mayOpen: true },
+          { ...taken, id: 't6', kind: 'memory', mayOpen: true },
         ],
+        opened: { id: 't6', text: null, media: [] },
       }),
       onPage(ReportsScreen, 'reports', { reports: [], didTakeBack: true }),
       onPage(ReportsScreen, 'reports', { reports: [{ id: 'r1', what: { kind: 'tag' }, reportedAt: taken.takenAt }] }),

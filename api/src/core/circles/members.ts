@@ -220,6 +220,8 @@ async function saveRole(
   // Only their own screens show other buttons now.
   await tellNew(tx, [personId])
   if (role === 'core') return
+  // What they took out for running the circle, only whoever runs it may open again.
+  endLinksTo(tx, [personId], 'all')
   await endInvitations(tx, circleId, personId)
   await stopLinksOf(tx, personId, circleId)
 }

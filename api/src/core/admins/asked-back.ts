@@ -1,6 +1,6 @@
 import type { AdminCase, CircleId, Input, PersonId } from '@anvaya/shared'
 import { isOpenIn } from '../../access/seeing-posts'
-import { tellNew } from '../../access/sight'
+import { tellNew, whileWatched } from '../../access/sight'
 import { isDownIn } from '../../access/taken-down'
 import { isOneOf } from '../../access/prints'
 import type { DatabasePort } from '../../integrations/ports'
@@ -138,9 +138,11 @@ const isAsItWas = async (linkSecret: string, now: CheckHeld | null, { content }:
 
 async function letBack(tx: DatabasePort, trash: Needs['trash'], id: string, now: Date): Promise<void> {
   await forgetHidden(tx, trash, id, now)
-  await tx.query(
-    `update taken_down set admins_said = 'open', lifted_at = coalesce(lifted_at, now()), lifted_by = 'admins', version = version + 1 where id = $1`,
-    [id],
+  await whileWatched(tx, [{ kind: 'taken_down', id }], () =>
+    tx.query(
+      `update taken_down set admins_said = 'open', lifted_at = coalesce(lifted_at, now()), lifted_by = 'admins', version = version + 1 where id = $1`,
+      [id],
+    ),
   )
 }
 

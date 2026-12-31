@@ -158,7 +158,7 @@ export async function forgetHidden(
  * Replies with one of the same files that weren't there for all to see when this was taken down. Each is down by itself
  * from now on, and whoever took this down finds it in their list, if they would find the reply. Only this one: it names
  * no file, so it matches nothing else. In place of a print stands what it was the same as, which is how the list knows it,
- * see `IS_UNHEARD_OF`. The minute is for a look that ended while somebody took it down.
+ * see `WAITS_BY_ITSELF`. The minute is for a look that ended while somebody took it down.
  */
 const keepRepliesDown = (tx: DatabasePort, takenDownId: string, now: Date) =>
   tx.query(

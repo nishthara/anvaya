@@ -23,7 +23,7 @@ const wasOpenIn = (shared: string, kind: 'post' | 'memory') => `(${isOpenIn(shar
   and ${isLookedAtAgain({ kind, id: `${shared}.${kind}_id` })})`
 
 /** Whether a post is hidden from this viewer there as something for a child, or was, over a row of `post_circle`. */
-const isForAHiddenChildIn = (shared: string, viewer: Viewer) => `(exists (
+export const isForAHiddenChildIn = (shared: string, viewer: Viewer) => `(exists (
   select 1 from post made where made.id = ${shared}.post_id and ${isHiddenFrom('made.child_id', `${shared}.circle_id`, viewer)})
   or ${wasKeptFrom('post', `${shared}.post_id`, `${shared}.circle_id`, viewer)})`
 

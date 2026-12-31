@@ -26,7 +26,7 @@ async function onlyLine(author: Person, postId: Awaited<ReturnType<typeof aboutH
 
 journey(
   'Meera takes down what Arjun shared about her daughter',
-  { rules: ['30.14', '30.15', '30.16', '30.17'], needs: ['time'] },
+  { rules: ['30.14', '30.15', '30.16', '30.17', '30.27'], needs: ['time'] },
   async (all) => {
     const { say, onlyTheseSee, place, phone } = all
     const { arjun, meera, ravi, nila, circle, child, post, what } = await aboutHer(all)
@@ -43,15 +43,26 @@ journey(
     const { mark } = await arjun.does('seePostSharing', { postId: post.id, circleId: circle.id })
     await arjun.cannot('sharePost', { postId: post.id, circleId: circle.id, mark }, 'taken_out')
 
-    say('He asks the parent, whoever that is. Only Meera reads it, and only she can say yes.')
+    say(
+      'He asks the parent, whoever that is. Only Meera reads it. She can open it again first, and only she can say yes.',
+    )
     const { id: takenDownId } = await onlyLine(arjun, post.id)
     await ravi.cannot('askForItBack', { takenDownId })
+    await meera.cannot('openTakenDown', { takenDownId })
     await arjun.does('askForItBack', { takenDownId })
     await phone().cannot('seeTakenDown', {}, 'sign_in_required')
     expect((await ravi.does('seeTakenDown')).items).toEqual([])
-    expect((await meera.does('seeTakenDown')).items).toMatchObject([{ id: takenDownId, isAskedFor: true }])
+    expect((await meera.does('seeTakenDown')).items).toMatchObject([
+      { id: takenDownId, isAskedFor: true, mayOpen: true },
+    ])
+    for (const somebody of [ravi, arjun]) await somebody.cannot('openTakenDown', { takenDownId })
+    expect(await meera.does('openTakenDown', { takenDownId })).toEqual({
+      text: 'Which bus she takes to school',
+      media: [],
+    })
     await arjun.cannot('letItBack', { takenDownId })
     await meera.does('letItBack', { takenDownId })
+    await meera.cannot('openTakenDown', { takenDownId })
 
     say('Her yes shares nothing. Arjun does that himself.')
     await onlyTheseSee(what, [arjun])

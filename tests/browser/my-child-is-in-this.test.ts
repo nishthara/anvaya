@@ -19,8 +19,8 @@ beforeAll(async () => {
   family = await arjunAndPaati(played())
   const { id: personId } = must(await family.paati('seeProfile', {}))
   must(await family.call('changeMember', { circleId: family.circle.id, personId, role: 'core' }))
-  const child = must(await family.paati('createChild', { circleId: family.circle.id, ...BUJJI } as never))
-  childId = (child as { id: string }).id
+  const child = { circleId: family.circle.id, ...BUJJI } as never
+  childId = must<{ id: string }>(await family.paati('createChild', child)).id
   must(await allowChild(family.paati, childId, family.circle))
 }, 90_000)
 
@@ -32,8 +32,7 @@ it('Paati takes out what a child is in, Arjun asks, and only a yes lets it back'
   await paati.taps('circle.card')
   await paati.sees('taking.child')
   // Paati runs the circle too, and may have another reason.
-  expect(await paati.isThere('taking.runs')).toBe(true)
-  expect(await paati.isThere('report.open')).toBe(true)
+  expect([await paati.isThere('taking.runs'), await paati.isThere('report.open')]).toEqual([true, true])
   await told('Kamala', 'finds both ways beside it')
   await paati.taps('taking.child')
   expect(await paati.says('taking.sure')).toContain('Not who or why, and nothing about a child')
@@ -50,19 +49,24 @@ it('Paati takes out what a child is in, Arjun asks, and only a yes lets it back'
   expect(said).not.toMatch(/child|parent|Paati|Kamala/iu)
   await told('Arjun', 'reads that it is out')
   await fitsLargeLetters(arjun)
+  expect(await arjun.says('out.before')).toMatch(
+    /^Whoever took it out may then see what they took out once more, and nothing else/u,
+  )
   await arjun.taps('out.ask')
   await arjun.sees('out.asked')
   expect(await arjun.isThere('out.ask')).toBe(false)
   await arjun.taps('out.ask-admins')
   await arjun.sees('out.yes-ask-admins')
   await told('Arjun', 'is told what an admin sees')
-
   await paati.open(`${origin}/me`)
   await paati.taps('taken.open')
   await paati.sees('taken.asked')
-  expect(await paati.says('taken.thing')).not.toContain('bus')
   await told('Kamala', 'sees that somebody asks')
   await fitsLargeLetters(paati)
+  const before = await paati.says('taken.thing')
+  await paati.taps('taken.look')
+  await paati.sees('taken.opened')
+  expect([before, await paati.says('taken.thing')].map((one) => one.includes('Which bus'))).toEqual([false, true])
   await paati.taps('taken.allow')
   // It stays where it was until the list is opened again, so nothing else comes under the finger.
   const isOver = `document.querySelector('[data-step="taken.allow"]')?.disabled && document.querySelectorAll('[data-step="taken.asked"]').length`

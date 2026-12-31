@@ -1,5 +1,6 @@
 import type { Gone } from '@anvaya/shared'
 import { mayHear } from './hearing'
+import { filesIn, mayOpenAgain } from './opening-again'
 import { isComing, maySeeLetter } from './seeing-letters'
 import { maySeeMemory } from './seeing-memories'
 import { maySeePost, SOON } from './seeing-posts'
@@ -19,7 +20,8 @@ interface Watched {
   files: string | null
 }
 
-export type Kind = Gone['kind']
+/** Whoever took something out may open it again for a while. Their screens hear only that there is something new to ask for. */
+export type Kind = Gone['kind'] | 'taken_down'
 
 const WATCHER = 'watcher.id'
 /** The app's own clock, or without it the database's: see `sight-looking`. */
@@ -105,6 +107,12 @@ export const KINDS: Record<Kind, Watched> = {
     people: membersOf('thread.circle_id'),
     sees: mayHear(WATCHER),
     files: null,
+  },
+  taken_down: {
+    from: 'taken_down',
+    people: 'select taken_down.by_id',
+    sees: mayOpenAgain('taken_down', WATCHER, NOW),
+    files: `select path from taken_down cross join lateral ${filesIn('taken_down')} its join media on media.id = its.media_id where taken_down.id = gone.id`,
   },
   circle: { from: 'circle', people: membersOf('circle.id'), sees: 'true', files: null },
 }

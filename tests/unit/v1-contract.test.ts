@@ -98,6 +98,7 @@ describe('every request, now and later', () => {
 
   /** Each belongs to the one thing that is asked for. */
   const PARTS = [
+    'openTakenDown.media',
     'seeCase.closures',
     'seeCase.reasons',
     'seeChanges.gone',

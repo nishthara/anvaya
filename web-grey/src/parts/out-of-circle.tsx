@@ -63,14 +63,17 @@ function AskBack({ line, again }: Pick<LineProps, 'line' | 'again'>) {
       {line.admins !== 'not_asked' && <p data-step="out.admins">{words[line.admins]}</p>}
       <TroubleNote why={trouble} />
       {offers.them && (
-        <button
-          className="big quiet"
-          disabled={isWorking}
-          onClick={() => void flow.ask().then(again)}
-          data-step="out.ask"
-        >
-          {words.ask}
-        </button>
+        <>
+          <p data-step="out.before">{words.beforeThem}</p>
+          <button
+            className="big quiet"
+            disabled={isWorking}
+            onClick={() => void flow.ask().then(again)}
+            data-step="out.ask"
+          >
+            {words.ask}
+          </button>
+        </>
       )}
       {/* Where the button was, so that the next one doesn't move under a finger. */}
       {line.hasAsked && (
