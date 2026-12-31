@@ -127,7 +127,9 @@ describe('31 replies to a post or a memory', () => {
     expect(await readsUnder(arjun, circle, to)).toEqual(['Just you wait'])
     expect(await seesIn(appa.call, circle)).toEqual(['The garden'])
     for (const { call } of [first, second]) {
-      expect(await casesOf(call)).toMatchObject([{ kind: 'post', why: 'reported', replyTo: 'post', mayDecide: true }])
+      expect(await casesOf(call)).toMatchObject([
+        { kind: 'post', why: 'reported', replyTo: 'post', isReplyToLetter: false, mayDecide: true },
+      ])
     }
     must(await decide(first.call, (await onlyCase(first.call)).id, 'closed'))
     expect(await readsUnder(arjun, circle, to)).toEqual([])

@@ -147,6 +147,7 @@ it('22.4 the list says only what is needed to decide, and nothing about whose it
       mayDecide: true,
       inYourCircle: false,
       replyTo: null,
+      isReplyToLetter: false,
       closures: [],
     },
   ])

@@ -19193,14 +19193,16 @@
                 "type": "string",
                 "enum": [
                   "post",
-                  "memory",
-                  "letter"
+                  "memory"
                 ]
               },
               {
                 "type": "null"
               }
             ]
+          },
+          "isReplyToLetter": {
+            "type": "boolean"
           },
           "part": {
             "anyOf": [
