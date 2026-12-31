@@ -3,12 +3,12 @@ import { drops, WAIT, waitIsOver, watches } from '../support/calm'
 import { leaveCircle, PASSWORD, removeMember } from '../support/circles'
 import type { Someone } from '../support/circles'
 import { bringBack, closeCircle } from '../support/closing'
-import { seeMedia } from '../support/media'
+import { seeMedia, sends } from '../support/media'
 import { createMemory, unshareMemory } from '../support/memories'
 import type { TwoCircles } from '../support/parents'
 import { must } from '../support/people'
 import { readsUnder, replies, seeReplies, sendReply, speaks, under } from '../support/replies'
-import { block, holdBack, NOT_FOUND, report } from '../support/safety'
+import { badPicture, block, holdBack, NOT_FOUND, report } from '../support/safety'
 import { childAtHome, letItBack, seeTakenDown, takeDown } from '../support/taken-down'
 import { deletePost, unsharePost, writes } from '../support/timelines'
 
@@ -25,7 +25,7 @@ const isKept = async (id: string) =>
   (await family.world.db.query('select 1 from post where id = $1', [id])).rows.length > 0
 
 const KINDS = ['post', 'memory'] as const
-/** Something of Arjun's in both circles, with Meera's recording under it in the first. */
+/** Something of Arjun's in both circles, with Meera's recording and photo under it in the first. */
 async function answered(kind: (typeof KINDS)[number]) {
   const { world, arjun, meera, circle, cousins } = family
   const id =
@@ -35,9 +35,10 @@ async function answered(kind: (typeof KINDS)[number]) {
   await world.settle()
   const to = under(kind, id)
   const recordingId = await speaks(world, meera)
-  const { id: said } = must(await sendReply(meera.call, circle, to, { recordingId }))
+  const photoId = await sends(world, meera.call, badPicture('the garden'), { contentType: 'image/jpeg' })
+  const { id: said } = must(await sendReply(meera.call, circle, to, { recordingId, mediaIds: [photoId] }))
   await world.settle()
-  /** Who finds it, in the list and by its recording. The recording of whoever sent it is always theirs. */
+  /** Who finds it, in the list and by its files. The files of whoever sent it are always theirs. */
   const seenBy = async () => {
     const all: [string, Someone][] = [
       ['Arjun', arjun],
@@ -49,8 +50,9 @@ async function answered(kind: (typeof KINDS)[number]) {
     for (const [name, { call }] of all) {
       const list = await seeReplies(call, circle, to)
       const isListed = list.ok && list.data.items.some((one) => one.id === said)
-      const { ok } = await seeMedia(call, recordingId)
-      if (name !== 'Meera') expect([name, ok]).toEqual([name, isListed])
+      const opens = []
+      for (const file of [recordingId, photoId]) opens.push((await seeMedia(call, file)).ok)
+      if (name !== 'Meera') expect([name, opens]).toEqual([name, [isListed, isListed]])
       if (isListed) names.push(name)
     }
     return names
@@ -59,7 +61,7 @@ async function answered(kind: (typeof KINDS)[number]) {
 }
 
 describe.each(KINDS)('under a %s', (kind) => {
-  it('is seen by exactly the others in that circle, by its list and by the address of its recording', async () => {
+  it('is seen by exactly the others in that circle, by its list and by the addresses of its recording and its photo', async () => {
     const { seenBy } = await answered(kind)
     expect(await seenBy()).toEqual(['Arjun', 'Meera', 'Appa'])
   })

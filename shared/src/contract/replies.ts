@@ -2,7 +2,10 @@ import { z } from 'zod'
 import { endpoints } from '../endpoint'
 import { CircleId, MediaId, SendId } from '../ids'
 import { HasReplies, Reply } from '../reply'
-import { listOf, member, Paging, Text } from './parts'
+import { listOf, MediaIds, member, Paging, Text } from './parts'
+
+/** With its recording, a reply holds as many files as a post. */
+const MOST_FILES = 9
 
 /** What people say under a post or a memory. Deleting one, taking it out and reporting it is the same as for a post. */
 export const replies = endpoints({
@@ -14,7 +17,7 @@ export const replies = endpoints({
   sendReply: {
     method: 'POST',
     path: '/circles/:circleId/replies',
-    summary: 'Reply to a post or a memory, with words, a recording or both. Only this circle sees it',
+    summary: 'Reply to a post or a memory, with words, a recording, photos, films or pages. Only this circle sees it',
     tag: 'Timelines',
     statuses: [201, 200],
     access: member('see_circle', 'circle'),
@@ -24,10 +27,12 @@ export const replies = endpoints({
         to: HasReplies,
         text: Text,
         recordingId: MediaId.nullable(),
+        /** Photos, films and pages, in the order they were chosen. */
+        mediaIds: MediaIds.max(MOST_FILES).optional(),
         /** The same thing sent again under the same id gives back the first, with 200. */
         sendId: SendId.optional(),
       })
-      .refine(({ text, recordingId }) => text !== null || recordingId !== null),
+      .refine(({ text, recordingId, mediaIds = [] }) => text !== null || recordingId !== null || mediaIds.length > 0),
     output: Reply,
   },
   /** The newest are on the first page, and each page has its oldest first. `not_found` when they can't see the thing there. */

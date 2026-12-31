@@ -103,42 +103,49 @@ journey('Files of every kind', { rules: ['12.1', '12.2'] }, async (all) => {
   await ravi.cannot('seeMedia', { mediaId: spare.mediaId })
 })
 
-journey('The family answers under a post, aloud and in words', { rules: ['31.1', '31.2', '31.5'] }, async (all) => {
-  const { say, place, onlyTheseSee } = all
-  const { arjun, meera, ravi, nila, vikram, circle } = await theRamans(all)
+journey(
+  'The family answers under a post, aloud, in words and with a photo',
+  { rules: ['31.1', '31.2', '31.5', '31.26'] },
+  async (all) => {
+    const { say, place, onlyTheseSee } = all
+    const { arjun, meera, ravi, nila, vikram, circle } = await theRamans(all)
 
-  say('Meera shares something with the family. Ravi says something about it, and Arjun writes a few words.')
-  const post = await posts(meera, 'The mango tree', [circle])
-  const to = { kind: 'post', id: post.id } as const
-  await onlyTheseSee(to, [arjun, meera, ravi])
-  const recordingId = await sends(place, ravi, 'voice')
-  const inThere = { circleId: circle.id, to }
-  const spoken = await ravi.does('sendReply', { ...inThere, text: null, recordingId })
-  const under = { circleId: circle.id, ...to }
-  const finds = (somebody: Person, replies: [string | null, number][]) =>
-    place.eventually(async () => {
-      const { items } = await somebody.does('seeReplies', under)
-      expect(items.map(({ text, media }) => [text, media.length])).toEqual(replies)
-    })
-  // Each is looked at first, and stands where it arrived.
-  await finds(arjun, [[null, 1]])
-  await arjun.does('sendReply', { ...inThere, text: 'I fell out of it', recordingId: null })
-  for (const somebody of [arjun, meera, ravi])
-    await finds(somebody, [
-      [null, 1],
-      ['I fell out of it', 0],
-    ])
-  await onlyTheseSee({ kind: 'file', id: recordingId }, [arjun, meera, ravi])
+    say(
+      'Meera shares something with the family. Ravi says something about it and adds a photo, and Arjun writes a few words.',
+    )
+    const post = await posts(meera, 'The mango tree', [circle])
+    const to = { kind: 'post', id: post.id } as const
+    await onlyTheseSee(to, [arjun, meera, ravi])
+    const recordingId = await sends(place, ravi, 'voice')
+    const photoId = await sends(place, ravi, 'picture')
+    const inThere = { circleId: circle.id, to }
+    const spoken = await ravi.does('sendReply', { ...inThere, text: null, recordingId, mediaIds: [photoId] })
+    const under = { circleId: circle.id, ...to }
+    const finds = (somebody: Person, replies: [string | null, number][]) =>
+      place.eventually(async () => {
+        const { items } = await somebody.does('seeReplies', under)
+        expect(items.map(({ text, media }) => [text, media.length])).toEqual(replies)
+      })
+    // Each is looked at first, and stands where it arrived.
+    await finds(arjun, [[null, 2]])
+    await arjun.does('sendReply', { ...inThere, text: 'I fell out of it', recordingId: null })
+    for (const somebody of [arjun, meera, ravi])
+      await finds(somebody, [
+        [null, 2],
+        ['I fell out of it', 0],
+      ])
+    for (const id of [recordingId, photoId]) await onlyTheseSee({ kind: 'file', id }, [arjun, meera, ravi])
 
-  say('Nobody outside the family finds any of it, or can say something there.')
-  for (const somebody of [nila, vikram]) {
-    await somebody.cannot('seeReplies', under)
-    await somebody.cannot('sendReply', { ...inThere, text: 'Hello', recordingId: null })
-  }
+    say('Nobody outside the family finds any of it, or can say something there.')
+    for (const somebody of [nila, vikram]) {
+      await somebody.cannot('seeReplies', under)
+      await somebody.cannot('sendReply', { ...inThere, text: 'Hello', recordingId: null })
+    }
 
-  say('Only Ravi can delete what he said, and then his voice is gone as well.')
-  await meera.cannot('deletePost', { postId: spoken.id })
-  await ravi.does('deletePost', { postId: spoken.id })
-  expect((await meera.does('seeReplies', under)).items.map(({ text }) => text)).toEqual(['I fell out of it'])
-  await onlyTheseSee({ kind: 'file', id: recordingId }, [])
-})
+    say('Only Ravi can delete what he said, and then his voice and his photo are gone as well.')
+    await meera.cannot('deletePost', { postId: spoken.id })
+    await ravi.does('deletePost', { postId: spoken.id })
+    expect((await meera.does('seeReplies', under)).items.map(({ text }) => text)).toEqual(['I fell out of it'])
+    for (const id of [recordingId, photoId]) await onlyTheseSee({ kind: 'file', id }, [])
+  },
+)

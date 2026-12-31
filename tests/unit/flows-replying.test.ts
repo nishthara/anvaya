@@ -44,7 +44,13 @@ describe('replying to a photo', () => {
     flow.write(' That is the house ')
     await flow.send()
     expect(sent()).toEqual([
-      expect.objectContaining({ circleId: 'home', to: PHOTO, text: 'That is the house', recordingId: null }),
+      expect.objectContaining({
+        circleId: 'home',
+        to: PHOTO,
+        text: 'That is the house',
+        recordingId: null,
+        mediaIds: [],
+      }),
     ])
     expect(flow.now()).toEqual({ show: 'sent', reply: SENT })
   })
@@ -73,6 +79,66 @@ describe('replying to a photo', () => {
     expect(isReady()).toBe(true)
     await flow.send()
     expect(sent()).toEqual([expect.objectContaining({ text: null, recordingId: 'v1' })])
+  })
+
+  const photo = (name = 'tree.jpg', type = 'image/jpeg') => new File([name], name, { type })
+  const files = (flow: Awaited<ReturnType<typeof opened>>['flow']) => {
+    const now = flow.now()
+    return now.show === 'writing' ? now.files : []
+  }
+
+  it('sends photos, films and pages as they were chosen, with a voice and words or alone', async () => {
+    const ids = ['v1', 'm1', 'm2', 'm3']
+    const { flow, speaks, sent, backend } = await opened()
+    Object.defineProperty(backend.answers, 'startMedia', {
+      get: () => yes({ mediaId: ids.shift(), uploadUrl: 'https://files.test/up' }),
+    })
+    await speaks()
+    flow.write('That is the house')
+    flow.add([photo(), photo('swing.mp4', 'video/mp4')], 'picture')
+    flow.add([photo('recipe.jpg')], 'page')
+    await flow.send()
+    expect(sent()).toEqual([
+      expect.objectContaining({ text: 'That is the house', recordingId: 'v1', mediaIds: ['m1', 'm2', 'm3'] }),
+    ])
+    const kinds = backend.asked.filter(({ name }) => name === 'startMedia').map(({ input }) => input)
+    expect(kinds).toMatchObject([{ kind: 'voice' }, { kind: 'picture' }, { kind: 'video' }, { kind: 'page' }])
+
+    const alone = await opened()
+    alone.flow.add([photo()], 'picture')
+    await alone.flow.send()
+    expect(alone.sent()).toEqual([expect.objectContaining({ text: null, recordingId: null, mediaIds: ['v1'] })])
+  })
+
+  it('keeps the first nine files, says when a kind can’t be shown, and lets each be taken out', async () => {
+    const { flow, sent } = await opened()
+    flow.add([photo(), photo('notes.txt', 'text/plain')], 'picture')
+    expect(files(flow)).toHaveLength(1)
+    expect(flow.now()).toMatchObject({ trouble: 'file_refused' })
+    flow.add(
+      Array.from({ length: 12 }, (_none, n) => photo(`${String(n)}.jpg`)),
+      'picture',
+    )
+    expect(files(flow)).toHaveLength(9)
+    expect(flow.now()).toMatchObject({ trouble: null })
+    for (const { key } of files(flow)) flow.remove(key)
+    expect(files(flow)).toEqual([])
+    await flow.send()
+    expect(sent()).toEqual([])
+  })
+
+  it('changes none of its photos while it goes, and doesn’t go by itself once one was changed', async () => {
+    const { flow, backend, sent } = await opened({ sendReply: no('sign_in_required') })
+    flow.add([photo()], 'picture')
+    const going = flow.send()
+    flow.add([photo('late.jpg')], 'picture')
+    for (const { key } of files(flow)) flow.remove(key)
+    await going
+    expect(files(flow)).toHaveLength(1)
+    backend.answers.sendReply = yes(SENT)
+    flow.add([photo('late.jpg')], 'picture')
+    await flow.signedIn()
+    expect(sent()).toHaveLength(1)
   })
 
   it('goes as the same one when they press again, and the recording goes up once', async () => {
@@ -129,6 +195,9 @@ describe('replying to a photo', () => {
     ['already_sent', 'already_sent'],
     ['not_found', 'not_open'],
     ['storage_full', 'storage_full'],
+    ['file_type_refused', 'file_refused'],
+    ['file_too_big', 'file_too_big'],
+    ['too_long_to_share', 'too_long'],
     ['internal', 'failed'],
   ])('at %s it says %s, and everything is still there', async (error, trouble) => {
     const { flow, speaks } = await opened({ sendReply: no(error) })

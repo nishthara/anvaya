@@ -3,6 +3,7 @@ import { must } from '../../support/people'
 import { createMemory } from '../../support/memories'
 import { writes } from '../../support/timelines'
 import { arjunAndPaati, fitsLargeLetters } from './family'
+import { choosesPicture } from './pictures'
 import { movesIn, watchesMoves } from './moves'
 import type { Played } from './two-phones'
 
@@ -12,7 +13,7 @@ const topOf = ({ tab }: Phone, step: string) =>
   tab.run(`Math.round(document.querySelector('[data-step="${step}"]').getBoundingClientRect().top + window.scrollY)`)
 const HOUSE = 'That is the house in Thanjavur'
 
-/** Kamala says and writes something in one reply, Arjun hears it and answers, and each is taken away again. */
+/** Kamala says and writes something in one reply, with a photo and a page, Arjun hears it and answers, and each is taken away again. */
 export async function repliesToEachOther(play: Played): Promise<void> {
   const { origin, arjun, other: kamala, told } = play
   const { call, circle } = await arjunAndPaati(play)
@@ -36,8 +37,17 @@ export async function repliesToEachOther(play: Played): Promise<void> {
   await kamala.sees('reply.play-back')
   await kamala.taps('reply.way-write')
   await kamala.types('reply.words', HOUSE)
-  expect(await kamala.says('reply.goes-along')).toContain('your voice, your words')
-  await told('Kamala', 'says and writes a reply')
+  // A photo has a place for words beside it, and they are the same ones.
+  await kamala.taps('reply.way-picture')
+  await kamala.tab.run(choosesPicture('reply.choose-picture'))
+  await kamala.sees('reply.file')
+  await expect.poll(() => kamala.tab.run(`document.querySelector('[data-step="reply.words"]').value`)).toBe(HOUSE)
+  await told('Kamala', 'has chosen a photo for her reply')
+  await kamala.taps('reply.way-page')
+  await kamala.tab.run(choosesPicture('reply.choose-page', '#663'))
+  await kamala.sees('reply.file')
+  expect(await kamala.says('reply.goes-along')).toContain('your voice, your words, 1\u00a0photo, 1\u00a0page')
+  await told('Kamala', 'has her voice, her words, a photo and a page in a reply')
   await fitsLargeLetters(kamala)
   await kamala.taps('reply.send')
   await kamala.sees('replies.one')
@@ -52,7 +62,9 @@ export async function repliesToEachOther(play: Played): Promise<void> {
   await arjun.sees('replies.one')
   expect(await text(arjun)).toContain(HOUSE)
   await arjun.sees('thing.play')
-  await told('Arjun', 'reads it and can hear her')
+  const pictures = `[...document.querySelectorAll('[data-step="replies.one"] [data-step="thing.file"]')]`
+  await expect.poll(() => arjun.tab.run(`${pictures}.map(({ naturalWidth }) => naturalWidth)`)).toEqual([400, 400])
+  await told('Arjun', 'reads it, can hear her, and sees her photo and her page')
   await fitsLargeLetters(arjun)
 
   await arjun.taps('replies.reply')

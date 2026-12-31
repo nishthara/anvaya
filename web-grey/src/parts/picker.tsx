@@ -10,10 +10,12 @@ interface PickerProps {
   remove: (key: string) => void
   /** How wide a picture is for its height, once the phone knows. */
   hasShape?: (key: string, shape: number) => void
+  /** Which flow this is part of. It begins the names of the steps. */
+  part?: 'post' | 'reply'
 }
 
 /** Taking or choosing pictures and films, and seeing what was chosen. */
-export function Picker({ kind, files, add, remove, hasShape }: PickerProps) {
+export function Picker({ kind, files, add, remove, hasShape, part = 'post' }: PickerProps) {
   const copy = useWords()
   const pictures = FILE_TYPES.picture.join()
   const take = (some: File[]) => {
@@ -29,12 +31,12 @@ export function Picker({ kind, files, add, remove, hasShape }: PickerProps) {
           name={copy.post.choose}
           accept={kind === 'picture' ? [pictures, ...FILE_TYPES.video].join() : pictures}
           take={take}
-          step={`post.choose-${kind}`}
+          step={`${part}.choose-${kind}`}
         />
       </div>
       <ul className="picked">
         {files.map((one) => (
-          <li key={one.key} data-step="post.file">
+          <li key={one.key} data-step={`${part}.file`}>
             <Preview {...one} hasShape={(shape) => hasShape?.(one.key, shape)} />
             <button
               className="plain"

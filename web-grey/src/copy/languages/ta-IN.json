@@ -3268,11 +3268,6 @@
         "to": "உங்கள் கோப்புகளுக்கு இனி இடம் இல்லை. முதலில் ஒன்றை நீக்குங்கள், அல்லது எழுத்தை மட்டும் அனுப்புங்கள்.",
         "unread": true
       },
-      "replies.page.trouble.too_long": {
-        "en": "It is longer than one can send. It is still here.",
-        "to": "இது அனுப்பக்கூடியதை விட நீளமாக உள்ளது. அது இன்னும் இங்கேயே உள்ளது.",
-        "unread": true
-      },
       "replies.page.trouble.already_sent": {
         "en": "This was sent already, as it was before you changed it.",
         "to": "நீங்கள் மாற்றுவதற்கு முன்பு இருந்தபடி இது ஏற்கனவே அனுப்பப்பட்டுவிட்டது.",

@@ -675,17 +675,17 @@ At the school Arjun is "Meera's dad", and in the family he is "Chotu". His daugh
 
 Arjun shares a photo of the garden with the family. Paati says under it, in her own voice, who planted the mango tree. It stands below the photo for the family, and the photo comes up again.
 
-- **31.1** Whoever sees a post or a memory in a circle can answer it there with words, a recording, or both. Everybody who sees it in that circle finds that below it, the oldest first.
+- **31.1** Whoever sees a post or a memory in a circle can answer it there with words, a recording, photos, films or handwritten pages, alone or together. Everybody who sees it in that circle finds that below it, the oldest first.
 - **31.2** A reply is in that one circle. Nobody in another circle learns that it is there, also when the post is in both.
 - **31.3** It is there for as long as what it stands under is. Shared there again, the replies are there again too.
 - **31.4** It is looked at before others see it, as anything else is. A report is about the reply alone, and what it stands under stays.
 - **31.5** It can't be changed, shared, or put into a memory or Just me, and nobody replies to a reply. It stands in no list of its writer's, only under what it answers. Whoever wrote it can delete it.
 - **31.6** Under something for a child it opens after ten minutes, as what is shared for a child does. Until then nobody else hears of it, and whoever sent it can delete it.
 - **31.7** Whoever blocked somebody doesn't see their replies, and nobody is told.
-- **31.8** Whoever runs the circle can take a reply out, and let it back. It then stands where it stood. Meanwhile the same words can't be sent again under the same thing, and whoever tries reads why. The same words under anything else stay, and so do a post and a reply that say the same. The same recording is out of sight wherever it stands in that circle, and whoever sent it reads that. A yes is about one reply: what was sent meanwhile with the same recording then waits for a yes of its own, and whoever took the first one out finds it in their list. Letting one back never deletes anything.
+- **31.8** Whoever runs the circle can take a reply out, and let it back. It then stands where it stood. Meanwhile the same words can't be sent again under the same thing, and whoever tries reads why. The same words under anything else stay, and so do a post and a reply that say the same. The same recording is out of sight wherever it stands in that circle, and whoever sent it reads that. A yes is about one reply: what was sent meanwhile with the same recording, photo or page then waits for a yes of its own, and whoever took the first one out finds it in their list. Letting one back never deletes anything.
 - **31.9** Whoever has left the circle finds nothing there. What they said stays, and they can still delete it.
-- **31.10** When what it stands under is deleted, or the account of whoever shared that is closed, or the circle has gone for good, the replies go with it, and their recordings.
-- **31.11** Sent twice, it is one reply. Only words and recordings can be sent for now, no pictures and no films.
+- **31.10** When what it stands under is deleted, or the account of whoever shared that is closed, or the circle has gone for good, the replies go with it, and all that is in them.
+- **31.11** Sent twice, it is one reply. It holds only files of whoever sends it that are in nothing else yet.
 - **31.12** One person can send 50 a day. A long list comes a page at a time.
 - **31.13** A yes from an admin brings one back that was taken out. An admin who is in that circle may decide about it, and that is noted, as in 22.9. An admin who is or was a parent of the child doesn't, whether the post above is for the child or something in the memory above.
 - **31.14** Under a memory with something for a child in it, a reply of somebody who can see that is only there for whoever wrote it and those who can see the child. The others aren't told that there is more, and find what others said who can't see the child either.
@@ -700,6 +700,10 @@ Arjun shares a photo of the garden with the family. Paati says under it, in her 
 - **31.23** When a reply is deleted or taken out, what it stands under goes back to its place. For whoever doesn't see a reply, nothing ever came up.
 - **31.24** What was opened stays opened when somebody leaves another circle. What was said before somebody came into the circle isn't new to them.
 - **31.25** While a reply waits, nothing comes up for anybody. After that it does for those who find that reply.
+- **31.26** One reply holds one recording, words, and up to nine photos, films and pages, any of them alone or together. The recording stands first, and the others as they were chosen.
+- **31.27** Nobody but its writer finds anything of a reply until all that is in it was looked at. When one part can't be shown, none of it is.
+- **31.28** Its photos, films and pages open for exactly those who find the reply. When the reply is deleted, or goes with what it stands under, they are deleted too.
+- **31.29** A parent can take a reply out when it feels unsafe, uncomfortable or undesirable for their child, as they can a post. The same photo then stays out of that circle, in a reply or anywhere else, until it is let back.
 
 **Rules behind it**
 

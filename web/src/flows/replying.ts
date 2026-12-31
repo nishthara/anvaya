@@ -1,5 +1,5 @@
 import type { Circle, HasReplies, MediaId, Reply } from '@anvaya/shared'
-import type { Call, Result } from '../api/client'
+import type { Call } from '../api/client'
 import type { PutFile } from '../recording/outbox'
 import { createAsChosen } from './as-chosen'
 import { createFilesUp } from './files-up'
@@ -10,6 +10,8 @@ import { troubleWith } from './page'
 import type { PageTrouble, Refused } from './page'
 import { createPlayer } from './player'
 import type { PlayerState, Sound } from './player'
+import { filesOf, withFiles } from './posting-state'
+import type { Picked } from './posting-state'
 import { createRecorder, isListening } from './recorder'
 import type { Listen, RecorderState } from './recorder'
 import { newSendId } from './sharing'
@@ -25,6 +27,9 @@ export type ReplyingTrouble =
   /** The same was taken out there. */
   | 'taken_out'
   | 'enough_today'
+  /** We can't show a file of this kind. The others are still there. */
+  | 'file_refused'
+  | 'file_too_big'
   | 'too_many_files'
   | 'storage_full'
   | 'too_long'
@@ -40,6 +45,8 @@ const TROUBLE: Partial<Record<Refused, ReplyingTrouble>> = {
   check_needed: 'check_needed',
   taken_out: 'taken_out',
   too_many_tries: 'enough_today',
+  file_type_refused: 'file_refused',
+  file_too_big: 'file_too_big',
   too_many_files: 'too_many_files',
   storage_full: 'storage_full',
   too_long_to_share: 'too_long',
@@ -48,7 +55,6 @@ const TROUBLE: Partial<Record<Refused, ReplyingTrouble>> = {
 }
 const troubleOf = (error: Refused): ReplyingTrouble => TROUBLE[error] ?? 'failed'
 
-/** `files` is always empty, so that `inMessage` can say what goes. */
 interface Written extends InMessage {
   recorder: RecorderState
   secondsAllowed: number
@@ -78,7 +84,10 @@ export interface ReplyingFlow extends Flow<ReplyingState> {
   playBack: () => void
   quiet: () => void
   recordAgain: () => void
-  /** Both go when both are there. */
+  /** At most nine photos, films and pages. The rest is left out. */
+  add: (files: Iterable<File>, kind: 'picture' | 'page') => void
+  remove: (key: string) => void
+  /** All that is in it goes together. */
   send: () => Promise<void>
   agree: () => Promise<void>
   /** At `signed_out`, once they are in again. It goes only when nothing was changed since. */
@@ -94,10 +103,20 @@ export interface ReplyingNeeds {
   sound: () => Sound
 }
 
-export const isReadyToReply = ({ recorder, words }: Pick<Written, 'recorder' | 'words'>) =>
-  !isListening(recorder) && (recorder.is === 'recorded' || words.trim() !== '')
+export const isReadyToReply = ({ recorder, words, files }: InMessage) =>
+  !isListening(recorder) && (recorder.is === 'recorded' || words.trim() !== '' || files.length > 0)
 
-type Held = Exclude<ReplyingState, { show: 'writing' }> | (Sending & { show: 'writing'; words: string })
+interface Typed {
+  words: string
+  files: Picked[]
+}
+type Held = Exclude<ReplyingState, { show: 'writing' }> | (Sending & Typed & { show: 'writing' })
+
+/** `ids` are those of all that `filesOf` gave, in its order. */
+function reply({ recorder, words }: Written, ids: MediaId[]) {
+  const voices = recorder.is === 'recorded' ? 1 : 0
+  return { text: words.trim() || null, recordingId: ids.slice(0, voices)[0] ?? null, mediaIds: ids.slice(voices) }
+}
 
 export function createReplying({ call, to, circleId, put, listen, sound }: ReplyingNeeds): ReplyingFlow {
   const held = hold<Held>({ show: 'loading' })
@@ -110,14 +129,14 @@ export function createReplying({ call, to, circleId, put, listen, sound }: Reply
   const state = madeOf([held, recorder, player], (): ReplyingState => {
     const now = held.now()
     if (now.show !== 'writing') return now
-    return { ...now, recorder: recorder.now(), secondsAllowed, sound: player.now(), files: [] }
+    return { ...now, recorder: recorder.now(), secondsAllowed, sound: player.now() }
   })
 
   const writing = () => {
     const now = state.now()
     return now.show === 'writing' ? now : null
   }
-  const change = (more: Partial<Sending & { words: string }>) => {
+  const change = (more: Partial<Sending & Typed>) => {
     const now = held.now()
     if (now.show === 'writing') held.set({ ...now, ...more })
   }
@@ -136,15 +155,7 @@ export function createReplying({ call, to, circleId, put, listen, sound }: Reply
       return
     }
     secondsAllowed = all.data[1].messageSeconds
-    held.set({ show: 'writing', words: '', circle, sending: false, trouble: null })
-  }
-
-  async function recordingUp(): Promise<Result<MediaId | null>> {
-    const heard = recorder.now()
-    if (heard.is !== 'recorded') return { ok: true, data: null }
-    const { audio: file, contentType } = heard.recording
-    const sent = await filesUp.send([{ kind: 'voice', file, contentType }], 'reply')
-    return sent.ok ? { ok: true, data: sent.data[0] ?? null } : sent
+    held.set({ show: 'writing', words: '', files: [], circle, sending: false, trouble: null })
   }
 
   async function send(): Promise<void> {
@@ -153,15 +164,13 @@ export function createReplying({ call, to, circleId, put, listen, sound }: Reply
     asChosen.press()
     player.stop()
     change({ sending: true, trouble: null })
-    const recording = await recordingUp()
-    const sent = recording.ok
-      ? await call('sendReply', { circleId, to, text: now.words.trim() || null, recordingId: recording.data, sendId })
-      : recording
+    const up = await filesUp.send(filesOf(now), 'reply')
+    const sent = up.ok ? await call('sendReply', { circleId, to, sendId, ...reply(now, up.data) }) : up
     if (sent.ok) {
       held.set({ show: 'sent', reply: sent.data })
       return
     }
-    // The recording may have been cleared meanwhile. Next time it goes up again.
+    // A file may have been cleared meanwhile. Next time they go up again.
     if (sent.error === 'invalid_request') filesUp.forget()
     change({ sending: false, trouble: troubleOf(sent.error) })
   }
@@ -171,7 +180,11 @@ export function createReplying({ call, to, circleId, put, listen, sound }: Reply
     chosen() {
       const now = writing()
       if (!now || !isReadyToReply(now)) return null
-      return [now.words, now.recorder.is === 'recorded' ? now.recorder.recording : null]
+      return [
+        now.words,
+        now.recorder.is === 'recorded' ? now.recorder.recording : null,
+        now.files.map(({ key }) => key).join(),
+      ]
     },
   })
 
@@ -203,6 +216,14 @@ export function createReplying({ call, to, circleId, put, listen, sound }: Reply
       if (isClosed()) return
       player.stop()
       recorder.put(null)
+    },
+    add(some, kind) {
+      const now = writing()
+      if (now && !now.sending) change(withFiles(now, some, kind))
+    },
+    remove(key) {
+      const now = writing()
+      if (now && !now.sending) change({ files: now.files.filter((one) => one.key !== key) })
     },
     agree: () => asChosen.after(() => call('agree', {})),
     signedIn: asChosen.signedIn,

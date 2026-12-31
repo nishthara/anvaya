@@ -17,7 +17,7 @@ export const Reply = z.object({
   circleId: CircleId,
   author: Named,
   text: z.string().nullable(),
-  /** A recording. */
+  /** A recording first, then photos, films and pages as they were chosen. */
   media: z.array(Media),
   /** When it came to the others, or will. They stand in this order. */
   at: Timestamp,
