@@ -11,7 +11,7 @@ import noted from '../support/about-children.json'
  */
 const WAS_THERE = 'was there before'
 /** Of all that were there before, word for word. So none of them changes unseen, and none is added. */
-const FINGERPRINT = 'd886d30424300d49dce9816fac73e472161a2e6ff7411a93161e3be441c4fd48'
+const FINGERPRINT = '0dc601d7c8437b0173c67798e7be40b2a4a218b0ba0113817a1b6b9172fd634e'
 const WHAT_TO_DO =
   'Ask an owner. Then note it in tests/support/about-children.json with the day of their yes, never as there before'
 

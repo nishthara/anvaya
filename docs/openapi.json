@@ -6496,7 +6496,7 @@
     "/v1/circles/{circleId}/removals": {
       "post": {
         "operationId": "takeDown",
-        "summary": "Take a post or a memory down in a circle, because your child is in it. Its author keeps it",
+        "summary": "Take a post or a memory down in a circle, because it is not right for your child. Its author keeps it",
         "tags": [
           "Children"
         ],

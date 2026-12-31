@@ -2,7 +2,7 @@ import type { TakenDownDoor } from '../core/taken-down'
 import { allow, DONE, whole } from './results'
 import type { Handlers } from './types'
 
-/** "My child is in this", taking things out, and what its author can do then. */
+/** "Not right for my child", taking things out, and what its author can do then. */
 export function createTakenDownHandlers(takenDown: TakenDownDoor) {
   return {
     takeDown: async ({ circleId, what }, { caller }) => {

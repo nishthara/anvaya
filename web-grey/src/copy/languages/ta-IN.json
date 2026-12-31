@@ -7799,11 +7799,11 @@
         "to": null
       },
       "takenDown.take.open": {
-        "en": "My child is in this",
+        "en": "Not right for my child",
         "to": null
       },
       "takenDown.take.stays": {
-        "en": "{name} keeps it, and reads: “Somebody here would rather not have this in the circle.” Not who, and nothing about a child.",
+        "en": "{name} keeps it, and reads: “Somebody here would rather not have this in the circle.” Not who or why, and nothing about a child.",
         "to": null
       },
       "takenDown.take.openToRun": {
@@ -7811,7 +7811,7 @@
         "to": null
       },
       "takenDown.take.staysToRun": {
-        "en": "{name} keeps it, and reads: “Somebody here would rather not have this in the circle.” Not who.",
+        "en": "{name} keeps it, and reads: “Somebody here would rather not have this in the circle.” Not who or why.",
         "to": null
       },
       "takenDown.take.title": {
@@ -7823,7 +7823,35 @@
         "to": null
       },
       "takenDown.take.other": {
-        "en": "If it is harmful, please report it instead.",
+        "en": "If it is harmful, please report it too.",
+        "to": null
+      },
+      "takenDown.take.why.title": {
+        "en": "Do you want to say why?",
+        "to": null
+      },
+      "takenDown.take.why.child": {
+        "en": "My child is in it",
+        "to": null
+      },
+      "takenDown.take.why.unsafe": {
+        "en": "It feels unsafe",
+        "to": null
+      },
+      "takenDown.take.why.uncomfortable": {
+        "en": "It feels uncomfortable",
+        "to": null
+      },
+      "takenDown.take.why.rather_not": {
+        "en": "I'd rather not have it here",
+        "to": null
+      },
+      "takenDown.take.why.not_said": {
+        "en": "Rather not say",
+        "to": null
+      },
+      "takenDown.take.why.staysHere": {
+        "en": "This stays on this page. We don't keep it, and {name} never reads it.",
         "to": null
       },
       "takenDown.take.yes": {
@@ -7836,6 +7864,10 @@
       },
       "takenDown.take.done": {
         "en": "It is out of this circle.",
+        "to": null
+      },
+      "takenDown.take.alsoReport": {
+        "en": "Nobody learns from this that it felt unsafe. If it could harm somebody, please report it as well.",
         "to": null
       },
       "takenDown.story.hide": {

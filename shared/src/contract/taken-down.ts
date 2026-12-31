@@ -8,7 +8,7 @@ const One = z.object({ takenDownId: TakenDownId })
 const may = <A extends 'ask_it_back' | 'let_it_back'>(action: A) =>
   ({ who: 'member', action, thing: 'taken_down', param: 'takenDownId' }) as const
 
-/** "My child is in this": a parent takes something down where their child is allowed. It is no report. */
+/** "Not right for my child": a parent takes something down where their child is allowed. It is no report. */
 export const takenDown = endpoints({
   /**
    * Whatever is in the way, the answer is `not_found`, so it says nothing about a child or a parent. At most 5 a day:
@@ -17,7 +17,7 @@ export const takenDown = endpoints({
   takeDown: {
     method: 'POST',
     path: '/circles/:circleId/removals',
-    summary: 'Take a post or a memory down in a circle, because your child is in it. Its author keeps it',
+    summary: 'Take a post or a memory down in a circle, because it is not right for your child. Its author keeps it',
     tag: 'Children',
     statuses: [204],
     access: member('see_circle', 'circle'),
