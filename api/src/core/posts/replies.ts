@@ -67,14 +67,15 @@ export function createReplies({ db, contentsOf, counting, safety, waiting, now }
 
   async function sendOnce(author: PersonId, input: Input<'sendReply'>, sending?: Sending): Promise<Reply | Refused> {
     const { circleId, to, text, recordingId } = input
+    const chosen = [...(recordingId === null ? [] : [recordingId]), ...(input.mediaIds ?? [])]
     const send = async (tx: DatabasePort): Promise<Reply | Refused> => {
       if (!(await isStillIn(tx, author, [circleId]))) return 'not_found'
       await mustStillBeHere(tx, author)
       // It can't be deleted from here on. Only then is it asked whether they still see it there.
       await tx.query(`select 1 from ${to.kind} where id = $1 for key share`, [to.id])
       if (!(await isThere(tx, author, circleId, to))) return 'not_found'
-      const { mediaIds } = await contentsOf(tx, author, { text, mediaIds: recordingId === null ? [] : [recordingId] })
-      if (!(await areRecordings(tx, mediaIds))) return 'invalid_request'
+      const { mediaIds } = await contentsOf(tx, author, { text, mediaIds: chosen })
+      if (!(await isEachInItsPlace(tx, recordingId, mediaIds))) return 'invalid_request'
       const [reply] = await tx.query<{ id: PostId }>(
         `insert into post (author_id, text, reply_in, ${UNDER[to.kind]}, reply_opens_at, was_for)
          values ($1, $2, $3, $4, ${AFTER_THE_WAIT('$5')}, ${to.kind === 'memory' ? CHILDREN_THEY_SEE : "'{}'"}) returning id`,
@@ -145,8 +146,11 @@ async function isThere(db: DatabasePort, viewer: PersonId, circleId: CircleId, {
   return there.length > 0
 }
 
-/** Pictures come with a page that can say "My child is in this" of a reply. */
-async function areRecordings(tx: DatabasePort, mediaIds: MediaId[]): Promise<boolean> {
-  const others = await tx.query(`select 1 from media where id = any($1::uuid[]) and kind <> 'voice'`, [mediaIds])
+/** One recording at most, and nothing else in its place. */
+async function isEachInItsPlace(tx: DatabasePort, recordingId: MediaId | null, mediaIds: MediaId[]): Promise<boolean> {
+  const others = await tx.query(
+    `select 1 from media where id = any($1::uuid[]) and (kind = 'voice') is distinct from (id is not distinct from $2::uuid)`,
+    [mediaIds, recordingId],
+  )
   return others.length === 0
 }

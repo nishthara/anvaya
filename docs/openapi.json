@@ -13305,7 +13305,7 @@
     "/v1/circles/{circleId}/replies": {
       "post": {
         "operationId": "sendReply",
-        "summary": "Reply to a post or a memory, with words, a recording or both. Only this circle sees it",
+        "summary": "Reply to a post or a memory, with words, a recording, photos, films or pages. Only this circle sees it",
         "tags": [
           "Timelines"
         ],
@@ -13357,6 +13357,13 @@
                         "type": "null"
                       }
                     ]
+                  },
+                  "mediaIds": {
+                    "maxItems": 9,
+                    "type": "array",
+                    "items": {
+                      "$ref": "#/components/schemas/MediaId"
+                    }
                   },
                   "sendId": {
                     "$ref": "#/components/schemas/SendId"

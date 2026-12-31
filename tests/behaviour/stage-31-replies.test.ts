@@ -231,7 +231,7 @@ describe('31 replies to a post or a memory', () => {
     }
   })
 
-  it('31.11 sent twice it is one reply, and only words and recordings can be sent, under what they can see', async () => {
+  it('31.11 sent twice it is one reply, with only their own files in it, each in its place, and only under what they can see', async () => {
     const { world, arjun, meera, suresh, circle } = family
     const { to } = await garden()
     const sendId = crypto.randomUUID()
@@ -241,9 +241,22 @@ describe('31 replies to a post or a memory', () => {
     await world.settle()
     expect(await readsUnder(arjun, circle, to)).toEqual(['Lovely'])
 
-    const picture = await sends(world, meera.call, badPicture('the garden'), { contentType: 'image/jpeg' })
+    const shows = (call: typeof meera.call) =>
+      sends(world, call, badPicture('the garden'), { contentType: 'image/jpeg' })
     const INVALID = refused('invalid_request')
+    const picture = await shows(meera.call)
     expect(await sendReply(meera.call, circle, to, { recordingId: picture })).toEqual(INVALID)
+    const [voice, second] = [await speaks(world, meera), await speaks(world, meera)]
+    expect(await sendReply(meera.call, circle, to, { mediaIds: [voice] })).toEqual(INVALID)
+    expect(await sendReply(meera.call, circle, to, { recordingId: voice, mediaIds: [second] })).toEqual(INVALID)
+    expect(await sendReply(meera.call, circle, to, { mediaIds: [await shows(arjun.call)] })).toEqual(INVALID)
+    expect(await sendReply(meera.call, circle, to, { mediaIds: [picture, picture] })).toEqual(INVALID)
+    expect(await sendReply(meera.call, circle, to, { mediaIds: [] })).toEqual(INVALID)
+    const tooMany = Array.from({ length: 10 }, () => crypto.randomUUID())
+    expect(await sendReply(meera.call, circle, to, { mediaIds: tooMany })).toEqual(INVALID)
+    must(await sendReply(meera.call, circle, to, { mediaIds: [picture] }))
+    // It is in a reply already.
+    expect(await sendReply(meera.call, circle, to, { mediaIds: [picture] })).toEqual(INVALID)
     expect(await sendReply(meera.call, circle, to, { recordingId: await speaks(world, arjun) })).toEqual(INVALID)
     expect(await sendReply(meera.call, circle, to)).toEqual(INVALID)
     expect(await sendReply(meera.call, circle, { kind: 'letter', id: to.id }, { text: 'Hm' })).toEqual(INVALID)

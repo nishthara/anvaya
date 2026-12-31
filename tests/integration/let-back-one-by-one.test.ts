@@ -12,7 +12,7 @@ import { badPicture, decide, onlyCase, twoAdmins } from '../support/safety'
 import { askAdmins, childAtHome, letItBack, seeTakenDown, takeDown } from '../support/taken-down'
 import { deletePost, joins, writes } from '../support/timelines'
 
-/** SPEC 31.8: a yes is about one reply. What else has the same recording waits for a yes of its own. */
+/** SPEC 31.8: a yes is about one reply. What else has the same recording or photo waits for a yes of its own. */
 vi.setConfig({ testTimeout: 90_000, hookTimeout: 60_000 })
 
 /** Arjun and Meera run the family's circle, where Raman is too. */
@@ -31,13 +31,18 @@ async function garden() {
   return under('post', id)
 }
 type Under = Awaited<ReturnType<typeof garden>>
-/** The same recording each time, sent anew. */
+/** What is the same each time, sent anew, and what comes with it. */
+let sent: 'recording' | 'photo' = 'recording'
+const shows = (seen: string) => sends(family.world, family.appa.call, badPicture(seen), { contentType: 'image/jpeg' })
+/** The same recording each time, or the same photo beside another one. */
 async function plays(to: Under, text: string) {
   const { world, appa, circle } = family
-  const recordingId = await speaks(world, appa)
-  const { id } = must(await sendReply(appa.call, circle, to, { text, recordingId }))
+  const files = sent === 'photo' ? [await shows('the tree'), await shows(text)] : [await speaks(world, appa)]
+  const [recordingId = null] = sent === 'photo' ? [] : files
+  const mediaIds = sent === 'photo' ? files : []
+  const { id } = must(await sendReply(appa.call, circle, to, { text, recordingId, mediaIds }))
   await world.settle()
-  return { id, recordingId }
+  return { id, files }
 }
 const linesOf = async (to: Under) =>
   must(await seeReplies(family.appa.call, family.circle, to)).items.map(({ takenDown }) => takenDown ?? [])
@@ -132,7 +137,11 @@ it('the list has a reply in it once it is open to others, for as long as it is t
   expect(await list()).toEqual([])
 })
 
-describe.each(Object.keys(TAKES))('taken out by %s', (who) => {
+const EACH = Object.keys(TAKES).flatMap((who) => [[who, 'recording'] as const, [who, 'photo'] as const])
+describe.each(EACH)('taken out by %s, with a %s', (who, what) => {
+  beforeEach(() => {
+    sent = what
+  })
   const tookIt = () => (who === 'a parent' ? family.meera : family.arjun)
   /** One was there before, and one was sent since. */
   async function taken() {
@@ -155,8 +164,8 @@ describe.each(Object.keys(TAKES))('taken out by %s', (who) => {
     for (const one of [arjun, meera]) {
       expect(await readsUnder(one, circle, here)).toEqual(['Listen'])
       expect(await readsUnder(one, circle, there)).toEqual(['The old one'])
-      expect((await seeMedia(one.call, first.recordingId)).ok).toBe(true)
-      expect((await seeMedia(one.call, since.recordingId)).ok).toBe(false)
+      for (const file of first.files) expect((await seeMedia(one.call, file)).ok).toBe(true)
+      for (const file of since.files) expect((await seeMedia(one.call, file)).ok).toBe(false)
     }
     // Its writer reads it at that one alone, and can ask about it.
     expect([await linesOf(here), await linesOf(there)]).toEqual([

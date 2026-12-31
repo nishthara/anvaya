@@ -1,11 +1,13 @@
 import type { CircleId, HasReplies } from '@anvaya/shared'
 import { useEffect, useState } from 'react'
 import { isReadyToReply, useReplying } from '../../../web/src/flows'
-import type { ReplyingState } from '../../../web/src/flows'
-import { useLanguage } from '../copy'
+import type { ReplyingState, ReplyingTrouble } from '../../../web/src/flows'
+import { useLanguage, useWords } from '../copy'
+import type { AsForAPost } from '../copy/replies'
 import { GoesAlong, InYourMessage } from '../parts/in-message'
 import type { Way } from '../parts/in-message'
 import { NotNow, Page } from '../parts/page'
+import { Picker } from '../parts/picker'
 import { thingAddress } from '../parts/replies'
 import { useLeftWhileSending } from '../parts/sending'
 import { SignInForm } from '../parts/sign-in-form'
@@ -34,7 +36,7 @@ export function ReplyScreen({ to, circleIds, from }: Props) {
   return <NotNow show={state.show} again={() => void flow.open()} />
 }
 
-const WAYS = ['say', 'write'] as const
+const WAYS = ['say', 'write', 'picture', 'page'] as const
 
 function Write({ state, flow, back }: { state: Writing; flow: Flow; back: string }) {
   const [{ words: copy, langs }] = useLanguage()
@@ -48,7 +50,7 @@ function Write({ state, flow, back }: { state: Writing; flow: Flow; back: string
       <InYourMessage
         title={page.message}
         has={state}
-        flow={{ ...flow, remove: () => undefined }}
+        flow={flow}
         ways={WAYS}
         way={way}
         choose={(one) => {
@@ -58,26 +60,63 @@ function Write({ state, flow, back }: { state: Writing; flow: Flow; back: string
         isSending={state.sending}
         part="reply"
       />
-      {way === 'write' ? (
-        <label className="col tight">
-          <span className="small soft">{copy.post.words}</span>
-          <textarea
-            className="field"
-            value={state.words}
-            readOnly={state.sending}
-            onChange={({ target }) => {
-              flow.write(target.value)
-            }}
-            data-step="reply.words"
-          />
-          <span className="small soft">{copy.post.anyLanguage}</span>
-        </label>
-      ) : (
-        <Talk {...state} part="reply" idle={page.idle} flow={flow} asksFirst />
-      )}
+      <Panel way={way} state={state} flow={flow} />
       <Send state={state} flow={flow} back={back} />
     </Page>
   )
+}
+
+function Panel({ way, state, flow }: { way: Way; state: Writing; flow: Flow }) {
+  const copy = useWords()
+  if (way === 'say') return <Talk {...state} part="reply" idle={copy.replies.page.idle} flow={flow} asksFirst />
+  if (way === 'write') return <Words state={state} flow={flow} label={copy.post.words} below={copy.post.anyLanguage} />
+  const files = state.files.filter(({ kind }) => (kind === 'page') === (way === 'page'))
+  return (
+    <>
+      <Picker kind={way} files={files} add={flow.add} remove={flow.remove} part="reply" />
+      {way === 'picture' && files.length > 0 && <Words state={state} flow={flow} label={copy.post.caption} />}
+    </>
+  )
+}
+
+interface WordsProps {
+  state: Writing
+  flow: Flow
+  label: string
+  below?: string
+}
+function Words({ state, flow, label, below }: WordsProps) {
+  return (
+    <label className="col tight">
+      <span className="small soft">{label}</span>
+      <textarea
+        className="field"
+        value={state.words}
+        readOnly={state.sending}
+        onChange={({ target }) => {
+          flow.write(target.value)
+        }}
+        data-step="reply.words"
+      />
+      {below !== undefined && <span className="small soft">{below}</span>}
+    </label>
+  )
+}
+
+const isAsForAPost = (why: ReplyingTrouble): why is AsForAPost =>
+  why === 'file_refused' || why === 'file_too_big' || why === 'too_long'
+
+function TroubleNote({ why }: { why: ReplyingTrouble | null }) {
+  const [{ words: copy, langs }] = useLanguage()
+  if (why === 'taken_out') {
+    return (
+      <p role="alert" lang={langs.takenDown.refused}>
+        {copy.takenDown.refused}
+      </p>
+    )
+  }
+  if (why !== null && isAsForAPost(why)) return <p role="alert">{copy.post.trouble[why]}</p>
+  return <p role="alert">{why && copy.replies.page.trouble[why]}</p>
 }
 
 function Send({ state, flow, back }: { state: Writing; flow: Flow; back: string }) {
@@ -86,13 +125,7 @@ function Send({ state, flow, back }: { state: Writing; flow: Flow; back: string 
   const { trouble, sending } = state
   return (
     <div className="col end">
-      {trouble === 'taken_out' ? (
-        <p role="alert" lang={langs.takenDown.refused}>
-          {copy.takenDown.refused}
-        </p>
-      ) : (
-        <p role="alert">{trouble && page.trouble[trouble]}</p>
-      )}
+      <TroubleNote why={trouble} />
       {trouble === 'signed_out' && <SignInForm done={() => void flow.signedIn()} />}
       {trouble === 'already_sent' && (
         <Link to={back} className="big" data-step="reply.see">

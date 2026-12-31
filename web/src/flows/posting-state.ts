@@ -77,13 +77,14 @@ export const isPost = ({ when, to }: Pick<Writing, 'when' | 'to'>) => when.is ==
 /** Where files go: into one post for all circles, or into a letter for each. */
 export const placeOf = (now: Writing, circleId?: CircleId) => (isPost(now) ? 'post' : (circleId ?? ''))
 
-const voiceOf = ({ recorder }: Writing): FileToSend[] =>
+const voiceOf = ({ recorder }: Pick<Writing, 'recorder'>): FileToSend[] =>
   recorder.is === 'recorded'
     ? [{ kind: 'voice', file: recorder.recording.audio, contentType: recorder.recording.contentType }]
     : []
 const asSent = ({ kind, file }: Picked): FileToSend => ({ kind, file, contentType: file.type })
 
-export const filesOf = (now: Writing, withoutPages: boolean): FileToSend[] => [
+/** The voice comes first. */
+export const filesOf = (now: Pick<Writing, 'recorder' | 'files'>, withoutPages = false): FileToSend[] => [
   ...voiceOf(now),
   ...now.files.filter(({ kind }) => !withoutPages || kind !== 'page').map(asSent),
 ]
@@ -99,10 +100,10 @@ export function pick(file: File, wanted: 'picture' | 'page'): Picked | null {
 }
 
 /** What they chose comes after what is there. */
-export function withFiles({ files }: Writing, some: Iterable<File>, wanted: 'picture' | 'page') {
+export function withFiles({ files }: Pick<Writing, 'files'>, some: Iterable<File>, wanted: 'picture' | 'page') {
   const picked = [...some].map((file) => pick(file, wanted))
   const usable = picked.filter((one) => one !== null)
-  const trouble: PostTrouble | null = usable.length < picked.length ? 'file_refused' : null
+  const trouble = usable.length < picked.length ? ('file_refused' as const) : null
   return { files: [...files, ...usable].slice(0, MOST_FILES), trouble }
 }
 

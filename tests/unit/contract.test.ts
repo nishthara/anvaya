@@ -195,6 +195,7 @@ describe('the contract', () => {
       'sendLetter.mediaIds',
       'sendLetter.sendId',
       'sendLetter.to',
+      'sendReply.mediaIds',
       'sendReply.recordingId',
       'sendReply.sendId',
       'sendReply.to',

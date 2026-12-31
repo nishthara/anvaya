@@ -1,6 +1,9 @@
 import type { ReplyingTrouble } from '../../../web/src/flows'
 import { byPeople, say } from '../../../web/src/flows/say'
 
+/** Why it hasn't gone, where the words are those of a post. */
+export type AsForAPost = 'file_refused' | 'file_too_big' | 'too_long'
+
 const HERE = 'Everything is still here.'
 
 /** What people say to each other under a post or a memory. */
@@ -44,11 +47,10 @@ export const replies = {
         enough_today: `That is all you can reply in one day. Try again tomorrow. ${HERE}`,
         too_many_files: 'You have sent as much as one can in a day. Try again tomorrow, or send only words.',
         storage_full: 'There is no more room for your files. Delete one first, or send only words.',
-        too_long: 'It is longer than one can send. It is still here.',
         already_sent: 'This was sent already, as it was before you changed it.',
         not_open: "What you reply to isn't here any more, or your reply was sent and deleted since.",
         failed: `That didn't work. Please try again in a moment. ${HERE}`,
-      } satisfies Record<Exclude<ReplyingTrouble, 'taken_out'>, string>,
+      } satisfies Record<Exclude<ReplyingTrouble, 'taken_out' | AsForAPost>, string>,
     },
   },
 }
