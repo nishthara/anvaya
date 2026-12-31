@@ -2,6 +2,7 @@ import type { ChildId, CircleId, PersonId } from '@anvaya/shared'
 import { isAllowedIn } from '../../access/children-here'
 import { homesOf, whyNotForChild } from '../../access/own-child'
 import { isStillCore } from '../../access/core-member'
+import { mayHear } from '../../access/hearing'
 import { tellNew } from '../../access/sight'
 import { isStillIn, mustStillBeHere } from '../../access/still-in'
 import { maySeeMemory } from '../../access/seeing-memories'
@@ -48,13 +49,22 @@ export async function onceRecognised<T>(
 
 /** For whoever asks, `$3`. */
 const isOpen = { post: isPostOpenIn('at', '$3'), memory: isMemoryOpenIn('at') }
-const maySee = { post: `(${maySeePost('$3')} or ${maySeeReply('$3', '$6')})`, memory: maySeeMemory('$3') }
+const maySee = {
+  post: `(${maySeePost('$3')} or ${maySeeReply('$3', '$6')})`,
+  memory: maySeeMemory('$3'),
+  turn: mayHear('$3'),
+}
 /** The same until its author changed it a moment ago. */
 const wasOpen = {
   post: isPostOpenIn('at', '$3', undefined, 'before'),
   memory: isMemoryOpenIn('at', undefined, 'before'),
 }
-const had = { post: maySeePost('$3', undefined, 'before'), memory: maySeeMemory('$3', undefined, 'before') }
+const had = {
+  post: maySeePost('$3', undefined, 'before'),
+  memory: maySeeMemory('$3', undefined, 'before'),
+  turn: 'false',
+}
+const FROM = { post: 'post', memory: 'memory', turn: 'turn join thread on thread.id = turn.thread_id' }
 
 /**
  * For a parent, because their child is there. `again` when they did it already, as when the answer got lost. Whatever is in
@@ -142,14 +152,19 @@ async function isDownAlready(tx: DatabasePort, { by, circleId, what: { kind, id 
   return down.length > 0
 }
 
+const IS_FINE_FOR_THEM = `(said.status = 'fine' or (said.status in ('reported', 'for_admin', 'disputed')
+  and exists (select 1 from report where report.check_id = said.id and report.by_id = $3)))`
 /** The same of a reply, which nobody can change. */
 const IS_REPLY_THERE = `select 1 from post join safety_check said on said.id = $4
-  where post.id = $1 and post.reply_in = $2 and ${isReplyThere('$3', '$5')} and (said.status = 'fine'
-     or (said.status in ('reported', 'for_admin', 'disputed')
-         and exists (select 1 from report where report.check_id = said.id and report.by_id = $3)))`
+  where post.id = $1 and post.reply_in = $2 and ${isReplyThere('$3', '$5')} and ${IS_FINE_FOR_THEM}`
+/** Nor what was asked or told. Only when a photo, a film or a page came with it. */
+const IS_TURN_THERE = `select 1 from turn join thread on thread.id = turn.thread_id join safety_check said on said.id = $4
+  where turn.id = $1 and thread.circle_id = $2 and turn.has_files and (turn.opens_at is null or turn.opens_at <= $5::timestamptz)
+    and ${IS_FINE_FOR_THEM}`
 
 /** It is there, and fine, or was until it was changed, or closed since they reported it themselves. Else nobody may learn of it. */
 async function isThere(tx: DatabasePort, { by, circleId, what: { kind, id }, now }: Taking, held: CheckHeld) {
+  if (kind === 'turn') return (await tx.query(IS_TURN_THERE, [id, circleId, by, held.id, now.toISOString()])).length > 0
   const there = await tx.query(
     `with clock as (select $5::timestamptz)
      select 1 from ${kind}_circle at join safety_check said on said.id = $4
@@ -182,7 +197,7 @@ const isAnswered = `($3 = any(back.guardian_ids)
 async function isForThem(tx: DatabasePort, { by, circleId, what: { kind, id }, now }: Taking, held: CheckHeld) {
   const theirs = await tx.query(
     `with clock as (select $6::timestamptz)
-     select 1 from ${kind}
+     select 1 from ${FROM[kind]}
       where ${kind}.id = $1 and (${maySee[kind]} or ${had[kind]} or exists (select 1 from report where report.check_id = $4 and report.by_id = $3))
         and not exists (select 1 from taken_down back where back.circle_id = $2 and back.is_for_child and back.admins_said = 'open'
                            and back.lifted_at is not null and back.content = $5 and ${isAnswered})`,

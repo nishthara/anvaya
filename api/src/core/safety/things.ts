@@ -86,11 +86,15 @@ const LOOKED_AT: Record<
     besides: `(select called.name from thread join call_name called on called.circle_id = thread.circle_id
          and called.caller_id = thread.asked_by and called.person_id = thread.teller_id
        where thread.id = turn.thread_id and turn.kind = 'question')`,
-    files: `(select json_agg(coalesce(
-        (select ${FILE} from media where media.path = said.path),
-        json_build_object('id', null, 'path', said.path, 'kind', 'voice', 'contentType', 'audio/webm',
-                          'status', 'ready', 'bytes', 0, 'seconds', null, 'uploadPath', null)))
-       from (select turn.audio_path as path) said where said.path is not null)`,
+    // The recording first, so a story without any other file is what it always was.
+    files: `(select json_agg(file order by place) from (
+      select -1 as place, coalesce(
+        (select ${FILE} from media where media.path = turn.audio_path),
+        json_build_object('id', null, 'path', turn.audio_path, 'kind', 'voice', 'contentType', 'audio/webm',
+                          'status', 'ready', 'bytes', 0, 'seconds', null, 'uploadPath', null)) as file
+       where turn.audio_path is not null
+      union all select place, ${FILE} from turn_media join media on media.id = turn_media.media_id
+       where turn_media.turn_id = turn.id) said)`,
   },
   person: {
     author: 'null::uuid',
@@ -199,6 +203,7 @@ export const whatHolds = (db: DatabasePort, print: string) =>
      select 'post' as kind, post_id as id from post_media where media_id in (select id from file)
      union select 'letter', letter_id from letter_media where media_id in (select id from file)
      union select 'memory', memory_id from memory_thing where media_id in (select id from file)
+     union select 'turn', turn_id from turn_media where media_id in (select id from file)
      union select 'turn', id from turn where audio_path in (select path from file)`,
     [print],
   )

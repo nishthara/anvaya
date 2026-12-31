@@ -42,6 +42,7 @@ export const isClosedFile = `(media.kind not in ('voice', 'voice_sample') and (
   or ${isReportedFace}
   or ${isClosed('closed.post_id in (select post_id from post_media where media_id = media.id)')}
   or ${isClosed('closed.letter_id in (select letter_id from letter_media where media_id = media.id)')}
+  or ${isClosed('closed.turn_id in (select turn_id from turn_media where media_id = media.id)')}
   or ${isClosed('closed.memory_id in (select memory_id from memory_thing where media_id = media.id)')}
   or ${isClosed(`closed.person_id in (
     select id from person where wanted_picture_id = media.id and picture_id is distinct from wanted_picture_id)`)}))`

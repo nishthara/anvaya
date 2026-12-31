@@ -2,6 +2,7 @@ import { z } from 'zod'
 import { ChildId, CircleId, InvitationId, MediaId, PersonId, ThreadId, TurnId, WordId } from './ids'
 import { canBeKept, Name } from './name'
 import { Check } from './safety'
+import { DownHere } from './down-here'
 import { MemberTag } from './tag'
 import type { ErrorCode } from './errors'
 import { Scene, Transcript } from './story'
@@ -217,6 +218,8 @@ export const Turn = z.object({
   isHiddenHere: z.literal(true).optional(),
   /** It is in the Just me of whoever is looking. Left out otherwise, and nobody else is ever told. */
   inJustMe: z.literal(true).optional(),
+  /** For its author alone, when somebody would rather not have the photo that came with it in this circle. */
+  takenDown: z.array(DownHere).optional(),
   check: Check.optional(),
 })
 export type Turn = z.infer<typeof Turn>

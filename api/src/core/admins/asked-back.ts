@@ -1,7 +1,7 @@
 import type { AdminCase, CircleId, Input, PersonId } from '@anvaya/shared'
 import { isOpenIn } from '../../access/seeing-posts'
 import { tellNew, whileWatched } from '../../access/sight'
-import { isDownIn } from '../../access/taken-down'
+import { isDownIn, isTurnDown } from '../../access/taken-down'
 import { isOneOf } from '../../access/prints'
 import type { DatabasePort } from '../../integrations/ports'
 import { microseconds } from '../page'
@@ -57,7 +57,8 @@ const IS_HERE = `(admins_said in ('waiting', 'open', 'closed') and author_id <> 
 const isIn = (kind: 'post' | 'memory') => `exists (select 1 from ${kind}_circle at
   where at.${kind}_id = taken_down.thing_id and ${isOpenIn('at')} and not ${isDownIn('at', kind)})`
 /** In another circle, or here again after a yes. */
-const IS_SEEN = `(${isIn('post')} or ${isIn('memory')})`
+const IS_SEEN = `(${isIn('post')} or ${isIn('memory')} or exists (select 1 from turn join thread on thread.id = turn.thread_id
+  where turn.id = taken_down.thing_id and not ${isTurnDown('turn')}))`
 const SHOWN = `taken_down.id, taken_down.kind, 'taken_down' as why, null as about, '[]'::json as reasons,
   ${isoTime('admins_asked_at')} as "openedAt", admins_said as decision, version, ${IS_SEEN} as "othersCanSee", null as part, false as "yesOpensAll", false as "needsBoth", false as "stillClosed", 0 as "heldBefore",
   not ${IS_INVOLVED} as "mayDecide", ${IN_THEIR_CIRCLE} as "inYourCircle", '[]'::json as closures`

@@ -26,7 +26,7 @@ export const WHEN_AND_HEARD = `
        left join heard on heard.thread_id = thread.id and heard.person_id = $1`
 
 export const WITH_NEWS = keptQuestion<{ id: CircleId }>(
-  'circles_with_news_1',
+  'circles_with_news_2',
   ['uuid'],
   `select distinct thread.circle_id as id from turn join thread on thread.id = turn.thread_id ${WHEN_AND_HEARD}
       where ${IS_NEW}`,

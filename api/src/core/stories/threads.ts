@@ -4,6 +4,7 @@ import { inJustMe } from '../../access/just-me'
 import { whileWatched } from '../../access/sight'
 import { stillMay } from '../../access/still-may'
 import { checkFor } from '../../access/safe'
+import { takenDownOf } from '../../access/taken-down'
 import { titledAtFor, titleFor } from '../../access/title'
 import type { Param } from '../../access/viewer'
 import type { DatabasePort } from '../../integrations/ports'
@@ -37,6 +38,7 @@ export async function findThreads(
             ${isoTime('turn.created_at')} as "createdAt", ${opensAt('$2')} as "opensAt",
             case when turn.is_kept_back and turn.author_id = $2 then true end as "isKeptBack",
             case when turn.author_id = $2 and ${isTakenOut('turn')} then true end as "isHiddenHere",
+            ${takenDownOf('turn', 'turn.author_id = $2')} as "takenDown",
             ${inJustMe('turn', 'turn.id', '$2')}, ${checkFor({ kind: 'turn', id: 'turn.id' }, '$2')} as check
        from turn join thread on thread.id = turn.thread_id join person author on author.id = turn.author_id
       where thread.id = any($1::uuid[]) and ${mayHear('$2')}

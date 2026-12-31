@@ -3,7 +3,7 @@ import { z } from 'zod'
 import { CircleId, LetterDraftId, LetterId } from './ids'
 import { ForChild, Language, Media, Named, Timestamp } from './models'
 import { Check } from './safety'
-import { DownHere } from './taken-down'
+import { DownHere } from './down-here'
 
 const Day = z.iso.date()
 

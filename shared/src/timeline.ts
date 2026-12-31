@@ -4,7 +4,7 @@ import { CircleId, EntryId, MemoryId, PostId, ThreadId, TurnId } from './ids'
 import { Letter, TextFrom } from './letter'
 import { ForChild, Media, Name, Named, Timestamp } from './models'
 import { Check } from './safety'
-import { DownHere } from './taken-down'
+import { DownHere } from './down-here'
 
 /** When something happened, as exactly as anyone knows: 1974, June 1974, or 2 June 1974. */
 export const Happened = z

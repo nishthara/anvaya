@@ -207,6 +207,8 @@ async function filesIn(db: DatabasePort, circleId: CircleId): Promise<string[]> 
      union
      select ${READING_PLACE} from reading where circle_id = $1 and made_at is not null
      union
+     select path from media join turn_media on media_id = media.id join said on said.id = turn_id
+     union
      select path from media join letter_media on media_id = media.id join letter on letter.id = letter_id
       where circle_id = $1 and to_everyone`,
     [circleId],

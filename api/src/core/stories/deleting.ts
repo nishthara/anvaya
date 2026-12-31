@@ -3,9 +3,9 @@ import { holdAlone } from '../../access/in-line'
 import { whileWatched } from '../../access/sight'
 import type { DatabasePort } from '../../integrations/ports'
 import type { Jobs } from '../../jobs'
-import { dropRecording } from '../media'
+import { dropFiles, dropRecording } from '../media'
 import { forgetReadingsOfTurns } from '../readings'
-import { forgetAbandoned, moveSidesUp } from './closing'
+import { filesIn, forgetAbandoned, moveSidesUp } from './closing'
 import type { ClosingNeeds } from './closing'
 import { holdGathering } from './holding'
 
@@ -53,11 +53,13 @@ async function forgetTurn(tx: DatabasePort, turnId: TurnId, { jobs, trash }: Del
     'select audio_path as path from turn where id = $1 for update',
     [turnId],
   )
+  const files = await filesIn(tx, [turnId])
   const readAloud = await jobs.readAloudOf(tx, turnId)
   if (readAloud) await trash.add(tx, [readAloud.path])
   await forgetReadingsOfTurns(tx, trash, [turnId])
   await tx.query('delete from turn where id = $1', [turnId])
   if (turn?.path) await dropRecording(tx, trash, turn.path)
+  await dropFiles(tx, trash, files)
 }
 
 /** Moves what someone told before having a login to their own account. */

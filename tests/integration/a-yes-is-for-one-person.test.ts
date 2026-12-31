@@ -55,6 +55,25 @@ describe('an account that was Paati and then takes the place of Appa', () => {
     expect(must(await seeLetter(account.call, letterId)).text).toBe(SECRETS.letter)
   })
 
+  it('opens no photo that Appa told something with, until then', async () => {
+    const { meera, circle, appaId, storyId } = family
+    const { rows } = await world.db.query<{ id: string }>(
+      `with file as (
+         insert into media (id, owner_id, kind, content_type, bytes, upload_path, path, status)
+         values (gen_random_uuid(), $1, 'picture', 'image/jpeg', 10, 'up/swing', 'shown/swing', 'ready') returning id),
+       has as (update turn set has_files = true where id = $2)
+       insert into turn_media (turn_id, place, media_id) select $2, 0, id from file returning media_id as id`,
+      [appaId, storyId],
+    )
+    const photo = rows[0]?.id ?? ''
+    expect((await seeMedia(meera.call, photo)).ok).toBe(true)
+    must(await saysIsThem(meera.call, circle, account.id, true))
+    await becomesAppa()
+    expect.soft(await seeMedia(account.call, photo)).toEqual(HIDDEN)
+    must(await saysIsThem(meera.call, circle, account.id, true))
+    expect((await seeMedia(account.call, photo)).ok).toBe(true)
+  })
+
   it('isn’t known by whoever invited the account as Paati, when somebody else invites it as Appa', async () => {
     const { arjun, meera, circle, arjunsThreadId, arjunsLetterId } = family
     must(await setRole(arjun, circle, meera.id, 'core'))

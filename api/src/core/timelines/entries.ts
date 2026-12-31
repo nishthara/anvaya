@@ -221,7 +221,7 @@ const entriesOf = (show: Shown) => `
 
 /** What everybody opens first, and the longest of them. The other kinds are asked for far less often. */
 export const TIMELINE = keptQuestion<EntryRow>(
-  'timeline_4',
+  'timeline_5',
   // prettier-ignore
   ['uuid', 'uuid', 'timestamptz', 'date', 'timestamptz', 'text', 'integer', 'timestamptz', 'uuid', 'bigint', 'uuid', 'date'],
   entriesOf('everything'),
@@ -249,7 +249,7 @@ export function readEntries(db: DatabasePort, wanted: Wanted): Promise<EntryRow[
 }
 
 export const LAST_ARRIVED = keptQuestion<{ id: CircleId; at: string | null }>(
-  'last_arrived_4',
+  'last_arrived_5',
   ['uuid', 'uuid[]', 'timestamptz', 'date', 'timestamptz'],
   `with clock as (select $3::timestamptz, $4::date, $5::timestamptz)
      select wanted.id, ${isoTime('newest.at')} as at from unnest($2::uuid[]) as wanted (id)

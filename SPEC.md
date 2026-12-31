@@ -763,7 +763,7 @@ Sarvam's product list has no image or video generation. Sarvam directs the scene
 | Owner        | Tables                                                                                                                                         |
 | ------------ | ---------------------------------------------------------------------------------------------------------------------------------------------- |
 | Circles      | person, circle, circle_member, call_name, invitation, member_confirmation, tag                                                                 |
-| Stories      | thread, turn, link, heard                                                                                                                      |
+| Stories      | thread, turn, turn_media, link, heard                                                                                                          |
 | Trash        | file_to_delete                                                                                                                                 |
 | Media        | media, upload_day                                                                                                                              |
 | Events       | event                                                                                                                                          |

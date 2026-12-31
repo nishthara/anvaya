@@ -4,7 +4,7 @@ import type { DatabasePort } from '../../integrations/ports'
 import type { Trash } from '../trash'
 import type { MediaNeeds } from './needs'
 import { forgetShareOf } from './share'
-import { mustStay, UNUSED } from './uses'
+import { hold, isUnused, mustStay, UNUSED } from './uses'
 
 type Bin = Pick<Trash, 'add'>
 
@@ -74,12 +74,18 @@ async function putInTrash(tx: DatabasePort, trash: Bin, mediaId: string): Promis
 
 /** What somebody recorded and then deleted, unless another turn has the same recording. */
 export async function dropRecording(tx: DatabasePort, trash: Bin, path: string): Promise<void> {
+  const [media] = await tx.query<{ id: string }>('select id from media where path = $1 for update', [path])
   const used = await tx.query('select 1 from turn where audio_path = $1', [path])
   if (used.length > 0) return
-  const [media] = await tx.query<{ id: string }>('select id from media where path = $1', [path])
   if (media) await dropMedia(tx, trash, media.id)
   // A recording from before there was a list of files.
   else await trash.add(tx, [path])
+}
+
+/** The same for the files that were in it. */
+export async function dropFiles(tx: DatabasePort, trash: Bin, mediaIds: string[]): Promise<void> {
+  await hold(tx, mediaIds)
+  for (const id of mediaIds) if (await isUnused(tx, id)) await dropMedia(tx, trash, id)
 }
 
 /**

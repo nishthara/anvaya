@@ -197,12 +197,13 @@ function without(some: Sees[], others: Sees[]): Sees[] {
  * all of them what whoever took them out may open again.
  */
 async function withWhatHangsOn(tx: DatabasePort, things: readonly Seen[]): Promise<Seen[]> {
-  return [...(await withStory(tx, things)), ...(await hangsOn(tx, things))]
+  const all = await withStory(tx, things)
+  return [...all, ...(await hangsOn(tx, all))]
 }
 
 function hangsOn(tx: DatabasePort, things: readonly Seen[]): Promise<Seen[]> {
   const above = things
-    .filter(({ kind }) => kind === 'post' || kind === 'memory' || kind === 'letter')
+    .filter(({ kind }) => kind === 'post' || kind === 'memory' || kind === 'letter' || kind === 'turn')
     .map(({ id }) => id)
   if (above.length === 0) return Promise.resolve([])
   return tx.query(

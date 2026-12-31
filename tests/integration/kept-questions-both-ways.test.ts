@@ -17,9 +17,11 @@ import {
 import { asks, gatheredFamily, says } from '../support/gatherings'
 import { hearsThread } from '../support/home'
 import { BERLIN, CHENNAI, livesIn, writeTo, writeToAll } from '../support/letters'
+import { brings } from '../support/files-in-stories'
+import { sends } from '../support/media'
 import { createMemory, put } from '../support/memories'
 import { must } from '../support/people'
-import { BAD, block, DOUBTFUL, report, unblock } from '../support/safety'
+import { BAD, badPicture, block, DOUBTFUL, report, unblock } from '../support/safety'
 import { markSeen } from '../support/seen'
 import { replies, under } from '../support/replies'
 import { deletePost, writes } from '../support/timelines'
@@ -50,6 +52,21 @@ it('a kept question answers what its text answers, for everybody, whatever happe
   await livesIn(arjun.call, 'Arjun', CHENNAI)
   must(await writeTo(kavya.call, cousins, arjun, 'By post', 'post'))
   await looks('posts, a memory and letters')
+  await brings(world, await sends(world, appa.call, badPicture('the swing'), { contentType: 'image/jpeg' }))
+  const { id: swing } = await says(
+    appa.call,
+    must(await asks(arjun.call, circle, appa, 'And then?')).thread.id,
+    'We played.',
+  )
+  must(await arjun.call('confirmSpeaker', { turnId: swing }))
+  await looks('a story with a photo')
+  await world.db.query(
+    `insert into taken_down (circle_id, author_id, by_id, guardian_ids, kind, thing_id, content, paths, prints, is_for_child)
+     select $1, $2, $3, array[$3::uuid], 'turn', turn_id, '', array[path], '{}', true
+       from media join turn_media on media_id = media.id where turn_id = $4`,
+    [circle.id, appa.id, meera.id, swing],
+  )
+  await looks('one that was taken down')
 
   await replies(world, meera, circle, under('letter', dear), 'Dear Arjun')
   await replies(world, paati, circle, under('post', beach), 'So warm')

@@ -2,6 +2,8 @@ import { beforeEach, describe, expect, it, vi } from 'vitest'
 import { membersOf, updateProfile } from '../support/circles'
 import { seeLetter, sendLetter } from '../support/letters'
 import { opens, seeMedia, sends } from '../support/media'
+import { brings } from '../support/files-in-stories'
+import { asks } from '../support/gatherings'
 import { createMemory, put, seeMemory } from '../support/memories'
 import type { TwoCircles } from '../support/parents'
 import { must } from '../support/people'
@@ -34,6 +36,15 @@ const DOORS: Record<string, Door> = {
     const memory = must(await createMemory(family.arjun.call, { ...about, things: [put('media', id)] }))
     return async () => (await seeMemory(family.appa.call, memory.id)).ok
   },
+  'turn_media.media_id': async (id) => {
+    const { world, arjun, appa, circle } = family
+    await brings(world, id)
+    const { thread } = must(await asks(arjun.call, circle, appa, 'Who is this?'))
+    return async () => {
+      const seen = await appa.call('seeThread', { threadId: thread.id })
+      return seen.ok && seen.data.turns.length > 0
+    }
+  },
   'person.picture_id': async (pictureId) => {
     const me = { name: 'Arjun', language: 'en-IN', city: null, timeZone: null, pictureId }
     must(await updateProfile(family.arjun.call, me))
@@ -50,7 +61,7 @@ const NO_DOORS: Record<string, string> = {
   'letter_draft_media.media_id': 'Only its writer sees a draft.',
   'voice.media_id': 'Nobody hears a sample. Readings are made from it.',
   'turn.audio_path':
-    'A story told as an answer. 30.14: a parent takes none down, and takeOutStory is for whoever runs the circle.',
+    'A voice alone. 30.14: a parent takes none down, and takeOutStory is for whoever runs the circle. With files beside it, it goes where they go.',
 }
 
 const settles = async () => {

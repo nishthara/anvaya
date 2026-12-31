@@ -70,10 +70,12 @@ interface OutProps {
   open: () => void
   sounds: Sounds
 }
+/** What was asked or told can't have a photo yet, and gets words of its own with that. */
+const kindOf = ({ isReply, kind }: OutProps['one']) => (isReply || kind === 'turn' ? 'reply' : kind)
 function Out({ one, isOver, isResting, trouble, allow, opened, open, sounds }: OutProps) {
   const [{ words: copy, langs, tag }] = useLanguage()
   const [words, lang] = [copy.takenDown.list, langs.takenDown.list]
-  const what = one.isReply ? 'reply' : one.kind
+  const what = kindOf(one)
   const name = one.author.name ?? copy.somebody
   return (
     <section className="card outlined" data-step="taken.thing">
@@ -118,7 +120,7 @@ function WhatComes({ one, name }: { one: Line; name: string }) {
   const [{ words: copy, langs }] = useLanguage()
   const [words, lang] = [copy.takenDown.list, langs.takenDown.list]
   if (one.adminsLetItBack) {
-    return one.isReply ? (
+    return kindOf(one) === 'reply' ? (
       <p lang={lang.adminsReply}>{words.adminsReply}</p>
     ) : (
       <p lang={lang.admins}>{words.admins({ name })}</p>
@@ -131,8 +133,8 @@ function WhatComes({ one, name }: { one: Line; name: string }) {
           {words.asked({ name })}
         </p>
       )}
-      <p className="small soft" lang={one.isReply ? lang.allowReply : lang.allowHint}>
-        {one.isReply ? words.allowReply : words.allowHint({ name })}
+      <p className="small soft" lang={kindOf(one) === 'reply' ? lang.allowReply : lang.allowHint}>
+        {kindOf(one) === 'reply' ? words.allowReply : words.allowHint({ name })}
       </p>
     </>
   )

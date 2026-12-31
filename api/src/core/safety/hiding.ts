@@ -3,6 +3,7 @@ import { holdAlone } from '../../access/in-line'
 import { isStillCore } from '../../access/core-member'
 import { mayHearOnceShown } from '../../access/hearing'
 import { tellNew, whileWatched } from '../../access/sight'
+import { isTurnDown } from '../../access/taken-down'
 import type { DatabasePort } from '../../integrations/ports'
 import { named } from '../named'
 import { microseconds, pageFrom, placeIn } from '../page'
@@ -39,7 +40,7 @@ export function createHiding(db: DatabasePort) {
     })
 
   return {
-    /** One that is held is `not_found`, because nobody may learn of it. Hidden already, it changes nothing. */
+    /** One that is held or down is `not_found`, because nobody may learn of it. Hidden already, it changes nothing. */
     hide: (actor: PersonId, circleId: CircleId, turnId: TurnId) => {
       const story = { actor, circleId, turnId }
       return changes(story, async (tx) => {
@@ -113,7 +114,8 @@ async function hideOnce(tx: DatabasePort, { actor, circleId, turnId }: Story): P
        select id, $2 from safety_check
         where turn_id = $1 and (status = 'fine' or (status in ('reported', 'for_admin', 'disputed')
             and exists (select 1 from report where report.check_id = safety_check.id and report.by_id = $3)))
-          and exists (select 1 from ${IN_CIRCLE} where turn.id = $1 and thread.circle_id = $2 and ${IS_STORY})
+          and exists (select 1 from ${IN_CIRCLE} where turn.id = $1 and thread.circle_id = $2 and ${IS_STORY}
+                         and not ${isTurnDown('turn')})
        on conflict do nothing returning check_id)
      select turn.author_id as teller from hidden, turn where turn.id = $1`,
     [turnId, circleId, actor],

@@ -2,6 +2,7 @@ import { isHiddenFrom, isNotShownTo, isParent, wasKeptFrom } from './children-he
 import { isOpenBetween } from './knowing'
 import { isFine, isSafeFor } from './safe'
 import type { Clock } from './seeing-posts'
+import { isTurnDown } from './taken-down'
 import type { Viewer } from './viewer'
 
 /**
@@ -42,7 +43,9 @@ export const isTakenOut = (turn: string) => `exists (
    where story_check.turn_id = ${turn}.id and taken_out.circle_id = thread.circle_id)`
 
 /** Whether the whole circle can hear a story, as SQL over a turn under this name, and `thread`. */
-const isOpenStory = (turn: string) => `(${turn}.speaker_confirmed_by is not null and not ${isTakenOut(turn)}
+const isOpenStory = (
+  turn: string,
+) => `(${turn}.speaker_confirmed_by is not null and not ${isTakenOut(turn)} and not ${isTurnDown(turn)}
   and ${isFine({ kind: 'turn', id: `${turn}.id` })})`
 
 /**
@@ -70,14 +73,32 @@ const isAboutAHiddenChild = (viewer: Viewer) => `exists (
  * The two people talking hear everything. The rest of the circle hears a story once its speaker is confirmed, unless a
  * core member took it out, and then the question it answers. Nobody hears anything after leaving the circle, or before
  * it was looked at, or while it waits, but for whoever said it. The same goes for a question for a child who may be there
- * no more, and for what its asker added to it.
+ * no more, and for what its asker added to it, and for one whose photo a parent took down.
  */
-export const mayHear = (viewer: Viewer, by?: Clock): string => hears(viewer, isTakenOut('turn'), by)
+export const mayHear = (viewer: Viewer, by?: Clock): string => hears(viewer, { by })
 
 /** The same as if a story that is hidden in its circle weren't, for whoever may show it again. */
-export const mayHearOnceShown = (viewer: Viewer): string => hears(viewer, 'false')
+export const mayHearOnceShown = (viewer: Viewer): string => hears(viewer, { isHidden: 'false' })
 
-function hears(viewer: Viewer, isHidden: string, by?: Clock): string {
+/** The same as if it weren't down, for whoever may let it back. */
+export const mayHearOnceBack = (viewer: Viewer): string => hears(viewer, { isDown: 'false' })
+/** That, whether or not it was looked at yet. */
+export const isTurnFor = (viewer: Viewer): string => hears(viewer, { isDown: 'false', isSafe: 'true' })
+
+interface But {
+  isHidden?: string
+  isDown?: string
+  isSafe?: string
+  by?: Clock
+}
+
+function hears(viewer: Viewer, but: But): string {
+  const {
+    isHidden = isTakenOut('turn'),
+    isDown = isTurnDown('turn'),
+    isSafe = isSafeFor({ kind: 'turn', id: 'turn.id', author: 'turn.author_id' }, viewer),
+    by,
+  } = but
   return `(
     exists (select 1 from circle_member viewer
              where viewer.circle_id = thread.circle_id and viewer.person_id = ${viewer} and viewer.removed_at is null)
@@ -91,7 +112,8 @@ function hears(viewer: Viewer, isHidden: string, by?: Clock): string {
     and (${isTheirOwn(viewer)} or not (turn.is_kept_back or ${isWaiting('turn', by)}
       or ${isHiddenFrom('turn.child_id', 'thread.circle_id', viewer)}))
     and (turn.author_id = ${viewer} or not ${isKeptFrom(viewer, by)})
-    and ${isSafeFor({ kind: 'turn', id: 'turn.id', author: 'turn.author_id' }, viewer)}
+    and (turn.author_id = ${viewer} or not ${isDown})
+    and ${isSafe}
   )`
 }
 

@@ -4,7 +4,7 @@ import { createChild, letsIn } from '../support/children'
 import { leaveCircle, newPerson, relativeIn, removeMember, setRole, startAlone } from '../support/circles'
 import type { Someone } from '../support/circles'
 import { casesIn, findsAll, posts } from '../support/journey'
-import type { Finds, Posted } from '../support/journey'
+import type { Case, Finds, Posted } from '../support/journey'
 import { allowAi, draftWorld } from '../support/letter-drafts'
 import { must } from '../support/people'
 import { deletePost, joins, unsharePost } from '../support/timelines'
@@ -40,7 +40,17 @@ function shouldFind(posted: Posted[], isIn: string[], child: string, isAuthor: b
   return finds
 }
 
-it('13.10 Whatever is posted, for oneself or for a child, is found by exactly those it was shared with, file and all, and by nobody else once it is taken back or they have left.', async () => {
+/** Everything that can be posted, one part after the other. Together they are all of it, and each has a family of its own. */
+const EVERYTHING = casesIn(CIRCLES)
+const kindsIn = (cases: Case[]) => [...new Set(cases.map(({ kind }) => kind))]
+const [ENDS_FIRST, ENDS_SECOND] = [3, 5]
+const PARTS = [
+  kindsIn(EVERYTHING).slice(0, ENDS_FIRST),
+  kindsIn(EVERYTHING).slice(ENDS_FIRST, ENDS_SECOND),
+  kindsIn(EVERYTHING).slice(ENDS_SECOND),
+]
+
+async function isFoundByThoseItIsFor(kinds: string[] = []): Promise<void> {
   const world = await draftWorld()
   const arjun = await newPerson(world, 'Arjun')
   const circles: Record<string, Circle> = {}
@@ -66,8 +76,12 @@ it('13.10 Whatever is posted, for oneself or for a child, is found by exactly th
   const child = 'Kuttima'
   await allowAi(meera.call)
   const everPosted: Posted[] = []
-  for (const one of casesIn(CIRCLES)) everPosted.push(await posts(world, meera, one, { circles, childId }))
-  expect(everPosted).toHaveLength(7 * 2 * 3)
+  const cases = EVERYTHING.filter(({ kind }) => kinds.includes(kind))
+  for (const one of cases) everPosted.push(await posts(world, meera, one, { circles, childId }))
+  // For herself or for the child, and private, in the family or among the cousins.
+  expect(everPosted).toHaveLength(kinds.length * 2 * 3)
+  /** Where it stands among everything, whichever part it is in. */
+  const placeOf = ({ name }: Posted) => EVERYTHING.findIndex((one) => one.name === name)
   let posted = everPosted
 
   const OUTSIDERS = Object.keys(people).slice(4)
@@ -81,10 +95,10 @@ it('13.10 Whatever is posted, for oneself or for a child, is found by exactly th
   }
   await everybodyFinds('at first', true)
 
-  const unshared = new Set(posted.filter(({ circle }, at) => circle !== null && at % 4 < 2))
+  const unshared = new Set(posted.filter((one) => one.circle !== null && placeOf(one) % 4 < 2))
   for (const { id, circle } of unshared) must(await unsharePost(meera.call, id, circles[circle ?? ''] ?? family))
   posted = posted.map((one) => (unshared.has(one) ? { ...one, circle: null } : one))
-  const deleted = new Set(posted.filter((_one, at) => at % 5 === 0))
+  const deleted = new Set(posted.filter((one) => placeOf(one) % 5 === 0))
   for (const { id } of deleted) must(await deletePost(meera.call, id))
   await world.settle()
   posted = posted.filter((one) => !deleted.has(one))
@@ -102,4 +116,13 @@ it('13.10 Whatever is posted, for oneself or for a child, is found by exactly th
   posted = posted.map((one) => (one.isForChild && one.circle === FAMILY ? { ...one, circle: null } : one))
   await everybodyFinds('after Meera left the family', true)
   expect(world.problems).toEqual([])
+}
+
+it('13.10 Whatever is posted, for oneself or for a child, is found by exactly those it was shared with, file and all, and by nobody else once it is taken back or they have left.', async () => {
+  expect(PARTS.map((kinds) => kinds.length)).toEqual([3, 2, 2])
+  await isFoundByThoseItIsFor(PARTS[0])
 }, 120_000)
+
+it('the same for a picture and a photographed page.', () => isFoundByThoseItIsFor(PARTS[1]), 120_000)
+
+it('the same for a spoken and a handwritten draft.', () => isFoundByThoseItIsFor(PARTS[2]), 120_000)
