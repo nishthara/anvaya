@@ -36,12 +36,15 @@ type Asked = Omit<Taking, 'now'>
 const WAITS_BY_ITSELF = '(cardinality(down.paths) = 0 and cardinality(down.prints) > 0)'
 
 /**
- * As SQL over `down`: a reply that others couldn't have found yet, or one that waited for a yes of its own and that its
+ * As SQL over `down`: a reply or a turn that others couldn't have found yet, or one that waited for a yes of its own and that its
  * writer has deleted since.
  */
 const IS_UNHEARD_OF = `case when exists (select 1 from post where id = down.thing_id)
   then exists (select 1 from post left join safety_check said on said.post_id = post.id and said.opened_at <= now()
                 where post.id = down.thing_id and post.reply_in is not null and (post.reply_opens_at > now() or said.id is null))
+  when exists (select 1 from turn where id = down.thing_id)
+  then not exists (select 1 from turn join safety_check said on said.turn_id = turn.id and said.opened_at <= now()
+                    where turn.id = down.thing_id and coalesce(turn.opens_at <= now(), true))
   else ${WAITS_BY_ITSELF} end`
 
 type GoesOnce<T> = (tx: DatabasePort, linkSecret: string, taking: Taking & { isTried: boolean }) => Promise<T>

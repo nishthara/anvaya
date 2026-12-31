@@ -93,6 +93,7 @@ export const KINDS: Record<Kind, Watched> = {
     sees: mayHear(WATCHER),
     soon: { sees: mayHear(WATCHER, SOON), opens: unlessTheirs('turn.author_id', 'turn.opens_at') },
     files: `select audio_path from turn where id = gone.id
+      union all select path from media join turn_media on media_id = media.id where turn_id = gone.id
       union all select content->>'path' from derived where turn_id = gone.id and kind = 'read_aloud'`,
   },
   reading: {

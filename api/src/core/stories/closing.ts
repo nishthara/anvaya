@@ -4,7 +4,7 @@ import { whileWatched } from '../../access/sight'
 import type { DatabasePort } from '../../integrations/ports'
 import { soundsOf } from '../../jobs'
 import type { Jobs } from '../../jobs'
-import { forgetRecordings } from '../media'
+import { forgetFiles, forgetRecordings } from '../media'
 import { forgetReadingsOfTurns } from '../readings'
 import { forgetTitlesOf } from '../safety'
 import type { Trash } from '../trash'
@@ -132,12 +132,22 @@ export async function moveSidesUp(tx: DatabasePort, threadIds: ThreadId[]): Prom
   if (moved.length > 0) await moveSidesUp(tx, threadIds)
 }
 
+/** What came with these. The same file can be in another one too. */
+export async function filesIn(tx: DatabasePort, turnIds: TurnId[]): Promise<string[]> {
+  const files = await tx.query<{ id: string }>(
+    'select distinct media_id as id from turn_media where turn_id = any($1::uuid[])',
+    [turnIds],
+  )
+  return files.map(({ id }) => id)
+}
+
 /** Their files are listed first, while the rows that name them are still there. AI may be adding to them until then. */
 async function forgetTurns(tx: DatabasePort, turnIds: TurnId[], { jobs, trash }: ClosingNeeds): Promise<void> {
   const turns = await tx.query<{ path: string | null }>(
     'select audio_path as path from turn where id = any($1::uuid[]) order by id for update',
     [turnIds],
   )
+  const files = await filesIn(tx, turnIds)
   await trash.add(tx, await jobs.soundsOf(tx, turnIds))
   await forgetReadingsOfTurns(tx, trash, turnIds)
   await tx.query('delete from turn where id = any($1::uuid[])', [turnIds])
@@ -146,4 +156,5 @@ async function forgetTurns(tx: DatabasePort, turnIds: TurnId[], { jobs, trash }:
     trash,
     turns.flatMap(({ path }) => path ?? []),
   )
+  await forgetFiles(tx, trash, files)
 }

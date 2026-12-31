@@ -8,6 +8,7 @@ import type { NotForChild } from '../../access/own-child'
 import { isFine, isLookedAtAgain, wasOpened } from '../../access/safe'
 import { hashOfLink, newSecretToken } from '../../access/secret-token'
 import { endLinksTo } from '../../access/sight'
+import { isTurnDown } from '../../access/taken-down'
 import { holdCircles } from '../../access/still-in'
 import type { DatabasePort } from '../../integrations/ports'
 import type { Checking } from '../safety'
@@ -97,7 +98,7 @@ export async function mayUseLink(db: DatabasePort, personId: PersonId): Promise<
 const QUESTION = { kind: 'turn', id: 'question.id' } as const
 
 /**
- * Null for a link that is unknown, cancelled or expired, whose question is held or still waits, or whose holder has left
+ * Null for a link that is unknown, cancelled or expired, whose question is held, taken down or still waits, or whose holder has left
  * the circle or needs to sign in. And while whoever made it doesn't run the circle: nobody else can cancel it, and they may have kept it themselves.
  * A used link still opens whatever became of them, so a phone can check that its story arrived.
  * `still_working` for a good one whose question was open and is just being looked at again: a phone keeps what was
@@ -129,6 +130,7 @@ const GOOD_LINKS = `from link
   join circle_member maker on maker.circle_id = thread.circle_id and maker.person_id = thread.asked_by
  where link.expires_at > now() and not ${isWaiting('question')}
    and not ${isHiddenFrom('question.child_id', 'thread.circle_id', 'link.person_id')}
+   and not ${isTurnDown('question')}
    and link.cancelled_at is null and person.shut_at is null and member.removed_at is null
    and (link.used_at is not null
      or (maker.role = 'core' and maker.removed_at is null and asker.shut_at is null and ${FIRST_STORY_STILL_TO_COME}))`

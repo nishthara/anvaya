@@ -1,4 +1,5 @@
 import { isAllowedIn } from './children-here'
+import { mayHearOnceBack } from './hearing'
 import { isOneOf } from './prints'
 import { isSafeFor } from './safe'
 import { isForAHiddenChildIn } from './seeing-posts'
@@ -17,6 +18,12 @@ const isMemoryFor = (down: string, viewer: Viewer) => `exists (select 1 from mem
   where ${down}.kind = 'memory' and memory.id = ${down}.thing_id
     and ${isSafeFor({ kind: 'memory', id: 'memory.id', author: `memory.${MAKER.memory}` }, viewer)})`
 
+const isStoryFor = (
+  down: string,
+  viewer: Viewer,
+) => `exists (select 1 from turn join thread on thread.id = turn.thread_id
+  where ${down}.kind = 'turn' and turn.id = ${down}.thing_id and thread.circle_id = ${down}.circle_id and ${mayHearOnceBack(viewer)})`
+
 /**
  * Whether somebody may open again what they took out of a circle, as SQL over a row of `taken_down` under this name. The
  * one definition. Only since its author asked for it back, who read there that they may, and only while it says what it
@@ -28,9 +35,12 @@ export const mayOpenAgain = (down: string, viewer: Viewer, now: Now) => `(${down
                and mine.removed_at is null and (${down}.is_for_child or mine.role = 'core'))
   and exists (select 1 from safety_check looked where looked.thing_id = ${down}.thing_id and looked.status = 'fine'
                and ${isOneOf(`${down}.content`, 'looked.content')})
-  and (${isPostFor(down, viewer, now)} or ${isMemoryFor(down, viewer)}))`
+  and (${isPostFor(down, viewer, now)} or ${isMemoryFor(down, viewer)} or ${isStoryFor(down, viewer)}))`
 
 /** The files that are in it itself, as SQL over the same. Nothing else that is in a memory. */
 export const filesIn = (down: string) => `(
-  select media_id, place from post_media where ${down}.kind = 'post' and post_id = ${down}.thing_id
+  select recording.id as media_id, -1 as place from turn told join media recording on recording.path = told.audio_path
+   where ${down}.kind = 'turn' and told.id = ${down}.thing_id
+  union all select media_id, place from turn_media where ${down}.kind = 'turn' and turn_id = ${down}.thing_id
+  union all select media_id, place from post_media where ${down}.kind = 'post' and post_id = ${down}.thing_id
   union all select media_id, place from memory_thing where ${down}.kind = 'memory' and memory_id = ${down}.thing_id and media_id is not null)`

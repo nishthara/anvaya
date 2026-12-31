@@ -19447,7 +19447,8 @@
             "type": "string",
             "enum": [
               "post",
-              "memory"
+              "memory",
+              "turn"
             ]
           },
           "id": {
@@ -22925,7 +22926,8 @@
             "type": "string",
             "enum": [
               "post",
-              "memory"
+              "memory",
+              "turn"
             ]
           },
           "isReply": {
@@ -23341,6 +23343,12 @@
           "inJustMe": {
             "type": "boolean",
             "const": true
+          },
+          "takenDown": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/DownHere"
+            }
           },
           "check": {
             "$ref": "#/components/schemas/Check"

@@ -2,7 +2,7 @@ import { z } from 'zod'
 import { CircleId, PostId } from './ids'
 import { Media, Named, Timestamp } from './models'
 import { Check } from './safety'
-import { DownHere } from './taken-down'
+import { DownHere } from './down-here'
 
 /** What somebody can reply to. */
 export const HasReplies = z.object({ kind: z.enum(['post', 'memory', 'letter']), id: z.uuid() })

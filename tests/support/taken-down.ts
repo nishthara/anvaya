@@ -9,7 +9,7 @@ import { picturePost } from './safety'
 
 type Home = Pick<Circle, 'id'>
 export interface What {
-  kind: 'post' | 'memory'
+  kind: 'post' | 'memory' | 'turn'
   id: string
 }
 export interface TakenDown {
@@ -60,6 +60,7 @@ export async function herPicture(family: TwoCircles, seen = 'the garden'): Promi
 
 /** What its author reads of it. */
 export async function downOf(call: Call, { kind, id }: What): Promise<DownHere[]> {
+  if (kind === 'turn') throw new Error('A turn is read in its thread')
   const seen = await (kind === 'post'
     ? send<MaybeDown>(call, 'seePost', { postId: id })
     : send<MaybeDown>(call, 'seeMemory', { memoryId: id }))
