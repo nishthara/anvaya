@@ -44,10 +44,10 @@ function watchersOf(kind: Kind): string {
   return `select '${kind}' as kind, ${kind}.id, watcher.id as "personId", null::text as path, null::boolean as "isClosed",
             case when ${soon.opens} > clock_timestamp() then extract(epoch from ${soon.opens})::float8 end as opens
      from ${from} cross join lateral (${people}) as near (person_id) join person watcher on watcher.id = near.person_id
-    where ${kind}.id in (${idsOf(kind)}) and ${soon.sees}`
+    where ${kind}.id = any(array(${idsOf(kind)})) and ${soon.sees}`
 }
 
-function filesOf(kind: Kind): string[] {
+function filesIn(kind: Kind): string[] {
   const { files } = KINDS[kind]
   if (files === null) return []
   return [
@@ -57,13 +57,13 @@ function filesOf(kind: Kind): string[] {
   ]
 }
 
-/** Who can see these now. With `only`, whether this person can. */
-export async function whoSees(db: DatabasePort, things: readonly Seen[], only?: PersonId): Promise<Sees[]> {
+/** Who can see these now. With `only`, which of these people can. */
+export async function whoSees(db: DatabasePort, things: readonly Seen[], only?: readonly PersonId[]): Promise<Sees[]> {
   if (things.length === 0) return []
   const each = kindsIn(things).map(watchersOf)
   return db.query<Sees>(
     `${ASKED} select kind, id, "personId", opens from (${each.join('\nunion all\n')}) seen
-      where opens is null and ($4::uuid is null or "personId" = $4)`,
+      where opens is null and ($4::uuid[] is null or "personId" = any($4))`,
     [...asked(things), only ?? null],
   )
 }
@@ -74,7 +74,7 @@ export async function whoSees(db: DatabasePort, things: readonly Seen[], only?: 
  */
 export async function sightOf(tx: DatabasePort, things: readonly Seen[]): Promise<Sight> {
   if (things.length === 0) return { sees: [], files: [] }
-  const each = kindsIn(things).flatMap((kind) => [watchersOf(kind), ...filesOf(kind)])
+  const each = kindsIn(things).flatMap((kind) => [watchersOf(kind), ...filesIn(kind)])
   const found = await tx.query<Sees | (FileOf & { personId: null })>(
     `${ASKED} ${each.join('\nunion all\n')}`,
     asked(things),
@@ -83,4 +83,54 @@ export async function sightOf(tx: DatabasePort, things: readonly Seen[]): Promis
     sees: found.flatMap((one) => (one.personId === null ? [] : [one])),
     files: found.flatMap((one) => (one.personId === null ? [one] : [])),
   }
+}
+
+/** The paths of every file in these. */
+export async function filesOf(db: DatabasePort, things: readonly Seen[]): Promise<string[]> {
+  const each = kindsIn(things).flatMap(filesIn)
+  if (each.length === 0) return []
+  const files = await db.query<{ path: string }>(
+    `${ASKED} select distinct path from (${each.join('\nunion all\n')}) file (kind, id, person_id, path, is_closed, opens)
+      cross join clock`,
+    asked(things),
+  )
+  return files.map(({ path }) => path)
+}
+
+/** Everybody near these, and how many of them each is near to. Some may see none of them. */
+export async function nearTo(db: DatabasePort, things: readonly Seen[]): Promise<{ id: PersonId; things: number }[]> {
+  const each = kindsIn(things).map(
+    (
+      kind,
+    ) => `select near.person_id from ${KINDS[kind].from} cross join lateral (${KINDS[kind].people}) as near (person_id)
+      where ${kind}.id = any(array(${idsOf(kind)}))`,
+  )
+  return db.query(
+    `${ASKED} select person_id as id, count(*)::int as things from (${each.join('\nunion all\n')}) near cross join clock
+      where person_id is not null group by person_id`,
+    asked(things),
+  )
+}
+
+const AT_ONCE = 100
+
+/**
+ * Which of these people can see any of these. Most see one of the first, and needn't be asked about the others. After `most`
+ * questions, whoever is left counts as if they did.
+ */
+export async function whoSeesAny(
+  db: DatabasePort,
+  things: readonly Seen[],
+  people: readonly PersonId[],
+  most: number,
+): Promise<PersonId[]> {
+  let left = [...people]
+  let at = 0
+  for (let asked = 0; at < things.length && left.length > 0 && asked < most; at += AT_ONCE) {
+    asked += AT_ONCE * left.length
+    const sees = new Set((await whoSees(db, things.slice(at, at + AT_ONCE), left)).map(({ personId }) => personId))
+    left = left.filter((person) => !sees.has(person))
+  }
+  const wereAllAsked = at >= things.length
+  return people.filter((person) => !wereAllAsked || !left.includes(person))
 }

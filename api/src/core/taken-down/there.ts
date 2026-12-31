@@ -1,9 +1,9 @@
 import type { CanBeTakenDown, CircleId } from '@anvaya/shared'
 import { holdAlone } from '../../access/in-line'
 import { isTurnFor } from '../../access/hearing'
-import { noteWhenItOpens } from '../../access/opened'
+import { noteWhenTheyOpen } from '../../access/opened'
 import { whileWatched } from '../../access/sight'
-import { isReplyFor, placesOfPost } from '../../access/seeing-replies'
+import { isReplyFor } from '../../access/seeing-replies'
 import { AS_BIG_AS, filesOf, isSameAs, MAKER } from '../../access/taken-down'
 import type { DatabasePort } from '../../integrations/ports'
 import { childrenOf, parentsOf } from '../admins'
@@ -18,7 +18,9 @@ const KINDS = ['memory', 'post'] as const
 /** Memories first, as in every change of a post that is in one. */
 const ALL = [...KINDS, 'letter', 'turn'] as const
 const AT = {
-  post: `post other cross join lateral (${placesOfPost('other.id')}) at (circle_id)`,
+  // All that is there is found once. A post by itself can't say so without being looked up for each.
+  post: `post other join (select $1::uuid as circle_id) at on other.id = any(array(
+    select post_id from post_circle where circle_id = $1 union all select id from post where reply_in = $1))`,
   memory: 'memory other join memory_circle at on at.memory_id = other.id',
   letter: 'letter other join letter at on at.id = other.id and at.to_everyone',
   turn: 'turn other join thread at on at.id = other.thread_id and other.has_files',
@@ -140,9 +142,6 @@ export async function holdAll(tx: DatabasePort, things: readonly Same[]): Promis
   }
 }
 
-const isShared = (one: Same): one is What & { kind: (typeof KINDS)[number] } =>
-  one.kind === 'post' || one.kind === 'memory'
-
 /**
  * Out of this circle, and out of every open screen there. Everything must be held. A reply or a turn has no other place, so it
  * stays where it is, and is hidden for as long as it is down.
@@ -153,13 +152,18 @@ export async function takeAway(
   things: readonly Same[],
   change: () => Promise<unknown>,
 ): Promise<void> {
-  await whileWatched(tx, things, async () => {
+  const idsOf = (of: Same['kind']) => things.filter(({ kind }) => kind === of).map(({ id }) => id)
+  const goes = async () => {
     await change()
-    for (const { kind, id } of things.filter(isShared)) {
-      await tx.query(`delete from ${kind}_circle where ${kind}_id = $1 and circle_id = $2`, [id, circleId])
+    for (const kind of KINDS) {
+      await tx.query(`delete from ${kind}_circle where ${kind}_id = any($1::uuid[]) and circle_id = $2`, [
+        idsOf(kind),
+        circleId,
+      ])
     }
-  })
-  for (const thing of things.filter(isShared)) await noteWhenItOpens(tx, thing)
+  }
+  await whileWatched(tx, things, goes, { outOf: circleId })
+  for (const kind of KINDS) await noteWhenTheyOpen(tx, kind, idsOf(kind))
 }
 
 /**
