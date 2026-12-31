@@ -1,5 +1,5 @@
 import type { CircleId, HasReplies, Named, PersonId, Sharing } from '@anvaya/shared'
-import { isHiddenFrom, isNotShownTo, wasKeptFrom } from '../../access/children-here'
+import { isHiddenFrom, isNotShownTo, isParent, wasKeptFrom } from '../../access/children-here'
 import type { Viewer } from '../../access/viewer'
 import { isFine, nameFor } from '../../access/safe'
 import { maySeeThing } from '../../access/seeing-memories'
@@ -57,10 +57,11 @@ export async function isForChild(db: DatabasePort, { kind, id }: Shared, now: Da
 /** Whoever has one reads whom it is for, unless that child isn't allowed there any more. */
 async function isLetterForChild(db: DatabasePort, viewer: PersonId, id: string): Promise<boolean> {
   // Also once whoever wrote it is no parent any more, as long as the child is there and they can see them.
+  // Its parents see the child in any case.
   const its = await db.query(
     `select 1 from letter where id = $1 and not is_nameless
         and exists (select 1 from child where mark_of(child.id) = any(letter.was_for)
-          and not ${isHiddenFrom('child.id', 'letter.circle_id', '$2')})`,
+          and (${isParent('child.id', '$2')} or not ${isHiddenFrom('child.id', 'letter.circle_id', '$2')}))`,
     [id, viewer],
   )
   return its.length > 0
