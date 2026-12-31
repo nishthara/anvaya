@@ -4,6 +4,7 @@ import { isTalking, mayHear } from './hearing'
 import { maySeeLetter, waitsForItsSender } from './seeing-letters'
 import { isMemoryOpenIn, maySeePost } from './seeing-posts'
 import type { Clock } from './seeing-posts'
+import { onlyThis } from './viewer'
 import type { Param, Viewer } from './viewer'
 
 /**
@@ -13,11 +14,11 @@ import type { Param, Viewer } from './viewer'
  */
 export function maySeeMemory(viewer: Viewer, by?: Clock, reach?: Reach): string {
   return `(memory.id in (
-    select own.id from memory own where own.owner_id = ${viewer}
+    select own.id from memory own where own.owner_id = ${viewer}${onlyThis(viewer, 'own.id', 'memory.id')}
     union all
     select shared.memory_id from memory_circle shared
       join circle_member viewer on viewer.circle_id = shared.circle_id
-     where viewer.person_id = ${viewer} and viewer.removed_at is null and ${isMemoryOpenIn('shared', by, reach)}
+     where viewer.person_id = ${viewer} and viewer.removed_at is null and ${isMemoryOpenIn('shared', by, reach)}${onlyThis(viewer, 'shared.memory_id', 'memory.id')}
   ) and ${isSafeFor({ kind: 'memory', id: 'memory.id', author: 'memory.owner_id' }, viewer, reach)})`
 }
 
