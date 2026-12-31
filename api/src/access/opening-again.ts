@@ -18,11 +18,12 @@ const isMemoryFor = (down: string, viewer: Viewer) => `exists (select 1 from mem
   where ${down}.kind = 'memory' and memory.id = ${down}.thing_id
     and ${isSafeFor({ kind: 'memory', id: 'memory.id', author: `memory.${MAKER.memory}` }, viewer)})`
 
+/** At most one row, so it is asked as a value: Postgres would plan an "exists" in two ways, with all that is within it. */
 const isStoryFor = (
   down: string,
   viewer: Viewer,
-) => `exists (select 1 from turn join thread on thread.id = turn.thread_id
-  where ${down}.kind = 'turn' and turn.id = ${down}.thing_id and thread.circle_id = ${down}.circle_id and ${mayHearOnceBack(viewer)})`
+) => `(${down}.kind = 'turn' and coalesce((select ${mayHearOnceBack(viewer)} from turn join thread on thread.id = turn.thread_id
+  where turn.id = ${down}.thing_id and thread.circle_id = ${down}.circle_id), false))`
 
 /**
  * Whether somebody may open again what they took out of a circle, as SQL over a row of `taken_down` under this name. The
