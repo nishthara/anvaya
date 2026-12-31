@@ -137,7 +137,7 @@ What became of it is `useThing`:
 `useHome` also has:
 
 - `whatsNew`: `first`, the one thing to show large, `others`, at most three more, all by when they came, and `isMore`, when there is more in everything new, or may be. **Say "nothing new" only at `isNothing`.** Name who it is from and the circle, or that a letter is only for them, and never what is in it: somebody may be looking on. No numbers.
-  `all` is for keeping the page still: **while home is open, nothing comes in or goes by itself**, or a finger lands on something else. Offer a button that takes no place in the page, and bring in what is new only at a tap. What has gone leaves its place empty until home is opened again. `web-grey/src/as-opened.ts` does it.
+  `all` is for keeping the page still: **while home is open, nothing comes in or goes by itself**, or a finger lands on something else. Offer a button that takes no place in the page, and bring in what is new only at a tap. Offer it once what has come is here to be shown: a circle that `hasNew` isn't enough. What has gone leaves its place empty until home is opened again. `web-grey/src/as-opened.ts` does it.
 - `useEverythingNew` has all of it at `/new`, the newest first, with `more` as on a timeline. A question stays there until it is heard, and everything else until it is opened. The page keeps its shape as home does. Older ones go below.
 - `envelopes`: letters on their way to them, with who each is from and the day.
 - `sentOnTheWay`: how many of their own haven't arrived everywhere. `useLettersOut` has them.

@@ -23,7 +23,7 @@ const MOST_OTHERS = 3
 
 type Timeline = Result<Output<'seeTimeline'>>
 interface Seen {
-  circles: Pick<CircleAtHome, 'hasNew'>[]
+  circles: Pick<CircleAtHome, 'id' | 'hasNew'>[]
   news: Output<'seeNews'>
   timeline: Timeline
 }
@@ -42,6 +42,16 @@ export function whatsNew({ circles, news, timeline }: Seen): WhatsNew {
   }
 }
 
+/** Circles that say something is new, while nothing here is from them. None when there is more than was looked at. */
+function saysMore({ circles, news, timeline }: Seen): string[] {
+  if (!timeline.ok || timeline.data.next !== null || news.next !== null) return []
+  const from = new Set<string>([
+    ...news.items.map(({ circleId }) => circleId),
+    ...timeline.data.items.filter(({ isNew }) => isNew).flatMap((entry) => entry.circles.map(({ id }) => id)),
+  ])
+  return circles.filter(({ id, hasNew }) => hasNew && !from.has(id)).map(({ id }) => id)
+}
+
 /** Every post, letter and memory that they haven't opened. */
 export const seeUnopened = (call: Call): Promise<Timeline> => call('seeTimeline', { unopened: true, limit: 50 })
 
@@ -49,18 +59,32 @@ export const seeUnopened = (call: Call): Promise<Timeline> => call('seeTimeline'
 export function keepUnopened(call: Call) {
   let kept: Timeline | null = null
   let changes = 0
+  /** Circles that said more than was here, so home has asked once more already. */
+  let known: string[] = []
+  const now = async (): Promise<Timeline> => {
+    if (kept) return kept
+    const before = changes
+    const answer = await seeUnopened(call)
+    // What changed while it was asked for may be missing in it.
+    if (answer.ok && before === changes) kept = answer
+    return answer
+  }
   return {
     changed() {
       changes += 1
       kept = null
+      known = []
     },
-    now: async (): Promise<Timeline> => {
-      if (kept) return kept
-      const before = changes
-      const answer = await seeUnopened(call)
-      // What changed while it was asked for may be missing in it.
-      if (answer.ok && before === changes) kept = answer
-      return answer
+    now,
+    /** Something may come between two answers. Then home asks for both lists once more, until there is a change. */
+    async onceMore(seen: Seen): Promise<Pick<Seen, 'news' | 'timeline'>> {
+      const more = saysMore(seen)
+      const isKnown = more.every((id) => known.includes(id))
+      known = more
+      if (isKnown) return seen
+      kept = null
+      const [timeline, news] = await Promise.all([now(), call('seeNews', {})])
+      return { timeline: timeline.ok ? timeline : seen.timeline, news: news.ok ? news.data : seen.news }
     },
   }
 }

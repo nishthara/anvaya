@@ -5,6 +5,8 @@ const WORDS = 4.5
 const LARGE = 3
 /** A colour behind a word counts from this share of its place on. Less is an edge, or the word beside it. */
 const SHARE = 0.1
+/** A page that is still coming in is measured anew. */
+const MOST_TRIES = 5
 
 interface Read {
   /** How many words and signs were measured. */
@@ -37,6 +39,10 @@ const FIND = `(within) => {
     if (position === 'sticky') one.style.setProperty('position', 'relative', 'important')
   }
   const found = []
+  window.placeOf = (one) => {
+    const { left, top, width, height } = one.getBoundingClientRect()
+    return [left, top + scrollY, width, height].map(Math.round).join()
+  }
   const add = (one, words, colour, boxes, limit) => {
     const places = [...boxes].map(({ left, top, width, height }) => [left, top + scrollY, width, height])
       .filter(([, , width, height]) => width > 2 && height > 2)
@@ -44,7 +50,7 @@ const FIND = `(within) => {
     const [red, green, blue, alpha] = inNumbers(colour)
     const seen = alpha * showsThrough(one)
     // What can't be seen at all isn't there for anybody, as in a scene that is still to come.
-    if (seen > 0) found.push({ words, colour: [red, green, blue], seen, places, limit })
+    if (seen > 0) found.push({ words, colour: [red, green, blue], seen, places, limit, one, at: placeOf(one) })
   }
   const limitOf = ({ fontSize, fontWeight }) => {
     const size = parseFloat(fontSize)
@@ -89,14 +95,19 @@ const FIND = `(within) => {
   return new Promise((done) => requestAnimationFrame(() => requestAnimationFrame(() => done([scrollWidth, scrollHeight]))))
 }`
 
-/** Looks up what is painted behind each word, in a picture of the page without its words. */
+/**
+ * Looks up what is painted behind each word, in a picture of the page without its words. Null when something has moved
+ * since the places were noted, as when more of the page came in between.
+ */
 const COMPARE = `async (picture) => {
+  const hasMoved = window.foundToRead.some(({ one, at }) => window.placeOf(one) !== at)
   const bytes = Uint8Array.from(atob(picture), (one) => one.charCodeAt(0))
   const image = await createImageBitmap(new Blob([bytes], { type: 'image/png' }))
   const scale = image.width / document.documentElement.scrollWidth
   const paper = new OffscreenCanvas(image.width, image.height).getContext('2d', { willReadFrequently: true })
   paper.drawImage(image, 0, 0)
   document.adoptedStyleSheets = document.adoptedStyleSheets.filter((one) => one !== window.withoutWords)
+  if (hasMoved) return null
 
   const light = (colour) => {
     const [red, green, blue] = colour.map((one) => (one / 255 <= 0.04045 ? one / 3294.6 : ((one / 255 + 0.055) / 1.055) ** 2.4))
@@ -147,8 +158,12 @@ const COMPARE = `async (picture) => {
  * - whether something else lies over the words.
  */
 export async function readsEverything({ ask, run }: Pick<Tab, 'ask' | 'run'>, within = 'body'): Promise<Read> {
-  const [width, height] = (await run(`(${FIND})(${JSON.stringify(within)})`)) as [number, number]
-  const clip = { x: 0, y: 0, width, height, scale: 1 }
-  const { data } = await ask('Page.captureScreenshot', { format: 'png', captureBeyondViewport: true, clip })
-  return (await run(`(${COMPARE})(${JSON.stringify(data)})`)) as Read
+  for (let tries = 0; tries < MOST_TRIES; tries += 1) {
+    const [width, height] = (await run(`(${FIND})(${JSON.stringify(within)})`)) as [number, number]
+    const clip = { x: 0, y: 0, width, height, scale: 1 }
+    const { data } = await ask('Page.captureScreenshot', { format: 'png', captureBeyondViewport: true, clip })
+    const read = (await run(`(${COMPARE})(${JSON.stringify(data)})`)) as Read | null
+    if (read) return read
+  }
+  throw new Error('The page never came to rest, so nothing could be measured')
 }
