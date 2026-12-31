@@ -103,7 +103,9 @@ describe('31 replies to a letter', () => {
     must(await report(arjun.call, { kind: 'post', id: said.id }, 'threats'))
     await settles()
     expect(await readsUnder(arjun, circle, to)).toEqual(['I miss you'])
-    expect(await casesOf(first.call)).toMatchObject([{ kind: 'post', replyTo: 'letter', mayDecide: true }])
+    expect(await casesOf(first.call)).toMatchObject([
+      { kind: 'post', replyTo: null, isReplyToLetter: true, mayDecide: true },
+    ])
   })
 
   it('31.31 under a letter to everyone, whoever has it finds what is said there, and only once it has reached them', async () => {

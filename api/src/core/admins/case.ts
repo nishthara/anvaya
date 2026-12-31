@@ -134,8 +134,9 @@ const NEEDS_BOTH = `(decision <> 'closed' and ${isAllThatCloses(IS_THE_OTHER)}
 /** Everything an admin reads in a list, as SQL. Expects their id as $1. */
 export const SHOWN = `admin_case.id, admin_case.kind, why, ${ABOUT} as about, reasons, ${isoTime('opened_at')} as "openedAt", decision, version,
   (${IS_SHARED} and ${IS_SEEN}) as "othersCanSee",
-  (select case when under_post is not null then 'post' when under_memory is not null then 'memory' when under_letter is not null then 'letter' end
+  (select case when under_post is not null then 'post' when under_memory is not null then 'memory' end
      from post where id = admin_case.thing_id) as "replyTo",
+  exists (select 1 from post where id = admin_case.thing_id and under_letter is not null) as "isReplyToLetter",
   case when name_beside is not null then 'picture_and_name' else part end as part,
   ${YES_OPENS_ALL} as "yesOpensAll", ${NEEDS_BOTH} as "needsBoth",
   (decision = 'open' and ${IS_CLOSED}) as "stillClosed",
