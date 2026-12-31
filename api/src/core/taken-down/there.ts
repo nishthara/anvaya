@@ -7,6 +7,7 @@ import { FILES, isSameAs, MAKER } from '../../access/taken-down'
 import type { DatabasePort } from '../../integrations/ports'
 import { childrenOf, parentsOf } from '../admins'
 import { deleteNobodys } from '../letters'
+import { READY } from '../safety'
 import type { Trash } from '../trash'
 
 export type What = CanBeTakenDown
@@ -87,6 +88,30 @@ async function sameThings(tx: DatabasePort, circleId: CircleId, what: What): Pro
                          where said.${kind}_id = other.id and mine.${what.kind}_id = $2 and mine.content <> '')
                     and ${stoodUnder(kind, 'other.id')} is not distinct from ${stoodUnder(what.kind, '$2')} end`
   return tx.query<Same>([...KINDS, 'letter' as const].map(of).join(' union all '), [circleId, what.id])
+}
+
+/** Beside its own, no more than somebody can wait for. */
+const MOST_BESIDE = 10
+/**
+ * All of its files that have no fingerprint yet, and those of whatever else its author has there for others to see that
+ * are exactly as big. Only files as big as each other can be the same.
+ */
+export async function unknownThere(tx: DatabasePort, circleId: CircleId, what: What): Promise<string[]> {
+  const its = (kind: What['kind']) => `select media_id from ${FILES[kind]} where ${kind}_id = $2`
+  const beside = (kind: Same['kind']) => `
+    select media_id from ${FILES[kind]} where ${kind}_id in (
+      select other.id from ${AT[kind]} join safety_check said on said.${kind}_id = other.id and said.status = 'fine'
+       where at.circle_id = $1 and other.${MAKER[kind]} = (select ${MAKER[what.kind]} from ${what.kind} where id = $2))`
+  const unknown = await tx.query<{ path: string }>(
+    `with its as (select id, bytes from media where id in (${its(what.kind)}))
+     select path from media where print is null and ${READY} and id in (select id from its)
+     union all
+     (select path from media where print is null and ${READY} and id not in (select id from its)
+         and bytes in (select bytes from its) and id in (${[...KINDS, 'letter' as const].map(beside).join(' union all ')})
+       limit ${String(MOST_BESIDE)})`,
+    [circleId, what.id],
+  )
+  return unknown.map(({ path }) => path)
 }
 
 /** Memories first, as in every change of a post that is in one. */

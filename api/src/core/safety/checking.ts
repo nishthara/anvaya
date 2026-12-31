@@ -19,7 +19,7 @@ import type { LookingNeeds } from './looking'
 import { createOpening } from './opening'
 import type { OpeningNeeds } from './opening'
 import { CANT_BE_OPENED } from './rules'
-import { areRecognised, besideOf, holdThing, printsOf, readThing, wasOpen } from './things'
+import { areRecognised, besideOf, filesAt, holdThing, printsOf, readThing, wasOpen } from './things'
 import type { SharedFile, Thing, Which } from './things'
 import { watched } from './watched'
 
@@ -213,6 +213,9 @@ export function createChecking(needs: CheckingNeeds) {
     recognise: async (which: Which): Promise<void> => {
       const { files } = (await readThing(db, which)) ?? { files: [] }
       if (!(await areRecognised(db, files))) await looking.recognise(files)
+    },
+    recogniseAt: async (paths: string[]): Promise<void> => {
+      await looking.recognise(await filesAt(db, paths))
     },
     /** Now, though nobody waits for it. */
     settleEverywhere: (): void => {

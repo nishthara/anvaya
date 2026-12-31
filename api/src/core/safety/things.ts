@@ -203,18 +203,19 @@ export const whatHolds = (db: DatabasePort, print: string) =>
     [print],
   )
 
-const filesWhere = async (db: DatabasePort, which: string, value: string) => {
+const filesWhere = async (db: DatabasePort, which: string, value: string | string[]) => {
   const found = await db.query<{ file: SharedFile }>(
     `select file from (select ${FILE} as file from media where ${which}) found`,
     [value],
   )
   return found.map(({ file }) => file)
 }
-const READY = `media.status = 'ready' and media.deleted_at is null`
+export const READY = `media.status = 'ready' and media.deleted_at is null`
 /** No more than somebody can read at once. */
 export const MOST_AT_ONCE = 10
 
 export const fileAt = async (db: DatabasePort, path: string) => (await filesWhere(db, 'path = $1', path))[0] ?? null
+export const filesAt = (db: DatabasePort, paths: string[]) => filesWhere(db, 'path = any($1::text[])', paths)
 export const copyOf = async (db: DatabasePort, print: string) =>
   (await filesWhere(db, `print = $1 and ${READY} limit 1`, print))[0] ?? null
 export const withoutPrint = (db: DatabasePort, print: string) =>
