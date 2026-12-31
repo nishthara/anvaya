@@ -1,7 +1,8 @@
 import type { CircleId, Gone, PersonId } from '@anvaya/shared'
 import type { DatabasePort } from '../integrations/ports'
+import { withWhatHangsOn } from './sight-hanging'
 import type { Kind } from './sight-kinds'
-import { sightOf, whoSees } from './sight-looking'
+import { filesOf, nearTo, sightOf, whoSees, whoSeesAny } from './sight-looking'
 import type { FileOf, Seen, Sees } from './sight-looking'
 
 export type { Seen } from './sight-looking'
@@ -34,10 +35,22 @@ function onlyInside(tx: DatabasePort): void {
  * inside `change`, in a transaction that holds these things. Whoever saw one before and can't after it is told so on
  * their open screens, and their links to its files end. It asks the same rules as everything else, so nobody has to say
  * who that is. What hangs on a thing, as the replies on a story, is looked at with it. Somebody without an account has
- * no such screen, but may hold a private link, which plays a question.
+ * no such screen, but may hold a private link, which plays a question. With `outOf`, all of them go from
+ * this one circle, for everybody there but their author, and nobody elsewhere loses any. Then very many needn't be asked
+ * about one by one.
  */
-export async function whileWatched<T>(tx: DatabasePort, things: readonly Seen[], change: () => Promise<T>): Promise<T> {
+export async function whileWatched<T>(
+  tx: DatabasePort,
+  things: readonly Seen[],
+  change: () => Promise<T>,
+  { outOf }: { outOf?: CircleId } = {},
+): Promise<T> {
   const all = await withWhatHangsOn(tx, things)
+  if (outOf) {
+    const near = await nearTo(tx, all)
+    const pairs = near.reduce((sum, { things: some }) => sum + some, 0)
+    if (pairs > VERY_MANY) return startAnewFor(tx, all, await peopleIn(tx, [outOf]), change)
+  }
   const before = await sightOf(tx, all)
   const outcome = await change()
   const after = await sightOf(tx, all)
@@ -47,6 +60,30 @@ export async function whileWatched<T>(tx: DatabasePort, things: readonly Seen[],
   const gone = without(saw, see)
   noteLost(tx, lostFiles(gone, before.files, after.files))
   await tell(tx, gone, without(see, saw))
+  return outcome
+}
+
+/** So many things, each for so many people, that nobody would want to wait until each was asked about, twice. */
+const VERY_MANY = 20_000
+
+/**
+ * When very many go from a circle, every link to their files ends, and whoever of its members saw any starts anew. Nobody
+ * else hears. Whoever has one elsewhere asks for another link.
+ */
+async function startAnewFor<T>(
+  tx: DatabasePort,
+  all: readonly Seen[],
+  members: readonly PersonId[],
+  change: () => Promise<T>,
+): Promise<T> {
+  const saw = await whoSeesAny(tx, all, members, VERY_MANY)
+  const paths = await filesOf(tx, all)
+  const outcome = await change()
+  await startAnew(tx, saw)
+  noteLost(
+    tx,
+    paths.map((path) => ({ personId: null, path })),
+  )
   return outcome
 }
 
@@ -126,7 +163,7 @@ export async function peopleWhoSee(db: DatabasePort, things: readonly Seen[]): P
 
 /** Of these, what this person can see now. */
 export async function stillSeen(db: DatabasePort, person: PersonId, things: readonly Seen[]): Promise<Gone[]> {
-  const seen = await whoSees(db, things, person)
+  const seen = await whoSees(db, things, [person])
   return seen.flatMap(({ kind, id }) => (kind === 'taken_down' ? [] : [{ kind, id }]))
 }
 
@@ -175,11 +212,21 @@ export function afterEach(
 
 /** With somebody's sight of a thing go its files. A file that isn't in it any more, or is closed, goes from everybody. */
 function lostFiles(gone: Sees[], had: FileOf[], has: FileOf[]): Lost[] {
-  const isOf = (thing: { kind: Kind; id: string }) => (file: FileOf) => file.kind === thing.kind && file.id === thing.id
-  const left = had.filter((file) => !has.some((one) => one.path === file.path && isOf(file)(one)))
-  const closed = [...had, ...has].filter(({ isClosed }) => isClosed)
+  const all = [...had, ...has]
+  const thingOf = ({ kind, id }: { kind: Kind; id: string }) => `${kind} ${id}`
+  const pathsOf = new Map<string, FileOf[]>()
+  for (const file of all) {
+    const its = pathsOf.get(thingOf(file))
+    if (its) its.push(file)
+    else pathsOf.set(thingOf(file), [file])
+  }
+  const still = new Set(has.map((file) => `${thingOf(file)} ${file.path}`))
+  const left = had.filter((file) => !still.has(`${thingOf(file)} ${file.path}`))
+  const closed = all.filter(({ isClosed }) => isClosed)
   return [
-    ...gone.flatMap((one) => [...had, ...has].filter(isOf(one)).map(({ path }) => ({ personId: one.personId, path }))),
+    ...gone.flatMap(({ personId, ...thing }) =>
+      (pathsOf.get(thingOf(thing)) ?? []).map(({ path }) => ({ personId, path })),
+    ),
     ...[...left, ...closed].map(({ path }) => ({ personId: null, path })),
   ]
 }
@@ -189,48 +236,6 @@ const keyOf = ({ kind, id, personId }: Sees) => `${kind} ${id} ${personId}`
 function without(some: Sees[], others: Sees[]): Sees[] {
   const known = new Set(others.map(keyOf))
   return some.filter((one) => !known.has(keyOf(one)))
-}
-
-/**
- * A story takes its question, the replies, what is read aloud of it and its words along. The question may be in another
- * thread: whoever hears a side hears the one it was told under. A post, a memory and a letter take their replies along, and
- * all of them what whoever took them out may open again.
- */
-async function withWhatHangsOn(tx: DatabasePort, things: readonly Seen[]): Promise<Seen[]> {
-  const all = await withStory(tx, things)
-  return [...all, ...(await hangsOn(tx, all))]
-}
-
-function hangsOn(tx: DatabasePort, things: readonly Seen[]): Promise<Seen[]> {
-  const above = things
-    .filter(({ kind }) => kind === 'post' || kind === 'memory' || kind === 'letter' || kind === 'turn')
-    .map(({ id }) => id)
-  if (above.length === 0) return Promise.resolve([])
-  return tx.query(
-    `with reply as (select id from post where under_post = any($1::uuid[])
-       union all select id from post where under_memory = any($1::uuid[])
-       union all select id from post where under_letter = any($1::uuid[]))
-     select 'post' as kind, id from reply
-     union all select 'taken_down', id from taken_down
-      where may_be_opened and thing_id in (select unnest($1::uuid[]) union all select id from reply)`,
-    [above],
-  )
-}
-
-async function withStory(tx: DatabasePort, things: readonly Seen[]): Promise<Seen[]> {
-  const turns = things.filter(({ kind }) => kind === 'turn').map(({ id }) => id)
-  if (turns.length === 0) return [...things]
-  const more = await tx.query<{ kind: 'thread' | 'turn' | 'reading' | 'word'; id: string }>(
-    `with near as (select thread.* from thread join turn on turn.thread_id = thread.id where turn.id = any($1::uuid[])),
-          told as (select turn.id, thread_id from turn join thread on thread.id = turn.thread_id
-                    where thread.gathering_id in (select gathering_id from near) or thread.id in (select told_under from near))
-     select 'turn' as kind, id from told
-     union all select distinct 'thread', thread_id from told
-     union all select 'reading', id from reading where turn_id in (select id from told)
-     union all select 'word', id from kept_word where turn_id in (select id from told)`,
-    [turns],
-  )
-  return [...things.filter(({ kind }) => kind !== 'turn'), ...more]
 }
 
 /** In one statement. The minute's own work tells of what only the clock opens: see core/changes. */

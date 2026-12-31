@@ -2,6 +2,7 @@ import { isHiddenFrom, wasKeptFrom } from './children-here'
 import { isBefore, isLookedAtAgain, isSafeFor } from './safe'
 import type { Reach } from './safe'
 import { isDownIn } from './taken-down'
+import { onlyThis } from './viewer'
 import type { Param, Viewer } from './viewer'
 
 /**
@@ -42,10 +43,10 @@ export const isMemoryOpenIn = (shared: string, by?: Clock, reach?: Reach) =>
  */
 export function maySeePost(viewer: Viewer, by?: Clock, reach?: Reach): string {
   return `(post.reply_in is null and post.id in (
-    select own.id from post own where own.author_id = ${viewer}
+    select own.id from post own where own.author_id = ${viewer}${onlyThis(viewer, 'own.id', 'post.id')}
     union all
     select shared.post_id from post_circle shared
       join circle_member viewer on viewer.circle_id = shared.circle_id
-     where viewer.person_id = ${viewer} and viewer.removed_at is null and ${isPostOpenIn('shared', viewer, by, reach)}
+     where viewer.person_id = ${viewer} and viewer.removed_at is null and ${isPostOpenIn('shared', viewer, by, reach)}${onlyThis(viewer, 'shared.post_id', 'post.id')}
   ) and ${isSafeFor({ kind: 'post', id: 'post.id', author: 'post.author_id' }, viewer, reach)})`
 }

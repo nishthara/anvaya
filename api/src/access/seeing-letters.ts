@@ -4,6 +4,7 @@ import { isOpenBetween } from './knowing'
 import { isSafeFor, wasOpened } from './safe'
 import { bringsItBack } from './taken-down'
 import type { Clock } from './seeing-posts'
+import { onlyThis } from './viewer'
 import type { Now, Viewer } from './viewer'
 
 /** One for a child waits before its reader learns of it, as SQL over the id of a letter. Only the database's clock says when. */
@@ -63,10 +64,10 @@ export function waitsForItsSender(delivery: string, letter = 'letter'): string {
  */
 export function maySeeLetter(viewer: Viewer, nowParam: Now, by?: Clock): string {
   return `(letter.id in (
-    select own.id from letter own where own.from_id = ${viewer} and own.removed_at is null
+    select own.id from letter own where own.from_id = ${viewer} and own.removed_at is null${onlyThis(viewer, 'own.id', 'letter.id')}
     union all
     select mine.letter_id from letter_delivery mine join letter theirs on theirs.id = mine.letter_id
-     where mine.person_id = ${viewer} and mine.removed_at is null and ${hasLanded('mine', nowParam, by)}
+     where mine.person_id = ${viewer}${onlyThis(viewer, 'mine.letter_id', 'letter.id')} and mine.removed_at is null and ${hasLanded('mine', nowParam, by)}
        and not ${waitsForItsSender('mine', 'theirs')} and not ${isNewIn('theirs', viewer)}
        and not ${bringsItBack('theirs.id')}
        and (not theirs.to_everyone or exists (

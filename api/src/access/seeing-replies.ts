@@ -29,7 +29,7 @@ interface When {
  * that many questions need, so the database keeps it: see core/kept-question.
  */
 export const LETTER_THERE = {
-  name: 'letter_there_1',
+  name: 'letter_there_2',
   takes: ['uuid', 'uuid', 'uuid', 'timestamptz', 'timestamptz'],
   sql: `select true as there from letter join circle_member reader on reader.circle_id = letter.circle_id
      where letter.id = $1 and letter.circle_id = $2 and reader.person_id = $3 and reader.removed_at is null

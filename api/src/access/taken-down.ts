@@ -29,16 +29,29 @@ const isOneOfIts = (file: string, down: string) =>
  */
 export const isSameAs = (down: string, kind: Brings, id: string) => `is_same_as(${down}, '${kind}', ${id}::uuid)`
 
+/**
+ * The same for each of many, which costs far less: what names no file is only the same as itself, or as the same words,
+ * so the others needn't be asked about. `said` is what the thing says now, from its row of `safety_check`.
+ */
+const isSameAsAny = (down: string, kind: Brings, id: string, said: string) =>
+  `((cardinality(${down}.paths) > 0 or ${down}.thing_id = ${id} or ${down}.content = ${said}) is true and ${isSameAs(down, kind, id)})`
+
+/** For each thing by itself. Otherwise Postgres may put together everything that was taken down anywhere. */
+const BY_ITSELF = 'offset 0'
+const itsWords = (kind: Brings) => `left join safety_check said on said.${kind}_id = brought.id`
+
 /** Whether a parent took it down there, or a core member out, as SQL over a row of `post_circle` or `memory_circle` under this name. */
 export const isDownIn = (shared: string, kind: CanBeDown) => `exists (
-  select 1 from taken_down down join ${kind} brought on brought.id = ${shared}.${kind}_id
-   where down.circle_id = ${shared}.circle_id and down.lifted_at is null and down.author_id = brought.${MAKER[kind]}
-     and ${isSameAs('down', kind, `${shared}.${kind}_id`)})`
+  select 1 from ${kind} brought join taken_down down on down.author_id = brought.${MAKER[kind]} ${itsWords(kind)}
+   where brought.id = ${shared}.${kind}_id and down.circle_id = ${shared}.circle_id and down.lifted_at is null
+     and ${isSameAsAny('down', kind, 'brought.id', 'said.content')} ${BY_ITSELF})`
 
 /** The same for a letter to everyone in a circle, as SQL over its id. One to somebody alone is between those two. */
 export const bringsItBack = (letter: string) => `exists (
   select 1 from letter brought join taken_down down on down.circle_id = brought.circle_id and down.author_id = brought.from_id
-   where brought.id = ${letter} and brought.to_everyone and down.lifted_at is null and ${isSameAs('down', 'letter', letter)})`
+    ${itsWords('letter')}
+   where brought.id = ${letter} and brought.to_everyone and down.lifted_at is null
+     and ${isSameAsAny('down', 'letter', 'brought.id', 'said.content')} ${BY_ITSELF})`
 
 /**
  * The same for what was asked or told, as SQL over a turn under this name, and `thread`. Never for one without a photo, a
@@ -46,7 +59,7 @@ export const bringsItBack = (letter: string) => `exists (
  */
 export const isTurnDown = (turn: string) => `(${turn}.has_files and exists (
   select 1 from taken_down down where down.circle_id = thread.circle_id and down.lifted_at is null
-     and down.author_id = ${turn}.author_id and ${isSameAs('down', 'turn', `${turn}.id`)}))`
+     and down.author_id = ${turn}.author_id and ${isSameAsAny('down', 'turn', `${turn}.id`, 'null')}))`
 
 /**
  * The same for the picture somebody has beside their name in a circle, as SQL over their row of `person`. After a yes it
@@ -85,7 +98,8 @@ export const takenDownOf = (kind: Brings, isTheirs: string) => `(
            'hasAsked', asked_at is not null,
            'admins', case when admins_said in ('waiting', 'closed', 'ended') then admins_said else 'not_asked' end) order by circle_id)
     from (select distinct on (down.circle_id) down.*, not is_down as "mayReturn"
-            from (select one.*, lifted_at is null and ${isSameAs('one', kind, `${kind}.id`)} as is_down from taken_down one
+            from (select one.*, lifted_at is null and ${isSameAsAny('one', kind, `${kind}.id`, 'said.content')} as is_down
+                    from taken_down one left join safety_check said on said.${kind}_id = ${kind}.id
                    where one.author_id = ${kind}.${MAKER[kind]} and ${mayBeIn(kind, 'one.circle_id')}) down
            where is_down${
              kind === 'letter' || kind === 'turn'

@@ -39,7 +39,7 @@ flowchart LR
 5. Slow work is only noted down. It runs afterwards, and the screen asks again.
 
 Whatever ends what somebody can see wraps the change in `whileWatched`, or calls `startAnew` when it is too big to list. Both are in `api/src/access/sight.ts`.
-That tells open screens and ends links to files. A new kind of thing says in `sight-kinds.ts` who sees it, and `tests/unit/ending-sight.test.ts` fails for code that forgets either.
+That tells open screens and ends links to files. When very many things go from a circle at once, whoever saw any of them there starts anew. A new kind of thing says in `sight-kinds.ts` who sees it, and `tests/unit/ending-sight.test.ts` fails for code that forgets either.
 
 ## Which services it uses
 
