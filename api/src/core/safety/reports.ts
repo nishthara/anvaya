@@ -19,6 +19,7 @@ import { closeName } from './opening'
 import type { Opening } from './opening'
 import { asksAgain, isForAdmins } from './said-to-admins'
 import { createAgainstAYes } from './against-a-yes'
+import { areRecognised } from './things'
 import { createReach } from './reach'
 import { whatIsSaidOfPerson } from './said-of-person'
 import { pathsOf, whatTheySay, whoSays } from './what-they-say'
@@ -140,7 +141,8 @@ export function createReports(needs: ReportsNeeds) {
   async function openAgain(tx: DatabasePort, what: SafetyThing, held: Held): Promise<boolean> {
     const why = await reasonToClose(tx, held.thing, held.content)
     if (why !== null && why !== 'look') return false
-    if (why === 'look' || held.isBesideNew) return closeFor(tx, held, 'look')
+    if (why === 'look' || held.isBesideNew || !(await areRecognised(tx, held.thing.files)))
+      return closeFor(tx, held, 'look')
     const closed = await closedForAdmins(tx, held.thing.id)
     await tx.query(`update safety_check set status = $2, pending = null where id = $1`, [held.id, closed ?? 'fine'])
     if (closed) return false

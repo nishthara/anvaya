@@ -225,6 +225,16 @@ export const withoutPrint = (db: DatabasePort, print: string) =>
     print,
   )
 
+/** Whether each has its fingerprint. A refused one is shown to nobody. */
+export async function areRecognised(db: DatabasePort, files: Pick<SharedFile, 'path'>[]): Promise<boolean> {
+  if (files.length === 0) return true
+  const unknown = await db.query(
+    `select 1 from media where path = any($1::text[]) and print is null and status <> 'refused' limit 1`,
+    [files.map(({ path }) => path)],
+  )
+  return unknown.length === 0
+}
+
 const CIRCLES: Record<CheckedKind, (id: string) => string> = {
   post: placesOfPost,
   memory: (id) => `select circle_id from memory_circle where memory_id = ${id}`,

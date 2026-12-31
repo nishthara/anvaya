@@ -25,7 +25,7 @@ export type { NotShared } from './why-not'
 export interface SharingNeeds extends Wait {
   db: DatabasePort
   linkSecret: string
-  safety: Pick<Checking, 'mark' | 'settled'>
+  safety: Pick<Checking, 'mark' | 'recognise' | 'settled'>
   now: () => Date
 }
 
@@ -62,6 +62,7 @@ export function createSharing(needs: SharingNeeds) {
     /** Sharing it again changes nothing, not even when it arrived. So a phone that lost the answer can be sure. */
     async share(author: PersonId, { mark, ...which }: InCircle & { mark: string }): Promise<Outcome> {
       const { circleId, ...thing } = which
+      await safety.recognise(thing)
       const shared = await db.transaction<Outcome>(async (tx) => {
         // Joining holds the circle so that nobody else can: either they are in the list, or it is shared before.
         await holdWithItsHome(tx, thing, circleId)

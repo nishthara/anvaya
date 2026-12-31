@@ -19,7 +19,7 @@ import type { LookingNeeds } from './looking'
 import { createOpening } from './opening'
 import type { OpeningNeeds } from './opening'
 import { CANT_BE_OPENED } from './rules'
-import { besideOf, holdThing, printsOf, readThing, wasOpen } from './things'
+import { areRecognised, besideOf, holdThing, printsOf, readThing, wasOpen } from './things'
 import type { SharedFile, Thing, Which } from './things'
 import { watched } from './watched'
 
@@ -112,11 +112,19 @@ export function createChecking(needs: CheckingNeeds) {
     return (await besideOf(linkSecret, thing)) !== beside
   }
 
-  const seeAll = (which: Which, thing: Thing) =>
-    looking.at(thing).catch(async (error: unknown) => {
+  /** A thing opens with all its files recognised. */
+  async function see(thing: Thing, { content }: Check) {
+    const seen = await looking.at(thing)
+    const isLet = seen.verdict !== 'fine' && (await isLetThrough(db, thing, content))
+    if ((isLet || seen.verdict === 'fine') && !(await areRecognised(db, thing.files))) throw new NotCleanedYet()
+    return { seen, isLet }
+  }
+
+  const seeAll = (which: Which, thing: Thing, check: Check) =>
+    see(thing, check).catch(async (error: unknown) => {
       if (!(error instanceof NotCleanedYet)) throw error
       await cleanFiles()
-      return looking.at({ ...thing, files: await filesOnceClean(which) })
+      return see({ ...thing, files: await filesOnceClean(which) }, check)
     })
 
   /** Another request may be cleaning them right now, and then there was nothing left for us to clean. */
@@ -133,9 +141,8 @@ export function createChecking(needs: CheckingNeeds) {
 
   /** An admin who let it through never saw what is beside it, so then that counts by itself. */
   async function lookAtAll(which: Which, thing: Thing, check: Check): Promise<boolean> {
-    const seen = await seeAll(which, thing)
-    const isLetBut = seen.verdict !== 'fine' && check.beside !== '' && (await isLetThrough(db, thing, check.content))
-    if (!isLetBut) return conclude(thing, check, seen)
+    const { seen, isLet } = await seeAll(which, thing, check)
+    if (!isLet || check.beside === '') return conclude(thing, check, seen)
     return conclude(thing, check, await looking.at({ ...thing, words: thing.besides ?? [], files: [] }), true)
   }
 
@@ -202,6 +209,11 @@ export function createChecking(needs: CheckingNeeds) {
     lookAgain,
     /** Closes files wherever they are, or opens them again. What holds them follows by itself, in `tick`. */
     everywhere,
+    /** Before somebody decides about it, so that nobody has to wait for that afterwards. What can't be read is tried again later. */
+    recognise: async (which: Which): Promise<void> => {
+      const { files } = (await readThing(db, which)) ?? { files: [] }
+      if (!(await areRecognised(db, files))) await looking.recognise(files)
+    },
     /** Now, though nobody waits for it. */
     settleEverywhere: (): void => {
       background(tick())

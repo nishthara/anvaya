@@ -11,7 +11,7 @@ import { isSameAs } from '../../access/taken-down'
 import { wholeOf } from '../../access/prints'
 import type { DatabasePort } from '../../integrations/ports'
 import { childrenOf, parentsOf } from '../admins'
-import { holdCheck } from '../safety'
+import { areRecognised, holdCheck } from '../safety'
 import type { CheckHeld } from '../safety'
 import { holdAll, holdCirclesOf, takeAway } from './there'
 import type { What } from './there'
@@ -20,6 +20,25 @@ export interface Taking {
   by: PersonId
   circleId: CircleId
   what: What
+}
+
+/** It may go out, but a file of it isn't recognised. Nothing has changed yet. */
+class NotRecognisedYet extends Error {
+  override readonly name = 'NotRecognisedYet'
+}
+
+/** Then recognises it and begins anew. */
+export async function onceRecognised<T>(
+  recognise: () => Promise<void>,
+  work: (isTried: boolean) => Promise<T>,
+): Promise<T> {
+  try {
+    return await work(false)
+  } catch (error) {
+    if (!(error instanceof NotRecognisedYet)) throw error
+    await recognise()
+    return work(true)
+  }
 }
 
 /** For whoever asks, `$3`. */
@@ -39,7 +58,7 @@ const had = { post: maySeePost('$3', undefined, 'before'), memory: maySeeMemory(
 export async function takeDownOnce(
   tx: DatabasePort,
   linkSecret: string,
-  taking: Taking,
+  taking: Taking & { isTried: boolean },
 ): Promise<'taken' | 'again' | 'not_found'> {
   const { by, circleId, what } = taking
   // What has the same file goes with it, so its readers have to hear of it too.
@@ -59,7 +78,7 @@ export async function takeDownOnce(
 export async function takeOutOnce(
   tx: DatabasePort,
   linkSecret: string,
-  taking: Taking,
+  taking: Taking & { isTried: boolean },
 ): Promise<'taken' | 'not_found'> {
   const { by, circleId, what } = taking
   const others = await holdCirclesOf(tx, circleId, what)
@@ -73,10 +92,11 @@ export async function takeOutOnce(
 
 async function goes(
   tx: DatabasePort,
-  taking: Taking & { isForChild: boolean },
+  taking: Taking & { isForChild: boolean; isTried: boolean },
   held: CheckHeld,
   others: Awaited<ReturnType<typeof holdCirclesOf>>,
 ): Promise<void> {
+  if (!taking.isTried && !(await areRecognised(tx, held.thing.files))) throw new NotRecognisedYet()
   await takeAway(tx, taking.circleId, [taking.what, ...others], () => write(tx, taking, held))
   if (held.author) await tellNew(tx, [held.author])
 }

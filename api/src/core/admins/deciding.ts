@@ -8,6 +8,7 @@ import { isOneOf, wholeOf } from '../../access/prints'
 import type { Prints } from '../../access/prints'
 import type { DatabasePort } from '../../integrations/ports'
 import {
+  areRecognised,
   besideOf,
   closeName,
   createClosedFiles,
@@ -38,7 +39,7 @@ export interface DecidingNeeds {
   linkSecret: string
   trash: Pick<Trash, 'add'>
   tellAdmins: TellAdmins
-  safety: Pick<Checking, 'open' | 'everywhere' | 'settleEverywhere'>
+  safety: Pick<Checking, 'open' | 'recognise' | 'everywhere' | 'settleEverywhere'>
   /** Starts work on what was just opened, and tells whom it waits for. Nobody waits for it. */
   wake: () => void
 }
@@ -83,7 +84,8 @@ export function createDeciding(needs: DecidingNeeds) {
     const closed = await whatCloses(tx, thing, now)
     // Nor has an admin seen what somebody is called beside it.
     const beside = await besideOf(linkSecret, thing)
-    const status = wholeOf(now) !== (whole ?? content) || (closed === 'fine' && beside !== '') ? 'checking' : closed
+    const isUnknown = beside !== '' || !(await areRecognised(tx, thing.files))
+    const status = wholeOf(now) !== (whole ?? content) || (closed === 'fine' && isUnknown) ? 'checking' : closed
     await tx.query(
       `update safety_check set status = $2, content = $3, beside = $5, pending = $4::jsonb, attempts = 0, began_at = now(),
               next_try_at = now(), about = case when $2 in ('held', 'for_admin') then null else about end,
@@ -150,6 +152,8 @@ export function createDeciding(needs: DecidingNeeds) {
     async decide(admin: PersonId, input: Input<'decideCase'>): Promise<'decided' | 'look_again' | NoCase> {
       const { caseId, decision, version, reason } = input
       if (await findAsked(db, admin, caseId)) return decideAsked(needs, admin, input)
+      const asked = decision === 'open' ? await findCase(db, admin, caseId) : null
+      if (asked) await safety.recognise(asked.what)
       const decided = await db.transaction(async (tx) => {
         const found = await findCase(tx, admin, caseId)
         if (found) await holdThing(tx, found.what)
