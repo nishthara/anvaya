@@ -49,6 +49,16 @@ jobs:
       - run: npm run format:check
       - run: npm run lint
       - run: npm run typecheck
+      # As Release does later. By the number, and only what looks like a release.
+      - name: Would a page that is open now go on working?
+        run: |
+          tags=$(git ls-remote --tags --refs origin 'v*')
+          last=$(sed -nE 's|^.*refs/tags/(v[0-9]+\.[0-9]+\.[0-9]+)$|\1|p' <<< "$tags" | sort -V | tail -1)
+          if [ -z "$last" ]; then echo 'No release yet, so nothing to compare with.'; exit 0; fi
+          echo "Compared with $last."
+          git fetch --quiet --depth 1 origin "refs/tags/$last"
+          git worktree add --quiet --detach ../last FETCH_HEAD
+          node scripts/release/compatible.js contract ../last
       - name: Smoke tests for everything already merged
         run: npm run test:smoke
       # Whichever may be chosen in online.json: from the real Worker, at its real address. Chrome is there already.
