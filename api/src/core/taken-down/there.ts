@@ -85,21 +85,25 @@ async function sameThings(tx: DatabasePort, circleId: CircleId, what: What): Pro
     select '${kind}' as kind, other.id from ${AT[kind]}
      where at.circle_id = $1 and other.id <> $2
        and other.${MAKER[kind]} = (select ${MAKER[what.kind]} from ${what.kind} where id = $2)
-       and case when exists (${ITS_FILES}) then exists (
+       and case when exists (select 1 from same) then exists (
              select 1 from (select media.path, media.print, ${AS_BIG_AS} as size from media
                              where media.id in (${filesOf(kind, 'other.id')})) its
-               join (${ITS_FILES}) same on same.path = its.path or same.print = its.print or same.size = its.size)
+               join same on same.path = its.path or same.print = its.print or same.size = its.size)
            else exists (select 1 from safety_check said join safety_check mine on mine.content = said.content
                          where said.${kind}_id = other.id and mine.${what.kind}_id = $2 and mine.content <> '')
                     and ${stoodUnder(kind, 'other.id')} is not distinct from ${stoodUnder(what.kind, '$2')} end`
-  return tx.query<Same>(ALL.map(of).join(' union all '), [circleId, what.id])
+  return tx.query<Same>(`with same as materialized (${ITS_FILES}) ${ALL.map(of).join(' union all ')}`, [
+    circleId,
+    what.id,
+  ])
 }
 
 /** Beside its own, no more than somebody can wait for. */
 const MOST_BESIDE = 10
 /**
  * All of its files that have no fingerprint yet, and those of whatever else its author has there for others to see that
- * are exactly as big, the picture beside their name first. Only files as big as each other can be the same.
+ * are exactly as big, the picture beside their name first. Only files as big as each other can be the same. What is there
+ * is looked up once, not again for every file.
  */
 export async function unknownThere(tx: DatabasePort, circleId: CircleId, what: What): Promise<string[]> {
   const beside = (kind: Same['kind']) => `
@@ -109,12 +113,13 @@ export async function unknownThere(tx: DatabasePort, circleId: CircleId, what: W
   const unknown = await tx.query<{ path: string }>(
     `with its as (select id, bytes from media where id in (${filesOf(what.kind, '$2')})),
           face as (select picture_id as id from person
-                    where id = (select ${MAKER[what.kind]} from ${what.kind} where id = $2) and picture_id is not null)
+                    where id = (select ${MAKER[what.kind]} from ${what.kind} where id = $2) and picture_id is not null),
+          beside as materialized (${ALL.map(beside).join(' union all ')})
      select path from media where print is null and ${READY} and id in (select id from its)
      union all
      (select path from media where print is null and ${READY} and id not in (select id from its)
          and bytes in (select bytes from its)
-         and id in (select id from face union all ${ALL.map(beside).join(' union all ')})
+         and id in (select id from face union all select id from beside)
        order by id in (select id from face) desc limit ${String(MOST_BESIDE)})`,
     [circleId, what.id],
   )
