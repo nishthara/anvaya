@@ -81,12 +81,17 @@ function PuppetsToLookAt({ turnId, child }: { turnId: TurnId; child: string }) {
 
 function Preview({ state, flow }: { state: At<'preview'>; flow: Flow }) {
   const [{ words: copy, langs }] = useLanguage()
-  const { child, story, heard, sound, isBusy, trouble } = state
+  const { child, story, leavesFilesOut, heard, sound, isBusy, trouble } = state
   return (
     <Page title={story.title} back={`/children/${child.id}`}>
       <p className="soft" lang={langs.shelf.exactly}>
         {copy.shelf.exactly({ name: child.name })}
       </p>
+      {leavesFilesOut && (
+        <p className="soft" lang={langs.shelf.onlyVoice} data-step="shelf.only-voice">
+          {copy.shelf.onlyVoice({ name: child.name })}
+        </p>
+      )}
       <ShowOf story={story} sound={sound} />
       <div className="card">
         <div className="row">

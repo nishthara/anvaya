@@ -1744,6 +1744,10 @@
                     },
                     "mark": {
                       "type": "string"
+                    },
+                    "leavesFilesOut": {
+                      "type": "boolean",
+                      "const": true
                     }
                   },
                   "required": [
@@ -22933,6 +22937,15 @@
           "isReply": {
             "type": "boolean"
           },
+          "said": {
+            "type": "string",
+            "enum": [
+              "question",
+              "story",
+              "side",
+              "reply"
+            ]
+          },
           "circleId": {
             "$ref": "#/components/schemas/CircleId"
           },
@@ -23299,6 +23312,16 @@
               "string",
               "null"
             ]
+          },
+          "media": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/Media"
+            }
+          },
+          "hasOnlyFiles": {
+            "type": "boolean",
+            "const": true
           },
           "hasAudio": {
             "type": "boolean"

@@ -24,7 +24,7 @@ import { createPlayer, voiceOf } from './player'
 import type { PlayerState, Sound } from './player'
 import { together } from './together'
 import { whomToTell } from './say-to'
-import { createAsOpened, withTheirs } from './their-words'
+import { asSaidIn, createAsOpened, withTheirs } from './their-words'
 import { createTitling } from './titling'
 import type { Titled, Titling } from './titling'
 import { stopTurn } from './waiting'
@@ -115,16 +115,17 @@ const LOOK_EVERY_MS = 10_000
 
 const isOpen = ({ check }: Turn) => !check || check.status === 'fine'
 const isHeard = (story: Turn | null) =>
-  story !== null && story.speakerConfirmed && isOpen(story) && story.isHiddenHere !== true
+  story !== null && story.speakerConfirmed && isOpen(story) && !story.isHiddenHere && !story.takenDown
 
 /**
  * Whether anybody but whoever asked it can know of a question. Nobody does before it opens, while it is checked or
- * closed, or once it was kept back because of its child. Then nobody is waited for either.
+ * closed or out of the circle, or once it was kept back because of its child. Then nobody is waited for either.
  */
 export const isKnown = (question: Turn) =>
-  isOpen(question) && question.opensAt === undefined && question.isKeptBack !== true
+  isOpen(question) && question.opensAt === undefined && !question.isKeptBack && !question.takenDown
 
-function partsOf({ threads, waitingFor }: Gathering, me: PersonId, asOpened: (turn: Turn) => Turn): Part[] {
+function partsOf({ threads: given, waitingFor }: Gathering, me: PersonId, asOpened: (turn: Turn) => Turn): Part[] {
+  const threads = given.map(asSaidIn)
   const all = threads.flatMap(({ turns }) => turns)
   const began = threads.some(({ sideOf, askedBy }) => !sideOf && askedBy.personId === me)
   return threads.map((thread) => {

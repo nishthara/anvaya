@@ -1,4 +1,5 @@
-import type { PersonId, Thread, ThreadId, Turn, TurnId } from '@anvaya/shared'
+import { ONLY_FILES } from '@anvaya/shared'
+import type { Media, PersonId, Thread, ThreadId, Turn, TurnId } from '@anvaya/shared'
 import { isTakenOut, isTalking, isWaiting, mayHear, sideOf } from '../../access/hearing'
 import { inJustMe } from '../../access/just-me'
 import { whileWatched } from '../../access/sight'
@@ -10,6 +11,7 @@ import type { Param } from '../../access/viewer'
 import type { DatabasePort } from '../../integrations/ports'
 import { forChild, leaveOutNulls } from '../for-child'
 import type { Found } from '../for-child'
+import { MEDIA } from '../media'
 import { named } from '../named'
 import { isoTime } from '../time'
 import type { Describe } from './describing'
@@ -31,9 +33,12 @@ export async function findThreads(
     [threadIds, viewer],
   )
 
-  const rows = await db.query<Found<Omit<Turn, 'understanding' | 'readAloud'>>>(
+  const rows = await db.query<Row>(
     `select turn.id, turn.thread_id as "threadId", ${named('author')} as author, turn.kind, turn.text,
             ${forChild('turn', '$2')} as "forChild",
+            case when turn.has_files then (select json_agg(row_to_json(one) order by place)
+               from (select ${MEDIA}, place from media join turn_media on media_id = id where turn_id = turn.id) one
+            ) end as media,
             turn.audio_path is not null as "hasAudio", turn.speaker_confirmed_by is not null as "speakerConfirmed",
             ${isoTime('turn.created_at')} as "createdAt", ${opensAt('$2')} as "opensAt",
             case when turn.is_kept_back and turn.author_id = $2 then true end as "isKeptBack",
@@ -51,11 +56,22 @@ export async function findThreads(
     const isOneOfThem = [thread.askedBy.personId, thread.teller.personId].includes(viewer)
     for (const row of rows.filter(({ threadId }) => threadId === thread.id)) {
       const isForThem = isOneOfThem && row.author.personId !== viewer
-      turns.push({ ...leaveOutNulls(row), ...(await describe(db, row, { id: viewer, isForThem })) })
+      turns.push({ ...withFiles(row), ...(await describe(db, row, { id: viewer, isForThem })) })
     }
     found.push({ ...leaveOutTitle(thread), ...(near && { sideOf: near }), turns })
   }
   return found
+}
+
+type Row = Found<Omit<Turn, 'understanding' | 'readAloud' | 'media' | 'hasOnlyFiles'>> & { media: Media[] | null }
+
+/** A page from before shows the text, and nothing else of one that only has files. */
+function withFiles({ media, ...row }: Row): Omit<Turn, 'understanding' | 'readAloud'> {
+  const turn = leaveOutNulls(row)
+  if (!media) return turn
+  return turn.text === null && !turn.hasAudio
+    ? { ...turn, media, text: ONLY_FILES, hasOnlyFiles: true }
+    : { ...turn, media }
 }
 
 /** Null when it has just gone. */

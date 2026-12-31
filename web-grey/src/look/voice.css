@@ -54,7 +54,8 @@
 }
 .ways {
   display: grid;
-  grid-template-columns: 1fr 1fr;
+  /* One below the other where large letters leave no room for two. */
+  grid-template-columns: repeat(auto-fit, minmax(min(8rem, 100%), 1fr));
   gap: 8px;
 }
 .ways button {

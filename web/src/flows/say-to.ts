@@ -36,6 +36,7 @@ const TROUBLE: Partial<Record<Refused, SayToTrouble>> = {
   you_blocked_them: 'you_blocked_them',
   not_found: 'not_open',
   no_story_yet: 'not_open',
+  taken_out: 'not_open',
   too_many_files: 'too_many_files',
   storage_full: 'storage_full',
   too_long_to_share: 'too_long',
@@ -76,11 +77,12 @@ export interface SayToFlow extends Flow<SayToState>, SayingActs {
 
 /**
  * Whom somebody can say something to about a story: whoever asked, to whoever told it, and the other way round. Nobody
- * else can tell that there is anything. Null when there is nobody, and only for comfort: the backend decides.
+ * else can tell that there is anything. Null when there is nobody, also while the story is out of the circle, and only
+ * for comfort: the backend decides.
  */
 export function whomToTell({ askedBy, teller, turns }: Pick<Thread, 'askedBy' | 'teller' | 'turns'>, me: PersonId) {
   const story = turns.find(({ kind }) => kind === 'story')
-  if (!story || askedBy.personId === teller.personId) return null
+  if (!story || story.takenDown || askedBy.personId === teller.personId) return null
   if (teller.personId === me) return askedBy
   return askedBy.personId === me && story.speakerConfirmed ? teller : null
 }

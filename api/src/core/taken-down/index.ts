@@ -49,6 +49,9 @@ const IS_UNHEARD_OF = `case when exists (select 1 from post where id = down.thin
 
 type GoesOnce<T> = (tx: DatabasePort, linkSecret: string, taking: Taking & { isTried: boolean }) => Promise<T>
 
+/** As SQL over `thread`: nobody asked for it, also once it is a story of its own. */
+const IS_A_SIDE = "not exists (select 1 from turn asked where asked.thread_id = thread.id and asked.kind = 'question')"
+
 /** So that nobody clears a circle. */
 const TAKEN_A_DAY = 5
 /** As many as somebody can dispute. */
@@ -74,10 +77,13 @@ export function createTakenDown({ db, linkSecret, trash, counting, safety, noteW
     takeOut: (taking: Asked): Promise<'taken' | 'not_found'> => goesOut(taking, takeOutOnce),
 
     /** The last one first, for the circles that they are still in, or still run when they took it out for that. */
-    of: (by: PersonId): Promise<TakenDown[]> =>
-      db.query<TakenDown>(
+    of: async (by: PersonId): Promise<TakenDown[]> => {
+      const all = await db.query<Omit<TakenDown, 'said'> & { said: TakenDown['said'] | null }>(
         `select down.id, down.kind,
                 down.stood_under is not null as "isReply",
+                (select case when turn.kind <> 'story' then turn.kind when ${IS_A_SIDE} then 'side' else 'story' end
+                   from turn join thread on thread.id = turn.thread_id
+                  where down.kind = 'turn' and turn.id = down.thing_id) as said,
                 down.circle_id as "circleId", ${isoTime('down.taken_at')} as "takenAt",
                 json_build_object('personId', person.id, 'name', ${nameFor('person', '$1')}) as author,
                 (down.lifted_at is null and down.asked_at is not null and not ${isBlocked('person.id', '$1')}) as "isAskedFor",
@@ -87,7 +93,9 @@ export function createTakenDown({ db, linkSecret, trash, counting, safety, noteW
           where down.by_id = $1 and (down.is_for_child or mine.role = 'core')
             and down.lifted_by is distinct from 'whoever_did' and not (${IS_UNHEARD_OF}) order by down.taken_at desc, down.id`,
         [by, now().toISOString()],
-      ),
+      )
+      return all.map(({ said, ...one }) => ({ ...one, ...(said && { said }) }))
+    },
 
     openAgain: (by: PersonId, id: string): Promise<OpenedAgain | null> =>
       openAgain(db, linkSecret, { by, id, now: now() }),

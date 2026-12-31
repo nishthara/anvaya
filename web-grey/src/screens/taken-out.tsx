@@ -70,8 +70,9 @@ interface OutProps {
   open: () => void
   sounds: Sounds
 }
-/** What was asked or told can't have a photo yet, and gets words of its own with that. */
-const kindOf = ({ isReply, kind }: OutProps['one']) => (isReply || kind === 'turn' ? 'reply' : kind)
+const kindOf = ({ isReply, kind, said }: OutProps['one']) => (isReply || kind === 'turn' ? (said ?? 'reply') : kind)
+/** Only these have a place of their own, where they stand again after a yes. */
+const standsAgain = ({ isReply, kind }: OutProps['one']) => isReply || kind === 'turn'
 function Out({ one, isOver, isResting, trouble, allow, opened, open, sounds }: OutProps) {
   const [{ words: copy, langs, tag }] = useLanguage()
   const [words, lang] = [copy.takenDown.list, langs.takenDown.list]
@@ -115,12 +116,12 @@ function Out({ one, isOver, isResting, trouble, allow, opened, open, sounds }: O
   )
 }
 
-/** What their yes does, or did when it was an admin's. Only a reply stands there again by itself. */
+/** What their yes does, or did when it was an admin's. Only what was said there stands there again by itself. */
 function WhatComes({ one, name }: { one: Line; name: string }) {
   const [{ words: copy, langs }] = useLanguage()
   const [words, lang] = [copy.takenDown.list, langs.takenDown.list]
   if (one.adminsLetItBack) {
-    return kindOf(one) === 'reply' ? (
+    return standsAgain(one) ? (
       <p lang={lang.adminsReply}>{words.adminsReply}</p>
     ) : (
       <p lang={lang.admins}>{words.admins({ name })}</p>
@@ -133,8 +134,8 @@ function WhatComes({ one, name }: { one: Line; name: string }) {
           {words.asked({ name })}
         </p>
       )}
-      <p className="small soft" lang={kindOf(one) === 'reply' ? lang.allowReply : lang.allowHint}>
-        {kindOf(one) === 'reply' ? words.allowReply : words.allowHint({ name })}
+      <p className="small soft" lang={standsAgain(one) ? lang.allowReply : lang.allowHint}>
+        {standsAgain(one) ? words.allowReply : words.allowHint({ name })}
       </p>
     </>
   )

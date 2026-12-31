@@ -21,7 +21,11 @@ else stop('Say contract or data.')
 
 /** In order. Stops when one that has run already was changed or taken away. */
 async function newMigrations() {
-  const [old, all] = await Promise.all([last, now].map((home) => readdir(join(home, 'db/migrations'))))
+  const [old, all] = await Promise.all(
+    [last, now].map(async (home) =>
+      (await readdir(join(home, 'db/migrations'))).filter((name) => name.endsWith('.sql')),
+    ),
+  )
   const read = (/** @type {string} */ home, /** @type {string} */ name) =>
     readFile(join(home, 'db/migrations', name), 'utf8')
   for (const name of old ?? []) {
@@ -29,7 +33,7 @@ async function newMigrations() {
     if ((await read(last, name)) !== (await read(now, name)))
       stop(`The migration ${name} was changed, and has run already where people are. Put it back, and add a new one.`)
   }
-  const added = (all ?? []).filter((name) => name.endsWith('.sql') && !old?.includes(name)).toSorted()
+  const added = (all ?? []).filter((name) => !old?.includes(name)).toSorted()
   return Promise.all(added.map((name) => read(now, name)))
 }
 

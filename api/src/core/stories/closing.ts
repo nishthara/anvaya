@@ -4,7 +4,7 @@ import { whileWatched } from '../../access/sight'
 import type { DatabasePort } from '../../integrations/ports'
 import { soundsOf } from '../../jobs'
 import type { Jobs } from '../../jobs'
-import { forgetFiles, forgetRecordings } from '../media'
+import { forgetFiles, forgetRecordings, holdBoth } from '../media'
 import { forgetReadingsOfTurns } from '../readings'
 import { forgetTitlesOf } from '../safety'
 import type { Trash } from '../trash'
@@ -151,10 +151,8 @@ async function forgetTurns(tx: DatabasePort, turnIds: TurnId[], { jobs, trash }:
   await trash.add(tx, await jobs.soundsOf(tx, turnIds))
   await forgetReadingsOfTurns(tx, trash, turnIds)
   await tx.query('delete from turn where id = any($1::uuid[])', [turnIds])
-  await forgetRecordings(
-    tx,
-    trash,
-    turns.flatMap(({ path }) => path ?? []),
-  )
+  const paths = turns.flatMap(({ path }) => path ?? [])
+  await holdBoth(tx, paths, files)
+  await forgetRecordings(tx, trash, paths)
   await forgetFiles(tx, trash, files)
 }

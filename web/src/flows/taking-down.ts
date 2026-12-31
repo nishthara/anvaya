@@ -36,8 +36,12 @@ export interface TakingDownFlow extends KeptPage<TakingDownPage> {
 type Did<T> = Pick<T & TakingDownPage, 'doing' | 'trouble'>
 const NOTHING = { doing: 'nothing', trouble: null } as const
 
-/** Those of these circles where a child of theirs is, or that they run. */
-async function placesFor(call: Call, circleIds: readonly CircleId[]): Promise<Result<TakingDownPage['places']>> {
+/** Those of these circles where a child of theirs is, or that they run. A story can be hidden there instead: `useHidingStory`. */
+async function placesFor(
+  call: Call,
+  { kind }: CanBeTakenDown,
+  circleIds: readonly CircleId[],
+): Promise<Result<TakingDownPage['places']>> {
   const all = await together(call('seeProfile', {}), call('seeCircles', {}))
   if (!all.ok) return all
   const [me, { items: circles }] = all.data
@@ -48,21 +52,22 @@ async function placesFor(call: Call, circleIds: readonly CircleId[]): Promise<Re
     if (!children.ok) return children
     const isTheirs = children.data.items.some(({ parents }) => parents.some(({ personId }) => personId === me.id))
     if (isTheirs) places.push({ circleId: id, name, since: 'child' })
-    if (runs(circle, me.id)) places.push({ circleId: id, name, since: 'runs' })
+    if (kind !== 'turn' && runs(circle, me.id)) places.push({ circleId: id, name, since: 'runs' })
   }
   return { ok: true, data: places }
 }
 
-/** "Not right for my child", and "Take it out of this circle", about somebody else's post or memory. `circleIds`: where the page shows it, as in `Entry.circles`. */
+/** "Not right for my child", and "Take it out of this circle", about somebody else's post or memory. Of a
+ * question, a story or a side only the first, and only when files came with it. `circleIds`: where the page shows it, as in `Entry.circles`. */
 export function createTakingDown(call: Call, what: CanBeTakenDown, circleIds: readonly CircleId[]): TakingDownFlow {
   const did = hold<Omit<TakingDownPage, 'places'>>({ ...NOTHING, takenFrom: null })
-  const page = createPage(() => placesFor(call, circleIds))
+  const page = createPage(() => placesFor(call, what, circleIds))
   const state = madeOf([page, did], (): PageState<TakingDownPage> => {
     const seen = page.now()
     return seen.show === 'ready' ? { show: 'ready', data: { places: seen.data, ...did.now() } } : seen
   })
   const takeOut = (circleId: CircleId, since: Since): Promise<Result<unknown>> => {
-    if (since === 'child') return call('takeDown', { circleId, what })
+    if (since === 'child' || what.kind === 'turn') return call('takeDown', { circleId, what })
     return what.kind === 'post'
       ? call('takeOutPost', { circleId, postId: what.id })
       : call('takeOutMemory', { circleId, memoryId: what.id })

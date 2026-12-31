@@ -1,7 +1,7 @@
 import type { CanBeTakenDown, CircleId } from '@anvaya/shared'
 import { useState } from 'react'
 import type { TakingDownPage, useTakingDown } from '../../../web/src/flows'
-import { useLanguage, useWords } from '../copy'
+import { useLanguage } from '../copy'
 import { Link } from '../router'
 import { Page } from './page'
 import { reportOf } from './something-wrong'
@@ -21,10 +21,12 @@ interface Props extends Taking {
   name: string
   /** Then it is only hidden there. */
   isStory?: boolean
+  /** All of a question, or of an answer or a side, goes with its photos. A parent reads that before. */
+  allOf?: 'question' | 'answer' | undefined
 }
 
 /** One button for each reason that they may, beside "Something is wrong here", and nothing when there is none. */
-export function TakingOut({ page, take, name, isStory = false }: Props) {
+export function TakingOut({ page, take, name, isStory = false, allOf }: Props) {
   const [asked, setAsked] = useState<Place['since'] | null>(null)
   const placesOf = (since: Place['since']) => page.places.filter((place) => place.since === since)
   if (asked && placesOf(asked).length > 0) {
@@ -35,6 +37,7 @@ export function TakingOut({ page, take, name, isStory = false }: Props) {
         take={take}
         name={name}
         isStory={isStory}
+        allOf={allOf}
         no={() => {
           setAsked(null)
         }}
@@ -68,7 +71,7 @@ function Open({ since, isStory, open }: { since: Place['since']; isStory: boolea
 }
 
 /** Once, and what it does is said before. With several circles they choose one first. */
-function Asked({ places, page, take, name, isStory, no }: Props & { places: Place[]; no: () => void }) {
+function Asked({ places, page, take, name, isStory, allOf, no }: Props & { places: Place[]; no: () => void }) {
   const [{ words: copy, langs, tag }] = useLanguage()
   const [chosen, setChosen] = useState(onlyOne(places))
   const [why, setWhy] = useState<Reason | null>(null)
@@ -86,11 +89,12 @@ function Asked({ places, page, take, name, isStory, no }: Props & { places: Plac
         <>
           <h2>{story.hide}</h2>
           <p>{story.stays({ name })}</p>
+          <p lang={langs.takenDown.story.stillHear}>{story.stillHear}</p>
           <p>{story.shownAgain}</p>
         </>
       ) : (
         <>
-          <WhatGoes places={places} chosen={chosen} choose={setChosen} name={name} />
+          <WhatGoes places={places} chosen={chosen} choose={setChosen} name={name} allOf={allOf} />
           <Why isParent={places[0]?.since === 'child'} chosen={why} choose={setWhy} name={name} />
         </>
       )}
@@ -118,9 +122,10 @@ function Asked({ places, page, take, name, isStory, no }: Props & { places: Plac
   )
 }
 
-/** The same for a post or a memory, in the words of a parent or of whoever runs the circle. */
-function WhatGoes({ name, ...circles }: CirclesProps & { name: string }) {
-  const { take: words } = useWords().takenDown
+/** In the words of a parent or of whoever runs the circle. */
+function WhatGoes({ name, allOf, ...circles }: CirclesProps & Pick<Props, 'name' | 'allOf'>) {
+  const [{ words: copy, langs }] = useLanguage()
+  const [words, lang] = [copy.takenDown.take, langs.takenDown.take]
   const { places, chosen } = circles
   const place = places.find(({ circleId }) => circleId === chosen)
   const isChilds = places[0]?.since === 'child'
@@ -129,6 +134,7 @@ function WhatGoes({ name, ...circles }: CirclesProps & { name: string }) {
       <h2>{place ? words.title({ circle: place.name }) : isChilds ? words.open : words.openToRun}</h2>
       {places.length > 1 && <Circles {...circles} />}
       <p>{words.goes}</p>
+      {allOf && <p lang={lang[`${allOf}Goes`]}>{words[`${allOf}Goes`]({ name })}</p>}
       <p>{isChilds ? words.stays({ name }) : words.staysToRun({ name })}</p>
     </>
   )
@@ -174,8 +180,14 @@ export function AlsoReport({ what }: { what: CanBeTakenDown }) {
   )
 }
 
-/** In place of the thing, which is gone for them there. `unsafe`: what they said that of. */
-export function IsOut({ isStory = false, unsafe = null }: { isStory?: boolean; unsafe?: CanBeTakenDown | null }) {
+export interface Out {
+  /** They hid it as whoever runs the circle. */
+  isStory?: boolean
+  /** What they said that of. */
+  unsafe?: CanBeTakenDown | null
+}
+/** In place of the thing, which is gone for them there. */
+export function IsOut({ isStory = false, unsafe = null }: Out) {
   const [{ words: copy, langs }] = useLanguage()
   const [words, lang] = isStory
     ? [copy.takenDown.story.done, langs.takenDown.story.done]

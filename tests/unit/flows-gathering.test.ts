@@ -84,6 +84,7 @@ describe('a question that gathers the family', () => {
     expect(await isHeardFor('raman')).toBe(true)
     expect(await isHeardFor('raman', { isHiddenHere: true })).toBe(false)
     expect(await isHeardFor('raman', { check: { status: 'held' } })).toBe(false)
+    expect(await isHeardFor('raman', { takenDown: [{ id: 'down' }] })).toBe(false)
     // Nothing tells whoever asked when it was taken out.
     expect(await isHeardFor('arjun')).toBe(false)
   })

@@ -38,6 +38,7 @@ const TROUBLE: Partial<Record<Refused, TellTrouble>> = {
   sign_in_required: 'signed_out',
   check_needed: 'check_needed',
   not_found: 'not_open',
+  taken_out: 'not_open',
   still_working: 'being_checked',
   too_many_files: 'too_many_files',
   storage_full: 'storage_full',

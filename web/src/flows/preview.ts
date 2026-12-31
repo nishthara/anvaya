@@ -1,4 +1,4 @@
-import type { Child, ChildId, ChildStory, TurnId } from '@anvaya/shared'
+import type { Child, ChildId, ChildStory, Output, TurnId } from '@anvaya/shared'
 import { NewName } from '@anvaya/shared'
 import type { Call } from '../api/client'
 import { hold } from './held'
@@ -30,8 +30,11 @@ export type PreviewState =
   | { show: PageTrouble }
   /** The parent gives it a title for the child. It begins with the one from the shelf, or empty. */
   | ({ show: 'title'; title: string } & Busy)
-  /** Exactly what the child gets. Until they have `heard` all of it, `put` does nothing. */
-  | ({ show: 'preview'; story: ChildStory; heard: boolean; sound: PlayerState } & Busy)
+  /**
+   * Exactly what the child gets. Until they have `heard` all of it, `put` does nothing. With `leavesFilesOut` the
+   * photos that came with the story don't go along: say so.
+   */
+  | ({ show: 'preview'; story: ChildStory; leavesFilesOut: boolean; heard: boolean; sound: PlayerState } & Busy)
   | { show: 'on_shelf'; child: Child; title: string }
 
 export interface PreviewFlow extends Flow<PreviewState> {
@@ -89,10 +92,17 @@ export function createPreview({ call, sound, childId, turnId }: PreviewNeeds): P
 
   const ask = (title: string) => call('previewForChild', { childId, turnId, title })
 
-  function show(child: Child, seen: { story: ChildStory; mark: string }, trouble: PreviewTrouble | null): void {
+  function show(child: Child, seen: Output<'previewForChild'>, trouble: PreviewTrouble | null): void {
     ;({ mark } = seen)
     state.set({
-      ...{ show: 'preview', child, story: seen.story, heard: false, sound: player.now() },
+      ...{
+        show: 'preview',
+        child,
+        story: seen.story,
+        leavesFilesOut: seen.leavesFilesOut === true,
+        heard: false,
+        sound: player.now(),
+      },
       ...{ isBusy: false, trouble },
     })
   }

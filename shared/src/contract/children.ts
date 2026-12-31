@@ -101,7 +101,12 @@ export const children = endpoints({
     access: lookAfter,
     input: Titled,
     /** The mark says what was seen, and only it puts the story on the shelf. */
-    output: z.object({ story: ChildStory, mark: z.string() }),
+    output: z.object({
+      story: ChildStory,
+      mark: z.string(),
+      /** Photos, films or pages came with the story, and the child gets only the voice. Say so. */
+      leavesFilesOut: z.literal(true).optional(),
+    }),
   },
   seeShelf: {
     method: 'GET',

@@ -16,6 +16,7 @@ export interface TakenDown {
   id: string
   kind: What['kind']
   isReply: boolean
+  said?: 'question' | 'story' | 'side' | 'reply'
   circleId: string
   author: { personId: string; name: string | null }
   takenAt: string
