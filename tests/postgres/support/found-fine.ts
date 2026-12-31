@@ -6,7 +6,6 @@ export async function allFoundFine(pool: Pool): Promise<void> {
     ['post', 'author_id'],
     ['turn', 'author_id'],
     ['memory', 'owner_id'],
-    ['letter', 'from_id'],
     ['invitation', 'invited_by'],
   ] as const) {
     await pool.query(
