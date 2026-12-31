@@ -1,4 +1,4 @@
-import type { CircleId, PersonId } from '@anvaya/shared'
+import type { CircleId, HasReplies, PersonId } from '@anvaya/shared'
 import { keepFromNobody } from '../../access/children-here'
 import { noteWhenItOpens } from '../../access/opened'
 import { whileWatched } from '../../access/sight'
@@ -40,7 +40,7 @@ export function createWaiting({ shareWaitMinutes, now }: Wait) {
     shareWith,
 
     /** For how long a reply of theirs to it waits. */
-    minutesFor: async (tx: DatabasePort, author: PersonId, thing: Shared): Promise<number> =>
+    minutesFor: async (tx: DatabasePort, author: PersonId, thing: HasReplies): Promise<number> =>
       (await isForChildSeenBy(tx, author, thing, now())) ? shareWaitMinutes : 0,
 
     /** For something just made straight into these circles, with all that is in it. Only what is for a child waits. */

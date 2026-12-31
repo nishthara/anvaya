@@ -20,6 +20,8 @@ export interface Taking {
   by: PersonId
   circleId: CircleId
   what: What
+  /** Which letters have landed by now, for a reply under one. */
+  now: Date
 }
 
 /** It may go out, but a file of it isn't recognised. Nothing has changed yet. */
@@ -43,7 +45,7 @@ export async function onceRecognised<T>(
 
 /** For whoever asks, `$3`. */
 const isOpen = { post: isPostOpenIn('at', '$3'), memory: isMemoryOpenIn('at') }
-const maySee = { post: `(${maySeePost('$3')} or ${maySeeReply('$3')})`, memory: maySeeMemory('$3') }
+const maySee = { post: `(${maySeePost('$3')} or ${maySeeReply('$3', '$6')})`, memory: maySeeMemory('$3') }
 /** The same until its author changed it a moment ago. */
 const wasOpen = {
   post: isPostOpenIn('at', '$3', undefined, 'before'),
@@ -136,20 +138,21 @@ async function isDownAlready(tx: DatabasePort, { by, circleId, what: { kind, id 
 
 /** The same of a reply, which nobody can change. */
 const IS_REPLY_THERE = `select 1 from post join safety_check said on said.id = $4
-  where post.id = $1 and post.reply_in = $2 and ${isReplyThere('$3')} and (said.status = 'fine'
+  where post.id = $1 and post.reply_in = $2 and ${isReplyThere('$3', '$5')} and (said.status = 'fine'
      or (said.status in ('reported', 'for_admin', 'disputed')
          and exists (select 1 from report where report.check_id = said.id and report.by_id = $3)))`
 
 /** It is there, and fine, or was until it was changed, or closed since they reported it themselves. Else nobody may learn of it. */
-async function isThere(tx: DatabasePort, { by, circleId, what: { kind, id } }: Taking, held: CheckHeld) {
+async function isThere(tx: DatabasePort, { by, circleId, what: { kind, id }, now }: Taking, held: CheckHeld) {
   const there = await tx.query(
-    `select 1 from ${kind}_circle at join safety_check said on said.id = $4
+    `with clock as (select $5::timestamptz)
+     select 1 from ${kind}_circle at join safety_check said on said.id = $4
       where at.${kind}_id = $1 and at.circle_id = $2 and ((${isOpen[kind]} and said.status = 'fine')
          or ${wasOpen[kind]}
          or (${isOpen[kind]} and said.status in ('reported', 'for_admin', 'disputed')
              and exists (select 1 from report where report.check_id = said.id and report.by_id = $3)))
      ${kind === 'post' ? `union all ${IS_REPLY_THERE}` : ''}`,
-    [id, circleId, by, held.id],
+    [id, circleId, by, held.id, now.toISOString()],
   )
   return there.length > 0
 }
@@ -170,13 +173,14 @@ const isAnswered = `($3 = any(back.guardian_ids)
  * They see it, or did until they reported it. What an admin let back stays, for these parents, as long as it says the same.
  * An answer about what a core member took out says nothing about a child.
  */
-async function isForThem(tx: DatabasePort, { by, circleId, what: { kind, id } }: Taking, held: CheckHeld) {
+async function isForThem(tx: DatabasePort, { by, circleId, what: { kind, id }, now }: Taking, held: CheckHeld) {
   const theirs = await tx.query(
-    `select 1 from ${kind}
+    `with clock as (select $6::timestamptz)
+     select 1 from ${kind}
       where ${kind}.id = $1 and (${maySee[kind]} or ${had[kind]} or exists (select 1 from report where report.check_id = $4 and report.by_id = $3))
         and not exists (select 1 from taken_down back where back.circle_id = $2 and back.is_for_child and back.admins_said = 'open'
                            and back.lifted_at is not null and back.content = $5 and ${isAnswered})`,
-    [id, circleId, by, held.id, wholeOf(held.content)],
+    [id, circleId, by, held.id, wholeOf(held.content), now.toISOString()],
   )
   return theirs.length > 0
 }

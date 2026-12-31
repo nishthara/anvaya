@@ -193,18 +193,21 @@ function without(some: Sees[], others: Sees[]): Sees[] {
 
 /**
  * A story takes its question, the replies, what is read aloud of it and its words along. The question may be in another
- * thread: whoever hears a side hears the one it was told under. A post and a memory take their replies along.
+ * thread: whoever hears a side hears the one it was told under. A post, a memory and a letter take their replies along.
  */
 async function withWhatHangsOn(tx: DatabasePort, things: readonly Seen[]): Promise<Seen[]> {
   return [...(await withStory(tx, things)), ...(await repliesUnder(tx, things))]
 }
 
 function repliesUnder(tx: DatabasePort, things: readonly Seen[]): Promise<Seen[]> {
-  const above = things.filter(({ kind }) => kind === 'post' || kind === 'memory').map(({ id }) => id)
+  const above = things
+    .filter(({ kind }) => kind === 'post' || kind === 'memory' || kind === 'letter')
+    .map(({ id }) => id)
   if (above.length === 0) return Promise.resolve([])
   return tx.query(
     `select 'post' as kind, id from post where under_post = any($1::uuid[])
-     union all select 'post', id from post where under_memory = any($1::uuid[])`,
+     union all select 'post', id from post where under_memory = any($1::uuid[])
+     union all select 'post', id from post where under_letter = any($1::uuid[])`,
     [above],
   )
 }

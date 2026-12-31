@@ -22,6 +22,8 @@ interface Watched {
 export type Kind = Gone['kind']
 
 const WATCHER = 'watcher.id'
+/** The app's own clock, or without it the database's: see `sight-looking`. */
+const NOW = '(select now from clock)'
 const membersOf = (circle: string) =>
   `select member.person_id from circle_member member where member.circle_id = ${circle} and member.removed_at is null`
 const membersWith = (kind: 'post' | 'memory') => `select member.person_id from circle_member member
@@ -45,7 +47,7 @@ const hearsSomething = (by?: Clock) =>
   `exists (select 1 from turn where turn.thread_id = thread.id and ${mayHear(WATCHER, by)})`
 
 /** A reply is a post that is in one circle in another way. */
-const postOrReply = (by?: Clock) => `(${maySeePost(WATCHER, by)} or ${maySeeReply(WATCHER, by)})`
+const postOrReply = (by?: Clock) => `(${maySeePost(WATCHER, by)} or ${maySeeReply(WATCHER, NOW, by)})`
 
 /** Everything that an open screen can be told to drop. A new kind doesn't compile until it says who sees it. */
 export const KINDS: Record<Kind, Watched> = {

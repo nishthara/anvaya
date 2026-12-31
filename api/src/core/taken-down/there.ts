@@ -122,8 +122,13 @@ export async function takeAway(
  * What was sent there since, and nobody could see, so that a yes shows nothing by itself. Comes before the yes. A reply
  * has no other place, so it is kept and waits for a yes of its own.
  */
-export async function forgetHidden(tx: DatabasePort, trash: Pick<Trash, 'add'>, takenDownId: string): Promise<void> {
-  await keepRepliesDown(tx, takenDownId)
+export async function forgetHidden(
+  tx: DatabasePort,
+  trash: Pick<Trash, 'add'>,
+  takenDownId: string,
+  now: Date,
+): Promise<void> {
+  await keepRepliesDown(tx, takenDownId, now)
   for (const kind of KINDS) {
     await tx.query(
       `delete from ${kind}_circle at using taken_down down, ${kind} hidden
@@ -155,10 +160,10 @@ export async function forgetHidden(tx: DatabasePort, trash: Pick<Trash, 'add'>, 
  * no file, so it matches nothing else. In place of a print stands what it was the same as, which is how the list knows it,
  * see `IS_UNHEARD_OF`. The minute is for a look that ended while somebody took it down.
  */
-const keepRepliesDown = (tx: DatabasePort, takenDownId: string) =>
+const keepRepliesDown = (tx: DatabasePort, takenDownId: string, now: Date) =>
   tx.query(
     `insert into taken_down (circle_id, author_id, by_id, guardian_ids, kind, thing_id, content, paths, prints, is_for_child, stood_under)
-     select lifting.circle_id, lifting.author_id, case when ${isReplyFor('lifting.by_id')} then lifting.by_id end,
+     select lifting.circle_id, lifting.author_id, case when ${isReplyFor('lifting.by_id', '$2')} then lifting.by_id end,
             array(select unnest(lifting.guardian_ids) union ${parentsOf(childrenOf('one.reply'))}),
             'post', post.id, said.content, '{}', array[lifting.thing_id::text], lifting.is_for_child,
             coalesce(post.under_post, post.under_memory, post.under_letter)
@@ -172,5 +177,5 @@ const keepRepliesDown = (tx: DatabasePort, takenDownId: string) =>
           where its.circle_id = lifting.circle_id and its.kind = 'post' and its.thing_id = post.id
             and (its.lifted_at is null or its.lifted_at > lifting.taken_at))
       order by post.created_at, post.id`,
-    [takenDownId],
+    [takenDownId, now.toISOString()],
   )

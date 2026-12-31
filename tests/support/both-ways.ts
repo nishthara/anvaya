@@ -1,6 +1,7 @@
 import { expect } from 'vitest'
 import type { DatabasePort } from '../../api/src/integrations/ports'
 import type { KeptQuestion } from '../../api/src/core/kept-question'
+import { IS_LETTER_THERE } from '../../api/src/core/letters/there'
 import { WITH_NEWS } from '../../api/src/core/stories/news'
 import { LAST_ARRIVED, TIMELINE } from '../../api/src/core/timelines/entries'
 import type { EntryRow } from '../../api/src/core/timelines/entries'
@@ -47,11 +48,16 @@ export async function bothWays(db: DatabasePort, now = new Date()): Promise<numb
 
   const ids = async (table: string) =>
     (await db.query<{ id: string }>(`select id from ${table} order by id`)).map(({ id }) => id)
-  const [people, circles] = [await ids('person'), await ids('circle')]
+  const [people, circles, letters] = [await ids('person'), await ids('circle'), await ids('letter')]
   for (const viewer of people) {
     await same(LAST_ARRIVED, [viewer, circles, now.toISOString(), null, null])
     await same(WITH_NEW_THINGS, [viewer, now.toISOString()])
     await same(WITH_NEWS, [viewer])
+    // And one that isn't there, so that it is asked before there are any.
+    for (const letter of [...letters, viewer]) {
+      for (const circle of circles)
+        await same(IS_LETTER_THERE, [letter, circle, viewer, now.toISOString(), now.toISOString()])
+    }
     for (const circle of [null, ...circles]) {
       for (const way of WAYS) await everyPage(viewer, circle, way)
     }

@@ -259,7 +259,7 @@ describe('31 replies to a post or a memory', () => {
     expect(await sendReply(meera.call, circle, to, { mediaIds: [picture] })).toEqual(INVALID)
     expect(await sendReply(meera.call, circle, to, { recordingId: await speaks(world, arjun) })).toEqual(INVALID)
     expect(await sendReply(meera.call, circle, to)).toEqual(INVALID)
-    expect(await sendReply(meera.call, circle, { kind: 'letter', id: to.id }, { text: 'Hm' })).toEqual(INVALID)
+    expect(await sendReply(meera.call, circle, { kind: 'thread', id: to.id }, { text: 'Hm' })).toEqual(INVALID)
     expect(await sendReply(suresh.call, circle, to, { text: 'Hello' })).toEqual(NOT_FOUND)
     const own = await writes(arjun.call, 'Only for me')
     expect(await sendReply(arjun.call, circle, under('post', own), { text: 'Yes' })).toEqual(NOT_FOUND)

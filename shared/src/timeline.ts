@@ -129,7 +129,7 @@ export const Entry = z.object({
   /** A question with everything that belongs to it is one entry. Left out for anything else. */
   gathering: GatheringCard.optional(),
   /**
-   * What was said under a post or a memory, as far as the person looking can see, in this circle or in any of theirs:
+   * What was said under a post, a letter or a memory, as far as the person looking can see, in this circle or in any of theirs:
    * the last that they haven't opened, or else the last of all. `arrivedAt` is when the last of all came, and `isNew` is also for a reply they
    * haven't opened. `isThingNew` is for the thing alone. `markSeen` with the thing covers its replies. Left out otherwise.
    */

@@ -24,7 +24,9 @@ export interface TakenDownNeeds {
   /** The two admins hear that something waits. */
   noteWaiting: (tx: DatabasePort, takenDownId: string) => Promise<void>
   wake: () => void
+  now: () => Date
 }
+type Asked = Omit<Taking, 'now'>
 
 /**
  * As SQL over `down`: a reply that others couldn't have found yet, or one that waited for a yes of its own and that its
@@ -47,9 +49,18 @@ const ASKED_A_DAY = 10
  * case, no copy. Its author can't tell the two apart, or they'd learn that there is a child.
  * Owns: taken_down.
  */
-export function createTakenDown({ db, linkSecret, trash, counting, recognise, noteWaiting, wake }: TakenDownNeeds) {
+export function createTakenDown({
+  db,
+  linkSecret,
+  trash,
+  counting,
+  recognise,
+  noteWaiting,
+  wake,
+  now,
+}: TakenDownNeeds) {
   return {
-    async takeDown(taking: Taking): Promise<'taken' | 'not_found' | 'too_many_tries'> {
+    async takeDown(taking: Asked): Promise<'taken' | 'not_found' | 'too_many_tries'> {
       const outcome = await counting.within(
         [{ kind: 'take_down', of: taking.by, most: TAKEN_A_DAY }],
         () => goesOut(taking, takeDownOnce),
@@ -59,7 +70,7 @@ export function createTakenDown({ db, linkSecret, trash, counting, recognise, no
     },
 
     /** For a core member, as often as they need to. */
-    takeOut: (taking: Taking): Promise<'taken' | 'not_found'> => goesOut(taking, takeOutOnce),
+    takeOut: (taking: Asked): Promise<'taken' | 'not_found'> => goesOut(taking, takeOutOnce),
 
     /** The last one first, for the circles that they are still in, or still run when they took it out for that. */
     of: (by: PersonId): Promise<TakenDown[]> =>
@@ -88,7 +99,7 @@ export function createTakenDown({ db, linkSecret, trash, counting, recognise, no
         await holdBeside(tx, [down.circleId], 'no key update')
         const may = down.isForChild ? isStillIn(tx, by, [down.circleId]) : isStillCore(tx, by, down.circleId)
         if (!(await may)) return 'not_found'
-        await forgetHidden(tx, trash, id)
+        await forgetHidden(tx, trash, id, now())
         const lifted = await tx.query<{ author: PersonId }>(
           `update taken_down set lifted_at = coalesce(lifted_at, now()), lifted_by = 'whoever_did'
             where id = $1 and by_id = $2 and lifted_by is distinct from 'whoever_did' returning author_id as author`,
@@ -129,10 +140,10 @@ export function createTakenDown({ db, linkSecret, trash, counting, recognise, no
     },
   }
 
-  function goesOut<T>(taking: Taking, once: GoesOnce<T>): Promise<T> {
+  function goesOut<T>(taking: Asked, once: GoesOnce<T>): Promise<T> {
     return onceRecognised(
       () => recognise(taking.what),
-      (isTried) => unlessMoved(db, (tx) => once(tx, linkSecret, { ...taking, isTried })),
+      (isTried) => unlessMoved(db, (tx) => once(tx, linkSecret, { ...taking, now: now(), isTried })),
     )
   }
 

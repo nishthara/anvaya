@@ -15,6 +15,7 @@ export const deleting = {
     backAnyTime: 'Everybody who runs it now can bring it back.',
     ends: "These don't come back with it: invitations, questions sent by link, letters on their way, lent voices, and what was shared there for a child.",
     keeps: 'Everybody keeps their own posts, and the letters that were sent to them alone.',
+    repliesGo: 'What others said under them here goes too.',
     name: say('Type {circle} to be sure.'),
     password: 'Your password',
     yes: 'Yes, delete it',

@@ -11,6 +11,7 @@ import { whileWatched } from '../../access/sight'
 import { holdItsCircleAlone } from '../../access/in-line'
 import { holdCircles, mustStillBeHere } from '../../access/still-in'
 import type { DatabasePort } from '../../integrations/ports'
+import { filesOfReplies } from '../media'
 import type { MediaDoor } from '../media'
 import type { Checking } from '../safety'
 import { createDrafts, orUnusable } from './drafts'
@@ -81,10 +82,11 @@ export function createLetters(needs: LettersNeeds) {
       'select person_id as id from letter_delivery where letter_id = $1',
       [letterId],
     )
+    const theirs = await filesOfReplies(tx, { letterIds: [letterId] })
     await whileWatched(tx, [{ kind: 'letter', id: letterId, now: now() }], () =>
       tx.query('delete from letter where id = $1', [letterId]),
     )
-    for (const { id } of files) await media.drop(tx, id)
+    for (const id of [...files.map(({ id }) => id), ...theirs]) await media.drop(tx, id)
     await forgetUnneeded(
       tx,
       readers.map(({ id }) => id),

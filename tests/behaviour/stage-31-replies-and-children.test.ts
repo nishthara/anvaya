@@ -4,6 +4,7 @@ import { drops, minutesUntil, NOTHING, WAIT, watches } from '../support/calm'
 import { removeChild } from '../support/children'
 import { relativeIn, removeMember, setRole } from '../support/circles'
 import type { Someone } from '../support/circles'
+import { hoursPass } from '../support/events'
 import { seeMedia } from '../support/media'
 import { changeMemory, createMemory, seeMemory } from '../support/memories'
 import { keepChildOut, letsAllSee } from '../support/parents'
@@ -101,6 +102,7 @@ describe('31 replies where something is for a child', () => {
     for (const how of ['the child leaves the circle', 'they are taken out of it']) {
       family = await childAtHome()
       const { world, arjun, meera, suresh, circle, cousins, child } = family
+      await hoursPass(world.db, 1, ['circle_member'])
       const { withHer } = await memories()
       const said = await replies(world, arjun, cousins, withHer, 'How she walks')
       await replies(world, suresh, cousins, withHer, 'Nice garden')

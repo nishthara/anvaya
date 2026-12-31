@@ -71,6 +71,7 @@ function WhatGoes({ days }: { days: number | null }) {
       )}
       <p lang={lang.ends}>{copy.ends}</p>
       <p lang={lang.keeps}>{copy.keeps}</p>
+      <p lang={lang.repliesGo}>{copy.repliesGo}</p>
     </>
   )
 }

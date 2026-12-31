@@ -9,13 +9,15 @@ import { OneReply } from './one-reply'
 import type { AboutReplies } from './one-reply'
 import { PartNotNow } from './opens'
 
+/** `mayReply` is false where nobody is left who would read it. */
+type InHere = Pick<Circle, 'id' | 'name'> & { mayReply: boolean }
 type Seen = Pick<AboutReplies, 'me' | 'members' | 'sounds'>
 /** A reply that comes into sight: the one they have just sent, or the last of somebody else's in that circle. */
 export type Landing = { reply: 'mine' } | { reply: 'last'; circleId: string }
 interface RepliesProps extends Seen {
   to: HasReplies
   /** Where it is shared, as far as they know. Where it isn't, nothing shows. */
-  circles: Pick<Circle, 'id' | 'name'>[]
+  circles: InHere[]
   /** Nobody said so, so they are all the circles that this person is in. */
   isGuessed: boolean
   /** The page opens there. */
@@ -24,7 +26,7 @@ interface RepliesProps extends Seen {
   children: ReactNode
 }
 
-/** Right below a post or a memory: one part for each circle it is in, because a reply is seen in one circle only. */
+/** Right below a post, a letter or a memory: one part for each circle it is in, because a reply is seen in one circle only. */
 export function Replies({ to, circles, isGuessed, landsAt, children, ...seen }: RepliesProps) {
   const [settled, setSettled] = useState<ReadonlySet<string>>(new Set())
   // Once they were there, what stands below stays, also when it is shared in one more circle.
@@ -102,7 +104,7 @@ interface InCircleProps extends Seen, Pick<RepliesProps, 'to' | 'landsAt' | 'isG
   address: Address
 }
 
-const PLACES = { post: 'posts', memory: 'memories' } as const
+const PLACES = { post: 'posts', memory: 'memories', letter: 'letters' } as const
 interface Around {
   /** Where it is shown, as far as the page knew. */
   circleIds: readonly string[]
@@ -148,9 +150,11 @@ function InCircle({
   const title = isOneOfMore ? copy.titleIn({ circle: circle.name }) : copy.title
   return (
     <section className="col" aria-label={title} data-step="replies.of">
-      <Link to={replyAt} className="big quiet" data-step="replies.reply">
-        {isOneOfMore ? copy.replyIn({ circle: circle.name }) : copy.reply}
-      </Link>
+      {circle.mayReply && (
+        <Link to={replyAt} className="big quiet" data-step="replies.reply">
+          {isOneOfMore ? copy.replyIn({ circle: circle.name }) : copy.reply}
+        </Link>
+      )}{' '}
       {state.show === 'ready' ? (
         <List page={state.data} flow={flow} circle={circle} title={title} landsAt={landsAt} landed={landed} {...seen} />
       ) : (

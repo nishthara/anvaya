@@ -50,7 +50,7 @@ The second look isn't there yet. Until then "not sure" is remembered as such, an
 
 Apart from that, what was closed by reports opens again when they are taken back, or when its author changes it, but never what was reported as sexual with a child, nor anything else about which a child case waits. An admin can open it too, and later the second look. Nobody is told who reported. In a circle of three they may guess.
 
-**Replies** to a post or a memory are looked at like a post, reported like one, and taken out of the circle like one. Whatever closes a post or takes it out hides what others said under it as well, and it is there again when the post is. A reply never counts for or against what it stands under. Nobody can change a reply, only delete it, so what others read is what was looked at. [SPEC.md](../SPEC.md) 31 has the rules.
+**Replies** to a post, a letter or a memory are looked at like a post, reported like one, and taken out of the circle like one. Only those who have a letter find what is said under it, so nobody else learns that somebody replied, also not whoever runs the circle. Whatever closes a post or takes it out hides what others said under it as well, and it is there again when the post is. A reply never counts for or against what it stands under. Nobody can change a reply, only delete it, so what others read is what was looked at. [SPEC.md](../SPEC.md) 31 has the rules.
 
 **Blocking.** Neither reaches the other directly. The one who is blocked isn't told, so their letters look sent. That is a small untruth, to protect somebody. Whoever blocked them no longer sees their picture, nor hears anything in the voice they lent.
 

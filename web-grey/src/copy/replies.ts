@@ -6,7 +6,7 @@ export type AsForAPost = 'file_refused' | 'file_too_big' | 'too_long'
 
 const HERE = 'Everything is still here.'
 
-/** What people say to each other under a post or a memory. */
+/** What people say to each other under a post, a letter or a memory. */
 export const replies = {
   replies: {
     reply: 'Reply',

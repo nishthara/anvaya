@@ -51,7 +51,7 @@ export function createTimelines(db: DatabasePort, now: () => Date) {
       readLetters(db, viewer, idsOf('letter'), at).then(byId),
       readMemories(db, viewer, idsOf('memory')).then(byId),
       readGatherings(db, viewer, idsOf('gathering'), upTo ?? null),
-      whoReplied(db, { viewer, circleId }, WITH_REPLIES.includes(show) ? rows : []),
+      whoReplied(db, { viewer, circleId, now: at }, WITH_REPLIES.includes(show) ? rows : []),
     ])
     return rows.flatMap(({ place: _place, kind, ...row }): Entry[] => {
       const gathering = gatherings.get(row.id)

@@ -2,6 +2,7 @@ import { afterEach, beforeEach, expect, it, vi } from 'vitest'
 import type { Circle, HasReplies } from '@anvaya/shared'
 import { newPerson, relativeIn, startAlone } from '../support/circles'
 import type { Someone } from '../support/circles'
+import { writeTo } from '../support/letters'
 import { changeMemory, createMemory } from '../support/memories'
 import { must } from '../support/people'
 import { replies, under } from '../support/replies'
@@ -53,6 +54,16 @@ it('a timeline asks the long question about replies only when there is one to fi
   for (const circle of [family, null]) {
     expect(await opens(world, meera, circle)).toMatchObject({ isLong: true, replied: [[tree, 'Raman']] })
   }
+})
+
+it('and about a letter only for those who have it', async () => {
+  const letter = must(await writeTo(arjun.call, family, papa, 'The garden')).id
+  await world.settle()
+  await world.tick()
+  const before = await opens(world, meera, family)
+  await replies(world, papa, family, under('letter', letter), 'I climbed it')
+  expect(await opens(world, meera, family)).toEqual(before)
+  expect(await opens(world, arjun, family)).toMatchObject({ isLong: true, replied: [[letter, 'Raman']] })
 })
 
 /** Each hides from Meera what Raman says. The others still find it, or nobody does. */

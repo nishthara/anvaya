@@ -2,7 +2,7 @@ import type { ChildId, CircleId, PersonId } from '@anvaya/shared'
 import { hasLanded, isOnItsWay, waitsForItsSender } from '../../access/seeing-letters'
 import { peopleWhoSee, whileWatched } from '../../access/sight'
 import type { DatabasePort } from '../../integrations/ports'
-import { forgetFiles } from '../media'
+import { filesOfReplies, forgetFiles } from '../media'
 import type { Trash } from '../trash'
 
 type Bin = Pick<Trash, 'add'>
@@ -26,11 +26,17 @@ export async function stopLettersFor(
   tx: DatabasePort,
   { childIds, circleId, now }: { childIds: ChildId[]; circleId: CircleId; now: Date },
 ): Promise<PersonId[]> {
-  const letters = await tx.query<{ id: string }>(
-    `select id from letter where circle_id = $1 and child_id = any($2::uuid[]) and not is_nameless order by id for update`,
+  const letters = await tx.query<{ id: string; wasTheirs: boolean }>(
+    `select id, child_id is null as "wasTheirs" from letter
+      where circle_id = $1 and not is_nameless and (child_id = any($2::uuid[])
+         or (child_id is null and was_for && array(select mark_of(id) from unnest($2::uuid[]) as going (id))))
+      order by id for update`,
     [circleId, childIds],
   )
-  const ids = letters.map(({ id }) => id)
+  // Its sender is no parent any more, so it stands without the name already. What is said under it is for all from now on.
+  const without = letters.filter(({ wasTheirs }) => wasTheirs).map(({ id }) => id)
+  await tx.query('update letter set is_nameless = true where id = any($1::uuid[])', [without])
+  const ids = letters.filter(({ wasTheirs }) => !wasTheirs).map(({ id }) => id)
   if (ids.length === 0) return []
   await stop(tx, 'letter.id = any($2::uuid[])', now, [ids])
   await stopWaiting(tx, 'letter.id = any($1::uuid[])', ids, now)
@@ -169,11 +175,8 @@ async function deleteLetters(tx: DatabasePort, trash: Bin, letterIds: string[]):
     'select distinct person_id as id from letter_delivery where letter_id = any($1::uuid[])',
     [letterIds],
   )
+  const theirs = await filesOfReplies(tx, { letterIds })
   await tx.query('delete from letter where id = any($1::uuid[])', [letterIds])
-  await forgetFiles(
-    tx,
-    trash,
-    files.map(({ id }) => id),
-  )
+  await forgetFiles(tx, trash, [...files.map(({ id }) => id), ...theirs])
   return readers.map(({ id }) => id)
 }

@@ -20,7 +20,7 @@ export function maySeeMedia(viewer: Param, nowParam: Param): string {
        where turn.audio_path = media.path and not ${mayHear(viewer)}))
     or exists (
       select 1 from post_media join post on post.id = post_media.post_id
-       where post_media.media_id = media.id and (${maySeePost(viewer)} or ${maySeeReply(viewer)}))
+       where post_media.media_id = media.id and (${maySeePost(viewer)} or ${maySeeReply(viewer, nowParam)}))
     or exists (
       select 1 from letter_media join letter on letter.id = letter_media.letter_id
        where letter_media.media_id = media.id and ${maySeeLetter(viewer, nowParam)})

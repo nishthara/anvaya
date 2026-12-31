@@ -70,9 +70,10 @@ function whoReplied(entry: Entry, { from, circleId }: LastReply, { me, members }
 }
 
 function whatCame({ post, letter, memory, circles }: Entry, name: string, { home, thing }: Said) {
-  if (letter) return { to: `/letters/${letter.id}`, step: 'home.new-letter', title: thing.letterFrom({ name }) }
   // The thing itself doesn't say which circles somebody else's is in.
   const within = `?${new URLSearchParams(circles.map((circle) => ['in', circle.id])).toString()}`
+  if (letter)
+    return { to: `/letters/${letter.id}${within}`, step: 'home.new-letter', title: thing.letterFrom({ name }) }
   if (memory) {
     return { to: `/memories/${memory.id}${within}`, step: 'home.new-memory', title: thing.memoryBy({ name }) }
   }

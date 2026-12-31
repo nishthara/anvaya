@@ -2,11 +2,13 @@ import type { CircleId, MediaId, PersonId } from '@anvaya/shared'
 import type { DatabasePort } from '../../integrations/ports'
 
 /** Whatever goes and takes its replies along. */
-type Going = { postId: string } | { memoryId: string } | { circleId: CircleId } | { thingsOf: PersonId }
+type Going =
+  { postId: string } | { memoryId: string } | { letterIds: string[] } | { circleId: CircleId } | { thingsOf: PersonId }
 
-function whichOf(going: Going): [string, string] {
+function whichOf(going: Going): [string, string | string[]] {
   if ('postId' in going) return ['reply.under_post = $1', going.postId]
   if ('memoryId' in going) return ['reply.under_memory = $1', going.memoryId]
+  if ('letterIds' in going) return ['reply.under_letter = any($1::uuid[])', going.letterIds]
   if ('circleId' in going) return ['reply.reply_in = $1', going.circleId]
   const theirs = `(reply.under_post in (select id from post where author_id = $1)
     or reply.under_memory in (select id from memory where owner_id = $1))`

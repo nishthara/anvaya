@@ -125,8 +125,8 @@ const everythingIn = (circle: string) =>
  * of these days.
  */
 const REPLIED = (circle: string) => `
-  select coalesce(post.under_post, post.under_memory) as id, max(post.reply_opens_at) as replied_at from post
-   where ${hasRepliedIn(circle, '$1')} and ($5::timestamptz is null or post.reply_opens_at <= $5)
+  select coalesce(post.under_post, post.under_memory, post.under_letter) as id, max(post.reply_opens_at) as replied_at from post
+   where ${hasRepliedIn(circle, '$1', '$3')} and ($5::timestamptz is null or post.reply_opens_at <= $5)
      and ${UP_TO_THAT_DAY('post.reply_opens_at')}
    group by 1`
 
@@ -155,7 +155,7 @@ const SHOWN = {
   just_me: JUST_ME,
   everything: everythingIn(ASKED),
   unopened: `select * from (${[POSTS, MEMORIES, LETTERS].map((of) => of(ASKED)).join(' union all ')}) shared
-    where ${isNewEntry('shared', '$1', ASKED)}`,
+    where ${isNewEntry('shared', '$1', ASKED, '$3')}`,
   letters: LETTERS(ASKED),
   memories: MEMORIES(ASKED),
   own_memories: OWN_MEMORIES,
@@ -214,14 +214,14 @@ const entriesOf = (show: Shown) => `
                      or circle.id in (select shared.circle_id from shared where shared.id = page.id))
             ) as circles,
             page.kind in ('post', 'memory') and not exists (select 1 from shared where shared.id = page.id) as private,
-            ${isNewEntry('page', '$1', ASKED)} as "isNew",
+            ${isNewEntry('page', '$1', ASKED, '$3')} as "isNew",
             json_build_array(page.first, ${EXACTLY}, page.id) as place
        from page join person sender on sender.id = page.from_id
       order by page.first desc, page.arrived_at desc, page.id desc`
 
 /** What everybody opens first, and the longest of them. The other kinds are asked for far less often. */
 export const TIMELINE = keptQuestion<EntryRow>(
-  'timeline_3',
+  'timeline_4',
   // prettier-ignore
   ['uuid', 'uuid', 'timestamptz', 'date', 'timestamptz', 'text', 'integer', 'timestamptz', 'uuid', 'bigint', 'uuid', 'date'],
   entriesOf('everything'),
@@ -249,7 +249,7 @@ export function readEntries(db: DatabasePort, wanted: Wanted): Promise<EntryRow[
 }
 
 export const LAST_ARRIVED = keptQuestion<{ id: CircleId; at: string | null }>(
-  'last_arrived_3',
+  'last_arrived_4',
   ['uuid', 'uuid[]', 'timestamptz', 'date', 'timestamptz'],
   `with clock as (select $3::timestamptz, $4::date, $5::timestamptz)
      select wanted.id, ${isoTime('newest.at')} as at from unnest($2::uuid[]) as wanted (id)

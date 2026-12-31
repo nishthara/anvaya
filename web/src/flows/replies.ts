@@ -48,7 +48,7 @@ interface Shown extends Pick<RepliesPage, 'lines' | 'isSomebodyNew'> {
 const lineOf = (reply: Reply): ReplyLine => ({ id: reply.id, reply, by: null })
 
 /**
- * What people said under a post or a memory, in one circle. `not_found` where that isn't there for them: then show nothing.
+ * What people said under a post, a letter or a memory, in one circle. `not_found` where that isn't there for them: then show nothing.
  * Not everybody may find the same ones under a memory. The backend never says so, so there is nothing to say here either.
  */
 export function createReplies(call: Call, to: HasReplies, circleId: CircleId, everyMs?: number): RepliesFlow {

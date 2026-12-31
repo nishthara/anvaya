@@ -704,12 +704,19 @@ Arjun shares a photo of the garden with the family. Paati says under it, in her 
 - **31.27** Nobody but its writer finds anything of a reply until all that is in it was looked at. When one part can't be shown, none of it is.
 - **31.28** Its photos, films and pages open for exactly those who find the reply. When the reply is deleted, or goes with what it stands under, they are deleted too.
 - **31.29** A parent can take a reply out when it feels unsafe, uncomfortable or undesirable for their child, as they can a post. The same photo then stays out of that circle, in a reply or anywhere else, until it is let back.
+- **31.30** A letter can be answered like a post, by whoever has it, in the circle where it was sent. Under a letter to one person only the two find the replies and what is in them. Nobody else learns that there are any, also not whoever runs the circle.
+- **31.31** Nobody can answer a letter before it has arrived, also not its sender. Somebody whom it reaches later finds the replies together with it.
+- **31.32** Whoever has removed their copy of a letter finds no replies there any more. Those who still have it do. The replies go for good with the last copy, and all that is in them.
+- **31.33** When the circle has gone for good, the replies go with it, also from under a letter that stays with the two. They go with the account of whoever wrote the letter too.
+- **31.34** Under a letter to one person nobody can reply once one of the two has left the circle. Whoever is still there goes on finding what was said.
+- **31.35** Under a letter for a child a reply opens after ten minutes, as in 31.6. Once the child isn't allowed in that circle any more, what was said there until then is found only by whoever said it and by those who can still see the child. What is said after that is for everybody who has the letter.
+- **31.36** A letter comes up on the timeline when somebody replies, and is new again until it is opened, only for those who have it.
 
 **Rules behind it**
 
 - **It goes with the post, whoever said it.** Closing an account takes the replies of others along with the posts under which they stand. They were said to those posts, and nobody could find them by themselves.
 - **One that still waits goes when its writer leaves,** or when the circle is closed. Nobody had seen it, and nobody could find it again.
-- **Letters have none yet.** What is under a letter must stay with whoever may read that letter, and comes in a step of its own.
+- **A letter keeps to itself.** What is said under it is only for whoever has it. So a letter to one person never comes up for anybody else, and whoever runs the circle can neither find what is said there nor take it out.
 
 ## Stage 6 in detail: the shadow theatre
 

@@ -1,5 +1,5 @@
-import type { CircleId, Named, PersonId, Sharing } from '@anvaya/shared'
-import { isNotShownTo, wasKeptFrom } from '../../access/children-here'
+import type { CircleId, HasReplies, Named, PersonId, Sharing } from '@anvaya/shared'
+import { isHiddenFrom, isNotShownTo, wasKeptFrom } from '../../access/children-here'
 import type { Viewer } from '../../access/viewer'
 import { isFine, nameFor } from '../../access/safe'
 import { maySeeThing } from '../../access/seeing-memories'
@@ -54,9 +54,27 @@ export async function isForChild(db: DatabasePort, { kind, id }: Shared, now: Da
   return found?.is ?? false
 }
 
+/** Whoever has one reads whom it is for, unless that child isn't allowed there any more. */
+async function isLetterForChild(db: DatabasePort, viewer: PersonId, id: string): Promise<boolean> {
+  // Also once whoever wrote it is no parent any more, as long as the child is there and they can see them.
+  const its = await db.query(
+    `select 1 from letter where id = $1 and not is_nameless
+        and exists (select 1 from child where mark_of(child.id) = any(letter.was_for)
+          and not ${isHiddenFrom('child.id', 'letter.circle_id', '$2')})`,
+    [id, viewer],
+  )
+  return its.length > 0
+}
+
 /** The same for somebody who replies to it. Else a wait would tell them of what they can't see. */
-export async function isForChildSeenBy(db: DatabasePort, viewer: PersonId, thing: Shared, now: Date): Promise<boolean> {
-  if (thing.kind === 'post') return isForChild(db, thing, now)
+export async function isForChildSeenBy(
+  db: DatabasePort,
+  viewer: PersonId,
+  thing: HasReplies,
+  now: Date,
+): Promise<boolean> {
+  if (thing.kind === 'letter') return isLetterForChild(db, viewer, thing.id)
+  if (thing.kind === 'post') return isForChild(db, { kind: 'post', id: thing.id }, now)
   const [found] = await db.query<{ is: boolean }>(`select ${hasForChild('$3')} as is`, [
     thing.id,
     now.toISOString(),
