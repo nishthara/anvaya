@@ -9,6 +9,7 @@ import { CheckNote } from '../parts/check-note'
 import { SeenFiles } from '../parts/files'
 import { Icon } from '../parts/icons'
 import { MayAi } from '../parts/may-ai'
+import { KeptHere } from '../parts/my-recording'
 import { NotNow, Page } from '../parts/page'
 import { SignInForm } from '../parts/sign-in-form'
 import { PlayButton, SoundTrouble } from '../parts/sound'
@@ -29,6 +30,7 @@ export function TellScreen({ threadId }: { threadId: ThreadId }) {
   const [state, flow] = useTell(threadId)
   if (state.show === 'question') return <Tell state={state} flow={flow} />
   if (state.show === 'sent') return <Thanks state={state} />
+  if (state.show === 'closed') return <KeptHere state={state} flow={flow} />
   if (state.show === 'nothing_to_tell') return <GatheringScreen threadId={threadId} />
   return <NotNow show={state.show} again={() => void flow.open()} />
 }

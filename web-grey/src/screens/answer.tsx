@@ -4,6 +4,7 @@ import type { AnswerState, PagePart } from '../../../web/src/flows'
 import { useLanguage, useWords } from '../copy'
 import { Icon } from '../parts/icons'
 import { MayAi } from '../parts/may-ai'
+import { MyRecording } from '../parts/my-recording'
 import { NotNow, Page } from '../parts/page'
 import { isOn, PlayButton, SoundTrouble } from '../parts/sound'
 import { Talk } from '../parts/talk'
@@ -41,6 +42,7 @@ function Answer({ secret }: { secret: string }) {
   if (state.show === 'link_unusable') {
     return (
       <Closed>
+        <StillHere state={state} />
         <Mine state={state} flow={flow} />
       </Closed>
     )
@@ -50,6 +52,16 @@ function Answer({ secret }: { secret: string }) {
     return <NotNow show={state.show} again={() => void flow.open()} />
   }
   return <After state={state} flow={flow} />
+}
+
+function StillHere({ state: { mine } }: { state: AnswerState }) {
+  const [{ words: copy, langs }] = useLanguage()
+  if (!mine) return null
+  return (
+    <p lang={langs.answer.unusable.stillHere} data-step="answer.still-here">
+      {copy.answer.unusable.stillHere}
+    </p>
+  )
 }
 
 /** The link is good. What is asked with it is only looked at once more, and then it opens by itself. */
@@ -227,21 +239,5 @@ function After({ state, flow }: { state: Sending; flow: Flow }) {
 }
 
 function Mine({ state: { mine, sound }, flow }: { state: AnswerState; flow: Flow }) {
-  const copy = useWords()
-  if (!mine) return null
-  return (
-    <div className="card">
-      <div className="row">
-        <PlayButton
-          sound={sound}
-          what="mine"
-          label={copy.recording.play}
-          play={() => void flow.playMine()}
-          stop={flow.quiet}
-        />
-        <span className="grow">{copy.recording.play}</span>
-      </div>
-      <SoundTrouble sound={sound} what="mine" />
-    </div>
-  )
+  return mine && <MyRecording sound={sound} play={() => void flow.playMine()} stop={flow.quiet} />
 }

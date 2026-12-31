@@ -189,6 +189,9 @@ export const begin = {
       typed: say('{name} can read your story now.'),
       closed: 'Your story has arrived.',
     },
+    closed: byPeople(
+      "This question isn't open to you any more. What you recorded is still on this phone, and you can hear it.",
+    ),
     see: 'See it',
   },
 }

@@ -1,13 +1,17 @@
 import { beforeEach, expect, it, vi } from 'vitest'
 import type { Turn } from '@anvaya/shared'
-import { relativeIn } from '../support/circles'
+import { relativeIn, removeMember } from '../support/circles'
 import type { Someone } from '../support/circles'
 import { brings } from '../support/files-in-stories'
 import { asks, says } from '../support/gatherings'
 import { sends } from '../support/media'
 import type { TwoCircles } from '../support/parents'
+import { createTell } from '../../web/src/flows/tell'
+import { createMemoryDrafts } from '../support/drafts'
+import { fakeMicrophone, fakeSound } from '../support/flows'
 import { must } from '../support/people'
 import { badPicture, decide, onlyCase, twoAdmins } from '../support/safety'
+import { createPost } from '../support/timelines'
 import { askAdmins, childAtHome, letItBack, seeTakenDown, takeDown } from '../support/taken-down'
 
 vi.setConfig({ testTimeout: 90_000, hookTimeout: 60_000 })
@@ -73,4 +77,43 @@ it('30.29 What the same person sent with the same photo while the first was out 
   must(await askAdmins(appa.call, mine?.takenDown?.[0]?.id ?? ''))
   must(await decide(first.call, (await onlyCase(first.call)).id, 'open'))
   expect(await reads(arjun, thread.id)).toContain('On the swing too.')
+})
+
+it('30.30 When a question goes while somebody is answering it, their recording stays on their phone, for them alone. They read the same, whatever the reason.', async () => {
+  const { world, arjun, meera, appa, circle } = family
+  const photo = () => sends(world, arjun.call, badPicture('the swing'), { contentType: 'image/jpeg' })
+  /** On Appa's phone, where the question goes while he talks. */
+  const talksWhile = async (goes: () => Promise<unknown>) => {
+    await brings(world, await photo())
+    const { thread } = must(await asks(arjun.call, circle, appa, 'Who is this?'))
+    await world.settle()
+    const drafts = createMemoryDrafts()
+    const opens = async ({ call }: Someone) => {
+      const flow = createTell({
+        ...{ call, threadId: thread.id, drafts, typed: createMemoryDrafts() },
+        ...{ put: () => Promise.resolve(true), listen: fakeMicrophone().listen, sound: () => fakeSound() },
+      })
+      await flow.open()
+      return flow
+    }
+    const his = await opens(appa)
+    await his.record()
+    await goes()
+    // Shorter than a second is taken for a slip of the finger.
+    await new Promise((resolve) => setTimeout(resolve, 1200))
+    await his.stop()
+    his.close()
+    return { again: (await opens(appa)).now(), others: (await opens(kavya)).now() }
+  }
+  const post = { text: null, circleIds: [circle.id] }
+  const { id } = must(await createPost(arjun.call, { ...post, mediaIds: [await photo()] }))
+  // Meera can't hear a question to Appa, but its photo is in the post too.
+  const out = await talksWhile(async () => must(await takeDown(meera.call, circle, { kind: 'post', id })))
+  must(await letItBack(meera.call, must(await seeTakenDown(meera.call)).items[0]?.id ?? ''))
+  const left = await talksWhile(async () => must(await removeMember(arjun.call, circle, appa.id)))
+  for (const { again, others } of [out, left]) {
+    expect(again).toMatchObject({ show: 'closed', recorder: { is: 'recorded' } })
+    expect(others).not.toHaveProperty('recorder')
+  }
+  expect(left.again).toEqual(out.again)
 })

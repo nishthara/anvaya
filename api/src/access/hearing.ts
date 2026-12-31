@@ -1,6 +1,6 @@
 import { isHiddenFrom, isNotShownTo, isParent, wasKeptFrom } from './children-here'
 import { isOpenBetween } from './knowing'
-import { isFine, isSafeFor } from './safe'
+import { isBlocked, isFine, isSafeFor } from './safe'
 import type { Clock } from './seeing-posts'
 import { isTurnDown } from './taken-down'
 import type { Viewer } from './viewer'
@@ -116,6 +116,17 @@ function hears(viewer: Viewer, but: But): string {
     and ${isSafe}
   )`
 }
+
+/**
+ * Whether the question itself still stands for whoever was asked, as SQL over `thread`. Beside `isKeptFrom`, which knows of
+ * children and of waiting. What they told before stays theirs, and they can go on from there. Whoever blocked the one who
+ * asked hears of that instead.
+ */
+export const isStillAsked = (teller: Viewer) => `(
+  exists (select 1 from turn told where told.thread_id = thread.id and told.kind = 'story')
+  or not exists (select 1 from turn where turn.thread_id = thread.id and turn.kind = 'question'
+    and (${isTurnDown('turn')} or not ${isSafeFor({ kind: 'turn', id: 'turn.id', author: 'turn.author_id' }, teller)}))
+  or ${isBlocked('thread.asked_by', teller)})`
 
 /**
  * Whether someone may hear anything in another thread, as SQL. `id` says which, and may name neither `turn` nor
