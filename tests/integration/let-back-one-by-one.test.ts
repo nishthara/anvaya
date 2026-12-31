@@ -3,6 +3,7 @@ import { WAIT, waitIsOver } from '../support/calm'
 import { membersOf, setRole, updateProfile } from '../support/circles'
 import type { Someone } from '../support/circles'
 import { hoursPass } from '../support/events'
+import { writeTo } from '../support/letters'
 import { seeMedia, sends } from '../support/media'
 import { createMemory } from '../support/memories'
 import type { TwoCircles } from '../support/parents'
@@ -135,6 +136,27 @@ it('the list has a reply in it once it is open to others, for as long as it is t
   must(await deletePost(appa.call, next.id))
   await waitIsOver(world)
   expect(await list()).toEqual([])
+})
+
+it('under a letter to one person it waits for a yes too, and whoever runs the circle reads nothing of that', async () => {
+  const { world, arjun, meera, appa, circle } = family
+  const here = await garden()
+  const letter = under('letter', must(await writeTo(arjun.call, circle, appa, 'The garden')).id)
+  await world.settle()
+  await world.tick()
+  sent = 'recording'
+  const first = await plays(here, 'Listen')
+  must(await takeDown(meera.call, circle, { kind: 'post', id: first.id }))
+  await plays(letter, 'And this too')
+  const list = async () => must(await seeTakenDown(meera.call)).items
+  must(await letItBack(meera.call, (await list())[0]?.id ?? ''))
+  expect([await readsUnder(meera, circle, here), await list()]).toEqual([['Listen'], []])
+  expect([await readsUnder(arjun, circle, letter), (await linesOf(letter))[0]?.length]).toEqual([[], 1])
+  // An admin's yes to it is about that one.
+  const { first: admin } = await twoAdmins(world)
+  must(await askAdmins(appa.call, (await linesOf(letter))[0]?.[0]?.id ?? ''))
+  must(await decide(admin.call, (await onlyCase(admin.call)).id, 'open'))
+  expect(await readsUnder(arjun, circle, letter)).toEqual(['And this too'])
 })
 
 const EACH = Object.keys(TAKES).flatMap((who) => [[who, 'recording'] as const, [who, 'photo'] as const])

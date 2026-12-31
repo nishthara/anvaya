@@ -93,6 +93,7 @@ it.each([true, false])('the profile of a child goes, after a reply about the chi
   const other = must(await startAlone(arjun.call, 'Cousins'))
   const joins = `insert into circle_member (circle_id, person_id, role) values ($1, $2, 'member')`
   for (const { id } of [suresh, kavya, meera]) await database().pool.query(joins, [other.id, id])
+  await database().pool.query(`update circle_member set came_at = came_at - interval '1 hour'`)
   const child = must(await createChild(arjun.call, circle))
   await database().pool.query(
     `insert into child_known (child_id, circle_id, how) values ($1, $2, 'member') on conflict do nothing`,

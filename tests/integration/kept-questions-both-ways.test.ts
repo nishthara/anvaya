@@ -21,6 +21,7 @@ import { createMemory, put } from '../support/memories'
 import { must } from '../support/people'
 import { BAD, block, DOUBTFUL, report, unblock } from '../support/safety'
 import { markSeen } from '../support/seen'
+import { replies, under } from '../support/replies'
 import { deletePost, writes } from '../support/timelines'
 
 vi.setConfig({ testTimeout: 180_000 })
@@ -43,13 +44,16 @@ it('a kept question answers what its text answers, for everybody, whatever happe
   await writes(meera.call, 'Only for me')
   const things = [put('post', beach), put('turn', storyId)]
   const summer = must(await createMemory(arjun.call, { title: 'Summer', things, circleIds: [circle.id], ...old }))
-  must(await writeTo(arjun.call, circle, meera, 'Dear Meera'))
+  const { id: dear } = must(await writeTo(arjun.call, circle, meera, 'Dear Meera'))
   must(await writeToAll(paati.call, circle, 'Dear all'))
   await livesIn(kavya.call, 'Kavya', BERLIN)
   await livesIn(arjun.call, 'Arjun', CHENNAI)
   must(await writeTo(kavya.call, cousins, arjun, 'By post', 'post'))
   await looks('posts, a memory and letters')
 
+  await replies(world, meera, circle, under('letter', dear), 'Dear Arjun')
+  await replies(world, paati, circle, under('post', beach), 'So warm')
+  await looks('a reply to a letter and to a post')
   await hearsThread(meera.call, threadId)
   must(await markSeen(meera.call, 'post', beach))
   must(await markSeen(meera.call, 'memory', summer.id))

@@ -12,10 +12,16 @@ export async function isShownPost({ db }: Asked, personId: PersonId, postId: str
   )
 }
 
-export async function isShownReply({ db }: Asked, personId: PersonId, replyId: string): Promise<boolean> {
+export async function isShownReply({ db, now }: Asked, personId: PersonId, replyId: string): Promise<boolean> {
   if (!PostId.safeParse(replyId).success) return false
   return (
-    (await db.query(`select 1 from post where post.id = $1 and ${maySeeReply('$2')}`, [replyId, personId])).length > 0
+    (
+      await db.query(`select 1 from post where post.id = $1 and ${maySeeReply('$2', '$3')}`, [
+        replyId,
+        personId,
+        now.toISOString(),
+      ])
+    ).length > 0
   )
 }
 

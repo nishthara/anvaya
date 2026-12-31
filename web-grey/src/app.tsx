@@ -194,7 +194,15 @@ const ONE = new Map<string, Show>([
       return <ThingScreen key={id} which={{ kind: 'post', id }} circleIds={more.circleIds} landsAt={landingOf(more)} />
     }),
   ],
-  ['letters', withId(LetterId, (id) => <ThingScreen key={id} which={{ kind: 'letter', id }} />)],
+  [
+    'letters',
+    withId(LetterId, (id, { then, ...more }) => {
+      if (then === 'reply') return <ToReply to={{ kind: 'letter', id }} {...more} />
+      return (
+        <ThingScreen key={id} which={{ kind: 'letter', id }} circleIds={more.circleIds} landsAt={landingOf(more)} />
+      )
+    }),
+  ],
   [
     'memories',
     withId(MemoryId, (id, { then, ...more }) => {

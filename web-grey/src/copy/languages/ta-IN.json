@@ -7690,6 +7690,10 @@
         "en": "Everybody keeps their own posts, and the letters that were sent to them alone.",
         "to": null
       },
+      "deleteCircle.repliesGo": {
+        "en": "What others said under them here goes too.",
+        "to": null
+      },
       "deleteCircle.name": {
         "en": "Type {circle} to be sure.",
         "to": null

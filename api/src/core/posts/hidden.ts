@@ -19,6 +19,8 @@ export async function keepFromWhoSeesNoChild(
       order by id for key share`,
     [replyId],
   )
+  // Whoever sees a letter for a child sees the child, and it is kept from the others itself.
+  if (to.kind === 'letter') return
   await tx.query(
     `insert into kept_from (post_id, coming_id)
      select $1, beside.coming_id from circle_member beside

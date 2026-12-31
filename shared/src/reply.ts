@@ -5,11 +5,11 @@ import { Check } from './safety'
 import { DownHere } from './taken-down'
 
 /** What somebody can reply to. */
-export const HasReplies = z.object({ kind: z.enum(['post', 'memory']), id: z.uuid() })
+export const HasReplies = z.object({ kind: z.enum(['post', 'memory', 'letter']), id: z.uuid() })
 export type HasReplies = z.infer<typeof HasReplies>
 
 /**
- * Something small under a post or a memory, in one circle. Whoever is in that circle and can see there what it stands
+ * Something small under a post, a memory or a letter, in one circle. Whoever is in that circle and can see there what it stands
  * under can see it. It is reported, taken out and deleted as a post, with its id, and can't be changed or shared.
  */
 export const Reply = z.object({

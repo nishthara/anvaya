@@ -47,34 +47,39 @@ export const isNew = (kind: Kind, viewer: Param) => `(${kind}.${MAKER[kind]} <> 
 export const isNewReply = (
   circle: string,
   viewer: Param,
-) => `(post.author_id <> ${viewer} and ${hasRepliedIn(circle, viewer)}
+  now: Param,
+) => `(post.author_id <> ${viewer} and ${hasRepliedIn(circle, viewer, now)}
   and exists (select 1 from circle_member mine where mine.circle_id = post.reply_in and mine.person_id = ${viewer}
                  and mine.removed_at is null and post.reply_opens_at > mine.came_at)
   and not exists (select 1 from seen where seen.person_id = ${viewer} and seen.post_id = post.id))`
+
+/** All that stands under a row with an `id`, whoever may see it, as SQL. */
+export const repliesTo = (row: string) =>
+  KINDS_WITH_REPLIES.map((kind) => `select * from post where ${UNDER[kind]} = ${row}.id`).join(' union all ')
 
 /**
  * Whether a row with a `kind` and an `id`, under this name, is new, as SQL. Of what was said under it, only in this
  * circle, or in any of theirs for null: a circle and its timeline say the same. The long rule stands here once, and each
  * kind is found by its own index.
  */
-export const isNewEntry = (row: string, viewer: Param, circle: string) => `(case ${row}.kind
+export const isNewEntry = (row: string, viewer: Param, circle: string, now: Param) => `(case ${row}.kind
   ${KINDS.map(
     (kind) =>
       `when '${kind}' then exists (select 1 from ${kind} where ${kind}.id = ${row}.id and ${isNew(kind, viewer)})`,
   ).join('\n  ')}
   else false end or exists (
-  select 1 from (${KINDS_WITH_REPLIES.map((kind) => `select * from post where ${UNDER[kind]} = ${row}.id`).join(' union all ')}) post
-   where ${isNewReply(circle, viewer)}))`
+  select 1 from (${repliesTo(row)}) post
+   where ${isNewReply(circle, viewer, now)}))`
 
 const newThings = (kind: 'post' | 'memory') => `
     select at.circle_id from ${kind} join ${kind}_circle at on at.${kind}_id = ${kind}.id
      where ${isThere[kind]('$1')} and ${isNew(kind, '$1')} and ${maySee(kind, '$1', '$2')}`
 export const WITH_NEW_THINGS = keptQuestion<{ id: CircleId }>(
-  'circles_with_new_things_3',
+  'circles_with_new_things_4',
   ['uuid', 'timestamptz'],
   `select distinct circle_id as id from (
        ${newThings('post')} union all ${newThings('memory')} union all
-       select post.reply_in from post where ${isNewReply('null::uuid', '$1')} union all
+       select post.reply_in from post where ${isNewReply('null::uuid', '$1', '$2')} union all
        select letter.circle_id from letter
         where ${isNew('letter', '$1')} and ${maySee('letter', '$1', '$2')}) things`,
 )
@@ -101,14 +106,12 @@ export function markSeen(
       [viewer, now.toISOString(), id],
     )
     if (!thing) return 'not_found'
-    if (kind !== 'letter') {
-      await tx.query(
-        `insert into seen (person_id, post_id) select $1::uuid, post.id from post
-          where post.${UNDER[kind]} = $2 and post.author_id <> $1 and ${maySeeReply('$1')} for key share of post
-         on conflict do nothing`,
-        [viewer, id],
-      )
-    }
+    await tx.query(
+      `insert into seen (person_id, post_id) select $1::uuid, post.id from post
+        where post.${UNDER[kind]} = $2 and post.author_id <> $1 and ${maySeeReply('$1', '$3')} for key share of post
+       on conflict do nothing`,
+      [viewer, id, now.toISOString()],
+    )
     if (thing.isTheirs) return 'seen'
     await tx.query(`insert into seen (person_id, ${kind}_id) values ($1, $2) on conflict do nothing`, [viewer, id])
     return 'seen'

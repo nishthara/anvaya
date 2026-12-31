@@ -1,4 +1,4 @@
-import type { Check, CircleId, ForChild, HasReplies, Letter, Memory, Named, Post, SafetyThing } from '@anvaya/shared'
+import type { Check, CircleId, ForChild, Letter, Memory, Named, Post, SafetyThing } from '@anvaya/shared'
 import { useState } from 'react'
 import type { ReactNode } from 'react'
 import { canTakeBack, nameIn, useSounds, useTakingDown, useThing } from '../../../web/src/flows'
@@ -17,11 +17,11 @@ import { PutIntoAMemory } from '../parts/memory'
 import { MyPost, TakeAway, Trouble } from '../parts/mine'
 import { OutOfCircle } from '../parts/out-of-circle'
 import { NotNow, Page } from '../parts/page'
-import { Replies } from '../parts/replies'
 import type { Landing } from '../parts/replies'
 import { SomethingWrong } from '../parts/something-wrong'
 import { IsOut, TakingOut } from '../parts/taking-out'
 import type { Taking } from '../parts/taking-out'
+import { Under } from '../parts/under'
 import { WhoSees } from '../parts/who-sees'
 import { Link } from '../router'
 import { useWayBack } from '../way-back'
@@ -46,6 +46,7 @@ interface ThingProps {
 /** A post, a letter or a memory by itself. */
 export function ThingScreen({ which, circleIds = [], landsAt = null }: ThingProps) {
   const about = { circleIds, landsAt }
+  // Nobody takes a letter out of a circle. What is said under it has its own buttons.
   if (which.kind === 'letter' || circleIds.length === 0) return <OneThing which={which} taking={null} {...about} />
   return <Takeable what={which} {...about} />
 }
@@ -174,6 +175,9 @@ function PostPage({ post, seen, children }: { post: Post; seen: Seen; children: 
 /** Before it has for somebody, its sender can still take it back. */
 const hasArrived = ({ deliveries }: Letter) => deliveries?.some(({ status }) => status === 'landed') ?? true
 
+/** Whom one to a single person is shared with. Null when it is for everybody. */
+const theOther = ({ from, to }: Letter, { me }: Seen) => to && (from.personId === me.id ? to : from).personId
+
 function LetterPage({ letter, seen, children }: { letter: Letter; seen: Seen; children: ReactNode }) {
   const copy = useWords()
   const back = useWayBack(circleOr(letter.circles[0]))
@@ -185,12 +189,22 @@ function LetterPage({ letter, seen, children }: { letter: Letter; seen: Seen; ch
       <Checked thing={letter} what={{ kind: 'letter', id: letter.id }} again={seen.again} />
       <OutOfCircle lines={letter.takenDown} media={letter.media} {...seen} />
       <Said thing={letter} sounds={seen.sounds} />
-      {children}
-      {hasArrived(letter) && <PutIntoAMemory what={{ kind: 'letter', id: letter.id }} />}
-      {hasArrived(letter) && (
-        <ThisToJustMe what={{ kind: 'letter', id: letter.id }} thing={letter} by={letter.from} seen={seen} />
+      {hasArrived(letter) ? (
+        // One to a single person doesn't say its circle, because it stays with both when that goes.
+        <Under
+          to={{ kind: 'letter', id: letter.id }}
+          sharedIn={letter.to ? undefined : letter.circles}
+          onlyWith={theOther(letter, seen)}
+          seen={seen}
+        >
+          {children}
+          <PutIntoAMemory what={{ kind: 'letter', id: letter.id }} />
+          <ThisToJustMe what={{ kind: 'letter', id: letter.id }} thing={letter} by={letter.from} seen={seen} />
+          <SomethingWrong what={{ kind: 'letter', id: letter.id }} by={letter.from} me={seen.me} />
+        </Under>
+      ) : (
+        children
       )}
-      <SomethingWrong what={{ kind: 'letter', id: letter.id }} by={letter.from} me={seen.me} />
     </Page>
   )
 }
@@ -234,30 +248,6 @@ function MemoryPage({ memory, seen, children }: { memory: Memory; seen: Seen; ch
         <Beside what={{ kind: 'memory', id: memory.id }} by={owner} seen={seen} />
       </Under>
     </HeldPage>
-  )
-}
-
-interface UnderProps {
-  to: HasReplies
-  /** Only its owner is told. */
-  sharedIn: CircleId[] | null | undefined
-  seen: Seen
-  children: ReactNode
-}
-/** The replies, and what stands below them. Whoever comes from no list is asked in no circle: we look in each of theirs. */
-function Under({ to, sharedIn, seen, children }: UnderProps) {
-  const { circles, circleIds, landsAt, me, members, sounds } = seen
-  const shownIn = sharedIn ?? (circleIds.length > 0 ? circleIds : circles.map(({ id }) => id))
-  return (
-    <Replies
-      to={to}
-      circles={circles.filter(({ id }) => shownIn.includes(id))}
-      isGuessed={!sharedIn && circleIds.length === 0}
-      landsAt={landsAt}
-      {...{ me, members, sounds }}
-    >
-      {children}
-    </Replies>
   )
 }
 

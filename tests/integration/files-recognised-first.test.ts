@@ -79,6 +79,15 @@ const WAYS: Record<string, Way> = {
     file: recording,
     shares: replies,
   },
+  'a reply with a photo': {
+    file: photo,
+    shares: async (mediaId, text) => {
+      const { id } = must(
+        await sendReply(family.appa.call, family.circle, await garden(), { text, mediaIds: [mediaId] }),
+      )
+      return { kind: 'post', id }
+    },
+  },
 }
 
 const opens = async (mediaId: string) => (await seeMedia(family.arjun.call, mediaId)).ok

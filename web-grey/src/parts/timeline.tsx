@@ -117,7 +117,10 @@ function cardOf(seenBy: Seen, copy: Said, tag: string): Card | null {
       text: post.text,
       note: together(replied, aboutPost(post, copy, tag)),
     }
-  if (letter) return { to: `/letters/${letter.id}`, ...aboutLetter(letter, from, seenBy, copy) }
+  if (letter) {
+    const about = aboutLetter(letter, from, seenBy, copy)
+    return { to: `/letters/${letter.id}${within}`, ...about, note: together(replied, about.note) }
+  }
   if (memory) {
     const about = aboutMemory(memory, from, copy, tag)
     return { to: `/memories/${memory.id}${within}`, ...about, note: together(replied, about.note) }

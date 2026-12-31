@@ -223,7 +223,7 @@ export function createAnvaya(outside: Ports, settings: Settings): Anvaya {
   const posts = createPosts({ db: database, now, media, safety, waiting, counting, contentsOf: letters.contentsOf })
   const memories = createMemories({ db: database, media, now, safety, waiting })
   const sharing = createSharing({ ...settings, ...forWaiting, db: database, safety })
-  const takenDown = createTakenDown({ ...common, recognise: safety.recognise, trash, counting, noteWaiting, wake })
+  const takenDown = createTakenDown({ ...common, now, recognise: safety.recognise, trash, counting, noteWaiting, wake })
   const tags = createTags({ db: database, safety })
   const words = createWords(database, jobs)
   const theatre = createTheatre(database, jobs)

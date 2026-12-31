@@ -21,6 +21,7 @@ interface Needs {
   db: DatabasePort
   linkSecret: string
   trash: Pick<Trash, 'add'>
+  now: () => Date
 }
 
 interface Asked {
@@ -103,7 +104,7 @@ export async function readAsked(db: DatabasePort, linkSecret: string, admin: Per
  * can be said again the other way round, by whoever has read the first answer. Of two at the same moment, the first counts.
  */
 export function decideAsked(
-  { db, linkSecret, trash }: Needs,
+  { db, linkSecret, trash, now }: Needs,
   admin: PersonId,
   { caseId, decision, version, reason }: Input<'decideCase'>,
 ): Promise<'decided' | 'look_again' | NoCase> {
@@ -120,7 +121,7 @@ export function decideAsked(
     if (held.isInvolved) return 'not_yours_to_decide'
     if (held.version !== version) return 'look_again'
     if ((await endIfChanged(tx, linkSecret, what)) || !(await isAsItWas(linkSecret, asItIs, held))) return 'look_again'
-    if (decision === 'open') await letBack(tx, trash, caseId)
+    if (decision === 'open') await letBack(tx, trash, caseId, now())
     else await takeAway(tx, circleId, [what, ...others], () => keepDown(tx, caseId))
     await writeDown(tx, admin, decision === 'open' ? 'let_through' : 'kept_closed', held, { reason: reason ?? null })
     await tellNew(
@@ -135,8 +136,8 @@ export function decideAsked(
 const isAsItWas = async (linkSecret: string, now: CheckHeld | null, { content }: Asked) =>
   now !== null && (await contentOf(linkSecret, now.thing)) === content
 
-async function letBack(tx: DatabasePort, trash: Needs['trash'], id: string): Promise<void> {
-  await forgetHidden(tx, trash, id)
+async function letBack(tx: DatabasePort, trash: Needs['trash'], id: string, now: Date): Promise<void> {
+  await forgetHidden(tx, trash, id, now)
   await tx.query(
     `update taken_down set admins_said = 'open', lifted_at = coalesce(lifted_at, now()), lifted_by = 'admins', version = version + 1 where id = $1`,
     [id],

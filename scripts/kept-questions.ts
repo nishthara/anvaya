@@ -1,10 +1,11 @@
 import type { KeptQuestion } from '../api/src/core/kept-question'
+import { IS_LETTER_THERE } from '../api/src/core/letters/there'
 import { WITH_NEWS } from '../api/src/core/stories/news'
 import { LAST_ARRIVED, TIMELINE } from '../api/src/core/timelines/entries'
 import { WITH_NEW_THINGS } from '../api/src/core/timelines/new'
 
 /** All of them. */
-export const KEPT: KeptQuestion<unknown>[] = [LAST_ARRIVED, WITH_NEW_THINGS, WITH_NEWS, TIMELINE]
+export const KEPT: KeptQuestion<unknown>[] = [IS_LETTER_THERE, LAST_ARRIVED, WITH_NEW_THINGS, WITH_NEWS, TIMELINE]
 
 /** What the function says between its quotes. */
 export const bodyOf = ({ sql }: KeptQuestion<unknown>) => `

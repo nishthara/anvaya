@@ -7,7 +7,7 @@ import { listOf, MediaIds, member, Paging, Text } from './parts'
 /** With its recording, a reply holds as many files as a post. */
 const MOST_FILES = 9
 
-/** What people say under a post or a memory. Deleting one, taking it out and reporting it is the same as for a post. */
+/** What people say under a post, a letter or a memory. Deleting one, taking it out and reporting it is the same as for a post. */
 export const replies = endpoints({
   /**
    * Something for a child opens only after a while, and so does a reply of somebody who sees that it is for one: until
@@ -17,7 +17,8 @@ export const replies = endpoints({
   sendReply: {
     method: 'POST',
     path: '/circles/:circleId/replies',
-    summary: 'Reply to a post or a memory, with words, a recording, photos, films or pages. Only this circle sees it',
+    summary:
+      'Reply to a post, a letter or a memory, with words, a recording, photos, films or pages. Only this circle sees it',
     tag: 'Timelines',
     statuses: [201, 200],
     access: member('see_circle', 'circle'),
@@ -39,7 +40,7 @@ export const replies = endpoints({
   seeReplies: {
     method: 'GET',
     path: '/circles/:circleId/replies/:kind/:id',
-    summary: 'See the replies to a post or a memory in one circle',
+    summary: 'See the replies to a post, a letter or a memory in one circle',
     tag: 'Timelines',
     statuses: [200],
     access: member('see_circle', 'circle'),

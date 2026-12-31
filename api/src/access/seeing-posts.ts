@@ -2,7 +2,7 @@ import { isHiddenFrom, wasKeptFrom } from './children-here'
 import { isBefore, isLookedAtAgain, isSafeFor } from './safe'
 import type { Reach } from './safe'
 import { isDownIn } from './taken-down'
-import type { Viewer } from './viewer'
+import type { Param, Viewer } from './viewer'
 
 /**
  * Whether what is shared with a circle has opened there, as SQL over a row of `post_circle` or `memory_circle` under this
@@ -14,7 +14,7 @@ export const isOpenIn = (shared: string, by: Clock = 'now()') => `${shared}.shar
  * Up to when, as SQL. `now()` stands still in a transaction, so what opens while a change waits for its turn is seen by
  * others before the change ends. Whoever asks who may have seen something says `SOON`.
  */
-export type Clock = 'now()' | typeof SOON
+export type Clock = 'now()' | typeof SOON | Param
 export const SOON = `statement_timestamp() + interval '5 seconds'`
 
 /** The same until the look at it began that isn't over yet. Where it came to since, nobody has had it. */

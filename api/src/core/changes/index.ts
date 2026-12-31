@@ -138,7 +138,8 @@ const readers = (kind: 'post' | 'memory') => `
           and also.person_id = watcher.id and also.removed_at is null)`
 
 const EVERY_MINUTE = `
-  with old as (delete from change where created_at < now() - interval '1 day'),
+  with clock as (select $1::timestamptz as now),
+       old as (delete from change where created_at < now() - interval '1 day'),
        ended_by_now as (delete from hang_up where wanted_at < now() - interval '1 hour'),
        ended as (delete from file_link where until < now()),
        ${opened('post')}, ${opened('memory')}, ${OPENED_REPLIES},

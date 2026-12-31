@@ -104,7 +104,7 @@ export const AdminCase = z.object({
    */
   othersCanSee: z.boolean(),
   /** Of a reply: what it stands under, which the admin isn't shown. Null for anything else. */
-  replyTo: z.enum(['post', 'memory']).nullish(),
+  replyTo: z.enum(['post', 'memory', 'letter']).nullish(),
   /**
    * Of a person: what the answer is about. `picture` is one beside a name that others read all the same, so a no leaves
    * them that. Null for anything else, an order, a city, and a case from before.

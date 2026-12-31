@@ -4,7 +4,7 @@ import { isOpenBetween } from './knowing'
 import { isSafeFor, wasOpened } from './safe'
 import { bringsItBack } from './taken-down'
 import type { Clock } from './seeing-posts'
-import type { Param, Viewer } from './viewer'
+import type { Now, Viewer } from './viewer'
 
 /** One for a child waits before its reader learns of it, as SQL over the id of a letter. Only the database's clock says when. */
 const hasOpened = (id: string, by: Clock = 'now()') =>
@@ -25,7 +25,7 @@ const isUnsaid = (id: Named, reader: Named) => `exists (
  * when a worker has already told its reader does it count as landed on a server whose clock is behind, or for a change
  * that began before that and had to wait. It never lands before it was looked at, or while it waits. Whether it may still be read, after somebody reported it, is another question.
  */
-export function hasLanded(delivery: string, nowParam: Param, by?: Clock): string {
+export function hasLanded(delivery: string, nowParam: Now, by?: Clock): string {
   return `(${delivery}.stopped_at is null and (${delivery}.told_at is not null
     or (${delivery}.lands_at <= ${nowParam}::timestamptz and ${hasOpened(`${delivery}.letter_id`, by)}
         and not ${isUnsaid(`${delivery}.letter_id`, `${delivery}.person_id`)}
@@ -34,12 +34,12 @@ export function hasLanded(delivery: string, nowParam: Param, by?: Clock): string
 }
 
 /** Its reader may not know of it yet: see `isComing`. */
-export function isOnItsWay(delivery: string, nowParam: Param, by?: Clock): string {
+export function isOnItsWay(delivery: string, nowParam: Now, by?: Clock): string {
   return `(${delivery}.stopped_at is null and not ${hasLanded(delivery, nowParam, by)})`
 }
 
 /** Whether its reader may know that something is on its way to them, as SQL over `letter` and a delivery of it. */
-export function isComing(delivery: string, viewer: Viewer, nowParam: Param, by?: Clock): string {
+export function isComing(delivery: string, viewer: Viewer, nowParam: Now, by?: Clock): string {
   return `(${isOnItsWay(delivery, nowParam, by)} and not ${waitsForItsSender(delivery)} and ${hasOpened('letter.id', by)} and not ${isUnsaid('letter.id', `${delivery}.person_id`)}
     and not ${bringsItBack('letter.id')}
     and ${isSafeFor({ kind: 'letter', id: 'letter.id', author: 'letter.from_id' }, viewer)})`
@@ -61,7 +61,7 @@ export function waitsForItsSender(delivery: string, letter = 'letter'): string {
  * A letter to everyone belongs to the circle, so its readers see it while they are in there. It never brings back
  * what was taken down there.
  */
-export function maySeeLetter(viewer: Viewer, nowParam: Param, by?: Clock): string {
+export function maySeeLetter(viewer: Viewer, nowParam: Now, by?: Clock): string {
   return `(letter.id in (
     select own.id from letter own where own.from_id = ${viewer} and own.removed_at is null
     union all
