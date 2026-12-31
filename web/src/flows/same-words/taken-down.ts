@@ -12,22 +12,35 @@ const TROUBLE = {
 /** What its author reads, whoever took it out, so that nobody learns that there is a child. Never add a reason. */
 const RATHER_NOT = 'Somebody here would rather not have this in the circle.'
 
-/** Of a parent, "My child is in this", and of whoever runs the circle. For people it is always "take out". It is no report. */
+/** Of a parent, "Not right for my child", and of whoever runs the circle. For people it is always "take out". It is no report. */
 export const takenDown = {
   takenDown: {
     take: byPeople({
       /** For a parent whose child is allowed there. When they run the circle too, they need only this one. */
-      open: 'My child is in this',
-      stays: say(`{name} keeps it, and reads: “${RATHER_NOT}” Not who, and nothing about a child.`),
+      open: 'Not right for my child',
+      stays: say(`{name} keeps it, and reads: “${RATHER_NOT}” Not who or why, and nothing about a child.`),
       /** For whoever runs the circle. */
       openToRun: 'Take it out of this circle',
-      staysToRun: say(`{name} keeps it, and reads: “${RATHER_NOT}” Not who.`),
+      staysToRun: say(`{name} keeps it, and reads: “${RATHER_NOT}” Not who or why.`),
       title: say('Take it out of {circle}?'),
       goes: 'It goes at once, for everybody in this circle.',
-      other: 'If it is harmful, please report it instead.',
+      other: 'If it is harmful, please report it too.',
+      /** To choose from, and none of it is needed. It is never sent or kept, so `take` doesn't get it. */
+      why: {
+        title: 'Do you want to say why?',
+        /** For a parent only. */
+        child: 'My child is in it',
+        unsafe: 'It feels unsafe',
+        uncomfortable: 'It feels uncomfortable',
+        rather_not: "I'd rather not have it here",
+        not_said: 'Rather not say',
+        staysHere: say("This stays on this page. We don't keep it, and {name} never reads it."),
+      },
       yes: 'Yes, take it out',
       no: 'No, leave it',
       done: 'It is out of this circle.',
+      /** Below that after `unsafe`, with the way to report it. Never send one by itself. */
+      alsoReport: 'Nobody learns from this that it felt unsafe. If it could harm somebody, please report it as well.',
       trouble: TROUBLE,
     }),
     /** A story is only hidden there, and whoever runs the circle can show it again. */

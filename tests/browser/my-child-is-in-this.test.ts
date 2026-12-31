@@ -36,7 +36,7 @@ it('Paati takes out what a child is in, Arjun asks, and only a yes lets it back'
   expect(await paati.isThere('report.open')).toBe(true)
   await told('Kamala', 'finds both ways beside it')
   await paati.taps('taking.child')
-  expect(await paati.says('taking.sure')).toContain('Not who, and nothing about a child')
+  expect(await paati.says('taking.sure')).toContain('Not who or why, and nothing about a child')
   await told('Kamala', 'is told what it does')
   await fitsLargeLetters(paati)
   await paati.taps('taking.yes')

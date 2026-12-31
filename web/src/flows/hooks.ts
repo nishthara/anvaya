@@ -168,7 +168,7 @@ export const useReport = (what: SafetyThing) => useFlow((call) => createReport(c
 export const useReports = () => useFlow((call) => createReports(call))
 export const useBlocking = () => useFlow((call) => createBlocking(call))
 export const useDispute = (what: SafetyThing) => useFlow((call) => createDispute(call, what))
-/** "My child is in this". `circleIds`: where the page shows it. Give the screen a `key` with the id. */
+/** "Not right for my child". `circleIds`: where the page shows it. Give the screen a `key` with the id. */
 export const useTakingDown = (what: CanBeTakenDown, circleIds: readonly CircleId[]) =>
   useFlow((call) => createTakingDown(call, what, circleIds))
 export const useTakenDown = () => useFlow((call) => createTakenDown(call))

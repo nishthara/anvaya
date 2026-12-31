@@ -53,7 +53,7 @@ async function placesFor(call: Call, circleIds: readonly CircleId[]): Promise<Re
   return { ok: true, data: places }
 }
 
-/** "My child is in this", and "Take it out of this circle", about somebody else's post or memory. `circleIds`: where the page shows it, as in `Entry.circles`. */
+/** "Not right for my child", and "Take it out of this circle", about somebody else's post or memory. `circleIds`: where the page shows it, as in `Entry.circles`. */
 export function createTakingDown(call: Call, what: CanBeTakenDown, circleIds: readonly CircleId[]): TakingDownFlow {
   const did = hold<Omit<TakingDownPage, 'places'>>({ ...NOTHING, takenFrom: null })
   const page = createPage(() => placesFor(call, circleIds))

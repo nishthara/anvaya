@@ -20,7 +20,7 @@ export const aCircleDeleted: Chapter = {
     tells('Arjun looks after this circle, so he can take it out. Suresh keeps it.')
     await arjun.goesToCircle('Raman family')
     await arjun.taps('circle.card', UNKIND)
-    // Kuttima is seen in this circle, so he could also say that she is in it. She isn't.
+    // Kuttima is seen in this circle, so he could also say that it isn't right for her. That isn't why.
     await arjun.sees('taking.child')
     await arjun.taps('taking.runs')
     await arjun.taps('taking.yes')

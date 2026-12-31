@@ -55,10 +55,12 @@ export function ThingScreen({ which, circleIds = [], landsAt = null }: ThingProp
 type About = Pick<Seen, 'circleIds' | 'landsAt'>
 function Takeable({ what, ...about }: About & { what: Exclude<Which, { kind: 'letter' }> }) {
   const [state, flow] = useTakingDown(what, about.circleIds)
-  const [isOut, setIsOut] = useState(false)
-  if (isOut) return <IsOut />
-  const take: Taking['take'] = (circleId, since) => {
-    void flow.take(circleId, since).then(setIsOut)
+  const [out, setOut] = useState<{ isUnsafe: boolean } | null>(null)
+  if (out) return <IsOut unsafe={out.isUnsafe ? what : null} />
+  const take: Taking['take'] = (circleId, since, isUnsafe) => {
+    void flow.take(circleId, since).then((isOut) => {
+      if (isOut) setOut({ isUnsafe })
+    })
   }
   const taking = state.show === 'ready' ? { page: state.data, take } : 'not_known'
   return <OneThing which={what} taking={taking} alsoOpen={() => void flow.open()} {...about} />

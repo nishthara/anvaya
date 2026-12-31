@@ -171,22 +171,22 @@ Open a drawer. On the right is whoever does the work: a Sarvam model, or just us
 <summary><b>🛡️ Stay safe</b>: private, checked, and easy to take back</summary>
 <br>
 
-| What you get                                                                                                         | Who does it          |
-| -------------------------------------------------------------------------------------------------------------------- | -------------------- |
-| **Parents decide who sees their child.** Every parent has to say yes, and somebody new waits for a yes too           | Ours                 |
-| "My child is in this": a parent takes a picture out of the circle at once. A circle can also be one without children | Ours                 |
-| Others see a child once two people have said whose child it is                                                       | Ours                 |
-| **Checked before others see it:** words, pictures, films and voices                                                  | Prism, Clef, Dictate |
-| **Ten calm minutes:** what was private waits before it opens. Everybody deserves an undo                             | Ours                 |
-| "Who will see this?" You read the names before you say yes                                                           | Ours                 |
-| **Take it back,** and it goes from every open screen                                                                 | Ours                 |
-| Photos and films forget where they were taken                                                                        | Ours                 |
-| "Yes, that's Appa's voice": private things open once you've said that it's really them                               | Ours                 |
-| Report something, block somebody, hide a story. If the check got it wrong, ask a person to look                      | Ours                 |
-| Sign in with a finger or a face. A code on paper for the day the phone goes for a swim                               | Ours                 |
-| A new password by email: built, off live                                                                             | Ours                 |
-| Say no to AI at any time, and what it made of your stories goes. Your recordings stay                                | Ours                 |
-| Close your account, and what you told goes with you                                                                  | Ours                 |
+| What you get                                                                                                            | Who does it          |
+| ----------------------------------------------------------------------------------------------------------------------- | -------------------- |
+| **Parents decide who sees their child.** Every parent has to say yes, and somebody new waits for a yes too              | Ours                 |
+| "Not right for my child": a parent takes a picture out of the circle at once. A circle can also be one without children | Ours                 |
+| Others see a child once two people have said whose child it is                                                          | Ours                 |
+| **Checked before others see it:** words, pictures, films and voices                                                     | Prism, Clef, Dictate |
+| **Ten calm minutes:** what was private waits before it opens. Everybody deserves an undo                                | Ours                 |
+| "Who will see this?" You read the names before you say yes                                                              | Ours                 |
+| **Take it back,** and it goes from every open screen                                                                    | Ours                 |
+| Photos and films forget where they were taken                                                                           | Ours                 |
+| "Yes, that's Appa's voice": private things open once you've said that it's really them                                  | Ours                 |
+| Report something, block somebody, hide a story. If the check got it wrong, ask a person to look                         | Ours                 |
+| Sign in with a finger or a face. A code on paper for the day the phone goes for a swim                                  | Ours                 |
+| A new password by email: built, off live                                                                                | Ours                 |
+| Say no to AI at any time, and what it made of your stories goes. Your recordings stay                                   | Ours                 |
+| Close your account, and what you told goes with you                                                                     | Ours                 |
 
 </details>
 

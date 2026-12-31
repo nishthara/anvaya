@@ -22,9 +22,14 @@ export interface AboutReplies {
   flow: ReturnType<typeof useReplies>[1]
   circle: Pick<Circle, 'id' | 'name'>
 }
+interface OneProps extends AboutReplies {
+  reply: Reply
+  /** They have taken it out. Did they say that it feels unsafe? */
+  wasUnsafe: (isUnsafe: boolean) => void
+}
 
 /** What somebody said there: who, when, their words or their voice, and what can be done with it. */
-export function OneReply({ reply, page, flow, circle, me, members, sounds }: AboutReplies & { reply: Reply }) {
+export function OneReply({ reply, page, flow, circle, me, members, sounds, wasUnsafe }: OneProps) {
   const [{ words: copy, tag }] = useLanguage()
   const isMine = reply.author.personId === me.id
   const name = isMine ? copy.replies.you : (nameIn(members, reply.author) ?? copy.somebody)
@@ -50,7 +55,7 @@ export function OneReply({ reply, page, flow, circle, me, members, sounds }: Abo
         {isMine ? (
           <Delete reply={reply} page={page} flow={flow} />
         ) : (
-          <OfSomebodyElse reply={reply} name={name} me={me} circle={circle} flow={flow} />
+          <OfSomebodyElse reply={reply} name={name} me={me} circle={circle} flow={flow} wasUnsafe={wasUnsafe} />
         )}
       </More>
     </>
@@ -122,12 +127,11 @@ function Delete({ reply, page, flow }: { reply: Reply; page: RepliesPage; flow: 
   )
 }
 
-interface ElseProps extends Pick<AboutReplies, 'me' | 'circle' | 'flow'> {
-  reply: Reply
+interface ElseProps extends Pick<OneProps, 'me' | 'circle' | 'flow' | 'reply' | 'wasUnsafe'> {
   name: string
 }
 /** What they can take out is looked up only once they open it. */
-function OfSomebodyElse({ reply, name, me, circle, flow }: ElseProps) {
+function OfSomebodyElse({ reply, name, me, circle, flow, wasUnsafe }: ElseProps) {
   const [state, taking] = useTakingDown({ kind: 'post', id: reply.id }, [circle.id])
   return (
     <>
@@ -136,9 +140,11 @@ function OfSomebodyElse({ reply, name, me, circle, flow }: ElseProps) {
         {state.show === 'ready' && (
           <TakingOut
             page={state.data}
-            take={(circleId, since) => {
+            take={(circleId, since, isUnsafe) => {
               void taking.take(circleId, since).then((isOut) => {
-                if (isOut) flow.tookOut(reply.id)
+                if (!isOut) return
+                wasUnsafe(isUnsafe)
+                flow.tookOut(reply.id)
               })
             }}
             name={name}

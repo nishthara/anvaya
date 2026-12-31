@@ -1,14 +1,18 @@
-import type { CircleId } from '@anvaya/shared'
+import type { CanBeTakenDown, CircleId } from '@anvaya/shared'
 import { useState } from 'react'
 import type { TakingDownPage, useTakingDown } from '../../../web/src/flows'
 import { useLanguage, useWords } from '../copy'
 import { Link } from '../router'
 import { Page } from './page'
+import { reportOf } from './something-wrong'
+import { Why } from './why'
+import type { Reason } from './why'
 
 type Place = TakingDownPage['places'][number]
 export interface Taking {
   page: TakingDownPage
-  take: (circleId: CircleId, since: Place['since']) => void
+  /** `isUnsafe`: they said so on this page. It only says what the page offers afterwards. */
+  take: (circleId: CircleId, since: Place['since'], isUnsafe: boolean) => void
 }
 export type TakingState = ReturnType<typeof useTakingDown>[0]
 
@@ -67,6 +71,7 @@ function Open({ since, isStory, open }: { since: Place['since']; isStory: boolea
 function Asked({ places, page, take, name, isStory, no }: Props & { places: Place[]; no: () => void }) {
   const [{ words: copy, langs, tag }] = useLanguage()
   const [chosen, setChosen] = useState(onlyOne(places))
+  const [why, setWhy] = useState<Reason | null>(null)
   // What went wrong with the other way says nothing about this one.
   const [hasTried, setHasTried] = useState(false)
   const { take: words, story } = copy.takenDown
@@ -84,7 +89,10 @@ function Asked({ places, page, take, name, isStory, no }: Props & { places: Plac
           <p>{story.shownAgain}</p>
         </>
       ) : (
-        <WhatGoes places={places} chosen={chosen} choose={setChosen} name={name} />
+        <>
+          <WhatGoes places={places} chosen={chosen} choose={setChosen} name={name} />
+          <Why isParent={places[0]?.since === 'child'} chosen={why} choose={setWhy} name={name} />
+        </>
       )}
       <p className="soft" lang={langs.takenDown.take.other}>
         {words.other}
@@ -97,7 +105,7 @@ function Asked({ places, page, take, name, isStory, no }: Props & { places: Plac
         disabled={!place || page.doing === 'working'}
         onClick={() => {
           setHasTried(true)
-          if (place) take(place.circleId, place.since)
+          if (place) take(place.circleId, place.since, why === 'unsafe')
         }}
         data-step="taking.yes"
       >
@@ -153,14 +161,28 @@ function Circles({ places, chosen, choose }: CirclesProps) {
   )
 }
 
-/** In place of the thing, which is gone for them there. */
-export function IsOut({ isStory = false }: { isStory?: boolean }) {
+/** After "It feels unsafe": it can be reported as well. Nothing is chosen there yet. */
+export function AlsoReport({ what }: { what: CanBeTakenDown }) {
+  const [{ words: copy, langs }] = useLanguage()
+  return (
+    <>
+      <p lang={langs.takenDown.take.alsoReport}>{copy.takenDown.take.alsoReport}</p>
+      <Link to={reportOf(what)} className="big quiet" lang={langs.report.open} data-step="report.open">
+        {copy.report.open}
+      </Link>
+    </>
+  )
+}
+
+/** In place of the thing, which is gone for them there. `unsafe`: what they said that of. */
+export function IsOut({ isStory = false, unsafe = null }: { isStory?: boolean; unsafe?: CanBeTakenDown | null }) {
   const [{ words: copy, langs }] = useLanguage()
   const [words, lang] = isStory
     ? [copy.takenDown.story.done, langs.takenDown.story.done]
     : [copy.takenDown.take.done, langs.takenDown.take.done]
   return (
     <Page title={words} heading={<span lang={lang}>{words}</span>}>
+      {unsafe && <AlsoReport what={unsafe} />}
       <Link to="/" className="big end" data-step="taking.done">
         {copy.sent.done}
       </Link>

@@ -52,5 +52,5 @@ export function WrongTag({ tag: { id } }: { tag: MemberTag }) {
   )
 }
 
-const reportOf = ({ kind, id, hasPicture = false }: SafetyThing & { hasPicture?: boolean }) =>
+export const reportOf = ({ kind, id, hasPicture = false }: SafetyThing & { hasPicture?: boolean }) =>
   `/report?${new URLSearchParams({ [kind]: id, ...(hasPicture && { picture: 'yes' }) }).toString()}`

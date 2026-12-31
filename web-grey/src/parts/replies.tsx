@@ -8,6 +8,7 @@ import { Link, useAddress } from '../router'
 import { OneReply } from './one-reply'
 import type { AboutReplies } from './one-reply'
 import { PartNotNow } from './opens'
+import { AlsoReport } from './taking-out'
 
 /** `mayReply` is false where nobody is left who would read it. */
 type InHere = Pick<Circle, 'id' | 'name'> & { mayReply: boolean }
@@ -238,6 +239,7 @@ function Line({ line, isLanding, landed, ...props }: LineProps) {
   const place = useRef<HTMLLIElement>(null)
   const gone = useRef<HTMLParagraphElement>(null)
   const [height, setHeight] = useState<number | undefined>(undefined)
+  const [isUnsafe, setIsUnsafe] = useState(false)
   const isGone = line.reply === null
   const isTheirDoing = line.by !== null
   // Before anybody sees the page, or it would move away under a finger.
@@ -268,12 +270,13 @@ function Line({ line, isLanding, landed, ...props }: LineProps) {
           {line.by === 'deleted' && copy.replies.deleted}
           {line.by === 'taken_out' && <span lang={langs.takenDown.take.done}>{copy.takenDown.take.done}</span>}
         </p>
+        {isUnsafe && <AlsoReport what={{ kind: 'post', id: line.id }} />}
       </li>
     )
   }
   return (
     <li ref={place} data-step="replies.one">
-      <OneReply reply={line.reply} {...props} />
+      <OneReply reply={line.reply} wasUnsafe={setIsUnsafe} {...props} />
     </li>
   )
 }
