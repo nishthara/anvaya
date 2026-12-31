@@ -7,7 +7,7 @@ import { isStillIn, mustStillBeHere } from '../../access/still-in'
 import { maySeeMemory } from '../../access/seeing-memories'
 import { isMemoryOpenIn, isPostOpenIn, maySeePost } from '../../access/seeing-posts'
 import { isReplyThere, maySeeReply } from '../../access/seeing-replies'
-import { isSameAs } from '../../access/taken-down'
+import { AS_BIG_AS, isSameAs } from '../../access/taken-down'
 import { wholeOf } from '../../access/prints'
 import type { DatabasePort } from '../../integrations/ports'
 import { childrenOf, parentsOf } from '../admins'
@@ -204,7 +204,8 @@ const write = (
                where mine.person_id = $3 and $8::boolean
               union ${parentsOf(childrenOf('$5::uuid'))}),
             $4, $5, $6, $7::text[],
-            array(select distinct print from media where path = any($7::text[]) and print is not null), $8::boolean,
+            array(select distinct mark from media cross join lateral unnest(array[print, ${AS_BIG_AS}]) mark
+                   where path = any($7::text[]) and mark is not null), $8::boolean,
             (select coalesce(under_post, under_memory, under_letter) from post where id = $5::uuid)`,
     [circleId, author, by, kind, id, wholeOf(content), thing.files.map(({ path }) => path), isForChild],
   )

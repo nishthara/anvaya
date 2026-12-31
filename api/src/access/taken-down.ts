@@ -9,6 +9,9 @@ type Brings = CanBeDown | 'letter'
 export const MAKER = { post: 'author_id', memory: 'owner_id', letter: 'from_id' } as const
 export const FILES = { post: 'post_media', memory: 'memory_thing', letter: 'letter_media' } as const
 
+/** As SQL over a row of `media`: what a file too big to be read whole is known by, and null for any other. */
+export const AS_BIG_AS = 'as_big_as(media)'
+
 /** The one rule for a file, wherever it is, as SQL over a row of `media` and one of `taken_down`: it is one of those that went. */
 const isOneOfIts = (file: string, down: string) =>
   `(${file}.path = any(${down}.paths) or ${file}.print = any(${down}.prints))`
