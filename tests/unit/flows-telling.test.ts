@@ -227,6 +227,47 @@ describe('telling a story from an account', () => {
     expect(flow.now()).toMatchObject({ show: 'question', late: null })
   })
 
+  describe('once the question isn’t there for him any more', () => {
+    it('he still has and hears what he recorded', async () => {
+      const { drafts } = await told()
+      const { flow, sound, backend } = await opened({ seeThread: no('not_found') }, drafts)
+      expect(flow.now()).toMatchObject({ show: 'closed', recorder: { is: 'recorded', recording: VOICE } })
+      flow.playBack()
+      await vi.advanceTimersByTimeAsync(0)
+      expect(sound.src).not.toBe('')
+      flow.allowAi(true)
+      await flow.send()
+      await flow.recordAgain()
+      expect(backend.times('reply')).toBe(0)
+      expect(drafts.drafts.size).toBe(1)
+    })
+
+    it('he sends it once the question is back', async () => {
+      const { drafts } = await told()
+      await opened({ seeThread: no('not_found') }, drafts)
+      const { flow } = await opened({}, drafts)
+      flow.allowAi(true)
+      await flow.send()
+      expect(flow.now()).toMatchObject({ show: 'sent' })
+      expect(drafts.drafts.size).toBe(0)
+    })
+
+    it('it says so while he sends, and he keeps it', async () => {
+      const { flow, drafts } = await told({ reply: no('not_found') })
+      flow.allowAi(true)
+      await flow.send()
+      expect(flow.now()).toMatchObject({ show: 'question', trouble: 'not_open', recorder: { is: 'recorded' } })
+      expect(drafts.drafts.size).toBe(1)
+    })
+
+    it('nobody else on this phone learns of it', async () => {
+      const { drafts } = await told()
+      const seeProfile = yes({ ...RAMAN, id: 'kamala' })
+      const { flow } = await opened({ seeProfile, seeThread: no('not_found') }, drafts)
+      expect(flow.now()).toEqual({ show: 'not_found' })
+    })
+  })
+
   it.each([
     ['somebody else was asked', { seeProfile: yes({ ...RAMAN, id: 'meera' }) }],
     ['it is told already', { seeThread: threadOf(question, story) }],

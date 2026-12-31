@@ -5,7 +5,7 @@ import { isParentOf } from './children-here'
 import { isAuthor, isShownPost, isShownReply, mayChangePost } from './can-posts'
 import { mayBringBack } from './closed-circles'
 import { isDrafting } from './drafting'
-import { isKeptFrom, isTalking, isTheirOwn, isWaiting, mayHear } from './hearing'
+import { isKeptFrom, isStillAsked, isTalking, isTheirOwn, isWaiting, mayHear } from './hearing'
 import { maySeeLetter } from './seeing-letters'
 import { maySeeMedia } from './seeing-media'
 import { maySeeMemory } from './seeing-memories'
@@ -173,7 +173,7 @@ async function mayTakePart({ db }: Asked, personId: PersonId, threadOrTurnId: st
        join circle_member member on member.circle_id = thread.circle_id and member.person_id = $2
       where (thread.id = $1 or thread.id = (select thread_id from turn where id = $1))
         and ${isTalking('$2')} and member.removed_at is null
-        and (thread.asked_by = $2 or not ${isKeptFrom('$2')})`,
+        and (thread.asked_by = $2 or (not ${isKeptFrom('$2')} and ${isStillAsked('$2')}))`,
     [threadOrTurnId, personId],
   )
   return rows.length > 0

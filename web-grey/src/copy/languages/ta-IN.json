@@ -6434,6 +6434,10 @@
         "en": "The question is being checked once more. It comes by itself in a moment.",
         "to": null
       },
+      "answer.unusable.stillHere": {
+        "en": "What you recorded is still on this phone, and you can hear it.",
+        "to": null
+      },
       "newcomer.callNameHint": {
         "en": "Such as Appa or Paati. The others in the circle don't see this. A private link you send them greets them with it. You can leave it empty.",
         "to": null
@@ -6444,6 +6448,10 @@
       },
       "tell.trouble.being_checked": {
         "en": "What you told before is still being checked. You can send this after that.",
+        "to": null
+      },
+      "tell.closed": {
+        "en": "This question isn't open to you any more. What you recorded is still on this phone, and you can hear it.",
         "to": null
       },
       "tell.aiKnown": {

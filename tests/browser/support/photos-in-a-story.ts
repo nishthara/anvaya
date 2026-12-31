@@ -34,7 +34,7 @@ const BRINGS = `
   grant execute on all functions in schema public to public;`
 
 const SOON = { timeout: 20_000 }
-const PAINTS = (sky: string, words: string) => `(() => {
+export const PAINTS = (sky: string, words: string) => `(() => {
   const canvas = Object.assign(document.createElement('canvas'), { width: 480, height: 360 })
   const paint = canvas.getContext('2d')
   paint.fillStyle = '${sky}'
@@ -71,9 +71,9 @@ const FILMS = `(async () => {
 const PHOTOS = `[...document.querySelectorAll('[data-step="thing.file"]')].filter((one) => one.naturalWidth > 0 || one.videoWidth > 0).length`
 const NOT_FOR_MINE = `[...document.querySelectorAll('[data-step="taking.child"]')]`
 
-/** Arjun asks with a photo, Paati tells aloud with a photo and a film, and Meera adds one without a word. Meera's child is in the circle too. */
-export async function photosInAStory(play: Played): Promise<void> {
-  const { origin, local, arjun, other: hers, told } = play
+/** Meera's child is in the circle with Arjun, who runs it, and with Paati. `sends` puts a file into what is said next. */
+export async function familyWithFiles(play: Played) {
+  const { local, arjun } = play
   const { call, circle, paati } = await arjunAndPaati(play)
   const { id: paatiId } = must(await paati('seeProfile', {}))
   const meera = await newPerson(local, 'Meera')
@@ -92,7 +92,15 @@ export async function photosInAStory(play: Played): Promise<void> {
     expect((await put(uploadUrl, file, contentType)).ok).toBe(true)
     must(await finishMedia(by, mediaId))
     await expect.poll(async () => must(await seeMedia(by, mediaId)).status, SOON).toBe('ready')
+    return mediaId
   }
+  return { call, circle, paati, paatiId, meera, sends }
+}
+
+/** Arjun asks with a photo, Paati tells aloud with a photo and a film, and Meera adds one without a word. Meera's child is in the circle too. */
+export async function photosInAStory(play: Played): Promise<void> {
+  const { origin, arjun, other: hers, told } = play
+  const { call, circle, paati, paatiId, meera, sends } = await familyWithFiles(play)
   const reads = async (phone: Played['arjun']) => String(await phone.tab.run('document.body.innerText'))
   const seesPhotos = (phone: Played['arjun'], count: number) =>
     expect.poll(() => phone.tab.run(PHOTOS), SOON).toBe(count)

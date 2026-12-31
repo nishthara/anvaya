@@ -10,8 +10,10 @@ import { addSide, asks, says, seeGathering } from '../support/gatherings'
 import { sends } from '../support/media'
 import type { TwoCircles } from '../support/parents'
 import { must } from '../support/people'
-import { badPicture, DOUBTFUL } from '../support/safety'
-import { childAtHome, letItBack, seeTakenDown, takeDown } from '../support/taken-down'
+import { badPicture, decide, DOUBTFUL, onlyCase, twoAdmins } from '../support/safety'
+import { recordsFor } from '../support/sounds'
+import { createPost } from '../support/timelines'
+import { askAdmins, childAtHome, letItBack, seeTakenDown, takeDown } from '../support/taken-down'
 
 /** What the pages get, so that they can show what came with a question, an answer or a side. */
 vi.setConfig({ testTimeout: 90_000, hookTimeout: 60_000 })
@@ -115,6 +117,34 @@ describe('the list of whoever took it out', () => {
     must(await kavya.call('leaveGathering', { threadId: side.threadId }))
     must(await takeDown(meera.call, circle, turn(side.id)))
     expect(must(await seeTakenDown(meera.call)).items).toMatchObject([{ said: 'side' }])
+  })
+})
+
+describe('answering a question that is out', () => {
+  it('waits until it is back, and then the same recording can be sent', async () => {
+    const { world, arjun, meera, appa, circle } = family
+    await brings(world, await photo(arjun, 'the man'))
+    const { thread } = must(await asks(arjun.call, circle, appa, 'Who is this?'))
+    const post = await createPost(arjun.call, {
+      ...{ text: null, mediaIds: [await photo(arjun, 'the man')], circleIds: [circle.id] },
+    })
+    await world.settle()
+    const audioId = await recordsFor(world, appa.call, {})
+    const answers = () =>
+      appa.call('reply', { threadId: thread.id, said: { kind: 'audio', audioId }, onlyAsStory: true })
+
+    must(await takeDown(meera.call, circle, { kind: 'post', id: must(post).id }))
+    expect(await answers()).toEqual({ ok: false, error: 'not_found' })
+    must(await letItBack(meera.call, must(await seeTakenDown(meera.call)).items[0]?.id ?? ''))
+    // Meera never heard the question, so that needs a yes of its own, and only an admin can say it.
+    expect(await answers()).toEqual({ ok: false, error: 'not_found' })
+    const mine = (await turnsOf(arjun.call, thread.id))[0]?.takenDown?.[0]?.id ?? ''
+    must(await askAdmins(arjun.call, mine))
+    const { first } = await twoAdmins(world)
+    must(await decide(first.call, (await onlyCase(first.call)).id, 'open'))
+    must(await answers())
+    await world.settle()
+    expect((await turnsOf(arjun.call, thread.id)).map(({ kind }) => kind)).toEqual(['question', 'story'])
   })
 })
 

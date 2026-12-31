@@ -1,4 +1,4 @@
-import { say } from '../../../web/src/flows/say'
+import { byPeople, say } from '../../../web/src/flows/say'
 
 export const answer = {
   answer: {
@@ -34,6 +34,7 @@ export const answer = {
     unusable: {
       title: 'This link is closed',
       text: 'Perhaps you have answered already, or it is more than a week old. Please ask for a new one.',
+      stillHere: byPeople('What you recorded is still on this phone, and you can hear it.'),
     },
   },
 }

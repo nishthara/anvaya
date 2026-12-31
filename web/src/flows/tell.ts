@@ -1,5 +1,6 @@
-import type { Check, Member, Thread, Turn } from '@anvaya/shared'
+import type { Check, Member, PersonId, Thread, Turn } from '@anvaya/shared'
 import type { DraftStore } from '../recording/outbox'
+import type { Result } from '../api/client'
 import { createAsChosen } from './as-chosen'
 import { hold, madeOf } from './held'
 import type { Flow } from './held'
@@ -63,6 +64,8 @@ export type TellState =
   | { show: PageTrouble }
   /** Somebody else was asked, or the story is there already. `useListen` shows it. */
   | { show: 'nothing_to_tell' }
+  /** The question isn't there for them any more. What they recorded or typed still is, on this phone. `sound.what` is `mine`. */
+  | (Saying & { show: 'closed' })
   /** `sound.what` is `question`, `read_aloud` or `mine`. */
   | (Saying & Asked & { show: 'question' })
   /** `check` is why nobody else can hear it yet. Null when they can. */
@@ -89,7 +92,7 @@ export interface TellNeeds extends SayingNeeds {
   typed: DraftStore<Typed>
 }
 
-type Held = Exclude<TellState, { show: 'question' }> | (Asked & { show: 'question' })
+type Held = Exclude<TellState, { show: 'question' | 'closed' }> | (Asked & { show: 'question' }) | { show: 'closed' }
 const isOver = (error: Refused) => error === 'sign_in_required' || error === 'not_found'
 const troubleOf = (error: Refused): TellTrouble => TROUBLE[error] ?? 'failed'
 const questionIn = ({ turns }: Thread) => turns.find(({ kind }) => kind === 'question')
@@ -107,7 +110,8 @@ export function createTell(needs: TellNeeds): TellFlow {
   const { player, acts } = saying
   const state = madeOf([held, saying], (): TellState => {
     const now = held.now()
-    return now.show === 'question' ? { ...saying.now(), ...now } : now
+    if (now.show === 'question') return { ...saying.now(), ...now }
+    return now.show === 'closed' ? { ...saying.now(), ...now } : now
   })
   saying.watch(() => {
     const { recorder } = saying.now()
@@ -146,9 +150,11 @@ export function createTell(needs: TellNeeds): TellFlow {
 
   async function load(): Promise<void> {
     held.set({ show: 'loading' })
-    const all = await together(call('seeProfile', {}), call('seeThread', { threadId }), saying.load())
+    const profile = call('seeProfile', {})
+    const all = await together(profile, call('seeThread', { threadId }), saying.load())
     if (!all.ok) {
-      held.set({ show: troubleWith(all.error) })
+      const show = troubleWith(all.error)
+      held.set({ show: show === 'not_found' && (await hasKept(await profile)) ? 'closed' : show })
       return
     }
     const [me, thread] = all.data
@@ -165,6 +171,14 @@ export function createTell(needs: TellNeeds): TellFlow {
       ...{ show: 'question', thread, question, late: null, members: circle.ok ? circle.data.members : [] },
       ...{ sending: false, trouble: null },
     })
+  }
+
+  /** What they told before the question went. It can be sent once that is there again. */
+  async function hasKept(me: Result<{ id: PersonId }>): Promise<boolean> {
+    if (!me.ok) return false
+    const mine = await kept.load(me.data.id)
+    saying.putBack(mine)
+    return mine.recording !== null || mine.words.trim() !== ''
   }
 
   /** They closed the page before they could hear that it had arrived. */
