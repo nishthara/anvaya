@@ -9,7 +9,7 @@ import type { TwoCircles } from '../support/parents'
 import { appaTellsAStory, must } from '../support/people'
 import { sendReply, speaks, under } from '../support/replies'
 import { badPicture, decide, dispute, DOUBTFUL, onlyCase, twoAdmins } from '../support/safety'
-import { childAtHome, takeDown } from '../support/taken-down'
+import { childAtHome, letItBack, seeTakenDown, takeDown } from '../support/taken-down'
 import { joins, seesIn, sharePost, writes } from '../support/timelines'
 import { createWorld } from '../support/world'
 
@@ -92,7 +92,9 @@ const WAYS: Record<string, Way> = {
 
 const opens = async (mediaId: string) => (await seeMedia(family.arjun.call, mediaId)).ok
 const hasFace = async () =>
-  (await membersOf(family.arjun.call, family.circle)).some(({ id, pictureId }) => id === family.appa.id && pictureId)
+  (await membersOf(family.arjun.call, family.circle)).some(
+    ({ id, pictureId }) => id === family.appa.id && pictureId !== null,
+  )
 const isSeen = async (mediaId: string) => (await opens(mediaId)) || (await hasFace())
 
 const isRecognised = async (mediaId: string) => {
@@ -186,6 +188,30 @@ it('a memory with many photos has every one of them recognised before it is take
   expect(await seesIn(meera.call, circle)).toEqual([])
   expect(await Promise.all(photos.map(isRecognised))).toEqual(photos.map(() => true))
 })
+
+it.each(['Raman', `Raman ${DOUBTFUL}`])(
+  'a picture from before beside a name stays hidden there until one is chosen anew, for %s',
+  async (name) => {
+    const { world, meera, appa, circle } = family
+    const chooses = async (pictureId: string, called = 'Raman') => {
+      must(await updateProfile(appa.call, { ...NO_CITY, name: called, pictureId }))
+      await settles()
+    }
+    const face = await photo()
+    await chooses(face)
+    await chooses(face, name)
+    const id = await writes(appa.call, 'The river', [circle], { mediaIds: [await photo()] })
+    await settles()
+    await world.db.query('update media set print = null')
+    expect(await hasFace()).toBe(true)
+    must(await takeDown(meera.call, circle, { kind: 'post', id }))
+    expect(await hasFace()).toBe(false)
+    for (const down of must(await seeTakenDown(meera.call)).items) must(await letItBack(meera.call, down.id))
+    expect(await hasFace()).toBe(false)
+    await chooses(await photo())
+    expect(await hasFace()).toBe(true)
+  },
+)
 
 it('a recording that AI writes down is recognised like any other', async () => {
   const world = await createWorld()

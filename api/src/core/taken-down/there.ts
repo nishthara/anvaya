@@ -94,7 +94,7 @@ async function sameThings(tx: DatabasePort, circleId: CircleId, what: What): Pro
 const MOST_BESIDE = 10
 /**
  * All of its files that have no fingerprint yet, and those of whatever else its author has there for others to see that
- * are exactly as big. Only files as big as each other can be the same.
+ * are exactly as big, the picture beside their name first. Only files as big as each other can be the same.
  */
 export async function unknownThere(tx: DatabasePort, circleId: CircleId, what: What): Promise<string[]> {
   const its = (kind: What['kind']) => `select media_id from ${FILES[kind]} where ${kind}_id = $2`
@@ -103,12 +103,15 @@ export async function unknownThere(tx: DatabasePort, circleId: CircleId, what: W
       select other.id from ${AT[kind]} join safety_check said on said.${kind}_id = other.id and said.status = 'fine'
        where at.circle_id = $1 and other.${MAKER[kind]} = (select ${MAKER[what.kind]} from ${what.kind} where id = $2))`
   const unknown = await tx.query<{ path: string }>(
-    `with its as (select id, bytes from media where id in (${its(what.kind)}))
+    `with its as (select id, bytes from media where id in (${its(what.kind)})),
+          face as (select picture_id as id from person
+                    where id = (select ${MAKER[what.kind]} from ${what.kind} where id = $2) and picture_id is not null)
      select path from media where print is null and ${READY} and id in (select id from its)
      union all
      (select path from media where print is null and ${READY} and id not in (select id from its)
-         and bytes in (select bytes from its) and id in (${[...KINDS, 'letter' as const].map(beside).join(' union all ')})
-       limit ${String(MOST_BESIDE)})`,
+         and bytes in (select bytes from its)
+         and id in (select id from face union all ${[...KINDS, 'letter' as const].map(beside).join(' union all ')})
+       order by id in (select id from face) desc limit ${String(MOST_BESIDE)})`,
     [circleId, what.id],
   )
   return unknown.map(({ path }) => path)
