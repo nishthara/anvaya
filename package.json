@@ -25,6 +25,7 @@
     "test:smoke": "vitest run --project smoke",
     "test:journeys": "node scripts/journeys.js",
     "test:live": "node scripts/live-test.js",
+    "which-statement": "node scripts/which-statement.js",
     "try-live": "node scripts/try-live.js",
     "test:browser": "vitest run --config vitest.browser.config.ts",
     "test:postgres": "vitest run --config vitest.postgres.config.ts",

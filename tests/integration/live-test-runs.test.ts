@@ -1,10 +1,12 @@
 import { spawn } from 'node:child_process'
-import { readFile } from 'node:fs/promises'
+import { generateKeyPairSync } from 'node:crypto'
+import { readFile, writeFile } from 'node:fs/promises'
 import { isIPv4 } from 'node:net'
 import { join } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { PGlite } from '@electric-sql/pglite'
 import { afterAll, beforeAll, describe, expect, it, vi } from 'vitest'
+import { unlock } from '../../scripts/live-notes.js'
 import { bringsNear } from '../support/far-away'
 import { expectFitForAll, opensPlaces } from '../support/places'
 import type { APlace } from '../support/places'
@@ -16,6 +18,21 @@ const { PATH = '', HOME = '' } = process.env
 const newFolder = temporaryFolders()
 const open = opensPlaces()
 const bringNear = bringsNear()
+
+const { publicKey, privateKey } = generateKeyPairSync('rsa', {
+  modulusLength: 2048,
+  publicKeyEncoding: { type: 'spki', format: 'pem' },
+  privateKeyEncoding: { type: 'pkcs8', format: 'pem' },
+})
+
+/** No name, number or version in what anybody can read, and none of the words that stand beside them. */
+function expectNoQuestion(said: string, noted: string): void {
+  const names = noted.match(/\b[0-9a-f]{10}\b|#[0-9a-f]{6}\b/g) ?? []
+  expect(names.length).toBeGreaterThan(0)
+  const open = said.replace(/^locked .*$/gm, '')
+  for (const name of names) expect(open).not.toContain(name)
+  expect(open).not.toMatch(/asking|asked|doing|cost #|server_version/)
+}
 
 interface Ran {
   title: string
@@ -33,6 +50,9 @@ describe('a live test', () => {
   beforeAll(async () => {
     place = await open(new PGlite())
     near = await bringNear(place)
+    const NOTES_KEY = join(await newFolder(), 'notes.pem')
+    await writeFile(NOTES_KEY, publicKey)
+    near = { ...near, NOTES_KEY }
     const env = { PATH, HOME, GITHUB_RUN_ID: 'one', ...place.settings, ...near }
     forLater = join(await newFolder(), 'env')
     // As the workflow does it. Only ordinary addresses do there.
@@ -88,6 +108,13 @@ describe('a live test', () => {
       expect(said()).toMatch(/^base {3}shared_buffers \d+\w*, .*statement_timeout \w+$/m)
       expect(said()).toMatch(/^base {3}\d+ s: select 1 took \d+ ms; (?:no|oldest) transaction/m)
       expect(said()).toMatch(/^pool {3}\d+ s: [1-5] open, \d+ idle, \d+ waiting$/m)
+      // What the backend asked, by name only, and only for who has the key.
+      const noted = unlock(said(), privateKey).join('\n')
+      expect(noted).toMatch(/^asked {2}[0-9a-f]{10} \(\d+\): \d+ times, [\d.]+ s in all, longest [\d.]+ s, \d+ rows$/m)
+      expect(noted).toMatch(/^base {3}server_version_num \d+$/m)
+      expect(noted).not.toMatch(/\b(?:from|where|insert|update) /i)
+      expectFitForAll(noted)
+      expectNoQuestion(said(), noted)
       expect(place.pooler.open()).toBe(0)
       expectFitForAll(said())
       expect(place.supabase.asked.filter((one) => one === 'POST /admin/users').length).toBeGreaterThan(3)
@@ -145,6 +172,10 @@ describe('a live test', () => {
       expect(await ended).not.toBe(0)
       expect((await place.left()).logins).toBeGreaterThan(0)
       expectFitForAll(said())
+      // It had time to note what it had asked until then.
+      const noted = unlock(said(), privateKey).join('\n')
+      expect(noted).toMatch(/^asked {2}[0-9a-f]{10} /m)
+      expectNoQuestion(said(), noted)
       // Its backend went with it, or it would go on making things.
       await vi.waitFor(() => {
         expect(place.pooler.open()).toBe(0)

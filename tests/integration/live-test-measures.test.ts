@@ -6,6 +6,7 @@ import type { Readable } from 'node:stream'
 import { fileURLToPath } from 'node:url'
 import { PGlite } from '@electric-sql/pglite'
 import { afterAll, beforeAll, expect, it, vi } from 'vitest'
+import { nameOf } from '../../scripts/live-statements.js'
 import { startsPoolers } from '../support/pooler'
 import type { Pooler } from '../support/pooler'
 import { expectFitForAll } from '../support/places'
@@ -63,11 +64,23 @@ it('says the settings once, and then again and again how things are, over one co
   await vi.waitFor(() => {
     expect(pooler.open()).toBe(0)
   })
-  const [first, ...others] = lines
+  // What begins with this is only for the locked notes.
+  const locked = lines.filter((line) => line.startsWith('! '))
+  expect(locked[0]).toMatch(/^! server_version_num \d+$/)
+  const [first, planning, ...others] = lines.filter((line) => !locked.includes(line))
   expect(first).toMatch(
     /^shared_buffers \d+\w*, effective_cache_size \d+\w*, max_connections \d+, statement_timeout \w+$/,
   )
-  for (const line of others) expect(line).toMatch(/^\d+ s: select 1 took \d+ ms; (?:no|oldest) transaction/)
+  expect(planning).toMatch(/^jit \w+, jit_above_cost \d+, .*pg_stat_statements\.track_planning \?$/)
+  // What this database can't tell is said once.
+  const cannot = others.filter((line) => !line.includes('select 1 took'))
+  expect(cannot).toEqual([
+    'what each statement costs is not counted there',
+    expect.stringMatching(/^its memory can't be read \(\w+\)$/),
+  ])
+  for (const line of others.filter((one) => !cannot.includes(one)))
+    expect(line).toMatch(/^\d+ s: select 1 took \d+ ms; (?:no|oldest) transaction/)
+  expect(others.find((line) => line.includes('select 1 took'))).toMatch(/; a sum took \d+ ms more/)
   expectFitForAll(lines.join('\n'))
   expect(spilled).toEqual([])
 })
@@ -108,4 +121,40 @@ it('ends well, with the reason, when there is no address at all', async () => {
   await stop()
   expect(lines[0]).toMatch(/^\d+ s: could not be measured \(\w+\)$/)
   expect(lines.join('\n') + spilled.join('')).not.toContain('mangoes')
+})
+
+it('opens no notes without the key, and says so', async () => {
+  const words = ['scripts/which-statement.js', 'README.md', 'scripts/live-notes.pem']
+  const child = spawn(process.execPath, words, { cwd: ROOT, env: { PATH, HOME } })
+  running.add(child)
+  let said = ''
+  child.stderr.on('data', (text: Buffer) => (said += text.toString()))
+  expect(await new Promise((resolve) => child.once('close', resolve))).toBe(1)
+  expect(said).toBe('That key doesn’t open any notes in that log.\n')
+})
+
+it('says what each statement cost when the database counts that, and never what was asked', async () => {
+  // As pg_stat_statements has it. What is asked with the texts is asked once, at the end.
+  await pooler.db.exec(`
+    create schema counting;
+    create table counting.kept (toplevel boolean, queryid bigint, dbid oid, calls bigint, rows bigint, query text,
+      total_plan_time float8, total_exec_time float8, jit_generation_time float8, jit_inlining_time float8,
+      jit_optimization_time float8, jit_emission_time float8, shared_blks_read bigint);
+    insert into counting.kept
+      select true, 7, oid, 100, 100, 'select words from letter where id = $1', 1000, 1000, 0, 0, 0, 0, 1
+        from pg_database where datname = current_database();
+    create function counting.pg_stat_statements(showtext boolean) returns setof counting.kept
+      language sql as 'select * from counting.kept';
+    insert into pg_extension (oid, extname, extowner, extnamespace, extrelocatable, extversion)
+      select 99999, 'pg_stat_statements', 10, oid, false, '1' from pg_namespace where nspname = 'counting'`)
+  const { lines, stop } = measures()
+  await vi.waitFor(() => {
+    expect(lines.length).toBeGreaterThan(3)
+  }, SOON)
+  await pooler.db.exec('update counting.kept set calls = 104, rows = 108, total_plan_time = 3500, shared_blks_read = 3')
+  await stop()
+  await pooler.db.exec(`delete from pg_extension where oid = 99999`)
+  const name = nameOf('select words from letter where id = $1')
+  expect(lines.at(-1)).toBe(`! cost #000007 ${name}: 4 times, planned 2.5 s, ran 0 s, JIT 0 s, 8 rows, 2 blocks read`)
+  expect(lines.join('\n')).not.toContain('letter')
 })

@@ -312,6 +312,16 @@ After 90 minutes it is stopped, tidied up and red, and so is the release that as
 
 Every 30 seconds it also says how the database is, in numbers only. `base` is how long the shortest question takes, how old the oldest transaction is, and how many connections there are in each state, with what they wait for in brackets. `not shown` are those of other logins. `pool` is the backend's own connections, and how many questions wait for a free one. When that can't be measured, the live test goes on all the same.
 
+`a sum took` is how long a small sum takes that is always the same. It is done when nobody else asks anything, and every two minutes at most. `memory` and `swap` are how full the machine of the database is. Most logins may not read that, and then it says so once.
+
+**What it notes about single questions is locked for the owners.** That part of the log begins with `locked`. It says which questions took how long, what each cost the database, and the version of Postgres. `scripts/live-notes.pem` only locks it. The key that opens it never goes in the repository, and not into a setting, a log or a message either. Save the log, and then:
+
+```sh
+npm run which-statement -- log.txt path/to/the/key.pem
+```
+
+That prints the notes, and below them how each statement begins. It finds those by playing the journeys on your own machine, which takes a few minutes. With a name from the notes after the key it prints that statement whole. Without the key nobody can read the notes. When it is lost, make a new pair and put its public half in the repository. Older logs then stay locked.
+
 `the database has too little processor just now` means that even the shortest question took longer than usual. At the end the log says how often that was. A journey that went wrong at such a time is red all the same, and has to go well before families come.
 
 ### The small live test
