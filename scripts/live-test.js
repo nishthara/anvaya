@@ -1,17 +1,19 @@
 import { spawn } from 'node:child_process'
-import { appendFileSync } from 'node:fs'
+import { appendFileSync, readFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { performance } from 'node:perf_hooks'
 import process from 'node:process'
 import { createInterface } from 'node:readline'
 import { clearTimeout } from 'node:timers'
 import { fileURLToPath } from 'node:url'
-import { poolInWords, TOO_BUSY } from './live-measures.js'
+import { askedInWords, asksInWords, poolInWords, TOO_BUSY } from './live-measures.js'
+import { lock } from './live-notes.js'
 
 /**
  * Goes through the journeys with our own backend on this machine, and the database, files and logins of the testing
  * place. `npm run place` makes that ready before, and empties it afterwards. Anybody can read what this prints: which
  * journey, how it went, and how long it took. And what the database was doing meanwhile, in numbers.
+ * What it notes about single questions is locked for the owners.
  */
 const FOR_THE_BACKEND = [
   ...['DATABASE_URL', 'DATABASE_CA', 'R2_ENDPOINT', 'R2_ACCESS_KEY_ID', 'R2_SECRET_ACCESS_KEY', 'R2_BUCKET'],
@@ -57,7 +59,9 @@ const waiting = new Set()
 const told = new Set()
 const count = { passed: 0, failed: 0, skipped: 0 }
 const looks = { all: 0, tooBusy: 0 }
-measureDatabase()
+/** About single questions, so nobody may read them in the log. @type {string[]} */
+const notes = []
+const measuring = measureDatabase()
 try {
   const url = await startBackend()
   const code = isStopped ? 1 : await goThrough(url, isSmall ? '' : await place('begin-with'))
@@ -73,7 +77,9 @@ clearTimeout(limit)
 if (why) say(why)
 if (process.env.JOURNEYS_FROM === 'slowly') say('This run waited before each password.')
 isEnding = true
-await Promise.all([...running].map(end))
+// The database is asked what it all cost once nobody else asks it anything.
+await Promise.all([...running].filter((child) => child !== measuring).map(end))
+if (running.has(measuring)) await end(measuring)
 for (const title of waiting) say(`LEFT   ${title}`)
 if (!isSmall && count.passed + count.failed + waiting.size > 0)
   await place('left-out', { LEFT_OUT: [...waiting].join('\n') })
@@ -83,6 +89,19 @@ if (looks.tooBusy > 0) {
   say(`The database had too little processor, ${often}. A journey that went wrong then may have waited for that alone.`)
 }
 for (const [what, count] of troubles) say(`The backend noted, ${count} times: ${what}`)
+lockNotes()
+
+/** The next lines are for the owners: docs/GOING_LIVE.md says how they open them. */
+function lockNotes() {
+  try {
+    const key = readFileSync(process.env.NOTES_KEY || join(root, 'scripts/live-notes.pem'), 'utf8')
+    const lines = lock(notes, key)
+    say('What it noted about single questions is locked, for the owners only:')
+    for (const line of lines) say(line)
+  } catch {
+    say('What it noted about single questions could not be locked, so it is left out.')
+  }
+}
 
 /** @param {NodeJS.ProcessEnv} env */
 function refuseAnywhereElse(env) {
@@ -103,8 +122,12 @@ function startBackend() {
   const backend = start('scripts/live-backend.js', [], { ...secrets, ...AS_IT_IS_HERE }, 'pipe')
   const began = performance.now()
   linesOf(backend).on('line', (line) => {
+    const asked = askedInWords(line)
     const seconds = Math.round((performance.now() - began) / 1000)
-    say(`pool   ${seconds} s: ${poolInWords(line)}`)
+    const asks = asksInWords(line)
+    if (asks) notes.push(`pool   ${seconds} s: ${asks}`)
+    if (asked) notes.push(`asked  ${asked}`)
+    else say(`pool   ${seconds} s: ${poolInWords(line)}`)
   })
   return new Promise((resolve, reject) => {
     const late = setTimeout(reject, START_MS)
@@ -127,6 +150,7 @@ function measureDatabase() {
   const { DATABASE_URL, DATABASE_CA } = process.env
   const asks = start('scripts/live-database.js', [], { DATABASE_URL, DATABASE_CA }, 'ignore')
   linesOf(asks).on('line', (line) => {
+    if (line.startsWith('! ')) return void notes.push(`base   ${line.slice(2)}`)
     say(`base   ${line}`)
     if (line.includes('select 1 took')) looks.all += 1
     if (line.endsWith(TOO_BUSY)) looks.tooBusy += 1
@@ -134,6 +158,7 @@ function measureDatabase() {
   // It never started, so there will be no end to wait for.
   asks.once('error', () => running.delete(asks) && say('base   could not be measured'))
   asks.once('exit', () => isEnding || say('base   is no longer measured'))
+  return asks
 }
 
 /** What a program tells only us. @param {import('node:child_process').ChildProcess} child */
@@ -210,7 +235,8 @@ function stop(/** @type {string} */ because) {
 /** Lets it finish what it is doing, for a while. @param {import('node:child_process').ChildProcess} child */
 async function end(child) {
   const ended = new Promise((resolve) => child.once('exit', resolve))
-  signal(child, 'SIGTERM')
+  // Once it was stopped, each has been asked already. A second time would end it before it has said what it noted.
+  if (!isStopped) signal(child, 'SIGTERM')
   const late = setTimeout(() => signal(child, 'SIGKILL'), PATIENCE_MS)
   await ended
   clearTimeout(late)

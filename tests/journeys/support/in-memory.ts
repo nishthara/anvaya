@@ -1,4 +1,6 @@
+import { writeFileSync } from 'node:fs'
 import { writeFile } from 'node:fs/promises'
+import { join } from 'node:path'
 import { expect } from 'vitest'
 import { API_VERSION, LIVE } from '@anvaya/shared'
 import { WEB_ORIGIN } from '../../support/api'
@@ -20,6 +22,12 @@ const SOME = 3
 function checksSlowly(world: World): void {
   world.change({ safetyWaitMs: 100 })
   world.safety.before = () => new Promise((resolve) => setTimeout(resolve, 200))
+}
+
+/** For `npm run which-statement`, which finds the statement that a live test gave a name. */
+function tellsStatements({ queries }: World): void {
+  const folder = process.env.JOURNEYS_STATEMENTS
+  if (folder) writeFileSync(join(folder, `${crypto.randomUUID()}.json`), JSON.stringify([...new Set(queries)]))
 }
 
 /** All of Anvaya in memory, with a real database and the made-up AI, post and storage that every other test has. */
@@ -114,6 +122,7 @@ export async function inMemory(): Promise<Place> {
       await writeFile(file, new Uint8Array(await all.arrayBuffer()))
     },
     isWell: () => {
+      tellsStatements(world)
       expect(world.problems, 'what went wrong without anybody being told').toEqual([])
     },
   }

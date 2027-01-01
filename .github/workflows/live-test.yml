@@ -31,7 +31,7 @@ env:
   EMAIL: 'off'
   WHICH: ${{ inputs.what || 'all' }}
 
-# Anybody can read what this prints: kinds, counts, sizes and times, and nothing else.
+# Anybody can read what this prints: kinds, counts, sizes, times and settings. What is about single questions is locked.
 jobs:
   journeys:
     # A release counts the big ones by this name.
