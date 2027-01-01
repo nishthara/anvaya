@@ -59,7 +59,7 @@ describe('a database over the network', () => {
   it('uses few connections, however many ask', async () => {
     await Promise.all(Array.from({ length: 100 }, () => database.query('select 1')))
     // Supabase's free plan shares its connections between everything we run.
-    expect(pooler.most()).toBeLessThanOrEqual(10)
+    expect(pooler.most()).toBeLessThanOrEqual(4)
   })
 
   it('works again after the database has restarted, and nobody waiting is left hanging', async () => {

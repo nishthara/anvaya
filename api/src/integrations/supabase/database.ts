@@ -4,8 +4,11 @@ import type { DatabasePort } from '../ports'
 import { DatabaseFailed } from './failed'
 import { given, shapes } from './values'
 
-/** Supabase's free plan shares its connections between everything we run. */
-const MOST_CONNECTIONS = 5
+/**
+ * Supabase's free plan shares its connections between everything we run. Fewer are safe, because nothing asks beside its
+ * own transaction: the tests have one connection in all, and would wait for ever.
+ */
+const MOST_CONNECTIONS = 4
 const LONGEST_WAIT_MS = 20_000
 /** How the codes begin with which Postgres says that `if not exists` had nothing to do. */
 const THERE_ALREADY = '42'

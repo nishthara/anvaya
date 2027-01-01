@@ -7,7 +7,7 @@ import { createWorld } from '../support/world'
 
 /**
  * Postgres takes about 0.2 MB for each `select` it has to plan, on every connection that asks. A small server has room
- * for five connections with these. A rule that stands in one question many times belongs in a function, as in 0300.
+ * for four connections with these. A rule that stands in one question many times belongs in a function, as in 0300.
  */
 const MOST_SELECTS = 220
 
